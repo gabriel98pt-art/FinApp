@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 10/11/2026 (organização igual à TVDE Pro)
+
+- A pasta de funções de cálculo (`src/utils/`) deixou de ser uma lista única de 90 ficheiros e passou a ter 10 pastas por assunto (dinheiro, cartões e parcelas, lançamentos, análise, importação e outras). Nada mudou no que a app faz; os 2014 testes continuam a passar.
+- Os ficheiros de pré-visualização só para desenvolvimento foram para `src/dev/`.
+- Novos agentes de trabalho (programador, revisor, conselheiro e explorador), copiados da TVDE Pro e adaptados, em `.claude/agents/`.
+- Novos `DESIGN.md` (resumo do design) e `docs/lancamento-app-store.md` (lista do que falta antes de enviar às lojas). Mais regras no `CLAUDE.md`.
+
+---
+
 ## 07/11/2026 (documentação organizada)
 
 - **O projeto passa a ter um `CLAUDE.md` e uma pasta `docs/` organizada**, como a do TVDE Pro: o resumo para trabalhar, o índice, e um ficheiro por assunto (arquitetura, dados, telas, componentes, estilos, testes, iOS, glossário e outros). Nenhuma funcionalidade foi mexida; só documentação.

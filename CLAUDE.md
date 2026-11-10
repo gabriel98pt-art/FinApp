@@ -19,18 +19,19 @@ Vite 8 + React 19 + TypeScript estrito, zustand, react-router 7, CSS Modules, vi
 - `src/pages/`: uma tela por ficheiro; subpastas `conta/`, `definicoes/`, `importar/` guardam as peças.
 - `src/layout/`: AppShell, Header, MobileNav, Sidebar, RegistroRapido, Fab.
 - `src/components/`: UI reutilizável (`analise/`, `settings/`). `src/hooks/`, `src/stores/` (zustand), `src/services/` (Firebase, sync, auth, backup, fatura, importação, IA).
-- `src/utils/`: lógica pura e testada (dinheiro, faturas, parcelas, copiloto, importação, análise).
+- `src/utils/`: lógica pura e testada, em pastas por assunto: `dinheiro/`, `datas-e-semanas/`, `cartoes-e-parcelas/`, `lancamentos/`, `planeamento/`, `analise/` (inclui copiloto), `importacao/`, `tvde-e-veiculo/`, `dados/`, `interface/`. Cada teste fica ao lado do ficheiro.
 - `src/constants/`, `src/types/`, `src/styles/` (`tokens.css`, motion, typography), `src/testes/` (setup do vitest).
 - `api/`: função `copiloto-ia`. `scripts/gerar-icones.mjs`. `ios/` e `capacitor.config.ts`: app iOS (`com.gabriel98pt.finapp`).
+- `DESIGN.md`: sistema de design em resumo (a versão longa é `docs/estilos-e-design-system.md`). `docs/lancamento-app-store.md`: checklist da loja.
 - `docs/README.md`: índice da documentação. Ler o ficheiro do assunto antes de mexer. `docs/dicas-de-organizacao.md`: melhorias propostas.
 - Já existiam: `HISTORICO.md` (diário, entrada nova no topo), `PENDENCIAS.md`, `docs/plano-*.md`; o arquivo antigo (relatório de auditoria, equipas, registos de trabalho) está em `docs/arquivo/`.
-- Só em dev e fora do app: `dev-preview.html` + `src/dev-preview.tsx` (ecrãs com dados de exemplo).
+- Só em dev e fora do app: `dev-preview.html` + `src/dev/dev-preview.tsx` (ecrãs com dados de exemplo).
 - Ficheiros locais, fora do git: `SPEC_REESCRITA_COMPLETA.md`, `.claude/finapp-qa-credentials.local`, `dev-botoes`, `dev-captura`.
 
 ## Regras do projeto
 
 - UI nunca acede a Firebase nem a localStorage direto: só via `services/` e stores.
-- Dinheiro em cêntimos inteiros (`utils/money.ts`). Cálculo financeiro é função pura com teste.
+- Dinheiro em cêntimos inteiros (`utils/dinheiro/money.ts`). Cálculo financeiro é função pura com teste.
 - Cada mudança entra no topo do `HISTORICO.md`, em linguagem simples.
 - Cada entrega termina com a app atualizada no iPhone.
 - Correções óbvias: decidir e informar. Perguntar só o que muda comportamento, dados ou âmbito.
@@ -55,6 +56,8 @@ Sobre o meu trabalho:
 - Refatorar sem pedir (inclui apagar código sem uso e unificar duplicados).
 - Usar ou editar o `financas.html` arquivado, a menos que eu diga «AppFinanceiro antigo».
 - Pôr capturas de ecrã no git: podem ter dados reais.
+- Apagar testes ou adicionar dependências sem a minha aprovação.
+- Tratar `dev-preview.html`, `src/dev/` e `scripts/` como código do app.
 
 As 8 regras de engenharia:
 
@@ -74,3 +77,14 @@ As 8 regras de engenharia:
 - Falar sem jargão: o Gabriel não é programador.
 - Depois de mudar código: build, `cap sync ios` e instalar no iPhone. Dizer no relatório se ficou instalado.
 - Antes de dizer que algo está feito, conferir o resultado (diff e controlos).
+- Se o mesmo erro aparecer 2 vezes, parar e mostrar o log em vez de insistir.
+
+### Agentes (`.claude/agents/`)
+
+Mesmo modelo da TVDE Pro. A sessão principal fala com o Gabriel e delega; só o `finapp-dev` (Sonnet) escreve código.
+
+- `finapp-revisor` (Sonnet): só lê e corre as 4 verificações; passa antes de cada merge.
+- `finapp-advisor` (Opus): decisões grandes e zonas frágeis (faturas, importação, migrações, `renomear.ts`, gestos, PWA, rumo nativo); nunca edita.
+- `explorer` (Haiku): procurar no código, resposta até 200 palavras com `caminho:linha`.
+- `finapp-visual-qa`: testa a app a sério no navegador.
+- Relatórios de subagentes até 10 linhas. Testes silenciosos durante o trabalho; o `npm test` completo uma vez antes do merge. Capturas só quando a UI muda.

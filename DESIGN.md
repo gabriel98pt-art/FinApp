@@ -1,0 +1,22 @@
+# FinApp — Design em resumo
+
+Resumo para quem vai mexer em UI. A versão completa, com tokens e componentes, é [docs/estilos-e-design-system.md](docs/estilos-e-design-system.md): ler antes de mexer. Mudança de design é só design, sem lógica junto.
+
+Direção: «vidro + terracota». Fundo quente em mesh, superfícies de vidro, texto castanho-tinta, terracota como acento. Padrão comum mínimo com a TVDE Pro; só muda por decisão do Gabriel.
+
+## Regras
+
+1. Cores só por `src/styles/tokens.css`. Tamanhos de letra só pela escala de 6 (`--fs-*`; exceções: 13px em pílulas e segmentados, 17px em títulos de secção). Cantos por `--r-*`.
+2. Movimento só por `src/styles/motion.css`. Respeitar `prefers-reduced-motion`.
+3. Botões só pelo componente `Botao`: 5 estilos (primário, secundário, neutro, fantasma, perigo) e 3 tamanhos. Só um primário por ecrã. Vermelho só para apagar.
+4. Alvos de toque de pelo menos 44px.
+5. Claro e escuro sempre.
+6. Textos sem «» e sem legendas a mais.
+7. Nada novo no cabeçalho sem o Gabriel pedir.
+8. Antes de mudar uma tela, ver como as outras resolvem o mesmo caso.
+9. Nativo: o gesto e o toque têm de parecer iOS (e depois Android). O que for específico de uma plataforma fica isolado e comentado.
+
+## Onde ver
+
+- `npm run dev` e `/dev-preview.html`: ecrãs com dados de exemplo (`src/dev/`).
+- Capturas ficam fora do git.
