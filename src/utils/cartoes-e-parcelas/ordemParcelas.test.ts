@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { Parcela } from "../types";
+import type { Parcela } from "../../types";
 import {
   compararParcelas,
   ORDENS_PARCELA,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CONFIG_PADRAO } from "../constants/configPadrao";
-import type { ConfigConta } from "../types";
+import { CONFIG_PADRAO } from "../../constants/configPadrao";
+import type { ConfigConta } from "../../types";
 import { resumoDaConta, resumosDasContas, saldoInicialParaAlvo, type DadosContas } from "./contas";
 
 const cfg: ConfigConta = {

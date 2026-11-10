@@ -15,7 +15,7 @@ O esqueleto vanilla-JS anterior deste repo foi descontinuado em 23/07/2026 e sub
 
 A documentação está dividida por assunto, cada parte num ficheiro `.md`. **O ponto de partida é [`docs/README.md`](docs/README.md)**, o índice: arquitetura, dados e API, stores, telas e rotas, componentes, hooks, utils, estilos e design, testes e CI, iOS e deploy, scripts e glossário. O resumo curto para trabalhar está em [`CLAUDE.md`](CLAUDE.md).
 
-Regras de ouro: UI nunca acessa Firebase/localStorage direto (só via `services/`/stores); cálculo financeiro é função pura testável; dinheiro é **centavos inteiros** (`utils/money.ts`).
+Regras de ouro: UI nunca acessa Firebase/localStorage direto (só via `services/`/stores); cálculo financeiro é função pura testável; dinheiro é **centavos inteiros** (`utils/dinheiro/money.ts`).
 
 ## Destino
 
@@ -34,14 +34,14 @@ npm run build        # tsc + vite build
 ### Ver as telas sem conta Firebase
 
 Com o `npm run dev` a correr, abra **`/dev-preview.html`**: é uma entrada só de
-desenvolvimento (`src/dev-preview.tsx`) que semeia as stores com dados de
+desenvolvimento (`src/dev/dev-preview.tsx`) que semeia as stores com dados de
 exemplo e salta o login, sem tocar na rede. Serve pra conferir layout e
 interações; qualquer ação que grave vai falhar, porque não há sessão real.
 Não entra no build de produção — o Vite só usa o `index.html`.
 
 ## Copiloto — camada 2 (IA)
 
-O Copiloto responde em duas camadas. A **camada 1** (`utils/copiloto.ts`) é
+O Copiloto responde em duas camadas. A **camada 1** (`utils/analise/copiloto.ts`) é
 local, síncrona e determinística, e trata de tudo o que a app sabe calcular. A
 **camada 2** só entra quando nenhum intent soube responder, e nunca produz um
 número: recebe um resumo já calculado e formatado e limita-se a escrevê-lo.

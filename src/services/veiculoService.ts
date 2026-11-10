@@ -6,7 +6,7 @@ import { onValue, push, ref, remove, set, update } from "firebase/database";
 import { db } from "./firebase";
 import { semIndefinidos } from "./lancamentosService";
 import { snapshotHistorico } from "../stores/historicoStore";
-import { hojeIso } from "../utils/calculos";
+import { hojeIso } from "../utils/lancamentos/calculos";
 import { VEICULO_VAZIO } from "../constants/veiculoPadrao";
 import type {
   Abastecimento,

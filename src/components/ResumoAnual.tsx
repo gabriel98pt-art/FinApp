@@ -7,9 +7,9 @@ import {
 } from "../stores/lancamentosStore";
 import { useVeiculoStore } from "../stores/veiculoStore";
 import type { YearMonth } from "../types";
-import { hojeIso, mesAtual } from "../utils/calculos";
-import { janelaResumoAnual, resultadoDoMes } from "../utils/resumoMensal";
-import { formatCents, formatMoney } from "../utils/money";
+import { hojeIso, mesAtual } from "../utils/lancamentos/calculos";
+import { janelaResumoAnual, resultadoDoMes } from "../utils/lancamentos/resumoMensal";
+import { formatCents, formatMoney } from "../utils/dinheiro/money";
 import styles from "./ResumoAnual.module.css";
 
 const MESES_ABREV = [

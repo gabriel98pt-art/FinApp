@@ -52,8 +52,8 @@ import {
   removerDespesa,
   removerReceita,
 } from "./lancamentosService";
-import { calcularFaturaAutomatica } from "../utils/fatura";
-import { analisarLinha, verificarDuplicata } from "../utils/importacao";
+import { calcularFaturaAutomatica } from "../utils/cartoes-e-parcelas/fatura";
+import { analisarLinha, verificarDuplicata } from "../utils/importacao/importacao";
 import type {
   Abastecimento,
   DespesaCorrente,

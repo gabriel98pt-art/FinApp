@@ -1,6 +1,6 @@
 // Qual KPI fica com o número grande do quadro de resumo de cada página.
 
-import type { ConfigConta } from "../types";
+import type { ConfigConta } from "../../types";
 
 export type TomKpi = "neutro" | "acento" | "verde" | "vermelho" | "amarelo" | "tvde";
 

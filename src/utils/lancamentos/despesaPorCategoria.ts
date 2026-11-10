@@ -12,11 +12,15 @@ import type {
   IsoDate,
   Parcela,
   YearMonth,
-} from "../types";
+} from "../../types";
 import { despesasNosTotais, doMes } from "./calculos";
-import { fixaAtivaNoMes, fixaEfetivamentePaga } from "./fatura";
-import { estaEfetivamentePaga, mesesDaParcela, valorDaParcela } from "./parcelas";
-import { totalCargasMes, totalVeiculoMes } from "./veiculo";
+import { fixaAtivaNoMes, fixaEfetivamentePaga } from "../cartoes-e-parcelas/fatura";
+import {
+  estaEfetivamentePaga,
+  mesesDaParcela,
+  valorDaParcela,
+} from "../cartoes-e-parcelas/parcelas";
+import { totalCargasMes, totalVeiculoMes } from "../tvde-e-veiculo/veiculo";
 
 export interface FatiaCategoria {
   categoria: string;

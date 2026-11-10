@@ -6,14 +6,14 @@ import { db } from "./firebase";
 import { criarParcela as criarParcelaBase, semIndefinidos } from "./lancamentosService";
 import { snapshotHistorico } from "../stores/historicoStore";
 import type { Cents, DespesaCorrente, IsoDate, Parcela, YearMonth } from "../types";
-import { hojeIso, mesAtual } from "../utils/calculos";
+import { hojeIso, mesAtual } from "../utils/lancamentos/calculos";
 import {
   mesesDaParcela,
   mesesNaoPagos,
   valorBaseDaParcela,
   valorDaParcela,
   valorQuitacao,
-} from "../utils/parcelas";
+} from "../utils/cartoes-e-parcelas/parcelas";
 
 const raiz = (uid: string) => `users/${uid}/fin_v5`;
 

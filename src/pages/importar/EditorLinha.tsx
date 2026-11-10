@@ -1,10 +1,10 @@
 import { useId, type ReactNode } from "react";
 import { TriangleAlert } from "lucide-react";
 import Seletor from "../../components/Seletor";
-import { estimarKwh } from "../../utils/importacao";
-import { formatMoney } from "../../utils/money";
-import { nomeAtualDoMetodo } from "../../utils/instituicoes";
-import { rotuloMes } from "../../utils/calculos";
+import { estimarKwh } from "../../utils/importacao/importacao";
+import { formatMoney } from "../../utils/dinheiro/money";
+import { nomeAtualDoMetodo } from "../../utils/cartoes-e-parcelas/instituicoes";
+import { rotuloMes } from "../../utils/lancamentos/calculos";
 import type { Abastecimento, ConfigConta, LinhaAnalisada } from "../../types";
 import { pendenciasDaLinha, type CampoPendente, type Pendencia } from "./agrupamento";
 import {

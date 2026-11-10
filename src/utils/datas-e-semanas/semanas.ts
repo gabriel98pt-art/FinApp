@@ -7,7 +7,7 @@
 // usuário vê aqui é a mesma que ele vê no Calendário — e as pontas podem cair
 // no mês vizinho, que é o que "7 dias" significa.
 
-import type { IsoDate, YearMonth } from "../types";
+import type { IsoDate, YearMonth } from "../../types";
 import { diasDoGrid } from "./calendario";
 
 export interface Semana {

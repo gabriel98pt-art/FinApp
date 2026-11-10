@@ -10,10 +10,10 @@ import {
 } from "../stores/lancamentosStore";
 import { useParcelasStore } from "../stores/parcelasStore";
 import { useVeiculoStore } from "../stores/veiculoStore";
-import { hojeIso, MESES_CURTOS_PT, mesAtual, somarDias } from "../utils/calculos";
-import { calcularFatura, montarDadosFatura } from "../utils/fatura";
-import { nomeAtualDoMetodo } from "../utils/instituicoes";
-import { formatMoney } from "../utils/money";
+import { hojeIso, MESES_CURTOS_PT, mesAtual, somarDias } from "../utils/lancamentos/calculos";
+import { calcularFatura, montarDadosFatura } from "../utils/cartoes-e-parcelas/fatura";
+import { nomeAtualDoMetodo } from "../utils/cartoes-e-parcelas/instituicoes";
+import { formatMoney } from "../utils/dinheiro/money";
 import {
   foraDaFatura,
   totalAVencer,
@@ -21,7 +21,7 @@ import {
   vencimentosDeFixas,
   vencimentosDeParcelas,
   type TipoVencimento,
-} from "../utils/vencimentos";
+} from "../utils/cartoes-e-parcelas/vencimentos";
 import styles from "./InicioSecoes.module.css";
 import Botao from "./Botao";
 

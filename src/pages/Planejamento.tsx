@@ -34,11 +34,16 @@ import {
   mesAtual,
   mesesRecentes,
   rotuloMes,
-} from "../utils/calculos";
-import { calcularMetaMensal, poupancaMeses, taxaPoupanca, totalFundos } from "../utils/metas";
-import { formatMoney } from "../utils/money";
-import { statusOrcamentoMes } from "../utils/orcamento";
-import { idAba, idPainelAba } from "../utils/abas";
+} from "../utils/lancamentos/calculos";
+import {
+  calcularMetaMensal,
+  poupancaMeses,
+  taxaPoupanca,
+  totalFundos,
+} from "../utils/planeamento/metas";
+import { formatMoney } from "../utils/dinheiro/money";
+import { statusOrcamentoMes } from "../utils/planeamento/orcamento";
+import { idAba, idPainelAba } from "../utils/interface/abas";
 import SecaoCalendario from "./Calendario";
 import g from "../styles/grelha.module.css";
 import styles from "./Planejamento.module.css";

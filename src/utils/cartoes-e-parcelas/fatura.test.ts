@@ -8,8 +8,8 @@ import type {
   Parcela,
   Receita,
   Transferencia,
-} from "../types";
-import { despesasNosTotais } from "./calculos";
+} from "../../types";
+import { despesasNosTotais } from "../lancamentos/calculos";
 import {
   calcularFatura,
   calcularFaturaAutomatica,

@@ -14,8 +14,12 @@ import {
 } from "./lancamentosService";
 import { criarCarga, removerCarga, removerDespesaVeiculo } from "./veiculoService";
 import { comHistoricoSuprimido, snapshotHistorico } from "../stores/historicoStore";
-import { diaDoMes } from "../utils/vencimentos";
-import { calcularFaturaAutomatica, pagamentosDaFatura, type DadosFatura } from "../utils/fatura";
+import { diaDoMes } from "../utils/cartoes-e-parcelas/vencimentos";
+import {
+  calcularFaturaAutomatica,
+  pagamentosDaFatura,
+  type DadosFatura,
+} from "../utils/cartoes-e-parcelas/fatura";
 import { pagarFatura } from "./faturaService";
 import type {
   Abastecimento,

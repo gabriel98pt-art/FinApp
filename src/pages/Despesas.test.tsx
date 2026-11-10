@@ -14,7 +14,7 @@ import userEvent from "@testing-library/user-event";
 import type { DespesaCorrente, DespesaFixa } from "../types";
 import { CONFIG_PADRAO } from "../constants/configPadrao";
 import { KPIS_POR_PAGINA } from "../constants/kpis";
-import { mesAtual } from "../utils/calculos";
+import { mesAtual } from "../utils/lancamentos/calculos";
 
 vi.mock("../services/firebase", () => ({ db: {}, auth: {} }));
 const removerDespesa = vi.fn(async () => {});

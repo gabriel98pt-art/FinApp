@@ -6,14 +6,14 @@ import { definirValorDoMes, espelhosDoMes, limparValorDoMes } from "../services/
 import { useUidSessao } from "../hooks/useUidSessao";
 import { mostrarToast } from "../stores/toastStore";
 import type { Cents, Currency, DespesaCorrente, IsoDate, Parcela, YearMonth } from "../types";
-import { rotuloMes } from "../utils/calculos";
-import { formatMoney } from "../utils/money";
+import { rotuloMes } from "../utils/lancamentos/calculos";
+import { formatMoney } from "../utils/dinheiro/money";
 import {
   estaEfetivamentePaga,
   mesesDaParcela,
   valorBaseDaParcela,
   valorDaParcela,
-} from "../utils/parcelas";
+} from "../utils/cartoes-e-parcelas/parcelas";
 import styles from "./FolhaValoresParcela.module.css";
 
 /** Ajuste do valor de cada mês de uma parcela.

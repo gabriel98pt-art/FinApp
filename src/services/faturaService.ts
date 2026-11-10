@@ -14,9 +14,9 @@ import type {
   Parcela,
   YearMonth,
 } from "../types";
-import { hojeIso } from "../utils/calculos";
-import { cicloDaFatura } from "../utils/fatura";
-import { mesesDaParcela, valorDaParcela } from "../utils/parcelas";
+import { hojeIso } from "../utils/lancamentos/calculos";
+import { cicloDaFatura } from "../utils/cartoes-e-parcelas/fatura";
+import { mesesDaParcela, valorDaParcela } from "../utils/cartoes-e-parcelas/parcelas";
 
 const raiz = (uid: string) => `users/${uid}/fin_v5`;
 

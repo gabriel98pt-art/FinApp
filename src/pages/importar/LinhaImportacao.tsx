@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { formatMoney } from "../../utils/money";
+import { formatMoney } from "../../utils/dinheiro/money";
 import type { Currency, LinhaAnalisada } from "../../types";
 import { pendenciasDaLinha, type StatusLinha } from "./agrupamento";
 import { descricaoExistente } from "./constantes";

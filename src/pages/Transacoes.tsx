@@ -27,11 +27,11 @@ import { mostrarToast } from "../stores/toastStore";
 import { useUiStore } from "../stores/uiStore";
 import { useVeiculoStore } from "../stores/veiculoStore";
 import type { Currency, IsoDate } from "../types";
-import { hojeIso, mesAtual, rotuloMes } from "../utils/calculos";
-import { formatMoney } from "../utils/money";
-import { nomeAtualDoMetodo } from "../utils/instituicoes";
-import { agruparPorDia, rotuloDoDia } from "../utils/agruparPorDia";
-import { dadosDespesaDaCarga } from "../utils/veiculo";
+import { hojeIso, mesAtual, rotuloMes } from "../utils/lancamentos/calculos";
+import { formatMoney } from "../utils/dinheiro/money";
+import { nomeAtualDoMetodo } from "../utils/cartoes-e-parcelas/instituicoes";
+import { agruparPorDia, rotuloDoDia } from "../utils/lancamentos/agruparPorDia";
+import { dadosDespesaDaCarga } from "../utils/tvde-e-veiculo/veiculo";
 import {
   entraDinheiro,
   filtrarTransacoes,
@@ -39,7 +39,7 @@ import {
   transacoesDoMes,
   type DadosTransacoes,
   type Transacao,
-} from "../utils/transacoes";
+} from "../utils/lancamentos/transacoes";
 import styles from "./Transacoes.module.css";
 import Botao from "../components/Botao";
 

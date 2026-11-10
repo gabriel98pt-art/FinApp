@@ -11,7 +11,7 @@
 //  - categorias: `despesaPorCategoriaRegistradaMes`, a da folha "Categorias";
 //  - maiores gastos: as mesmas saídas de caixa (`gastosDoMes`).
 
-import { cargasProprias } from "./cargasProprias";
+import { cargasProprias } from "../tvde-e-veiculo/cargasProprias";
 import type {
   Cents,
   DadosVeiculo,
@@ -22,7 +22,7 @@ import type {
   Receita,
   Transferencia,
   YearMonth,
-} from "../types";
+} from "../../types";
 import {
   diaDoMes,
   diasDoMes,
@@ -32,11 +32,11 @@ import {
   receitasNosTotais,
   somarMeses,
   variacaoMensal,
-} from "./calculos";
-import { despesaPorCategoriaRegistradaMes } from "./despesaPorCategoria";
-import { taxaPoupancaReal } from "./metas";
-import { fixasSemEspelho, resultadoDoMes } from "./resumoMensal";
-import { indiceDaSemana, naSemana, rotuloDaSemana, semanasDoMes } from "./semanas";
+} from "../lancamentos/calculos";
+import { despesaPorCategoriaRegistradaMes } from "../lancamentos/despesaPorCategoria";
+import { taxaPoupancaReal } from "../planeamento/metas";
+import { fixasSemEspelho, resultadoDoMes } from "../lancamentos/resumoMensal";
+import { indiceDaSemana, naSemana, rotuloDaSemana, semanasDoMes } from "../datas-e-semanas/semanas";
 
 export type PeriodoAnalise = 3 | 6 | 12;
 export const PERIODOS_ANALISE: PeriodoAnalise[] = [3, 6, 12];

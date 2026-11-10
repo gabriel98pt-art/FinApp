@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { idAba, idPainelAba } from "../utils/abas";
+import { idAba, idPainelAba } from "../utils/interface/abas";
 import styles from "./AbaTransicao.module.css";
 
 /** Entrada do conteúdo ao trocar de aba dentro da página. Mais discreta que a

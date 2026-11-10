@@ -33,8 +33,8 @@ import {
   projecaoFimMes,
   totaisDoMes,
 } from "./copiloto";
-import { formatMoney } from "./money";
-import { rotuloMes, rotuloVariacao, somarMeses, variacaoMensal } from "./calculos";
+import { formatMoney } from "../dinheiro/money";
+import { rotuloMes, rotuloVariacao, somarMeses, variacaoMensal } from "../lancamentos/calculos";
 
 // O resumo vai para a IA em texto simples: o menos é o hífen de sempre.
 const semMenosTipografico = (texto: string) => texto.replace("−", "-");

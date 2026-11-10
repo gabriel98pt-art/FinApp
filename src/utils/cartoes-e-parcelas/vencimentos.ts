@@ -14,8 +14,8 @@
 //     toda fatura caía no dia 1 mesmo quem já tinha configurado o dia real
 //     (ex. dia 20) em Cartões.
 
-import type { Cents, DespesaFixa, IsoDate, Parcela, YearMonth } from "../types";
-import { diaDoMes } from "./calculos";
+import type { Cents, DespesaFixa, IsoDate, Parcela, YearMonth } from "../../types";
+import { diaDoMes } from "../lancamentos/calculos";
 import { fixaAtivaNoMes, fixaEfetivamentePaga } from "./fatura";
 import {
   diaVencimentoEfetivo,

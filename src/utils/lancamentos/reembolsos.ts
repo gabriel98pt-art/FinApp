@@ -10,7 +10,7 @@
 // Este ficheiro trata só do que a aritmética simples não resolve: juntar os
 // reembolsos que apontam para uma despesa e dizer quanto dela sobrou.
 
-import type { Cents, DespesaCorrente, Id } from "../types";
+import type { Cents, DespesaCorrente, Id } from "../../types";
 
 /** Um reembolso é o que tem origem 'reemb'. O valor negativo é consequência
  *  disso, não a definição — um dia pode haver reembolso de zero (estorno

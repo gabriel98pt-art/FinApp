@@ -12,12 +12,12 @@ import type {
   Parcela,
   Receita,
   YearMonth,
-} from "../types";
+} from "../../types";
 import { despesasNosTotais, mesDe, mesesRecentes, receitasNosTotais, totalDoMes } from "./calculos";
 import { contribuicaoFixasMes } from "./despesasFixas";
-import { fixaEfetivamentePaga } from "./fatura";
-import { contribuicaoParcelasMes } from "./parcelas";
-import { totalCargasMes, totalVeiculoMes } from "./veiculo";
+import { fixaEfetivamentePaga } from "../cartoes-e-parcelas/fatura";
+import { contribuicaoParcelasMes } from "../cartoes-e-parcelas/parcelas";
+import { totalCargasMes, totalVeiculoMes } from "../tvde-e-veiculo/veiculo";
 
 export interface ResumoMesCompleto {
   receitas: Cents;

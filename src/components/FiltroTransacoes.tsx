@@ -5,8 +5,12 @@ import CategoriaBolha from "./CategoriaBolha";
 import FolhaAncorada from "./FolhaAncorada";
 import { useRadiogroupTeclado } from "../hooks/useRadiogroupTeclado";
 import type { IsoDate, YearMonth } from "../types";
-import { diasDoMes } from "../utils/calculos";
-import { FILTRO_DESPESA, FILTRO_RECEITA, FILTRO_TRANSFERENCIA } from "../utils/transacoes";
+import { diasDoMes } from "../utils/lancamentos/calculos";
+import {
+  FILTRO_DESPESA,
+  FILTRO_RECEITA,
+  FILTRO_TRANSFERENCIA,
+} from "../utils/lancamentos/transacoes";
 import styles from "./FiltroTransacoes.module.css";
 
 /** Uma seção da folha: título + lista de opções de escolha única, "Todas"

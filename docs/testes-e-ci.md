@@ -44,7 +44,7 @@ Os hooks eram a pasta com menos cobertura (43,9%). Em 07/11/2026 ganharam testes
 
 ### Estado atual (a data deste documento)
 
-- Lint: 1 erro, só em `src/dev-botoes.tsx`, ficheiro local fora do git (ver `scripts-e-ferramentas-dev.md`). Na CI não aparece, porque lá o ficheiro não existe.
+- Lint: 1 erro, só em `src/dev/dev-botoes.tsx`, ficheiro local fora do git (ver `scripts-e-ferramentas-dev.md`). Na CI não aparece, porque lá o ficheiro não existe.
 - `format:check`: falha em 4 ficheiros: `docs/design/analise-tabbar-topo.md`, `BottomSheet.tsx`, `Popover.tsx`, `usePullToRefresh.ts`. Enquanto não forem formatados, a CI vai a vermelho neste passo (confirmar na última execução da CI).
 
 ## CI (`.github/workflows/ci.yml`)

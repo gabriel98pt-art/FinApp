@@ -12,7 +12,7 @@
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { CONFIG_PADRAO } from "../constants/configPadrao";
-import type { ContextoCopiloto } from "../utils/copiloto";
+import type { ContextoCopiloto } from "../utils/analise/copiloto";
 
 /** `undefined` simula sessão sem token válido (ex. expirou entre o clique e
  *  o pedido) — api/copiloto-ia.ts agora exige esse token, então sem ele a

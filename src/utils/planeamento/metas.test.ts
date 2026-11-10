@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { DadosVeiculo, DespesaCorrente, DespesaFixa, Fundo, Receita } from "../types";
+import type { DadosVeiculo, DespesaCorrente, DespesaFixa, Fundo, Receita } from "../../types";
 import { calcularMetaMensal, poupancaMeses, totalFundos } from "./metas";
 
 function veiculo(extra: Partial<DadosVeiculo> = {}): DadosVeiculo {

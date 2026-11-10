@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { DespesaFixa, Parcela } from "../types";
+import type { DespesaFixa, Parcela } from "../../types";
 import {
   foraDaFatura,
   naJanela,

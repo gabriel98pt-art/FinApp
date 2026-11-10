@@ -13,10 +13,15 @@ import { useMesVisivelStore } from "../stores/mesVisivelStore";
 import { useParcelasStore } from "../stores/parcelasStore";
 import { useUiStore } from "../stores/uiStore";
 import { useVeiculoStore } from "../stores/veiculoStore";
-import { hojeIso, MESES_CURTOS_PT, mesAtual } from "../utils/calculos";
-import { nomeAtualDoMetodo } from "../utils/instituicoes";
-import { CURRENCY_SYMBOLS, formatCents } from "../utils/money";
-import { entraDinheiro, TELA_DO_TIPO, transacoesDoMes, type Transacao } from "../utils/transacoes";
+import { hojeIso, MESES_CURTOS_PT, mesAtual } from "../utils/lancamentos/calculos";
+import { nomeAtualDoMetodo } from "../utils/cartoes-e-parcelas/instituicoes";
+import { CURRENCY_SYMBOLS, formatCents } from "../utils/dinheiro/money";
+import {
+  entraDinheiro,
+  TELA_DO_TIPO,
+  transacoesDoMes,
+  type Transacao,
+} from "../utils/lancamentos/transacoes";
 import styles from "./InicioSecoes.module.css";
 import Botao from "./Botao";
 

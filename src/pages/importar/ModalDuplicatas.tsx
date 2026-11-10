@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { TriangleAlert } from "lucide-react";
 import BottomSheet from "../../components/BottomSheet";
-import { formatMoney } from "../../utils/money";
+import { formatMoney } from "../../utils/dinheiro/money";
 import type { Currency, LinhaAnalisada } from "../../types";
 import { descricaoExistente } from "./constantes";
 import styles from "../Importar.module.css";

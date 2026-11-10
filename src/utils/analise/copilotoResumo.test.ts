@@ -5,8 +5,8 @@
 
 import { describe, expect, test } from "vitest";
 import type { ContextoCopiloto } from "./copiloto";
-import type { DespesaCorrente, Fundo, Receita } from "../types";
-import { CONFIG_PADRAO } from "../constants/configPadrao";
+import type { DespesaCorrente, Fundo, Receita } from "../../types";
+import { CONFIG_PADRAO } from "../../constants/configPadrao";
 import { montarResumoParaIA } from "./copilotoResumo";
 
 function ctx(extra: Partial<ContextoCopiloto> = {}): ContextoCopiloto {

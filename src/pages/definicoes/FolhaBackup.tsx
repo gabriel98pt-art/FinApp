@@ -9,7 +9,7 @@ import {
   type ResumoBackup,
 } from "../../services/backupService";
 import { mostrarToast } from "../../stores/toastStore";
-import { mensagemDeErroDados } from "../../utils/erroDados";
+import { mensagemDeErroDados } from "../../utils/dados/erroDados";
 import styles from "../Definicoes.module.css";
 
 /** Estado da restauração dentro da folha. O arquivo é lido e validado LOGO

@@ -29,7 +29,7 @@ import {
 import { useParcelasStore } from "../stores/parcelasStore";
 import { useTvdeStore } from "../stores/tvdeStore";
 import { useVeiculoStore } from "../stores/veiculoStore";
-import { brutoDasInstituicoes } from "../utils/instituicoes";
+import { brutoDasInstituicoes } from "../utils/cartoes-e-parcelas/instituicoes";
 
 const raiz = (uid: string) => `users/${uid}/fin_v5`;
 

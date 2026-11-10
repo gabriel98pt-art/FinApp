@@ -2,7 +2,7 @@ import { CreditCard, Layers, PiggyBank, Repeat, type LucideIcon } from "lucide-r
 import BottomSheet from "../../components/BottomSheet";
 import SettingsSwitchRow from "../../components/settings/SettingsSwitchRow";
 import { atualizarConfig } from "../../services/cfgService";
-import { TIPOS_NOTIFICACAO, type TipoNotificacao } from "../../utils/notificacoes";
+import { TIPOS_NOTIFICACAO, type TipoNotificacao } from "../../utils/dados/notificacoes";
 import { mostrarToast } from "../../stores/toastStore";
 import type { ConfigConta } from "../../types";
 import styles from "../Definicoes.module.css";

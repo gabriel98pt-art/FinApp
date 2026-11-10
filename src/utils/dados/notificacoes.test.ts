@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { CONFIG_PADRAO } from "../constants/configPadrao";
-import type { ConfigConta, DespesaCorrente, DespesaFixa, Parcela } from "../types";
-import type { DadosFatura } from "./fatura";
+import { CONFIG_PADRAO } from "../../constants/configPadrao";
+import type { ConfigConta, DespesaCorrente, DespesaFixa, Parcela } from "../../types";
+import type { DadosFatura } from "../cartoes-e-parcelas/fatura";
 import {
   notificacoesDeFaturas,
   notificacoesDeFixas,

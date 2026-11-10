@@ -58,21 +58,24 @@ import {
   ordenarPorDataDesc,
   rotuloMes,
   somarMeses,
-} from "../utils/calculos";
+} from "../utils/lancamentos/calculos";
 import {
   calcularFatura,
   cicloDaFatura,
   montarDadosFatura,
   pagamentosDaFatura,
-} from "../utils/fatura";
+} from "../utils/cartoes-e-parcelas/fatura";
 import {
   resumosDasContas,
   saldoInicialParaAlvo,
   type DadosContas,
   type ResumoConta,
-} from "../utils/contas";
-import { formatMoney } from "../utils/money";
-import { debitoDaMesmaInstituicao, nomeAtualDoMetodo } from "../utils/instituicoes";
+} from "../utils/cartoes-e-parcelas/contas";
+import { formatMoney } from "../utils/dinheiro/money";
+import {
+  debitoDaMesmaInstituicao,
+  nomeAtualDoMetodo,
+} from "../utils/cartoes-e-parcelas/instituicoes";
 import FluxoImportar from "./Importar";
 import { useImportacao } from "./importar/useImportacao";
 import SecaoParcelas from "./Parcelas";

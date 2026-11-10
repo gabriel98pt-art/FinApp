@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { CATEGORIAS_DESPESA_PADRAO } from "../constants/categorias";
+import { CATEGORIAS_DESPESA_PADRAO } from "../../constants/categorias";
 import {
   PALETA_CATEGORIA,
   PALETA_FALLBACK,

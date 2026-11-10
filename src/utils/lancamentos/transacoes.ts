@@ -27,7 +27,7 @@
 // real que o pagamento criou, e só cai no `diaVencimento` se esse lançamento
 // faltar.
 
-import { cargasProprias } from "./cargasProprias";
+import { cargasProprias } from "../tvde-e-veiculo/cargasProprias";
 import type {
   Cents,
   DadosVeiculo,
@@ -38,10 +38,14 @@ import type {
   Receita,
   Transferencia,
   YearMonth,
-} from "../types";
+} from "../../types";
 import { diaDoMes, mesDe } from "./calculos";
-import { fixaAtivaNoMes, fixaEfetivamentePaga } from "./fatura";
-import { estaEfetivamentePaga, mesesDaParcela, valorDaParcela } from "./parcelas";
+import { fixaAtivaNoMes, fixaEfetivamentePaga } from "../cartoes-e-parcelas/fatura";
+import {
+  estaEfetivamentePaga,
+  mesesDaParcela,
+  valorDaParcela,
+} from "../cartoes-e-parcelas/parcelas";
 
 export type OrigemTransacao =
   "receita" | "despesa" | "fixa" | "parcela" | "transferencia" | "carga" | "despesaVeiculo";

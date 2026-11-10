@@ -11,7 +11,7 @@
 // cima de uma resposta que a camada 1 conseguiu dar — o número calculado aqui
 // vale sempre mais do que texto gerado.
 
-import { cargasProprias } from "./cargasProprias";
+import { cargasProprias } from "../tvde-e-veiculo/cargasProprias";
 import type {
   Cents,
   ConfigConta,
@@ -24,7 +24,7 @@ import type {
   Receita,
   Transferencia,
   YearMonth,
-} from "../types";
+} from "../../types";
 import {
   despesasNosTotais,
   doMes,
@@ -33,27 +33,31 @@ import {
   rotuloMes,
   somarMeses,
   totalDoMes,
-} from "./calculos";
-import { proximosEventos } from "./calendario";
+} from "../lancamentos/calculos";
+import { proximosEventos } from "../datas-e-semanas/calendario";
 import {
   calcularFatura,
   fixaAtivaNoMes,
   fixaEfetivamentePaga,
   montarDadosFatura,
   type DadosFatura,
-} from "./fatura";
-import { contribuicaoFixasMes } from "./despesasFixas";
+} from "../cartoes-e-parcelas/fatura";
+import { contribuicaoFixasMes } from "../lancamentos/despesasFixas";
 import {
   contribuicaoParcelasMes,
   estaEfetivamentePaga,
   mesesDaParcela,
   mesesNaoPagos,
   valorDaParcela,
-} from "./parcelas";
-import { totalCargasMes, totalDespesasVeiculoMes, totalVeiculoMes } from "./veiculo";
-import { formatMoney } from "./money";
-import { nomeAtualDoMetodo } from "./instituicoes";
-import { statusOrcamentoMes } from "./orcamento";
+} from "../cartoes-e-parcelas/parcelas";
+import {
+  totalCargasMes,
+  totalDespesasVeiculoMes,
+  totalVeiculoMes,
+} from "../tvde-e-veiculo/veiculo";
+import { formatMoney } from "../dinheiro/money";
+import { nomeAtualDoMetodo } from "../cartoes-e-parcelas/instituicoes";
+import { statusOrcamentoMes } from "../planeamento/orcamento";
 
 const ACENTOS: Record<string, string> = {
   á: "a",

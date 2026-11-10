@@ -8,14 +8,14 @@ import { describe, expect, test, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ExistenteParaDedup, LinhaAnalisada, LinhaExtrato } from "../types";
-import { analisarLinha } from "../utils/importacao";
+import { analisarLinha } from "../utils/importacao/importacao";
 import { CONFIG_PADRAO } from "../constants/configPadrao";
 import { lista, veiculoVazio } from "../testes/dobras";
 
 vi.mock("../services/firebase", () => ({ db: {}, auth: {} }));
 
 const extrairExtratoPdf = vi.hoisted(() => vi.fn());
-vi.mock("../utils/extrairExtratoPdf", async (importOriginal) => ({
+vi.mock("../utils/importacao/extrairExtratoPdf", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   extrairExtratoPdf,
 }));

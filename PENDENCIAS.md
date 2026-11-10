@@ -219,7 +219,7 @@ Decisão do Gabriel (confirmada com o Gestor antes de mexer): o Início passa a
 somar por FLUXO DE CAIXA — pela data real de cada lançamento —, sem tocar na
 função que Despesas/Metas/Resumo Anual/Copiloto usam (essas continuam com o
 número de cronograma, de propósito). Nova função `despesaRegistradaMes`
-(`utils/resumoMensal.ts`).
+(`utils/lancamentos/resumoMensal.ts`).
 
 **O problema estrutural por baixo**: parcelas já tinham um lançamento-espelho
 com a data real do pagamento (`pagarMesParcela`); despesas fixas (gerais e do

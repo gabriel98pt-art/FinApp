@@ -16,8 +16,8 @@ import {
 } from "../../services/cfgService";
 import { useConfirmar } from "../../hooks/useConfirmar";
 import { mostrarToast } from "../../stores/toastStore";
-import { mensagemDeErroDados } from "../../utils/erroDados";
-import { corDaCategoriaVisual } from "../../utils/categoriaVisual";
+import { mensagemDeErroDados } from "../../utils/dados/erroDados";
+import { corDaCategoriaVisual } from "../../utils/interface/categoriaVisual";
 import type { ConfigConta } from "../../types";
 import styles from "../Definicoes.module.css";
 import Botao from "../../components/Botao";

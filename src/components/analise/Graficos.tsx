@@ -1,8 +1,8 @@
 import { useId } from "react";
-import type { BarraSemana, PontoMes } from "../../utils/analise";
-import { MESES_CURTOS_PT } from "../../utils/calculos";
-import { caminhoSuave, pontosDaSerie, tetoDaEscala } from "../../utils/graficos";
-import { formatMoneyInteiro } from "../../utils/money";
+import type { BarraSemana, PontoMes } from "../../utils/analise/analise";
+import { MESES_CURTOS_PT } from "../../utils/lancamentos/calculos";
+import { caminhoSuave, pontosDaSerie, tetoDaEscala } from "../../utils/analise/graficos";
+import { formatMoneyInteiro } from "../../utils/dinheiro/money";
 import type { Currency } from "../../types";
 import styles from "./Graficos.module.css";
 

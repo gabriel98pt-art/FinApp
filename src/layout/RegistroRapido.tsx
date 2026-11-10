@@ -28,19 +28,19 @@ import { useParcelasStore } from "../stores/parcelasStore";
 import { useVeiculoStore } from "../stores/veiculoStore";
 import { mostrarToast } from "../stores/toastStore";
 import { useUiStore, type TipoRegistro } from "../stores/uiStore";
-import { despesasNosTotais, hojeIso, mesAtual, mesDe } from "../utils/calculos";
-import { corDaCategoriaVisual, corDoIconeSobre } from "../utils/categoriaVisual";
-import { ordenarLocaisPorUso } from "../utils/locais";
-import { CURRENCY_SYMBOLS, formatMoney } from "../utils/money";
-import { nomeAtualDoMetodo } from "../utils/instituicoes";
-import { LIMIAR_PERTO_ORCAMENTO, statusOrcamentoMes } from "../utils/orcamento";
-import { totalDaCompra } from "../utils/parcelas";
+import { despesasNosTotais, hojeIso, mesAtual, mesDe } from "../utils/lancamentos/calculos";
+import { corDaCategoriaVisual, corDoIconeSobre } from "../utils/interface/categoriaVisual";
+import { ordenarLocaisPorUso } from "../utils/tvde-e-veiculo/locais";
+import { CURRENCY_SYMBOLS, formatMoney } from "../utils/dinheiro/money";
+import { nomeAtualDoMetodo } from "../utils/cartoes-e-parcelas/instituicoes";
+import { LIMIAR_PERTO_ORCAMENTO, statusOrcamentoMes } from "../utils/planeamento/orcamento";
+import { totalDaCompra } from "../utils/cartoes-e-parcelas/parcelas";
 import {
   kwhPeloCusto,
   litrosPeloCusto,
   precoKwhDoLocal,
   precoLitroDoLocal,
-} from "../utils/veiculo";
+} from "../utils/tvde-e-veiculo/veiculo";
 
 import styles from "./RegistroRapido.module.css";
 import Botao from "../components/Botao";

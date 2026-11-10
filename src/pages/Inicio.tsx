@@ -19,8 +19,8 @@ import {
 } from "../stores/lancamentosStore";
 import { useParcelasStore } from "../stores/parcelasStore";
 import { useVeiculoStore } from "../stores/veiculoStore";
-import { hojeIso, mesAtual } from "../utils/calculos";
-import { resultadoDoMes } from "../utils/resumoMensal";
+import { hojeIso, mesAtual } from "../utils/lancamentos/calculos";
+import { resultadoDoMes } from "../utils/lancamentos/resumoMensal";
 import styles from "../components/InicioSecoes.module.css";
 import g from "../styles/grelha.module.css";
 import grade from "./Inicio.module.css";

@@ -1,7 +1,7 @@
 // Aritmética monetária (seção 4.2): todo valor vira centavos inteiros antes
 // de somar — nunca somar floats. Funções puras, sem dependência de DOM/Firebase.
 
-import type { Cents, Currency } from "../types";
+import type { Cents, Currency } from "../../types";
 
 export const CURRENCY_SYMBOLS: Record<Currency, string> = {
   EUR: "€",

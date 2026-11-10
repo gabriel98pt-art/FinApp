@@ -7,7 +7,7 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import { posicionarPopover, type PosicaoPopover } from "../utils/popover";
+import { posicionarPopover, type PosicaoPopover } from "../utils/interface/popover";
 import styles from "./Popover.module.css";
 
 /** Caixa pequena ancorada ao elemento que a abriu, como um `<select>` nativo:

@@ -3,21 +3,21 @@
 // `sessao: null` com `status: "autenticado"` faz o useSyncConta não arrancar,
 // então nada toca na rede. Não entra no build de produção.
 import { createRoot } from "react-dom/client";
-import App from "./App";
-import { normalizarConfig } from "./services/cfgService";
-import { useAuthStore } from "./stores/authStore";
-import { useCfgStore } from "./stores/cfgStore";
+import App from "../App";
+import { normalizarConfig } from "../services/cfgService";
+import { useAuthStore } from "../stores/authStore";
+import { useCfgStore } from "../stores/cfgStore";
 import {
   useDespesasFixasStore,
   useDespesasStore,
   useReceitasStore,
   useTransferenciasStore,
-} from "./stores/lancamentosStore";
-import { useParcelasStore } from "./stores/parcelasStore";
-import { useVeiculoStore } from "./stores/veiculoStore";
-import { useEventosStore } from "./stores/eventosStore";
-import { useFundosStore } from "./stores/fundosStore";
-import "./styles/index.css";
+} from "../stores/lancamentosStore";
+import { useParcelasStore } from "../stores/parcelasStore";
+import { useVeiculoStore } from "../stores/veiculoStore";
+import { useEventosStore } from "../stores/eventosStore";
+import { useFundosStore } from "../stores/fundosStore";
+import "../styles/index.css";
 
 const CARTAO = "AB Gold (C)";
 const CONTA = "Conta Principal";

@@ -27,7 +27,7 @@ import type {
   MetodoPagamentoBruto,
   TipoCartao,
   TipoMetodo,
-} from "../types";
+} from "../../types";
 
 /** Os quatro campos antigos, no formato em que vivem na `ConfigConta`. */
 export type CamposLegados = Pick<

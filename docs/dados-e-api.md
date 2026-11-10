@@ -48,7 +48,7 @@ Só o dono lê e escreve: `auth != null && auth.uid === $uid`, em `users/$uid` (
 
 `normalizarConfig(bruto)` · `observarConfig(uid, cb, aoErro)` · `atualizarConfig(uid, mudancas)` · instituições e cartões: `adicionarCartao`, `adicionarMetodo`, `renomearCartao`, `removerCartao`, `definirDiaVencimentoFatura`, `definirDiaFechamentoFatura` · listas: `adicionarItemLista`, `removerItemLista` · aparência: `definirIconeCategoria`, `definirCorCategoria`, `definirCorApp` · orçamento e saldos: `definirOrcamento`, `definirOrcamentoTotal`, `definirSaldoInicial`, `definirFaturaManual` · `definirPreferenciasCopiloto`.
 
-Cascatas (um só `update()` na raiz `fin_v5`, mapa de caminhos montado por `utils/renomear.ts`): `renomearCategoria`, `renomearFonte`, `renomearLocal`. Varrem receitas, despesas, fixas, transferências, parcelas e as coleções do veículo, lidas das stores. Cartão e conta não entram: o lançamento guarda o id do método de pagamento, que não muda; renomear é uma escrita só no nome da instituição.
+Cascatas (um só `update()` na raiz `fin_v5`, mapa de caminhos montado por `utils/dados/renomear.ts`): `renomearCategoria`, `renomearFonte`, `renomearLocal`. Varrem receitas, despesas, fixas, transferências, parcelas e as coleções do veículo, lidas das stores. Cartão e conta não entram: o lançamento guarda o id do método de pagamento, que não muda; renomear é uma escrita só no nome da instituição.
 
 ### `lancamentosService.ts`
 

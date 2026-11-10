@@ -102,4 +102,4 @@ Cada componente tem `.module.css` e, em geral, `.test.tsx`. Todos exportam `defa
 
 - `Paginador` com 1 página: comportamento só deduzido, não lido.
 - `Seletor` importa `Popover` e abre folha ou popover conforme o ecrã: confirmar a regra exata.
-- Props de `AcaoItem`, `Ordem` e `LinhaOrdem`: ver `MenuAcoesItem.tsx` e `utils/ordem.ts`.
+- Props de `AcaoItem`, `Ordem` e `LinhaOrdem`: ver `MenuAcoesItem.tsx` e `utils/lancamentos/ordem.ts`.

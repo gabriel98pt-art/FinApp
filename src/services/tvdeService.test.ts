@@ -8,8 +8,8 @@
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { DadosTvde, Receita, SemanaTvde } from "../types";
-import { calcularSemana } from "../utils/tvde";
-import { hojeIso } from "../utils/calculos";
+import { calcularSemana } from "../utils/tvde-e-veiculo/tvde";
+import { hojeIso } from "../utils/lancamentos/calculos";
 
 let dados: Record<string, unknown> = {};
 let updates: { caminho: string; mudancas: Record<string, unknown> }[] = [];

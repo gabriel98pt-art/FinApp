@@ -9,10 +9,14 @@ import type {
   DespesaCorrente,
   IsoDate,
   YearMonth,
-} from "../types";
+} from "../../types";
 import { cargasProprias } from "./cargasProprias";
-import { despesasNosTotais, mesDe, totalDoMes } from "./calculos";
-import { fixaAtivaNoMes, fixaEfetivamentePaga, mesesPagosComoAutoDebit } from "./fatura";
+import { despesasNosTotais, mesDe, totalDoMes } from "../lancamentos/calculos";
+import {
+  fixaAtivaNoMes,
+  fixaEfetivamentePaga,
+  mesesPagosComoAutoDebit,
+} from "../cartoes-e-parcelas/fatura";
 
 export function totalCargasMes(veiculo: DadosVeiculo, ym: YearMonth): Cents {
   return cargasProprias(veiculo.cargas)

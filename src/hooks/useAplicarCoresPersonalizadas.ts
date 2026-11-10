@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useCfgStore } from "../stores/cfgStore";
 import { useTemaEfetivo } from "./useTemaEfetivo";
-import { hexParaRgb } from "../utils/categoriaVisual";
+import { hexParaRgb } from "../utils/interface/categoriaVisual";
 import type { TokenCorApp } from "../types";
 
 /** Os cinco tokens editáveis em Definições. */

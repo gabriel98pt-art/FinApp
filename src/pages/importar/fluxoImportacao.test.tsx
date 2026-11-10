@@ -11,7 +11,7 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ConfigConta, ExistenteParaDedup, LinhaAnalisada, LinhaExtrato } from "../../types";
 import { CONFIG_PADRAO } from "../../constants/configPadrao";
-import { analisarLinha } from "../../utils/importacao";
+import { analisarLinha } from "../../utils/importacao/importacao";
 import { lista, veiculoVazio } from "../../testes/dobras";
 
 vi.mock("../../services/firebase", () => ({ db: {}, auth: {} }));

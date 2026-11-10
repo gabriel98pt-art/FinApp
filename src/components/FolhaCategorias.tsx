@@ -5,10 +5,10 @@ import CategoriaBolha from "./CategoriaBolha";
 import { useRadiogroupTeclado } from "../hooks/useRadiogroupTeclado";
 import { useCfgStore } from "../stores/cfgStore";
 import type { YearMonth } from "../types";
-import { rotuloMes } from "../utils/calculos";
-import { corDaCategoriaVisual } from "../utils/categoriaVisual";
-import { paradasDonut, type FatiaCategoria } from "../utils/despesaPorCategoria";
-import { formatMoney } from "../utils/money";
+import { rotuloMes } from "../utils/lancamentos/calculos";
+import { corDaCategoriaVisual } from "../utils/interface/categoriaVisual";
+import { paradasDonut, type FatiaCategoria } from "../utils/lancamentos/despesaPorCategoria";
+import { formatMoney } from "../utils/dinheiro/money";
 import styles from "./DonutCategoriaCard.module.css";
 
 type OrdemFatias = "maiorValor" | "menorValor" | "nome";

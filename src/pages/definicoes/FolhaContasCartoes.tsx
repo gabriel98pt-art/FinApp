@@ -14,8 +14,8 @@ import {
 } from "../../services/cfgService";
 import { useConfirmar } from "../../hooks/useConfirmar";
 import { mostrarToast } from "../../stores/toastStore";
-import { mensagemDeErroDados } from "../../utils/erroDados";
-import { localizarMetodo, nomeAtualDoMetodo } from "../../utils/instituicoes";
+import { mensagemDeErroDados } from "../../utils/dados/erroDados";
+import { localizarMetodo, nomeAtualDoMetodo } from "../../utils/cartoes-e-parcelas/instituicoes";
 import type { ConfigConta, TipoCartao } from "../../types";
 import styles from "../Definicoes.module.css";
 

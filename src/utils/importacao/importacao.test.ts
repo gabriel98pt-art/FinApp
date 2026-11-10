@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import type { Abastecimento } from "../types";
-import type { ExistenteParaDedup, LinhaAnalisada, LinhaExtrato, Parcela } from "../types";
+import type { Abastecimento } from "../../types";
+import type { ExistenteParaDedup, LinhaAnalisada, LinhaExtrato, Parcela } from "../../types";
 import {
   analisarLinha,
   aplicarContaATodas,

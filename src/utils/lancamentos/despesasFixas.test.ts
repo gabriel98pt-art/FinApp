@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { DespesaFixa } from "../types";
+import type { DespesaFixa } from "../../types";
 import { contribuicaoFixasMes, totalFixasGeral } from "./despesasFixas";
 
 function fixa(extra: Partial<DespesaFixa> = {}): DespesaFixa {

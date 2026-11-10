@@ -5,7 +5,7 @@
 // valor de multibanco: cada dígito entra pela direita e empurra os outros —
 // "1", "2", "3" dá 0,01 → 0,12 → 1,23. Nunca se escreve ponto nem vírgula.
 
-import type { Cents } from "../types";
+import type { Cents } from "../../types";
 
 /** Teto de segurança: acima disto a aritmética de inteiros do JS deixa de ser
  *  exata, e um dígito a mais passaria a dar um valor errado em silêncio. */

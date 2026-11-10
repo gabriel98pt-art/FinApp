@@ -6,7 +6,7 @@ import {
   corDoIconeSobre,
   iconeDaCategoria,
   inicialDaCategoria,
-} from "../utils/categoriaVisual";
+} from "../utils/interface/categoriaVisual";
 import styles from "./CategoriaBolha.module.css";
 
 /** Círculo colorido com o ícone da categoria (item 19). Sem ícone escolhido,

@@ -15,10 +15,10 @@ import type {
   ResultadoDuplicata,
   StatusDuplicata,
   TipoClassificado,
-} from "../types";
-import { diasEntre, mesDe } from "./calculos";
-import { formatCents } from "./money";
-import { valorDaParcela } from "./parcelas";
+} from "../../types";
+import { diasEntre, mesDe } from "../lancamentos/calculos";
+import { formatCents } from "../dinheiro/money";
+import { valorDaParcela } from "../cartoes-e-parcelas/parcelas";
 
 /** Normaliza uma descrição bancária pra comparação — remove IBANs, referências
  *  Multibanco, acentos, sufixos empresariais etc. Não altera texto exibido,

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { DespesaCorrente, Parcela } from "../types";
+import type { DespesaCorrente, Parcela } from "../../types";
 import { statusOrcamentoMes } from "./orcamento";
 
 const despesas: DespesaCorrente[] = [

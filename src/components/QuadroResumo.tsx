@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { partirValor } from "../utils/partirValor";
+import { partirValor } from "../utils/dinheiro/partirValor";
 import styles from "./QuadroResumo.module.css";
 
 /** A moldura do quadro de resumo. Quem o usa põe lá dentro o número grande

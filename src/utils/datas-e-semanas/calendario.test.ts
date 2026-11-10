@@ -1,5 +1,5 @@
 import { describe, expect, it, test } from "vitest";
-import type { EventoCalendario } from "../types";
+import type { EventoCalendario } from "../../types";
 import {
   diasComEventoNoMes,
   diasDoGrid,
@@ -9,7 +9,7 @@ import {
   rotulosDiasSemana,
   totalEventos,
 } from "./calendario";
-import { somarDias } from "./calculos";
+import { somarDias } from "../lancamentos/calculos";
 
 function evento(extra: Partial<EventoCalendario> = {}): EventoCalendario {
   return { id: "e1", titulo: "Evento", data: "2026-07-15", ...extra };

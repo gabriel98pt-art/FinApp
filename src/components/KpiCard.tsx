@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { COR_DO_TOM, type TomKpi } from "../utils/kpis";
+import { COR_DO_TOM, type TomKpi } from "../utils/planeamento/kpis";
 import styles from "./KpiCard.module.css";
 
 export type { TomKpi };

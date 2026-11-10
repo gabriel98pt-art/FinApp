@@ -17,8 +17,8 @@ import type {
   SemanaTvde,
   YearMonth,
 } from "../types";
-import { calcularSemana, rotuloDaSemana } from "../utils/tvde";
-import { hojeIso } from "../utils/calculos";
+import { calcularSemana, rotuloDaSemana } from "../utils/tvde-e-veiculo/tvde";
+import { hojeIso } from "../utils/lancamentos/calculos";
 
 const raiz = (uid: string) => `users/${uid}/fin_v5/tvde`;
 

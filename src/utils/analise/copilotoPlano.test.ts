@@ -6,8 +6,15 @@
 // uma fatura só porque ela vence depois da virada do mês.
 
 import { describe, expect, test } from "vitest";
-import type { ConfigConta, DespesaCorrente, DespesaFixa, Fundo, Parcela, Receita } from "../types";
-import { CONFIG_PADRAO } from "../constants/configPadrao";
+import type {
+  ConfigConta,
+  DespesaCorrente,
+  DespesaFixa,
+  Fundo,
+  Parcela,
+  Receita,
+} from "../../types";
+import { CONFIG_PADRAO } from "../../constants/configPadrao";
 import type { ContextoCopiloto } from "./copiloto";
 import { progressoFundo, responderPergunta } from "./copiloto";
 import {

@@ -22,10 +22,10 @@ import { useImportacaoStore } from "../../stores/importacaoStore";
 import { useParcelasStore } from "../../stores/parcelasStore";
 import { useVeiculoStore } from "../../stores/veiculoStore";
 import { mostrarToast } from "../../stores/toastStore";
-import { analisarLinha, aplicarContaATodas } from "../../utils/importacao";
-import { parseExtratoCsv } from "../../utils/importacaoParser";
-import { extrairExtratoPdf, LeitorPdfIndisponivel } from "../../utils/extrairExtratoPdf";
-import { montarDadosFatura } from "../../utils/fatura";
+import { analisarLinha, aplicarContaATodas } from "../../utils/importacao/importacao";
+import { parseExtratoCsv } from "../../utils/importacao/importacaoParser";
+import { extrairExtratoPdf, LeitorPdfIndisponivel } from "../../utils/importacao/extrairExtratoPdf";
+import { montarDadosFatura } from "../../utils/cartoes-e-parcelas/fatura";
 import type { ExistenteParaDedup, LinhaAnalisada, LinhaExtrato } from "../../types";
 import type { FiltroImportacao } from "./constantes";
 

@@ -5,7 +5,7 @@ Escrito a partir da leitura do código. Se divergir do código, vale o código: 
 ## Camadas (de baixo para cima)
 
 1. `src/types/`: tipos (`Id`, `Cents`, `IsoDate`, `YearMonth`, `Theme`, `ConfigConta`, `Receita`, `DespesaCorrente`, `Parcela`, `DadosTvde`, `DadosVeiculo`...). `index.ts` reexporta tudo.
-2. `src/constants/` e `src/utils/`: lógica pura, sem React nem Firebase. Valores em cêntimos inteiros. Cascatas de renomear em `utils/renomear.ts`.
+2. `src/constants/` e `src/utils/`: lógica pura, sem React nem Firebase. Valores em cêntimos inteiros. Cascatas de renomear em `utils/dados/renomear.ts`.
 3. `src/services/`: único sítio que fala com o Firebase (`firebase.ts` inicia o SDK). A interface nunca acede ao Firebase nem ao localStorage direto.
 4. `src/stores/`: estado zustand. As stores de dados são espelhos do Realtime Database, alimentadas só por `syncService`.
 5. `src/hooks/`, `src/components/`, `src/layout/`, `src/pages/`: interface.
@@ -57,7 +57,7 @@ telas leem as stores; escrevem pelos serviços (criarReceita, pagarFatura, atual
 
 ## Decisões já tomadas (todas escritas nos comentários do código)
 
-- Dinheiro em cêntimos inteiros (`utils/money.ts`). Nunca `undefined` no RTDB (`semIndefinidos`).
+- Dinheiro em cêntimos inteiros (`utils/dinheiro/money.ts`). Nunca `undefined` no RTDB (`semIndefinidos`).
 - Datas como texto ISO (`YYYY-MM-DD`; meses `YYYY-MM`).
 - Erros registados na própria conta, fora de `fin_v5` (`users/{uid}/erros_app`), sem serviço externo.
 - `initializeAuth` em vez de `getAuth`: o `getAuth` abre um iframe que nunca responde dentro do app nativo e deixava o ecrã vazio. Só há login por e-mail e senha.

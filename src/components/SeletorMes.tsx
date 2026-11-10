@@ -9,7 +9,7 @@ import {
   mesDoAno,
   rotuloMes,
   somarMeses,
-} from "../utils/calculos";
+} from "../utils/lancamentos/calculos";
 import styles from "./SeletorMes.module.css";
 
 export default function SeletorMes({

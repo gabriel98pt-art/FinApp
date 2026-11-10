@@ -1,9 +1,9 @@
 // Funções puras de parcelas (seção 4.3) — comportamento portado do app de
 // referência, sem dependência de Firebase/DOM.
 
-import type { Cents, IsoDate, YearMonth } from "../types";
-import type { Parcela } from "../types";
-import { diaDoMes, somarMeses } from "./calculos";
+import type { Cents, IsoDate, YearMonth } from "../../types";
+import type { Parcela } from "../../types";
+import { diaDoMes, somarMeses } from "../lancamentos/calculos";
 
 /** Todos os meses do plano, do primeiro ao último. */
 export function mesesDaParcela(p: Parcela): YearMonth[] {

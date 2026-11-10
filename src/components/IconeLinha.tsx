@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import { iconePorId } from "../constants/aparenciaCategoria";
 import { useCfgStore } from "../stores/cfgStore";
-import { iconeDaCategoria } from "../utils/categoriaVisual";
+import { iconeDaCategoria } from "../utils/interface/categoriaVisual";
 import styles from "./IconeLinha.module.css";
 
 /** O ícone de 32px das linhas de movimentos (Início, listas de Despesas e

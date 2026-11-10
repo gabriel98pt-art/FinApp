@@ -5,8 +5,8 @@ import BottomSheet from "./BottomSheet";
 import { EstadoVazio } from "./Pagina";
 import { useNotificacoes } from "../hooks/useNotificacoes";
 import { useCfgStore } from "../stores/cfgStore";
-import { formatMoney } from "../utils/money";
-import type { TipoNotificacao } from "../utils/notificacoes";
+import { formatMoney } from "../utils/dinheiro/money";
+import type { TipoNotificacao } from "../utils/dados/notificacoes";
 import estilosHeader from "../layout/Header.module.css";
 import styles from "./NotificacoesSino.module.css";
 

@@ -21,13 +21,22 @@ import type {
   Parcela,
   TipoNotificacao,
   YearMonth,
-} from "../types";
-import { diasEntre } from "./calculos";
-import { calcularFatura, fixaAtivaNoMes, fixaEfetivamentePaga, type DadosFatura } from "./fatura";
-import { diaVencimentoEfetivo, proximoMesEmAberto, valorDaParcela } from "./parcelas";
-import { statusOrcamentoMes } from "./orcamento";
-import { diaDoMes } from "./vencimentos";
-import { nomeAtualDoMetodo } from "./instituicoes";
+} from "../../types";
+import { diasEntre } from "../lancamentos/calculos";
+import {
+  calcularFatura,
+  fixaAtivaNoMes,
+  fixaEfetivamentePaga,
+  type DadosFatura,
+} from "../cartoes-e-parcelas/fatura";
+import {
+  diaVencimentoEfetivo,
+  proximoMesEmAberto,
+  valorDaParcela,
+} from "../cartoes-e-parcelas/parcelas";
+import { statusOrcamentoMes } from "../planeamento/orcamento";
+import { diaDoMes } from "../cartoes-e-parcelas/vencimentos";
+import { nomeAtualDoMetodo } from "../cartoes-e-parcelas/instituicoes";
 
 // Reexportado por conveniência — quem já importava TipoNotificacao daqui
 // (NotificacoesSino.tsx) continua a funcionar sem mudar o import.

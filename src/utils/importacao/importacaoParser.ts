@@ -2,8 +2,8 @@
 // portado de _impCSV/_impCSVLine/_impFindCol/_impDate do financas.html.
 // Bank-agnóstico: detecta o delimitador e acha as colunas pelo cabeçalho.
 
-import type { LinhaExtrato } from "../types";
-import { parseMoney } from "./money";
+import type { LinhaExtrato } from "../../types";
+import { parseMoney } from "../dinheiro/money";
 
 function dividirLinhaCsv(linha: string, delim: string): string[] {
   const res: string[] = [];

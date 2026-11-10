@@ -9,7 +9,7 @@
 //     Se um lançamento novo entrar num ciclo já pago, a fatura volta a mostrar
 //     restante > 0 (reabre de forma visível), em vez de manter valor velho.
 
-import { cargasProprias } from "./cargasProprias";
+import { cargasProprias } from "../tvde-e-veiculo/cargasProprias";
 import type {
   Abastecimento,
   Cents,
@@ -24,10 +24,10 @@ import type {
   Receita,
   Transferencia,
   YearMonth,
-} from "../types";
-import { diaDoMes, mesDe, somarMeses } from "./calculos";
+} from "../../types";
+import { diaDoMes, mesDe, somarMeses } from "../lancamentos/calculos";
 import { mesesDaParcela, valorDaParcela } from "./parcelas";
-import { toCents } from "./money";
+import { toCents } from "../dinheiro/money";
 
 /** Ciclo coberto pela fatura de um mês: o mês civil ANTERIOR inteiro — o
  *  cartão fecha no fim do mês e cobra no seguinte (fatura de julho = gastos

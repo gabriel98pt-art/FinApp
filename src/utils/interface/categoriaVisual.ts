@@ -5,7 +5,7 @@
 // Nada aqui pode lançar: categoria sem entrada nenhuma tem que cair num visual
 // neutro em vez de quebrar a tela.
 
-import type { ConfigConta } from "../types";
+import type { ConfigConta } from "../../types";
 import { corFallbackDaCategoria, corSemanticaDaCategoria } from "./coresCategoria";
 
 /** Cores do ícone dentro da bolha: branco em fundo escuro, quase-preto em

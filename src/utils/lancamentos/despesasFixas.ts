@@ -1,8 +1,12 @@
 // Despesas fixas gerais (aluguel, assinaturas, seguro etc.) — mesmo padrão
 // das fixas do veículo (utils/veiculo.ts), domínio próprio e independente.
 
-import type { Cents, DespesaFixa, IsoDate, YearMonth } from "../types";
-import { fixaAtivaNoMes, fixaEfetivamentePaga, mesesPagosComoAutoDebit } from "./fatura";
+import type { Cents, DespesaFixa, IsoDate, YearMonth } from "../../types";
+import {
+  fixaAtivaNoMes,
+  fixaEfetivamentePaga,
+  mesesPagosComoAutoDebit,
+} from "../cartoes-e-parcelas/fatura";
 
 /** Contribuição das despesas fixas gerais no mês. Mesma regra do veículo
  *  (contribuicaoFixasVeiculoMes, seção "Parte A"):

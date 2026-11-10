@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { VEICULO_VAZIO } from "../constants/veiculoPadrao";
-import type { DespesaCorrente, Parcela } from "../types";
+import { VEICULO_VAZIO } from "../../constants/veiculoPadrao";
+import type { DespesaCorrente, Parcela } from "../../types";
 import {
   entraDinheiro,
   filtrarTransacoes,

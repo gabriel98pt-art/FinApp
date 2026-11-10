@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useCfgStore } from "../stores/cfgStore";
-import { hojeIso, mesAtual } from "../utils/calculos";
-import { todasNotificacoes, type Notificacao } from "../utils/notificacoes";
+import { hojeIso, mesAtual } from "../utils/lancamentos/calculos";
+import { todasNotificacoes, type Notificacao } from "../utils/dados/notificacoes";
 import { useDadosFatura } from "./useDadosFatura";
 
 /** O que está vencido e por pagar, agora. `useDadosFatura` já junta os

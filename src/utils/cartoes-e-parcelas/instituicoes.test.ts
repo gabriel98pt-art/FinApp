@@ -7,8 +7,8 @@
 // RTDB tem testes em `cfgService.test.ts`, que é onde ela é usada.
 
 import { describe, expect, test } from "vitest";
-import type { Instituicao } from "../types";
-import { instituicao } from "../testes/instituicoes";
+import type { Instituicao } from "../../types";
+import { instituicao } from "../../testes/instituicoes";
 import {
   brutoDasInstituicoes,
   camposLegadosDe,

@@ -1,5 +1,5 @@
 import SeletorOrdemFolha from "./SeletorOrdemFolha";
-import { ORDENS, ROTULOS_ORDEM, type LinhaOrdem, type Ordem } from "../utils/ordem";
+import { ORDENS, ROTULOS_ORDEM, type LinhaOrdem, type Ordem } from "../utils/lancamentos/ordem";
 
 const LINHAS: LinhaOrdem<Ordem>[] = ORDENS.map((o) => ({
   tipo: "simples",

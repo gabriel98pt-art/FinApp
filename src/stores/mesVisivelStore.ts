@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { YearMonth } from "../types";
-import { mesAtual } from "../utils/calculos";
+import { mesAtual } from "../utils/lancamentos/calculos";
 
 interface MesVisivelState {
   mes: YearMonth;

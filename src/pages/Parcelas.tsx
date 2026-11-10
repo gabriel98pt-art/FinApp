@@ -17,7 +17,11 @@ import MenuAcoesItem, { type AcaoItem } from "../components/MenuAcoesItem";
 import Seletor from "../components/Seletor";
 import SeletorCategoria from "../components/SeletorCategoria";
 import SeletorOrdemFolha from "../components/SeletorOrdemFolha";
-import { LINHAS_ORDEM_PARCELA, parcelasVisiveis, type OrdemParcela } from "../utils/ordemParcelas";
+import {
+  LINHAS_ORDEM_PARCELA,
+  parcelasVisiveis,
+  type OrdemParcela,
+} from "../utils/cartoes-e-parcelas/ordemParcelas";
 import {
   criarParcela,
   excluirParcela,
@@ -34,10 +38,10 @@ import { useParcelasStore } from "../stores/parcelasStore";
 import { useMesVisivelStore } from "../stores/mesVisivelStore";
 import { mostrarToast } from "../stores/toastStore";
 import type { Cents, Currency, DespesaCorrente, IsoDate, Parcela, YearMonth } from "../types";
-import { hojeIso, mesAtual, rotuloMes } from "../utils/calculos";
-import { formatMoney } from "../utils/money";
-import { nomeAtualDoMetodo } from "../utils/instituicoes";
-import { mensagemDeErroDados } from "../utils/erroDados";
+import { hojeIso, mesAtual, rotuloMes } from "../utils/lancamentos/calculos";
+import { formatMoney } from "../utils/dinheiro/money";
+import { nomeAtualDoMetodo } from "../utils/cartoes-e-parcelas/instituicoes";
+import { mensagemDeErroDados } from "../utils/dados/erroDados";
 import {
   mesesNaoPagos,
   parcelaQuitada,
@@ -46,7 +50,7 @@ import {
   debitoMensalDaParcela,
   valorBaseDaParcela,
   valorQuitacao,
-} from "../utils/parcelas";
+} from "../utils/cartoes-e-parcelas/parcelas";
 import FolhaValoresParcela from "./FolhaValoresParcela";
 import styles from "./Parcelas.module.css";
 import Botao from "../components/Botao";

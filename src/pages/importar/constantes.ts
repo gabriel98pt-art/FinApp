@@ -1,6 +1,6 @@
 import { Check, CircleAlert, Dot, TriangleAlert, type LucideIcon } from "lucide-react";
-import { formatMoney } from "../../utils/money";
-import { somarMeses } from "../../utils/calculos";
+import { formatMoney } from "../../utils/dinheiro/money";
+import { somarMeses } from "../../utils/lancamentos/calculos";
 import type {
   Confianca,
   Currency,

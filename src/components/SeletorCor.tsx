@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import BottomSheet from "./BottomSheet";
 import { CORES_CATEGORIA } from "../constants/aparenciaCategoria";
-import { corDoIconeSobre, razaoContraste } from "../utils/categoriaVisual";
+import { corDoIconeSobre, razaoContraste } from "../utils/interface/categoriaVisual";
 import styles from "./SeletorAparencia.module.css";
 import Botao from "./Botao";
 

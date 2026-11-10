@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { molaAssentou, passoMola, rubberBand } from "../utils/spring";
+import { molaAssentou, passoMola, rubberBand } from "../utils/interface/spring";
 import { checarVersaoNova } from "../stores/pwaStore";
 
 // Puxar do topo para recarregar — reforço manual do usePwaUpdate, para quando

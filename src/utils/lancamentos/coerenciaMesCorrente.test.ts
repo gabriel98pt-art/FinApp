@@ -13,9 +13,9 @@
 // que ela chegou ao usuário.
 
 import { describe, expect, test } from "vitest";
-import type { DadosVeiculo, DespesaCorrente, Parcela } from "../types";
+import type { DadosVeiculo, DespesaCorrente, Parcela } from "../../types";
 import { despesaPorCategoriaMes } from "./despesaPorCategoria";
-import { gastosDaCategoriaMes, statusOrcamentoMes } from "./orcamento";
+import { gastosDaCategoriaMes, statusOrcamentoMes } from "../planeamento/orcamento";
 import { despesaRealizadaMes } from "./resumoMensal";
 import { transacoesDoMes } from "./transacoes";
 

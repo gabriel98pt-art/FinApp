@@ -72,7 +72,7 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
-import { PALETA_CATEGORIA, VERDE_RECEITA } from "../utils/coresCategoria";
+import { PALETA_CATEGORIA, VERDE_RECEITA } from "../utils/interface/coresCategoria";
 
 /** ~40 ícones de linha do `lucide-react` para finanças pessoais, agrupados por
  *  tema (a ordem da lista é a ordem da grade: comida, casa, carro, saúde,

@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { rotuloDaSemana, type Semana } from "../utils/semanas";
+import { rotuloDaSemana, type Semana } from "../utils/datas-e-semanas/semanas";
 import styles from "../components/SeletorMes.module.css";
 
 /** Navegação entre as semanas do mês exibido (item 10) — mesmo padrão visual

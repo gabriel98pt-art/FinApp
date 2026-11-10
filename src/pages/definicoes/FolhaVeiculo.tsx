@@ -11,7 +11,7 @@ import {
   definirIconeCategoria,
 } from "../../services/cfgService";
 import { mostrarToast } from "../../stores/toastStore";
-import { corDaCategoriaVisual, iconeDaCategoria } from "../../utils/categoriaVisual";
+import { corDaCategoriaVisual, iconeDaCategoria } from "../../utils/interface/categoriaVisual";
 import { TIPOS_VEICULO, rotuloTipoVeiculo } from "../../constants/veiculoPadrao";
 import type { ConfigConta, TipoVeiculo } from "../../types";
 import styles from "../Definicoes.module.css";

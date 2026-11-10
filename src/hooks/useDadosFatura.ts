@@ -7,7 +7,7 @@ import {
 } from "../stores/lancamentosStore";
 import { useParcelasStore } from "../stores/parcelasStore";
 import { useVeiculoStore } from "../stores/veiculoStore";
-import { montarDadosFatura, type DadosFatura } from "../utils/fatura";
+import { montarDadosFatura, type DadosFatura } from "../utils/cartoes-e-parcelas/fatura";
 
 /** `DadosFatura` pronto pra quem só precisa DELE — lê os 6 stores sozinho.
  *  Quem já lê alguns desses stores por outro motivo (a maioria das telas que

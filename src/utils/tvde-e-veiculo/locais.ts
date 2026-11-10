@@ -4,7 +4,7 @@
 // quase sempre em casa via "Casa" no meio de uma dúzia de postos de estrada
 // usados uma vez cada.
 
-import type { Abastecimento } from "../types";
+import type { Abastecimento } from "../../types";
 
 /**
  * Reordena `opcoes` pelo uso no histórico: primeiro os locais mais usados,

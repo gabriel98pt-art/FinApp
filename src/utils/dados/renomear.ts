@@ -23,7 +23,7 @@ import type {
   Parcela,
   Receita,
   Transferencia,
-} from "../types";
+} from "../../types";
 
 /** Caminho → valor novo, relativo a `users/{uid}/fin_v5`. */
 export type PatchRenomear = Record<string, unknown>;

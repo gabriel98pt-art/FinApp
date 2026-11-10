@@ -19,9 +19,9 @@
 //     por coordenada Y (ordenados por X dentro da linha) e entrega esse texto
 //     ao parser de texto livre que já existe.
 
-import type { LinhaExtrato } from "../types";
+import type { LinhaExtrato } from "../../types";
 import { parseExtratoTextoLivre } from "./importacaoParser";
-import { parseMoney } from "./money";
+import { parseMoney } from "../dinheiro/money";
 
 /** Um item de texto do PDF.js reduzido ao que interessa aqui. */
 export interface ItemTexto {

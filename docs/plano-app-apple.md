@@ -198,7 +198,7 @@ nativos visíveis. Os três de melhor relação esforço/valor:
 1. **Face ID** para abrir o app (é dado financeiro — é expectativa normal), com a
    sessão guardada no Keychain em vez do armazenamento do browser.
 2. **Notificações locais** para fatura a vencer, a funcionar com o app fechado
-   (reaproveita a lógica de `utils/notificacoes.ts` que já existe).
+   (reaproveita a lógica de `utils/dados/notificacoes.ts` que já existe).
 3. **Câmara** para fotografar recibo — pode ficar na versão simples (guarda a foto
    junto do lançamento) sem leitura automática.
 

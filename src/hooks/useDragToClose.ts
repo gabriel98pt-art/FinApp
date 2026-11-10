@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { molaAssentou, passoMola, projetarMomentum, rubberBand } from "../utils/spring";
+import { molaAssentou, passoMola, projetarMomentum, rubberBand } from "../utils/interface/spring";
 
 // Pilha de animação da folha inferior — física de mola real (seção 6), porta
 // do financas.html (linhas ~9103-9200).

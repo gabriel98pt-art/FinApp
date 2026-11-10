@@ -20,7 +20,7 @@ import { useMesVisivelStore } from "../stores/mesVisivelStore";
 import { useParcelasStore } from "../stores/parcelasStore";
 import { useVeiculoStore } from "../stores/veiculoStore";
 import { mostrarToast } from "../stores/toastStore";
-import { calcularFatura, montarDadosFatura } from "../utils/fatura";
+import { calcularFatura, montarDadosFatura } from "../utils/cartoes-e-parcelas/fatura";
 import {
   naJanela,
   porDia,
@@ -31,7 +31,7 @@ import {
   vencimentosDeParcelas,
   type TipoVencimento,
   type Vencimento,
-} from "../utils/vencimentos";
+} from "../utils/cartoes-e-parcelas/vencimentos";
 import {
   diasDoGrid,
   eventosComValor,
@@ -40,10 +40,10 @@ import {
   proximosEventos,
   rotulosDiasSemana,
   totalEventos,
-} from "../utils/calendario";
-import { hojeIso, mesAtual, rotuloMes, somarDias, somarMeses } from "../utils/calculos";
-import { formatMoney } from "../utils/money";
-import { nomeAtualDoMetodo } from "../utils/instituicoes";
+} from "../utils/datas-e-semanas/calendario";
+import { hojeIso, mesAtual, rotuloMes, somarDias, somarMeses } from "../utils/lancamentos/calculos";
+import { formatMoney } from "../utils/dinheiro/money";
+import { nomeAtualDoMetodo } from "../utils/cartoes-e-parcelas/instituicoes";
 import type { Cents, YearMonth } from "../types";
 import g from "../styles/grelha.module.css";
 import styles from "./Calendario.module.css";

@@ -7,9 +7,9 @@ import MenuAcoesItem from "./MenuAcoesItem";
 import Paginador from "./Paginador";
 import { EstadoVazio } from "./Pagina";
 import type { Cents, Currency, Id, IsoDate } from "../types";
-import { agruparPorDia, rotuloDoDia } from "../utils/agruparPorDia";
-import { total as somar } from "../utils/calculos";
-import { formatMoney } from "../utils/money";
+import { agruparPorDia, rotuloDoDia } from "../utils/lancamentos/agruparPorDia";
+import { total as somar } from "../utils/lancamentos/calculos";
+import { formatMoney } from "../utils/dinheiro/money";
 import styles from "./ListaLancamentos.module.css";
 import Botao from "./Botao";
 

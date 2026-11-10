@@ -7,12 +7,12 @@
 // + parcela da TV de 100 em débito automático. Devido 150.
 
 import { describe, expect, test } from "vitest";
-import { CONFIG_PADRAO } from "../constants/configPadrao";
-import type { ConfigConta, DadosVeiculo, DespesaCorrente, Parcela } from "../types";
-import { analisarMes, type DadosAnalise } from "./analise";
+import { CONFIG_PADRAO } from "../../constants/configPadrao";
+import type { ConfigConta, DadosVeiculo, DespesaCorrente, Parcela } from "../../types";
+import { analisarMes, type DadosAnalise } from "../analise/analise";
 import { resumoDaConta } from "./contas";
-import { poupancaMeses } from "./metas";
-import { resultadoDoMes } from "./resumoMensal";
+import { poupancaMeses } from "../planeamento/metas";
+import { resultadoDoMes } from "../lancamentos/resumoMensal";
 
 const veiculo: DadosVeiculo = { cargas: [], despesas: [], despesasFixas: [], quilometragem: [] };
 const cfg: ConfigConta = {

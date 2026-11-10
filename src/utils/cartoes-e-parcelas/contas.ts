@@ -25,7 +25,7 @@
 // já pago por FORA da fatura (ver `pagarMesParcela`) é excluído de
 // `correntesMes`, mesma razão do espelho de fixa.
 
-import { cargasProprias } from "./cargasProprias";
+import { cargasProprias } from "../tvde-e-veiculo/cargasProprias";
 import type {
   Abastecimento,
   Cents,
@@ -39,8 +39,8 @@ import type {
   TipoCartao,
   Transferencia,
   YearMonth,
-} from "../types";
-import { mesDe } from "./calculos";
+} from "../../types";
+import { mesDe } from "../lancamentos/calculos";
 import { fixaAtivaNoMes, fixaEfetivamentePaga, mesesPagosComoAutoDebit } from "./fatura";
 import { mesesDaParcela, valorDaParcela } from "./parcelas";
 

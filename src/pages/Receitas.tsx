@@ -7,8 +7,13 @@ import ListaLancamentos from "../components/ListaLancamentos";
 import SeletorOrdem from "../components/SeletorOrdem";
 import SeletorSemana from "../components/SeletorSemana";
 import SeletorVisao from "../components/SeletorVisao";
-import { compararPorOrdem, ordemPorData, type Ordem } from "../utils/ordem";
-import { indiceDaSemana, naSemana, rotuloDaSemana, semanasDoMes } from "../utils/semanas";
+import { compararPorOrdem, ordemPorData, type Ordem } from "../utils/lancamentos/ordem";
+import {
+  indiceDaSemana,
+  naSemana,
+  rotuloDaSemana,
+  semanasDoMes,
+} from "../utils/datas-e-semanas/semanas";
 import { removerReceita } from "../services/lancamentosService";
 import { useConfirmar } from "../hooks/useConfirmar";
 import { useUidSessao } from "../hooks/useUidSessao";
@@ -32,8 +37,8 @@ import {
   total,
   totalDoMes,
   variacaoMensal,
-} from "../utils/calculos";
-import { formatMoney, semQuebra } from "../utils/money";
+} from "../utils/lancamentos/calculos";
+import { formatMoney, semQuebra } from "../utils/dinheiro/money";
 import styles from "./Receitas.module.css";
 
 export default function Receitas() {

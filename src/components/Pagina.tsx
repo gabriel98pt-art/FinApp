@@ -1,7 +1,7 @@
 import { Children, useId, type ReactElement, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { useCfgStore } from "../stores/cfgStore";
-import { chaveEmDestaque, COR_DO_TOM } from "../utils/kpis";
+import { chaveEmDestaque, COR_DO_TOM } from "../utils/planeamento/kpis";
 import type { PropsKpi } from "./KpiCard";
 import QuadroResumo, { NotaDoQuadro, ValorGrande } from "./QuadroResumo";
 import styles from "./Pagina.module.css";

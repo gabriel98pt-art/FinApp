@@ -7,9 +7,9 @@
 // em variável de ambiente do servidor. Qualquer coisa que chegue ao bundle
 // chega também a quem abrir as ferramentas de programador.
 
-import type { ContextoCopiloto } from "../utils/copiloto";
-import { escaparHtml } from "../utils/copiloto";
-import { montarResumoParaIA } from "../utils/copilotoResumo";
+import type { ContextoCopiloto } from "../utils/analise/copiloto";
+import { escaparHtml } from "../utils/analise/copiloto";
+import { montarResumoParaIA } from "../utils/analise/copilotoResumo";
 import { auth } from "./firebase";
 
 /** A ÚNICA mensagem de insucesso da camada 2.

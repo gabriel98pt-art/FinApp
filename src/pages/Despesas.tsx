@@ -13,8 +13,13 @@ import Seletor from "../components/Seletor";
 import SeletorCategoria from "../components/SeletorCategoria";
 import SeletorOrdem from "../components/SeletorOrdem";
 import SeletorSemana from "../components/SeletorSemana";
-import { compararPorOrdem, ordemPorData, type Ordem } from "../utils/ordem";
-import { indiceDaSemana, naSemana, rotuloDaSemana, semanasDoMes } from "../utils/semanas";
+import { compararPorOrdem, ordemPorData, type Ordem } from "../utils/lancamentos/ordem";
+import {
+  indiceDaSemana,
+  naSemana,
+  rotuloDaSemana,
+  semanasDoMes,
+} from "../utils/datas-e-semanas/semanas";
 import {
   alternarPagoDespesaFixa,
   atualizarDespesa,
@@ -47,16 +52,19 @@ import {
   somarMeses,
   total,
   variacaoMensal,
-} from "../utils/calculos";
-import { fixaAtivaNoMes, fixaEfetivamentePaga } from "../utils/fatura";
-import { LIMIAR_PERTO_ORCAMENTO, statusOrcamentoMes } from "../utils/orcamento";
-import { liquidoDaDespesa } from "../utils/reembolsos";
-import { despesaRealizadaMes, primeiroMesComDespesa } from "../utils/resumoMensal";
-import { despesaPorCategoriaMes, maiorCategoriaRelevante } from "../utils/despesaPorCategoria";
-import { formatMoney, semQuebra } from "../utils/money";
-import { nomeAtualDoMetodo } from "../utils/instituicoes";
+} from "../utils/lancamentos/calculos";
+import { fixaAtivaNoMes, fixaEfetivamentePaga } from "../utils/cartoes-e-parcelas/fatura";
+import { LIMIAR_PERTO_ORCAMENTO, statusOrcamentoMes } from "../utils/planeamento/orcamento";
+import { liquidoDaDespesa } from "../utils/lancamentos/reembolsos";
+import { despesaRealizadaMes, primeiroMesComDespesa } from "../utils/lancamentos/resumoMensal";
+import {
+  despesaPorCategoriaMes,
+  maiorCategoriaRelevante,
+} from "../utils/lancamentos/despesaPorCategoria";
+import { formatMoney, semQuebra } from "../utils/dinheiro/money";
+import { nomeAtualDoMetodo } from "../utils/cartoes-e-parcelas/instituicoes";
 import type { Cents, DespesaFixa, Id } from "../types";
-import { idAba, idPainelAba } from "../utils/abas";
+import { idAba, idPainelAba } from "../utils/interface/abas";
 import styles from "./Despesas.module.css";
 import Botao from "../components/Botao";
 

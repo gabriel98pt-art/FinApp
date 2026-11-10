@@ -30,7 +30,7 @@ import { useMesVisivelStore } from "../stores/mesVisivelStore";
 import { useVeiculoStore } from "../stores/veiculoStore";
 import { mostrarToast } from "../stores/toastStore";
 import type { Cents, SemanaTvde } from "../types";
-import { hojeIso, mesAtual, rotuloMes } from "../utils/calculos";
+import { hojeIso, mesAtual, rotuloMes } from "../utils/lancamentos/calculos";
 import {
   calcularSemana,
   dadosPorMes,
@@ -41,10 +41,10 @@ import {
   rotuloDoPeriodo,
   semanaDeHoje,
   totaisPerformance,
-} from "../utils/tvde";
-import { idAba, idPainelAba } from "../utils/abas";
-import { nomeAtualDoMetodo } from "../utils/instituicoes";
-import { semQuebra } from "../utils/money";
+} from "../utils/tvde-e-veiculo/tvde";
+import { idAba, idPainelAba } from "../utils/interface/abas";
+import { nomeAtualDoMetodo } from "../utils/cartoes-e-parcelas/instituicoes";
+import { semQuebra } from "../utils/dinheiro/money";
 import styles from "./Tvde.module.css";
 
 // Moeda FIXA em EUR (seção 4.4) — este módulo NÃO segue a moeda da conta.

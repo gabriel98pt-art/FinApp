@@ -99,7 +99,7 @@ Fonte do sistema (`-apple-system` e afins), `tabular-nums` em todo o `body`. Tra
 | `--dur-enter-lg` | 0,5 s                         | Barras de orçamento e metas a crescer      |
 | `--veu`          | `rgba(0,0,0,0.45)`            | Véu único atrás de folhas e diálogos       |
 
-Convenção: o estado base de um overlay usa `--ease-exit`/`--dur-exit`; o estado aberto usa `--ease-enter`/`--dur-enter`. Sem ressalto em nada, exceto a folha ao soltar um arrasto (mola em JS, `utils/spring.ts`). Folha e diálogo levam o véu com `blur(4px)`.
+Convenção: o estado base de um overlay usa `--ease-exit`/`--dur-exit`; o estado aberto usa `--ease-enter`/`--dur-enter`. Sem ressalto em nada, exceto a folha ao soltar um arrasto (mola em JS, `utils/interface/spring.ts`). Folha e diálogo levam o véu com `blur(4px)`.
 
 `prefers-reduced-motion`: não há regra global; cada componente animado tem as suas regras no próprio módulo (a folha, o menu e o toast passam a só-opacidade; o indicador do botão passa a pulsar). O arrasto direto de uma folha não é decoração e não pode ser anulado por regra genérica. `prefers-reduced-transparency`: vidro e material ficam sólidos e sem blur.
 

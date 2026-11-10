@@ -1,9 +1,13 @@
 // Orçamento vs. realizado por categoria (seção 4.8) — função pura.
 
-import type { Cents, DespesaCorrente, IsoDate, Parcela, YearMonth } from "../types";
-import { despesasNosTotais, doMes } from "./calculos";
-import { estaEfetivamentePaga, mesesDaParcela, valorDaParcela } from "./parcelas";
-import { filtrarTransacoes, transacoesDoMes, type Transacao } from "./transacoes";
+import type { Cents, DespesaCorrente, IsoDate, Parcela, YearMonth } from "../../types";
+import { despesasNosTotais, doMes } from "../lancamentos/calculos";
+import {
+  estaEfetivamentePaga,
+  mesesDaParcela,
+  valorDaParcela,
+} from "../cartoes-e-parcelas/parcelas";
+import { filtrarTransacoes, transacoesDoMes, type Transacao } from "../lancamentos/transacoes";
 
 export interface StatusOrcamento {
   categoria: string;

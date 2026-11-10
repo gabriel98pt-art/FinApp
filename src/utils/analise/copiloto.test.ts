@@ -1,6 +1,13 @@
 import { describe, expect, test } from "vitest";
-import type { ConfigConta, DespesaCorrente, DespesaFixa, Fundo, Parcela, Receita } from "../types";
-import { CONFIG_PADRAO } from "../constants/configPadrao";
+import type {
+  ConfigConta,
+  DespesaCorrente,
+  DespesaFixa,
+  Fundo,
+  Parcela,
+  Receita,
+} from "../../types";
+import { CONFIG_PADRAO } from "../../constants/configPadrao";
 import {
   categoriasAcimaDaMedia,
   categoriasDoMes,
@@ -13,7 +20,7 @@ import {
   totaisDoMes,
   type ContextoCopiloto,
 } from "./copiloto";
-import { despesaRealizadaMes } from "./resumoMensal";
+import { despesaRealizadaMes } from "../lancamentos/resumoMensal";
 
 function ctx(extra: Partial<ContextoCopiloto> = {}): ContextoCopiloto {
   return {

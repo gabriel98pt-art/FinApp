@@ -1,4 +1,4 @@
-import { iniciaisDe } from "../utils/perfil";
+import { iniciaisDe } from "../utils/dados/perfil";
 import styles from "./Avatar.module.css";
 
 /** O avatar da pessoa: a foto, ou as iniciais do nome (sem nome, a 1.ª letra do

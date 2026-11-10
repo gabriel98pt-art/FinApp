@@ -16,8 +16,8 @@ import type {
   IsoDate,
   Receita,
   YearMonth,
-} from "../types";
-import { resultadoDoMes } from "./resumoMensal";
+} from "../../types";
+import { resultadoDoMes } from "../lancamentos/resumoMensal";
 
 /** Fallback do app de referência: `S.cfg.sgoal || 500` — meta padrão de
  *  50000 centavos quando a conta não configurou nenhuma. */

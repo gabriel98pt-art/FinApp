@@ -5,9 +5,9 @@ import { useCfgStore } from "../stores/cfgStore";
 import { useDespesasFixasStore, useDespesasStore } from "../stores/lancamentosStore";
 import { useMesVisivelStore } from "../stores/mesVisivelStore";
 import { useVeiculoStore } from "../stores/veiculoStore";
-import { hojeIso, mesAtual } from "../utils/calculos";
-import { despesaPorCategoriaRegistradaMes } from "../utils/despesaPorCategoria";
-import { formatMoney } from "../utils/money";
+import { hojeIso, mesAtual } from "../utils/lancamentos/calculos";
+import { despesaPorCategoriaRegistradaMes } from "../utils/lancamentos/despesaPorCategoria";
+import { formatMoney } from "../utils/dinheiro/money";
 import styles from "./InicioSecoes.module.css";
 import Botao from "./Botao";
 

@@ -24,7 +24,7 @@ import type {
 } from "../types";
 import type { TipoCartao } from "../types";
 import { CONFIG_PADRAO } from "../constants/configPadrao";
-import { fotoValida, nomeLimpo } from "../utils/perfil";
+import { fotoValida, nomeLimpo } from "../utils/dados/perfil";
 import {
   brutoDasInstituicoes,
   camposLegadosDe,
@@ -35,7 +35,7 @@ import {
   localizarMetodo,
   semMetodo,
   sintetizarInstituicoes,
-} from "../utils/instituicoes";
+} from "../utils/cartoes-e-parcelas/instituicoes";
 import {
   patchRenomearCategoria,
   patchRenomearFonte,
@@ -43,7 +43,7 @@ import {
   validarNomeNovo,
   type DadosRenomear,
   type ListaCategoria,
-} from "../utils/renomear";
+} from "../utils/dados/renomear";
 
 const caminho = (uid: string, sufixo = "") => `users/${uid}/fin_v5/cfg${sufixo}`;
 

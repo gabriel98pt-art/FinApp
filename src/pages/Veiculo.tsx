@@ -48,12 +48,17 @@ import { useMesVisivelStore } from "../stores/mesVisivelStore";
 import { mostrarToast } from "../stores/toastStore";
 import { useUiStore } from "../stores/uiStore";
 import { useVeiculoStore } from "../stores/veiculoStore";
-import { hojeIso, mesAtual, mesDe, rotuloMes } from "../utils/calculos";
-import { formatMoney } from "../utils/money";
-import { nomeAtualDoMetodo } from "../utils/instituicoes";
-import { mensagemDeErroDados } from "../utils/erroDados";
-import { fixaAtivaNoMes, fixaEfetivamentePaga } from "../utils/fatura";
-import { indiceDaSemana, naSemana, rotuloDaSemana, semanasDoMes } from "../utils/semanas";
+import { hojeIso, mesAtual, mesDe, rotuloMes } from "../utils/lancamentos/calculos";
+import { formatMoney } from "../utils/dinheiro/money";
+import { nomeAtualDoMetodo } from "../utils/cartoes-e-parcelas/instituicoes";
+import { mensagemDeErroDados } from "../utils/dados/erroDados";
+import { fixaAtivaNoMes, fixaEfetivamentePaga } from "../utils/cartoes-e-parcelas/fatura";
+import {
+  indiceDaSemana,
+  naSemana,
+  rotuloDaSemana,
+  semanasDoMes,
+} from "../utils/datas-e-semanas/semanas";
 import {
   kwhPeloCusto,
   litrosPeloCusto,
@@ -62,10 +67,10 @@ import {
   totalCargasMes,
   totalDespesasVeiculoMes,
   totalVeiculoMes,
-} from "../utils/veiculo";
+} from "../utils/tvde-e-veiculo/veiculo";
 import type { Abastecimento, Cents, DespesaFixa, DespesaVeiculo, Id, RegistroKm } from "../types";
-import { idAba, idPainelAba } from "../utils/abas";
-import { cargasProprias } from "../utils/cargasProprias";
+import { idAba, idPainelAba } from "../utils/interface/abas";
+import { cargasProprias } from "../utils/tvde-e-veiculo/cargasProprias";
 import styles from "./Veiculo.module.css";
 import Botao from "../components/Botao";
 import { rotuloTipoVeiculo } from "../constants/veiculoPadrao";

@@ -1,6 +1,12 @@
 import { create } from "zustand";
 import { capturarEstadoAtual, restaurarEstado } from "../services/historicoService";
-import { desfazer, empilhar, pilhaVazia, refazer, type HistoricoStack } from "../utils/historico";
+import {
+  desfazer,
+  empilhar,
+  pilhaVazia,
+  refazer,
+  type HistoricoStack,
+} from "../utils/planeamento/historico";
 import { mostrarToast } from "./toastStore";
 
 interface HistoricoState {

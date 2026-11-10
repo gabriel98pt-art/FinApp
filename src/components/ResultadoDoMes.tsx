@@ -1,6 +1,6 @@
 import { useCfgStore } from "../stores/cfgStore";
 import type { Cents, Currency } from "../types";
-import { CURRENCY_SYMBOLS, formatCents, formatMoney } from "../utils/money";
+import { CURRENCY_SYMBOLS, formatCents, formatMoney } from "../utils/dinheiro/money";
 import QuadroResumo, { NotaDoQuadro, ValorGrande } from "./QuadroResumo";
 import styles from "./ResultadoDoMes.module.css";
 

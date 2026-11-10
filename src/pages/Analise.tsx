@@ -22,9 +22,9 @@ import {
   type Comparacao,
   type PeriodoAnalise,
   type Variacao,
-} from "../utils/analise";
-import { hojeIso, mesAtual, MESES_CURTOS_PT, nomeDoMes } from "../utils/calculos";
-import { formatMoneyInteiro, formatMoneySinal } from "../utils/money";
+} from "../utils/analise/analise";
+import { hojeIso, mesAtual, MESES_CURTOS_PT, nomeDoMes } from "../utils/lancamentos/calculos";
+import { formatMoneyInteiro, formatMoneySinal } from "../utils/dinheiro/money";
 import g from "../styles/grelha.module.css";
 import segmentado from "../styles/segmentado.module.css";
 import styles from "./Analise.module.css";

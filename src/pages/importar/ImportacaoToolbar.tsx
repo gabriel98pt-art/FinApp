@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 import Seletor from "../../components/Seletor";
-import { nomeAtualDoMetodo } from "../../utils/instituicoes";
+import { nomeAtualDoMetodo } from "../../utils/cartoes-e-parcelas/instituicoes";
 import type { ConfigConta } from "../../types";
 import styles from "../Importar.module.css";
 import Botao from "../../components/Botao";

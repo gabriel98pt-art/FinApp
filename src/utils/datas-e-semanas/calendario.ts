@@ -1,8 +1,8 @@
 // Funções puras do Calendário (seção 3) — usadas pela tela e pelo intent de
 // calendário do Copiloto (mesma janela de "próximos 7 dias").
 
-import type { Cents, EventoCalendario, IsoDate, YearMonth } from "../types";
-import { mesDe, somarDias } from "./calculos";
+import type { Cents, EventoCalendario, IsoDate, YearMonth } from "../../types";
+import { mesDe, somarDias } from "../lancamentos/calculos";
 
 /** Rótulos das colunas do grid — domingo primeiro, como `Date#getDay()`. Serve
  *  de referência fixa para `rotulosDiasSemana` girar. */

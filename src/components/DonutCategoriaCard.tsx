@@ -7,10 +7,13 @@ import { useCfgStore } from "../stores/cfgStore";
 import { useDespesasFixasStore, useDespesasStore } from "../stores/lancamentosStore";
 import { useMesVisivelStore } from "../stores/mesVisivelStore";
 import { useVeiculoStore } from "../stores/veiculoStore";
-import { hojeIso, mesAtual, rotuloMes } from "../utils/calculos";
-import { corDaCategoriaVisual } from "../utils/categoriaVisual";
-import { despesaPorCategoriaRegistradaMes, paradasDonut } from "../utils/despesaPorCategoria";
-import { formatMoney } from "../utils/money";
+import { hojeIso, mesAtual, rotuloMes } from "../utils/lancamentos/calculos";
+import { corDaCategoriaVisual } from "../utils/interface/categoriaVisual";
+import {
+  despesaPorCategoriaRegistradaMes,
+  paradasDonut,
+} from "../utils/lancamentos/despesaPorCategoria";
+import { formatMoney } from "../utils/dinheiro/money";
 import styles from "./DonutCategoriaCard.module.css";
 
 /** Donut de despesas por categoria do mês (seção 7 / dashboard do app de

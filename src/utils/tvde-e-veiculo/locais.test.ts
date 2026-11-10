@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Abastecimento } from "../types";
+import type { Abastecimento } from "../../types";
 import { ordenarLocaisPorUso } from "./locais";
 
 function carga(local: string, data: string): Abastecimento {

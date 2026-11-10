@@ -8,7 +8,7 @@
 
 import { describe, expect, test } from "vitest";
 import { CORES_CATEGORIA, CORES_FONTE_RECEITA } from "./aparenciaCategoria";
-import { VERDE_RECEITA } from "../utils/coresCategoria";
+import { VERDE_RECEITA } from "../utils/interface/coresCategoria";
 
 describe("CORES_FONTE_RECEITA", () => {
   test("inclui o verde de Receita", () => {

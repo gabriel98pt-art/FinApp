@@ -6,11 +6,11 @@ import type {
   Parcela,
   Receita,
   Transferencia,
-} from "../types";
+} from "../../types";
 import { analisarMes, primeiroMesDeDados, variarContraMedia, type DadosAnalise } from "./analise";
-import { mediaDeMeses, receitasNosTotais, totalDoMes } from "./calculos";
-import { calcularMetaMensal, taxaPoupanca } from "./metas";
-import { despesaRegistradaMes, resultadoDoMes } from "./resumoMensal";
+import { mediaDeMeses, receitasNosTotais, totalDoMes } from "../lancamentos/calculos";
+import { calcularMetaMensal, taxaPoupanca } from "../planeamento/metas";
+import { despesaRegistradaMes, resultadoDoMes } from "../lancamentos/resumoMensal";
 
 const VAZIO_VEICULO: DadosVeiculo = {
   cargas: [],

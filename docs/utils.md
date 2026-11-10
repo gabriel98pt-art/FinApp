@@ -2,7 +2,7 @@
 
 Escrito a partir da leitura do código. Se divergir do código, vale o código: corrija o documento.
 
-Funções puras: sem React, sem Firebase, sem DOM (as exceções estão assinaladas). Dinheiro em cêntimos inteiros (`Cents`). A maioria tem `.test.ts` ao lado. `src/utils/` é uma pasta plana (sem subpastas). Alguns comentários citam «item X» ou «seção N» (pedidos numerados do dono e secções do spec antigo, que está fora do git): ver `glossario.md`. Antes de criar uma função nova, procurar aqui.
+Funções puras: sem React, sem Firebase, sem DOM (as exceções estão assinaladas). Dinheiro em cêntimos inteiros (`Cents`). A maioria tem `.test.ts` ao lado. `src/utils/` está dividida em pastas por assunto (dinheiro, datas-e-semanas, cartoes-e-parcelas, lancamentos, planeamento, analise, importacao, tvde-e-veiculo, dados, interface); os caminhos abaixo indicam a pasta. (Antes era plana, sem subpastas). Alguns comentários citam «item X» ou «seção N» (pedidos numerados do dono e secções do spec antigo, que está fora do git): ver `glossario.md`. Antes de criar uma função nova, procurar aqui.
 
 ## Dinheiro, datas e formatação
 

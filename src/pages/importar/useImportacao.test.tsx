@@ -47,8 +47,8 @@ vi.mock("../../services/importacaoService", async (original) => ({
 }));
 
 let parserFalha = false;
-vi.mock("../../utils/importacaoParser", async (original) => {
-  const real = await original<typeof import("../../utils/importacaoParser")>();
+vi.mock("../../utils/importacao/importacaoParser", async (original) => {
+  const real = await original<typeof import("../../utils/importacao/importacaoParser")>();
   return {
     ...real,
     parseExtratoCsv: (texto: string) => {

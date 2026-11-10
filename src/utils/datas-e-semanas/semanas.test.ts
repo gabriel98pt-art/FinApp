@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { somarDias } from "./calculos";
+import { somarDias } from "../lancamentos/calculos";
 import { indiceDaSemana, naSemana, rotuloDaSemana, semanasDoMes } from "./semanas";
 
 describe("semanasDoMes", () => {

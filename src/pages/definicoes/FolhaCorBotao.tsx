@@ -5,7 +5,7 @@ import SeletorCor from "../../components/SeletorCor";
 import { definirCorCategoria } from "../../services/cfgService";
 import { mostrarToast } from "../../stores/toastStore";
 import type { ConfigConta } from "../../types";
-import { corDaCategoriaVisual } from "../../utils/categoriaVisual";
+import { corDaCategoriaVisual } from "../../utils/interface/categoriaVisual";
 import styles from "../Definicoes.module.css";
 import Botao from "../../components/Botao";
 

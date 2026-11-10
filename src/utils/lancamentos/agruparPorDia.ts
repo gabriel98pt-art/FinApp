@@ -1,7 +1,7 @@
 // Agrupamento de uma lista já ordenada por data em blocos de um dia, para o
 // cabeçalho "Sexta, 24 out" com o total do dia.
 
-import type { IsoDate } from "../types";
+import type { IsoDate } from "../../types";
 import { MESES_CURTOS_PT } from "./calculos";
 
 const DIAS_SEMANA = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];

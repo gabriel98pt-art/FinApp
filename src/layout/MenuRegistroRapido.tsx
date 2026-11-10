@@ -2,7 +2,7 @@ import { Car, ChevronRight, TrendingDown, TrendingUp, type LucideIcon } from "lu
 import BottomSheet from "../components/BottomSheet";
 import { useCfgStore } from "../stores/cfgStore";
 import { useUiStore, type TipoRegistro } from "../stores/uiStore";
-import { corDaCategoriaVisual } from "../utils/categoriaVisual";
+import { corDaCategoriaVisual } from "../utils/interface/categoriaVisual";
 import styles from "./MenuRegistroRapido.module.css";
 
 const OPCOES: {

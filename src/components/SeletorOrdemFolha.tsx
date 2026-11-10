@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, Check } from "lucide-react";
 import Botao from "./Botao";
 import FolhaAncorada from "./FolhaAncorada";
 import { useRadiogroupTeclado } from "../hooks/useRadiogroupTeclado";
-import type { LinhaOrdem } from "../utils/ordem";
+import type { LinhaOrdem } from "../utils/lancamentos/ordem";
 import styles from "./SeletorOrdemFolha.module.css";
 
 /** Nome da ordem atual, para o rótulo do botão redondo. Num par diz também

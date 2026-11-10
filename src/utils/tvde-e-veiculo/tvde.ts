@@ -7,7 +7,7 @@
 // do app de origem) — valores em centavos; derivados podem ter fração de
 // centavo (o app antigo calculava em float) e só arredondam na exibição.
 
-import type { Cents, IsoDate, SemanaTvde, YearMonth } from "../types";
+import type { Cents, IsoDate, SemanaTvde, YearMonth } from "../../types";
 
 /* ---------- datas de semana ---------- */
 

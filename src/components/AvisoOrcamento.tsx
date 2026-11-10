@@ -4,8 +4,8 @@ import { useCfgStore } from "../stores/cfgStore";
 import { useDespesasStore } from "../stores/lancamentosStore";
 import { useMesVisivelStore } from "../stores/mesVisivelStore";
 import { useParcelasStore } from "../stores/parcelasStore";
-import { hojeIso, mesAtual } from "../utils/calculos";
-import { LIMIAR_PERTO_ORCAMENTO, statusOrcamentoMes } from "../utils/orcamento";
+import { hojeIso, mesAtual } from "../utils/lancamentos/calculos";
+import { LIMIAR_PERTO_ORCAMENTO, statusOrcamentoMes } from "../utils/planeamento/orcamento";
 import styles from "./AvisoOrcamento.module.css";
 
 /** Linha discreta, sem cartão, que resume o orçamento por categoria direto no

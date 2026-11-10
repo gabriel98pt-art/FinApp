@@ -8,7 +8,7 @@ import {
   inicialDaCategoria,
   razaoContraste,
 } from "./categoriaVisual";
-import { CORES_CATEGORIA, iconePorId } from "../constants/aparenciaCategoria";
+import { CORES_CATEGORIA, iconePorId } from "../../constants/aparenciaCategoria";
 import { corFallbackDaCategoria } from "./coresCategoria";
 
 const cfg = {

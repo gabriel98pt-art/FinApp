@@ -12,12 +12,12 @@ Gera os PNG do ícone e as imagens do ecrã de arranque (claro e escuro) a parti
 
 ## Pré-visualização local
 
-- `dev-preview.html` + `src/dev-preview.tsx`: renderiza a app inteira com as stores semeadas e sem login (`sessao: null` com `status: "autenticado"`, por isso nada toca na rede). Serve para conferir ecrãs sem conta Firebase. Abre-se com `npm run dev` em `/dev-preview.html`. Não entra no build de produção (o Vite só empacota `index.html`).
+- `dev-preview.html` + `src/dev/dev-preview.tsx`: renderiza a app inteira com as stores semeadas e sem login (`sessao: null` com `status: "autenticado"`, por isso nada toca na rede). Serve para conferir ecrãs sem conta Firebase. Abre-se com `npm run dev` em `/dev-preview.html`. Não entra no build de produção (o Vite só empacota `index.html`).
 - `.claude/launch.json` (ainda não versionado): arranca `vite --port 5173 --strictPort` com o nome `finapp-dev`.
 
 ## Só locais, fora do git
 
-`dev-botoes.html` + `src/dev-botoes.tsx` (vitrine dos 5 estilos × 3 tamanhos do `Botao`) e `dev-captura.html` + `src/dev-captura.tsx` existem só nesta máquina: estão em `.git/info/exclude`, não no `.gitignore`. Quem clonar o repositório não os tem. O erro de lint atual vem de `src/dev-botoes.tsx` (ver `testes-e-ci.md`). Também locais: `SPEC_REESCRITA_COMPLETA.md`, `.claude/finapp-qa-credentials.local`, `graphify-out/`, `coverage/`, `ios/DerivedData/`.
+`dev-botoes.html` + `src/dev/dev-botoes.tsx` (vitrine dos 5 estilos × 3 tamanhos do `Botao`) e `dev-captura.html` + `src/dev/dev-captura.tsx` existem só nesta máquina: estão em `.git/info/exclude`, não no `.gitignore`. Quem clonar o repositório não os tem. O erro de lint atual vem de `src/dev/dev-botoes.tsx` (ver `testes-e-ci.md`). Também locais: `SPEC_REESCRITA_COMPLETA.md`, `.claude/finapp-qa-credentials.local`, `graphify-out/`, `coverage/`, `ios/DerivedData/`.
 
 ## Outros
 

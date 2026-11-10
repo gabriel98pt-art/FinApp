@@ -8,8 +8,14 @@
 // parcela ao KPI correspondente — e as duas de valor da parcela distinguem a
 // compra cara-por-mês da compra apenas grande no total.
 
-import type { Cents, IsoDate, Parcela, YearMonth } from "../types";
-import { compararPorOrdem, ORDENS, ROTULOS_ORDEM, type LinhaOrdem, type Ordem } from "./ordem";
+import type { Cents, IsoDate, Parcela, YearMonth } from "../../types";
+import {
+  compararPorOrdem,
+  ORDENS,
+  ROTULOS_ORDEM,
+  type LinhaOrdem,
+  type Ordem,
+} from "../lancamentos/ordem";
 import {
   debitoMensalDaParcela,
   diaVencimentoEfetivo,

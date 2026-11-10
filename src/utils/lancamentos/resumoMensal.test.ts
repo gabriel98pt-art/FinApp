@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { DadosVeiculo, DespesaCorrente, DespesaFixa, Parcela, Receita } from "../types";
+import type { DadosVeiculo, DespesaCorrente, DespesaFixa, Parcela, Receita } from "../../types";
 import {
   despesaRealizadaMes,
   despesaRegistradaMes,

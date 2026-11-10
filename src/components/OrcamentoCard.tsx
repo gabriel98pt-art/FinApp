@@ -11,14 +11,14 @@ import { useDespesasStore } from "../stores/lancamentosStore";
 import { useMesVisivelStore } from "../stores/mesVisivelStore";
 import { useParcelasStore } from "../stores/parcelasStore";
 import { mostrarToast } from "../stores/toastStore";
-import { hojeIso, mesAtual } from "../utils/calculos";
-import { formatMoney } from "../utils/money";
+import { hojeIso, mesAtual } from "../utils/lancamentos/calculos";
+import { formatMoney } from "../utils/dinheiro/money";
 import {
   gastosDaCategoriaMes,
   LIMIAR_PERTO_ORCAMENTO,
   statusOrcamentoMes,
-} from "../utils/orcamento";
-import type { Transacao } from "../utils/transacoes";
+} from "../utils/planeamento/orcamento";
+import type { Transacao } from "../utils/lancamentos/transacoes";
 import type { Cents, Currency } from "../types";
 import styles from "./OrcamentoCard.module.css";
 import Botao from "./Botao";

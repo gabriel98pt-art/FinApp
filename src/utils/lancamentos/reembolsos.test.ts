@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { DespesaCorrente } from "../types";
+import type { DespesaCorrente } from "../../types";
 import { despesasNosTotais } from "./calculos";
 import { ehReembolso, liquidoDaDespesa, reembolsosDe } from "./reembolsos";
 

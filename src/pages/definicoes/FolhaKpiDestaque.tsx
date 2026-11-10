@@ -3,7 +3,7 @@ import { KPIS_POR_PAGINA } from "../../constants/kpis";
 import { atualizarConfig } from "../../services/cfgService";
 import { mostrarToast } from "../../stores/toastStore";
 import type { ConfigConta } from "../../types";
-import { chaveEmDestaque } from "../../utils/kpis";
+import { chaveEmDestaque } from "../../utils/planeamento/kpis";
 import styles from "../Definicoes.module.css";
 
 /** Escolha do número em destaque de cada página: o KPI que o quadro de resumo

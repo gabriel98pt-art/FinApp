@@ -10,10 +10,10 @@
 // que a app AFIRMA sobre o dinheiro de alguém não se mistura com a forma
 // como o diz.
 
-import type { Cents, Currency, Id, YearMonth } from "../types";
-import { mesDe, somarDias, somarMeses } from "./calculos";
-import { proximosEventos } from "./calendario";
-import { calcularFatura } from "./fatura";
+import type { Cents, Currency, Id, YearMonth } from "../../types";
+import { mesDe, somarDias, somarMeses } from "../lancamentos/calculos";
+import { proximosEventos } from "../datas-e-semanas/calendario";
+import { calcularFatura } from "../cartoes-e-parcelas/fatura";
 import {
   dadosFaturaDoContexto,
   escaparHtml,
@@ -25,10 +25,14 @@ import {
   type MediaCategoria,
   type ProgressoFundo,
 } from "./copiloto";
-import { formatMoney } from "./money";
-import { nomeAtualDoMetodo } from "./instituicoes";
-import { statusOrcamentoMes } from "./orcamento";
-import { vencimentosDeFaturas, vencimentosDeFixas, vencimentosDeParcelas } from "./vencimentos";
+import { formatMoney } from "../dinheiro/money";
+import { nomeAtualDoMetodo } from "../cartoes-e-parcelas/instituicoes";
+import { statusOrcamentoMes } from "../planeamento/orcamento";
+import {
+  vencimentosDeFaturas,
+  vencimentosDeFixas,
+  vencimentosDeParcelas,
+} from "../cartoes-e-parcelas/vencimentos";
 
 /** Um compromisso já datado dentro da janela de 30 dias. */
 export interface CompromissoPrevisto {

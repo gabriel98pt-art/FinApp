@@ -1,7 +1,7 @@
 import type { KeyboardEvent, ClipboardEvent } from "react";
 import type { Cents } from "../types";
-import { aplicarTecla } from "../utils/campoMoeda";
-import { formatCents, parseMoney } from "../utils/money";
+import { aplicarTecla } from "../utils/dinheiro/campoMoeda";
+import { formatCents, parseMoney } from "../utils/dinheiro/money";
 
 /** Campo de dinheiro do app. O valor é sempre CENTAVOS, nunca texto: cada
  *  dígito entra pela direita e empurra os outros — "1", "2", "3" mostra

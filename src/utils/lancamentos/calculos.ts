@@ -1,7 +1,7 @@
 // Funções puras de agregação — sempre em centavos inteiros (seção 4.2),
 // sem dependência de Firebase/DOM. Comportamento portado do js/calc.js antigo.
 
-import type { Cents, IsoDate, YearMonth } from "../types";
+import type { Cents, IsoDate, YearMonth } from "../../types";
 
 export interface ItemComValor {
   valor: Cents;

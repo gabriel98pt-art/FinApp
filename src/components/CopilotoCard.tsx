@@ -13,19 +13,24 @@ import { useVeiculoStore } from "../stores/veiculoStore";
 import { useAuthStore } from "../stores/authStore";
 import { useCfgStore } from "../stores/cfgStore";
 import { useMesVisivelStore } from "../stores/mesVisivelStore";
-import { despesasNosTotais, hojeIso, mesAtual, receitasNosTotais } from "../utils/calculos";
-import { responderPergunta, RESPOSTA_PADRAO } from "../utils/copiloto";
+import {
+  despesasNosTotais,
+  hojeIso,
+  mesAtual,
+  receitasNosTotais,
+} from "../utils/lancamentos/calculos";
+import { responderPergunta, RESPOSTA_PADRAO } from "../utils/analise/copiloto";
 import {
   acaoDoPlano,
   responderCenarios,
   responderPlano,
   type AcaoPlano,
-} from "../utils/copilotoPlano";
+} from "../utils/analise/copilotoPlano";
 import { responderComIA } from "../services/copilotoIA";
 import { contribuirFundo } from "../services/fundosService";
 import { confirmarAcao } from "../stores/confirmarStore";
 import { mostrarToast } from "../stores/toastStore";
-import { formatMoney } from "../utils/money";
+import { formatMoney } from "../utils/dinheiro/money";
 import styles from "./CopilotoCard.module.css";
 import Botao from "./Botao";
 
