@@ -1,0 +1,38 @@
+// Liga a nativa à conta: faz o que a web faz em `useSyncConta`, mais o que só a nativa precisa
+// (espelhos em MMKV que sobrevivem ao fecho da app e por isso têm de ser da conta certa).
+import { useEffect } from "react";
+import { iniciarSyncConta } from "@partilhado/services/syncService";
+import { useAuthStore } from "@partilhado/stores/authStore";
+import { esquecerConta, prepararConta } from "./contaAtiva";
+import { observarLigacao } from "./ligacao";
+import { consumirReposicao, useSyncEstadoStore } from "./syncEstado";
+
+/** Montar uma vez, na raiz. Os ecrãs perguntam `useContaPronta()` antes de mostrar a conta. */
+export function useSessaoConta(): void {
+  const status = useAuthStore((s) => s.status);
+  const uid = useAuthStore((s) => s.sessao?.uid);
+  const tentativa = useSyncEstadoStore((s) => s.tentativa);
+
+  // Sem sessão: nada da conta fica no aparelho. Corre depois da limpeza do efeito de baixo
+  // (que repõe as stores), por isso o MMKV fica mesmo vazio.
+  useEffect(() => {
+    if (status !== "deslogado") return;
+    esquecerConta();
+    useSyncEstadoStore.setState({ contaPreparada: null });
+  }, [status]);
+
+  useEffect(() => {
+    if (!uid) return;
+    prepararConta(uid);
+    const repor = consumirReposicao();
+    const parar = iniciarSyncConta(uid);
+    // Reinício manual: repõe já, antes de qualquer callback do banco, o que estava no ecrã.
+    repor?.();
+    useSyncEstadoStore.setState({ contaPreparada: uid });
+    const pararLigacao = observarLigacao((ligado) => useSyncEstadoStore.setState({ ligado }));
+    return () => {
+      pararLigacao();
+      parar();
+    };
+  }, [uid, tentativa]);
+}

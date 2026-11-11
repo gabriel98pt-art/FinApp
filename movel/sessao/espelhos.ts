@@ -1,0 +1,91 @@
+// Os 10 espelhos do banco (stores persistidas em MMKV) vistos como um conjunto: repor tudo ao
+// estado vazio, guardar e devolver o estado (para voltar a ligar a sincronização sem apagar o
+// que já está no ecrã) e resumir se estão a carregar, carregados ou em erro.
+import type { Mutate, StoreApi, UseBoundStore } from "zustand";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { useEventosStore } from "@partilhado/stores/eventosStore";
+import { useFundosStore } from "@partilhado/stores/fundosStore";
+import { useImportacaoStore } from "@partilhado/stores/importacaoStore";
+import {
+  useDespesasFixasStore,
+  useDespesasStore,
+  useReceitasStore,
+  useTransferenciasStore,
+} from "@partilhado/stores/lancamentosStore";
+import { useParcelasStore } from "@partilhado/stores/parcelasStore";
+import { useTvdeStore } from "@partilhado/stores/tvdeStore";
+import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
+import { storageDosEspelhos } from "../substitutos/persistenciaAdiada.native";
+
+type StoreEspelho<S extends { carregado: boolean; erro: boolean }> = UseBoundStore<
+  Mutate<StoreApi<S>, [["zustand/persist", unknown]]>
+>;
+
+interface Espelho {
+  /** Chave do MMKV (`finapp-*`). */
+  nome: string;
+  carregado: () => boolean;
+  erro: () => boolean;
+  subscrever: (aoMudar: () => void) => () => void;
+  repor: () => void;
+  /** Guarda o estado de agora e devolve quem o repõe (com `erro` a falso). */
+  guardar: () => () => void;
+}
+
+function espelho<S extends { carregado: boolean; erro: boolean }>(store: StoreEspelho<S>): Espelho {
+  return {
+    nome: store.persist.getOptions().name ?? "",
+    carregado: () => store.getState().carregado,
+    erro: () => store.getState().erro,
+    subscrever: (aoMudar) => store.subscribe(aoMudar),
+    repor: () => store.setState(store.getInitialState(), true),
+    guardar: () => {
+      const antes = store.getState();
+      return () => store.setState({ ...antes, erro: false }, true);
+    },
+  };
+}
+
+const ESPELHOS: Espelho[] = [
+  espelho(useCfgStore),
+  espelho(useReceitasStore),
+  espelho(useDespesasStore),
+  espelho(useDespesasFixasStore),
+  espelho(useTransferenciasStore),
+  espelho(useParcelasStore),
+  espelho(useEventosStore),
+  espelho(useFundosStore),
+  espelho(useTvdeStore),
+  espelho(useVeiculoStore),
+];
+
+/** Chaves MMKV de tudo o que é da conta (os 10 espelhos e o rascunho da importação). O tema e a
+ *  vista de Cartões são do aparelho e ficam. */
+export const CHAVES_DA_CONTA = [...ESPELHOS.map((e) => e.nome), "finapp-importacao-rascunho"];
+
+/** Deixa as stores e o MMKV como numa instalação nova, quanto aos dados da conta. */
+export function limparEspelhos(): void {
+  for (const e of ESPELHOS) e.repor();
+  useImportacaoStore.getState().resetar();
+  // `removeItem` limpa também a fila adiada: nada que o `repor` acabou de enfileirar ressuscita.
+  for (const chave of CHAVES_DA_CONTA) storageDosEspelhos.removeItem(chave);
+}
+
+/** Guarda o estado dos espelhos; chamar a função devolvida volta a pô-lo (sem erro). */
+export function guardarEspelhos(): () => void {
+  const repostos = ESPELHOS.map((e) => e.guardar());
+  return () => repostos.forEach((repor) => repor());
+}
+
+export type EstadoEspelhos = "a-carregar" | "carregados" | "erro";
+
+export function estadoDosEspelhos(): EstadoEspelhos {
+  if (ESPELHOS.some((e) => e.erro())) return "erro";
+  return ESPELHOS.every((e) => e.carregado()) ? "carregados" : "a-carregar";
+}
+
+/** Para `useSyncExternalStore`: avisa quando qualquer espelho muda. */
+export function observarEspelhos(aoMudar: () => void): () => void {
+  const parar = ESPELHOS.map((e) => e.subscrever(aoMudar));
+  return () => parar.forEach((p) => p());
+}

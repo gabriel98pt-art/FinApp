@@ -1,11 +1,20 @@
 import { render, screen, waitFor, fireEvent } from "@testing-library/react-native";
+import { sair } from "@partilhado/services/authService";
+import { useReceitasStore } from "@partilhado/stores/lancamentosStore";
+import { mostrarToast } from "@partilhado/stores/toastStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { hojeIso, mesAtual } from "@partilhado/utils/lancamentos/calculos";
 import { EcraProva } from "./EcraProva";
 
-jest.mock("@partilhado/services/authService", () => ({ sair: jest.fn() }));
+jest.mock("@partilhado/services/authService", () => ({
+  sair: jest.fn(),
+  observarSessao: jest.fn(),
+  mensagemDeErroAuth: () => "Não foi possível concluir. Tente de novo.",
+}));
+// O toast real agenda um temporizador de 2,4 s que ficava pendente no fim do teste.
+jest.mock("@partilhado/stores/toastStore", () => ({ mostrarToast: jest.fn() }));
 // O expo-router real não corre no jest (módulos ESM); só interessa o `router.push`.
 jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
 jest.mock("expo-constants", () => ({ __esModule: true, default: { expoConfig: { extra: {} } } }));
@@ -57,7 +66,33 @@ describe("EcraProva", () => {
     expect(screen.getByText(/123,45/)).toBeTruthy();
   });
 
-  it("lê o PDF de teste e mostra as linhas do leitor ActivoBank", async () => {
+  it("lista os dados reais lidos da conta, só em leitura", async () => {
+    useReceitasStore.setState({
+      itens: [
+        { id: "r1", descricao: "Salário", valor: 1, data: `${mesAtual()}-01`, fonte: "S" },
+        { id: "r2", descricao: "Antigo", valor: 1, data: "2020-01-01", fonte: "S" },
+      ],
+      carregado: true,
+    });
+    await render(<EcraProva />);
+    expect(screen.getByText("Sincronização")).toBeTruthy();
+    expect(screen.getByText(`Receitas de ${mesAtual()}`)).toBeTruthy();
+    // Receitas do mês: 1 das 2; despesas do mês: 1; cartões de crédito: 1; passos para desfazer: 0.
+    expect(screen.getByText("Passos para desfazer")).toBeTruthy();
+    expect(screen.queryByText("Ler PDF de teste")).toBeTruthy();
+  });
+
+  it("sair chama o serviço e, se falhar, avisa em vez de calar", async () => {
+    jest.mocked(sair).mockRejectedValueOnce(new Error("rede"));
+    await render(<EcraProva />);
+    await fireEvent.press(screen.getByText("Sair"));
+    await waitFor(() =>
+      expect(mostrarToast).toHaveBeenCalledWith("Não foi possível concluir. Tente de novo."),
+    );
+    expect(sair).toHaveBeenCalled();
+  });
+
+  it("lê o PDF e mostra as linhas do leitor ActivoBank", async () => {
     mockLer.mockResolvedValue([
       [
         { str: "SALDO INICIAL", transform: [0, 0, 0, 0, 46, 500] },

@@ -9,6 +9,11 @@ module.exports = {
     "^react$": "<rootDir>/node_modules/react",
     "^zustand$": "<rootDir>/node_modules/zustand",
     "^zustand/(.*)$": "<rootDir>/node_modules/zustand/$1",
+    // Um só Firebase: os serviços de ../src resolveriam o da raiz, e um `jest.mock` daqui não os apanhava.
+    "^firebase/(.*)$": "<rootDir>/node_modules/firebase/$1",
+    // Espelha o Metro (`metro.config.js`): as stores de `src/` importam `./persistenciaAdiada`,
+    // e na nativa isso é o substituto em MMKV. Sem isto os testes provariam a versão da web.
+    "^\\./persistenciaAdiada$": "<rootDir>/substitutos/persistenciaAdiada.native.ts",
   },
   // Como o preset, mais o MMKV e os nitro modules (publicados em ESM).
   transformIgnorePatterns: [

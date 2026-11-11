@@ -9,6 +9,19 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: fase P2, login, sessão e sincronização)
+
+- O login da app nativa é agora o de verdade: e-mail e senha, «Esqueci a senha» (a resposta é sempre a mesma, exista a conta ou não), mensagens de erro em português, botão com indicador enquanto entra e tecla Enter a avançar. Contas novas continuam a criar-se na web. A sessão fica guardada no aparelho, por isso a app abre já dentro da conta.
+- A app guarda uma cópia dos dados da conta no aparelho e mostra-a ao abrir, mesmo sem rede. Guarda-a também quando vai para segundo plano. Uma faixa amarela avisa quando não há ligação (os dados são os do último acesso) ou quando a sincronização falha, e nesse caso oferece «Tentar novamente» sem apagar o que está no ecrã.
+- Sair e entrar noutra conta não deixa nada da anterior: as listas, a cópia no aparelho, o rascunho de importação, o histórico de desfazer e a sincronização são limpos. Se a sessão de uma conta acabar fora da app, a cópia também não passa para a conta seguinte (a app lembra a que conta pertence a cópia). Há testes automáticos para estes casos.
+- O desfazer e refazer já funciona com os dados da nativa (testado com o banco simulado). Ainda não há botões para o usar: chegam com os ecrãs de registo.
+- O ecrã de prova mostra agora dados reais da conta (cartões, receitas e despesas do mês, parcelas, fundos) e o estado da sincronização. É só de leitura: nada é gravado na conta a partir da nativa nesta fase.
+- A vitrine dos componentes deixou de entrar na versão de produção da app (provado ao comparar as duas versões: a de produção tem menos 30 módulos e nenhum texto da vitrine).
+- O seletor da nativa já não pinta de vermelho quando falta escolher, como a web: o vermelho fica só para apagar. Quem usa o leitor de ecrã continua a ouvir o aviso.
+- Nada mudou na web nem na app Capacitor.
+
+---
+
 ## 11/11/2026 (app nativa: fase P1, componentes base)
 
 - A app nativa ganhou os 19 componentes base, copiados da TVDE Pro e adaptados à FinApp: botão (5 estilos, 3 tamanhos), página, folha, aviso, confirmação, campos de dinheiro, escolha de data, de mês e de categoria, seletor, indicador, lista de lançamentos, linha com menu, menu de ações, estado vazio, esqueleto de carregamento e avatar. Ficam em `movel/componentes/` e usam só as cores, tamanhos e cantos do tema, em claro e em escuro.

@@ -27,6 +27,8 @@ Regras:
 - Parcelas e despesas fixas chegam com `pagoPorMes` sempre definido (o RTDB omite mapas vazios).
 - No logout cada store volta ao estado inicial com `carregado: false`.
 
+Na app nativa (`movel/`) as mesmas stores persistem em MMKV (`finapp-stores`) pelo substituto `movel/substitutos/persistenciaAdiada.native.ts`, que esvazia a fila ao ir para segundo plano (`AppState`). Como o MMKV sobrevive ao fecho da app, a nativa guarda a que conta pertence a cópia e apaga-a ao trocar de conta ou sair (ver `docs/movel.md`, «Sessão e sincronização»).
+
 `persistenciaAdiada.ts`: `createJSONStorage` com leitura síncrona e escrita em fila, aplicada num idle callback (um `setItem` por chave por janela). A fila esvazia-se de forma síncrona em `visibilitychange` e `pagehide`. Sem `localStorage` (testes em Node), a store simplesmente não persiste.
 
 ## Sessão
