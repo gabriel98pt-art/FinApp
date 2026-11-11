@@ -58,6 +58,8 @@ export interface Tema {
   /** `--veu`: atrás de folhas e diálogos. */
   veu: string;
   sombraCartao: Sombra;
+  /** `--destaque-sh`: a sombra do cartão terracota (igual em claro e escuro). */
+  sombraDestaque: Sombra;
 }
 
 const sombra = (cor: string, y: number, blur: number, opacidade: number): Sombra => ({
@@ -100,6 +102,7 @@ export const claro: Tema = {
   sobreAbaAtiva: "#1c1712",
   veu: "rgba(0, 0, 0, 0.45)",
   sombraCartao: sombra("#783c1e", 10, 30, 0.1),
+  sombraDestaque: sombra("#b34314", 12, 30, 0.32),
 };
 
 export const escuro: Tema = {
@@ -133,6 +136,7 @@ export const escuro: Tema = {
   sobreAbaAtiva: "#1a120d",
   veu: "rgba(0, 0, 0, 0.45)",
   sombraCartao: sombra("#000000", 10, 30, 0.28),
+  sombraDestaque: sombra("#b34314", 12, 30, 0.32),
 };
 
 /** Escala tipográfica `--fs-*` (rem x 16, arredondado). */
@@ -147,6 +151,9 @@ export const letra = {
    *  os dois tamanhos que o CSS usa fora da escala de 6. */
   pagina: 34,
   numero: 40,
+  /** O valor que não é número no quadro de resumo (o nome de uma categoria): `clamp(26px, 8vw, 34px)`
+   *  do CSS, aqui um tamanho só. */
+  valorTexto: 30,
 } as const;
 
 /** Espaçamentos que o CSS repete: margem lateral da página (16), espaço entre secções

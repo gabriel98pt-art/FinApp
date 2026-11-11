@@ -46,10 +46,7 @@ export default function QuadroResumo({
               borderRadius: raio.destaque,
               overflow: "hidden",
               backgroundColor: tema.degrade[1],
-              shadowColor: "#b34314",
-              shadowOffset: { width: 0, height: 12 },
-              shadowOpacity: 0.32,
-              shadowRadius: 15,
+              ...tema.sombraDestaque,
             }
           : estiloVidro(tema),
         { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 18 },
@@ -174,7 +171,7 @@ export function ValorGrande({
         // O valor que não é número (o nome de uma categoria): mais pequeno e com reticências.
         <Text
           numberOfLines={1}
-          style={{ flexShrink: 1, color: corFinal, fontSize: 30, fontWeight: "600" }}
+          style={{ flexShrink: 1, color: corFinal, fontSize: letra.valorTexto, fontWeight: "600" }}
         >
           {texto}
         </Text>
