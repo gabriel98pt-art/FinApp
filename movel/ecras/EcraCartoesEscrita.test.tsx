@@ -20,6 +20,7 @@ import {
 } from "@partilhado/testes/casosFaturas";
 import { canonico } from "@partilhado/testes/casosParcelasEscrita";
 import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
+import * as fatura from "@partilhado/utils/cartoes-e-parcelas/fatura";
 import { pagamentosDaFatura } from "@partilhado/utils/cartoes-e-parcelas/fatura";
 import { MSG_SEM_REDE } from "@partilhado/utils/dados/erroDados";
 import { rotuloMes } from "@partilhado/utils/lancamentos/calculos";
@@ -123,8 +124,16 @@ jest.mock("../componentes/BottomSheet", () => {
   };
 });
 
+/** Os caminhos de tudo o que é `undefined` dentro de um valor (objetos e listas, em profundidade). */
+function chavesIndefinidas(valor: unknown, caminho = "$"): string[] {
+  if (valor === undefined) return [caminho];
+  if (valor === null || typeof valor !== "object") return [];
+  return Object.entries(valor).flatMap(([k, v]) => chavesIndefinidas(v, `${caminho}.${k}`));
+}
+
 const lista = <T,>(itens: T[]) => ({ itens, carregado: true, erro: false });
 const MSG_SEM_SINCRONIZAR = "Alguns valores não sincronizaram. Tente de novo daqui a pouco.";
+const MSG_FATURA_MUDOU = "A fatura mudou entretanto. Veja os valores e tente de novo.";
 const MSG_SEM_RESPOSTA = "Sem resposta do servidor. Confira a fatura antes de pagar outra vez.";
 
 function carregar(c: Pick<CasoFatura, "mes" | "ajuste">, mais?: AjusteDeConta) {
@@ -255,6 +264,9 @@ describe("EcraCartoes: a escrita das faturas dá os pacotes da web, byte a byte,
     }
     await waitFor(() => expect(mockPacotes.length).toBe(1));
     expect(mockPacotes.map(canonico)).toEqual([canonico(c.esperado.pacote)]);
+    // O `canonico` descarta `undefined`: aqui prova-se que o pacote enviado ao servidor não o tem
+    // (o Firebase recusaria o pacote inteiro).
+    expect(chavesIndefinidas(mockPacotes)).toEqual([]);
     // UM ponto de desfazer por operação.
     expect(mockSnapshot).toHaveBeenCalledTimes(1);
   });
@@ -360,6 +372,80 @@ describe("pagar, apagar e reabrir: só com rede, uma escrita direta, nunca pela 
     ]);
   });
 
+  it("a lista de pagamentos muda DURANTE a espera da rede: recusa, porque a conta só se lê depois", async () => {
+    // Se a conta fosse lida antes da rede, a lista antiga passava a conferência e gravava-se por
+    // cima do pagamento feito noutro aparelho.
+    let libertarRede: () => void = () => {};
+    mockEscrita.rede = () => new Promise<void>((r) => (libertarRede = r));
+    const c = caso("pagar o total, com uma parcela");
+    await fazer(c);
+    await waitFor(() => expect(mockEscrita.chamadasRede).toBe(1));
+    carregar(c, {
+      faturasPagas: [
+        {
+          cartao: c.conta,
+          mes: c.mes,
+          entrada: {
+            pagamentos: [{ id: "outro", data: "2026-07-15", valor: 5000, de: "Conta D" }],
+          },
+        },
+      ],
+    });
+    await act(async () => libertarRede());
+    await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith(MSG_FATURA_MUDOU));
+    expect(mockPacotes).toEqual([]);
+    expect(mockSnapshot).not.toHaveBeenCalled();
+  });
+
+  it("o valor devido muda DURANTE a espera da rede: recusa sem gravar", async () => {
+    let libertarRede: () => void = () => {};
+    mockEscrita.rede = () => new Promise<void>((r) => (libertarRede = r));
+    const c = caso("pagar o total, com uma parcela");
+    await fazer(c);
+    await waitFor(() => expect(mockEscrita.chamadasRede).toBe(1));
+    carregar(c, {
+      despesas: [
+        {
+          id: "dNovo",
+          descricao: "Compra",
+          valor: 3000,
+          data: "2026-06-02",
+          categoria: "Compras",
+          contaCartao: c.conta,
+        },
+      ],
+    });
+    await act(async () => libertarRede());
+    await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith(MSG_FATURA_MUDOU));
+    expect(mockPacotes).toEqual([]);
+  });
+
+  it("se o cálculo lançar com dados estranhos, o erro vai para o registo e os botões não ficam presos", async () => {
+    let libertarRede: () => void = () => {};
+    mockEscrita.rede = () => new Promise<void>((r) => (libertarRede = r));
+    const c = caso("pagar o total, com uma parcela");
+    await fazer(c);
+    await waitFor(() => expect(mockEscrita.chamadasRede).toBe(1));
+    const espia = jest.spyOn(fatura, "calcularFatura").mockImplementation(() => {
+      throw new Error("dados estranhos");
+    });
+    try {
+      await act(async () => libertarRede());
+      await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("dados estranhos"));
+    } finally {
+      espia.mockRestore();
+    }
+    expect(mockRegistarErro).toHaveBeenCalledTimes(1);
+    expect(mockPacotes).toEqual([]);
+    // O botão voltou a estar livre: dá para tentar de novo.
+    expect(
+      screen.getByRole("button", { name: "Registar pagamento" }).props.accessibilityState.disabled,
+    ).toBe(false);
+    mockEscrita.rede = () => Promise.resolve();
+    await fireEvent.press(screen.getByRole("button", { name: "Registar pagamento" }));
+    await waitFor(() => expect(mockPacotes).toHaveLength(1));
+  });
+
   it("o servidor recusa dentro do limite: a frase chega à pessoa, a folha fica aberta e o erro é registado", async () => {
     mockEscrita.resposta = () => Promise.reject(new Error("regra do servidor"));
     const c = caso("pagar o total, com uma parcela");
@@ -426,6 +512,19 @@ describe("sem resposta do servidor em 15 s: os botões ficam desligados até hav
     // Os botões das outras operações também estão desligados (a folha da conta, por baixo).
     await act(async () => responder());
     await waitFor(() => expect(screen.queryByRole("header", { name: tituloPagar(c) })).toBeNull());
+  });
+
+  it("se a resposta chega tarde e foi aceite, o sucesso diz-se na mesma", async () => {
+    let responder: () => void = () => {};
+    mockEscrita.resposta = () => new Promise<void>((r) => (responder = r));
+    const c = caso("pagar o total, com uma parcela");
+    await fazer(c);
+    await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith(MSG_SEM_RESPOSTA), {
+      timeout: 2000,
+    });
+    expect(mostrarToast).not.toHaveBeenCalledWith("Fatura paga");
+    await act(async () => responder());
+    await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("Fatura paga"));
   });
 
   it("se a escrita pendente falhar depois, diz-se e a folha fica para repetir", async () => {

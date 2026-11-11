@@ -111,7 +111,7 @@ function lerConta() {
   };
 }
 
-function registarFalha(uid: string, e: unknown) {
+export function registarFalha(uid: string, e: unknown) {
   void registrarErro(uid, {
     mensagem: e instanceof Error ? e.message : String(e),
     pilha: e instanceof Error ? e.stack : undefined,
@@ -163,10 +163,9 @@ async function direto(
     const fim = escrita.then(
       () => {
         clearTimeout(temporizador);
-        if (!tempoAcabou) {
-          dizer(ok(agora.restante));
-          resolver({ estado: "feito" });
-        }
+        // Resposta tardia: ninguém espera por `resolver`, por isso o sucesso diz-se aqui.
+        dizer(ok(agora.restante));
+        if (!tempoAcabou) resolver({ estado: "feito" });
         return true;
       },
       (e: unknown) => {

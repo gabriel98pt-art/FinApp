@@ -36,7 +36,7 @@ import {
   linhasDosCartoes,
   type LinhaCartao,
 } from "@partilhado/utils/cartoes-e-parcelas/quadroCartoes";
-import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
+import { MSG_PENDENTE, mensagemDeErroDados } from "@partilhado/utils/dados/erroDados";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { hojeIso, rotuloMes, somarMeses } from "@partilhado/utils/lancamentos/calculos";
 import AvisoDados from "../componentes/AvisoDados";
@@ -55,6 +55,7 @@ import {
   definirValorManual,
   MSG_SEM_RESPOSTA,
   pagarFaturaNativa,
+  registarFalha,
   removerPagamento,
   reabrir,
   type FaturaVista,
@@ -314,7 +315,16 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
       emCursoRef.current = false;
       setEmCurso(false);
     };
-    const r = await pedido();
+    let r: ResultadoFatura;
+    try {
+      r = await pedido();
+    } catch (e) {
+      // Dados estranhos podem fazer o cálculo lançar: sem isto os botões ficavam presos.
+      if (uid) registarFalha(uid, e);
+      libertar();
+      mostrarToast(mensagemDeErroDados(e, "Não foi possível concluir. Tente de novo."));
+      return null;
+    }
     if (r.estado === "semResposta") {
       mostrarToast(MSG_SEM_RESPOSTA);
       void r.fim.then(libertar);
