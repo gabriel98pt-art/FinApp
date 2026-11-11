@@ -5,6 +5,8 @@ import type * as Outbox from "@partilhado/services/outbox";
 import type * as Servico from "@partilhado/services/lancamentosService";
 import type * as Hist from "@partilhado/stores/historicoStore";
 import type * as Lanc from "@partilhado/stores/lancamentosStore";
+import type * as CfgStore from "@partilhado/stores/cfgStore";
+import type * as Toast from "@partilhado/stores/toastStore";
 import type * as FundosStore from "@partilhado/stores/fundosStore";
 import type * as ParcelasStore from "@partilhado/stores/parcelasStore";
 import type * as VeiculoStore from "@partilhado/stores/veiculoStore";
@@ -38,7 +40,6 @@ const mockBanco = {
 };
 jest.mock("@partilhado/services/firebase", () => ({ db: {}, auth: { currentUser: { uid: "A" } } }));
 jest.mock("@partilhado/services/erroService", () => ({ registrarErro: jest.fn(async () => {}) }));
-jest.mock("@partilhado/stores/toastStore", () => ({ mostrarToast: jest.fn() }));
 jest.mock("firebase/database", () => ({
   ref: (_db: unknown, caminho: string) => ({ caminho }),
   push: () => ({ key: "NOVO" }),
@@ -59,10 +60,15 @@ jest.mock("firebase/database", () => ({
     }
     return Promise.resolve();
   },
-  onValue: () => () => {},
+  // `.info/connected` diz o que a rede simulada diz (só `exigirRede` precisa dele).
+  onValue: (r: { caminho: string }, cb: (snap: { val: () => unknown }) => void) => {
+    if (r.caminho === ".info/connected") cb({ val: () => mockBanco.rede });
+    return () => {};
+  },
   goOffline: jest.fn(),
   goOnline: jest.fn(),
 }));
+jest.mock("@partilhado/stores/toastStore", () => ({ mostrarToast: jest.fn() }));
 
 const banco = mockBanco;
 let outbox: typeof Outbox;
@@ -70,6 +76,8 @@ let servico: typeof Servico;
 let historico: typeof Hist;
 let lancamentos: typeof Lanc;
 let fundos: typeof FundosStore;
+let cfgStore: typeof CfgStore;
+let toastStore: typeof Toast;
 let parcelasStore: typeof ParcelasStore;
 let veiculoStore: typeof VeiculoStore;
 let veiculoServico: typeof VeiculoServico;
@@ -81,6 +89,8 @@ function reabrir() {
   historico = require("@partilhado/stores/historicoStore");
   lancamentos = require("@partilhado/stores/lancamentosStore");
   fundos = require("@partilhado/stores/fundosStore");
+  cfgStore = require("@partilhado/stores/cfgStore");
+  toastStore = require("@partilhado/stores/toastStore");
   parcelasStore = require("@partilhado/stores/parcelasStore");
   veiculoStore = require("@partilhado/stores/veiculoStore");
   veiculoServico = require("@partilhado/services/veiculoService");
@@ -315,5 +325,56 @@ describe("desfazer e refazer pela caixa de saída", () => {
     await h().refazer();
     expect(banco.chamadas).toHaveLength(2);
     expect(noServidor("users/A/fin_v5/veiculo/cargas/NOVO")).toEqual(carga);
+  });
+});
+
+describe("desfazer algo que toque nos pagamentos de fatura (P5d): pede rede e escreve direto", () => {
+  // O estado de ANTES do pagamento é o que o desfazer repõe; o de agora tem a lista de pagamentos.
+  const PAGAMENTO = { id: "dcP", data: "2026-07-10", valor: 4000, de: "Conta D" };
+  const pagamentosNaConta = () => {
+    const base = cfgStore.useCfgStore.getState().cfg;
+    historico.snapshotHistorico(); // o ponto que o pagamento faz antes de gravar
+    cfgStore.useCfgStore.setState({
+      cfg: {
+        ...base,
+        faturasPagas: { "Visa A": { "2026-07": { pagamentos: [PAGAMENTO] } } },
+      },
+      carregado: true,
+    });
+  };
+  const toast = () => toastStore.mostrarToast as jest.Mock;
+
+  it("sem rede: recusa, não entra na caixa e não escreve nada", async () => {
+    banco.rede = false;
+    outbox.iniciarReenvio("A");
+    pagamentosNaConta();
+    await historico.useHistoricoStore.getState().desfazer();
+    expect(toast()).toHaveBeenCalledWith("Não foi possível desfazer.");
+    expect(outbox.contarPendentes("A")).toBe(0);
+    expect(banco.chamadas).toHaveLength(0);
+  });
+
+  it("com rede: escreve direto, num só pacote, sem passar pela caixa", async () => {
+    outbox.iniciarReenvio("A");
+    const pelaCaixa = jest.spyOn(outbox, "gravarPatch");
+    pagamentosNaConta();
+    await historico.useHistoricoStore.getState().desfazer();
+    expect(pelaCaixa).not.toHaveBeenCalled();
+    expect(banco.chamadas).toHaveLength(1);
+    const chaves = Object.keys(banco.chamadas[0].patch);
+    expect(chaves.length).toBeGreaterThan(0);
+    for (const c of chaves) expect(c.startsWith("cfg/faturasPagas")).toBe(true);
+    expect(outbox.contarPendentes("A")).toBe(0);
+  });
+
+  it("um desfazer que não toca nas faturas continua a ir pela caixa de saída, mesmo sem rede", async () => {
+    banco.rede = false;
+    outbox.iniciarReenvio("A");
+    void servico.criarDespesa("A", dados);
+    await assentar();
+    eco([registo()]);
+    await historico.useHistoricoStore.getState().desfazer();
+    expect(outbox.contarPendentes("A")).toBe(2);
+    expect(toast()).not.toHaveBeenCalledWith("Não foi possível desfazer.");
   });
 });

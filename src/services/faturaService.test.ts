@@ -19,6 +19,10 @@ let contador = 0;
 
 vi.mock("./firebase", () => ({ db: {} }));
 
+// `exigirRede` é a porta da app nativa: aqui deixa passar, ou recusa quando o teste o pede.
+const exigirRede = vi.fn(async (): Promise<void> => {});
+vi.mock("./outbox", () => ({ exigirRede: () => exigirRede() }));
+
 const snapshot = vi.fn();
 vi.mock("../stores/historicoStore", () => ({ snapshotHistorico: () => snapshot() }));
 
@@ -89,6 +93,8 @@ beforeEach(() => {
   updates = [];
   contador = 0;
   snapshot.mockClear();
+  exigirRede.mockReset();
+  exigirRede.mockImplementation(async () => {});
 });
 
 describe("pagarFatura", () => {
@@ -491,5 +497,83 @@ describe("reabrirFatura", () => {
     await s.reabrirFatura(UID, "Cartão Gold", MES_FATURA, [], [parcelaManual], []);
 
     expect(updates[0].mudancas[`parcelas/p1/pagoPorMes/${CICLO}`]).toBeUndefined();
+  });
+});
+
+describe("uma recusa de rede não deixa ponto de desfazer nem escrita", () => {
+  const SEM_REDE = "Sem ligação. Esta ação precisa de rede.";
+  const pagamento: PagamentoFatura = { id: "dc1", data: "2026-08-05", valor: 5000, de: "Conta" };
+
+  test.each([
+    ["pagarFatura", () => s.pagarFatura(UID, ctx())],
+    [
+      "removerPagamentoFatura",
+      () =>
+        s.removerPagamentoFatura(
+          UID,
+          "Cartão Gold",
+          MES_FATURA,
+          pagamento,
+          [pagamento],
+          5000,
+          [],
+          [],
+        ),
+    ],
+    ["reabrirFatura", () => s.reabrirFatura(UID, "Cartão Gold", MES_FATURA, [pagamento], [], [])],
+  ])("%s: sem rede, snapshot 0 e update 0", async (_nome, correr) => {
+    exigirRede.mockRejectedValue(new Error(SEM_REDE));
+    await expect(correr()).rejects.toThrow(SEM_REDE);
+    expect(snapshot).not.toHaveBeenCalled();
+    expect(updates).toEqual([]);
+  });
+
+  test("com rede, a rede é pedida antes do ponto de desfazer", async () => {
+    const ordem: string[] = [];
+    exigirRede.mockImplementation(async () => void ordem.push("rede"));
+    snapshot.mockImplementation(() => void ordem.push("ponto"));
+    await s.pagarFatura(UID, ctx());
+    expect(ordem).toEqual(["rede", "ponto"]);
+    snapshot.mockReset();
+  });
+});
+
+describe("um pagamento antigo sem `de` nunca chega ao Firebase como undefined", () => {
+  // O formato antigo (`payments`/`paid`) pode não ter `from`: a leitura dá `de: undefined`.
+  const antigo = { id: "77", data: "2026-08-02", valor: 4000, de: undefined } as PagamentoFatura;
+  const semUndefined = (v: unknown) => expect(JSON.stringify(v)).not.toContain("undefined");
+
+  test("pagar por cima de um pagamento antigo grava a lista sem a chave `de` nele", async () => {
+    await s.pagarFatura(UID, ctx({ pagamentosAtuais: [antigo], devido: 10000 }));
+    const lista = (
+      updates[0].mudancas[`cfg/faturasPagas/Cartão Gold/${MES_FATURA}`] as {
+        pagamentos: PagamentoFatura[];
+      }
+    ).pagamentos;
+    expect(lista).toHaveLength(2);
+    expect("de" in lista[0]).toBe(false);
+    for (const p of lista) expect(Object.values(p)).not.toContain(undefined);
+    semUndefined(lista);
+  });
+
+  test("remover um de dois grava o que fica sem a chave `de` vazia", async () => {
+    const outro: PagamentoFatura = { id: "dc2", data: "2026-08-05", valor: 3000, de: "Conta" };
+    await s.removerPagamentoFatura(
+      UID,
+      "Cartão Gold",
+      MES_FATURA,
+      outro,
+      [antigo, outro],
+      9000,
+      [],
+      [],
+    );
+    const restantes = (
+      updates[0].mudancas[`cfg/faturasPagas/Cartão Gold/${MES_FATURA}`] as {
+        pagamentos: PagamentoFatura[];
+      }
+    ).pagamentos;
+    expect(restantes).toEqual([{ id: "77", data: "2026-08-02", valor: 4000 }]);
+    expect("de" in restantes[0]).toBe(false);
   });
 });

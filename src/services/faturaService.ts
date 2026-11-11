@@ -59,8 +59,9 @@ export interface ContextoPagamento {
  *    normal (sem contaCartao — o dinheiro saiu via fatura), para o dinheiro
  *    da parcela nunca ficar invisível nos totais (bug 2 da seção 4.1). */
 export async function pagarFatura(uid: string, ctx: ContextoPagamento) {
-  snapshotHistorico();
+  // Primeiro a rede, depois o ponto de desfazer: uma recusa não pode deixar um ponto sem escrita.
   await exigirRede(uid);
+  snapshotHistorico();
   // A data do pagamento. As parcelas que a quitação da fatura arrasta ficam com
   // a mesma: saíram no mesmo movimento de dinheiro.
   const dataPagamento = ctx.data ?? hojeIso();
@@ -81,8 +82,10 @@ export async function pagarFatura(uid: string, ctx: ContextoPagamento) {
   };
   atualizacoes[`despesasCorrentes/${dcId}`] = semIndefinidos(lancamentoPagamento);
 
+  // Um pagamento antigo sem `from` chega com `de: undefined` e o Firebase recusaria o pacote
+  // inteiro: `semIndefinidos` tira a chave.
   const pagamentos = [
-    ...ctx.pagamentosAtuais,
+    ...ctx.pagamentosAtuais.map((p) => semIndefinidos(p)),
     semIndefinidos<PagamentoFatura>({
       id: dcId,
       data: dataPagamento,
@@ -193,9 +196,12 @@ export async function removerPagamentoFatura(
   parcelas: Parcela[],
   despesas: DespesaCorrente[],
 ) {
-  snapshotHistorico();
   await exigirRede(uid);
-  const restantes = pagamentosAtuais.filter((p) => p.id !== pagamento.id);
+  snapshotHistorico();
+  // Sem `undefined` (um pagamento antigo sem `from`): ver `pagarFatura`.
+  const restantes = pagamentosAtuais
+    .filter((p) => p.id !== pagamento.id)
+    .map((p) => semIndefinidos(p));
   const atualizacoes: Record<string, unknown> = {
     [`despesasCorrentes/${pagamento.id}`]: null,
     [`cfg/faturasPagas/${cartao}/${mes}`]: restantes.length ? { pagamentos: restantes } : null,
@@ -217,8 +223,8 @@ export async function reabrirFatura(
   parcelas: Parcela[],
   despesas: DespesaCorrente[],
 ) {
-  snapshotHistorico();
   await exigirRede(uid);
+  snapshotHistorico();
   const atualizacoes: Record<string, unknown> = {
     [`cfg/faturasPagas/${cartao}/${mes}`]: null,
   };

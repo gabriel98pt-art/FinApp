@@ -17,7 +17,7 @@
 // também não tenha store, sem precisar prever qual.
 import { ref, update } from "firebase/database";
 import { db } from "./firebase";
-import { gravarPatch } from "./outbox";
+import { exigirRede, gravarPatch } from "./outbox";
 import { armazem } from "./plataformaOutbox";
 import { useCfgStore } from "../stores/cfgStore";
 import { useEventosStore } from "../stores/eventosStore";
@@ -98,6 +98,15 @@ export async function restaurarEstado(uid: string, estadoSerializado: string): P
   // registo ainda por enviar não o deixa voltar quando for reenviado. Um pacote que substituísse
   // domínios inteiros, reenviado horas depois, apagaria o que outro aparelho gravou entretanto;
   // por isso vai só o que mudou (ver `utils/dados/diferencaEstados.ts`).
-  const atual = JSON.parse(capturarEstadoAtual());
-  await gravarPatch(uid, diferencaDeEstados(atual, arvore));
+  const patch = diferencaDeEstados(JSON.parse(capturarEstadoAtual()), arvore);
+  // As listas de pagamentos de fatura (`cfg/faturasPagas`) gravam-se inteiras e NUNCA vão para a
+  // fila (ver `faturaService.ts`): um pacote que as tocasse, reenviado tarde, apagaria um
+  // pagamento feito noutro aparelho. Desfazer algo que as toque pede rede e escreve direto; sem
+  // rede recusa e não entra na caixa. O estado volta a ser lido depois da espera.
+  if (Object.keys(patch).some((k) => k.startsWith("cfg/faturasPagas"))) {
+    await exigirRede(uid);
+    await update(ref(db, raiz(uid)), diferencaDeEstados(JSON.parse(capturarEstadoAtual()), arvore));
+    return;
+  }
+  await gravarPatch(uid, patch);
 }
