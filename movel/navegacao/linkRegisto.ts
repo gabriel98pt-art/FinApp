@@ -27,6 +27,7 @@ export const TETO_VALOR_CENTIMOS = 100_000_000;
 export const MAX_DESCRICAO = 120;
 /** Um URL maior que isto abre a folha vazia: nenhum parâmetro é lido (não se corta a meio). */
 const MAX_URL = 2048;
+/** Mais pares de parâmetros que isto e nenhum campo é lido. */
 const MAX_PARES = 20;
 /** Um texto de 120 letras acentuadas codificadas ocupa até 720; acima de 1000 nem se descodifica. */
 const MAX_VALOR_CRU = 1000;
@@ -64,7 +65,16 @@ function ehInvisivel(codigo: number): boolean {
     (codigo >= 0x200b && codigo <= 0x200f) ||
     (codigo >= 0x202a && codigo <= 0x202e) ||
     (codigo >= 0x2060 && codigo <= 0x206f) ||
-    (codigo >= 0xfff9 && codigo <= 0xfffb)
+    (codigo >= 0xfff9 && codigo <= 0xfffb) ||
+    // Invisíveis que ficam fora dos intervalos acima: marca de letra árabe, hífen suave, junção de
+    // grafemas e preenchimento hangul.
+    codigo === 0x061c ||
+    codigo === 0x00ad ||
+    codigo === 0x034f ||
+    codigo === 0x3164 ||
+    // Os caracteres «tag» (U+E0000 a U+E007F) são pares de substitutos que começam em 0xDB40: nenhum
+    // texto legítimo de uma descrição os usa, por isso recusa-se qualquer par que comece assim.
+    codigo === 0xdb40
   );
 }
 
@@ -94,8 +104,11 @@ function decodificar(cru: string): string | null {
  *  poder recusar o ambíguo; um valor ilegível guarda `null`. */
 function lerParametros(consulta: string): Map<string, (string | null)[]> {
   const mapa = new Map<string, (string | null)[]>();
-  for (const par of consulta.split("&").slice(0, MAX_PARES)) {
-    if (par === "") continue;
+  const pares = consulta.split("&").filter((par) => par !== "");
+  // Demasiados parâmetros é lixo (ou um ataque): não se lê NENHUM, em vez de olhar só para os
+  // primeiros (um valor «válido» no meio do lixo não conta).
+  if (pares.length > MAX_PARES) return mapa;
+  for (const par of pares) {
     const i = par.indexOf("=");
     const nome = decodificar(i === -1 ? par : par.slice(0, i));
     if (nome === null) continue;

@@ -269,13 +269,16 @@ describe("lerLinkRegisto: parâmetros", () => {
     expect(pedido(`finapp://registo/despesa?valor=3&x=${"y".repeat(3000)}`)).toEqual({
       tipo: "despesa",
     });
-    // Mais de 20 parâmetros: lê só os primeiros 20, o resto nem se olha.
+    // Mais de 20 parâmetros: nenhum campo é lido, venha o valor antes ou depois do lixo.
     const muitos = Array.from({ length: 50 }, (_, i) => `p${i}=1`).join("&");
     expect(pedido(`finapp://registo/despesa?${muitos}&valor=5`)).toEqual({ tipo: "despesa" });
-    expect(pedido(`finapp://registo/despesa?valor=5&${muitos}`)).toEqual({
+    expect(pedido(`finapp://registo/despesa?valor=5&${muitos}`)).toEqual({ tipo: "despesa" });
+    const vinte = Array.from({ length: 19 }, (_, i) => `p${i}=1`).join("&");
+    expect(pedido(`finapp://registo/despesa?valor=5&${vinte}`)).toEqual({
       tipo: "despesa",
       valor: 500,
     });
+    expect(pedido(`finapp://registo/despesa?valor=5&${vinte}&x=1`)).toEqual({ tipo: "despesa" });
     // O tipo desconhecido com um URL gigante continua a não abrir nada.
     expect(lerLinkRegisto(`finapp://registo/${grande}?valor=1`)).toEqual({
       ehRegisto: true,
