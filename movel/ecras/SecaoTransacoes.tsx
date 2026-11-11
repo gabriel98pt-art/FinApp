@@ -164,7 +164,7 @@ function ExtratoLista({
                 alignItems: "center",
                 justifyContent: "space-between",
                 gap: espaco.medio,
-                minHeight: 24,
+                minHeight: altura.cabecalhoDia,
               }}
             >
               <Text
@@ -303,6 +303,8 @@ export default function SecaoTransacoes({ aoVerParcelas }: { aoVerParcelas?: () 
     setDetalheAberto(true);
   };
   const t = detalhe?.transacao;
+  // «1 transação» no singular (a web diz «1 transações»: fica em PENDENCIAS.md).
+  const palavra = todas.length === 1 ? "transação" : "transações";
 
   return (
     <View style={{ gap: espaco.bloco }}>
@@ -310,8 +312,8 @@ export default function SecaoTransacoes({ aoVerParcelas }: { aoVerParcelas?: () 
         <CabecalhoSecao
           titulo={
             ativo
-              ? `${filtradas.length} de ${todas.length} transações`
-              : `${todas.length} transações`
+              ? `${filtradas.length} de ${todas.length} ${palavra}`
+              : `${todas.length} ${palavra}`
           }
         >
           {ativo && (
@@ -344,6 +346,7 @@ export default function SecaoTransacoes({ aoVerParcelas }: { aoVerParcelas?: () 
                   position: "absolute",
                   top: -espaco.pequeno,
                   right: -espaco.pequeno,
+                  // A bolinha do número de filtros é só um selo (o botão tem o seu alvo de 44).
                   minWidth: 18,
                   height: 18,
                   paddingHorizontal: espaco.pequeno,

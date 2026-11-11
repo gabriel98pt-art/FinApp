@@ -32,7 +32,9 @@ import { despesasParcelas, parcelasConta } from "./casosParcelas";
 export const HOJE_EXTRATO = "2026-07-15";
 export const MES_ATUAL_EXTRATO = "2026-07";
 
-/** Três movimentos em agosto (um mês que ainda não chegou) para o extrato não ficar vazio. */
+/** Cinco movimentos em agosto (um mês que ainda não chegou) para o extrato não ficar vazio. O dia
+ *  7 tem uma despesa e um reembolso: prova que o total do dia conta o reembolso como dinheiro que
+ *  voltou (sem ele, a conta era -110,00 e não -50,00). */
 const despesasAgosto: DespesaCorrente[] = [
   {
     id: "dE1",
@@ -50,6 +52,23 @@ const despesasAgosto: DespesaCorrente[] = [
     data: "2026-08-03",
     categoria: "Alimentação",
     contaCartao: "Conta D",
+  },
+  {
+    id: "dE3",
+    descricao: "Hotel",
+    valor: 8000,
+    data: "2026-08-07",
+    categoria: "Lazer",
+    contaCartao: "Conta D",
+  },
+  {
+    id: "dE4",
+    descricao: "Reembolso",
+    valor: -3000,
+    data: "2026-08-07",
+    categoria: "Lazer",
+    contaCartao: "Conta D",
+    origem: "reemb",
   },
 ];
 const receitasAgosto: Receita[] = [
@@ -242,11 +261,17 @@ export const CASOS_EXTRATO: CasoMesExtrato[] = [
     ],
   },
   {
-    // Agosto: ainda não chegou. Só os três movimentos já registados; nenhuma parcela nem fixa.
+    // Agosto: ainda não chegou. Só os cinco movimentos já registados; nenhuma parcela nem fixa.
     mes: "2026-08",
     rotulo: "agosto 2026",
-    contagem: 3,
+    contagem: 5,
     dias: [
+      {
+        // Hotel 80,00 saiu e o Reembolso de 30,00 voltou: -80,00 + 30,00 = -50,00. Pelo id: dE3, dE4.
+        rotulo: "Sexta, 7 ago",
+        total: -5000,
+        linhas: [s("Hotel", "Lazer · Conta D", 8000), en("Reembolso", "Lazer · Conta D", 3000)],
+      },
       {
         rotulo: "Quarta, 5 ago",
         total: null,

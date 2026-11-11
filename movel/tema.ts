@@ -178,6 +178,8 @@ export const altura = {
   linhaLista: 56,
   /** Linha só de leitura (um pagamento dentro da folha de uma fatura). */
   linhaCompacta: 32,
+  /** Cabeçalho de um dia no extrato (só de leitura: o total do dia). */
+  cabecalhoDia: 24,
 } as const;
 
 /** Pesos de letra usados fora dos títulos (a web usa 600, 700 e 800). */

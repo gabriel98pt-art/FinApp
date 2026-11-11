@@ -107,7 +107,9 @@ describe("SecaoTransacoes: os números desenhados são os da conta fixa de casos
       useMesVisivelStore.setState({ mes: caso.mes });
       await render(<SecaoTransacoes />);
 
-      expect(screen.getByRole("header", { name: `${caso.contagem} transações` })).toBeTruthy();
+      // Singular certo na nativa (a web diz «1 transações»).
+      const palavra = caso.contagem === 1 ? "transação" : "transações";
+      expect(screen.getByRole("header", { name: `${caso.contagem} ${palavra}` })).toBeTruthy();
       // As linhas todas, pela ordem do extrato.
       expect(rotulos()).toEqual(caso.dias.flatMap((d) => d.linhas.map(rotuloLinha)));
 

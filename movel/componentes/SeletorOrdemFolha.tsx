@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { ArrowDown, ArrowUp, ArrowUpDown, Check } from "lucide-react-native";
 import type { LinhaOrdem } from "@partilhado/utils/lancamentos/ordem";
-import { espaco, letra, raio, useTema } from "../tema";
+import { alvo, espaco, letra, raio, useTema } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
 
@@ -41,7 +41,7 @@ export default function SeletorOrdemFolha<T extends string>({
   }
 
   const estiloLinha = (ativa: boolean, pressed: boolean) => ({
-    minHeight: 44,
+    minHeight: alvo,
     flexDirection: "row" as const,
     alignItems: "center" as const,
     justifyContent: "space-between" as const,
