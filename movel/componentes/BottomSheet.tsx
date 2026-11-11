@@ -70,6 +70,42 @@ export default function BottomSheet({
 
   if (!montada) return null;
 
+  const cabecalho = (
+    <View style={{ minHeight: alvo, justifyContent: "center", paddingTop: espaco.medio }}>
+      <Text
+        accessibilityRole="header"
+        style={{
+          color: tema.texto,
+          fontSize: letra.cabecalho,
+          fontWeight: "700",
+          textAlign: "center",
+          paddingHorizontal: aoVoltar ? alvo : 0,
+        }}
+      >
+        {titulo}
+      </Text>
+      {aoVoltar ? (
+        <Pressable
+          onPress={aoVoltar}
+          accessibilityRole="button"
+          accessibilityLabel="Voltar"
+          style={{
+            position: "absolute",
+            left: -espaco.medio,
+            top: espaco.medio,
+            width: alvo,
+            height: alvo,
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: alvo / 2,
+          }}
+        >
+          <ArrowLeft size={22} color={tema.texto} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+
   return (
     <ScreenStack
       style={{ position: "absolute", width: 0, height: 0 }}
@@ -97,62 +133,41 @@ export default function BottomSheet({
           }}
           contentStyle={{ backgroundColor: tema.superficie }}
         >
-          <View
-            style={{
-              backgroundColor: tema.superficie,
-              paddingHorizontal: 20,
-              paddingBottom: espaco.margem,
-              ...(tamanho === "grande" ? { flex: 1 } : null),
-            }}
-          >
-            <View style={{ minHeight: alvo, justifyContent: "center", paddingTop: espaco.medio }}>
-              <Text
-                accessibilityRole="header"
-                style={{
-                  color: tema.texto,
-                  fontSize: letra.cabecalho,
-                  fontWeight: "700",
-                  textAlign: "center",
-                  paddingHorizontal: aoVoltar ? alvo : 0,
-                }}
-              >
-                {titulo}
-              </Text>
-              {aoVoltar ? (
-                <Pressable
-                  onPress={aoVoltar}
-                  accessibilityRole="button"
-                  accessibilityLabel="Voltar"
-                  style={{
-                    position: "absolute",
-                    left: -espaco.medio,
-                    top: espaco.medio,
-                    width: alvo,
-                    height: alvo,
-                    alignItems: "center",
-                    justifyContent: "center",
-                    borderRadius: alvo / 2,
-                  }}
-                >
-                  <ArrowLeft size={22} color={tema.texto} />
-                </Pressable>
-              ) : null}
-            </View>
-            {tamanho === "grande" ? (
+          {tamanho === "grande" ? (
+            // O react-native-screens procura a lista que rola dentro do formSheet e ajusta-lhe o
+            // tamanho; só encaixa bem com a lista sozinha ou com um título e a lista LIGADOS
+            // DIRETAMENTE à folha (`RNSScreenContentWrapper.mm`). Dentro de uma caixa com margens,
+            // a lista ficava na origem da folha, por cima do título. Por isso aqui há exatamente
+            // dois filhos (o título, sem `collapsable`, e a ScrollView) e as margens vão no
+            // `contentContainerStyle`, não numa caixa de fora.
+            <>
+              <View collapsable={false} style={{ paddingHorizontal: 20 }}>
+                {cabecalho}
+              </View>
               <ScrollView
                 style={{ flex: 1 }}
+                contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: espaco.margem }}
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
               >
                 {children}
               </ScrollView>
-            ) : (
-              // Sem ScrollView: dentro de uma folha que ajusta a altura ao conteúdo o iOS desloca
-              // o conteúdo da ScrollView para cima do título (visto no simulador). Conteúdo que
-              // pode ser longo pede `tamanho="grande"`.
+            </>
+          ) : (
+            // Sem ScrollView: dentro de uma folha que ajusta a altura ao conteúdo o iOS desloca
+            // o conteúdo da ScrollView para cima do título (visto no simulador). Conteúdo que
+            // pode ser longo pede `tamanho="grande"`.
+            <View
+              style={{
+                backgroundColor: tema.superficie,
+                paddingHorizontal: 20,
+                paddingBottom: espaco.margem,
+              }}
+            >
+              {cabecalho}
               <View>{children}</View>
-            )}
-          </View>
+            </View>
+          )}
         </ScreenStackItem>
       )}
     </ScreenStack>

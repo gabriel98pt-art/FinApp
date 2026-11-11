@@ -1,4 +1,5 @@
-import { Alert, Text } from "react-native";
+import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
+import { Alert, ScrollView, Text } from "react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import BottomSheet from "./BottomSheet";
 
@@ -28,6 +29,7 @@ const folha = () =>
     preventNativeDismiss: boolean;
     onDismissed: () => void;
     onNativeDismissCancelled: () => void;
+    children: ReactElement;
   };
 
 /** A pilha que hospeda a folha, no último desenho. */
@@ -75,6 +77,36 @@ describe("BottomSheet", () => {
       </BottomSheet>,
     );
     expect(folha().sheetAllowedDetents).toEqual([0.94]);
+  });
+
+  it("grande liga à folha só dois filhos: o título (sem collapsable) e a ScrollView com margens", async () => {
+    await render(
+      <BottomSheet aberta aoFechar={() => {}} titulo="T" tamanho="grande">
+        <Text>x</Text>
+      </BottomSheet>,
+    );
+    // O react-native-screens só ajusta bem a lista de um formSheet quando ela e o título são
+    // filhos diretos da folha (RNSScreenContentWrapper.mm). Os fragmentos não criam vista nativa.
+    const dentro = folha().children as ReactElement<{ children: ReactNode }>;
+    const filhos = Children.toArray(isValidElement(dentro) ? dentro.props.children : dentro);
+    expect(filhos).toHaveLength(2);
+    const [titulo, lista] = filhos as ReactElement<Record<string, unknown>>[];
+    expect(titulo.props.collapsable).toBe(false);
+    expect(titulo.props.style).toMatchObject({ paddingHorizontal: 20 });
+    expect(lista.type).toBe(ScrollView);
+    expect(lista.props.contentContainerStyle).toMatchObject({ paddingHorizontal: 20 });
+    expect(lista.props.style).not.toHaveProperty("paddingHorizontal");
+  });
+
+  it("conteudo continua numa só caixa com margens, sem ScrollView", async () => {
+    await render(
+      <BottomSheet aberta aoFechar={() => {}} titulo="T">
+        <Text>x</Text>
+      </BottomSheet>,
+    );
+    const caixa = folha().children as ReactElement<{ style: Record<string, unknown> }>;
+    expect(caixa.type).not.toBe(ScrollView);
+    expect(caixa.props.style).toMatchObject({ paddingHorizontal: 20 });
   });
 
   it("arrastar para fechar chama aoFechar", async () => {
