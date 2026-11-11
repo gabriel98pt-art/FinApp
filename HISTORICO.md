@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: correção da folha grande)
+
+- Corrigido o defeito das folhas grandes da app nativa (a lista aparecia por cima do título e sem margens). A causa era o título e a lista estarem dentro de uma caixa com margens: o sistema só ajusta bem a lista quando ela e o título estão ligados diretamente à folha. Agora estão, e as margens passaram para dentro da lista. Visto no simulador, em escuro e em claro, com duas linhas e com 12 opções: título inteiro e margens certas. Há um teste novo que fixa a estrutura. O registo de despesas e receitas continua na folha de altura ao conteúdo, que chega.
+- Pequenos acertos do revisor: o registo e o menu usam os espaçamentos do tema (criado o espaço entre o rótulo e o campo) e, se o toque em «Registar» chegar sem sessão, a app avisa «A sessão terminou. Entre de novo para registar.» em vez de ficar calada (sem conta não há onde registar o erro). Nada mudou na web nem na app Capacitor.
+
+---
+
 ## 11/11/2026 (app nativa: fase P4a, criar despesa e receita)
 
 - O botão + da app nativa já regista: abre um menu com «Nova despesa» e «Nova receita» e depois uma folha com valor, descrição, data, categoria (ou fonte) e cartão. É a primeira vez que a nativa grava na conta. O registo fica logo guardado no telemóvel e segue para o servidor; o identificador nasce no telemóvel, por isso nunca duplica.
