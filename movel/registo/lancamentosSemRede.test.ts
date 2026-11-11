@@ -4,6 +4,8 @@
 // rede, e que apagar não é desfeito por um reenvio.
 import type * as Outbox from "@partilhado/services/outbox";
 import type * as Servico from "@partilhado/services/lancamentosService";
+import type { DespesaCorrente } from "@partilhado/types";
+import { montarTrocaDeLado } from "@partilhado/utils/lancamentos/trocaDeLado";
 
 const mockDiscos = new Map<string, Map<string, string>>();
 const mockDisco = (id: string) => {
@@ -165,6 +167,70 @@ describe("editar e apagar sem rede", () => {
     expect(banco.servidor[CAMINHO]).toBeUndefined();
     expect(banco.servidor["users/A/fin_v5/despesasCorrentes/NOVO"]).toMatchObject({
       descricao: "Pão",
+    });
+  });
+
+  describe("trocar o lado (despesa para receita) num só pacote", () => {
+    const despesaGuardada: DespesaCorrente = { ...registo, nota: "n" };
+    const paraReceita = {
+      tipo: "receita" as const,
+      descricao: "Café",
+      valor: 1250,
+      data: "2026-07-10",
+      etiqueta: "Outros",
+      conta: "",
+      opcoes: ["Outros"],
+      contasCartoes: [],
+    };
+    /** Como a nativa faz: o id nasce antes de gravar, o pacote sai pela caixa. */
+    function trocar() {
+      const id = servico.novoIdDeLancamento("A", "receitas");
+      const r = montarTrocaDeLado(despesaGuardada, paraReceita, id, [despesaGuardada]);
+      if (!r.ok) throw new Error(r.erro);
+      return servico.gravarTrocaDeLado("A", r.patch);
+    }
+
+    it("sem rede fica UM pacote na caixa com as duas operações; nada a meio no servidor", async () => {
+      banco.rede = false;
+      void trocar();
+      await assentar();
+      const fila = JSON.parse(mockDisco("finapp-outbox").get("finapp_outbox_A")!);
+      expect(fila).toHaveLength(1);
+      expect(Object.keys(fila[0].patch).sort()).toEqual(["despesasCorrentes/k1", "receitas/NOVO"]);
+      // O servidor ainda tem a despesa e não tem a receita: nem criada nem apagada pela metade.
+      expect(banco.servidor[CAMINHO]).toBeDefined();
+      expect(banco.servidor["users/A/fin_v5/receitas/NOVO"]).toBeUndefined();
+    });
+
+    it("fechar a app e reabrir com rede grava tudo numa só chamada, e só uma vez", async () => {
+      banco.rede = false;
+      void trocar();
+      await assentar();
+
+      banco.rede = true;
+      banco.chamadas = [];
+      reabrir();
+      expect(outbox.contarPendentes("A")).toBe(1);
+      await outbox.reenviarPendentes("A");
+      expect(banco.chamadas).toHaveLength(1);
+      expect(Object.keys(banco.chamadas[0].patch).sort()).toEqual([
+        "despesasCorrentes/k1",
+        "receitas/NOVO",
+      ]);
+      expect(banco.servidor[CAMINHO]).toBeUndefined();
+      expect(banco.servidor["users/A/fin_v5/receitas/NOVO"]).toEqual({
+        descricao: "Café",
+        valor: 1250,
+        data: "2026-07-10",
+        fonte: "Outros",
+        nota: "n",
+      });
+      expect(outbox.contarPendentes("A")).toBe(0);
+
+      banco.chamadas = [];
+      reabrir();
+      await outbox.reenviarPendentes("A");
+      expect(banco.chamadas).toHaveLength(0);
     });
   });
 });

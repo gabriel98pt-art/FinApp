@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { DespesaCorrente } from "../../types";
 import { despesasNosTotais } from "./calculos";
-import { ehReembolso, liquidoDaDespesa, reembolsosDe } from "./reembolsos";
+import { candidatasDeReembolso, ehReembolso, liquidoDaDespesa, reembolsosDe } from "./reembolsos";
 
 /** O caso real que motivou isto: 100 € de jantar em grupo, 75 € devolvidos. */
 const jantar: DespesaCorrente = {
@@ -142,5 +142,65 @@ describe("o reembolso flui pelos totais em vez de ser eliminado", () => {
     const parc: DespesaCorrente = { ...jantar, id: "p1", origem: "parc" };
 
     expect(despesasNosTotais([jantar, fat, recon, parc])).toEqual([jantar]);
+  });
+});
+
+describe("candidatasDeReembolso", () => {
+  const d = (id: string, data: string, extra: Partial<DespesaCorrente> = {}): DespesaCorrente => ({
+    id,
+    descricao: id,
+    valor: 1000,
+    data,
+    categoria: "Lazer",
+    ...extra,
+  });
+
+  test("só os 30 dias anteriores à data, incluindo o próprio dia", () => {
+    const r = candidatasDeReembolso(
+      [
+        d("antiga", "2026-07-05"),
+        d("limite", "2026-07-06"),
+        d("hoje", "2026-08-05"),
+        d("depois", "2026-08-06"),
+      ],
+      "2026-08-05",
+      "",
+    );
+    expect(r.map((x) => x.id)).toEqual(["hoje", "limite"]);
+  });
+
+  test("a categoria escolhida primeiro e, em cada grupo, a mais recente", () => {
+    const r = candidatasDeReembolso(
+      [
+        d("a", "2026-08-01", { categoria: "Casa" }),
+        d("b", "2026-08-03", { categoria: "Casa" }),
+        d("c", "2026-08-02", { categoria: "Lazer" }),
+        d("e", "2026-08-04", { categoria: "Lazer" }),
+      ],
+      "2026-08-05",
+      "Lazer",
+    );
+    expect(r.map((x) => x.id)).toEqual(["e", "c", "b", "a"]);
+  });
+
+  test("fora ficam os reembolsos, o que não conta nos totais e os valores não positivos", () => {
+    const r = candidatasDeReembolso(
+      [
+        d("ok", "2026-08-01"),
+        d("reemb", "2026-08-01", { origem: "reemb", valor: -500 }),
+        d("fatura", "2026-08-01", { origem: "fat" }),
+        d("parcela", "2026-08-01", { origem: "parc" }),
+        d("fixa", "2026-08-01", { origem: "fixa" }),
+        d("recon", "2026-08-01", { origem: "recon" }),
+        d("zero", "2026-08-01", { valor: 0 }),
+      ],
+      "2026-08-05",
+      "",
+    );
+    expect(r.map((x) => x.id)).toEqual(["ok"]);
+  });
+
+  test("uma data inválida não rebenta: sem candidatas", () => {
+    expect(candidatasDeReembolso([d("a", "2026-08-01")], "", "")).toEqual([]);
   });
 });

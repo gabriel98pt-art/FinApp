@@ -10,7 +10,8 @@
 // Este ficheiro trata só do que a aritmética simples não resolve: juntar os
 // reembolsos que apontam para uma despesa e dizer quanto dela sobrou.
 
-import type { Cents, DespesaCorrente, Id } from "../../types";
+import type { Cents, DespesaCorrente, Id, IsoDate } from "../../types";
+import { despesasNosTotais } from "./calculos";
 
 /** Um reembolso é o que tem origem 'reemb'. O valor negativo é consequência
  *  disso, não a definição — um dia pode haver reembolso de zero (estorno
@@ -61,4 +62,26 @@ export function liquidoDaDespesa(
     liquido: despesa.valor - reembolsado,
     temReembolso: ligados.length > 0,
   };
+}
+
+/** Despesas que podem ter gerado um reembolso: as dos 30 dias ANTERIORES à data do reembolso (a
+ *  janela conta a partir da data do formulário, não de hoje), com as da categoria já escolhida à
+ *  frente e, em cada grupo, a mais recente primeiro. Fora ficam os próprios reembolsos (um
+ *  reembolso não reembolsa outro) e o que não é despesa real (fatura, parcela, fixa, ajuste).
+ *  Mesma regra do `candidatasReembolso` de `layout/RegistroRapido.tsx` (a web mantém a sua cópia). */
+export function candidatasDeReembolso(
+  despesas: DespesaCorrente[],
+  data: IsoDate,
+  categoria: string,
+): DespesaCorrente[] {
+  const fim = new Date(`${data}T00:00:00Z`);
+  if (Number.isNaN(fim.getTime())) return [];
+  const limite = new Date(fim.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  return despesasNosTotais(despesas)
+    .filter((d) => d.origem !== "reemb" && d.valor > 0 && d.data >= limite && d.data <= data)
+    .sort((a, b) => {
+      const ca = a.categoria === categoria ? 0 : 1;
+      const cb = b.categoria === categoria ? 0 : 1;
+      return ca !== cb ? ca - cb : a.data < b.data ? 1 : -1;
+    });
 }

@@ -10,10 +10,12 @@ import {
   canonico,
   CASOS_EDICAO,
   CASOS_REGISTO,
+  CASOS_TROCA,
   ID_EDITADO,
   ID_FIXO,
   type CasoEdicao,
   type CasoRegisto,
+  type CasoTroca,
 } from "@partilhado/testes/casosRegisto";
 import type { DespesaCorrente, Receita } from "@partilhado/types";
 import RegistoRapido, {
@@ -133,6 +135,14 @@ async function escolher(gatilho: RegExp, opcao: string) {
 }
 
 const registar = () => fireEvent.press(screen.getByRole("button", { name: "Registar" }));
+
+/** Escolhe a despesa a que o reembolso se refere (`""` = «Sem despesa de origem»). */
+async function escolherOrigem(id: string, existentes: Record<string, unknown>[] = []) {
+  const nome =
+    id === "" ? "Sem despesa de origem" : String(existentes.find((d) => d.id === id)?.descricao);
+  await fireEvent.press(screen.getByRole("button", { name: /^Reembolso de qual despesa/ }));
+  await fireEvent.press(screen.getByRole("button", { name: new RegExp(nome) }));
+}
 
 describe("RegistoRapido: formulário", () => {
   it("despesa: valor, descrição, data, categoria e um só botão primário", async () => {
@@ -362,9 +372,12 @@ describe("RegistoRapido: paridade com a web (mesmos casos, mesmo pacote)", () =>
       fontesReceita: c.fontes,
       contasCartoes: c.contas,
     });
+    useDespesasStore.setState({ itens: (c.existentes ?? []) as unknown as DespesaCorrente[] });
     await montar(c.tipo);
     await escrever("Descrição", c.descricao);
     await digitar(c.digitos);
+    // Marcar Reembolso limpa o cartão: vem antes de o escolher.
+    if (c.reembolso) await fireEvent.press(screen.getByLabelText("Reembolso"));
     if (c.data === "hoje") await fireEvent.press(screen.getByText("Hoje"));
     else if (c.data === "ontem") await fireEvent.press(screen.getByText("Ontem"));
     else {
@@ -374,6 +387,7 @@ describe("RegistoRapido: paridade com a web (mesmos casos, mesmo pacote)", () =>
       );
     }
     if (c.etiqueta) await escolher(c.tipo === "receita" ? /^Fonte/ : /^Categoria/, c.etiqueta);
+    if (c.reembolsoDe !== undefined) await escolherOrigem(c.reembolsoDe, c.existentes);
     if (c.conta) await escolher(/^Cartão/, c.conta);
     await registar();
   }
@@ -401,12 +415,14 @@ const despesaGuardada: DespesaCorrente = {
   categoria: "Alimentação",
 };
 
-function guardar(tipo: "despesa" | "receita", registo: object) {
+function guardar(tipo: "despesa" | "receita", registo: object, existentes: object[] = []) {
+  const outras = existentes as unknown as DespesaCorrente[];
   if (tipo === "receita") {
     useReceitasStore.setState({ itens: [{ id: ID_EDITADO, ...registo } as unknown as Receita] });
+    useDespesasStore.setState({ itens: outras });
   } else {
     useDespesasStore.setState({
-      itens: [{ id: ID_EDITADO, ...registo } as unknown as DespesaCorrente],
+      itens: [{ id: ID_EDITADO, ...registo } as unknown as DespesaCorrente, ...outras],
     });
   }
 }
@@ -478,12 +494,12 @@ describe("RegistoRapido: editar", () => {
     });
   });
 
-  it("pagamento de fatura, de parcela ou reembolso não se grava mesmo que a folha abra", async () => {
-    for (const origem of ["fat", "parc", "reemb"] as const) {
+  it("pagamento de fatura ou de parcela não se grava mesmo que a folha abra", async () => {
+    for (const origem of ["fat", "parc"] as const) {
       guardar("despesa", { ...despesaGuardada, origem });
       const { unmount } = await montarEdicao();
       await guardarAlteracoes();
-      expect(await screen.findByText(/Cartões|Reembolso/)).toBeTruthy();
+      expect(await screen.findByText(/Cartões/)).toBeTruthy();
       expect(mockEscrita.chamadas).toBe(0);
       await unmount();
     }
@@ -537,13 +553,17 @@ describe("RegistoRapido: paridade da edição com a web (mesmos casos, mesmo pac
       fontesReceita: c.fontes,
       contasCartoes: c.contas,
     });
-    guardar(c.tipo, c.antes);
+    guardar(c.tipo, c.antes, c.existentes);
     await montarEdicao(c.tipo);
     if (c.muda.descricao !== undefined) await escrever("Descrição", c.muda.descricao);
     if (c.muda.digitos !== undefined) {
       // Esvaziar o campo de uma vez e escrever os dígitos novos.
       await fireEvent.changeText(screen.getByLabelText("Quanto?"), "");
       await digitar(c.muda.digitos);
+    }
+    // Marcar Reembolso limpa o cartão: vem antes de o escolher.
+    if (c.muda.reembolso !== undefined) {
+      await fireEvent.press(screen.getByLabelText(c.muda.reembolso ? "Reembolso" : "Gasto"));
     }
     if (c.muda.data !== undefined) {
       if (c.muda.data === "hoje") await fireEvent.press(screen.getByText("Hoje"));
@@ -561,6 +581,7 @@ describe("RegistoRapido: paridade da edição com a web (mesmos casos, mesmo pac
     if (c.muda.etiqueta) {
       await escolher(c.tipo === "receita" ? /^Fonte/ : /^Categoria/, c.muda.etiqueta);
     }
+    if (c.muda.reembolsoDe !== undefined) await escolherOrigem(c.muda.reembolsoDe, c.existentes);
     if (c.muda.conta) await escolher(/^Cartão/, c.muda.conta);
     await guardarAlteracoes();
   }
@@ -575,5 +596,139 @@ describe("RegistoRapido: paridade da edição com a web (mesmos casos, mesmo pac
     await waitFor(() => expect(Object.keys(mockGravado).length).toBeGreaterThan(0));
     expect(Object.keys(mockGravado)).toEqual(Object.keys(c.esperado.pacote));
     expect(canonico(mockGravado)).toBe(canonico(c.esperado.pacote));
+  });
+});
+
+describe("RegistoRapido: trocar o lado", () => {
+  async function trocar(c: CasoTroca) {
+    definirConta({
+      categoriasDespesa: c.categorias,
+      fontesReceita: c.fontes,
+      contasCartoes: c.contas,
+    });
+    guardar(c.tipo, c.antes, c.existentes);
+    await montarEdicao(c.tipo);
+    await fireEvent.press(screen.getByLabelText(c.tipo === "despesa" ? "Receita" : "Despesa"));
+    if (c.muda.reembolso) await fireEvent.press(screen.getByLabelText("Reembolso"));
+    if (c.muda.etiqueta) {
+      await escolher(c.tipo === "despesa" ? /^Fonte/ : /^Categoria/, c.muda.etiqueta);
+    }
+    if (c.muda.reembolsoDe !== undefined) await escolherOrigem(c.muda.reembolsoDe, c.existentes);
+    if (c.muda.conta) await escolher(/^Cartão/, c.muda.conta);
+    await guardarAlteracoes();
+  }
+
+  it.each(CASOS_TROCA.map((c) => [c.nome, c] as const))("paridade: %s", async (_nome, c) => {
+    await trocar(c);
+    if ("erro" in c.esperado) {
+      expect(await screen.findByText(c.esperado.erro)).toBeTruthy();
+      expect(mockGravado).toEqual({});
+      return;
+    }
+    await waitFor(() => expect(Object.keys(mockGravado).length).toBeGreaterThan(0));
+    // Um só pacote: todos os caminhos chegam numa gravação só.
+    expect(mockEscrita.chamadas).toBe(1);
+    expect(canonico(mockGravado)).toBe(canonico(c.esperado.pacote));
+  });
+
+  it("trocar o lado não se grava sem a escolha: o seletor muda de Categoria para Fonte e a etiqueta esvazia", async () => {
+    guardar("despesa", despesaGuardada);
+    await montarEdicao();
+    expect(screen.getByRole("button", { name: "Categoria, Alimentação" })).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Receita"));
+    expect(screen.getByRole("button", { name: "Fonte, Escolher" })).toBeTruthy();
+    expect(screen.queryByLabelText("Natureza")).toBeNull();
+    // Voltar ao lado de origem não deixa um «lado trocado» a pedir pacote de troca.
+    await fireEvent.press(screen.getByLabelText("Despesa"));
+    expect(screen.getByLabelText("Natureza")).toBeTruthy();
+  });
+
+  it("só se troca na edição: um registo novo não tem o seletor de lado", async () => {
+    await montar("despesa");
+    expect(screen.queryByLabelText("Receita ou despesa")).toBeNull();
+  });
+
+  it("recusa do servidor: a folha fica aberta e diz o erro; nada na caixa", async () => {
+    mockEscrita.resposta = () =>
+      Promise.reject(Object.assign(new Error("PERMISSION_DENIED"), { code: "PERMISSION_DENIED" }));
+    guardar("despesa", despesaGuardada);
+    const { aoFechar } = await montarEdicao();
+    await fireEvent.press(screen.getByLabelText("Receita"));
+    await escolher(/^Fonte/, "Salário");
+    await guardarAlteracoes();
+    expect(await screen.findByText("Não foi possível guardar. Tente de novo.")).toBeTruthy();
+    expect(aoFechar).not.toHaveBeenCalled();
+  });
+
+  it("toast: «Virou receita» e «Virou despesa»", async () => {
+    guardar("despesa", despesaGuardada);
+    const { aoFechar } = await montarEdicao();
+    await fireEvent.press(screen.getByLabelText("Receita"));
+    await escolher(/^Fonte/, "Salário");
+    await guardarAlteracoes();
+    await waitFor(() => expect(aoFechar).toHaveBeenCalledTimes(1));
+    expect(mostrarToast).toHaveBeenCalledWith("Virou receita");
+  });
+});
+
+describe("RegistoRapido: reembolso", () => {
+  it("só aparece do lado da despesa; a despesa de origem só com Reembolso marcado", async () => {
+    await montar("despesa");
+    expect(screen.getByLabelText("Gasto")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Reembolso de qual/ })).toBeNull();
+    await fireEvent.press(screen.getByLabelText("Reembolso"));
+    expect(screen.getByRole("button", { name: /^Reembolso de qual/ })).toBeTruthy();
+    const { unmount } = await montar("receita");
+    expect(screen.queryByLabelText("Natureza")).toBeNull();
+    await unmount();
+  });
+
+  it("marcar Reembolso limpa o cartão e a lista de origem só traz despesas dos 30 dias anteriores", async () => {
+    definirConta({ contasCartoes: ["Nubank"] });
+    useDespesasStore.setState({
+      itens: [
+        { id: "A", descricao: "Jantar", valor: 8000, data: "2026-07-10", categoria: "Outros" },
+        { id: "B", descricao: "Antigo", valor: 8000, data: "2026-05-01", categoria: "Outros" },
+        {
+          id: "C",
+          descricao: "Estorno",
+          valor: -500,
+          data: "2026-07-11",
+          categoria: "Outros",
+          origem: "reemb",
+        },
+      ],
+    });
+    await montar("despesa");
+    await escolher(/^Cartão/, "Nubank");
+    expect(screen.getByRole("button", { name: "Cartão, Nubank" })).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Reembolso"));
+    expect(screen.getByRole("button", { name: "Cartão, Escolher" })).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: /^Reembolso de qual/ }));
+    expect(screen.getByRole("button", { name: /Jantar/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Antigo/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Estorno/ })).toBeNull();
+  });
+
+  it("editar um reembolso mostra o valor positivo e a despesa de origem", async () => {
+    useDespesasStore.setState({
+      itens: [
+        { id: "A", descricao: "Jantar", valor: 8000, data: "2026-07-10", categoria: "Alimentação" },
+        { ...despesaGuardada, valor: -7500, origem: "reemb", reembolsoDeId: "A" },
+      ],
+    });
+    await montarEdicao();
+    expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("75,00");
+    expect(
+      screen.getByRole("button", { name: /^Reembolso de qual despesa\? \(opcional\), Jantar/ }),
+    ).toBeTruthy();
+  });
+
+  it("na edição, o próprio registo não é candidato a reembolsar-se a si mesmo", async () => {
+    useDespesasStore.setState({ itens: [despesaGuardada] });
+    await montarEdicao();
+    await fireEvent.press(screen.getByLabelText("Reembolso"));
+    await fireEvent.press(screen.getByRole("button", { name: /^Reembolso de qual/ }));
+    expect(screen.getByText("Nenhuma despesa nos últimos 30 dias para associar.")).toBeTruthy();
   });
 });

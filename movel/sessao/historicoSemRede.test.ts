@@ -229,4 +229,30 @@ describe("desfazer e refazer pela caixa de saída", () => {
     // Vai o valor final de antes (10000), não «menos 5000»: pisa os 2000 do outro aparelho.
     expect(banco.chamadas[0].patch).toEqual({ "fundos/F1/atual": 10000 });
   });
+
+  it("trocar o lado é UM ponto de desfazer: um desfazer devolve a despesa e tira a receita", async () => {
+    const guardada = registo({ nota: "n" });
+    eco([guardada]);
+    const id = servico.novoIdDeLancamento("A", "receitas");
+    await servico.gravarTrocaDeLado("A", {
+      [`receitas/${id}`]: { descricao: "Café", valor: 1250, data: "2026-07-10", fonte: "Outros" },
+      "despesasCorrentes/NOVO": null,
+    });
+    // O eco local do RTDB: a despesa sumiu e a receita nasceu.
+    eco([]);
+    lancamentos.useReceitasStore.setState({
+      itens: [{ id, descricao: "Café", valor: 1250, data: "2026-07-10", fonte: "Outros" }],
+      carregado: true,
+    });
+    expect(historico.useHistoricoStore.getState().pilha.pilha).toHaveLength(1);
+
+    banco.chamadas = [];
+    await historico.useHistoricoStore.getState().desfazer();
+    expect(banco.chamadas).toHaveLength(1);
+    expect(Object.keys(banco.chamadas[0].patch).sort()).toEqual([
+      "despesasCorrentes/NOVO",
+      `receitas/${id}`,
+    ]);
+    expect(banco.chamadas[0].patch[`receitas/${id}`]).toBeNull();
+  });
 });

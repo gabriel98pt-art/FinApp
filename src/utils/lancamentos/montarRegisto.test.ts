@@ -127,6 +127,8 @@ describe("montarRegisto", () => {
         conta: c.conta,
         opcoes: c.tipo === "receita" ? c.fontes : c.categorias,
         contasCartoes: c.contas,
+        reembolso: c.reembolso,
+        reembolsoDeId: c.reembolsoDe,
       });
       if ("erro" in c.esperado) {
         expect(r, c.nome).toEqual({ ok: false, erro: c.esperado.erro });
@@ -232,8 +234,8 @@ describe("montarEdicao", () => {
     });
   });
 
-  test("não edita pagamento de fatura, parcela nem reembolso, e não troca o lado", () => {
-    for (const origem of ["fat", "parc", "reemb"] as const) {
+  test("não edita pagamento de fatura nem de parcela, e só edita do lado em que está", () => {
+    for (const origem of ["fat", "parc"] as const) {
       expect(montarEdicao({ ...despesa, origem }, doRegisto())).toMatchObject({ ok: false });
     }
     expect(montarEdicao(despesa, doRegisto({ tipo: "receita" }))).toEqual({
@@ -249,8 +251,12 @@ describe("montarEdicao", () => {
   test.each(CASOS_EDICAO)("caso de paridade: $nome", (c) => {
     const antes = { id: ID_EDITADO, ...c.antes } as DespesaCorrente | Receita;
     const dominio = c.tipo === "receita" ? "receitas" : "despesasCorrentes";
-    const digitos = c.muda.digitos ?? String(antes.valor);
+    // Um reembolso está guardado negativo e o campo mostra-o positivo; marcar Reembolso limpa a conta.
+    const eraReembolso = antes.origem === "reemb";
+    const reembolso = c.muda.reembolso ?? eraReembolso;
+    const digitos = c.muda.digitos ?? String(Math.abs(antes.valor));
     const data = c.muda.data;
+    const contaGuardada = "fonte" in antes ? antes.conta : (antes as DespesaCorrente).contaCartao;
     const r = montarEdicao(antes, {
       tipo: c.tipo,
       descricao: c.muda.descricao ?? antes.descricao,
@@ -258,12 +264,11 @@ describe("montarEdicao", () => {
       data: data === "hoje" ? hojeIso : data === "ontem" ? ontemIso : (data ?? antes.data),
       etiqueta:
         c.muda.etiqueta ?? ("fonte" in antes ? antes.fonte : (antes as DespesaCorrente).categoria),
-      conta:
-        c.muda.conta ??
-        ("fonte" in antes ? antes.conta : (antes as DespesaCorrente).contaCartao) ??
-        "",
+      conta: c.muda.conta ?? (reembolso && !eraReembolso ? "" : (contaGuardada ?? "")),
       opcoes: c.tipo === "receita" ? c.fontes : c.categorias,
       contasCartoes: c.contas,
+      reembolso,
+      reembolsoDeId: c.muda.reembolsoDe ?? (antes as DespesaCorrente).reembolsoDeId ?? undefined,
     });
     if ("erro" in c.esperado) {
       expect(r).toEqual({ ok: false, erro: c.esperado.erro });
@@ -295,8 +300,8 @@ describe("bloqueioDeAcao", () => {
     }
   });
 
-  test("reembolso só barra a edição; o ajuste recon edita-se e apaga-se, como na web", () => {
-    expect(bloqueioDeAcao({ origem: "reemb" }, "editar")).not.toBeNull();
+  test("reembolso e ajuste recon editam-se e apagam-se, como na web", () => {
+    expect(bloqueioDeAcao({ origem: "reemb" }, "editar")).toBeNull();
     expect(bloqueioDeAcao({ origem: "reemb" }, "apagar")).toBeNull();
     expect(bloqueioDeAcao({ origem: "recon" }, "editar")).toBeNull();
     expect(bloqueioDeAcao({ origem: "recon" }, "apagar")).toBeNull();

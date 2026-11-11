@@ -16,6 +16,8 @@ import {
   atualizarReceita,
   criarDespesa,
   criarReceita,
+  gravarTrocaDeLado,
+  novoIdDeLancamento,
   removerDespesa,
   removerReceita,
 } from "@partilhado/services/lancamentosService";
@@ -26,6 +28,7 @@ import {
   montarRegisto,
   type EntradaRegisto,
 } from "@partilhado/utils/lancamentos/montarRegisto";
+import { montarTrocaDeLado } from "@partilhado/utils/lancamentos/trocaDeLado";
 
 export const MSG_ERRO_GRAVAR = "Não foi possível guardar. Tente de novo.";
 /** Exportado para o teste. */
@@ -101,6 +104,29 @@ export function atualizarLancamento(
     () =>
       r.tipo === "receita" ? atualizarReceita(uid, r.registo) : atualizarDespesa(uid, r.registo),
     "Alterações guardadas",
+    avisar,
+    MSG_ERRO_GRAVAR,
+  );
+}
+
+/** Troca o lado de `editando` (despesa para receita ou ao contrário) num SÓ pacote: cria o registo
+ *  no domínio novo, com o id nascido aqui, e apaga o antigo, com um só ponto de desfazer. Pela
+ *  caixa de saída ou grava tudo ou nada: sem rede nunca fica a meio. `despesas` são as da conta,
+ *  para desligar os reembolsos que apontavam para uma despesa que muda de lado. */
+export function trocarLadoLancamento(
+  uid: string,
+  editando: DespesaCorrente | Receita,
+  entrada: EntradaRegisto,
+  despesas: DespesaCorrente[],
+  avisar?: (mensagem: string) => void,
+): Promise<ResultadoRegisto> {
+  const dominioNovo = entrada.tipo === "receita" ? "receitas" : "despesasCorrentes";
+  const r = montarTrocaDeLado(editando, entrada, novoIdDeLancamento(uid, dominioNovo), despesas);
+  if (!r.ok) return Promise.resolve({ estado: "invalido", erro: r.erro });
+  return gravar(
+    uid,
+    () => gravarTrocaDeLado(uid, r.patch),
+    r.tipo === "receita" ? "Virou receita" : "Virou despesa",
     avisar,
     MSG_ERRO_GRAVAR,
   );

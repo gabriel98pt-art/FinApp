@@ -16,10 +16,12 @@ import {
   CASOS_APAGAR,
   CASOS_EDICAO,
   CASOS_REGISTO,
+  CASOS_TROCA,
   ID_EDITADO,
   ID_FIXO,
   type CasoEdicao,
   type CasoRegisto,
+  type CasoTroca,
 } from "../testes/casosRegisto";
 import { lista, veiculoVazio } from "../testes/dobras";
 
@@ -109,6 +111,14 @@ async function escolherData(data: CasoRegisto["data"]) {
   }
 }
 
+/** Escolhe a despesa a que o reembolso se refere (`""` = «Sem despesa de origem»). */
+async function escolherOrigem(id: string, existentes: Record<string, unknown>[] = []) {
+  await userEvent.click(screen.getByRole("button", { name: /Reembolso de qual despesa/ }));
+  const nome =
+    id === "" ? "Sem despesa de origem" : String(existentes.find((d) => d.id === id)?.descricao);
+  await userEvent.click(screen.getByRole("button", { name: new RegExp(nome) }));
+}
+
 /** Faz na folha o que a pessoa faz, pela ordem em que o formulário o pede. */
 async function preencher(c: CasoRegisto) {
   cfg = {
@@ -118,10 +128,13 @@ async function preencher(c: CasoRegisto) {
     contasCartoes: c.contas,
   };
   estadoUi = { ...estadoUi, registroTipo: c.tipo };
+  despesas = lista((c.existentes ?? []) as unknown as DespesaCorrente[]);
   render(<RegistroRapido />);
 
   await userEvent.type(screen.getByLabelText(/Descrição/), c.descricao);
   await userEvent.type(screen.getByLabelText(/Quanto|Valor/i), c.digitos);
+  // Marcar Reembolso limpa a conta: vem antes de a escolher.
+  if (c.reembolso) await userEvent.click(screen.getByRole("radio", { name: "Reembolso" }));
 
   if (c.data === "hoje") await userEvent.click(screen.getByRole("button", { name: "Hoje" }));
   else if (c.data === "ontem") await userEvent.click(screen.getByRole("button", { name: "Ontem" }));
@@ -140,6 +153,7 @@ async function preencher(c: CasoRegisto) {
     );
     await userEvent.click(screen.getByRole("button", { name: c.etiqueta }));
   }
+  if (c.reembolsoDe !== undefined) await escolherOrigem(c.reembolsoDe, c.existentes);
   if (c.conta) await userEvent.click(screen.getByRole("radio", { name: c.conta }));
 
   await userEvent.click(screen.getByRole("button", { name: "Registar" }));
@@ -170,7 +184,11 @@ async function editar(c: CasoEdicao) {
   };
   const registo = { id: ID_EDITADO, ...c.antes };
   if (c.tipo === "receita") receitas = lista([registo as unknown as Receita]);
-  else despesas = lista([registo as unknown as DespesaCorrente]);
+  else
+    despesas = lista([
+      registo as unknown as DespesaCorrente,
+      ...((c.existentes ?? []) as unknown as DespesaCorrente[]),
+    ]);
   estadoUi = { ...estadoUi, registroTipo: c.tipo, editandoId: ID_EDITADO };
   render(<RegistroRapido />);
 
@@ -184,6 +202,12 @@ async function editar(c: CasoEdicao) {
     if (c.muda.digitos)
       await userEvent.type(screen.getByLabelText(/Quanto|Valor/i), c.muda.digitos);
   }
+  // Marcar Reembolso limpa a conta: vem antes de a escolher.
+  if (c.muda.reembolso !== undefined) {
+    await userEvent.click(
+      screen.getByRole("radio", { name: c.muda.reembolso ? "Reembolso" : "Gasto" }),
+    );
+  }
   if (c.muda.data !== undefined) await escolherData(c.muda.data);
   if (c.muda.etiqueta) {
     await userEvent.click(
@@ -191,6 +215,41 @@ async function editar(c: CasoEdicao) {
     );
     await userEvent.click(screen.getByRole("button", { name: c.muda.etiqueta }));
   }
+  if (c.muda.reembolsoDe !== undefined) await escolherOrigem(c.muda.reembolsoDe, c.existentes);
+  if (c.muda.conta) await userEvent.click(screen.getByRole("radio", { name: c.muda.conta }));
+
+  await userEvent.click(screen.getByRole("button", { name: "Guardar alterações" }));
+}
+
+/** Abre o registo `antes` em edição e troca-lhe o lado, como a pessoa o faz na folha. */
+async function trocar(c: CasoTroca) {
+  cfg = {
+    ...CONFIG_PADRAO,
+    categoriasDespesa: c.categorias,
+    fontesReceita: c.fontes,
+    contasCartoes: c.contas,
+  };
+  const registo = { id: ID_EDITADO, ...c.antes };
+  const existentes = (c.existentes ?? []) as unknown as DespesaCorrente[];
+  if (c.tipo === "receita") {
+    receitas = lista([registo as unknown as Receita]);
+    despesas = lista(existentes);
+  } else {
+    despesas = lista([registo as unknown as DespesaCorrente, ...existentes]);
+  }
+  estadoUi = { ...estadoUi, registroTipo: c.tipo, editandoId: ID_EDITADO };
+  render(<RegistroRapido />);
+
+  const novoLado = c.tipo === "despesa" ? "Receita" : "Despesa";
+  await userEvent.click(screen.getByRole("radio", { name: novoLado }));
+  if (c.muda.reembolso) await userEvent.click(screen.getByRole("radio", { name: "Reembolso" }));
+  if (c.muda.etiqueta) {
+    await userEvent.click(
+      screen.getByRole("button", { name: c.tipo === "despesa" ? /^Fonte/ : /^Categoria/ }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: c.muda.etiqueta }));
+  }
+  if (c.muda.reembolsoDe !== undefined) await escolherOrigem(c.muda.reembolsoDe, c.existentes);
   if (c.muda.conta) await userEvent.click(screen.getByRole("radio", { name: c.muda.conta }));
 
   await userEvent.click(screen.getByRole("button", { name: "Guardar alterações" }));
@@ -225,6 +284,24 @@ describe("paridade do apagar com a app nativa", () => {
     await userEvent.click(screen.getByRole("button", { name: "Apagar lançamento" }));
     await vi.waitFor(() => expect(Object.keys(gravado).length).toBeGreaterThan(0));
     if (!("pacote" in c.esperado)) throw new Error("caso sem pacote");
+    expect(canonico(gravado)).toBe(canonico(c.esperado.pacote));
+  });
+});
+
+describe("paridade da troca de lado com a app nativa", () => {
+  // A web grava em dois passos (cria do lado novo, depois apaga do antigo); a nativa num só
+  // pacote. Compara-se o ESTADO FINAL: a união dos dois passos da web == o pacote da nativa.
+  // Os casos `soNativa` vão além da web de propósito e não correm aqui.
+  const casos = CASOS_TROCA.filter((c) => c.soNativa === undefined);
+
+  test.each(casos.map((c) => [c.nome, c] as const))("%s", async (_nome, c) => {
+    await trocar(c);
+    if ("erro" in c.esperado) {
+      expect(await screen.findByText(c.esperado.erro)).toBeInTheDocument();
+      expect(gravado).toEqual({});
+      return;
+    }
+    await vi.waitFor(() => expect(Object.keys(gravado).length).toBe(2));
     expect(canonico(gravado)).toBe(canonico(c.esperado.pacote));
   });
 });

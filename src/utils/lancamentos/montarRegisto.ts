@@ -1,7 +1,7 @@
-import type { Cents, DespesaCorrente, IsoDate, OrigemLancamento, Receita } from "../../types";
+import type { Cents, DespesaCorrente, Id, IsoDate, OrigemLancamento, Receita } from "../../types";
 
 // Do que a pessoa preenche ao registar (ou editar) uma despesa ou receita simples ao que se grava. É a
-// lógica de `guardar` em `layout/RegistroRapido.tsx` (sem reembolso nem parcelas), em função pura
+// lógica de `guardar` em `layout/RegistroRapido.tsx` (com reembolso, sem parcelas), em função pura
 // para a app nativa. A web não a usa: continua com a sua cópia (passar a usá-la é um passo à
 // parte). `src/testes/casosRegisto.ts` prova que as duas dão o mesmo pacote.
 
@@ -19,6 +19,11 @@ export interface EntradaRegisto {
   opcoes: string[];
   /** Contas e cartões da configuração: com pelo menos uma, escolher é obrigatório. */
   contasCartoes: string[];
+  /** Só despesa: «isto é dinheiro que voltou». Grava o valor NEGATIVO com `origem: "reemb"` (o
+   *  campo continua a pedir um número positivo; a negação acontece aqui, como na web). */
+  reembolso?: boolean;
+  /** Só num reembolso: a despesa que ele reduz. Opcional (um estorno solto não tem origem). */
+  reembolsoDeId?: Id;
 }
 
 export type DadosDespesa = Omit<DespesaCorrente, "id">;
@@ -66,10 +71,14 @@ export function montarRegisto(e: EntradaRegisto): ResultadoRegisto {
     tipo: "despesa",
     dados: {
       descricao: e.descricao,
-      valor: e.valor,
+      valor: e.reembolso ? -e.valor : e.valor,
       data: e.data,
       categoria: etiqueta,
       contaCartao: conta,
+      // Sem reembolso as duas chaves nem existem: quem edita decide a `origem` (ver `montarEdicao`).
+      ...(e.reembolso
+        ? { origem: "reemb" as const, reembolsoDeId: e.reembolsoDeId || undefined }
+        : {}),
     },
   };
 }
@@ -82,15 +91,11 @@ export type ResultadoEdicao =
 /** Fatura e parcela têm uma frase por ação: o verbo tem de encaixar no que a pessoa tentou. */
 export const MSG_BLOQUEIO_EDITAR_CARTOES = "Isto edita-se em Cartões. Por agora, use a versão web.";
 export const MSG_BLOQUEIO_APAGAR_CARTOES = "Isto apaga-se em Cartões. Por agora, use a versão web.";
-export const MSG_BLOQUEIO_REEMBOLSO =
-  "Reembolso — a edição ainda não está nesta app. Use a versão web.";
 
 /** O que NÃO se edita nem apaga a partir de uma linha da lista (texto a mostrar), ou `null` se
  *  pode. Pagamentos de fatura e de parcela pertencem a Cartões: mexer-lhes aqui desalinharia o
  *  que os gerou (a web trava-os da mesma maneira; ali o de parcela deixa trocar o cartão, o que
- *  aqui espera por Cartões). Reembolso (valor negativo, `origem` e `reembolsoDeId`) só se edita
- *  quando a nativa tiver o seu seletor (P4d). Apagar reembolso e ajuste `recon` pode-se, como na
- *  web. O texto de fatura e parcela é honesto: Cartões da nativa ainda é «Em breve» (P5). */
+ *  aqui espera por Cartões). Reembolso e ajuste `recon` editam-se e apagam-se, como na web. O texto de fatura e parcela é honesto: Cartões da nativa ainda é «Em breve» (P5). */
 export function bloqueioDeAcao(
   item: { origem?: OrigemLancamento },
   acao: "editar" | "apagar",
@@ -98,7 +103,6 @@ export function bloqueioDeAcao(
   if (item.origem === "fat" || item.origem === "parc") {
     return acao === "editar" ? MSG_BLOQUEIO_EDITAR_CARTOES : MSG_BLOQUEIO_APAGAR_CARTOES;
   }
-  if (acao === "editar" && item.origem === "reemb") return MSG_BLOQUEIO_REEMBOLSO;
   return null;
 }
 
@@ -121,10 +125,20 @@ export function montarEdicao(
     return { ok: true, tipo: "receita", registo: { ...editando, ...r.dados } };
   }
   if (ehReceita) return { ok: false, erro: "Este lançamento não é uma despesa." };
-  // Sem reembolso (travado em `bloqueioDeAcao`) não há `reembolsoDeId`; a web limpa-o na mesma.
+  // A `origem` tem três casos, e não dois (como na web): pô-la a `undefined` sempre que não é
+  // reembolso apagava a que estivesse guardada (um ajuste `recon` perdia a exclusão dos totais só
+  // por ser editado). Só se mexe nela quando é deste formulário: virou reembolso, ou deixou de o ser.
+  const reembolso = e.reembolso === true;
+  const eraReembolso = editando.origem === "reemb";
+  const origem = reembolso ? ("reemb" as const) : eraReembolso ? undefined : editando.origem;
   return {
     ok: true,
     tipo: "despesa",
-    registo: { ...editando, ...r.dados, reembolsoDeId: undefined },
+    registo: {
+      ...editando,
+      ...r.dados,
+      origem,
+      reembolsoDeId: reembolso ? e.reembolsoDeId || undefined : undefined,
+    },
   };
 }

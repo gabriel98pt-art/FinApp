@@ -10,7 +10,6 @@
 import {
   MSG_BLOQUEIO_APAGAR_CARTOES,
   MSG_BLOQUEIO_EDITAR_CARTOES,
-  MSG_BLOQUEIO_REEMBOLSO,
 } from "../utils/lancamentos/montarRegisto";
 
 export const ID_FIXO = "ID_FIXO";
@@ -33,6 +32,12 @@ export interface CasoRegisto {
   categorias: string[];
   fontes: string[];
   contas: string[];
+  /** P4d: «Reembolso» em vez de «Gasto» (só despesa). */
+  reembolso?: boolean;
+  /** P4d: a despesa original escolhida (o id de uma das `existentes`). */
+  reembolsoDe?: string;
+  /** Despesas que já existem na conta (com `id`), de onde se escolhe a do reembolso. */
+  existentes?: Record<string, unknown>[];
   /** Pacote esperado, ou o erro que a folha mostra e sem nada gravado. */
   esperado: { pacote: Record<string, unknown> } | { erro: string };
 }
@@ -69,6 +74,15 @@ const receita = (
   descricao: "Salário de julho",
   ...c,
 });
+
+/** Uma despesa que já existe, de onde se escolhe a do reembolso. */
+const JANTAR = {
+  id: "DESP1",
+  descricao: "Jantar de grupo",
+  valor: 8000,
+  data: "2026-07-10",
+  categoria: "Alimentação",
+};
 
 const pacoteDespesa = (v: Record<string, unknown>) => ({
   pacote: { [`despesasCorrentes/${ID_FIXO}`]: v },
@@ -236,6 +250,63 @@ export const CASOS_REGISTO: CasoRegisto[] = [
     etiqueta: "TVDE",
     esperado: { erro: ERRO_CONTA },
   }),
+  // ---- reembolso (P4d) ----
+  despesa({
+    nome: "reembolso solto: valor negativo, origem reemb e sem despesa de origem",
+    descricao: "Estorno",
+    digitos: "7500",
+    etiqueta: "Alimentação",
+    reembolso: true,
+    esperado: pacoteDespesa({
+      descricao: "Estorno",
+      valor: -7500,
+      data: "2026-07-15",
+      categoria: "Alimentação",
+      origem: "reemb",
+    }),
+  }),
+  despesa({
+    nome: "reembolso ligado a uma despesa",
+    descricao: "Reembolso do jantar",
+    digitos: "5000",
+    etiqueta: "Alimentação",
+    reembolso: true,
+    reembolsoDe: "DESP1",
+    existentes: [JANTAR],
+    esperado: pacoteDespesa({
+      descricao: "Reembolso do jantar",
+      valor: -5000,
+      data: "2026-07-15",
+      categoria: "Alimentação",
+      origem: "reemb",
+      reembolsoDeId: "DESP1",
+    }),
+  }),
+  despesa({
+    nome: "reembolso com a conta escolhida depois de marcar Reembolso",
+    descricao: "Estorno",
+    digitos: "300",
+    contas: CONTAS,
+    conta: "Carteira",
+    etiqueta: "Lazer",
+    reembolso: true,
+    esperado: pacoteDespesa({
+      descricao: "Estorno",
+      valor: -300,
+      data: "2026-07-15",
+      categoria: "Lazer",
+      contaCartao: "Carteira",
+      origem: "reemb",
+    }),
+  }),
+  despesa({
+    nome: "reembolso sem escolher a conta, havendo contas, é recusado",
+    descricao: "Estorno",
+    contas: CONTAS,
+    etiqueta: "Lazer",
+    reembolso: true,
+    esperado: { erro: ERRO_CONTA },
+  }),
 ];
 
 // ---- Edição e apagar (P4b) ----
@@ -256,10 +327,16 @@ export interface CasoEdicao {
     data?: "hoje" | "ontem" | `${number}-${number}-${number}`;
     etiqueta?: string;
     conta?: string;
+    /** P4d: passa a «Reembolso» (true) ou a «Gasto» (false). */
+    reembolso?: boolean;
+    /** P4d: escolhe a despesa original (id de uma das `existentes`). */
+    reembolsoDe?: string;
   };
   categorias: string[];
   fontes: string[];
   contas: string[];
+  /** Outras despesas da conta (com `id`), de onde se escolhe a do reembolso. */
+  existentes?: Record<string, unknown>[];
   esperado: { pacote: Record<string, unknown> } | { erro: string };
 }
 
@@ -431,6 +508,78 @@ export const CASOS_EDICAO: CasoEdicao[] = [
     esperado: { pacote: { [caminhoReceita]: { ...antesReceita, valor: 100, origem: "recon" } } },
   }),
   edicao({
+    nome: "passar uma despesa a reembolso nega o valor e põe a origem",
+    antes: antesDespesa,
+    muda: { reembolso: true },
+    esperado: {
+      pacote: { [caminhoDespesa]: { ...antesDespesa, valor: -1250, origem: "reemb" } },
+    },
+  }),
+  edicao({
+    nome: "editar um reembolso mantém o sinal, a origem e a ligação",
+    antes: { ...antesDespesa, valor: -7500, origem: "reemb", reembolsoDeId: "DESP1" },
+    existentes: [JANTAR],
+    muda: { digitos: "5000" },
+    esperado: {
+      pacote: {
+        [caminhoDespesa]: {
+          ...antesDespesa,
+          valor: -5000,
+          origem: "reemb",
+          reembolsoDeId: "DESP1",
+        },
+      },
+    },
+  }),
+  edicao({
+    nome: "trocar a despesa de origem de um reembolso",
+    antes: { ...antesDespesa, valor: -7500, origem: "reemb", reembolsoDeId: "DESP1" },
+    existentes: [JANTAR, { ...JANTAR, id: "DESP2", descricao: "Almoço" }],
+    muda: { reembolsoDe: "DESP2" },
+    esperado: {
+      pacote: {
+        [caminhoDespesa]: {
+          ...antesDespesa,
+          valor: -7500,
+          origem: "reemb",
+          reembolsoDeId: "DESP2",
+        },
+      },
+    },
+  }),
+  edicao({
+    nome: "tirar a despesa de origem deixa um reembolso solto",
+    antes: { ...antesDespesa, valor: -7500, origem: "reemb", reembolsoDeId: "DESP1" },
+    existentes: [JANTAR],
+    muda: { reembolsoDe: "" },
+    esperado: {
+      pacote: { [caminhoDespesa]: { ...antesDespesa, valor: -7500, origem: "reemb" } },
+    },
+  }),
+  edicao({
+    nome: "passar um reembolso a gasto volta o valor a positivo e tira origem e ligação",
+    antes: { ...antesDespesa, valor: -7500, origem: "reemb", reembolsoDeId: "DESP1" },
+    existentes: [JANTAR],
+    muda: { reembolso: false },
+    esperado: { pacote: { [caminhoDespesa]: { ...antesDespesa, valor: 7500 } } },
+  }),
+  edicao({
+    nome: "a origem fixa passa a reemb ao marcar Reembolso (como na web)",
+    antes: { ...antesDespesa, origem: "fixa", fixaId: "FIXA1", fixaMes: "2026-07" },
+    muda: { reembolso: true },
+    esperado: {
+      pacote: {
+        [caminhoDespesa]: {
+          ...antesDespesa,
+          valor: -1250,
+          origem: "reemb",
+          fixaId: "FIXA1",
+          fixaMes: "2026-07",
+        },
+      },
+    },
+  }),
+  edicao({
     nome: "editar com o valor a zero é recusado",
     antes: antesDespesa,
     muda: { digitos: "0" },
@@ -441,6 +590,211 @@ export const CASOS_EDICAO: CasoEdicao[] = [
     antes: antesDespesa,
     contas: CONTAS,
     muda: { descricao: "Café 2" },
+    esperado: { erro: ERRO_CONTA },
+  }),
+];
+
+/** Trocar o lado (despesa para receita ou ao contrário). A web grava em DOIS passos (cria no lado
+ *  novo, depois apaga no antigo); a nativa num só pacote. Compara-se o ESTADO FINAL: a união dos
+ *  dois passos da web tem de ser igual ao pacote da nativa. `soNativa` marca onde a nativa vai
+ *  além da web de propósito (a web não corre o caso). */
+export interface CasoTroca {
+  nome: string;
+  /** O lado que o registo tem antes; passa para o contrário. */
+  tipo: "despesa" | "receita";
+  antes: Record<string, unknown>;
+  muda: { etiqueta?: string; conta?: string; reembolso?: boolean; reembolsoDe?: string };
+  categorias: string[];
+  fontes: string[];
+  contas: string[];
+  /** Outras despesas da conta (com `id`). */
+  existentes?: Record<string, unknown>[];
+  esperado: { pacote: Record<string, unknown> } | { erro: string };
+  soNativa?: string;
+}
+
+const troca = (
+  c: Partial<CasoTroca> & Pick<CasoTroca, "nome" | "antes" | "muda" | "esperado">,
+): CasoTroca => ({
+  tipo: "despesa",
+  categorias: CATEGORIAS,
+  fontes: FONTES,
+  contas: [],
+  ...c,
+});
+
+/** O id do registo novo nos casos (os dois lados fixam `push().key`). */
+const caminhoNovoReceita = `receitas/${ID_FIXO}`;
+const caminhoNovoDespesa = `despesasCorrentes/${ID_FIXO}`;
+
+export const CASOS_TROCA: CasoTroca[] = [
+  troca({
+    nome: "despesa passa a receita com a fonte escolhida",
+    antes: antesDespesa,
+    muda: { etiqueta: "TVDE" },
+    esperado: {
+      pacote: {
+        [caminhoNovoReceita]: {
+          descricao: "Café",
+          valor: 1250,
+          data: "2026-07-10",
+          fonte: "TVDE",
+        },
+        [caminhoDespesa]: null,
+      },
+    },
+  }),
+  troca({
+    nome: "despesa passa a receita sem escolher a fonte: cai em Outros",
+    antes: antesDespesa,
+    muda: {},
+    esperado: {
+      pacote: {
+        [caminhoNovoReceita]: {
+          descricao: "Café",
+          valor: 1250,
+          data: "2026-07-10",
+          fonte: "Outros",
+        },
+        [caminhoDespesa]: null,
+      },
+    },
+  }),
+  troca({
+    nome: "a conta vai com o registo para o outro lado",
+    antes: { ...antesDespesa, contaCartao: "Nubank" },
+    contas: CONTAS,
+    muda: { etiqueta: "Salário" },
+    esperado: {
+      pacote: {
+        [caminhoNovoReceita]: {
+          descricao: "Café",
+          valor: 1250,
+          data: "2026-07-10",
+          fonte: "Salário",
+          conta: "Nubank",
+        },
+        [caminhoDespesa]: null,
+      },
+    },
+  }),
+  troca({
+    nome: "receita passa a despesa com a categoria escolhida",
+    tipo: "receita",
+    antes: antesReceita,
+    muda: { etiqueta: "Lazer" },
+    esperado: {
+      pacote: {
+        [caminhoNovoDespesa]: {
+          descricao: "Salário de julho",
+          valor: 250000,
+          data: "2026-07-01",
+          categoria: "Lazer",
+        },
+        [caminhoReceita]: null,
+      },
+    },
+  }),
+  troca({
+    nome: "receita passa a despesa de reembolso ligada a uma despesa",
+    tipo: "receita",
+    antes: antesReceita,
+    existentes: [{ ...JANTAR, data: "2026-06-28" }],
+    muda: { etiqueta: "Alimentação", reembolso: true, reembolsoDe: "DESP1" },
+    esperado: {
+      pacote: {
+        [caminhoNovoDespesa]: {
+          descricao: "Salário de julho",
+          valor: -250000,
+          data: "2026-07-01",
+          categoria: "Alimentação",
+          origem: "reemb",
+          reembolsoDeId: "DESP1",
+        },
+        [caminhoReceita]: null,
+      },
+    },
+  }),
+  troca({
+    nome: "um reembolso passa a receita com o valor positivo e sem origem",
+    antes: { ...antesDespesa, valor: -7500, origem: "reemb", reembolsoDeId: "DESP1" },
+    existentes: [JANTAR],
+    muda: { etiqueta: "Outros" },
+    esperado: {
+      pacote: {
+        [caminhoNovoReceita]: {
+          descricao: "Café",
+          valor: 7500,
+          data: "2026-07-10",
+          fonte: "Outros",
+        },
+        [caminhoDespesa]: null,
+      },
+    },
+  }),
+  troca({
+    nome: "campos de um lado só (origem, recorrente, ligações) não atravessam",
+    antes: { ...antesDespesa, origem: "fixa", fixaId: "FIXA1", fixaMes: "2026-07" },
+    muda: { etiqueta: "Salário" },
+    esperado: {
+      pacote: {
+        [caminhoNovoReceita]: {
+          descricao: "Café",
+          valor: 1250,
+          data: "2026-07-10",
+          fonte: "Salário",
+        },
+        [caminhoDespesa]: null,
+      },
+    },
+  }),
+  troca({
+    nome: "a nota atravessa (a web perdia-a)",
+    antes: { ...antesDespesa, nota: "Ref. julho" },
+    muda: { etiqueta: "Salário" },
+    soNativa: "a web perde a nota ao trocar o lado; a nativa guarda-a",
+    esperado: {
+      pacote: {
+        [caminhoNovoReceita]: {
+          descricao: "Café",
+          valor: 1250,
+          data: "2026-07-10",
+          fonte: "Salário",
+          nota: "Ref. julho",
+        },
+        [caminhoDespesa]: null,
+      },
+    },
+  }),
+  troca({
+    nome: "despesa com reembolsos ligados: o vínculo apaga-se no mesmo pacote",
+    antes: antesDespesa,
+    existentes: [
+      { ...antesDespesa, id: "R1", valor: -500, origem: "reemb", reembolsoDeId: ID_EDITADO },
+      { ...antesDespesa, id: "R2", valor: -300, origem: "reemb", reembolsoDeId: ID_EDITADO },
+      { ...antesDespesa, id: "R3", valor: -100, origem: "reemb", reembolsoDeId: "OUTRA" },
+    ],
+    muda: { etiqueta: "Salário" },
+    soNativa: "a web deixa os reembolsos com a ligação pendurada num id que já não existe",
+    esperado: {
+      pacote: {
+        [caminhoNovoReceita]: {
+          descricao: "Café",
+          valor: 1250,
+          data: "2026-07-10",
+          fonte: "Salário",
+        },
+        [caminhoDespesa]: null,
+        "despesasCorrentes/R1/reembolsoDeId": null,
+        "despesasCorrentes/R2/reembolsoDeId": null,
+      },
+    },
+  }),
+  troca({
+    nome: "trocar o lado, havendo contas, sem conta é recusado",
+    antes: antesDespesa,
+    contas: CONTAS,
+    muda: { etiqueta: "TVDE" },
     esperado: { erro: ERRO_CONTA },
   }),
 ];
@@ -516,13 +870,6 @@ export const CASOS_EDICAO_BLOQUEADA: {
     antes: { ...antesDespesa, origem: "parc", parcelaId: "P1", parcelaMes: "2026-07" },
     bloqueado: MSG_BLOQUEIO_EDITAR_CARTOES,
     webDiverge: "a web abre só a troca de cartão; a nativa espera por Cartões",
-  },
-  {
-    nome: "editar um reembolso é bloqueado até à P4d",
-    tipo: "despesa",
-    antes: { ...antesDespesa, valor: -500, origem: "reemb" },
-    bloqueado: MSG_BLOQUEIO_REEMBOLSO,
-    webDiverge: "a web edita reembolsos; a nativa só depois da P4d",
   },
 ];
 

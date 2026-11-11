@@ -77,6 +77,18 @@ async function remover(uid: string, dominio: Dominio, id: Id) {
   await gravarValor(uid, `${dominio}/${id}`, null);
 }
 
+/** Um id novo para um lançamento, ainda sem gravar (`push().key` nasce sem rede). */
+export const novoIdDeLancamento = (uid: string, dominio: "receitas" | "despesasCorrentes"): Id =>
+  push(ref(db, caminho(uid, dominio))).key!;
+
+/** Troca o lado de um lançamento (despesa ↔ receita) num SÓ pacote: cria no domínio novo e apaga
+ *  no antigo (ver `utils/lancamentos/trocaDeLado.ts`, que monta o `patch`), com UM ponto de
+ *  desfazer. Só a app nativa o usa; a web continua com os dois passos (`criar` e `remover`). */
+export async function gravarTrocaDeLado(uid: string, patch: Record<string, unknown>) {
+  snapshotHistorico();
+  await gravarPatch(uid, patch);
+}
+
 // ---- Receitas ----
 export const observarReceitas = (
   uid: string,
