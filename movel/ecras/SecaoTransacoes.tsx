@@ -5,9 +5,13 @@
 // `agruparPorDia`, como a página). NÃO grava nada por si: nas linhas de receita e de despesa,
 // tocar abre Editar e Apagar, que são as ações da P4b (`registo/acoesLancamento`, com as travas:
 // o pagamento de fatura edita-se e apaga-se em Cartões). As outras linhas (fixa, parcela,
-// transferência, carga e despesa do veículo) abrem um detalhe só de leitura. Mover uma carga para
-// despesas, que a web faz no detalhe, escreve na conta e fica para quando houver o ecrã Veículo.
-import { useMemo, useState } from "react";
+// transferência, carga e despesa do veículo) abrem um detalhe que só lê, com o botão «Abrir em...»
+// que a web tem quando faz sentido (P5e): a parcela vai a Parcelas, a fixa a Despesas (aba Fixas) e a
+// transferência traz Editar e Apagar, que fecham o detalhe e abrem a folha e a pergunta de
+// Cartões. A carga traz «Não foi uma recarga — mover para despesas». Carga e despesa do veículo
+// ainda não têm «Abrir em Veículo» (o ecrã é da P8). Cada ação espera que o detalhe saia
+// (`aoFicarFechada`): nunca duas folhas empilhadas, nem um alerta por cima de uma folha a sair.
+import { useMemo, useRef, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { ListFilter, ListTree, Pencil, Search, Trash2 } from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -51,7 +55,9 @@ import LinhaDetalhe from "../componentes/LinhaDetalhe";
 import { ITENS_POR_PAGINA } from "../componentes/ListaLancamentos";
 import MenuAcoesItem from "../componentes/MenuAcoesItem";
 import Seletor from "../componentes/Seletor";
+import SeletorCategoria from "../componentes/SeletorCategoria";
 import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
+import { moverCargaComPergunta } from "../registo/acoesCartoes";
 import { alvo, altura, espaco, letra, peso, raio, useTema } from "../tema";
 import CabecalhoSecao from "./CabecalhoSecao";
 
@@ -199,7 +205,19 @@ function ExtratoLista({
   );
 }
 
-export default function SecaoTransacoes({ aoVerParcelas }: { aoVerParcelas?: () => void }) {
+export default function SecaoTransacoes({
+  aoVerParcelas,
+  aoVerFixas,
+  aoEditarTransferencia,
+  aoApagarTransferencia,
+}: {
+  aoVerParcelas?: () => void;
+  /** «Ver em Despesas» de uma fixa: abre a aba Despesas já em Fixas. */
+  aoVerFixas?: () => void;
+  /** Editar e Apagar de uma transferência: o ecrã abre a mesma folha e a mesma pergunta da lista. */
+  aoEditarTransferencia?: (id: string) => void;
+  aoApagarTransferencia?: (id: string) => void;
+}) {
   const tema = useTema();
   const cfg = useCfgStore((s) => s.cfg);
   const moeda = cfg.currency;
@@ -237,6 +255,12 @@ export default function SecaoTransacoes({ aoVerParcelas }: { aoVerParcelas?: () 
   const [painelAberto, setPainelAberto] = useState(false);
   const [detalhe, setDetalhe] = useState<LinhaDoExtrato | null>(null);
   const [detalheAberto, setDetalheAberto] = useState(false);
+  // O que corre quando o detalhe acaba de sair (abrir uma folha, um alerta, outro ecrã).
+  const depoisDoDetalhe = useRef<(() => void) | null>(null);
+  // «Não foi uma recarga»: a categoria escolhida (nula = o botão ainda não foi tocado) e o pedido já
+  // feito (um só toque grava).
+  const [categoriaMover, setCategoriaMover] = useState<string | null>(null);
+  const [movendo, setMovendo] = useState(false);
 
   // O período só vale dentro do mês mostrado: ao mudar de mês, as datas do anterior deixam de contar.
   const { categoria, conta, busca } = escolhidos;
@@ -300,7 +324,14 @@ export default function SecaoTransacoes({ aoVerParcelas }: { aoVerParcelas?: () 
 
   const abrirDetalhe = (l: LinhaDoExtrato) => {
     setDetalhe(l);
+    setCategoriaMover(null);
+    setMovendo(false);
     setDetalheAberto(true);
+  };
+  /** Fecha o detalhe e só corre `acao` quando ele acaba de sair. */
+  const depoisDeFechar = (acao: () => void) => {
+    depoisDoDetalhe.current = acao;
+    setDetalheAberto(false);
   };
   const t = detalhe?.transacao;
   // «1 transação» no singular (a web diz «1 transações»: fica em PENDENCIAS.md).
@@ -476,6 +507,13 @@ export default function SecaoTransacoes({ aoVerParcelas }: { aoVerParcelas?: () 
         aberta={detalheAberto}
         aoFechar={() => setDetalheAberto(false)}
         titulo={detalhe?.titulo ?? ""}
+        // Com a escolha da categoria o conteúdo cresce: a folha da carga rola.
+        tamanho={detalhe?.origem === "carga" ? "grande" : "conteudo"}
+        aoFicarFechada={() => {
+          const seguir = depoisDoDetalhe.current;
+          depoisDoDetalhe.current = null;
+          seguir?.();
+        }}
       >
         {detalhe && t && (
           <View style={{ gap: espaco.bloco }}>
@@ -502,6 +540,59 @@ export default function SecaoTransacoes({ aoVerParcelas }: { aoVerParcelas?: () 
                 Ver em Parcelas
               </Botao>
             )}
+            {detalhe.origem === "fixa" && aoVerFixas && (
+              <Botao variante="neutro" aoTocar={() => depoisDeFechar(aoVerFixas)}>
+                Ver em Despesas
+              </Botao>
+            )}
+            {detalhe.origem === "transferencia" && (
+              <View style={{ gap: espaco.medio }}>
+                {aoEditarTransferencia && (
+                  <Botao
+                    variante="neutro"
+                    aoTocar={() => depoisDeFechar(() => aoEditarTransferencia(detalhe.refId))}
+                  >
+                    Editar
+                  </Botao>
+                )}
+                {aoApagarTransferencia && (
+                  <Botao
+                    variante="perigo"
+                    aoTocar={() => depoisDeFechar(() => aoApagarTransferencia(detalhe.refId))}
+                  >
+                    Apagar
+                  </Botao>
+                )}
+              </View>
+            )}
+            {detalhe.origem === "carga" &&
+              (categoriaMover === null ? (
+                <Botao variante="neutro" aoTocar={() => setCategoriaMover("Outros")}>
+                  Não foi uma recarga — mover para despesas
+                </Botao>
+              ) : (
+                // Na mesma folha: a escolha da categoria é o único passo que falta.
+                <View style={{ gap: espaco.bloco }}>
+                  <SeletorCategoria
+                    valor={categoriaMover}
+                    opcoes={cfg.categoriasDespesa}
+                    aoMudar={setCategoriaMover}
+                  />
+                  <Botao
+                    variante="primario"
+                    desativado={movendo}
+                    aoTocar={() => {
+                      setMovendo(true);
+                      depoisDeFechar(
+                        () =>
+                          void moverCargaComPergunta(detalhe.titulo, detalhe.refId, categoriaMover),
+                      );
+                    }}
+                  >
+                    Mover para despesas
+                  </Botao>
+                </View>
+              ))}
           </View>
         )}
       </BottomSheet>

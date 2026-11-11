@@ -277,12 +277,15 @@ describe("SecaoTransacoes: tocar numa linha", () => {
     await fireEvent.press(screen.getByLabelText(/^Casa, Carga Elétrica/));
     expect(screen.getByRole("header", { name: "Casa" })).toBeTruthy();
     expect(within(detalhe("Valor")).getByText(`−${eur(4500)}`)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /Editar|Apagar|Mover|Abrir/ })).toBeNull();
-    // Uma carga que afinal não era recarga move-se para as despesas na web; aqui não (é escrita).
-    expect(screen.queryByText(/mover para despesas/i)).toBeNull();
+    expect(screen.queryByRole("button", { name: /Editar|Apagar|Abrir|Ver em/ })).toBeNull();
+    // Desde a P5e uma carga que afinal não era recarga move-se para as despesas (ver
+    // `SecaoTransacoesEscrita.test.tsx`); aqui só se confere que o detalhe o oferece.
+    expect(
+      screen.getByRole("button", { name: "Não foi uma recarga — mover para despesas" }),
+    ).toBeTruthy();
   });
 
-  it("o detalhe de uma transferência diz de que conta saiu, sem botões", async () => {
+  it("o detalhe de uma transferência diz de que conta saiu, sem botões se ninguém os pediu", async () => {
     await render(<SecaoTransacoes />);
     await fireEvent.press(screen.getByLabelText(/^Conta D → Mastercard B, /));
     expect(screen.getByRole("header", { name: "Conta D → Mastercard B" })).toBeTruthy();

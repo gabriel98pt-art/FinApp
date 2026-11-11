@@ -51,6 +51,29 @@ describe("EcraDespesas", () => {
     expect(screen.getByText("Soma das despesas do dia a dia · julho 2026")).toBeTruthy();
   });
 
+  it("abre já em Fixas quando o «Ver em Despesas» do extrato o pede", async () => {
+    await render(<EcraDespesas abaInicial="fixas" pedidoDeAba="1" />);
+    expect(screen.getByRole("tab", { selected: true })).toHaveProp("accessibilityLabel", "Fixas");
+  });
+
+  it("com o ecrã já aberto, um pedido novo volta a pôr a aba Fixas, mesmo que a pessoa a tenha trocado", async () => {
+    const { rerender } = await render(<EcraDespesas abaInicial="fixas" pedidoDeAba="1" />);
+    await fireEvent.press(screen.getByLabelText("Correntes"));
+    expect(screen.getByRole("tab", { selected: true })).toHaveProp(
+      "accessibilityLabel",
+      "Correntes",
+    );
+    // O mesmo pedido outra vez não mexe na escolha da pessoa.
+    await rerender(<EcraDespesas abaInicial="fixas" pedidoDeAba="1" />);
+    expect(screen.getByRole("tab", { selected: true })).toHaveProp(
+      "accessibilityLabel",
+      "Correntes",
+    );
+    // Um pedido novo (outro toque no «Ver em Despesas») volta a pô-la em Fixas.
+    await rerender(<EcraDespesas abaInicial="fixas" pedidoDeAba="2" />);
+    expect(screen.getByRole("tab", { selected: true })).toHaveProp("accessibilityLabel", "Fixas");
+  });
+
   it("o pagamento da fatura aparece na lista mas não conta nos totais", async () => {
     await render(<EcraDespesas />);
     expect(screen.getByLabelText(/^Pagamento da fatura, /)).toBeTruthy();

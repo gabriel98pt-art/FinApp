@@ -42,7 +42,18 @@ const ABAS = [
   { valor: "fixas", rotulo: "Fixas" },
 ] as const;
 
-export default function EcraDespesas({ recuo = 0 }: { recuo?: number }) {
+export default function EcraDespesas({
+  recuo = 0,
+  abaInicial,
+  pedidoDeAba,
+}: {
+  recuo?: number;
+  /** A aba em que abrir (o «Ver em Despesas» do extrato abre em Fixas). */
+  abaInicial?: Aba;
+  /** Muda a cada pedido novo: com o ecrã já montado, repete a mesma aba mesmo que a pessoa a tenha
+   *  trocado entretanto. */
+  pedidoDeAba?: string;
+}) {
   const tema = useTema();
   const cfg = useCfgStore((s) => s.cfg);
   const moeda = cfg.currency;
@@ -57,7 +68,13 @@ export default function EcraDespesas({ recuo = 0 }: { recuo?: number }) {
   const mesReal = mesAtual();
   const hoje = hojeIso();
 
-  const [aba, setAba] = useState<Aba>("correntes");
+  const [aba, setAba] = useState<Aba>(abaInicial ?? "correntes");
+  // Um pedido novo de aba (ecrã já montado) muda a aba na hora, sem efeito ("ajustar durante o render").
+  const [pedidoVisto, setPedidoVisto] = useState(pedidoDeAba);
+  if (pedidoDeAba !== pedidoVisto) {
+    setPedidoVisto(pedidoDeAba);
+    if (abaInicial) setAba(abaInicial);
+  }
   const [ordem, setOrdem] = useState<Ordem>("recentes");
   const [visao, setVisao] = useState<Visao>("mes");
 

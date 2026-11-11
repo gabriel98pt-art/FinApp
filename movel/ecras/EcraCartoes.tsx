@@ -7,8 +7,8 @@
 // e só depois de conferir que a fatura é a que se via (`registo/registarFaturas.ts`); o valor manual
 // e o saldo são um valor absoluto e vão pela caixa de saída. Cada ação fecha primeiro a folha da
 // conta e só corre quando ela acaba de sair (`aoFicarFechada`): nunca duas folhas empilhadas, nem
-// um alerta por cima de uma folha a sair. Por baixo da lista, as abas Transações e Parcelas; as
-// transferências são a P5e.
+// um alerta por cima de uma folha a sair. Por baixo da lista, as abas Transações e Parcelas e, no fim,
+// as transferências entre contas (P5e): criar, editar e apagar, também a partir do detalhe do extrato.
 import { useMemo, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { ChevronDown, ChevronUp, CreditCard, Landmark, X } from "lucide-react-native";
@@ -49,6 +49,8 @@ import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import Pagina from "../componentes/Pagina";
 import { alvo, altura, espaco, letra, peso, raio, useTema, type Tema } from "../tema";
 import Segmentado from "../componentes/Segmentado";
+import { irPara } from "../navegacao/irPara";
+import { excluirTransferencia } from "../registo/acoesCartoes";
 import { MSG_SEM_SESSAO } from "../registo/registarLancamento";
 import {
   ajustarSaldo,
@@ -62,6 +64,7 @@ import {
   type ResultadoFatura,
 } from "../registo/registarFaturas";
 import CabecalhoSecao from "./CabecalhoSecao";
+import FolhaTransferencia from "./FolhaTransferencia";
 import {
   FolhaPagarFatura,
   FolhaSaldo,
@@ -71,6 +74,7 @@ import {
 } from "./FolhasDeFatura";
 import SecaoParcelas from "./SecaoParcelas";
 import SecaoTransacoes from "./SecaoTransacoes";
+import SecaoTransferencias from "./SecaoTransferencias";
 
 type Aba = "transacoes" | "parcelas";
 const ABAS = [
@@ -238,6 +242,14 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
   // resposta (também depois de «sem resposta do servidor», até a escrita pendente se resolver).
   const [emCurso, setEmCurso] = useState(false);
   const emCursoRef = useRef(false);
+  // ---- transferências (P5e) ----
+  const [tfAberta, setTfAberta] = useState(false);
+  const [tfId, setTfId] = useState<string | null>(null);
+  const abrirTransferencia = (id: string | null) => {
+    setTfId(id);
+    setTfAberta(true);
+  };
+
   // O que corre quando a folha da conta acaba de sair (abrir outra folha ou um alerta).
   const depoisDaConta = useRef<(() => void) | null>(null);
 
@@ -495,12 +507,24 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
           </View>
           <Segmentado rotulo="Transações e parcelas" opcoes={ABAS} valor={aba} aoMudar={setAba} />
           {aba === "transacoes" ? (
-            <SecaoTransacoes aoVerParcelas={() => setAba("parcelas")} />
+            <SecaoTransacoes
+              aoVerParcelas={() => setAba("parcelas")}
+              // `pedido` muda a cada toque: a aba repete-se mesmo que a pessoa a tenha trocado.
+              aoVerFixas={() => irPara("despesas", { aba: "fixas", pedido: String(Date.now()) })}
+              aoEditarTransferencia={abrirTransferencia}
+              aoApagarTransferencia={(id) => void excluirTransferencia(id)}
+            />
           ) : (
             <SecaoParcelas />
           )}
         </>
       )}
+
+      <SecaoTransferencias
+        aoNova={() => abrirTransferencia(null)}
+        aoEditar={abrirTransferencia}
+        aoApagar={(id) => void excluirTransferencia(id)}
+      />
 
       <BottomSheet
         aberta={folhaAberta}
@@ -706,6 +730,12 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
         )}
       </BottomSheet>
 
+      <FolhaTransferencia
+        aberta={tfAberta}
+        editandoId={tfId}
+        aoFechar={() => setTfAberta(false)}
+        aoPedirApagar={(id) => void excluirTransferencia(id)}
+      />
       <FolhaPagarFatura
         aberta={pagarAberta}
         dados={pagar}
