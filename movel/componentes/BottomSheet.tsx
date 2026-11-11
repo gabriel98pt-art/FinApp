@@ -3,6 +3,7 @@ import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { Screen, ScreenStack, ScreenStackItem } from "react-native-screens";
 import { ArrowLeft } from "lucide-react-native";
 import { alvo, espaco, letra, raio, useTema } from "../tema";
+import { registarFolhaAberta } from "./folhasAbertas";
 
 /** Folha inferior (porte de `src/components/BottomSheet.tsx`) sobre a folha NATIVA do iOS:
  *  `formSheet` do react-native-screens. O arrasto para fechar, a mola, o véu, o pegador, o
@@ -51,6 +52,10 @@ export default function BottomSheet({
     abertaRef.current = aberta;
     montadaRef.current = montada;
   }, [aberta, montada]);
+
+  // Conta como aberta enquanto a pilha está montada (inclui a animação de saída, em que a folha
+  // ainda está no ecrã) e deixa de contar se o componente desaparecer com ela aberta.
+  useEffect(() => (montada ? registarFolhaAberta() : undefined), [montada]);
 
   /** A folha já saiu de vez: desmonta a pilha e avisa, uma só vez. */
   const terminar = useCallback(() => {
