@@ -1,16 +1,26 @@
-// Parcelas (P5b, SÓ LEITURA): porte da lista de `pages/Parcelas.tsx`, a segunda aba de Cartões.
-// Cada compra parcelada com o anel «pagas/total», o que pesa por mês, o que falta pagar e, tocando,
-// o detalhe (próximo mês em aberto, débito direto e os meses com o valor de cada um). Os números
+// Parcelas (P5b leitura, P5c escrita): porte da lista de `pages/Parcelas.tsx`, a segunda aba de
+// Cartões. Cada compra parcelada com o anel «pagas/total», o que pesa por mês, o que falta pagar e,
+// tocando, o detalhe (próximo mês em aberto, débito direto e os meses com o valor de cada um) e, no
+// detalhe, as ações: pagar o mês, pagar tudo, ajustar os valores por mês (`FolhaValoresParcela`),
+// estornar, editar (`FolhaEditarParcela`) e apagar. As ações são o menu da linha da web. Os números
 // vêm de `quadroDeParcelas` (só junta as contas de `parcelas.ts` e `ordemParcelas.ts`, como a
-// página). Sem Pagar, Pagar tudo, Ajustar valores, Editar, Apagar nem serviços de prestações: a
-// escrita das parcelas é a P5c, e o ecrã não grava nada. Criar uma compra parcelada faz-se, desde a
-// P4e, pelo «+» (Nova despesa, Parcelada).
-import { useMemo, useState } from "react";
+// página) e o que se oferece vem de `acoesDaParcela`. Cada ação é UM pacote pela caixa de saída
+// (`registo/registarParcelas.ts`). No fim, a lista dos serviços de prestações. Criar uma compra
+// parcelada faz-se, desde a P4e, pelo «+» (Nova despesa, Parcelada).
+//
+// Nunca há duas folhas empilhadas: a lista das liquidadas fecha-se antes de abrir o detalhe, e o
+// detalhe fecha-se antes de uma ação abrir outra folha ou um alerta (a ação corre quando a folha
+// acaba de sair, ver `aoFicarFechada`).
+import { useMemo, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { History, Layers } from "lucide-react-native";
+import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
 import { useParcelasStore } from "@partilhado/stores/parcelasStore";
+import { mostrarToast } from "@partilhado/stores/toastStore";
+import { acoesDaParcela } from "@partilhado/utils/cartoes-e-parcelas/acoesParcela";
 import {
   LINHAS_ORDEM_PARCELA,
   type OrdemParcela,
@@ -19,6 +29,8 @@ import {
   quadroDeParcelas,
   type LinhaParcela,
 } from "@partilhado/utils/cartoes-e-parcelas/quadroParcelas";
+import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
+import { valorQuitacao } from "@partilhado/utils/cartoes-e-parcelas/parcelas";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { hojeIso, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import AnelProgresso from "../componentes/AnelProgresso";
@@ -26,13 +38,26 @@ import AvisoDados from "../componentes/AvisoDados";
 import { estiloVidro, numeros } from "../componentes/base";
 import Botao from "../componentes/Botao";
 import BottomSheet from "../componentes/BottomSheet";
+import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import EstadoVazio from "../componentes/EstadoVazio";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import { itensVisiveis } from "../componentes/ListaLancamentos";
 import LinhaDetalhe from "../componentes/LinhaDetalhe";
 import SeletorOrdemFolha from "../componentes/SeletorOrdemFolha";
+import { MSG_SEM_SESSAO, type ResultadoRegisto } from "../registo/registarLancamento";
+import {
+  apagarParcela,
+  estornarMes,
+  MSG_PARCELA_JA_NAO_EXISTE,
+  pagarMes,
+  pagarTudo,
+} from "../registo/registarParcelas";
 import { altura, espaco, letra, peso, useTema } from "../tema";
+import AcoesDaParcelaBotoes from "./AcoesDaParcela";
 import CabecalhoSecao from "./CabecalhoSecao";
+import FolhaEditarParcela from "./FolhaEditarParcela";
+import FolhaValoresParcela from "./FolhaValoresParcela";
+import ServicosDePrestacoes from "./ServicosDePrestacoes";
 
 /** Uma linha da lista: o anel, o nome, o cartão e o «por mês» e, à direita, o que falta pagar. */
 function LinhaDaParcela({
@@ -163,6 +188,14 @@ export default function SecaoParcelas() {
   // A parcela aberta guarda-se à parte do estado da folha: ao fechar, o conteúdo fica até ela sair.
   const [abertaId, setAbertaId] = useState<string | null>(null);
   const [detalheAberto, setDetalheAberto] = useState(false);
+  const [editarAberto, setEditarAberto] = useState(false);
+  const [valoresAberto, setValoresAberto] = useState(false);
+  const uid = useAuthStore((s) => s.sessao?.uid);
+  const despesas = useDespesasStore((s) => s.itens);
+  // O que corre quando uma folha acaba de sair (abrir outra, ou uma pergunta): duas folhas nativas
+  // não se trocam a meio da saída, e um alerta por cima de uma folha a sair falha no iOS.
+  const depoisDeLiquidadas = useRef<(() => void) | null>(null);
+  const depoisDoDetalhe = useRef<(() => void) | null>(null);
 
   const quadro = useMemo(
     () => quadroDeParcelas({ parcelas, cfg, mes, hoje, ordem }),
@@ -170,9 +203,100 @@ export default function SecaoParcelas() {
   );
   const dinheiro = (c: number) => (discreto ? VALOR_DISCRETO : formatMoney(c, moeda));
   const aberta = [...quadro.ativas, ...quadro.liquidadas].find((l) => l.id === abertaId) ?? null;
+  const parcelaAberta = parcelas.find((x) => x.id === abertaId) ?? null;
+  const acoes = parcelaAberta ? acoesDaParcela(parcelaAberta, despesas, mes, hoje) : null;
   const abrir = (id: string) => {
     setAbertaId(id);
     setDetalheAberto(true);
+  };
+  /** Uma liquidada abre o detalhe SÓ depois de a lista sair (nunca duas folhas empilhadas). */
+  const abrirDeLiquidadas = (id: string) => {
+    depoisDeLiquidadas.current = () => abrir(id);
+    setLiquidadasAbertas(false);
+  };
+  /** Fecha o detalhe e só então corre `acao`. */
+  const depoisDeFechar = (acao: () => void) => {
+    depoisDoDetalhe.current = acao;
+    setDetalheAberto(false);
+  };
+
+  /** Pede a gravação à parcela (lida da conta AGORA, não a de quando se tocou) e diz o resultado:
+   *  o aviso de sucesso é do próprio pedido (`gravarComLimite`); aqui só o que correu mal. */
+  async function executar(
+    escrever: (
+      uid: string,
+      atual: NonNullable<typeof parcelaAberta>,
+      despesasAgora: typeof despesas,
+    ) => Promise<ResultadoRegisto>,
+  ) {
+    if (!uid) {
+      mostrarToast(MSG_SEM_SESSAO);
+      return;
+    }
+    const atual = useParcelasStore.getState().itens.find((x) => x.id === abertaId);
+    if (!atual) {
+      mostrarToast(MSG_PARCELA_JA_NAO_EXISTE);
+      return;
+    }
+    const r = await escrever(uid, atual, useDespesasStore.getState().itens);
+    if (r.estado === "invalido" || r.estado === "recusado") mostrarToast(r.erro);
+    else if (r.estado === "guardado") mostrarToast(MSG_PENDENTE);
+  }
+
+  /** O que a conta diz AGORA que se pode fazer: outro aparelho pode ter pago o mês entretanto, e
+   *  pagá-lo outra vez criaria um segundo lançamento. */
+  const mudouEntretanto = (erro: string): Promise<ResultadoRegisto> =>
+    Promise.resolve({ estado: "invalido", erro });
+
+  const pedidos = {
+    aoPagarMes: () =>
+      depoisDeFechar(() =>
+        executar((u, p, d) => {
+          const m = acoesDaParcela(p, d, mes, hoje).pagarMes;
+          return m ? pagarMes(u, p, m) : mudouEntretanto("Já não há mês por pagar nesta parcela.");
+        }),
+      ),
+    // A pergunta diz o que sai da conta: o número que se confirma é o que se grava (o mesmo mês de
+    // referência e o mesmo dia).
+    aoPagarTudo: () =>
+      depoisDeFechar(async () => {
+        const p = useParcelasStore.getState().itens.find((x) => x.id === abertaId);
+        if (!p) return mostrarToast(MSG_PARCELA_JA_NAO_EXISTE);
+        const emAberto = acoesDaParcela(p, despesas, mes, hoje).pagarTudo;
+        if (!emAberto) return;
+        const valor = formatMoney(valorQuitacao(p, mes, hoje), moeda);
+        const sim = await confirmarAcao(
+          `Pagar tudo de ${p.descricao} agora?\n\n${emAberto.meses} parcela(s) em aberto → ${valor} numa única despesa, registada hoje.\n\nQuita a compra inteira de uma vez e não dá para desfazer.`,
+          { verbo: "Pagar", perigo: false },
+        );
+        if (sim) await executar((u, atual) => pagarTudo(u, atual, mes, hoje, moeda));
+      }),
+    aoAjustar: () => depoisDeFechar(() => setValoresAberto(true)),
+    aoEstornar: () =>
+      depoisDeFechar(async () => {
+        const m = acoes?.estornar;
+        if (!m || !parcelaAberta) return;
+        const sim = await confirmarAcao(
+          `Estornar ${rotuloMes(m)} de ${parcelaAberta.descricao}?\nO pagamento deixa de contar e o lançamento desse mês é apagado.`,
+          { verbo: "Estornar", perigo: true },
+        );
+        if (!sim) return;
+        await executar((u, p, d) => {
+          const agora = acoesDaParcela(p, d, mes, hoje).estornar;
+          return agora === m
+            ? estornarMes(u, p, m, d)
+            : mudouEntretanto("Este pagamento já mudou.");
+        });
+      }),
+    aoEditar: () => depoisDeFechar(() => setEditarAberto(true)),
+    aoApagar: () =>
+      depoisDeFechar(async () => {
+        if (!parcelaAberta) return;
+        const sim = await confirmarAcao(
+          `Apagar a parcela ${parcelaAberta.descricao}?\nOs meses já pagos continuam no histórico de despesas.`,
+        );
+        if (sim) await executar((u, p, d) => apagarParcela(u, p, d));
+      }),
   };
 
   return (
@@ -227,14 +351,17 @@ export default function SecaoParcelas() {
         aoFechar={() => setLiquidadasAbertas(false)}
         titulo={`Liquidadas (${quadro.liquidadas.length})`}
         tamanho="grande"
+        aoFicarFechada={() => {
+          const seguir = depoisDeLiquidadas.current;
+          depoisDeLiquidadas.current = null;
+          seguir?.();
+        }}
       >
         <View style={{ paddingBottom: espaco.secao }}>
           <ListaDeParcelas
             linhas={quadro.liquidadas}
             dinheiro={dinheiro}
-            aoAbrir={(id) => {
-              abrir(id);
-            }}
+            aoAbrir={abrirDeLiquidadas}
           />
         </View>
       </BottomSheet>
@@ -244,6 +371,11 @@ export default function SecaoParcelas() {
         aoFechar={() => setDetalheAberto(false)}
         titulo={aberta ? aberta.descricao : ""}
         tamanho="grande"
+        aoFicarFechada={() => {
+          const seguir = depoisDoDetalhe.current;
+          depoisDoDetalhe.current = null;
+          seguir?.();
+        }}
       >
         {aberta && (
           <View style={{ gap: espaco.bloco, paddingBottom: espaco.secao }}>
@@ -265,6 +397,7 @@ export default function SecaoParcelas() {
                 valor={aberta.debitoDireto ? "Sim, entra na fatura do cartão" : "Não"}
               />
             </View>
+            {acoes && <AcoesDaParcelaBotoes acoes={acoes} pedidos={pedidos} />}
             <Text
               accessibilityRole="header"
               style={{
@@ -289,6 +422,19 @@ export default function SecaoParcelas() {
           </View>
         )}
       </BottomSheet>
+
+      <ServicosDePrestacoes />
+
+      <FolhaEditarParcela
+        aberta={editarAberto}
+        parcelaId={abertaId}
+        aoFechar={() => setEditarAberto(false)}
+      />
+      <FolhaValoresParcela
+        aberta={valoresAberto}
+        parcelaId={abertaId}
+        aoFechar={() => setValoresAberto(false)}
+      />
     </View>
   );
 }

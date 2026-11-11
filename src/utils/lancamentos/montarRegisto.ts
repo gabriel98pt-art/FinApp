@@ -104,20 +104,29 @@ export type ResultadoEdicao =
   | { ok: true; tipo: "receita"; registo: Receita }
   | { ok: false; erro: string };
 
-/** Fatura e parcela têm uma frase por ação: o verbo tem de encaixar no que a pessoa tentou. */
+/** Pagamento de fatura: o verbo tem de encaixar no que a pessoa tentou. */
 export const MSG_BLOQUEIO_EDITAR_CARTOES = "Isto edita-se em Cartões. Por agora, use a versão web.";
 export const MSG_BLOQUEIO_APAGAR_CARTOES = "Isto apaga-se em Cartões. Por agora, use a versão web.";
+/** Pagamento de parcela: o formulário não o edita (só se muda o cartão, noutra folha) e apaga-se
+ *  pela parcela, em Cartões, Parcelas. */
+export const MSG_BLOQUEIO_EDITAR_PARCELA = "O pagamento de uma parcela só deixa mudar o cartão.";
+export const MSG_BLOQUEIO_APAGAR_PARCELA = "Lançamento de parcela — gerencie em Cartões, Parcelas.";
 
 /** O que NÃO se edita nem apaga a partir de uma linha da lista (texto a mostrar), ou `null` se
  *  pode. Pagamentos de fatura e de parcela pertencem a Cartões: mexer-lhes aqui desalinharia o
- *  que os gerou (a web trava-os da mesma maneira; ali o de parcela deixa trocar o cartão, o que
- *  aqui espera por Cartões). Reembolso e ajuste `recon` editam-se e apagam-se, como na web. O texto de fatura e parcela é honesto: Cartões da nativa ainda é «Em breve» (P5). */
+ *  que os gerou (a web trava-os da mesma maneira). O de parcela só deixa trocar o cartão, como na
+ *  web: quem chama `editar` trata esse caso à parte (`registo/acoesLancamento.ts`); o texto de
+ *  editar fica para o formulário, que nunca o edita. Reembolso e ajuste `recon` editam-se e
+ *  apagam-se, como na web. O pagamento de fatura espera pela P5d. */
 export function bloqueioDeAcao(
   item: { origem?: OrigemLancamento },
   acao: "editar" | "apagar",
 ): string | null {
-  if (item.origem === "fat" || item.origem === "parc") {
+  if (item.origem === "fat") {
     return acao === "editar" ? MSG_BLOQUEIO_EDITAR_CARTOES : MSG_BLOQUEIO_APAGAR_CARTOES;
+  }
+  if (item.origem === "parc") {
+    return acao === "editar" ? MSG_BLOQUEIO_EDITAR_PARCELA : MSG_BLOQUEIO_APAGAR_PARCELA;
   }
   return null;
 }

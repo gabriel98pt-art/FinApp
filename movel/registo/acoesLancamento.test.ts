@@ -98,11 +98,26 @@ describe("editarLancamento", () => {
     expect(useUiStore.getState().registroAberto).toBe(false);
   });
 
-  it.each(CASOS_EDICAO_BLOQUEADA)("$nome: avisa e não abre a folha", (c) => {
-    guardar(c.tipo, c.antes);
-    editarLancamento(c.tipo, ID_EDITADO);
-    expect(mostrarToast).toHaveBeenCalledWith(c.bloqueado);
-    expect(useUiStore.getState().registroAberto).toBe(false);
+  it.each(CASOS_EDICAO_BLOQUEADA.filter((c) => !c.abreOutraFolha))(
+    "$nome: avisa e não abre a folha",
+    (c) => {
+      guardar(c.tipo, c.antes);
+      editarLancamento(c.tipo, ID_EDITADO);
+      expect(mostrarToast).toHaveBeenCalledWith(c.bloqueado);
+      expect(useUiStore.getState().registroAberto).toBe(false);
+    },
+  );
+
+  it("o pagamento de uma parcela abre a folha (a do cartão) em vez de avisar, como na web", () => {
+    const caso = CASOS_EDICAO_BLOQUEADA.find((c) => c.abreOutraFolha)!;
+    guardar(caso.tipo, caso.antes);
+    editarLancamento(caso.tipo, ID_EDITADO);
+    expect(mostrarToast).not.toHaveBeenCalled();
+    expect(useUiStore.getState()).toMatchObject({
+      registroAberto: true,
+      registroTipo: "despesa",
+      editandoId: ID_EDITADO,
+    });
   });
 
   it("um ajuste de reconciliação pode-se editar (a origem mantém-se ao gravar)", () => {

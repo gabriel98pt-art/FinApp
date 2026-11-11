@@ -23,17 +23,26 @@ jest.mock("@partilhado/services/outbox", () => ({
 }));
 
 // A folha nativa é do sistema; aqui mostra-se o conteúdo quando está aberta.
+// Guarda-se o aviso de «já saiu»: o detalhe de uma liquidada só abre quando a lista sai.
+const fechadas: Record<string, (() => void) | undefined> = {};
 jest.mock("../componentes/BottomSheet", () => {
   const { View, Text } = jest.requireActual("react-native");
   return {
     __esModule: true,
-    default: (props: { aberta: boolean; titulo: string; children: unknown }) =>
-      props.aberta ? (
+    default: (props: {
+      aberta: boolean;
+      titulo: string;
+      children: unknown;
+      aoFicarFechada?: () => void;
+    }) => {
+      fechadas[props.titulo] = props.aoFicarFechada;
+      return props.aberta ? (
         <View>
           <Text accessibilityRole="header">{props.titulo}</Text>
           {props.children as never}
         </View>
-      ) : null,
+      ) : null;
+    },
   };
 });
 
@@ -174,6 +183,8 @@ describe("SecaoParcelas: o detalhe de cada compra", () => {
     await render(<SecaoParcelas />);
     await fireEvent.press(screen.getByRole("button", { name: "Liquidadas (1)" }));
     await fireEvent.press(linhaDe("Auriculares"));
+    // A lista sai primeiro; o detalhe abre depois (nunca duas folhas empilhadas).
+    await act(async () => fechadas["Liquidadas (1)"]?.());
     expect(within(detalhe("Próximo mês em aberto")).getByText("Nenhum")).toBeTruthy();
     expect(within(detalhe("Falta pagar")).getByText(eur(0))).toBeTruthy();
     expect(within(detalhe("Parcelas pagas")).getByText("3 de 3")).toBeTruthy();
@@ -187,16 +198,14 @@ describe("SecaoParcelas: o detalhe de cada compra", () => {
   });
 });
 
-describe("SecaoParcelas: só leitura", () => {
-  it("abrir, ordenar, mudar de mês e abrir os detalhes não grava nada nem oferece escrita", async () => {
+describe("SecaoParcelas: ler não grava", () => {
+  it("abrir, ordenar, mudar de mês e abrir os detalhes não grava nada", async () => {
     await render(<SecaoParcelas />);
     await fireEvent.press(linhaDe("Sofá"));
-    expect(screen.queryByRole("button", { name: /Pagar|Quitar|Editar|Apagar|Ajustar/ })).toBeNull();
     await fireEvent.press(screen.getByLabelText(/^Ordenar por/));
     await fireEvent.press(screen.getByRole("radio", { name: "Valor restante" }));
     await act(async () => useMesVisivelStore.setState({ mes: "2026-08" }));
     await fireEvent.press(screen.getByRole("button", { name: "Liquidadas (1)" }));
-    expect(screen.queryByText(/^(Pagar|Pagar tudo|Ajustar valores por mês|Registar)$/)).toBeNull();
     expect(gravarPatch).not.toHaveBeenCalled();
     expect(gravarValor).not.toHaveBeenCalled();
   });

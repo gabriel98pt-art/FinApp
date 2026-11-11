@@ -10,6 +10,7 @@ import { MoreHorizontal, Plus } from "lucide-react-native";
 import Animated, { useAnimatedStyle, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import { useUiStore } from "@partilhado/stores/uiStore";
 import { abasDoMais, NAV_DIREITA, NAV_ESQUERDA, type AbaDef } from "../navegacao/abas";
 import type { PedidoRegisto } from "../navegacao/linkRegisto";
@@ -17,6 +18,7 @@ import { useAbrirRegistoPorLink } from "../navegacao/useAbrirRegistoPorLink";
 import { alvo, espaco, letra, mola, raio, useTema } from "../tema";
 import { useReduzirMovimento } from "./base";
 import BottomSheet from "./BottomSheet";
+import CartaoDoPagamento from "./CartaoDoPagamento";
 import FundoVidro from "./FundoVidro";
 import MenuRegisto from "./MenuRegisto";
 import RegistoRapido, { type TipoFolha } from "./RegistoRapido";
@@ -56,6 +58,10 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
   const edicaoAberta = useUiStore((s) => s.registroAberto && s.editandoId !== null);
   const editandoId = useUiStore((s) => s.editandoId);
   const tipoEdicao = useUiStore((s) => s.registroTipo);
+  // Editar o lançamento de um pagamento de parcela só muda o cartão (P5c): outra folha, como na web.
+  const editaPagamentoDeParcela = useDespesasStore(
+    (s) => edicaoAberta && s.itens.find((d) => d.id === editandoId)?.origem === "parc",
+  );
   // O link `finapp://registo/<tipo>` abre a folha diretamente, sem passar pelo menu do «+».
   useAbrirRegistoPorLink(
     maisAberto || menuRegistoAberto || registoAberto || edicaoAberta,
@@ -186,8 +192,13 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
           seguir?.();
         }}
       />
+      <CartaoDoPagamento
+        aberta={edicaoAberta && editaPagamentoDeParcela}
+        despesaId={editandoId}
+        aoFechar={() => useUiStore.getState().fecharRegistro()}
+      />
       <RegistoRapido
-        aberta={registoAberto || edicaoAberta}
+        aberta={registoAberto || (edicaoAberta && !editaPagamentoDeParcela)}
         tipo={edicaoAberta ? (tipoEdicao === "receita" ? "receita" : "despesa") : tipoRegisto}
         editandoId={edicaoAberta ? editandoId : null}
         preenchimento={edicaoAberta ? undefined : preenchimento}

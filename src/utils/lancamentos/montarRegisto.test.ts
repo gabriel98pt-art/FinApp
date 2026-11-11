@@ -289,15 +289,22 @@ describe("montarEdicao", () => {
 });
 
 describe("bloqueioDeAcao", () => {
-  test("pagamento de fatura e de parcela: nem editar nem apagar, com o verbo certo", () => {
-    for (const origem of ["fat", "parc"] as const) {
-      expect(bloqueioDeAcao({ origem }, "editar")).toBe(
-        "Isto edita-se em Cartões. Por agora, use a versão web.",
-      );
-      expect(bloqueioDeAcao({ origem }, "apagar")).toBe(
-        "Isto apaga-se em Cartões. Por agora, use a versão web.",
-      );
-    }
+  test("pagamento de fatura: nem editar nem apagar, com o verbo certo", () => {
+    expect(bloqueioDeAcao({ origem: "fat" }, "editar")).toBe(
+      "Isto edita-se em Cartões. Por agora, use a versão web.",
+    );
+    expect(bloqueioDeAcao({ origem: "fat" }, "apagar")).toBe(
+      "Isto apaga-se em Cartões. Por agora, use a versão web.",
+    );
+  });
+
+  test("pagamento de parcela: o formulário não o edita e apaga-se pela parcela", () => {
+    expect(bloqueioDeAcao({ origem: "parc" }, "editar")).toBe(
+      "O pagamento de uma parcela só deixa mudar o cartão.",
+    );
+    expect(bloqueioDeAcao({ origem: "parc" }, "apagar")).toBe(
+      "Lançamento de parcela — gerencie em Cartões, Parcelas.",
+    );
   });
 
   test("reembolso e ajuste recon editam-se e apagam-se, como na web", () => {

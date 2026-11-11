@@ -61,8 +61,9 @@ export type ResultadoRegisto =
 
 /** Um erro de gravação dentro do limite de espera (ver `gravarComLimite`) não lança: vem como
  *  `recusado` (com a mensagem para mostrar) ou `guardado`. `escrita` só é chamada aqui dentro,
- *  para o pedido ao serviço nascer já protegido pelo `try`. */
-async function gravar(
+ *  para o pedido ao serviço nascer já protegido pelo `try`. Exportada: as escritas das parcelas
+ *  (`registarParcelas.ts`) usam o mesmo caminho. */
+export async function gravar(
   uid: string,
   escrita: () => Promise<unknown>,
   ok: string,

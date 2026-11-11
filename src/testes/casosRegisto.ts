@@ -9,7 +9,9 @@
 
 import {
   MSG_BLOQUEIO_APAGAR_CARTOES,
+  MSG_BLOQUEIO_APAGAR_PARCELA,
   MSG_BLOQUEIO_EDITAR_CARTOES,
+  MSG_BLOQUEIO_EDITAR_PARCELA,
 } from "../utils/lancamentos/montarRegisto";
 
 export const ID_FIXO = "ID_FIXO";
@@ -828,7 +830,7 @@ export const CASOS_APAGAR: CasoApagar[] = [
     nome: "apagar o lançamento de uma parcela é bloqueado",
     tipo: "despesa",
     antes: { ...antesDespesa, origem: "parc", parcelaId: "P1", parcelaMes: "2026-07" },
-    esperado: { bloqueado: MSG_BLOQUEIO_APAGAR_CARTOES },
+    esperado: { bloqueado: MSG_BLOQUEIO_APAGAR_PARCELA },
   },
   {
     nome: "apagar um ajuste de reconciliação segue como na web",
@@ -857,6 +859,8 @@ export const CASOS_EDICAO_BLOQUEADA: {
   antes: Record<string, unknown>;
   bloqueado: string;
   webDiverge?: string;
+  /** A linha da lista não mostra esta frase: abre outra folha (ver `acoesLancamento`). */
+  abreOutraFolha?: true;
 }[] = [
   {
     nome: "editar um pagamento de fatura é bloqueado",
@@ -865,11 +869,12 @@ export const CASOS_EDICAO_BLOQUEADA: {
     bloqueado: MSG_BLOQUEIO_EDITAR_CARTOES,
   },
   {
-    nome: "editar o lançamento de uma parcela é bloqueado",
+    nome: "editar o lançamento de uma parcela não passa pelo formulário",
     tipo: "despesa",
     antes: { ...antesDespesa, origem: "parc", parcelaId: "P1", parcelaMes: "2026-07" },
-    bloqueado: MSG_BLOQUEIO_EDITAR_CARTOES,
-    webDiverge: "a web abre só a troca de cartão; a nativa espera por Cartões",
+    bloqueado: MSG_BLOQUEIO_EDITAR_PARCELA,
+    // Desde a P5c a linha abre a folha «Cartão deste pagamento», como a web.
+    abreOutraFolha: true,
   },
 ];
 

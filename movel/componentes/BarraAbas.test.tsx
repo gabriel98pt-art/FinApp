@@ -217,6 +217,33 @@ describe("BarraAbas", () => {
     expect(useUiStore.getState().editandoId).toBeNull();
   });
 
+  it("editar o lançamento de um pagamento de parcela abre «Cartão deste pagamento», não o formulário", async () => {
+    useDespesasStore.setState({
+      itens: [
+        {
+          id: "p1",
+          descricao: "Sofá",
+          valor: 10000,
+          data: "2026-07-12",
+          categoria: "Casa",
+          origem: "parc",
+          parcelaId: "pB",
+          parcelaMes: "2026-07",
+          nota: "3ª de 6",
+        },
+      ],
+    });
+    await montar("index");
+    await act(async () => useUiStore.getState().abrirRegistro("despesa", "p1"));
+    expect(screen.getByRole("header", { name: "Cartão deste pagamento" })).toBeTruthy();
+    expect(screen.getByText(/Sofá · 3ª de 6/)).toBeTruthy();
+    // O formulário do registo (valor, data, categoria) não abre: só o cartão se muda.
+    expect(screen.queryByText("Editar lançamento")).toBeNull();
+    expect(screen.queryByLabelText("Descrição")).toBeNull();
+    await act(async () => useUiStore.getState().fecharRegistro());
+    expect(screen.queryByRole("header", { name: "Cartão deste pagamento" })).toBeNull();
+  });
+
   it("assenta acima do indicador de gestos", () => {
     expect(folgaIndicador(0)).toBe(6);
     expect(folgaIndicador(34)).toBe(14);

@@ -18,11 +18,13 @@ const procurar = (tipo: TipoLancamento, id: Id) =>
     .getState()
     .itens.find((i) => i.id === id);
 
-/** Abre a folha em modo edição, ou diz porque não (pagamento de fatura, de parcela, reembolso). */
+/** Abre a folha em modo edição, ou diz porque não (pagamento de fatura). Um pagamento de parcela
+ *  abre a folha «Cartão deste pagamento» (a `BarraAbas` escolhe-a pelo `origem`): valor, data e
+ *  descrição ficam travados, como na web. */
 export function editarLancamento(tipo: TipoLancamento, id: Id): void {
   const item = procurar(tipo, id);
   if (!item) return;
-  const bloqueio = bloqueioDeAcao(item, "editar");
+  const bloqueio = item.origem === "parc" ? null : bloqueioDeAcao(item, "editar");
   if (bloqueio) {
     mostrarToast(bloqueio);
     return;

@@ -564,11 +564,16 @@ describe("RegistoRapido: editar", () => {
   });
 
   it("pagamento de fatura ou de parcela não se grava mesmo que a folha abra", async () => {
-    for (const origem of ["fat", "parc"] as const) {
+    // A linha da lista não chega aqui com um pagamento de parcela (abre «Cartão deste
+    // pagamento»); se a folha abrisse mesmo assim, o formulário recusava com a sua frase.
+    for (const [origem, frase] of [
+      ["fat", /Cartões/],
+      ["parc", /só deixa mudar o cartão/],
+    ] as const) {
       guardar("despesa", { ...despesaGuardada, origem });
       const { unmount } = await montarEdicao();
       await guardarAlteracoes();
-      expect(await screen.findByText(/Cartões/)).toBeTruthy();
+      expect(await screen.findByText(frase)).toBeTruthy();
       expect(mockEscrita.chamadas).toBe(0);
       await unmount();
     }
