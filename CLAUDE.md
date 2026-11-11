@@ -21,6 +21,7 @@ Vite 8 + React 19 + TypeScript estrito, zustand, react-router 7, CSS Modules, vi
 - `src/components/`: UI reutilizável (`analise/`, `settings/`). `src/hooks/`, `src/stores/` (zustand), `src/services/` (Firebase, sync, auth, backup, fatura, importação, IA).
 - `src/utils/`: lógica pura e testada, em pastas por assunto: `dinheiro/`, `datas-e-semanas/`, `cartoes-e-parcelas/`, `lancamentos/`, `planeamento/`, `analise/` (inclui copiloto), `importacao/`, `tvde-e-veiculo/`, `dados/`, `interface/`. Cada teste fica ao lado do ficheiro.
 - `src/constants/`, `src/types/`, `src/styles/` (`tokens.css`, motion, typography), `src/testes/` (setup do vitest).
+- `movel/`: a FinApp nativa em React Native (Expo, prebuild + dev client), projeto próprio que partilha lógica pura de `src/` por `@partilhado/*` e tem os seus testes (jest). Variante dev `com.gabriel98pt.finapp.dev`. Ver `docs/movel.md` e o plano `docs/planos/migracao-react-native.md`. A raiz (Vite, `tsc -b`, vitest, ESLint) não vê `movel/`.
 - `api/`: função `copiloto-ia`. `scripts/gerar-icones.mjs`. `ios/` e `capacitor.config.ts`: app iOS (`com.gabriel98pt.finapp`).
 - `DESIGN.md`: sistema de design em resumo (a versão longa é `docs/estilos-e-design-system.md`). `docs/lancamento-app-store.md`: checklist da loja.
 - `docs/README.md`: índice da documentação. Ler o ficheiro do assunto antes de mexer. `docs/dicas-de-organizacao.md`: melhorias propostas.

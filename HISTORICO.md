@@ -9,6 +9,24 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: fase P0, a fundação)
+
+- Nasceu a pasta `movel/` com o projeto da FinApp nativa (React Native com Expo), copiado da TVDE Pro e adaptado. A app Capacitor de hoje não foi tocada e continua a funcionar igual.
+- A versão de desenvolvimento chama-se «FinApp Dev» (`com.gabriel98pt.finapp.dev`) e convive no iPhone com a FinApp atual.
+- A app nativa já faz login a sério com a conta e mostra o dia de hoje, o mês atual e o total da fatura de cada cartão de crédito, calculados pela mesma lógica da web (a pasta `src/utils` é partilhada).
+- Prova da leitura de PDF: uma página escondida dentro da app lê um extrato de teste com o mesmo leitor de PDF da web e entrega as linhas ao leitor do ActivoBank que já existe.
+- A configuração pública do Firebase passou para um ficheiro próprio (`src/services/firebaseConfig.ts`) para a web e a nativa usarem a mesma. A web fica igual.
+- Verificações automáticas novas para `movel/` na integração contínua (lint, tipos, testes e exportação). Documentação nova em `docs/movel.md`.
+
+---
+
+## 11/11/2026 (plano da app nativa)
+
+- Decidido pelo Gabriel: a FinApp vai ser reescrita como app nativa em React Native, com SwiftUI para widgets e para registar pagamentos do Apple Pay. Foi escrito o plano em `docs/planos/migracao-react-native.md` (16 fases, riscos e perguntas abertas). Nenhum código mudou; a app atual continua igual.
+- Anotada em `PENDENCIAS.md` a ideia de ligar a TVDE Pro à FinApp (líquido da semana), para pensar mais tarde.
+
+---
+
 ## 10/11/2026 (organização igual à TVDE Pro)
 
 - A pasta de funções de cálculo (`src/utils/`) deixou de ser uma lista única de 90 ficheiros e passou a ter 10 pastas por assunto (dinheiro, cartões e parcelas, lançamentos, análise, importação e outras). Nada mudou no que a app faz; os 2014 testes continuam a passar.

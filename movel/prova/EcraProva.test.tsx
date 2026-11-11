@@ -1,0 +1,77 @@
+import { render, screen, waitFor, fireEvent } from "@testing-library/react-native";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { useDespesasStore } from "@partilhado/stores/lancamentosStore";
+import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
+import { hojeIso, mesAtual } from "@partilhado/utils/lancamentos/calculos";
+import { EcraProva } from "./EcraProva";
+
+jest.mock("@partilhado/services/authService", () => ({ sair: jest.fn() }));
+const mockLer = jest.fn();
+jest.mock("../pdf/useLeitorPdf", () => ({
+  useLeitorPdf: () => ({ vista: null, ler: mockLer, erro: null }),
+}));
+jest.mock("../pdf/recursos", () => ({ base64DoExtratoTeste: async () => "JVBER" }));
+
+describe("EcraProva", () => {
+  beforeEach(() => {
+    mockLer.mockReset();
+    useCfgStore.setState({
+      cfg: {
+        ...CONFIG_PADRAO,
+        contasCartoes: ["Visa"],
+        tipoCartao: { Visa: "credit" },
+        diaFechamentoFatura: {},
+      },
+      carregado: true,
+    });
+    // `cicloDaFatura(mes)` é o mês anterior: uma compra no cartão no mês passado cai na fatura de agora.
+    const [ano, mes] = mesAtual().split("-").map(Number);
+    const anterior =
+      mes === 1 ? `${ano - 1}-12-15` : `${ano}-${String(mes - 1).padStart(2, "0")}-15`;
+    useDespesasStore.setState({
+      itens: [
+        {
+          id: "d1",
+          descricao: "Compra",
+          valor: 12345,
+          data: anterior,
+          categoria: "Outros",
+          contaCartao: "Visa",
+        },
+      ],
+      carregado: true,
+    });
+  });
+
+  it("mostra hoje, o mês atual e a fatura do cartão", async () => {
+    await render(<EcraProva />);
+    expect(screen.getByText(hojeIso())).toBeTruthy();
+    expect(screen.getAllByText(mesAtual()).length).toBeGreaterThan(0);
+    expect(screen.getByText("Visa")).toBeTruthy();
+    expect(screen.getByText(/123,45/)).toBeTruthy();
+  });
+
+  it("lê o PDF de teste e mostra as linhas do leitor ActivoBank", async () => {
+    mockLer.mockResolvedValue([
+      [
+        { str: "SALDO INICIAL", transform: [0, 0, 0, 0, 46, 500] },
+        { str: "190.14", transform: [0, 0, 0, 0, 528, 500] },
+        { str: "3.02", transform: [0, 0, 0, 0, 56.7, 396] },
+        { str: "340.00", transform: [0, 0, 0, 0, 356.3, 396] },
+        { str: "530.14", transform: [0, 0, 0, 0, 528, 396] },
+        { str: "TRF. P/O ALGUEM", transform: [0, 0, 0, 0, 114.5, 396.8] },
+      ],
+    ]);
+    await render(<EcraProva />);
+    await fireEvent.press(screen.getByText("Ler PDF de teste"));
+    await waitFor(() => expect(screen.getByText("1 linhas")).toBeTruthy());
+    expect(mockLer).toHaveBeenCalledWith("JVBER");
+  });
+
+  it("mostra o erro quando a leitura falha", async () => {
+    mockLer.mockRejectedValue(new Error("pdf.js não carregou"));
+    await render(<EcraProva />);
+    await fireEvent.press(screen.getByText("Ler PDF de teste"));
+    expect(await screen.findByText("pdf.js não carregou")).toBeTruthy();
+  });
+});

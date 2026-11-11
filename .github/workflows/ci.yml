@@ -36,3 +36,41 @@ jobs:
           for f in public/manifest.json firebase.json database.rules.json .firebaserc vercel.json; do
             node -e "JSON.parse(require('fs').readFileSync('$f', 'utf8'))"
           done
+
+  # App nativa (Expo) em `movel/`: não depende do build da web e a web não depende dela.
+  movel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            movel/package-lock.json
+
+      # O ESLint e os plugins do `movel/` vêm da raiz.
+      - name: Instalar dependências da raiz
+        run: npm ci
+
+      - name: Instalar dependências do movel
+        working-directory: movel
+        run: npm ci
+
+      - name: Lint
+        working-directory: movel
+        run: npm run lint
+
+      - name: Tipos
+        working-directory: movel
+        run: npm run typecheck
+
+      - name: Testes (Jest)
+        working-directory: movel
+        run: npm test
+
+      # Prova que o Metro resolve `src/` e os substitutos nativos.
+      - name: Exportar o bundle iOS
+        working-directory: movel
+        run: npx expo export --platform ios

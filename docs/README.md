@@ -25,6 +25,7 @@ Escrito a partir da leitura do código. Se algo divergir do código, vale o cód
 | [testes-e-ci.md](testes-e-ci.md)                             | Testes, cobertura, lint, CI                                            |
 | [ios-e-deploy.md](ios-e-deploy.md)                           | PWA, Capacitor/iOS, Vercel, Firebase                                   |
 | [scripts-e-ferramentas-dev.md](scripts-e-ferramentas-dev.md) | `scripts/`, ecrãs de desenvolvimento                                   |
+| [movel.md](movel.md)                                         | `movel/`: app nativa Expo, o que partilha de `src/`, variantes, PDF    |
 | [dicas-de-organizacao.md](dicas-de-organizacao.md)           | Problemas e sugestões de melhoria (nada aplicado, a decidir uma a uma) |
 
 ## Já existiam (não mexidos)
@@ -33,6 +34,7 @@ Escrito a partir da leitura do código. Se algo divergir do código, vale o cód
 - [../PENDENCIAS.md](../PENDENCIAS.md): o que ficou por fazer e porquê.
 - [arquivo/RELATORIO_AUDITORIA.md](arquivo/RELATORIO_AUDITORIA.md): auditoria antiga.
 - [plano-app-apple.md](plano-app-apple.md) e [plano-mobile-capacitor.md](plano-mobile-capacitor.md): planos da app nativa.
+- [planos/migracao-react-native.md](planos/migracao-react-native.md): plano da reescrita nativa em React Native + SwiftUI (11/11/2026; a P0 está feita, ver [movel.md](movel.md)).
 - [arquivo/EQUIPES_AUDITORIA.md](arquivo/EQUIPES_AUDITORIA.md): equipas da auditoria.
 - `design/`: análise da barra de abas e do topo.
 - `arquivo/workflow/`: registos de trabalho (`checks`, `graph`, `progress`) de análise, grelha, vidro e visual-fase2.

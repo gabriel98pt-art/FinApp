@@ -1,0 +1,64 @@
+import config, { criarConfig, lerVariante } from "./app.config";
+
+describe("app.config", () => {
+  it("desenvolvimento usa o id .dev e o nome Dev", () => {
+    const c = criarConfig("development", undefined);
+    expect(c.name).toBe("FinApp Dev");
+    expect(c.ios?.bundleIdentifier).toBe("com.gabriel98pt.finapp.dev");
+    expect(c.android?.package).toBe("com.gabriel98pt.finapp.dev");
+    expect(c.scheme).toBe("finapp-dev");
+    expect(c.icon).toBe("./assets/icon-dev.png");
+  });
+
+  it("produção usa o id real", () => {
+    const c = criarConfig("production", undefined);
+    expect(c.name).toBe("FinApp");
+    expect(c.ios?.bundleIdentifier).toBe("com.gabriel98pt.finapp");
+    expect(c.android?.package).toBe("com.gabriel98pt.finapp");
+    expect(c.scheme).toBe("finapp");
+    expect(c.icon).toBe("./assets/icon.png");
+  });
+
+  it("o slug é igual nas duas variantes", () => {
+    expect(criarConfig("development", undefined).slug).toBe(
+      criarConfig("production", undefined).slug,
+    );
+  });
+
+  it("extra.variante acompanha a variante", () => {
+    expect(criarConfig("development", undefined).extra?.variante).toBe("development");
+    expect(criarConfig("production", undefined).extra?.variante).toBe("production");
+  });
+
+  it("sem variável, a omissão é desenvolvimento", () => {
+    expect(lerVariante(undefined)).toBe("development");
+    expect(lerVariante("outra")).toBe("development");
+    expect(lerVariante("production")).toBe("production");
+  });
+
+  it("a equipa Apple só entra quando existe", () => {
+    expect(criarConfig("development", undefined).ios).not.toHaveProperty("appleTeamId");
+    expect(criarConfig("development", "EQUIPA123").ios?.appleTeamId).toBe("EQUIPA123");
+  });
+
+  describe("export por omissão (lê o ambiente)", () => {
+    const antes = { ...process.env };
+    afterEach(() => {
+      process.env = { ...antes };
+    });
+    it("lê APP_VARIANT e APPLE_TEAM_ID", () => {
+      process.env.APP_VARIANT = "production";
+      process.env.APPLE_TEAM_ID = "EQUIPA123";
+      const c = config();
+      expect(c.ios?.bundleIdentifier).toBe("com.gabriel98pt.finapp");
+      expect(c.ios?.appleTeamId).toBe("EQUIPA123");
+    });
+    it("sem variáveis: desenvolvimento e sem equipa", () => {
+      delete process.env.APP_VARIANT;
+      delete process.env.APPLE_TEAM_ID;
+      const c = config();
+      expect(c.ios?.bundleIdentifier).toBe("com.gabriel98pt.finapp.dev");
+      expect(c.ios).not.toHaveProperty("appleTeamId");
+    });
+  });
+});

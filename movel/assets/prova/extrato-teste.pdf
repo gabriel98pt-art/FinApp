@@ -1,0 +1,52 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 659 >>
+stream
+BT
+/F1 8 Tf
+1 0 0 1 60 780 Tm (ActivoBank EXTRATO COMBINADO 2026/003) Tj
+1 0 0 1 46 500 Tm (SALDO INICIAL) Tj
+1 0 0 1 528 500 Tm (190.14) Tj
+1 0 0 1 56.7 396 Tm (3.02) Tj
+1 0 0 1 87.3 396 Tm (3.02) Tj
+1 0 0 1 356.3 396 Tm (340.00) Tj
+1 0 0 1 528 396 Tm (530.14) Tj
+1 0 0 1 114.5 396.8 Tm (TRF. P/O ALGUEM) Tj
+1 0 0 1 56.7 386.6 Tm (3.02) Tj
+1 0 0 1 87.3 386.6 Tm (3.02) Tj
+1 0 0 1 356.3 386.6 Tm (275.00) Tj
+1 0 0 1 528 386.6 Tm (255.14) Tj
+1 0 0 1 114.5 387.4 Tm (TRF P/ OUTREM LDA) Tj
+1 0 0 1 56.7 377.2 Tm (3.03) Tj
+1 0 0 1 87.3 377.2 Tm (3.03) Tj
+1 0 0 1 356.3 377.2 Tm (0.48) Tj
+1 0 0 1 528 377.2 Tm (255.62) Tj
+1 0 0 1 114.5 378 Tm (CASHBACK LOJA) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000951 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1021
+%%EOF

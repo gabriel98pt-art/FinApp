@@ -51,6 +51,8 @@ Os hooks eram a pasta com menos cobertura (43,9%). Em 07/11/2026 ganharam testes
 
 Corre em push para `main` e em pull request para `main` (não em todos os ramos). Ubuntu, Node 22, cache npm. Passos, por ordem: `npm ci`, lint, `format:check`, `npm test`, `npm run build` (`tsc -b && vite build`) e validação de JSON (`public/manifest.json`, `firebase.json`, `database.rules.json`, `.firebaserc`, `vercel.json`). Não há passo de cobertura, de iOS nem de deploy: a Vercel faz o deploy à parte.
 
+Há um segundo trabalho, `movel`, independente do primeiro: `npm ci` na raiz (o ESLint vem de lá) e em `movel/`, depois lint, tipos (`tsc --noEmit`), jest e `expo export --platform ios`. Detalhes em `movel.md`. O vitest, o ESLint e o `tsc -b` da raiz ignoram `movel/`.
+
 ## Antes de dar algo por feito
 
 `npm test`, `npm run lint`, `npm run typecheck`, `npm run format:check` (regra 7 do `CLAUDE.md`).

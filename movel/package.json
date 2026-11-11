@@ -1,0 +1,48 @@
+{
+  "name": "finapp-movel",
+  "private": true,
+  "version": "0.1.0",
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "APP_VARIANT=development expo start --dev-client",
+    "ios": "APP_VARIANT=development expo run:ios",
+    "ios:prod": "APP_VARIANT=production expo run:ios --configuration Release",
+    "android": "APP_VARIANT=development expo run:android",
+    "android:prod": "APP_VARIANT=production expo run:android --variant release",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "jest",
+    "export": "expo export --platform ios",
+    "postinstall": "node scripts/copiar-pdfjs.mjs"
+  },
+  "dependencies": {
+    "expo": "58.0.23",
+    "expo-asset": "58.0.20",
+    "expo-constants": "58.0.15",
+    "expo-dev-client": "58.0.18",
+    "expo-file-system": "58.0.13",
+    "expo-linking": "58.0.16",
+    "expo-router": "58.0.30",
+    "expo-status-bar": "58.0.4",
+    "expo-system-ui": "58.0.7",
+    "firebase": "12.16.0",
+    "pdfjs-dist": "6.2.108",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-mmkv": "4.3.2",
+    "react-native-nitro-modules": "0.37.2",
+    "react-native-safe-area-context": "5.11.1",
+    "react-native-screens": "4.30.1",
+    "react-native-webview": "14.0.1",
+    "zustand": "5.0.14"
+  },
+  "devDependencies": {
+    "@testing-library/react-native": "14.1.0",
+    "@types/jest": "30.0.0",
+    "@types/react": "19.3.0",
+    "jest": "30.5.2",
+    "jest-expo": "58.0.14",
+    "typescript": "6.0.3"
+  }
+}

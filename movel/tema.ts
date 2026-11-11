@@ -1,0 +1,169 @@
+// Tokens de `src/styles/tokens.css` e `motion.css` em TS ("vidro + terracota").
+// Manter os valores iguais aos do CSS. O fundo em mesh (gradientes radiais) fica
+// para a P1: aqui só a cor-base `fundo`.
+
+import { useColorScheme } from "react-native";
+import { useThemeStore } from "@partilhado/stores/themeStore";
+
+/** Sombra no formato do RN (o `blur` do CSS passa a raio = blur / 2; sem spread). */
+export interface Sombra {
+  shadowColor: string;
+  shadowOffset: { width: number; height: number };
+  shadowOpacity: number;
+  shadowRadius: number;
+  elevation: number;
+}
+
+export interface Tema {
+  /** `--bg` */
+  fundo: string;
+  /** `--s1`, `--s2`, `--s3`: superfícies opacas. */
+  superficie: string;
+  superficie2: string;
+  superficie3: string;
+  /** `--txt` e `--mut`. */
+  texto: string;
+  textoSuave: string;
+  /** `--brd` e `--linha`. */
+  contorno: string;
+  separador: string;
+  /** `--blu` (terracota): preenchimentos, anéis e barras. `--blu-txt`: como texto. */
+  destaque: string;
+  destaqueTexto: string;
+  /** `--on-blu`: tinta sobre um preenchimento `destaque`. */
+  sobreDestaque: string;
+  /** `--btn-bg` e `--btn-txt`: botão primário. */
+  botao: string;
+  sobreBotao: string;
+  verde: string;
+  vermelho: string;
+  amarelo: string;
+  roxo: string;
+  /** `--destaque-grad` (150 graus) e o texto sobre ele. */
+  degrade: readonly [string, string];
+  sobreDegrade: string;
+  /** `--tvde`: azul da aba TVDE. */
+  tvde: string;
+  /** `--vidro-bg`, `--vidro-solido`, `--vidro-brd`. */
+  vidro: string;
+  vidroSolido: string;
+  vidroContorno: string;
+  /** `--soft-*` */
+  suaveVerde: string;
+  suaveVermelho: string;
+  suaveAmarelo: string;
+  /** `--veu`: atrás de folhas e diálogos. */
+  veu: string;
+  sombraCartao: Sombra;
+}
+
+const sombra = (cor: string, y: number, blur: number, opacidade: number): Sombra => ({
+  shadowColor: cor,
+  shadowOffset: { width: 0, height: y },
+  shadowOpacity: opacidade,
+  shadowRadius: blur / 2,
+  elevation: Math.round(blur / 5),
+});
+
+export const claro: Tema = {
+  fundo: "#fbf3ea",
+  superficie: "#fffaf5",
+  superficie2: "#f4eadf",
+  superficie3: "#e9dccb",
+  texto: "#1c1712",
+  textoSuave: "#64584e",
+  contorno: "rgba(60, 40, 20, 0.12)",
+  separador: "rgba(60, 40, 20, 0.1)",
+  destaque: "#e8703a",
+  // `--blu-txt` é um color-mix (65% de --blu sobre preto): 0,65 * (232, 112, 58).
+  destaqueTexto: "#974926",
+  sobreDestaque: "#1c1712",
+  botao: "#1c1712",
+  sobreBotao: "#ffffff",
+  verde: "#096b5e",
+  vermelho: "#b11f4b",
+  amarelo: "#7f520f",
+  roxo: "#6d42c4",
+  degrade: ["#c94e1a", "#b34314"],
+  sobreDegrade: "#ffffff",
+  tvde: "#3f5ef0",
+  vidro: "rgba(255, 255, 255, 0.74)",
+  vidroSolido: "#fffaf5",
+  vidroContorno: "rgba(255, 255, 255, 0.75)",
+  suaveVerde: "#ddf3ee",
+  suaveVermelho: "#fbe3ea",
+  suaveAmarelo: "#fbefd6",
+  veu: "rgba(0, 0, 0, 0.45)",
+  sombraCartao: sombra("#783c1e", 10, 30, 0.1),
+};
+
+export const escuro: Tema = {
+  fundo: "#15100c",
+  superficie: "#2a201a",
+  superficie2: "#332820",
+  superficie3: "#3e3128",
+  texto: "#f6eee7",
+  textoSuave: "#b9aa9d",
+  contorno: "rgba(255, 235, 215, 0.1)",
+  separador: "rgba(255, 235, 215, 0.09)",
+  destaque: "#f0844f",
+  destaqueTexto: "#f0844f",
+  sobreDestaque: "#1a120d",
+  botao: "#f6eee7",
+  sobreBotao: "#1a120d",
+  verde: "#3ccbb5",
+  vermelho: "#fd7b97",
+  amarelo: "#f2c14e",
+  roxo: "#b08dfc",
+  degrade: ["#c94e1a", "#b34314"],
+  sobreDegrade: "#ffffff",
+  tvde: "#8fa2ff",
+  vidro: "rgba(48, 36, 29, 0.62)",
+  vidroSolido: "#2a201a",
+  vidroContorno: "rgba(255, 235, 215, 0.08)",
+  suaveVerde: "rgba(60, 203, 181, 0.16)",
+  suaveVermelho: "rgba(253, 123, 151, 0.16)",
+  suaveAmarelo: "rgba(242, 193, 78, 0.16)",
+  veu: "rgba(0, 0, 0, 0.45)",
+  sombraCartao: sombra("#000000", 10, 30, 0.28),
+};
+
+/** Escala tipográfica `--fs-*` (rem x 16, arredondado). */
+export const letra = {
+  micro: 11,
+  rotulo: 12,
+  corpo: 14,
+  titulo: 15,
+  cabecalho: 17,
+  destaque: 20,
+} as const;
+
+/** Raios `--r-*`. */
+export const raio = {
+  cartao: 22,
+  destaque: 24,
+  pequeno: 9,
+  interno: 7,
+  capsula: 99,
+  folha: 22,
+} as const;
+
+/** Alvo mínimo de toque (HIG). */
+export const alvo = 44;
+
+/** `motion.css`: durações em ms. */
+export const duracao = {
+  rapido: 150,
+  saida: 200,
+  entrada: 450,
+  mola: 500,
+  entradaGrande: 500,
+} as const;
+
+/** A escolha manual (themeStore) manda; "system" segue o aparelho (claro por omissão). */
+export function useTema(): Tema {
+  const escolha = useThemeStore((s) => s.theme);
+  const aparelho = useColorScheme();
+  const escuroAtivo = escolha === "system" ? aparelho === "dark" : escolha === "dark";
+  return escuroAtivo ? escuro : claro;
+}

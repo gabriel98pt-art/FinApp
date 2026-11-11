@@ -1,0 +1,7 @@
+node_modules/
+.expo/
+ios/
+android/
+# gerado por scripts/copiar-pdfjs.mjs (postinstall)
+assets/pdfjs/
+dist/

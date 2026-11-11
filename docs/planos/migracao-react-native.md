@@ -1,0 +1,128 @@
+# Plano: FinApp nativa em React Native (Expo), com SwiftUI onde fizer sentido
+
+Estado: proposta do advisor (11/11/2026), à espera do OK do Gabriel para arrancar a P0. Decisão já tomada pelo Gabriel: interface nativa em React Native (Expo) e SwiftUI para widgets, App Intents e extensões. O Android vem depois.
+Legenda: [V] verificado no código; [G] conhecimento geral, por confirmar.
+
+## Pontos que mudam o desenho em relação à TVDE Pro
+
+1. **PDF:** a leitura dos extratos depende do `pdfjs-dist` e do seu worker (`src/utils/importacao/extrairExtratoPdf.ts:56`), que não correm em React Native. Os leitores de cada banco já são lógica pura e reaproveitam-se tal como estão (`:132`, `:279`, `:389`, `:510`).
+2. **Registo sem rede:** a FinApp não tem a caixa de saída durável que a TVDE Pro tem (`outbox`). Um registo feito sem rede perde-se se a app fechar. Ver pergunta 1.
+3. **Inteligência artificial:** o copiloto chama um endereço relativo (`/api/copiloto-ia`, em `src/services/copilotoIA.ts:75`). Na app nativa tem de passar a endereço completo.
+4. **Datas:** não há nenhum `Intl` em `src/` e `hojeIso` usa a data local (`calculos.ts:122`). O risco de datas erradas é menor do que foi na TVDE Pro.
+
+## 1. Estratégia
+
+- **Pasta `movel/` ao lado de `src/`**, projeto Expo próprio (com prebuild e dev client, sem Expo Go), copiado do modelo da TVDE Pro (`TVDE-Pro/movel/`). O Metro observa `../src`, o alias `@partilhado/*` aponta para `../src/*` e as versões nativas de ficheiros web ficam em `movel/substitutos/`, para o Vite e o `tsc -b` da raiz não as verem [V: `TVDE-Pro/movel/metro.config.js`, `tsconfig.json`].
+- **A app Capacitor fica congelada:** recebe só correções e mudanças de fórmulas ou de dados (que vivem em `src/` e chegam às duas apps). Funcionalidades novas só na nativa. A troca só acontece com paridade, verificada na lista da fase P15.
+- **Mesma conta e mesmos dados:** `users/{uid}/fin_v5/...` e `database.rules.json` sem alterações. Nada se migra. Enquanto as duas apps coexistirem, a nativa nunca grava um formato que a Capacitor não saiba ler [V: `docs/migracoes.md:39`]. Campos novos só opcionais, normalizados na leitura e gravados na primeira escrita real.
+- **O que se partilha** [V, sem contar ficheiros de teste]: `utils/` (45 ficheiros, 9701 linhas), `types/` (11), `constants/` (8), `services/` (16, 2790 linhas) e as stores zustand (19, 735 linhas). Trocam por substitutos:
+  - `services/firebase.ts`, que usa as persistências do browser (`:7-9`);
+  - `stores/persistenciaAdiada.ts`, que usa `localStorage` e os eventos `visibilitychange` e `pagehide` (`:57-60`), e passa a MMKV com gravação quando a app vai para segundo plano (`AppState`);
+  - `utils/dados/imagem.ts:71` (canvas), que passa a `expo-image-manipulator`;
+  - a leitura de PDF em `extrairExtratoPdf.ts:56`. Os leitores por banco, que trabalham sobre `ItemTexto[][]`, ficam iguais.
+- **O que desaparece:** `pwaStore`, `usePwaUpdate`, `useRecarregarChunkFalho` e `useIgnorarArquivoSolto`.
+- **O que se reescreve:** `hooks/` (21 ficheiros), `components/` (54), `layout/` (10), `pages/` (40, 11 790 linhas) e 9923 linhas de CSS.
+- **Firebase:** fica o SDK web (`firebase` ^12), como a TVDE Pro decidiu. `firebase.native.ts` usa `initializeAuth` com `getReactNativePersistence` sobre MMKV [G]. `syncService`, `iniciarSyncConta` e os 10 `observarX` reaproveitam-se [V: `docs/arquitetura.md`]. Login só por e-mail e senha, como hoje. `@react-native-firebase` fica para reavaliar antes da loja (App Check, Crashlytics).
+- **Armazenamento local:** `react-native-mmkv` para os espelhos `finapp-*` e para a sessão.
+- **Navegação:** `expo-router` com barra de abas própria, igual à do telemóvel de hoje: Início, Receitas, botão +, Despesas e Mais. O Mais abre Cartões, Planeamento, Análise, Veículo, TVDE e Definições [V: `docs/telas-e-rotas.md`, «Abas»]. Os redirecionamentos (`/parcelas`, `/importar`, `/metas`...) passam a links internos da app. O `?registro=` passa a `finapp://registo/<tipo>`; o Atalho do Toque Traseiro tem de ser refeito.
+- **Gráficos:** SVG desenhado à mão com `react-native-svg`. A lógica de `utils/analise/graficos.ts` reaproveita-se.
+- **Folhas e gestos:** primeiro a folha nativa do react-native-screens (`formSheet`); `@gorhom/bottom-sheet` só se não chegar. Reanimated e gesture-handler substituem `useDragToClose` e `usePullToRefresh` (este passa a `RefreshControl`).
+- **Tema e design:** os tokens de `src/styles/tokens.css` e `motion.css` passam a `movel/tema.ts`, com claro e escuro, `useTema()` e `useReducedMotion()`. O «vidro» faz-se com `expo-blur`; no Android o desfoque é mais fraco [G]. Regras de `DESIGN.md` mantidas: `Botao` com 5 estilos e 3 tamanhos, um só botão primário por ecrã, alvos de 44 pt, escala de letra `--fs-*`.
+- **Testes:** a lógica continua no vitest da raiz (1469 dos 1965 testes estão em utils, services, stores e constants [V]). Os ecrãs nativos testam-se com jest, `jest-expo` e Testing Library. Os testes web só se apagam no corte, com autorização do Gabriel.
+
+## 2. Fases
+
+Esforço: P pequeno, M médio, G grande. Cada fase passa pelo revisor, pelas 4 verificações da raiz e pelas de `movel/`, e termina instalada no iPhone.
+
+- **P0 Fundação (M).** Projeto Expo, Metro e substitutos copiados da TVDE Pro, `tema.ts`, CI de `movel/` (lint, typecheck, jest). Incluir uma prova cedo da leitura de PDF (maior risco).
+  - Feito quando: a app abre no iPhone com login real e mostra `hojeIso()`, `mesAtual()` e o total da fatura de um cartão iguais aos da web na mesma conta; há uma só cópia do React; o CI da raiz continua verde.
+  - Depende de: nada. Bloqueia tudo.
+- **P1 Componentes base (G).** Botao, Pagina, BottomSheet, Toast, ConfirmarAcao, CampoMoeda, CampoValorDestaque, SeletorData, SeletorMes, Seletor, SeletorCategoria, CategoriaBolha, KpiCard, ListaLancamentos, ItemComMenu, MenuAcoesItem, EstadoVazio, Esqueleto e Avatar. Os que já existem na TVDE Pro copiam-se e adaptam-se (não se partilham entre os dois projetos).
+  - Feito quando: vitrine em dev, testes, claro e escuro, movimento reduzido e 44 pt.
+  - Depende de: P0.
+- **P2 Login, sessão e sincronização (M).** Login, recuperar senha, `iniciarSyncConta`, espelhos MMKV, `historicoStore` (desfazer e refazer).
+  - Feito quando: reabrir sem rede mostra os dados; sair e entrar noutra conta não deixa nada da anterior.
+  - Depende de: P1.
+- **P2b Caixa de saída durável (M).** Reaproveitar `outbox.ts`, `gravarComLimite.ts` e `plataformaOutbox.ts` da TVDE Pro, com MMKV e AppState. Os serviços de registo enviam um pacote por um único ponto de entrada. Fora da fila: `contribuirFundo`, lista da configuração, restaurar cópias, mudar nomes (pedem rede, com aviso). Desfazer/refazer e importação passam pela mesma fila.
+  - Feito quando: um registo feito sem rede e com a app fechada aparece na conta ao voltar a rede, sem duplicar; recusa definitiva vai para quarentena; testes da fila passam.
+  - Depende de: P2. Bloqueia P4 e P12.
+- **P3 Estrutura e ecrãs de leitura (G).** Abas, Mais, cabeçalho com seletor de mês, Início, Receitas, Despesas, Calendário e o sino de notificações.
+  - Feito quando: na mesma conta, lado a lado com a web, uma lista de 20 números confere.
+  - Depende de: P2.
+- **P4 Registo e edição (G).** RegistroRapido com a folha de parcelamento, editar, apagar, desfazer, as cascatas de `renomear.ts` num só `update`, o link interno de registo e o Atalho.
+  - Feito quando: o que se cria ou edita na nativa aparece na web em segundos; o teste da cascata passa.
+  - Depende de: P3.
+- **P5 Cartões, faturas e parcelas (G, zona frágil).** `Cartoes.tsx` (1061 linhas), `Parcelas.tsx` (730), `Transacoes.tsx` (515), `FolhaValoresParcela`, pagar fatura total e parcial, fundos.
+  - Feito quando: em 3 meses e em cada cartão, o total e o vencimento são iguais aos da web; pagar a fatura vai num só `update`.
+  - Depende de: P4.
+- **P6 Importação (G, zona frágil).** Escolher ficheiro (CSV, TXT, PDF) com `expo-document-picker`. O PDF lê-se numa WebView escondida com o mesmo `pdfjs-dist`, que devolve `ItemTexto[][]`. A revisão, os duplicados e a confirmação ficam iguais.
+  - Feito quando: os mesmos extratos (ActivoBank conta e cartão, Wise, Revolut, CSV) dão as mesmas linhas que na web; um PDF de 13 páginas abre no iPhone sem a app fechar.
+  - Depende de: P5.
+- **P7 Planeamento e Análise com Copiloto (G).** Planejamento, metas, orçamento, os gráficos da Análise em SVG, o Copiloto local e o Copiloto com IA (endereço completo da Vercel; a função não verifica a origem do pedido [V: `api/copiloto-ia.ts`]).
+  - Feito quando: os indicadores conferem com a web; a IA responde no iPhone; sem rede aparece uma mensagem clara.
+  - Depende de: P3.
+- **P8 TVDE e Veículo (G).** `Veiculo.tsx` (1312 linhas) e `Tvde.tsx` (771), partidos em ecrãs e folhas.
+  - Feito quando: os números conferem com a web; as abas só aparecem com `showVeiculo` e `showTvde` ligados.
+  - Depende de: P4.
+- **P9 Definições e conta (M).** As 14 folhas de `pages/definicoes/` e `pages/conta/`: backup (`expo-file-system`, `expo-sharing`), foto, senha, cores, modo discreto, apagar conta.
+  - Feito quando: um backup da nativa restaura na web e vice-versa; apagar conta testado na conta de teste.
+  - Depende de: P3.
+- **P10 Gestos e movimento (M).** Arrastar para fechar, puxar para atualizar, vibração (haptics), transições.
+  - Feito quando: fluido no iPhone e correto com movimento reduzido.
+  - Depende de: P5 a P9.
+- **P11 Widgets em SwiftUI (M).** Resumo do mês e o que está por pagar (`utils/dados/notificacoes.ts`), com App Group e `@bacons/apple-targets`. A app grava o resumo no App Group através de um módulo Expo próprio (reaproveitar o da TVDE Pro, se já existir).
+  - Feito quando: o widget mostra o mesmo que o Início e atualiza depois de um registo.
+  - Depende de: P2 (e de P3 para comparar).
+- **P12 App Intent «Registar pagamento» do Apple Pay (G, zona frágil).** Isolado em iOS.
+  - O que é: uma ação do Atalhos com valor, comerciante, cartão e data, para a automação «Transação» da Wallet (iOS 17 ou mais recente [G]).
+  - Sem rede e sem abrir a app: a intenção grava numa fila guardada no App Group. Ao abrir, a app esvazia a fila, converte o valor com o mesmo leitor de dinheiro da app e grava cada despesa num só `update`, no cartão e na fatura certos.
+  - Sugestão de categoria: a app calcula em TypeScript uma tabela comerciante→categoria (a partir do histórico e de `classificarLancamento`, `importacao.ts:439`) e publica-a no App Group. O Swift só a consulta: nenhuma regra fica duplicada em Swift.
+  - Anti-duplicados em 3 camadas: (1) a fila ignora a mesma chave (cartão, valor, comerciante normalizado, minuto); (2) ao gravar, `verificarDuplicata` (`importacao.ts:593`) compara com as despesas existentes; (3) quando o extrato do banco for importado mais tarde, a linha já registada pelo Apple Pay é marcada como duplicada.
+  - Pagamentos que não se entendam ficam numa lista «A rever».
+  - Feito quando: um pagamento real cria uma despesa com a categoria certa, sem duplicar mesmo que a automação corra duas vezes; os testes da conversão e da chave de duplicado passam.
+  - Depende de: P5, P6 e P11.
+- **P13 Polimento (M).** VoiceOver, letra grande, ecrãs pequenos, listas longas, os 14 itens de `DESIGN.md`. Depende de P10.
+- **P14 TestFlight (P).** EAS Build com uma variante `.dev`, que convive com a Capacitor no mesmo iPhone. Manifesto de privacidade e declaração de criptografia em `app.config.ts`. Depende de P9 (pode começar mais cedo para uso interno).
+- **P15 App Store (M).** Mesmo bundle id `com.gabriel98pt.finapp`, versão nova por cima da Capacitor. Paridade confirmada pela lista de `docs/lancamento-app-store.md`. Cada utilizador volta a entrar uma vez [G]. Depende de P13 e P14.
+
+## 3. Paralelo e sequência
+
+- Têm de ser em sequência: P0, P1, P2, P3; P4 antes de P5; P5 antes de P6; P12 depois de P5, P6 e P11; e, no fim, P13, P14 e P15.
+- Podem correr em paralelo depois de P3 (cada `finapp-dev` na sua cópia de trabalho, git worktree): P7, P9 e P11. Depois de P4: P5 (e depois P6) e P8.
+- Um componente base novo só se cria depois de combinado (dono: P1), para não haver dois iguais.
+
+## 4. Riscos, zonas frágeis e o que fica de fora
+
+- **Faturas e parcelas:** a lógica é partilhada, por isso o risco está na ligação aos ecrãs. Mitigação: conferir lado a lado na conta de teste, sem alterar `fatura.ts` nem `faturaService`.
+- **Importação:** o PDF dentro da WebView pode gastar muita memória. Mitigação: manter as regras de poupança de memória de `extrairExtratoPdf.ts:606-650` e testar com os extratos de exemplo. Plano B: ler o PDF com o PDFKit da Apple (só iOS), devolvendo o mesmo `ItemTexto[][]`.
+- **Dados:** registos sem rede perdem-se se a app fechar (falta a caixa de saída, ver pergunta 1); o Apple Pay pode duplicar despesas (3 camadas acima); as duas apps gravam na mesma conta durante meses (nada de formatos novos obrigatórios, `docs/migracoes.md`).
+- **Gestos e folhas:** são 9 abas, com folhas empilhadas e menus de toque longo. Folha nativa primeiro, testada no iPhone em cada fase.
+- **SwiftUI:** `@bacons/apple-targets` é da comunidade e experimental [G]; produção e `.dev` precisam de App Groups diferentes; a automação da Wallet não pode ser instalada pela app, o utilizador cria-a uma vez [G].
+- **Fica de fora no início:** Android; iPad e Sidebar (ecrã largo); as transições `AbaTransicao` e `PaginaTransicao` (passam a transições nativas simples); os hooks de teclado físico (`useAbasTeclado`, `useRadiogroupTeclado`); atualizações sem passar pela loja (`expo-updates`); `dev-preview`; e o fim da PWA (pergunta 3).
+
+## 5. Dependências novas (para aprovação; versões por `npx expo install`)
+
+- **Base:** `expo`, `expo-dev-client`, `expo-router`, `react-native-screens`, `react-native-safe-area-context`, `expo-linking`, `expo-constants`, `expo-status-bar`, `expo-system-ui`.
+- **Interface:** `react-native-reanimated` com `react-native-worklets`, `react-native-gesture-handler`, `react-native-keyboard-controller`, `react-native-svg`, `lucide-react-native`, `expo-blur`, `expo-haptics`.
+- **Dados:** `react-native-mmkv` com `react-native-nitro-modules`; o `firebase` e o `zustand` já existem.
+- **Ficheiros:** `expo-document-picker`, `expo-file-system`, `expo-sharing`, `expo-image-picker`, `expo-image-manipulator`, `react-native-webview` (leitura de PDF).
+- **SwiftUI:** `@bacons/apple-targets`; o módulo do App Group é código próprio.
+- **Testes:** `jest`, `jest-expo`, `@testing-library/react-native`.
+- **Só se forem precisas:** `@gorhom/bottom-sheet`, `@react-native-community/netinfo`, `@react-native-firebase/*`, `expo-updates`.
+
+## 6. Perguntas abertas e decisões
+
+1. Caixa de saída durável (igual à da TVDE Pro): **APROVADO pelo Gabriel (11/11/2026), entra como fase P2b.** Parecer do advisor (11/11/2026): sim, como fase própria (P2b) logo a seguir à P2 e antes dos ecrãs de registo e da P12. O SDK web do Firebase só guarda gravações pendentes em memória [G], e a FinApp não tem fila nem limite de espera [V]. Esforço M: reaproveitar `outbox.ts`, `gravarComLimite.ts` e `plataformaOutbox.ts` da TVDE Pro e adaptar uns 8 serviços. Ficam fora da fila, a pedir rede: `contribuirFundo`, a lista da configuração (ou aceitar «ganha a última gravação»), restaurar cópias e mudar nomes. Desfazer/refazer e importação têm de passar pela mesma fila (não verificado).
+2. **DECIDIDO (11/11/2026): não há campo `origem: "applepay"`.** O Apple Pay é só um atalho para trazer o gasto depressa, sem refazer o registo todo; a despesa é igual a qualquer outra e é o Gabriel que escolhe a categoria. Em consequência, a sugestão automática de categoria da P12 é opcional, e a lista «A rever» só serve para pagamentos que a app não consiga ler. Os 3 níveis anti-duplicados mantêm-se.
+3. **DECIDIDO (11/11/2026): a versão web (PWA na Vercel) fica de reserva** enquanto o Gabriel quiser usá-la, pelo menos até a app nativa estar instalada de forma estável no iPhone. A função da IA continua na Vercel em qualquer caso.
+4. **CONFIRMADO no repositório (11/11/2026): a FinApp não está publicada.** É instalada no iPhone por Xcode/`devicectl` com conta Apple gratuita (a app expira ao fim de 7 dias, `docs/ios-e-deploy.md`); não há arquivos de build nem TestFlight, e a etapa de TestFlight de `plano-app-apple.md` não arrancou (precisa da conta Apple Developer paga, decisão 1 desse plano). A P15 é, portanto, a primeira publicação. Atualização (11/11/2026): o Gabriel já pagou a conta Apple Developer e espera que a Apple a valide. Nota: a P14 (TestFlight) e o uso estável no iPhone sem expirar dependem de a conta paga existir.
+
+## 7. Modelo de negócio (a definir)
+
+O Gabriel quer levar a app a ser vendável. Falta separar o que fica na parte paga e o que fica grátis. Anotado em `PENDENCIAS.md`. O registo rápido pelo Apple Pay é candidato a funcionalidade paga, mas não está decidido.
+
+## Não verificado
+
+- Se a TVDE Pro já tem o módulo do App Group.
+- As capacidades exatas da automação da Wallet e do `@bacons/apple-targets` (marcadas [G]).
+- Se `stores/storeEspelho.ts` usa o `localStorage` diretamente.

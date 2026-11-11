@@ -1,0 +1,39 @@
+import type { ExpoConfig } from "expo/config";
+
+type Variante = "development" | "production";
+
+const ID_PRODUCAO = "com.gabriel98pt.finapp";
+
+// Sem APP_VARIANT assume desenvolvimento, para o dev client nunca substituir a app de produção.
+export function lerVariante(valor: string | undefined): Variante {
+  return valor === "production" ? "production" : "development";
+}
+
+export function criarConfig(variante: Variante, equipaApple: string | undefined): ExpoConfig {
+  const dev = variante === "development";
+  const id = dev ? `${ID_PRODUCAO}.dev` : ID_PRODUCAO;
+  return {
+    name: dev ? "FinApp Dev" : "FinApp",
+    slug: "finapp",
+    // O esquema do link interno (`finapp://registo/...`, P4); o da variante dev difere para não colidir.
+    scheme: dev ? "finapp-dev" : "finapp",
+    version: "0.1.0",
+    orientation: "portrait",
+    icon: dev ? "./assets/icon-dev.png" : "./assets/icon.png",
+    userInterfaceStyle: "automatic",
+    ios: {
+      bundleIdentifier: id,
+      supportsTablet: false,
+      // A equipa de assinatura nunca vai para o repositório.
+      ...(equipaApple ? { appleTeamId: equipaApple } : {}),
+    },
+    android: { package: id },
+    plugins: ["expo-router", "expo-status-bar", "expo-asset"],
+    platforms: ["ios", "android"],
+    // Lido no ecrã de prova para mostrar os botões de teste só na variante dev (não usar __DEV__).
+    extra: { variante },
+  };
+}
+
+export default (): ExpoConfig =>
+  criarConfig(lerVariante(process.env.APP_VARIANT), process.env.APPLE_TEAM_ID || undefined);
