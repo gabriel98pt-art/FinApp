@@ -8,8 +8,8 @@
 // Hoje é sempre 15/07/2026 (a data do relógio nos testes); o id do registo é sempre `ID_FIXO`.
 
 import {
-  MSG_BLOQUEIO_FATURA,
-  MSG_BLOQUEIO_PARCELA,
+  MSG_BLOQUEIO_APAGAR_CARTOES,
+  MSG_BLOQUEIO_EDITAR_CARTOES,
   MSG_BLOQUEIO_REEMBOLSO,
 } from "../utils/lancamentos/montarRegisto";
 
@@ -468,13 +468,13 @@ export const CASOS_APAGAR: CasoApagar[] = [
     nome: "apagar um pagamento de fatura é bloqueado",
     tipo: "despesa",
     antes: { ...antesDespesa, origem: "fat", fatCartao: "Nubank", fatMes: "2026-07" },
-    esperado: { bloqueado: MSG_BLOQUEIO_FATURA },
+    esperado: { bloqueado: MSG_BLOQUEIO_APAGAR_CARTOES },
   },
   {
     nome: "apagar o lançamento de uma parcela é bloqueado",
     tipo: "despesa",
     antes: { ...antesDespesa, origem: "parc", parcelaId: "P1", parcelaMes: "2026-07" },
-    esperado: { bloqueado: MSG_BLOQUEIO_PARCELA },
+    esperado: { bloqueado: MSG_BLOQUEIO_APAGAR_CARTOES },
   },
   {
     nome: "apagar um ajuste de reconciliação segue como na web",
@@ -508,13 +508,13 @@ export const CASOS_EDICAO_BLOQUEADA: {
     nome: "editar um pagamento de fatura é bloqueado",
     tipo: "despesa",
     antes: { ...antesDespesa, origem: "fat", fatCartao: "Nubank", fatMes: "2026-07" },
-    bloqueado: MSG_BLOQUEIO_FATURA,
+    bloqueado: MSG_BLOQUEIO_EDITAR_CARTOES,
   },
   {
     nome: "editar o lançamento de uma parcela é bloqueado",
     tipo: "despesa",
     antes: { ...antesDespesa, origem: "parc", parcelaId: "P1", parcelaMes: "2026-07" },
-    bloqueado: MSG_BLOQUEIO_PARCELA,
+    bloqueado: MSG_BLOQUEIO_EDITAR_CARTOES,
     webDiverge: "a web abre só a troca de cartão; a nativa espera por Cartões",
   },
   {

@@ -79,8 +79,9 @@ export type ResultadoEdicao =
   | { ok: true; tipo: "receita"; registo: Receita }
   | { ok: false; erro: string };
 
-export const MSG_BLOQUEIO_FATURA = "Isto edita-se em Cartões. Por agora, use a versão web.";
-export const MSG_BLOQUEIO_PARCELA = "Isto edita-se em Cartões. Por agora, use a versão web.";
+/** Fatura e parcela têm uma frase por ação: o verbo tem de encaixar no que a pessoa tentou. */
+export const MSG_BLOQUEIO_EDITAR_CARTOES = "Isto edita-se em Cartões. Por agora, use a versão web.";
+export const MSG_BLOQUEIO_APAGAR_CARTOES = "Isto apaga-se em Cartões. Por agora, use a versão web.";
 export const MSG_BLOQUEIO_REEMBOLSO =
   "Reembolso — a edição ainda não está nesta app. Use a versão web.";
 
@@ -94,8 +95,9 @@ export function bloqueioDeAcao(
   item: { origem?: OrigemLancamento },
   acao: "editar" | "apagar",
 ): string | null {
-  if (item.origem === "fat") return MSG_BLOQUEIO_FATURA;
-  if (item.origem === "parc") return MSG_BLOQUEIO_PARCELA;
+  if (item.origem === "fat" || item.origem === "parc") {
+    return acao === "editar" ? MSG_BLOQUEIO_EDITAR_CARTOES : MSG_BLOQUEIO_APAGAR_CARTOES;
+  }
   if (acao === "editar" && item.origem === "reemb") return MSG_BLOQUEIO_REEMBOLSO;
   return null;
 }

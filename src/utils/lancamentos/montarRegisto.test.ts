@@ -284,10 +284,14 @@ describe("montarEdicao", () => {
 });
 
 describe("bloqueioDeAcao", () => {
-  test("pagamento de fatura e de parcela: nem editar nem apagar", () => {
-    for (const acao of ["editar", "apagar"] as const) {
-      expect(bloqueioDeAcao({ origem: "fat" }, acao)).toContain("Cartões");
-      expect(bloqueioDeAcao({ origem: "parc" }, acao)).toContain("Cartões");
+  test("pagamento de fatura e de parcela: nem editar nem apagar, com o verbo certo", () => {
+    for (const origem of ["fat", "parc"] as const) {
+      expect(bloqueioDeAcao({ origem }, "editar")).toBe(
+        "Isto edita-se em Cartões. Por agora, use a versão web.",
+      );
+      expect(bloqueioDeAcao({ origem }, "apagar")).toBe(
+        "Isto apaga-se em Cartões. Por agora, use a versão web.",
+      );
     }
   });
 

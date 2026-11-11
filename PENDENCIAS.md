@@ -17,6 +17,8 @@ Entrada mais recente no topo.
 
 **Vindo da P4c da app nativa (desfazer e refazer)**: DECIDIR com o Gabriel: a web retirou os botões Desfazer e Refazer em 01/11/2026 (commit 08c5edd) e a nativa não os mostra; o hook `movel/sessao/useHistorico.ts` está pronto e provado, montá-lo na folha «Mais» são duas linhas. Se não os quiser, o hook serve só ao «Desfazer importação» (P6). Limites: desfazer uma contribuição para um fundo pisa uma contribuição feita entretanto noutro aparelho; se o servidor recusar um desfazer, a pilha já andou um passo (ver `movel/sessao/useHistorico.ts`).
 
+**Texto desatualizado na web (congelada, não corrigido)**: `src/pages/Importar.tsx` (~linha 79) diz «clica em Desfazer (↩) no menu Mais», mas o Gabriel retirou esses botões do menu «Mais» em 01/11/2026 (commit 08c5edd). Sugestão, só do texto: dizer que a importação se desfaz pelo botão «Desfazer» da faixa de sucesso (enquanto estiver visível) ou tirar a frase.
+
 ---
 
 ## App nativa: texto «Planejamento» e contas repetidas entre a web e a nativa (11/11/2026) — SÓ COM PERMISSÃO DO GABRIEL
