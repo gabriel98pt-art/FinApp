@@ -1,7 +1,23 @@
 import { describe, expect, test } from "vitest";
-import { canonico, CASOS_REGISTO, HOJE_DOS_CASOS, ID_FIXO } from "../../testes/casosRegisto";
+import {
+  canonico,
+  CASOS_APAGAR,
+  CASOS_EDICAO,
+  CASOS_EDICAO_BLOQUEADA,
+  CASOS_REGISTO,
+  HOJE_DOS_CASOS,
+  ID_EDITADO,
+  ID_FIXO,
+} from "../../testes/casosRegisto";
+import type { DespesaCorrente, Receita } from "../../types";
 import { semIndefinidos } from "../dados/semIndefinidos";
-import { dataValida, montarRegisto, type EntradaRegisto } from "./montarRegisto";
+import {
+  bloqueioDeAcao,
+  dataValida,
+  montarEdicao,
+  montarRegisto,
+  type EntradaRegisto,
+} from "./montarRegisto";
 
 const entrada = (e: Partial<EntradaRegisto> = {}): EntradaRegisto => ({
   tipo: "despesa",
@@ -136,5 +152,163 @@ describe("dataValida", () => {
     ["", false],
   ])("%s", (data, esperado) => {
     expect(dataValida(data)).toBe(esperado);
+  });
+});
+
+// ---- edição e apagar (P4b) ----
+
+const hojeIso = "2026-07-15";
+const ontemIso = "2026-07-14";
+
+describe("montarEdicao", () => {
+  const despesa: DespesaCorrente = {
+    id: "d1",
+    descricao: "Café",
+    valor: 1250,
+    data: "2026-07-10",
+    categoria: "Alimentação",
+    contaCartao: "Nubank",
+    origem: "fixa",
+    fixaId: "f1",
+    fixaMes: "2026-07",
+    nota: "Ref. julho",
+  };
+  const receita: Receita = {
+    id: "r1",
+    descricao: "Salário",
+    valor: 250000,
+    data: "2026-07-01",
+    fonte: "Salário",
+    conta: "Carteira",
+    recorrente: true,
+    origem: "recon",
+  };
+  const doRegisto = (e: Partial<EntradaRegisto> = {}) =>
+    entrada({
+      data: "2026-07-10",
+      contasCartoes: ["Nubank", "Carteira"],
+      conta: "Nubank",
+      ...e,
+    });
+
+  test("despesa: devolve o registo inteiro, com id e os campos que o formulário não mostra", () => {
+    const r = montarEdicao(despesa, doRegisto({ valor: 999 }));
+    expect(r).toEqual({ ok: true, tipo: "despesa", registo: { ...despesa, valor: 999 } });
+  });
+
+  test("receita: a origem recon e a recorrência mantêm-se", () => {
+    const r = montarEdicao(
+      receita,
+      doRegisto({
+        tipo: "receita",
+        descricao: "Salário",
+        valor: 250000,
+        data: "2026-07-01",
+        etiqueta: "TVDE",
+        conta: "Carteira",
+      }),
+    );
+    expect(r).toEqual({ ok: true, tipo: "receita", registo: { ...receita, fonte: "TVDE" } });
+  });
+
+  test("tirar a conta (sem contas na configuração) apaga o campo, sem gravar undefined", () => {
+    const r = montarEdicao(despesa, entrada({ contasCartoes: [], conta: "" }));
+    if (!r.ok) throw new Error(r.erro);
+    const gravado = semIndefinidos({ ...r.registo, id: undefined });
+    expect(Object.keys(gravado)).not.toContain("contaCartao");
+    expect(Object.values(gravado)).not.toContain(undefined);
+    expect(gravado).toMatchObject({ origem: "fixa", fixaId: "f1", nota: "Ref. julho" });
+  });
+
+  test("valida como o registo novo e não devolve nada quando recusa", () => {
+    expect(montarEdicao(despesa, doRegisto({ valor: 0 }))).toEqual({
+      ok: false,
+      erro: "Valor inválido — use por exemplo 12,50.",
+    });
+    expect(montarEdicao(despesa, doRegisto({ descricao: " " }))).toMatchObject({ ok: false });
+    expect(montarEdicao(despesa, doRegisto({ conta: "" }))).toEqual({
+      ok: false,
+      erro: "Escolha o cartão ou conta.",
+    });
+  });
+
+  test("não edita pagamento de fatura, parcela nem reembolso, e não troca o lado", () => {
+    for (const origem of ["fat", "parc", "reemb"] as const) {
+      expect(montarEdicao({ ...despesa, origem }, doRegisto())).toMatchObject({ ok: false });
+    }
+    expect(montarEdicao(despesa, doRegisto({ tipo: "receita" }))).toEqual({
+      ok: false,
+      erro: "Este lançamento não é uma receita.",
+    });
+    expect(montarEdicao(receita, doRegisto())).toEqual({
+      ok: false,
+      erro: "Este lançamento não é uma despesa.",
+    });
+  });
+
+  test.each(CASOS_EDICAO)("caso de paridade: $nome", (c) => {
+    const antes = { id: ID_EDITADO, ...c.antes } as DespesaCorrente | Receita;
+    const dominio = c.tipo === "receita" ? "receitas" : "despesasCorrentes";
+    const digitos = c.muda.digitos ?? String(antes.valor);
+    const data = c.muda.data;
+    const r = montarEdicao(antes, {
+      tipo: c.tipo,
+      descricao: c.muda.descricao ?? antes.descricao,
+      valor: digitos === "" ? null : Number(digitos),
+      data: data === "hoje" ? hojeIso : data === "ontem" ? ontemIso : (data ?? antes.data),
+      etiqueta:
+        c.muda.etiqueta ?? ("fonte" in antes ? antes.fonte : (antes as DespesaCorrente).categoria),
+      conta:
+        c.muda.conta ??
+        ("fonte" in antes ? antes.conta : (antes as DespesaCorrente).contaCartao) ??
+        "",
+      opcoes: c.tipo === "receita" ? c.fontes : c.categorias,
+      contasCartoes: c.contas,
+    });
+    if ("erro" in c.esperado) {
+      expect(r).toEqual({ ok: false, erro: c.esperado.erro });
+      return;
+    }
+    if (!r.ok) throw new Error(r.erro);
+    const { id, ...resto } = r.registo;
+    expect(id).toBe(ID_EDITADO);
+    expect(canonico({ [`${dominio}/${id}`]: semIndefinidos(resto) })).toBe(
+      canonico(c.esperado.pacote),
+    );
+  });
+
+  test.each(CASOS_EDICAO_BLOQUEADA)("caso bloqueado: $nome", (c) => {
+    const antes = { id: ID_EDITADO, ...c.antes } as DespesaCorrente;
+    expect(bloqueioDeAcao(antes, "editar")).toBe(c.bloqueado);
+  });
+});
+
+describe("bloqueioDeAcao", () => {
+  test("pagamento de fatura e de parcela: nem editar nem apagar", () => {
+    for (const acao of ["editar", "apagar"] as const) {
+      expect(bloqueioDeAcao({ origem: "fat" }, acao)).toContain("Cartões");
+      expect(bloqueioDeAcao({ origem: "parc" }, acao)).toContain("Cartões");
+    }
+  });
+
+  test("reembolso só barra a edição; recon só barra o apagar", () => {
+    expect(bloqueioDeAcao({ origem: "reemb" }, "editar")).not.toBeNull();
+    expect(bloqueioDeAcao({ origem: "reemb" }, "apagar")).toBeNull();
+    expect(bloqueioDeAcao({ origem: "recon" }, "editar")).toBeNull();
+    expect(bloqueioDeAcao({ origem: "recon" }, "apagar")).not.toBeNull();
+  });
+
+  test("sem origem, ou com a de uma fixa, pode-se tudo", () => {
+    for (const origem of [undefined, "fixa"] as const) {
+      expect(bloqueioDeAcao({ origem }, "editar")).toBeNull();
+      expect(bloqueioDeAcao({ origem }, "apagar")).toBeNull();
+    }
+  });
+
+  test.each(CASOS_APAGAR)("caso de paridade: $nome", (c) => {
+    const antes = { id: ID_EDITADO, ...c.antes } as DespesaCorrente;
+    const r = bloqueioDeAcao(antes, "apagar");
+    if ("bloqueado" in c.esperado) expect(r).toBe(c.esperado.bloqueado);
+    else expect(r).toBeNull();
   });
 });

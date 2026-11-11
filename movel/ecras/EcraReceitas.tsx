@@ -1,6 +1,6 @@
-// Receitas (P3, só leitura): porte de `pages/Receitas.tsx`. Os quadros vêm de `kpisDeReceitas`
-// (a mesma conta da web) e a lista é a de `ListaLancamentos`, sem menu nem «+»: editar, apagar e
-// registar chegam na P4.
+// Receitas (P3, editar e apagar na P4b): porte de `pages/Receitas.tsx`. Os quadros vêm de
+// `kpisDeReceitas` (a mesma conta da web) e a lista é a de `ListaLancamentos`: tocar numa linha abre
+// Editar e Apagar (`registo/acoesLancamento`). Registar é pelo «+» da barra.
 import { useState } from "react";
 import { TrendingUp } from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -20,6 +20,7 @@ import Pagina from "../componentes/Pagina";
 import { Kpis } from "../componentes/QuadroResumo";
 import SeletorOrdem from "../componentes/SeletorOrdem";
 import SeletorVisao, { type Visao } from "../componentes/SeletorVisao";
+import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
 import { espaco } from "../tema";
 import CabecalhoSecao from "./CabecalhoSecao";
 import { kpiContraMesAnterior, kpiMedia } from "./textosKpi";
@@ -101,6 +102,8 @@ export default function EcraReceitas({ recuo = 0 }: { recuo?: number }) {
           carregado={carregado}
           erro={erro}
           agruparPorDia={ordemPorData(ordem)}
+          aoEditar={(id) => editarLancamento("receita", id)}
+          aoExcluir={(id) => void excluirLancamento("receita", id)}
           tom="verde"
           moeda={moeda}
           rotuloTotal={

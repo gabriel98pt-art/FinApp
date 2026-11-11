@@ -1,12 +1,43 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { useReceitasStore } from "@partilhado/stores/lancamentosStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
+import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
 import { carregarContaExemplo, fixarRelogio } from "./dadosDeTeste";
 import EcraReceitas from "./EcraReceitas";
 
+// O sistema avisa que a folha saiu de vez; aqui captura-se a prop de cada folha pelo título.
+const fechadas: Record<string, (() => void) | undefined> = {};
+jest.mock("../componentes/BottomSheet", () => {
+  const { View, Text } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: (props: {
+      aberta: boolean;
+      titulo: string;
+      children: unknown;
+      aoFicarFechada?: () => void;
+    }) => {
+      fechadas[props.titulo] = props.aoFicarFechada;
+      return props.aberta ? (
+        <View>
+          <Text accessibilityRole="header">{props.titulo}</Text>
+          {props.children as never}
+        </View>
+      ) : null;
+    },
+  };
+});
+jest.mock("../registo/acoesLancamento", () => ({
+  editarLancamento: jest.fn(),
+  excluirLancamento: jest.fn(),
+}));
+
 beforeAll(fixarRelogio);
 afterAll(() => jest.useRealTimers());
-beforeEach(() => carregarContaExemplo());
+beforeEach(() => {
+  jest.clearAllMocks();
+  carregarContaExemplo();
+});
 
 describe("EcraReceitas", () => {
   it("mostra o quadro de resumo e as receitas do mês", async () => {
@@ -17,12 +48,18 @@ describe("EcraReceitas", () => {
     expect(screen.getByText("Total julho 2026")).toBeTruthy();
   });
 
-  it("a lista é só de leitura: sem «+», sem menu, sem editar", async () => {
+  it("tocar numa receita abre o menu e Editar e Apagar chamam as ações; não há «+» na lista", async () => {
     await render(<EcraReceitas />);
     expect(screen.queryByLabelText("Registar")).toBeNull();
-    expect(screen.queryByLabelText("Registar receita")).toBeNull();
-    fireEvent.press(screen.getAllByLabelText(/^Projeto, /)[0]);
-    expect(screen.queryByText("Editar")).toBeNull();
+    await fireEvent.press(screen.getAllByLabelText(/^Projeto, /)[0]);
+    await fireEvent.press(screen.getByRole("button", { name: "Editar" }));
+    await act(async () => fechadas["Projeto"]?.());
+    expect(editarLancamento).toHaveBeenCalledWith("receita", expect.any(String));
+
+    await fireEvent.press(screen.getAllByLabelText(/^Projeto, /)[0]);
+    await fireEvent.press(screen.getByRole("button", { name: "Apagar" }));
+    await act(async () => fechadas["Projeto"]?.());
+    expect(excluirLancamento).toHaveBeenCalledWith("receita", expect.any(String));
   });
 
   it("«Semana» mostra as setas e muda o total da lista para o da semana", async () => {

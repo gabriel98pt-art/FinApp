@@ -1,10 +1,18 @@
-// Prova de paridade do registo de despesa e receita simples (fase P4a): os mesmos casos correm no
-// formulário da web (`layout/RegistroRapido.test.tsx`, vitest) e na folha da app nativa
-// (`movel/componentes/RegistoRapido.test.tsx`, jest). Cada um diz o que a pessoa faz e o pacote que
-// tem de chegar à gravação; os dois lados registam cada `gravarValor`/`gravarPatch` como
-// `{caminho: valor}` e comparam com `canonico` (chaves por ordem), byte a byte.
+// Prova de paridade do registo de despesa e receita simples (fase P4a) e da edição e do apagar
+// (P4b): os mesmos casos correm no formulário da web (`layout/RegistroRapidoParidade.test.tsx`,
+// vitest) e na folha da app nativa (`movel/componentes/RegistoRapido.test.tsx`, jest). Cada um diz
+// o que a pessoa faz e o pacote que tem de chegar à gravação; os dois lados registam cada
+// `gravarValor`/`gravarPatch` como `{caminho: valor}` e comparam com `canonico` (chaves por
+// ordem), byte a byte.
 //
 // Hoje é sempre 15/07/2026 (a data do relógio nos testes); o id do registo é sempre `ID_FIXO`.
+
+import {
+  MSG_BLOQUEIO_FATURA,
+  MSG_BLOQUEIO_PARCELA,
+  MSG_BLOQUEIO_RECON,
+  MSG_BLOQUEIO_REEMBOLSO,
+} from "../utils/lancamentos/montarRegisto";
 
 export const ID_FIXO = "ID_FIXO";
 /** A data de «hoje» nos testes: ambos fixam o relógio aqui. */
@@ -229,6 +237,291 @@ export const CASOS_REGISTO: CasoRegisto[] = [
     etiqueta: "TVDE",
     esperado: { erro: ERRO_CONTA },
   }),
+];
+
+// ---- Edição e apagar (P4b) ----
+
+/** O id do registo que já existia e se edita ou apaga. */
+export const ID_EDITADO = "ID_EDITADO";
+
+/** Uma edição: o registo guardado (`antes`, tal como está no banco, sem id), o que a pessoa muda
+ *  (o que falta fica como estava) e o registo INTEIRO que tem de ser gravado no mesmo caminho. */
+export interface CasoEdicao {
+  nome: string;
+  tipo: "despesa" | "receita";
+  antes: Record<string, unknown>;
+  muda: {
+    descricao?: string;
+    /** Substitui o valor: apaga o que lá está e escreve estes dígitos (vazio = fica sem valor). */
+    digitos?: string;
+    data?: "hoje" | "ontem" | `${number}-${number}-${number}`;
+    etiqueta?: string;
+    conta?: string;
+  };
+  categorias: string[];
+  fontes: string[];
+  contas: string[];
+  esperado: { pacote: Record<string, unknown> } | { erro: string };
+}
+
+/** Apagar a partir de uma linha da lista. `pacote` é o que se grava; `bloqueado` é o aviso da
+ *  nativa, sem nada gravado (o `webDiverge` diz onde a web faz outra coisa, de propósito). */
+export interface CasoApagar {
+  nome: string;
+  tipo: "despesa" | "receita";
+  antes: Record<string, unknown>;
+  esperado: { pacote: Record<string, unknown> } | { bloqueado: string };
+  webDiverge?: string;
+}
+
+const edicao = (
+  c: Partial<CasoEdicao> & Pick<CasoEdicao, "nome" | "antes" | "muda" | "esperado">,
+): CasoEdicao => ({
+  tipo: "despesa",
+  categorias: CATEGORIAS,
+  fontes: FONTES,
+  contas: [],
+  ...c,
+});
+
+const antesDespesa = {
+  descricao: "Café",
+  valor: 1250,
+  data: "2026-07-10",
+  categoria: "Alimentação",
+};
+const antesReceita = {
+  descricao: "Salário de julho",
+  valor: 250000,
+  data: "2026-07-01",
+  fonte: "Salário",
+};
+const caminhoDespesa = `despesasCorrentes/${ID_EDITADO}`;
+const caminhoReceita = `receitas/${ID_EDITADO}`;
+
+export const CASOS_EDICAO: CasoEdicao[] = [
+  edicao({
+    nome: "editar o valor de uma despesa",
+    antes: antesDespesa,
+    muda: { digitos: "999" },
+    esperado: { pacote: { [caminhoDespesa]: { ...antesDespesa, valor: 999 } } },
+  }),
+  edicao({
+    nome: "editar a descrição e a categoria",
+    antes: antesDespesa,
+    muda: { descricao: "Pão & café ☕", etiqueta: "Lazer" },
+    esperado: {
+      pacote: {
+        [caminhoDespesa]: { ...antesDespesa, descricao: "Pão & café ☕", categoria: "Lazer" },
+      },
+    },
+  }),
+  edicao({
+    nome: "editar a data com o atalho ontem",
+    antes: antesDespesa,
+    muda: { data: "ontem" },
+    esperado: { pacote: { [caminhoDespesa]: { ...antesDespesa, data: "2026-07-14" } } },
+  }),
+  edicao({
+    nome: "editar a data no calendário",
+    antes: antesDespesa,
+    muda: { data: "2026-07-03" },
+    esperado: { pacote: { [caminhoDespesa]: { ...antesDespesa, data: "2026-07-03" } } },
+  }),
+  edicao({
+    nome: "editar a conta de uma despesa",
+    antes: { ...antesDespesa, contaCartao: "Nubank" },
+    contas: CONTAS,
+    muda: { conta: "Carteira" },
+    esperado: {
+      pacote: { [caminhoDespesa]: { ...antesDespesa, contaCartao: "Carteira" } },
+    },
+  }),
+  edicao({
+    nome: "despesa sem conta ganha uma conta",
+    antes: antesDespesa,
+    contas: CONTAS,
+    muda: { conta: "Nubank" },
+    esperado: { pacote: { [caminhoDespesa]: { ...antesDespesa, contaCartao: "Nubank" } } },
+  }),
+  edicao({
+    nome: "sem contas na configuração, a conta antiga mantém-se",
+    antes: { ...antesDespesa, contaCartao: "Banco antigo" },
+    muda: { digitos: "500" },
+    esperado: {
+      pacote: { [caminhoDespesa]: { ...antesDespesa, valor: 500, contaCartao: "Banco antigo" } },
+    },
+  }),
+  edicao({
+    nome: "sem conta e sem contas na configuração, o registo continua sem o campo",
+    antes: antesDespesa,
+    muda: { descricao: "Café da manhã" },
+    esperado: { pacote: { [caminhoDespesa]: { ...antesDespesa, descricao: "Café da manhã" } } },
+  }),
+  edicao({
+    nome: "despesa de uma fixa paga mantém a origem e as ligações",
+    antes: {
+      ...antesDespesa,
+      origem: "fixa",
+      fixaId: "FIXA1",
+      fixaMes: "2026-07",
+      nota: "Ref. julho",
+    },
+    muda: { digitos: "1300" },
+    esperado: {
+      pacote: {
+        [caminhoDespesa]: {
+          ...antesDespesa,
+          valor: 1300,
+          origem: "fixa",
+          fixaId: "FIXA1",
+          fixaMes: "2026-07",
+          nota: "Ref. julho",
+        },
+      },
+    },
+  }),
+  edicao({
+    nome: "ajuste de reconciliação editado não perde o recon",
+    antes: { ...antesDespesa, origem: "recon" },
+    muda: { descricao: "Ajuste de julho" },
+    esperado: {
+      pacote: {
+        [caminhoDespesa]: { ...antesDespesa, descricao: "Ajuste de julho", origem: "recon" },
+      },
+    },
+  }),
+  edicao({
+    nome: "editar o valor de uma receita",
+    tipo: "receita",
+    antes: antesReceita,
+    muda: { digitos: "260000" },
+    esperado: { pacote: { [caminhoReceita]: { ...antesReceita, valor: 260000 } } },
+  }),
+  edicao({
+    nome: "editar a fonte e a data de uma receita",
+    tipo: "receita",
+    antes: antesReceita,
+    muda: { etiqueta: "TVDE", data: "2026-07-05" },
+    esperado: {
+      pacote: { [caminhoReceita]: { ...antesReceita, fonte: "TVDE", data: "2026-07-05" } },
+    },
+  }),
+  edicao({
+    nome: "receita recorrente com nota mantém os campos extra",
+    tipo: "receita",
+    antes: { ...antesReceita, conta: "Carteira", recorrente: true, nota: "Todos os meses" },
+    contas: CONTAS,
+    muda: { descricao: "Salário" },
+    esperado: {
+      pacote: {
+        [caminhoReceita]: {
+          ...antesReceita,
+          descricao: "Salário",
+          conta: "Carteira",
+          recorrente: true,
+          nota: "Todos os meses",
+        },
+      },
+    },
+  }),
+  edicao({
+    nome: "ajuste de reconciliação de receita editado não perde o recon",
+    tipo: "receita",
+    antes: { ...antesReceita, origem: "recon" },
+    muda: { digitos: "100" },
+    esperado: { pacote: { [caminhoReceita]: { ...antesReceita, valor: 100, origem: "recon" } } },
+  }),
+  edicao({
+    nome: "editar com o valor a zero é recusado",
+    antes: antesDespesa,
+    muda: { digitos: "0" },
+    esperado: { erro: ERRO_VALOR },
+  }),
+  edicao({
+    nome: "editar com a conta em falta, havendo contas, é recusado",
+    antes: antesDespesa,
+    contas: CONTAS,
+    muda: { descricao: "Café 2" },
+    esperado: { erro: ERRO_CONTA },
+  }),
+];
+
+export const CASOS_APAGAR: CasoApagar[] = [
+  {
+    nome: "apagar uma despesa normal grava null no caminho dela",
+    tipo: "despesa",
+    antes: antesDespesa,
+    esperado: { pacote: { [caminhoDespesa]: null } },
+  },
+  {
+    nome: "apagar uma receita normal grava null no caminho dela",
+    tipo: "receita",
+    antes: antesReceita,
+    esperado: { pacote: { [caminhoReceita]: null } },
+  },
+  {
+    nome: "apagar o espelho de uma fixa paga segue como na web",
+    tipo: "despesa",
+    antes: { ...antesDespesa, origem: "fixa", fixaId: "FIXA1", fixaMes: "2026-07" },
+    esperado: { pacote: { [caminhoDespesa]: null } },
+  },
+  {
+    nome: "apagar um pagamento de fatura é bloqueado",
+    tipo: "despesa",
+    antes: { ...antesDespesa, origem: "fat", fatCartao: "Nubank", fatMes: "2026-07" },
+    esperado: { bloqueado: MSG_BLOQUEIO_FATURA },
+  },
+  {
+    nome: "apagar o lançamento de uma parcela é bloqueado",
+    tipo: "despesa",
+    antes: { ...antesDespesa, origem: "parc", parcelaId: "P1", parcelaMes: "2026-07" },
+    esperado: { bloqueado: MSG_BLOQUEIO_PARCELA },
+  },
+  {
+    nome: "apagar um ajuste de reconciliação é bloqueado na nativa",
+    tipo: "despesa",
+    antes: { ...antesDespesa, origem: "recon" },
+    esperado: { bloqueado: MSG_BLOQUEIO_RECON },
+    webDiverge: "a web apaga-o (sem trava); a nativa barra de propósito",
+  },
+  {
+    nome: "apagar um ajuste de reconciliação de receita é bloqueado na nativa",
+    tipo: "receita",
+    antes: { ...antesReceita, origem: "recon" },
+    esperado: { bloqueado: MSG_BLOQUEIO_RECON },
+    webDiverge: "a web apaga-o (sem trava); a nativa barra de propósito",
+  },
+];
+
+/** Edições que a nativa barra e a web deixa (ou trata à parte): sem nada gravado. */
+export const CASOS_EDICAO_BLOQUEADA: {
+  nome: string;
+  tipo: "despesa" | "receita";
+  antes: Record<string, unknown>;
+  bloqueado: string;
+  webDiverge?: string;
+}[] = [
+  {
+    nome: "editar um pagamento de fatura é bloqueado",
+    tipo: "despesa",
+    antes: { ...antesDespesa, origem: "fat", fatCartao: "Nubank", fatMes: "2026-07" },
+    bloqueado: MSG_BLOQUEIO_FATURA,
+  },
+  {
+    nome: "editar o lançamento de uma parcela é bloqueado",
+    tipo: "despesa",
+    antes: { ...antesDespesa, origem: "parc", parcelaId: "P1", parcelaMes: "2026-07" },
+    bloqueado: MSG_BLOQUEIO_PARCELA,
+    webDiverge: "a web abre só a troca de cartão; a nativa espera por Cartões",
+  },
+  {
+    nome: "editar um reembolso é bloqueado até à P4d",
+    tipo: "despesa",
+    antes: { ...antesDespesa, valor: -500, origem: "reemb" },
+    bloqueado: MSG_BLOQUEIO_REEMBOLSO,
+    webDiverge: "a web edita reembolsos; a nativa só depois da P4d",
+  },
 ];
 
 /** JSON com as chaves por ordem alfabética, em qualquer profundidade: dois lados que chegam ao

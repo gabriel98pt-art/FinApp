@@ -10,10 +10,38 @@ import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
 import { cfgExemplo } from "@partilhado/testes/contaExemplo";
 import { irPara } from "../navegacao/irPara";
+import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
 import { carregarContaExemplo, fixarRelogio } from "./dadosDeTeste";
 import EcraInicio from "./EcraInicio";
 
 jest.mock("../navegacao/irPara", () => ({ irPara: jest.fn() }));
+
+// O sistema avisa que a folha saiu de vez; aqui captura-se a prop de cada folha pelo título.
+const fechadas: Record<string, (() => void) | undefined> = {};
+jest.mock("../componentes/BottomSheet", () => {
+  const { View, Text } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: (props: {
+      aberta: boolean;
+      titulo: string;
+      children: unknown;
+      aoFicarFechada?: () => void;
+    }) => {
+      fechadas[props.titulo] = props.aoFicarFechada;
+      return props.aberta ? (
+        <View>
+          <Text accessibilityRole="header">{props.titulo}</Text>
+          {props.children as never}
+        </View>
+      ) : null;
+    },
+  };
+});
+jest.mock("../registo/acoesLancamento", () => ({
+  editarLancamento: jest.fn(),
+  excluirLancamento: jest.fn(),
+}));
 
 /** Uma conta sem nenhum movimento (as fixas, as parcelas e o veículo também contam no resumo). */
 function esvaziarTudo() {
@@ -61,6 +89,26 @@ describe("EcraInicio", () => {
     expect(irPara).toHaveBeenCalledWith("planeamento");
     await fireEvent.press(verTodos[1]);
     expect(irPara).toHaveBeenCalledWith("cartoes");
+  });
+
+  it("um movimento de despesa ou receita abre o menu e liga a Editar e Apagar", async () => {
+    await render(<EcraInicio />);
+    const linhas = screen.getAllByAccessibilityHint("Abre as ações");
+    expect(linhas.length).toBeGreaterThan(0);
+    await fireEvent.press(linhas[0]);
+    await fireEvent.press(screen.getByRole("button", { name: "Editar" }));
+    await act(async () => Object.values(fechadas).forEach((f) => f?.()));
+    expect(editarLancamento).toHaveBeenCalledWith(
+      expect.stringMatching(/^(despesa|receita)$/),
+      expect.any(String),
+    );
+    await fireEvent.press(linhas[0]);
+    await fireEvent.press(screen.getByRole("button", { name: "Apagar" }));
+    await act(async () => Object.values(fechadas).forEach((f) => f?.()));
+    expect(excluirLancamento).toHaveBeenCalledWith(
+      expect.stringMatching(/^(despesa|receita)$/),
+      expect.any(String),
+    );
   });
 
   it("segue o mês do seletor", async () => {

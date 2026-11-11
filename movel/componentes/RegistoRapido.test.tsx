@@ -2,16 +2,25 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { useDespesasStore, useReceitasStore } from "@partilhado/stores/lancamentosStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { useThemeStore } from "@partilhado/stores/themeStore";
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import {
   canonico,
+  CASOS_EDICAO,
   CASOS_REGISTO,
+  ID_EDITADO,
   ID_FIXO,
+  type CasoEdicao,
   type CasoRegisto,
 } from "@partilhado/testes/casosRegisto";
-import RegistoRapido, { MSG_SEM_SESSAO, type TipoRegisto } from "./RegistoRapido";
+import type { DespesaCorrente, Receita } from "@partilhado/types";
+import RegistoRapido, {
+  MSG_JA_NAO_EXISTE,
+  MSG_SEM_SESSAO,
+  type TipoRegisto,
+} from "./RegistoRapido";
 
 // Só o ponto de escrita e o servidor são simulados: o serviço de lançamentos, o limite de espera e
 // o `montarRegisto` partilhado correm a sério, para o pacote final se poder comparar com o da web.
@@ -94,6 +103,8 @@ beforeEach(() => {
   useThemeStore.setState({ theme: "light" });
   useAuthStore.setState({ status: "autenticado", sessao: { uid: "A", email: null } });
   definirConta();
+  useDespesasStore.setState({ itens: [], carregado: true });
+  useReceitasStore.setState({ itens: [], carregado: true });
   fixarHoje();
 });
 afterEach(() => jest.useRealTimers());
@@ -369,6 +380,193 @@ describe("RegistoRapido: paridade com a web (mesmos casos, mesmo pacote)", () =>
 
   it.each(CASOS_REGISTO.map((c) => [c.nome, c] as const))("%s", async (_nome, c) => {
     await preencher(c);
+    if ("erro" in c.esperado) {
+      expect(await screen.findByText(c.esperado.erro)).toBeTruthy();
+      expect(mockGravado).toEqual({});
+      return;
+    }
+    await waitFor(() => expect(Object.keys(mockGravado).length).toBeGreaterThan(0));
+    expect(Object.keys(mockGravado)).toEqual(Object.keys(c.esperado.pacote));
+    expect(canonico(mockGravado)).toBe(canonico(c.esperado.pacote));
+  });
+});
+
+// ---- Edição (P4b) ----
+
+const despesaGuardada: DespesaCorrente = {
+  id: ID_EDITADO,
+  descricao: "Café",
+  valor: 1250,
+  data: "2026-07-10",
+  categoria: "Alimentação",
+};
+
+function guardar(tipo: "despesa" | "receita", registo: object) {
+  if (tipo === "receita") {
+    useReceitasStore.setState({ itens: [{ id: ID_EDITADO, ...registo } as unknown as Receita] });
+  } else {
+    useDespesasStore.setState({
+      itens: [{ id: ID_EDITADO, ...registo } as unknown as DespesaCorrente],
+    });
+  }
+}
+
+async function montarEdicao(tipo: TipoRegisto = "despesa") {
+  const aoFechar = jest.fn();
+  const ecra = await render(
+    <RegistoRapido aberta tipo={tipo} editandoId={ID_EDITADO} aoFechar={aoFechar} />,
+  );
+  return { aoFechar, ...ecra };
+}
+
+const guardarAlteracoes = () =>
+  fireEvent.press(screen.getByRole("button", { name: "Guardar alterações" }));
+
+describe("RegistoRapido: editar", () => {
+  it("arranca com o que está guardado, com o título e o botão da edição", async () => {
+    useDespesasStore.setState({ itens: [{ ...despesaGuardada, contaCartao: "Nubank" }] });
+    definirConta({ contasCartoes: ["Nubank", "Carteira"] });
+    await montarEdicao();
+    expect(screen.getByText("Editar lançamento")).toBeTruthy();
+    expect(screen.getByLabelText("Descrição")).toHaveDisplayValue("Café");
+    expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("12,50");
+    expect(screen.getByText("10/07/2026")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Categoria, Alimentação" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Cartão, Nubank" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Registar" })).toBeNull();
+    // Um só primário, como no registo novo.
+    expect(screen.getAllByRole("button", { name: "Guardar alterações" })).toHaveLength(1);
+  });
+
+  it("receita: o seletor é de Fonte e traz a fonte guardada", async () => {
+    guardar("receita", { descricao: "Salário", valor: 250000, data: "2026-07-01", fonte: "TVDE" });
+    await montarEdicao("receita");
+    expect(screen.getByRole("button", { name: "Fonte, TVDE" })).toBeTruthy();
+  });
+
+  it("guardar sem mexer regrava o registo igual, no mesmo caminho, e fecha", async () => {
+    guardar("despesa", despesaGuardada);
+    const { aoFechar } = await montarEdicao();
+    await guardarAlteracoes();
+    await waitFor(() => expect(aoFechar).toHaveBeenCalledTimes(1));
+    expect(mostrarToast).toHaveBeenCalledWith("Alterações guardadas");
+    expect(mockEscrita.chamadas).toBe(1);
+    const { id, ...resto } = despesaGuardada;
+    expect(canonico(mockGravado)).toBe(canonico({ [`despesasCorrentes/${id}`]: resto }));
+  });
+
+  it("o registo apagado entretanto não é criado de novo: avisa e nada se grava", async () => {
+    guardar("despesa", despesaGuardada);
+    const { aoFechar } = await montarEdicao();
+    await act(async () => useDespesasStore.setState({ itens: [] }));
+    await guardarAlteracoes();
+    expect(await screen.findByText(MSG_JA_NAO_EXISTE)).toBeTruthy();
+    expect(mockEscrita.chamadas).toBe(0);
+    expect(aoFechar).not.toHaveBeenCalled();
+  });
+
+  it("os campos que o formulário não mostra vêm do registo de agora, não do de quando abriu", async () => {
+    guardar("despesa", despesaGuardada);
+    await montarEdicao();
+    await act(async () =>
+      useDespesasStore.setState({ itens: [{ ...despesaGuardada, nota: "Posta noutro aparelho" }] }),
+    );
+    await guardarAlteracoes();
+    await waitFor(() => expect(mockEscrita.chamadas).toBe(1));
+    expect(mockGravado[`despesasCorrentes/${ID_EDITADO}`]).toMatchObject({
+      nota: "Posta noutro aparelho",
+    });
+  });
+
+  it("pagamento de fatura, de parcela ou reembolso não se grava mesmo que a folha abra", async () => {
+    for (const origem of ["fat", "parc", "reemb"] as const) {
+      guardar("despesa", { ...despesaGuardada, origem });
+      const { unmount } = await montarEdicao();
+      await guardarAlteracoes();
+      expect(await screen.findByText(/Cartões|Reembolso/)).toBeTruthy();
+      expect(mockEscrita.chamadas).toBe(0);
+      await unmount();
+    }
+  });
+
+  it("recusa do servidor: a folha fica aberta com os dados e diz o erro", async () => {
+    mockEscrita.resposta = () =>
+      Promise.reject(Object.assign(new Error("PERMISSION_DENIED"), { code: "PERMISSION_DENIED" }));
+    guardar("despesa", despesaGuardada);
+    const { aoFechar } = await montarEdicao();
+    await escrever("Descrição", "Café com leite");
+    await guardarAlteracoes();
+    expect(await screen.findByText("Não foi possível guardar. Tente de novo.")).toBeTruthy();
+    expect(aoFechar).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Descrição")).toHaveDisplayValue("Café com leite");
+  });
+
+  it("sem rede: guarda no telemóvel e a edição segue da caixa de saída", async () => {
+    mockEscrita.ligado = false;
+    mockEscrita.resposta = () => new Promise<void>(() => {});
+    guardar("despesa", despesaGuardada);
+    const { aoFechar } = await montarEdicao();
+    await escrever("Descrição", "Café com leite");
+    await guardarAlteracoes();
+    expect(await screen.findByText(MSG_PENDENTE, {}, { timeout: 4000 })).toBeTruthy();
+    expect(mockEscrita.chamadas).toBe(1);
+    expect(mockGravado[`despesasCorrentes/${ID_EDITADO}`]).toMatchObject({
+      descricao: "Café com leite",
+    });
+    await fireEvent.press(screen.getByText("Concluir"));
+    expect(aoFechar).toHaveBeenCalledTimes(1);
+  }, 10000);
+
+  it("o título não salta quando as props mudam durante a saída da folha", async () => {
+    guardar("receita", { descricao: "Salário", valor: 250000, data: "2026-07-01", fonte: "TVDE" });
+    const aoFechar = jest.fn();
+    const { rerender } = await render(
+      <RegistoRapido aberta tipo="receita" editandoId={ID_EDITADO} aoFechar={aoFechar} />,
+    );
+    expect(screen.getByText("Editar lançamento")).toBeTruthy();
+    await rerender(<RegistoRapido aberta tipo="despesa" editandoId={null} aoFechar={aoFechar} />);
+    expect(screen.getByText("Editar lançamento")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Fonte, TVDE" })).toBeTruthy();
+  });
+});
+
+describe("RegistoRapido: paridade da edição com a web (mesmos casos, mesmo pacote)", () => {
+  async function editar(c: CasoEdicao) {
+    definirConta({
+      categoriasDespesa: c.categorias,
+      fontesReceita: c.fontes,
+      contasCartoes: c.contas,
+    });
+    guardar(c.tipo, c.antes);
+    await montarEdicao(c.tipo);
+    if (c.muda.descricao !== undefined) await escrever("Descrição", c.muda.descricao);
+    if (c.muda.digitos !== undefined) {
+      // Esvaziar o campo de uma vez e escrever os dígitos novos.
+      await fireEvent.changeText(screen.getByLabelText("Quanto?"), "");
+      await digitar(c.muda.digitos);
+    }
+    if (c.muda.data !== undefined) {
+      if (c.muda.data === "hoje") await fireEvent.press(screen.getByText("Hoje"));
+      else if (c.muda.data === "ontem") await fireEvent.press(screen.getByText("Ontem"));
+      else {
+        // Sem atalho escolhido o botão mostra a data, não «Escolher data».
+        await fireEvent.press(screen.getByText(/Escolher data|^\d\d\/\d\d\/\d{4}$/));
+        await fireEvent.press(
+          screen.getByRole("button", {
+            name: `${Number(c.muda.data.slice(8, 10))} de julho de 2026`,
+          }),
+        );
+      }
+    }
+    if (c.muda.etiqueta) {
+      await escolher(c.tipo === "receita" ? /^Fonte/ : /^Categoria/, c.muda.etiqueta);
+    }
+    if (c.muda.conta) await escolher(/^Cartão/, c.muda.conta);
+    await guardarAlteracoes();
+  }
+
+  it.each(CASOS_EDICAO.map((c) => [c.nome, c] as const))("%s", async (_nome, c) => {
+    await editar(c);
     if ("erro" in c.esperado) {
       expect(await screen.findByText(c.esperado.erro)).toBeTruthy();
       expect(mockGravado).toEqual({});

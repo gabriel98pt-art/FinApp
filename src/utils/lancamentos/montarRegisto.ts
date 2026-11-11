@@ -1,8 +1,8 @@
-import type { Cents, DespesaCorrente, IsoDate, Receita } from "../../types";
+import type { Cents, DespesaCorrente, IsoDate, OrigemLancamento, Receita } from "../../types";
 
-// Do que a pessoa preenche ao registar uma despesa ou receita simples ao que se grava. É a lógica de
-// `guardar` em `layout/RegistroRapido.tsx` (sem reembolso, parcelas, veículo nem edição), em função
-// pura para a app nativa. A web não a usa: continua com a sua cópia (passar a usá-la é um passo à
+// Do que a pessoa preenche ao registar (ou editar) uma despesa ou receita simples ao que se grava. É a
+// lógica de `guardar` em `layout/RegistroRapido.tsx` (sem reembolso nem parcelas), em função pura
+// para a app nativa. A web não a usa: continua com a sua cópia (passar a usá-la é um passo à
 // parte). `src/testes/casosRegisto.ts` prova que as duas dão o mesmo pacote.
 
 export interface EntradaRegisto {
@@ -71,5 +71,60 @@ export function montarRegisto(e: EntradaRegisto): ResultadoRegisto {
       categoria: etiqueta,
       contaCartao: conta,
     },
+  };
+}
+
+export type ResultadoEdicao =
+  | { ok: true; tipo: "despesa"; registo: DespesaCorrente }
+  | { ok: true; tipo: "receita"; registo: Receita }
+  | { ok: false; erro: string };
+
+export const MSG_BLOQUEIO_FATURA = "Pagamento de fatura — trate disto no ecrã Cartões.";
+export const MSG_BLOQUEIO_PARCELA = "Lançamento de parcela — trate disto no ecrã Cartões.";
+export const MSG_BLOQUEIO_REEMBOLSO =
+  "Reembolso — a edição ainda não está nesta app. Use a versão web.";
+export const MSG_BLOQUEIO_RECON = "Ajuste de reconciliação — não se apaga aqui.";
+
+/** O que NÃO se edita nem apaga a partir de uma linha da lista (texto a mostrar), ou `null` se
+ *  pode. Pagamentos de fatura e de parcela pertencem a Cartões: mexer-lhes aqui desalinharia o
+ *  que os gerou (a web trava-os da mesma maneira; ali o de parcela deixa trocar o cartão, o que
+ *  aqui espera por Cartões). Reembolso (valor negativo, `origem` e `reembolsoDeId`) só se edita
+ *  quando a nativa tiver o seu seletor. Apagar um ajuste `recon` fica barrado na nativa (a web
+ *  deixa): mexe nos saldos sem a pessoa o ver. */
+export function bloqueioDeAcao(
+  item: { origem?: OrigemLancamento },
+  acao: "editar" | "apagar",
+): string | null {
+  if (item.origem === "fat") return MSG_BLOQUEIO_FATURA;
+  if (item.origem === "parc") return MSG_BLOQUEIO_PARCELA;
+  if (acao === "editar" && item.origem === "reemb") return MSG_BLOQUEIO_REEMBOLSO;
+  if (acao === "apagar" && item.origem === "recon") return MSG_BLOQUEIO_RECON;
+  return null;
+}
+
+/** O registo inteiro a gravar quando se edita `editando`: o que o formulário mostra vem de
+ *  `montarRegisto`; tudo o resto (`origem`, `nota`, `recorrente`, ids de ligação à fixa, parcela,
+ *  fatura…) é do registo guardado e mantém-se, como no `{ ...editando, ...dados }` da web. Em
+ *  particular a `origem` não se toca: pô-la a `undefined` apagava-a (o ajuste `recon` perdia a
+ *  exclusão dos totais só por ser editado). `conta` vazia fica `undefined` e sai do registo. */
+export function montarEdicao(
+  editando: DespesaCorrente | Receita,
+  e: EntradaRegisto,
+): ResultadoEdicao {
+  const bloqueio = bloqueioDeAcao(editando, "editar");
+  if (bloqueio) return { ok: false, erro: bloqueio };
+  const r = montarRegisto(e);
+  if (!r.ok) return r;
+  const ehReceita = "fonte" in editando;
+  if (r.tipo === "receita") {
+    if (!ehReceita) return { ok: false, erro: "Este lançamento não é uma receita." };
+    return { ok: true, tipo: "receita", registo: { ...editando, ...r.dados } };
+  }
+  if (ehReceita) return { ok: false, erro: "Este lançamento não é uma despesa." };
+  // Sem reembolso (travado em `bloqueioDeAcao`) não há `reembolsoDeId`; a web limpa-o na mesma.
+  return {
+    ok: true,
+    tipo: "despesa",
+    registo: { ...editando, ...r.dados, reembolsoDeId: undefined },
   };
 }

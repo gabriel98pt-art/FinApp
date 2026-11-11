@@ -10,6 +10,7 @@ import { MoreHorizontal, Plus } from "lucide-react-native";
 import Animated, { useAnimatedStyle, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { useUiStore } from "@partilhado/stores/uiStore";
 import { abasDoMais, NAV_DIREITA, NAV_ESQUERDA, type AbaDef } from "../navegacao/abas";
 import { alvo, espaco, letra, mola, raio, useTema } from "../tema";
 import { useReduzirMovimento } from "./base";
@@ -46,6 +47,11 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
   const [menuRegistoAberto, setMenuRegistoAberto] = useState(false);
   const [registoAberto, setRegistoAberto] = useState(false);
   const [tipoRegisto, setTipoRegisto] = useState<TipoRegisto>("despesa");
+  // A edição (P4b) abre-se das linhas das listas pelo `uiStore`, como na web; a folha é a mesma do
+  // registo novo. Só despesa e receita têm edição aqui.
+  const edicaoAberta = useUiStore((s) => s.registroAberto && s.editandoId !== null);
+  const editandoId = useUiStore((s) => s.editandoId);
+  const tipoEdicao = useUiStore((s) => s.registroTipo);
   // O menu do «+» fecha-se primeiro e só depois a folha do registo abre (duas folhas nativas
   // não se trocam durante a saída da primeira).
   const aposMenuRegisto = useRef<(() => void) | null>(null);
@@ -167,9 +173,13 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
         }}
       />
       <RegistoRapido
-        aberta={registoAberto}
-        tipo={tipoRegisto}
-        aoFechar={() => setRegistoAberto(false)}
+        aberta={registoAberto || edicaoAberta}
+        tipo={edicaoAberta ? (tipoEdicao === "receita" ? "receita" : "despesa") : tipoRegisto}
+        editandoId={edicaoAberta ? editandoId : null}
+        aoFechar={() => {
+          setRegistoAberto(false);
+          useUiStore.getState().fecharRegistro();
+        }}
       />
 
       <View

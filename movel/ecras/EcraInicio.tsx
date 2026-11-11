@@ -1,4 +1,4 @@
-// Início (P3, só leitura): porte de `pages/Inicio.tsx`. O resumo do mês, o que falta pagar, as
+// Início (P3; editar e apagar os movimentos na P4b): porte de `pages/Inicio.tsx`. O resumo do mês, o que falta pagar, as
 // maiores categorias e os últimos movimentos, todos calculados pelas funções partilhadas de
 // `src/utils` (nada de cálculo aqui). O «Perguntar ao Copiloto» chega com a P7.
 import { useMemo } from "react";
@@ -24,6 +24,7 @@ import { statusOrcamentoMes } from "@partilhado/utils/planeamento/orcamento";
 import AvisoDados from "../componentes/AvisoDados";
 import Pagina from "../componentes/Pagina";
 import { irPara } from "../navegacao/irPara";
+import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
 import { letra, useTema } from "../tema";
 import APagarEsteMes from "./inicio/APagarEsteMes";
 import AvisoOrcamento from "./inicio/AvisoOrcamento";
@@ -121,6 +122,8 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
         moeda={cfg.currency}
         discreto={cfg.modoDiscreto}
         aoVerTodos={() => irPara("cartoes")}
+        aoEditar={editarLancamento}
+        aoExcluir={(tipo, id) => void excluirLancamento(tipo, id)}
       />
     </Pagina>
   );

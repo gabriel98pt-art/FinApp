@@ -1,15 +1,36 @@
-// Registar uma despesa ou receita simples na nativa (P4a): valida e monta (`montarRegisto`, a lógica
-// pura, igual à da web), cria o id no telemóvel e grava por `criarDespesa`/`criarReceita`, que
-// seguem pela caixa de saída. A folha `RegistoRapido` só recolhe o formulário e chama isto.
+// Gravar na nativa uma despesa ou receita simples: registar (P4a), editar e apagar (P4b). Valida e
+// monta (`montarRegisto` e `montarEdicao`, a lógica pura, igual à da web) e grava pelos serviços
+// de lançamentos, que seguem pela caixa de saída; cada serviço regista o ponto de desfazer
+// (`snapshotHistorico`) antes de gravar, como na web. Os ecrãs só chamam isto.
+//
+// Limite conhecido (aceite): uma edição que fica na caixa de saída sem rede e é reenviada depois
+// de o registo ter sido apagado noutro aparelho volta a criá-lo (o pacote reescreve o registo por
+// inteiro, ver `services/outbox.ts`). No mesmo aparelho a fila é por ordem, por isso editar e
+// depois apagar acaba sempre apagado.
+import type { DespesaCorrente, Id, Receita } from "@partilhado/types";
 import { registrarErro } from "@partilhado/services/erroService";
 import { auth } from "@partilhado/services/firebase";
 import { gravarComLimite } from "@partilhado/services/gravarComLimite";
-import { criarDespesa, criarReceita } from "@partilhado/services/lancamentosService";
+import {
+  atualizarDespesa,
+  atualizarReceita,
+  criarDespesa,
+  criarReceita,
+  removerDespesa,
+  removerReceita,
+} from "@partilhado/services/lancamentosService";
 import { localAtual } from "@partilhado/services/localAtual";
 import { mensagemDeErroDados, recusaDefinitiva } from "@partilhado/utils/dados/erroDados";
-import { montarRegisto, type EntradaRegisto } from "@partilhado/utils/lancamentos/montarRegisto";
+import {
+  montarEdicao,
+  montarRegisto,
+  type EntradaRegisto,
+} from "@partilhado/utils/lancamentos/montarRegisto";
 
 export const MSG_ERRO_GRAVAR = "Não foi possível guardar. Tente de novo.";
+/** Exportado para o teste. */
+export const MSG_SEM_SESSAO = "A sessão terminou. Entre de novo para guardar.";
+export const MSG_ERRO_APAGAR = "Não foi possível apagar. Tente de novo.";
 
 export type ResultadoRegisto =
   /** Pedido ao servidor; `avisar` já recebeu «Despesa registada» ou «Guardado no telemóvel...». */
@@ -23,20 +44,17 @@ export type ResultadoRegisto =
   | { estado: "guardado" };
 
 /** Um erro de gravação dentro do limite de espera (ver `gravarComLimite`) não lança: vem como
- *  `recusado` (com a mensagem para mostrar) ou `guardado`. */
-export async function registarLancamento(
+ *  `recusado` (com a mensagem para mostrar) ou `guardado`. `escrita` só é chamada aqui dentro,
+ *  para o pedido ao serviço nascer já protegido pelo `try`. */
+async function gravar(
   uid: string,
-  entrada: EntradaRegisto,
-  avisar?: (mensagem: string) => void,
+  escrita: () => Promise<unknown>,
+  ok: string,
+  avisar: ((mensagem: string) => void) | undefined,
+  mensagemErro: string,
 ): Promise<ResultadoRegisto> {
-  const r = montarRegisto(entrada);
-  if (!r.ok) return { estado: "invalido", erro: r.erro };
   try {
-    if (r.tipo === "receita") {
-      await gravarComLimite(uid, criarReceita(uid, r.dados), "Receita registada", avisar);
-    } else {
-      await gravarComLimite(uid, criarDespesa(uid, r.dados), "Despesa registada", avisar);
-    }
+    await gravarComLimite(uid, escrita(), ok, avisar);
     return { estado: "pedido" };
   } catch (e) {
     void registrarErro(uid, {
@@ -46,8 +64,61 @@ export async function registarLancamento(
       timestamp: Date.now(),
     });
     if (recusaDefinitiva(e, auth.currentUser?.uid === uid)) {
-      return { estado: "recusado", erro: mensagemDeErroDados(e, MSG_ERRO_GRAVAR) };
+      return { estado: "recusado", erro: mensagemDeErroDados(e, mensagemErro) };
     }
     return { estado: "guardado" };
   }
+}
+
+export function registarLancamento(
+  uid: string,
+  entrada: EntradaRegisto,
+  avisar?: (mensagem: string) => void,
+): Promise<ResultadoRegisto> {
+  const r = montarRegisto(entrada);
+  if (!r.ok) return Promise.resolve({ estado: "invalido", erro: r.erro });
+  return gravar(
+    uid,
+    () => (r.tipo === "receita" ? criarReceita(uid, r.dados) : criarDespesa(uid, r.dados)),
+    r.tipo === "receita" ? "Receita registada" : "Despesa registada",
+    avisar,
+    MSG_ERRO_GRAVAR,
+  );
+}
+
+/** Grava a edição de `editando` (o registo como está agora na conta) no mesmo caminho, inteiro:
+ *  o que o formulário não mostra mantém-se (ver `montarEdicao`). */
+export function atualizarLancamento(
+  uid: string,
+  editando: DespesaCorrente | Receita,
+  entrada: EntradaRegisto,
+  avisar?: (mensagem: string) => void,
+): Promise<ResultadoRegisto> {
+  const r = montarEdicao(editando, entrada);
+  if (!r.ok) return Promise.resolve({ estado: "invalido", erro: r.erro });
+  return gravar(
+    uid,
+    () =>
+      r.tipo === "receita" ? atualizarReceita(uid, r.registo) : atualizarDespesa(uid, r.registo),
+    "Alterações guardadas",
+    avisar,
+    MSG_ERRO_GRAVAR,
+  );
+}
+
+/** Apaga o registo (grava `null` no caminho dele). As travas (fatura, parcela, ajuste) e a
+ *  confirmação são de quem chama (`acoesLancamento`). */
+export function apagarLancamento(
+  uid: string,
+  tipo: "despesa" | "receita",
+  id: Id,
+  avisar?: (mensagem: string) => void,
+): Promise<ResultadoRegisto> {
+  return gravar(
+    uid,
+    () => (tipo === "receita" ? removerReceita(uid, id) : removerDespesa(uid, id)),
+    tipo === "receita" ? "Receita apagada" : "Despesa apagada",
+    avisar,
+    MSG_ERRO_APAGAR,
+  );
 }

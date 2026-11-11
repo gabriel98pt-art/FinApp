@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Prova de paridade da P4a, lado da web: os casos de `testes/casosRegisto.ts` preenchem o formulário
+// Prova de paridade da P4a (e da edição e do apagar, P4b), lado da web: os casos de `testes/casosRegisto.ts` preenchem o formulário
 // de verdade e o que chega ao ponto de escrita (`gravarValor` e `gravarPatch`, com o id fixo) tem de
 // ser, byte a byte, o que a folha da app nativa grava com os mesmos casos
 // (`movel/componentes/RegistoRapido.test.tsx`). Fica à parte de `RegistroRapido.test.tsx` porque
@@ -11,7 +11,16 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { DespesaCorrente, Receita } from "../types";
 import { CONFIG_PADRAO } from "../constants/configPadrao";
-import { canonico, CASOS_REGISTO, ID_FIXO, type CasoRegisto } from "../testes/casosRegisto";
+import {
+  canonico,
+  CASOS_APAGAR,
+  CASOS_EDICAO,
+  CASOS_REGISTO,
+  ID_EDITADO,
+  ID_FIXO,
+  type CasoEdicao,
+  type CasoRegisto,
+} from "../testes/casosRegisto";
 import { lista, veiculoVazio } from "../testes/dobras";
 
 vi.mock("../services/firebase", () => ({ db: {}, auth: {} }));
@@ -50,9 +59,12 @@ vi.mock("../stores/uiStore", () => ({
     getState: () => estadoUi,
   }),
 }));
+// O que já existe na conta: vazio nos registos novos, o registo `antes` numa edição.
+let despesas = lista<DespesaCorrente>();
+let receitas = lista<Receita>();
 vi.mock("../stores/lancamentosStore", () => ({
-  useDespesasStore: (s: (e: unknown) => unknown) => s(lista<DespesaCorrente>()),
-  useReceitasStore: (s: (e: unknown) => unknown) => s(lista<Receita>()),
+  useDespesasStore: (s: (e: unknown) => unknown) => s(despesas),
+  useReceitasStore: (s: (e: unknown) => unknown) => s(receitas),
 }));
 vi.mock("../stores/parcelasStore", () => ({
   useParcelasStore: (s: (e: unknown) => unknown) => s(lista()),
@@ -77,8 +89,25 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(2026, 6, 15, 12, 0, 0));
   for (const k of Object.keys(gravado)) delete gravado[k];
+  despesas = lista<DespesaCorrente>();
+  receitas = lista<Receita>();
+  estadoUi = { ...estadoUi, editandoId: null };
 });
 afterEach(() => vi.useRealTimers());
+
+/** Escolhe a data pelos atalhos ou pelo calendário (sempre julho de 2026). */
+async function escolherData(data: CasoRegisto["data"]) {
+  if (data === "hoje") await userEvent.click(screen.getByRole("button", { name: "Hoje" }));
+  else if (data === "ontem") await userEvent.click(screen.getByRole("button", { name: "Ontem" }));
+  else {
+    // Sem atalho escolhido o botão mostra a data (10/07/2026), não «Escolher data».
+    await userEvent.click(
+      screen.getByRole("button", { name: /Escolher data|^\d\d\/\d\d\/\d{4}$/ }),
+    );
+    const dia = Number(data.slice(8, 10));
+    await userEvent.click(screen.getByRole("button", { name: `${dia} de julho de 2026` }));
+  }
+}
 
 /** Faz na folha o que a pessoa faz, pela ordem em que o formulário o pede. */
 async function preencher(c: CasoRegisto) {
@@ -97,7 +126,10 @@ async function preencher(c: CasoRegisto) {
   if (c.data === "hoje") await userEvent.click(screen.getByRole("button", { name: "Hoje" }));
   else if (c.data === "ontem") await userEvent.click(screen.getByRole("button", { name: "Ontem" }));
   else {
-    await userEvent.click(screen.getByRole("button", { name: /Escolher data/ }));
+    // Sem atalho escolhido o botão mostra a data (10/07/2026), não «Escolher data».
+    await userEvent.click(
+      screen.getByRole("button", { name: /Escolher data|^\d\d\/\d\d\/\d{4}$/ }),
+    );
     const dia = Number(c.data.slice(8, 10));
     await userEvent.click(screen.getByRole("button", { name: `${dia} de julho de 2026` }));
   }
@@ -125,5 +157,74 @@ describe("paridade do registo simples com a app nativa", () => {
     expect(Object.keys(gravado)).toEqual(Object.keys(c.esperado.pacote));
     expect(canonico(gravado)).toBe(canonico(c.esperado.pacote));
     expect(Object.keys(gravado)[0]).toContain(ID_FIXO);
+  });
+});
+
+/** Abre o registo `antes` em edição e faz o que a pessoa muda. */
+async function editar(c: CasoEdicao) {
+  cfg = {
+    ...CONFIG_PADRAO,
+    categoriasDespesa: c.categorias,
+    fontesReceita: c.fontes,
+    contasCartoes: c.contas,
+  };
+  const registo = { id: ID_EDITADO, ...c.antes };
+  if (c.tipo === "receita") receitas = lista([registo as unknown as Receita]);
+  else despesas = lista([registo as unknown as DespesaCorrente]);
+  estadoUi = { ...estadoUi, registroTipo: c.tipo, editandoId: ID_EDITADO };
+  render(<RegistroRapido />);
+
+  if (c.muda.descricao !== undefined) {
+    await userEvent.clear(screen.getByLabelText(/Descrição/));
+    await userEvent.type(screen.getByLabelText(/Descrição/), c.muda.descricao);
+  }
+  if (c.muda.digitos !== undefined) {
+    // O campo de dinheiro só muda por tecla: apaga-se dígito a dígito e escreve-se de novo.
+    await userEvent.type(screen.getByLabelText(/Quanto|Valor/i), "{Backspace}".repeat(14));
+    if (c.muda.digitos)
+      await userEvent.type(screen.getByLabelText(/Quanto|Valor/i), c.muda.digitos);
+  }
+  if (c.muda.data !== undefined) await escolherData(c.muda.data);
+  if (c.muda.etiqueta) {
+    await userEvent.click(
+      screen.getByRole("button", { name: c.tipo === "receita" ? /^Fonte/ : /^Categoria/ }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: c.muda.etiqueta }));
+  }
+  if (c.muda.conta) await userEvent.click(screen.getByRole("radio", { name: c.muda.conta }));
+
+  await userEvent.click(screen.getByRole("button", { name: "Guardar alterações" }));
+}
+
+describe("paridade da edição com a app nativa", () => {
+  test.each(CASOS_EDICAO.map((c) => [c.nome, c] as const))("%s", async (_nome, c) => {
+    await editar(c);
+    if ("erro" in c.esperado) {
+      expect(await screen.findByText(c.esperado.erro)).toBeInTheDocument();
+      expect(gravado).toEqual({});
+      return;
+    }
+    await vi.waitFor(() => expect(Object.keys(gravado).length).toBeGreaterThan(0));
+    expect(Object.keys(gravado)).toEqual(Object.keys(c.esperado.pacote));
+    expect(canonico(gravado)).toBe(canonico(c.esperado.pacote));
+  });
+});
+
+describe("paridade do apagar com a app nativa", () => {
+  // Os casos bloqueados só existem na nativa (a web tem a sua trava na página, ver
+  // `pages/Despesas.tsx`); os que apagam têm de gravar o mesmo `null` no mesmo caminho.
+  const quePagam = CASOS_APAGAR.filter((c) => "pacote" in c.esperado);
+
+  test.each(quePagam.map((c) => [c.nome, c] as const))("%s", async (_nome, c) => {
+    const registo = { id: ID_EDITADO, ...c.antes };
+    if (c.tipo === "receita") receitas = lista([registo as unknown as Receita]);
+    else despesas = lista([registo as unknown as DespesaCorrente]);
+    estadoUi = { ...estadoUi, registroTipo: c.tipo, editandoId: ID_EDITADO };
+    render(<RegistroRapido />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Apagar lançamento" }));
+    await vi.waitFor(() => expect(Object.keys(gravado).length).toBeGreaterThan(0));
+    if (!("pacote" in c.esperado)) throw new Error("caso sem pacote");
+    expect(canonico(gravado)).toBe(canonico(c.esperado.pacote));
   });
 });

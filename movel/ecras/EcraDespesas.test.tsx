@@ -1,12 +1,43 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { useDespesasFixasStore } from "@partilhado/stores/lancamentosStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
+import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
 import { carregarContaExemplo, fixarRelogio } from "./dadosDeTeste";
 import EcraDespesas from "./EcraDespesas";
 
+// O sistema avisa que a folha saiu de vez; aqui captura-se a prop de cada folha pelo título.
+const fechadas: Record<string, (() => void) | undefined> = {};
+jest.mock("../componentes/BottomSheet", () => {
+  const { View, Text } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: (props: {
+      aberta: boolean;
+      titulo: string;
+      children: unknown;
+      aoFicarFechada?: () => void;
+    }) => {
+      fechadas[props.titulo] = props.aoFicarFechada;
+      return props.aberta ? (
+        <View>
+          <Text accessibilityRole="header">{props.titulo}</Text>
+          {props.children as never}
+        </View>
+      ) : null;
+    },
+  };
+});
+jest.mock("../registo/acoesLancamento", () => ({
+  editarLancamento: jest.fn(),
+  excluirLancamento: jest.fn(),
+}));
+
 beforeAll(fixarRelogio);
 afterAll(() => jest.useRealTimers());
-beforeEach(() => carregarContaExemplo());
+beforeEach(() => {
+  jest.clearAllMocks();
+  carregarContaExemplo();
+});
 
 describe("EcraDespesas", () => {
   it("abre em Correntes com o quadro de resumo e o rodapé", async () => {
@@ -32,11 +63,27 @@ describe("EcraDespesas", () => {
     expect(screen.getByText("Alimentação — estourou o teto")).toBeTruthy();
   });
 
-  it("a lista de correntes é só de leitura", async () => {
+  it("tocar numa despesa corrente abre o menu com Editar e Apagar, sem «+» na lista", async () => {
     await render(<EcraDespesas />);
     expect(screen.queryByLabelText("Registar")).toBeNull();
-    fireEvent.press(screen.getByLabelText(/^Mercado, /));
-    expect(screen.queryByText("Apagar")).toBeNull();
+    await fireEvent.press(screen.getByLabelText(/^Mercado, /));
+    expect(screen.getByRole("button", { name: "Editar" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Apagar" })).toBeTruthy();
+    expect(editarLancamento).not.toHaveBeenCalled();
+  });
+
+  it("Editar e Apagar chamam as ações com o tipo e o id, depois de o menu sair", async () => {
+    await render(<EcraDespesas />);
+    await fireEvent.press(screen.getByLabelText(/^Mercado, /));
+    await fireEvent.press(screen.getByRole("button", { name: "Editar" }));
+    expect(editarLancamento).not.toHaveBeenCalled();
+    await act(async () => fechadas["Mercado"]?.());
+    expect(editarLancamento).toHaveBeenCalledWith("despesa", expect.any(String));
+
+    await fireEvent.press(screen.getByLabelText(/^Mercado, /));
+    await fireEvent.press(screen.getByRole("button", { name: "Apagar" }));
+    await act(async () => fechadas["Mercado"]?.());
+    expect(excluirLancamento).toHaveBeenCalledWith("despesa", expect.any(String));
   });
 
   it("a aba Fixas mostra cada fixa com o estado pago ou a pagar, sem botão para o mudar", async () => {

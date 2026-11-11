@@ -1,0 +1,170 @@
+// Editar e apagar sem rede, de ponta a ponta (P4b): o serviço de lançamentos verdadeiro, a caixa de
+// saída verdadeira sobre um «disco» que sobrevive a fechar a app (reimportar os módulos) e só o
+// banco simulado. Prova que o pedido fica guardado no telemóvel, chega UMA vez ao reabrir com
+// rede, e que apagar não é desfeito por um reenvio.
+import type * as Outbox from "@partilhado/services/outbox";
+import type * as Servico from "@partilhado/services/lancamentosService";
+
+const mockDiscos = new Map<string, Map<string, string>>();
+const mockDisco = (id: string) => {
+  if (!mockDiscos.has(id)) mockDiscos.set(id, new Map());
+  return mockDiscos.get(id)!;
+};
+jest.mock("react-native-mmkv", () => ({
+  createMMKV: ({ id }: { id: string }) => {
+    const d = mockDisco(id);
+    return {
+      set: (k: string, v: string) => void d.set(k, String(v)),
+      getString: (k: string) => d.get(k),
+      remove: (k: string) => d.delete(k),
+      clearAll: () => d.clear(),
+    };
+  },
+}));
+
+const mockBanco = {
+  servidor: {} as Record<string, unknown>,
+  chamadas: [] as { caminho: string; patch: Record<string, unknown> }[],
+  rede: true,
+};
+jest.mock("@partilhado/services/firebase", () => ({
+  db: {},
+  auth: { currentUser: { uid: "A" } },
+}));
+jest.mock("@partilhado/services/erroService", () => ({ registrarErro: jest.fn(async () => {}) }));
+jest.mock("@partilhado/stores/historicoStore", () => ({ snapshotHistorico: jest.fn() }));
+jest.mock("firebase/database", () => ({
+  ref: (_db: unknown, caminho: string) => ({ caminho }),
+  push: () => ({ key: "NOVO" }),
+  update: (r: { caminho: string }, patch: Record<string, unknown>) => {
+    mockBanco.chamadas.push({ caminho: r.caminho, patch });
+    // Sem rede o RTDB deixa a promessa pendente; com rede aplica e confirma.
+    if (!mockBanco.rede) return new Promise<void>(() => {});
+    for (const [k, v] of Object.entries(patch)) {
+      if (v === null) delete mockBanco.servidor[`${r.caminho}/${k}`];
+      else mockBanco.servidor[`${r.caminho}/${k}`] = v;
+    }
+    return Promise.resolve();
+  },
+  onValue: () => () => {},
+  goOffline: jest.fn(),
+  goOnline: jest.fn(),
+}));
+
+const banco = mockBanco;
+let outbox: typeof Outbox;
+let servico: typeof Servico;
+function reabrir() {
+  jest.resetModules();
+  /* eslint-disable @typescript-eslint/no-require-imports */
+  outbox = require("@partilhado/services/outbox");
+  servico = require("@partilhado/services/lancamentosService");
+  /* eslint-enable @typescript-eslint/no-require-imports */
+}
+const assentar = () => new Promise((r) => setTimeout(r, 0));
+const CAMINHO = "users/A/fin_v5/despesasCorrentes/k1";
+const registo = {
+  id: "k1",
+  descricao: "Café",
+  valor: 1250,
+  data: "2026-07-10",
+  categoria: "Outros",
+};
+
+beforeEach(() => {
+  mockDiscos.clear();
+  banco.servidor = { [CAMINHO]: { ...registo, id: undefined } };
+  banco.chamadas = [];
+  banco.rede = true;
+  reabrir();
+});
+
+describe("editar e apagar sem rede", () => {
+  it("editar: fica na caixa; fechar a app e reabrir com rede grava o registo inteiro, uma vez", async () => {
+    banco.rede = false;
+    void servico.atualizarDespesa("A", { ...registo, valor: 999, nota: "Ref. julho" });
+    await assentar();
+    expect(JSON.parse(mockDisco("finapp-outbox").get("finapp_outbox_A")!)).toHaveLength(1);
+    expect(banco.servidor[CAMINHO]).toMatchObject({ valor: 1250 });
+
+    banco.rede = true;
+    banco.chamadas = [];
+    reabrir();
+    expect(outbox.contarPendentes("A")).toBe(1);
+    await outbox.reenviarPendentes("A");
+    expect(banco.servidor[CAMINHO]).toEqual({
+      descricao: "Café",
+      valor: 999,
+      data: "2026-07-10",
+      categoria: "Outros",
+      nota: "Ref. julho",
+    });
+    expect(banco.chamadas).toHaveLength(1);
+    expect(outbox.contarPendentes("A")).toBe(0);
+
+    // Reabrir outra vez não reenvia o que o servidor já confirmou.
+    banco.chamadas = [];
+    reabrir();
+    await outbox.reenviarPendentes("A");
+    expect(banco.chamadas).toHaveLength(0);
+  });
+
+  it("apagar: fica na caixa; reabrir com rede apaga uma vez e um segundo reenvio não ressuscita", async () => {
+    banco.rede = false;
+    void servico.removerDespesa("A", "k1");
+    await assentar();
+    expect(banco.servidor[CAMINHO]).toBeDefined();
+
+    banco.rede = true;
+    banco.chamadas = [];
+    reabrir();
+    await outbox.reenviarPendentes("A");
+    expect(banco.servidor[CAMINHO]).toBeUndefined();
+    expect(banco.chamadas).toHaveLength(1);
+    expect(banco.chamadas[0].patch).toEqual({ "despesasCorrentes/k1": null });
+
+    banco.chamadas = [];
+    reabrir();
+    await outbox.reenviarPendentes("A");
+    await outbox.reenviarPendentes("A");
+    expect(banco.chamadas).toHaveLength(0);
+    expect(banco.servidor[CAMINHO]).toBeUndefined();
+  });
+
+  it("editar e depois apagar sem rede: no reenvio o registo acaba apagado, pela ordem de entrada", async () => {
+    banco.rede = false;
+    void servico.atualizarDespesa("A", { ...registo, valor: 999 });
+    void servico.removerDespesa("A", "k1");
+    await assentar();
+
+    banco.rede = true;
+    banco.chamadas = [];
+    reabrir();
+    await outbox.reenviarPendentes("A");
+    expect(banco.chamadas.map((c) => c.patch["despesasCorrentes/k1"] === null)).toEqual([
+      false,
+      true,
+    ]);
+    expect(banco.servidor[CAMINHO]).toBeUndefined();
+  });
+
+  it("apagar e depois criar outro registo sem rede: o novo não é tocado pelo apagar", async () => {
+    banco.rede = false;
+    void servico.removerDespesa("A", "k1");
+    void servico.criarDespesa("A", {
+      descricao: "Pão",
+      valor: 100,
+      data: "2026-07-11",
+      categoria: "Outros",
+    });
+    await assentar();
+
+    banco.rede = true;
+    reabrir();
+    await outbox.reenviarPendentes("A");
+    expect(banco.servidor[CAMINHO]).toBeUndefined();
+    expect(banco.servidor["users/A/fin_v5/despesasCorrentes/NOVO"]).toMatchObject({
+      descricao: "Pão",
+    });
+  });
+});

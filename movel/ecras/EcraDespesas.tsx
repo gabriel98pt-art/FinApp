@@ -1,6 +1,7 @@
-// Despesas (P3, só leitura): porte de `pages/Despesas.tsx`. As abas Correntes e Fixas; os quadros
-// vêm de `kpisDeDespesas` (a mesma conta da web). Editar, apagar, registar e marcar uma fixa como
-// paga chegam na P4: aqui o selo Pago ou A pagar só mostra o estado.
+// Despesas (P3; editar e apagar as correntes na P4b): porte de `pages/Despesas.tsx`. As abas
+// Correntes e Fixas; os quadros vêm de `kpisDeDespesas` (a mesma conta da web). Tocar numa despesa
+// corrente abre Editar e Apagar (`registo/acoesLancamento`, com as travas da web). As fixas
+// continuam só de leitura (o selo Pago ou A pagar só mostra o estado) até à sua fase.
 import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { Repeat, RotateCw, TrendingDown } from "lucide-react-native";
@@ -30,6 +31,7 @@ import { Kpis } from "../componentes/QuadroResumo";
 import Segmentado from "../componentes/Segmentado";
 import SeletorOrdem from "../componentes/SeletorOrdem";
 import SeletorVisao, { type Visao } from "../componentes/SeletorVisao";
+import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
 import { espaco, letra, raio, useTema } from "../tema";
 import CabecalhoSecao from "./CabecalhoSecao";
 import { kpiContraMesAnterior, kpiMedia } from "./textosKpi";
@@ -158,6 +160,8 @@ export default function EcraDespesas({ recuo = 0 }: { recuo?: number }) {
           <ListaLancamentos
             key={`${mes}-${ordem}-${visao}-${semanaIdx}`}
             agruparPorDia={ordemPorData(ordem)}
+            aoEditar={(id) => editarLancamento("despesa", id)}
+            aoExcluir={(id) => void excluirLancamento("despesa", id)}
             itens={[...k.doPeriodo].sort(compararPorOrdem(ordem)).map((d) => {
               // O líquido conta contra o mês INTEIRO e não contra o período: na visão por
               // semana o reembolso costuma cair noutra semana que não a do jantar.

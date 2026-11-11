@@ -2,7 +2,9 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { AccessibilityInfo, StyleSheet } from "react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import { useThemeStore } from "@partilhado/stores/themeStore";
+import { useUiStore } from "@partilhado/stores/uiStore";
 import { alvo, claro } from "../tema";
 import { ALTURA_BARRA, BarraAbas, folgaIndicador, margemInferiorBarra } from "./BarraAbas";
 
@@ -168,6 +170,23 @@ describe("BarraAbas", () => {
     await fireEvent.press(screen.getByLabelText("Registo rápido"));
     await act(async () => fechadas["Novo lançamento"]?.());
     expect(screen.queryByLabelText("Quanto?")).toBeNull();
+  });
+
+  it("editar um lançamento (pelo uiStore) abre a folha em modo edição, e fechar limpa o pedido", async () => {
+    useDespesasStore.setState({
+      itens: [
+        { id: "d1", descricao: "Café", valor: 1250, data: "2026-07-10", categoria: "Outros" },
+      ],
+    });
+    await montar("index");
+    expect(screen.queryByText("Editar lançamento")).toBeNull();
+    await act(async () => useUiStore.getState().abrirRegistro("despesa", "d1"));
+    expect(screen.getByText("Editar lançamento")).toBeTruthy();
+    expect(screen.getByLabelText("Descrição")).toHaveDisplayValue("Café");
+    expect(screen.getByRole("button", { name: "Guardar alterações" })).toBeTruthy();
+    // Fechar o pedido tira a folha e limpa o id (quem fecha a folha chama o mesmo `fecharRegistro`).
+    await act(async () => useUiStore.getState().fecharRegistro());
+    expect(useUiStore.getState().editandoId).toBeNull();
   });
 
   it("assenta acima do indicador de gestos", () => {
