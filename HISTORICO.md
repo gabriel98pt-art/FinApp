@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: correções da revisão da P5a)
+
+- A folha deixa de poder ficar «aberta para sempre» sem se ver: se o sistema não avisar que a saída acabou, passado um segundo e meio a app dá a folha por fechada, e o link do registo volta a abrir em vez de dizer «Já há uma folha aberta». Há testes para o aviso normal, o aviso perdido, o aviso repetido e reabrir a meio.
+- O link do registo tem agora um teste por cada caractere invisível recusado (marca árabe, hífen suave, junção de grafemas, preenchimento hangul e os caracteres «tag»).
+- No ecrã Cartões da app nativa, as medidas e o peso da letra que estavam soltos passaram para o tema. Um pagamento antigo sem data mostra só a conta (a web desenha uma barra solta). Novos testes: pagamento maior que o devido, fatura negativa, pagamento sem data e conta renomeada no campo «de».
+- Os passos dos Atalhos foram partidos de verdade para uma ação cada (18 e 34 passos).
+
+---
+
 ## 11/11/2026 (app nativa: fase P5a, Cartões só para ler)
 
 - O ecrã Cartões da app nativa já não diz «Em breve»: mostra, por mês, cada cartão de crédito com o que falta pagar, o estado (pago ou a pagar), o dia em que fecha e o dia em que vence, e cada conta de débito com o saldo de hoje. Tocar numa conta abre os detalhes: a fatura do mês, a do mês seguinte (em formação), o total, o pago, o que falta e a lista de pagamentos.
@@ -22,7 +31,7 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 - O link do registo não atravessa a troca de conta: se A sai, se abre um link no ecrã de login e entra B, a folha não abre na B. No arranque a frio, sem ninguém com sessão, o link continua a esperar pelo login.
 - Com o link, a folha do registo já não abre se QUALQUER folha da app estiver aberta (perfil, sino, mês, menus das linhas e as outras), não só o «Mais», o menu do «+» e o registo. Um alerta de confirmação aberto continua sem cobertura (anotado em `docs/movel.md`).
-- O passo a passo dos Atalhos foi partido para uma só instrução por passo.
+- O passo a passo dos Atalhos foi partido para uma só instrução por passo (o do Toque Traseiro passou a 18 passos e o da automação «Transação» a 34; os passos que juntavam duas ações foram separados e as referências entre passos acertadas).
 - A leitura do link recusa mais alguns caracteres invisíveis no texto e, com mais de 20 parâmetros, não lê nenhum campo.
 - Em `PENDENCIAS.md` ficou anotado, para a P15, aceitar por link só uma lista de rotas.
 

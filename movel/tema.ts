@@ -166,6 +166,25 @@ export const espaco = {
   bloco: 12,
   margem: 16,
   secao: 24,
+  /** Margem lateral do cartão de vidro com linhas por dentro (as listas de Cartões). */
+  lista: 14,
+  /** Margem lateral de um selo (Pago, A pagar...). */
+  selo: 10,
+} as const;
+
+/** Alturas mínimas de linha (a de toque nunca fica abaixo de `alvo`; a compacta é só de leitura). */
+export const altura = {
+  /** Linha de lista com ícone e duas linhas de texto. */
+  linhaLista: 56,
+  /** Linha só de leitura (um pagamento dentro da folha de uma fatura). */
+  linhaCompacta: 32,
+} as const;
+
+/** Pesos de letra usados fora dos títulos (a web usa 600, 700 e 800). */
+export const peso = {
+  medio: "600",
+  forte: "700",
+  extra: "800",
 } as const;
 
 /** Raios `--r-*`. */

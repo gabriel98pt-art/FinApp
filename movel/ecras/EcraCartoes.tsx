@@ -35,11 +35,15 @@ import BottomSheet from "../componentes/BottomSheet";
 import EstadoVazio from "../componentes/EstadoVazio";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import Pagina from "../componentes/Pagina";
-import { alvo, espaco, letra, raio, useTema, type Tema } from "../tema";
+import { alvo, altura, espaco, letra, peso, raio, useTema, type Tema } from "../tema";
 import CabecalhoSecao from "./CabecalhoSecao";
 
-/** «dd/mm» de uma data ISO (um pagamento antigo sem data fica vazio). */
-const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+/** «dd/mm» de uma data ISO. Um pagamento do formato antigo pode vir sem data: fica vazio (a web
+ *  desenha só «/» nesse caso; aqui não se desenha lixo). */
+const ddmm = (iso: string) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : "");
+
+/** «dd/mm · de onde saiu», sem separadores a mais quando falta uma das partes. */
+const textoDoPagamento = (data: string, de: string) => [ddmm(data), de].filter(Boolean).join(" · ");
 
 /** O selo Pago, Parcial ou A pagar (verde só no pago; amarelo nos outros, como as fixas). */
 function Selo({ texto, pago, tema }: { texto: string; pago: boolean; tema: Tema }) {
@@ -48,8 +52,8 @@ function Selo({ texto, pago, tema }: { texto: string; pago: boolean; tema: Tema 
       accessible
       accessibilityLabel={`Estado da fatura: ${texto}`}
       style={{
-        paddingHorizontal: 10,
-        paddingVertical: 4,
+        paddingHorizontal: espaco.selo,
+        paddingVertical: espaco.pequeno,
         borderRadius: raio.capsula,
         backgroundColor: pago ? tema.suaveVerde : tema.suaveAmarelo,
       }}
@@ -57,7 +61,7 @@ function Selo({ texto, pago, tema }: { texto: string; pago: boolean; tema: Tema 
       <Text
         style={{
           fontSize: letra.micro,
-          fontWeight: "700",
+          fontWeight: peso.forte,
           color: pago ? tema.verde : tema.amarelo,
         }}
       >
@@ -94,10 +98,10 @@ function LinhaDaLista({
       accessibilityRole="button"
       accessibilityLabel={`${linha.nome}, ${sub}, ${discreto ? "valor oculto" : valor}${credito ? `, ${estado}` : ""}`}
       style={{
-        minHeight: 56,
+        minHeight: altura.linhaLista,
         flexDirection: "row",
         alignItems: "center",
-        gap: 12,
+        gap: espaco.bloco,
         borderTopWidth: primeira ? 0 : 1,
         borderTopColor: tema.separador,
       }}
@@ -119,7 +123,7 @@ function LinhaDaLista({
       <View style={{ flex: 1, gap: 2 }}>
         <Text
           numberOfLines={1}
-          style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "600" }}
+          style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio }}
         >
           {linha.nome}
         </Text>
@@ -134,7 +138,7 @@ function LinhaDaLista({
             // O vermelho é só do saldo negativo de uma conta de débito.
             color: !credito && linha.saldoAtual < 0 ? tema.vermelho : tema.texto,
             fontSize: letra.titulo,
-            fontWeight: "600",
+            fontWeight: peso.medio,
             ...numeros,
           }}
         >
@@ -218,7 +222,9 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
       }}
     >
       <Text style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}>{rotulo}</Text>
-      <Text style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "600", ...numeros }}>
+      <Text
+        style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio, ...numeros }}
+      >
         {valor}
       </Text>
     </View>
@@ -245,7 +251,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
             titulo={`Cartões e contas${escondidas ? ` · ${linhas.length} escondidos` : ""}`}
           >
             <Botao variante="neutro" tamanho="pequeno" aoTocar={alternarContas}>
-              <Text style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: "600" }}>
+              <Text style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}>
                 {escondidas ? "Mostrar" : "Esconder"}
               </Text>
               {escondidas ? (
@@ -256,7 +262,9 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
             </Botao>
           </CabecalhoSecao>
           {!escondidas && (
-            <View style={[estiloVidro(tema), { paddingHorizontal: 14, paddingVertical: 2 }]}>
+            <View
+              style={[estiloVidro(tema), { paddingHorizontal: espaco.lista, paddingVertical: 2 }]}
+            >
               {linhas.map((l, i) => (
                 <LinhaDaLista
                   key={l.id}
@@ -353,7 +361,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
                         style={{
                           color: tema.textoSuave,
                           fontSize: letra.rotulo,
-                          fontWeight: "600",
+                          fontWeight: peso.medio,
                         }}
                       >
                         {rotulo}
@@ -364,7 +372,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
                         style={{
                           color: cor,
                           fontSize: letra.titulo,
-                          fontWeight: "800",
+                          fontWeight: peso.extra,
                           ...numeros,
                         }}
                       >
@@ -380,9 +388,15 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
                       <View
                         key={p.id}
                         accessible
-                        accessibilityLabel={`${ddmm(p.data)}${p.de ? `, ${nomeAtualDoMetodo(cfg, p.de)}` : ""}, ${discreto ? "valor oculto" : dinheiro(p.valor)}`}
+                        accessibilityLabel={[
+                          ddmm(p.data),
+                          p.de ? nomeAtualDoMetodo(cfg, p.de) : "",
+                          discreto ? "valor oculto" : dinheiro(p.valor),
+                        ]
+                          .filter(Boolean)
+                          .join(", ")}
                         style={{
-                          minHeight: 32,
+                          minHeight: altura.linhaCompacta,
                           flexDirection: "row",
                           alignItems: "center",
                           justifyContent: "space-between",
@@ -393,7 +407,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
                           numberOfLines={1}
                           style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}
                         >
-                          {`${ddmm(p.data)}${p.de ? ` · ${nomeAtualDoMetodo(cfg, p.de)}` : ""}`}
+                          {textoDoPagamento(p.data, p.de ? nomeAtualDoMetodo(cfg, p.de) : "")}
                         </Text>
                         <Text style={{ color: tema.texto, fontSize: letra.corpo, ...numeros }}>
                           {dinheiro(p.valor)}

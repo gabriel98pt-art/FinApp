@@ -166,6 +166,85 @@ describe("EcraCartoes: só leitura", () => {
   });
 });
 
+describe("EcraCartoes: pagamentos e faturas fora do comum", () => {
+  // Amex C, julho: fatura 80,00 (a compra dC1 de 80,00 em junho) e dois pagamentos, 50,00 e 30,00.
+  const comPagamentos = (pagamentos: unknown[]) =>
+    useCfgStore.setState({
+      cfg: {
+        ...cfgCartoes,
+        faturasPagas: {
+          ...cfgCartoes.faturasPagas,
+          "Amex C": { "2026-07": { pagamentos } },
+        } as never,
+      },
+    });
+  const abrirC = async () => {
+    await render(<EcraCartoes />);
+    await fireEvent.press(screen.getByLabelText(/^Amex Platinum, /));
+  };
+  const linhaDe = (rotulo: string) => screen.getByLabelText(new RegExp(`^${escapar(rotulo)}: `));
+
+  it("pagamento maior que o devido: Pago, falta 0,00 e o total pago como foi (105,00)", async () => {
+    // 5000 + 3000 + 2500 = 10500 pago para 8000 devido.
+    comPagamentos([
+      { id: "p1", data: "2026-07-05", valor: 5000, de: "Conta D" },
+      { id: "p2", data: "2026-07-12", valor: 3000, de: "Conta D" },
+      { id: "p3", data: "2026-07-13", valor: 2500, de: "Conta D" },
+    ]);
+    await abrirC();
+    expect(within(screen.getByLabelText(/^Estado da fatura: /)).getByText("Pago")).toBeTruthy();
+    expect(within(linhaDe("Total")).getByText(eur(8000))).toBeTruthy();
+    expect(within(linhaDe("Pago")).getByText(eur(10500))).toBeTruthy();
+    expect(within(linhaDe("Falta pagar")).getByText(eur(0))).toBeTruthy();
+    expect(within(screen.getByLabelText(/^Amex Platinum, /)).getByText(eur(0))).toBeTruthy();
+    expect(screen.queryAllByLabelText(/^\d\d\/\d\d, /)).toHaveLength(3);
+  });
+
+  it("devido negativo (mês só de créditos): A pagar, total negativo e falta 0,00", async () => {
+    // A fatura acertada à mão em -20,00 e nenhum pagamento: o cartão ficou a crédito.
+    useCfgStore.setState({
+      cfg: { ...cfgCartoes, faturaManual: { "Amex C": { "2026-07": -2000 } }, faturasPagas: {} },
+    });
+    await abrirC();
+    expect(within(screen.getByLabelText(/^Estado da fatura: /)).getByText("A pagar")).toBeTruthy();
+    expect(within(linhaDe("Total")).getByText(eur(-2000))).toBeTruthy();
+    expect(within(linhaDe("Pago")).getByText(eur(0))).toBeTruthy();
+    expect(within(linhaDe("Falta pagar")).getByText(eur(0))).toBeTruthy();
+    expect(screen.getByText("valor manual")).toBeTruthy();
+  });
+
+  it("pagamento sem data (formato antigo): mostra só a conta, nunca uma barra solta", async () => {
+    useCfgStore.setState({
+      cfg: {
+        ...cfgCartoes,
+        faturasPagas: { "Amex C": { "2026-07": { payments: [{ val: 50, from: "Conta D" }] } } },
+      } as never,
+    });
+    await abrirC();
+    expect(screen.queryByText("/")).toBeNull();
+    expect(screen.queryByText(/^\/ ·/)).toBeNull();
+    const pagamento = screen.getByLabelText("Conta D, " + eur(5000));
+    expect(within(pagamento).getByText("Conta D")).toBeTruthy();
+    expect(within(linhaDe("Pago")).getByText(eur(5000))).toBeTruthy();
+  });
+
+  it("o campo «de» mostra o nome ATUAL da conta renomeada", async () => {
+    useCfgStore.setState({
+      cfg: {
+        ...cfgCartoes,
+        instituicoes: [
+          ...cfgCartoes.instituicoes,
+          { id: "Conta D", nome: "Conta Principal", metodos: [{ id: "Conta D", tipo: "debito" }] },
+        ],
+      },
+    });
+    await abrirC();
+    expect(screen.getByText("05/07 · Conta Principal")).toBeTruthy();
+    expect(screen.getByText("12/07 · Conta Principal")).toBeTruthy();
+    expect(screen.queryByText(/Conta D$/)).toBeNull();
+  });
+});
+
 describe("EcraCartoes: estados do ecrã", () => {
   it("sem contas nem cartões diz que não há nenhum", async () => {
     useCfgStore.setState({ cfg: { ...cfgCartoes, contasCartoes: [], tipoCartao: {} } });

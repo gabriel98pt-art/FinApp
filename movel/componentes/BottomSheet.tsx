@@ -5,6 +5,11 @@ import { ArrowLeft } from "lucide-react-native";
 import { alvo, espaco, letra, raio, useTema } from "../tema";
 import { registarFolhaAberta } from "./folhasAbertas";
 
+/** Se o sistema não avisar que a saída acabou (`onFinishTransitioning`), a folha dá-se por fechada
+ *  passado este tempo. A saída do iOS dura menos de meio segundo; sem esta rede, um aviso perdido
+ *  deixava a folha «aberta» para sempre e o link do registo recusado («Já há uma folha aberta»). */
+export const TEMPO_MAXIMO_DA_SAIDA_MS = 1500;
+
 /** Folha inferior (porte de `src/components/BottomSheet.tsx`) sobre a folha NATIVA do iOS:
  *  `formSheet` do react-native-screens. O arrasto para fechar, a mola, o véu, o pegador, o
  *  teclado e o movimento reduzido são do sistema, por isso aqui não há gestos nem animações
@@ -72,6 +77,18 @@ export default function BottomSheet({
       { text: "Descartar", style: "destructive", onPress: aoFechar },
     ]);
   }, [aoFechar]);
+
+  // Rede de segurança da saída: ver `TEMPO_MAXIMO_DA_SAIDA_MS`. `terminar` é idempotente, por isso
+  // o aviso normal e este não se pisam. Usa a ref para o temporizador não recomeçar a cada desenho.
+  const terminarRef = useRef(terminar);
+  useEffect(() => {
+    terminarRef.current = terminar;
+  }, [terminar]);
+  useEffect(() => {
+    if (aberta || !montada) return undefined;
+    const t = setTimeout(() => terminarRef.current(), TEMPO_MAXIMO_DA_SAIDA_MS);
+    return () => clearTimeout(t);
+  }, [aberta, montada]);
 
   if (!montada) return null;
 

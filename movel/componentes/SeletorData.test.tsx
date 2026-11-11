@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import SeletorData, { rotuloCurto, rotuloDiaCompleto } from "./SeletorData";
@@ -21,7 +21,12 @@ describe("SeletorData", () => {
     jest.useFakeTimers({ now: AGORA, doNotFake: ["nextTick", "setImmediate", "queueMicrotask"] });
     useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, diaInicioSemana: 1 }, carregado: true });
   });
-  afterEach(() => jest.useRealTimers());
+  // Desmonta ANTES de repor o relógio: a folha cancela o seu temporizador ao desmontar, e depois de
+  // `useRealTimers` o `clearTimeout` global deixa de existir neste ambiente de teste.
+  afterEach(async () => {
+    await cleanup();
+    jest.useRealTimers();
+  });
 
   it("Hoje e Ontem escolhem a data num toque", async () => {
     const aoMudar = jest.fn();

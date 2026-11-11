@@ -106,4 +106,42 @@ describe("linhasDosCartoes: a conta fixa de casosCartoes, mês a mês", () => {
       }),
     ).toEqual([]);
   });
+  // Amex C (id "Amex C"), julho: fatura de 8000 (a compra de 80,00 de junho).
+  const linhaC = (faturasPagas: object, faturaManual?: object) =>
+    linhasDosCartoes({
+      cfg: {
+        ...cfgCartoes,
+        faturasPagas: { "Amex C": { "2026-07": faturasPagas } } as never,
+        ...(faturaManual ? { faturaManual: faturaManual as never } : {}),
+      },
+      dados,
+      dadosContas,
+      mes: "2026-07",
+      hoje: HOJE_CARTOES,
+    }).find((l) => l.id === "Amex C")!;
+
+  test("pagamento maior que o devido: Pago, falta 0 e o pago fica como foi", () => {
+    // 5000 + 3000 + 2500 = 10500 pago para 8000 devido.
+    const l = linhaC({
+      pagamentos: [
+        { id: "a", data: "2026-07-05", valor: 5000, de: "Conta D" },
+        { id: "b", data: "2026-07-12", valor: 3000, de: "Conta D" },
+        { id: "c", data: "2026-07-13", valor: 2500, de: "Conta D" },
+      ],
+    });
+    expect([l.fatura?.devido, l.fatura?.pago, l.fatura?.restante]).toEqual([8000, 10500, 0]);
+    expect([l.estado, l.valor]).toEqual(["Pago", 0]);
+  });
+
+  test("devido negativo: A pagar sem nada em falta (como a web)", () => {
+    const l = linhaC({ pagamentos: [] }, { "Amex C": { "2026-07": -2000 } });
+    expect([l.fatura?.devido, l.fatura?.pago, l.fatura?.restante]).toEqual([-2000, 0, 0]);
+    expect([l.estado, l.valor]).toEqual(["A pagar", 0]);
+  });
+
+  test("pagamento do formato antigo sem data: data vazia, valor em cêntimos", () => {
+    const l = linhaC({ payments: [{ val: 50, from: "Conta D" }] });
+    expect(l.pagamentos).toEqual([{ id: "legado-0", data: "", valor: 5000, de: "Conta D" }]);
+    expect([l.estado, l.valor]).toEqual(["Parcial", 3000]);
+  });
 });

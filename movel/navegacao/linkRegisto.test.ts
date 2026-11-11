@@ -143,6 +143,38 @@ describe("lerTextoDoLink", () => {
     expect(lerTextoDoLink("a⁦b")).toBeNull();
   });
 
+  // Invisíveis que ficam fora dos intervalos de controlo e de formatação: um teste por caractere.
+  it.each([
+    ["marca de letra árabe U+061C", "؜"],
+    ["hífen suave U+00AD", "­"],
+    ["junção de grafemas U+034F", "͏"],
+    ["preenchimento hangul U+3164", "ㅤ"],
+    ["tag U+E0000 (par de substitutos)", String.fromCodePoint(0xe0000)],
+    ["tag U+E0020 (espaço de tag)", String.fromCodePoint(0xe0020)],
+    ["tag U+E0041 (A de tag)", String.fromCodePoint(0xe0041)],
+    ["tag U+E007F (cancelar tag)", String.fromCodePoint(0xe007f)],
+  ])("recusa %s, no meio, no início e no fim", (_nome, c) => {
+    expect(lerTextoDoLink(`a${c}b`)).toBeNull();
+    expect(lerTextoDoLink(`${c}Loja`)).toBeNull();
+    expect(lerTextoDoLink(`Loja${c}`)).toBeNull();
+  });
+
+  it("os tags começam num par de substitutos 0xDB40 e o par recusa-se mesmo sozinho", () => {
+    expect(String.fromCodePoint(0xe0000).charCodeAt(0)).toBe(0xdb40);
+    expect(String.fromCodePoint(0xe007f).charCodeAt(0)).toBe(0xdb40);
+    expect(lerTextoDoLink("\udb40")).toBeNull();
+  });
+
+  it("os invisíveis também são recusados quando chegam no link, e o outro campo salva-se", () => {
+    expect(pedido("finapp://registo/despesa?descricao=a%CD%8Fb&comerciante=Loja")).toEqual({
+      tipo: "despesa",
+      descricao: "Loja",
+    });
+    expect(pedido("finapp://registo/despesa?descricao=a%F3%A0%80%80b")).toEqual({
+      tipo: "despesa",
+    });
+  });
+
   it("guarda como texto o que parece HTML, e acentos e emojis (nada é interpretado)", () => {
     expect(lerTextoDoLink("<b>Loja</b> & Cia")).toBe("<b>Loja</b> & Cia");
     expect(lerTextoDoLink("Pastelaria São João ☕")).toBe("Pastelaria São João ☕");

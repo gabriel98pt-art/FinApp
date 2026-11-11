@@ -192,7 +192,7 @@ O link `<esquema>://registo/<tipo>` abre a folha do registo rápido. É a versã
 - **Leitura estrita** (`navegacao/linkRegisto.ts`, função pura; tudo o que vem de um URL é entrada não confiável): `valor` só aceita um decimal limpo, com ponto ou vírgula e no máximo 2 casas (`12`, `12,5`, `12.50`), sem símbolo, sinal nem milhar (`1.234` é recusado de propósito: seria milhar ou decimal?). Passa pelo `parseMoney` da app, tem de ser maior que zero e no máximo 1 000 000,00. `descricao` e `comerciante`: texto aparado, espaços e mudanças de linha juntos num só, no máximo 120 caracteres (o limite do campo; maior é ignorado, não cortado), sem controlo nem formatação invisível (os que trocam o sentido da escrita, a marca árabe U+061C, o hífen suave U+00AD, a junção de grafemas U+034F, o preenchimento hangul U+3164 e os caracteres «tag» U+E0000 a U+E007F). Não se tira HTML porque o texto só vai para um campo e para a conta como texto. `descricao` manda; o abastecimento não tem descrição. Um parâmetro repetido é ambíguo e ignora-se. Cada campo inválido é ignorado sozinho, sem partir a abertura. Limites: URL de mais de 2048 caracteres abre a folha vazia; com mais de 20 pares na consulta nenhum campo é lido (abre a folha vazia); `+` vale um espaço.
 - **Como chega à folha:** não há ecrã `registo`. `app/+native-intent.ts` (o ponto de entrada do expo-router para links; a lógica está em `navegacao/redirecionarLink.ts`, com teste) lê o URL: se for do registo, guarda o pedido (`navegacao/pedidoRegisto.ts`, na memória) e a app NÃO navega (um link com a app já aberta deixa o ecrã onde está; no arranque a frio vai à raiz); qualquer outro URL segue para o router como veio (inclui o arranque do dev client). `useAbrirRegistoPorLink` (em `BarraAbas`, dona da folha) toma o pedido e abre `RegistoRapido` com a prop `preenchimento`, sem passar pelo menu do «+».
 - **Sem sessão (decisão):** o pedido espera na memória e o `(abas)/_layout` leva ao login; depois de entrar, a barra monta-se e abre o registo pedido. O pedido caduca em 5 minutos (um link esquecido no login não abre uma folha horas depois) e só se atende uma vez. **Troca de conta:** o pedido não atravessa a troca. `sessao/contaAtiva.ts` guarda a última conta com sessão NESTA execução: `esquecerConta` (sair) esvazia o pedido se já houve uma conta, e `prepararConta` esvazia-o se a conta que entra é diferente da última (A sai, abre-se um link no login, entra B: não abre na B). No arranque a frio ainda ninguém teve sessão, por isso o link espera pelo login. A mesma conta a sair e a entrar mantém o link. Testes em `sessao/trocaDeConta.test.tsx`.
-- **Folha já aberta (decisão):** não se empilha outra (duas folhas nativas a meio falham no iOS). Se qualquer folha da app está aberta, o pedido é recusado com o aviso «Já há uma folha aberta.» e a folha que lá está fica como estava. O pedido não fica à espera. Quem conta as folhas é `componentes/folhasAbertas.ts`: cada `BottomSheet` regista-se enquanto está montado (inclui a saída e deixa de contar se for desmontado aberto), por isso cobre o perfil, o sino, o mês, os menus das linhas, a ordem, «Onde foi o dinheiro», o «Mais», o menu do «+», o registo e a edição. **Limite conhecido:** um alerta de confirmação aberto (`Alert`, por exemplo «Apagar?» ou «Descartar alterações?») não é uma folha e não conta; um link nessa altura abre a folha por cima do alerta. Não se perdem dados, mas o iOS pode deixar o ecrã preso até se fechar o alerta.
+- **Folha já aberta (decisão):** não se empilha outra (duas folhas nativas a meio falham no iOS). Se qualquer folha da app está aberta, o pedido é recusado com o aviso «Já há uma folha aberta.» e a folha que lá está fica como estava. O pedido não fica à espera. Quem conta as folhas é `componentes/folhasAbertas.ts`: cada `BottomSheet` regista-se enquanto está montado (inclui a saída; deixa de contar se for desmontado aberto e, se o sistema nunca avisar que a saída acabou, passado 1,5 s: `TEMPO_MAXIMO_DA_SAIDA_MS` em `BottomSheet`, para um aviso perdido não recusar os links para sempre), por isso cobre o perfil, o sino, o mês, os menus das linhas, a ordem, «Onde foi o dinheiro», o «Mais», o menu do «+», o registo e a edição. **Limite conhecido:** um alerta de confirmação aberto (`Alert`, por exemplo «Apagar?» ou «Descartar alterações?») não é uma folha e não conta; um link nessa altura abre a folha por cima do alerta. Não se perdem dados, mas o iOS pode deixar o ecrã preso até se fechar o alerta.
 - **Provado no simulador (Release, conta de teste, bundle temporário já substituído por um limpo):** o `simctl openurl` mostra a pergunta «Abrir com FinApp Dev?», que só se aceita com um toque (o Simulator.app não corre aqui), por isso o link foi entregue pelo próprio sistema com a app a abri-lo para si mesma (um temporizador temporário a ler um ficheiro, já retirado): passa pelo `Linking` do sistema e pelo expo-router, exatamente como um link externo com a app aberta, e o iOS não pergunta nada. Vistos: `despesa` e `receita` vazias; `despesa?valor=12,50&descricao=Teste` pré-preenchida; receita com `valor=100.5` e emoji; `valor=1.234,56` ignorado e a descrição mantida; `xpto` sem efeito; `carga?valor=20,5` com o valor e sem descrição; um segundo link com a folha aberta avisou e não empilhou. Arranque a frio: um pedido guardado antes de a árvore montar abriu a folha pré-preenchida ao aparecer a barra (simulado por um bloco temporário no arranque, já retirado). Nada foi gravado: a conta de teste ficou com as mesmas contagens (despesas, receitas, parcelas e veículo) até ao fim. **Por provar com o sistema a entregar o link** (precisa de toques ou do iPhone): arranque a frio e segundo plano com o `openurl` real, e o login com o pedido à espera. O caminho de cada um está coberto por testes (`BarraAbas.test.tsx`, `redirecionarLink.test.ts`, `useAbrirRegistoPorLink.test.tsx`); o arranque a frio e o login dependem do expo-router chamar `redirectSystemPath` com `initial: true`, o que o código do expo-router mostra (`getLinkingConfig.js`). Em segundo plano, o temporizador temporário não conseguiu abrir o link (a app não corre JavaScript em segundo plano), por isso esse caso não foi visto.
 - **Testes:** `linkRegisto.test.ts` (tipos, vírgula e ponto, lixo, valores gigantes, NaN, texto enorme, caracteres estranhos, parâmetros repetidos e em excesso), `pedidoRegisto.test.ts`, `redirecionarLink.test.ts`, `useAbrirRegistoPorLink.test.tsx`, os de ponta a ponta em `BarraAbas.test.tsx` e os do pré-preenchimento em `RegistoRapido.test.tsx`.
 
@@ -209,14 +209,17 @@ Não foi instalado nem alterado nenhum Atalho. Os nomes seguem o app Atalhos em 
 5. Tocar na ação «Abrir URLs».
 6. Tocar em «URL» dentro da ação.
 7. Escrever `finapp://registo/despesa`. (Para receita, `finapp://registo/receita`.)
-8. Tocar no nome do atalho, em cima, e escolher «Mudar o nome».
-9. Escrever «Registar despesa» e tocar em «OK».
-10. Abrir as Definições do iPhone e tocar em «Acessibilidade».
-11. Tocar em «Tocar».
-12. Tocar em «Toque traseiro».
-13. Tocar em «Toque duplo» (ou «Toque triplo»).
-14. Na lista, escolher o atalho «Registar despesa».
-15. Dar dois toques atrás do iPhone: a FinApp abre com a folha da despesa.
+8. Tocar no nome do atalho, em cima.
+9. Escolher «Mudar o nome».
+10. Escrever «Registar despesa».
+11. Tocar em «OK».
+12. Abrir as Definições do iPhone.
+13. Tocar em «Acessibilidade».
+14. Tocar em «Tocar».
+15. Tocar em «Toque traseiro».
+16. Tocar em «Toque duplo» (ou «Toque triplo»).
+17. Na lista, escolher o atalho «Registar despesa».
+18. Dar dois toques atrás do iPhone: a FinApp abre com a folha da despesa.
 
 **B. Automação «Transação» da Wallet (a quantia e o comerciante já vêm preenchidos)**
 
@@ -224,28 +227,36 @@ Não foi instalado nem alterado nenhum Atalho. Os nomes seguem o app Atalhos em 
 2. Tocar em «+».
 3. Escolher «Transação».
 4. Em «Cartões», escolher o cartão (ou os cartões) a acompanhar.
-5. Deixar «Comerciante» e «Categoria» como estão e tocar em «Seguinte».
+5. Tocar em «Seguinte» (deixar «Comerciante» e «Categoria» como estão).
 6. Tocar em «Adicionar ação».
-7. Pesquisar «Formatar número» e tocar nessa ação.
-8. Tocar em «Número» dentro da ação e escolher a variável «Quantia» (é uma das propriedades de «Entrada do atalho»).
-9. Pôr 2 em «Casas decimais».
-10. Tocar em «+» para acrescentar outra ação.
-11. Pesquisar «Codificar URL» (se não aparecer, pesquisar «URL» e escolher a ação que codifica texto) e tocar nela.
-12. Tocar em «Texto» dentro da ação e escolher a variável «Comerciante» (de «Entrada do atalho»).
-13. Tocar em «+» para acrescentar outra ação.
-14. Pesquisar «Texto» e tocar na ação «Texto».
-15. Escrever `finapp://registo/despesa?valor=` no campo da ação.
-16. Logo a seguir, tocar na variável do passo 7 («Número formatado»).
-17. Escrever `&descricao=`.
-18. Logo a seguir, tocar na variável do passo 11 («Texto codificado»).
-19. Tocar em «+» para acrescentar outra ação.
-20. Pesquisar «Abrir URLs» e tocar nela.
-21. Tocar em «URL» dentro da ação e escolher a variável «Texto» do passo 14.
-22. Tocar em «Seguinte».
-23. Escolher «Executar imediatamente» (para não pedir confirmação).
-24. Desligar «Notificar quando executar».
-25. Tocar em «Concluído».
-26. Pagar com o cartão: a FinApp abre com a despesa a pedir só o toque em «Registar». Escolher a categoria e o cartão na folha, se quiser.
+7. Pesquisar «Formatar número».
+8. Tocar nessa ação.
+9. Tocar em «Número» dentro da ação.
+10. Escolher a variável «Quantia» (é uma das propriedades de «Entrada do atalho»).
+11. Pôr 2 em «Casas decimais».
+12. Tocar em «+» para acrescentar outra ação.
+13. Pesquisar «Codificar URL» (se não aparecer, pesquisar «URL» e procurar a ação que codifica texto).
+14. Tocar nessa ação.
+15. Tocar em «Texto» dentro da ação.
+16. Escolher a variável «Comerciante» (de «Entrada do atalho»).
+17. Tocar em «+» para acrescentar outra ação.
+18. Pesquisar «Texto».
+19. Tocar na ação «Texto».
+20. Escrever `finapp://registo/despesa?valor=` no campo da ação.
+21. Logo a seguir, tocar na variável «Número formatado» (a ação do passo 8).
+22. Escrever `&descricao=`.
+23. Logo a seguir, tocar na variável «Texto codificado» (a ação do passo 14).
+24. Tocar em «+» para acrescentar outra ação.
+25. Pesquisar «Abrir URLs».
+26. Tocar nessa ação.
+27. Tocar em «URL» dentro da ação.
+28. Escolher a variável «Texto» (a ação do passo 19).
+29. Tocar em «Seguinte».
+30. Escolher «Executar imediatamente» (para não pedir confirmação).
+31. Desligar «Notificar quando executar».
+32. Tocar em «Concluído».
+33. Pagar com o cartão: a FinApp abre com a despesa a pedir só o toque em «Registar».
+34. Se quiser, escolher a categoria e o cartão na folha antes de tocar em «Registar».
 
 Notas: a folha nunca grava sozinha. Se a quantia vier com milhares (acima de 999), o formato não é aceite e o campo do valor fica vazio, para a pessoa escrever. Se o nome do comerciante for muito longo (mais de 120 caracteres) é ignorado. Se a FinApp já estiver com uma folha aberta, o link só mostra o aviso.
 
@@ -253,7 +264,7 @@ Notas: a folha nunca grava sozinha. Se a quantia vier com milhares (acima de 999
 
 Primeira sub-fase da P5 (zona frágil: faturas). SÓ LÊ: nada do ecrã grava. Pagar, remover pagamento, reabrir, valor manual e ajustar saldo são a P5d; as abas Transações e Parcelas (P5b), a escrita das parcelas (P5c) e as transferências (P5e) vêm depois (ver o [plano](planos/migracao-react-native.md)).
 
-- **Ecrã** `ecras/EcraCartoes.tsx` (rota `app/(abas)/cartoes.tsx`, no lugar do «Em breve»). O mês é o do `SeletorMes` do cabeçalho (`mesVisivelStore`). Lista «Cartões e contas» com Esconder e Mostrar (o `useCartoesVistaStore` partilhado, como na web): cada linha tem o nome atual (`nomeAtualDoMetodo`), «Fatura · fecha dia X · vence dia Y» (ou «Saldo de hoje»), o valor (o que falta pagar no crédito, o saldo de hoje no débito, a vermelho se for negativo) e «pago» ou «a pagar». Tocar abre a folha da conta: Tipo; «Fatura de {mês}» (ou «Saldo atual»); «Fatura de {seguinte}» com « (em formação)» do mês de hoje em diante; «Despesas em» e «Receitas em»; e, no crédito, o quadro «Compras de {ciclo}», o selo «valor manual», o selo Pago, Parcial ou A pagar, Total, Pago, Falta pagar e a lista de pagamentos (data, de onde saiu, valor). A folha do crédito é `grande` (a lista pode crescer); a do débito, `conteudo`. Vazio: «Nenhuma conta ou cartão». Erro de sincronização em qualquer um dos seis domínios de onde saem os números: o aviso compacto «Alguns valores não sincronizaram». Modo discreto: os valores viram `••••` (as contagens ficam). Não tem os botões Pagar, Ajustar valor, Reabrir, Apagar pagamento nem Ajustar saldo, nem aviso no lugar deles.
+- **Ecrã** `ecras/EcraCartoes.tsx` (rota `app/(abas)/cartoes.tsx`, no lugar do «Em breve»). O mês é o do `SeletorMes` do cabeçalho (`mesVisivelStore`). Lista «Cartões e contas» com Esconder e Mostrar (o `useCartoesVistaStore` partilhado, como na web): cada linha tem o nome atual (`nomeAtualDoMetodo`), «Fatura · fecha dia X · vence dia Y» (ou «Saldo de hoje»), o valor (o que falta pagar no crédito, o saldo de hoje no débito, a vermelho se for negativo) e «pago» ou «a pagar». Tocar abre a folha da conta: Tipo; «Fatura de {mês}» (ou «Saldo atual»); «Fatura de {seguinte}» com « (em formação)» do mês de hoje em diante; «Despesas em» e «Receitas em»; e, no crédito, o quadro «Compras de {ciclo}», o selo «valor manual», o selo Pago, Parcial ou A pagar, Total, Pago, Falta pagar e a lista de pagamentos (data, de onde saiu, valor; um pagamento do formato antigo sem data mostra só a conta, a web desenha uma barra «/»). A folha do crédito é `grande` (a lista pode crescer); a do débito, `conteudo`. Vazio: «Nenhuma conta ou cartão». Erro de sincronização em qualquer um dos seis domínios de onde saem os números: o aviso compacto «Alguns valores não sincronizaram». Modo discreto: os valores viram `••••` (as contagens ficam). Não tem os botões Pagar, Ajustar valor, Reabrir, Apagar pagamento nem Ajustar saldo, nem aviso no lugar deles.
 - **Função pura** `src/utils/cartoes-e-parcelas/quadroCartoes.ts` (`linhasDosCartoes`, ver `docs/utils.md`): só junta `calcularFatura`, `resumosDasContas`, `pagamentosDaFatura` e `vencimentosDeFaturas`, como a página web os chama. Nenhum cálculo novo, e a web NÃO passa a usá-la (anotado em `PENDENCIAS.md`). `vencimentoDoMes` (a data em que a fatura do mês vence) vem de `vencimentosDeFaturas`, só com dia de vencimento configurado e com valor por pagar, e o ecrã ainda não o mostra (a lista da web também só mostra o dia).
 - **Diferenças para a web** (de propósito): sem os botões de escrita; o aviso de sincronização não tem «Tentar novamente»; a folha tem o quadro da fatura em cartão suave em vez de bloco solto; os alvos de toque são de 44 pt. Os números e os textos são os da web.
 - **Paridade com a web:** `src/testes/casosCartoes.ts` tem uma conta fixa («hoje» é 15/07/2026) com 5 contas (A: crédito com fecho 10 e vencimento 25, com compras antes e depois do fecho, reembolso negativo, fixa no cartão, parcela em débito automático, carga do veículo e a recarga da frota que fica de fora, e um crédito de cashback; B: crédito sem fecho, com fatura acertada à mão num mês, um pagamento parcial e um pagamento no formato antigo `payments`; C: crédito renomeado, totalmente pago em dois pagamentos; D: débito com saldo inicial, receitas, o ajuste de reconciliação, pagamentos de fatura, uma fixa em débito automático que só saiu até ao dia de hoje e uma transferência; E: débito sem movimentos) e os meses 2026-06, 2026-07, 2026-08 e 2027-01 (virada de ano). Os valores esperados são cêntimos escritos À MÃO, com a soma num comentário, nunca obtidos pelas funções sob teste. Correm em três sítios, com os mesmos números: na página web (`pages/CartoesParidade.test.tsx`, que monta `Cartoes` e lê o que desenha: 20 casos), no ecrã nativo (`ecras/EcraCartoes.test.tsx`: 20 casos, mais só-leitura, vazio, erro, esconder, discreto e saldo negativo) e sobre a função (`quadroCartoes.test.ts`). Nenhum caso diferiu. Um teste prova que abrir o ecrã, trocar de mês e abrir a folha não chama `gravarPatch` nem `gravarValor`.
