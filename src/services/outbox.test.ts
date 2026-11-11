@@ -313,6 +313,65 @@ describe("quarentena", () => {
     expect(mostrarToast).toHaveBeenCalledTimes(1);
   });
 
+  test("tentar de novo: a entrada recusada volta ao fim da fila, segue e sai da quarentena", async () => {
+    resposta = async () => {
+      throw recusa();
+    };
+    await o.gravarPatch("u1", { "receitas/r1": { valor: 1 } }).catch(() => {});
+    const [entrada] = o.lerQuarentena("u1");
+    const avisos: number[] = [];
+    const parar = o.aoMudarFila("u1", () => avisos.push(o.lerQuarentena("u1").length));
+    resposta = async () => {};
+    await o.recolocarDaQuarentena("u1", entrada.id);
+    parar();
+    expect(o.lerQuarentena("u1")).toEqual([]);
+    expect(o.lerFila("u1")).toEqual([]);
+    expect(servidor[`${RAIZ}/receitas/r1`]).toEqual({ valor: 1 });
+    // A interface é avisada de cada mudança, também da quarentena.
+    expect(avisos).toContain(0);
+  });
+
+  test("tentar de novo e ser recusada outra vez: volta à quarentena e avisa", async () => {
+    resposta = async () => {
+      throw recusa();
+    };
+    await o.gravarPatch("u1", { "receitas/r1": { valor: 1 } }).catch(() => {});
+    const [entrada] = o.lerQuarentena("u1");
+    mostrarToast.mockClear();
+    await o.recolocarDaQuarentena("u1", entrada.id);
+    expect(o.lerQuarentena("u1").map((e) => e.id)).toEqual([entrada.id]);
+    expect(o.lerFila("u1")).toEqual([]);
+    expect(mostrarToast).toHaveBeenCalledTimes(1);
+  });
+
+  test("tentar de novo com o aparelho cheio: a entrada não sai da quarentena", async () => {
+    resposta = async () => {
+      throw recusa();
+    };
+    await o.gravarPatch("u1", { "receitas/r1": { valor: 1 } }).catch(() => {});
+    const [entrada] = o.lerQuarentena("u1");
+    chavesCheias.add("finapp_outbox_u1");
+    resposta = async () => {};
+    await o.recolocarDaQuarentena("u1", entrada.id);
+    expect(o.lerQuarentena("u1")).toHaveLength(1);
+    expect(servidor[`${RAIZ}/receitas/r1`]).toBeUndefined();
+  });
+
+  test("descartar tira só a entrada escolhida", async () => {
+    resposta = async () => {
+      throw recusa();
+    };
+    await o.gravarPatch("u1", { "receitas/r1": { valor: 1 } }).catch(() => {});
+    await o.gravarPatch("u1", { "receitas/r2": { valor: 2 } }).catch(() => {});
+    const [primeira, segunda] = o.lerQuarentena("u1");
+    let avisos = 0;
+    const parar = o.aoMudarFila("u1", () => avisos++);
+    o.descartarDaQuarentena("u1", primeira.id);
+    parar();
+    expect(o.lerQuarentena("u1").map((e) => e.id)).toEqual([segunda.id]);
+    expect(avisos).toBe(1);
+  });
+
   test("erro nosso, sem código do SDK (validação): é definitivo", async () => {
     resposta = async () => {
       throw new Error("chave inválida");

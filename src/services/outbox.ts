@@ -219,6 +219,32 @@ function poremQuarentena(uid: string, entrada: EntradaOutbox) {
   tirar(uid, entrada.id);
 }
 
+/** O utilizador desistiu de uma entrada recusada: só aqui (e em `descartarCaixa`) é que a
+ *  quarentena perde coisas, e só por ação explícita. */
+export function descartarDaQuarentena(uid: string, id: string) {
+  guardar(
+    uid,
+    chaveQuarentena(uid),
+    lerQuarentena(uid).filter((e) => e.id !== id),
+  );
+  avisarOuvintes(uid);
+}
+
+/** «Tentar de novo» numa entrada recusada: volta ao FIM da fila (é uma escrita nova, não pisa as
+ *  que entraram depois) e reenvia logo. Primeiro entra na fila e só depois sai da quarentena:
+ *  se o aparelho recusar guardar, a entrada continua onde estava. Se o servidor a recusar outra
+ *  vez, `poremQuarentena` devolve-a à quarentena e o aviso do costume aparece. */
+export async function recolocarDaQuarentena(uid: string, id: string): Promise<void> {
+  const entrada = lerQuarentena(uid).find((e) => e.id === id);
+  if (!entrada) return;
+  if (!guardar(uid, chaveDe(uid), [...lerFila(uid), entrada])) {
+    mostrarToast(MSG_SEM_ARMAZEM);
+    return;
+  }
+  descartarDaQuarentena(uid, id);
+  await reenviarPendentes(uid);
+}
+
 /** Apagar a conta: some a fila e a quarentena do uid (dados financeiros não ficam no aparelho e
  *  nenhum pendente recria `users/{uid}`). */
 export function descartarCaixa(uid: string) {
