@@ -3,9 +3,11 @@
 // users/{uid} (Security Rules); `fin_v5` marca o schema da reescrita
 // (o app legado usava fin_v4).
 
-import { onValue, push, ref, remove, set, update } from "firebase/database";
+import { onValue, push, ref } from "firebase/database";
 import { db } from "./firebase";
+import { gravarPatch, gravarValor } from "./outbox";
 import { snapshotHistorico } from "../stores/historicoStore";
+import { semIndefinidos } from "../utils/dados/semIndefinidos";
 import { hojeIso } from "../utils/lancamentos/calculos";
 import type {
   DespesaCorrente,
@@ -24,10 +26,9 @@ export function caminhoDominio(uid: string, dominio: Dominio, id?: Id): string {
 }
 const caminho = caminhoDominio;
 
-/** RTDB rejeita `undefined` — remove chaves opcionais vazias antes de gravar. */
-export function semIndefinidos<T extends object>(dados: T): T {
-  return Object.fromEntries(Object.entries(dados).filter(([, v]) => v !== undefined)) as T;
-}
+// Vive em `utils/dados/` (o ponto de escrita `outbox.ts` também o usa); re-exportada daqui
+// porque é onde o resto dos serviços e dos testes já a importam.
+export { semIndefinidos };
 
 /** RTDB devolve um objeto {pushId: dados}; convertemos para lista com id. */
 function paraLista<T extends { id: Id }>(val: Record<string, Omit<T, "id">> | null): T[] {
@@ -59,20 +60,21 @@ async function criar<T extends { id: Id }>(
   dados: Omit<T, "id">,
 ): Promise<Id> {
   snapshotHistorico();
-  const novo = push(ref(db, caminho(uid, dominio)));
-  await set(novo, semIndefinidos(dados));
-  return novo.key!;
+  // O id nasce aqui, sem rede: reenviar o pacote nunca duplica o registo.
+  const id = push(ref(db, caminho(uid, dominio))).key!;
+  await gravarValor(uid, `${dominio}/${id}`, semIndefinidos(dados));
+  return id;
 }
 
 async function atualizar<T extends { id: Id }>(uid: string, dominio: Dominio, item: T) {
   snapshotHistorico();
   const { id, ...dados } = item;
-  await set(ref(db, caminho(uid, dominio, id)), semIndefinidos(dados));
+  await gravarValor(uid, `${dominio}/${id}`, semIndefinidos(dados));
 }
 
 async function remover(uid: string, dominio: Dominio, id: Id) {
   snapshotHistorico();
-  await remove(ref(db, caminho(uid, dominio, id)));
+  await gravarValor(uid, `${dominio}/${id}`, null);
 }
 
 // ---- Receitas ----
@@ -150,7 +152,7 @@ export async function alternarPagoDespesaFixa(
       fixaMes: mes,
     };
     const dcId = push(ref(db, caminho(uid, "despesasCorrentes"))).key!;
-    await update(ref(db, `users/${uid}/fin_v5`), {
+    await gravarPatch(uid, {
       [`despesasCorrentes/${dcId}`]: semIndefinidos(lancamento),
       [`despesasFixas/${f.id}/pagoPorMes/${mes}`]: true,
     });
@@ -164,7 +166,7 @@ export async function alternarPagoDespesaFixa(
     .forEach((d) => {
       atualizacoes[`despesasCorrentes/${d.id}`] = null;
     });
-  await update(ref(db, `users/${uid}/fin_v5`), atualizacoes);
+  await gravarPatch(uid, atualizacoes);
 }
 
 // ---- Transferências entre contas ----

@@ -2,9 +2,10 @@
 // ATÔMICO no RTDB — o lançamento de pagamento, a lista de pagamentos e as
 // parcelas quitadas nunca ficam fora de sincronia entre si.
 
-import { push, ref, update } from "firebase/database";
+import { push, ref } from "firebase/database";
 import { db } from "./firebase";
 import { semIndefinidos } from "./lancamentosService";
+import { gravarPatch } from "./outbox";
 import { snapshotHistorico } from "../stores/historicoStore";
 import type {
   Cents,
@@ -52,6 +53,12 @@ export interface ContextoPagamento {
  *    da parcela nunca ficar invisível nos totais (bug 2 da seção 4.1). */
 export async function pagarFatura(uid: string, ctx: ContextoPagamento) {
   snapshotHistorico();
+  await gravarPatch(uid, patchPagarFatura(uid, ctx));
+}
+
+/** O pacote de `pagarFatura`, sem o gravar: a importação junta vários num só envio. Os ids novos
+ *  nascem aqui (`push` não vai à rede), por isso reenviar o pacote nunca duplica. */
+export function patchPagarFatura(uid: string, ctx: ContextoPagamento): Record<string, unknown> {
   // A data do pagamento. As parcelas que a quitação da fatura arrasta ficam com
   // a mesma: saíram no mesmo movimento de dinheiro.
   const dataPagamento = ctx.data ?? hojeIso();
@@ -131,7 +138,7 @@ export async function pagarFatura(uid: string, ctx: ContextoPagamento) {
     atualizacoes[`despesasCorrentes/${parcDcId}`] = semIndefinidos(lancamentoParcela);
   }
 
-  await update(ref(db, raiz(uid)), atualizacoes);
+  return atualizacoes;
 }
 
 /** Desfaz, dentro de `atualizacoes`, a quitação que `pagarFatura` arrastou
@@ -194,7 +201,7 @@ export async function removerPagamentoFatura(
     if (d.fatPagId === pagamento.id) atualizacoes[`despesasCorrentes/${d.id}`] = null;
   const aindaQuitada = restantes.reduce((s, p) => s + p.valor, 0) >= devido;
   if (!aindaQuitada) reverterQuitacaoDeParcelas(cartao, mes, parcelas, despesas, atualizacoes);
-  await update(ref(db, raiz(uid)), atualizacoes);
+  await gravarPatch(uid, atualizacoes);
 }
 
 /** Reabre a fatura: remove todos os pagamentos e os lançamentos deles, e
@@ -216,5 +223,5 @@ export async function reabrirFatura(
   for (const d of despesas)
     if (d.fatPagId && ids.has(d.fatPagId)) atualizacoes[`despesasCorrentes/${d.id}`] = null;
   reverterQuitacaoDeParcelas(cartao, mes, parcelas, despesas, atualizacoes);
-  await update(ref(db, raiz(uid)), atualizacoes);
+  await gravarPatch(uid, atualizacoes);
 }

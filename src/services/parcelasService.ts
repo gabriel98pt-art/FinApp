@@ -1,9 +1,10 @@
 // Operações de parcelas (seção 4.3), como updates multi-path atômicos.
 // O lançamento mensal e o estado pago da parcela nunca divergem.
 
-import { push, ref, update } from "firebase/database";
+import { push, ref } from "firebase/database";
 import { db } from "./firebase";
 import { criarParcela as criarParcelaBase, semIndefinidos } from "./lancamentosService";
+import { gravarPatch } from "./outbox";
 import { snapshotHistorico } from "../stores/historicoStore";
 import type { Cents, DespesaCorrente, IsoDate, Parcela, YearMonth } from "../types";
 import { hojeIso, mesAtual } from "../utils/lancamentos/calculos";
@@ -38,7 +39,7 @@ export async function pagarMesParcela(uid: string, p: Parcela, mes: YearMonth) {
     parcelaMes: mes,
   };
   const dcId = push(ref(db, `${raiz(uid)}/despesasCorrentes`)).key!;
-  await update(ref(db, raiz(uid)), {
+  await gravarPatch(uid, {
     [`despesasCorrentes/${dcId}`]: semIndefinidos(lancamento),
     [`parcelas/${p.id}/pagoPorMes/${mes}`]: true,
   });
@@ -95,7 +96,7 @@ export async function definirValorDoMes(
     [`parcelas/${p.id}/overridePorMes/${mes}`]: valor,
   };
   gravarValorNosEspelhos(espelhosDoMes(p, mes, despesas), valor, atualizacoes);
-  await update(ref(db, raiz(uid)), atualizacoes);
+  await gravarPatch(uid, atualizacoes);
 }
 
 /** Desfaz o ajuste de um mês: volta a valer a divisão automática do total. Se
@@ -115,7 +116,7 @@ export async function limparValorDoMes(
     const automatico = valorBaseDaParcela(p, idx);
     gravarValorNosEspelhos(espelhosDoMes(p, mes, despesas), automatico, atualizacoes);
   }
-  await update(ref(db, raiz(uid)), atualizacoes);
+  await gravarPatch(uid, atualizacoes);
 }
 
 /** Estorno de um mês específico: desfaz o pago e remove SÓ aquele lançamento
@@ -135,7 +136,7 @@ export async function estornarMesParcela(
     .forEach((d) => {
       atualizacoes[`despesasCorrentes/${d.id}`] = null;
     });
-  await update(ref(db, raiz(uid)), atualizacoes);
+  await gravarPatch(uid, atualizacoes);
 }
 
 /** Quitação antecipada (seção 4.3): soma as parcelas em aberto, marca todas
@@ -181,7 +182,7 @@ export async function quitarParcela(
     [`despesasCorrentes/${dcId}`]: semIndefinidos(lancamento),
   };
   for (const m of abertos) atualizacoes[`parcelas/${p.id}/pagoPorMes/${m}`] = true;
-  await update(ref(db, raiz(uid)), atualizacoes);
+  await gravarPatch(uid, atualizacoes);
 }
 
 /** Exclui a parcela. Os lançamentos já pagos ficam — são dinheiro real que
@@ -208,5 +209,5 @@ export async function excluirParcela(uid: string, p: Parcela, despesas: DespesaC
       atualizacoes[`despesasCorrentes/${d.id}/parcelaId`] = null;
       atualizacoes[`despesasCorrentes/${d.id}/parcelaMes`] = null;
     });
-  await update(ref(db, raiz(uid)), atualizacoes);
+  await gravarPatch(uid, atualizacoes);
 }

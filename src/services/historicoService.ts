@@ -17,6 +17,8 @@
 // também não tenha store, sem precisar prever qual.
 import { ref, update } from "firebase/database";
 import { db } from "./firebase";
+import { gravarPatch } from "./outbox";
+import { armazem } from "./plataformaOutbox";
 import { useCfgStore } from "../stores/cfgStore";
 import { useEventosStore } from "../stores/eventosStore";
 import { useFundosStore } from "../stores/fundosStore";
@@ -30,6 +32,7 @@ import { useParcelasStore } from "../stores/parcelasStore";
 import { useTvdeStore } from "../stores/tvdeStore";
 import { useVeiculoStore } from "../stores/veiculoStore";
 import { brutoDasInstituicoes } from "../utils/cartoes-e-parcelas/instituicoes";
+import { diferencaDeEstados } from "../utils/dados/diferencaEstados";
 
 const raiz = (uid: string) => `users/${uid}/fin_v5`;
 
@@ -86,5 +89,15 @@ export function capturarEstadoAtual(): string {
  *  cada um por inteiro, mas nunca toca em nada fora dessa lista. */
 export async function restaurarEstado(uid: string, estadoSerializado: string): Promise<void> {
   const arvore = JSON.parse(estadoSerializado);
-  await update(ref(db, raiz(uid)), arvore);
+  // Web e Capacitor (sem caixa de saída): como sempre, cada domínio é substituído por inteiro.
+  if (!armazem()) {
+    await update(ref(db, raiz(uid)), arvore);
+    return;
+  }
+  // App nativa: passa pela caixa de saída, na mesma fila dos registos, por isso desfazer um
+  // registo ainda por enviar não o deixa voltar quando for reenviado. Um pacote que substituísse
+  // domínios inteiros, reenviado horas depois, apagaria o que outro aparelho gravou entretanto;
+  // por isso vai só o que mudou (ver `utils/dados/diferencaEstados.ts`).
+  const atual = JSON.parse(capturarEstadoAtual());
+  await gravarPatch(uid, diferencaDeEstados(atual, arvore));
 }

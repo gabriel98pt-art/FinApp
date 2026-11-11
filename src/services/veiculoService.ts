@@ -2,9 +2,10 @@
 // despesas,despesasFixas,quilometragem} — 4 sub-coleções combinadas num único
 // DadosVeiculo pra quem consome (utils/veiculo.ts, telas).
 
-import { onValue, push, ref, remove, set, update } from "firebase/database";
+import { onValue, push, ref } from "firebase/database";
 import { db } from "./firebase";
 import { semIndefinidos } from "./lancamentosService";
+import { gravarPatch, gravarValor } from "./outbox";
 import { snapshotHistorico } from "../stores/historicoStore";
 import { hojeIso } from "../utils/lancamentos/calculos";
 import { VEICULO_VAZIO } from "../constants/veiculoPadrao";
@@ -107,9 +108,10 @@ export function observarVeiculo(
 
 async function criar<T extends { id: Id }>(uid: string, sub: SubDominio, dados: Omit<T, "id">) {
   snapshotHistorico();
-  const novo = push(ref(db, caminho(uid, sub)));
-  await set(novo, semIndefinidos(dados));
-  return novo.key!;
+  // O id nasce aqui, sem rede: reenviar o pacote nunca duplica o registo.
+  const id = push(ref(db, caminho(uid, sub))).key!;
+  await gravarValor(uid, `veiculo/${sub}/${id}`, semIndefinidos(dados));
+  return id;
 }
 
 /** Edição de um item já existente (item 5) — mesma forma do
@@ -118,12 +120,12 @@ async function criar<T extends { id: Id }>(uid: string, sub: SubDominio, dados: 
 async function atualizar<T extends { id: Id }>(uid: string, sub: SubDominio, item: T) {
   snapshotHistorico();
   const { id, ...dados } = item;
-  await set(ref(db, caminho(uid, sub, id)), semIndefinidos(dados));
+  await gravarValor(uid, `veiculo/${sub}/${id}`, semIndefinidos(dados));
 }
 
 async function remover(uid: string, sub: SubDominio, id: Id) {
   snapshotHistorico();
-  await remove(ref(db, caminho(uid, sub, id)));
+  await gravarValor(uid, `veiculo/${sub}/${id}`, null);
 }
 
 // ---- Cargas elétricas ----
@@ -171,10 +173,14 @@ export async function alternarPagoFixaVeiculo(
       fixaMes: mes,
     };
     const dcId = push(ref(db, caminho(uid, "despesas"))).key!;
-    await update(ref(db, raiz(uid)), {
-      [`despesas/${dcId}`]: semIndefinidos(lancamento),
-      [`despesasFixas/${f.id}/pagoPorMes/${mes}`]: true,
-    });
+    await gravarPatch(
+      uid,
+      {
+        [`despesas/${dcId}`]: semIndefinidos(lancamento),
+        [`despesasFixas/${f.id}/pagoPorMes/${mes}`]: true,
+      },
+      "veiculo",
+    );
     return;
   }
   const atualizacoes: Record<string, unknown> = {
@@ -185,7 +191,7 @@ export async function alternarPagoFixaVeiculo(
     .forEach((d) => {
       atualizacoes[`despesas/${d.id}`] = null;
     });
-  await update(ref(db, raiz(uid)), atualizacoes);
+  await gravarPatch(uid, atualizacoes, "veiculo");
 }
 
 // ---- Quilometragem ----

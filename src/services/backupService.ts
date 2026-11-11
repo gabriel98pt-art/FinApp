@@ -13,6 +13,7 @@
 
 import { get, ref, set } from "firebase/database";
 import { db } from "./firebase";
+import { exigirRede } from "./outbox";
 
 const raiz = (uid: string) => `users/${uid}/fin_v5`;
 
@@ -202,6 +203,8 @@ async function lerDadosAtuais(uid: string): Promise<Record<string, unknown>> {
 }
 
 export async function exportarBackup(uid: string): Promise<string> {
+  // Lê do servidor: com registos ainda por enviar a cópia sairia incompleta (só app nativa).
+  await exigirRede(uid);
   const ficheiro: ArquivoBackup = {
     versao: 1,
     exportadoEm: new Date().toISOString(),
@@ -222,10 +225,14 @@ async function salvarSnapshotDeSeguranca(uid: string): Promise<void> {
 }
 
 /** Sobrescreve TODOS os dados da conta pelo conteúdo do backup — depois de
- *  validar o arquivo e de guardar uma cópia de segurança do estado atual. */
+ *  validar o arquivo e de guardar uma cópia de segurança do estado atual.
+ *
+ *  FORA da caixa de saída da app nativa (`outbox.ts`): substituir a conta inteira e reenviar horas
+ *  depois apagaria o que outro aparelho gravou entretanto. Pede rede e a fila vazia (`exigirRede`). */
 export async function importarBackup(uid: string, json: string): Promise<void> {
   const resultado = validarArquivoBackup(json);
   if (!resultado.ok) throw new Error(resultado.erro);
+  await exigirRede(uid);
 
   try {
     await salvarSnapshotDeSeguranca(uid);
@@ -244,6 +251,8 @@ export async function importarBackup(uid: string, json: string): Promise<void> {
  *  estado atual por cima do slot antes de o ler de volta, e um crash entre as
  *  duas escritas perderia a cópia boa). */
 export async function restaurarSnapshotDeSeguranca(uid: string): Promise<void> {
+  // Fora da caixa de saída, como `importarBackup`.
+  await exigirRede(uid);
   const snap = await get(ref(db, caminhoSnapshotDeSeguranca(uid)));
   const valor = snap.val() as Partial<SnapshotDeSeguranca> | null;
   if (!ehObjeto(valor) || typeof valor.criadoEm !== "string") {

@@ -14,6 +14,7 @@ import {
 } from "firebase/auth";
 import { FirebaseError } from "firebase/app";
 import { auth, db } from "./firebase";
+import { descartarCaixa } from "./outbox";
 
 export interface Sessao {
   uid: string;
@@ -110,6 +111,8 @@ export async function apagarConta(senha: string): Promise<void> {
   const user = await reautenticar(senha);
   const { ref, remove } = await import("firebase/database");
   await remove(ref(db, `users/${user.uid}`));
+  // Nenhum registo pendente no aparelho pode recriar `users/{uid}` nem ficar para trás.
+  descartarCaixa(user.uid);
 
   try {
     await deleteUser(user);

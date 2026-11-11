@@ -2,9 +2,10 @@
 // (seção 4.4): nada daqui entra nos totais gerais do app, exceto a receita
 // LANÇADA explicitamente pelo usuário (rastreada em `lancamentos`).
 
-import { onValue, push, ref, remove, set, update } from "firebase/database";
+import { onValue, push, ref } from "firebase/database";
 import { db } from "./firebase";
 import { semIndefinidos } from "./lancamentosService";
+import { gravarPatch, gravarValor } from "./outbox";
 import { snapshotHistorico } from "../stores/historicoStore";
 import { TVDE_CFG_PADRAO, TVDE_VAZIO } from "../constants/tvdePadrao";
 import type {
@@ -69,37 +70,38 @@ export function observarTvde(
 
 export async function salvarConfigTvde(uid: string, mudancas: Partial<ConfigTvde>) {
   snapshotHistorico();
-  await update(ref(db, `${raiz(uid)}/cfg`), mudancas);
+  await gravarPatch(uid, mudancas, "tvde/cfg");
 }
 
 export async function salvarSemana(uid: string, n: number, semana: SemanaTvde) {
   snapshotHistorico();
-  await set(ref(db, `${raiz(uid)}/semanas/${n}`), semIndefinidos(semana));
+  await gravarValor(uid, `tvde/semanas/${n}`, semIndefinidos(semana));
 }
 
 /** Remove a semana. A UI impede remover semana já lançada nas finanças
  *  (desfazer o lançamento primeiro). */
 export async function removerSemana(uid: string, n: number) {
   snapshotHistorico();
-  await remove(ref(db, `${raiz(uid)}/semanas/${n}`));
+  await gravarValor(uid, `tvde/semanas/${n}`, null);
 }
 
 export async function definirSegMes(uid: string, mes: YearMonth, valor: Cents | null) {
   snapshotHistorico();
-  const r = ref(db, `${raiz(uid)}/segPorMes/${mes}`);
-  if (valor === null || valor === 0) await remove(r);
-  else await set(r, valor);
+  await gravarPatch(uid, {
+    [`tvde/segPorMes/${mes}`]: valor === null || valor === 0 ? null : valor,
+  });
 }
 
 export async function criarDespesaTvde(uid: string, dados: Omit<DespesaTvde, "id">) {
   snapshotHistorico();
-  const novo = push(ref(db, `${raiz(uid)}/despesas`));
-  await set(novo, semIndefinidos(dados));
+  // O id nasce aqui, sem rede: reenviar o pacote nunca duplica a despesa.
+  const id = push(ref(db, `${raiz(uid)}/despesas`)).key!;
+  await gravarValor(uid, `tvde/despesas/${id}`, semIndefinidos(dados));
 }
 
 export async function removerDespesaTvde(uid: string, id: Id) {
   snapshotHistorico();
-  await remove(ref(db, `${raiz(uid)}/despesas/${id}`));
+  await gravarValor(uid, `tvde/despesas/${id}`, null);
 }
 
 /** Lança a receita da semana nas finanças gerais — sempre manual, com rastreio
@@ -129,7 +131,7 @@ export async function lancarReceitaSemana(uid: string, n: number, dados: DadosTv
     fonte: dados.cfg.fonteReceita || "TVDE",
     conta: dados.cfg.contaReceita,
   };
-  await update(ref(db, `users/${uid}/fin_v5`), {
+  await gravarPatch(uid, {
     [`receitas/${receitaId}`]: semIndefinidos(receita),
     [`tvde/lancamentos/${n}`]: receitaId,
   });
@@ -138,7 +140,7 @@ export async function lancarReceitaSemana(uid: string, n: number, dados: DadosTv
 /** Desfaz o lançamento: remove a receita das finanças E a marca — juntos. */
 export async function desfazerLancamentoSemana(uid: string, n: number, receitaId: Id) {
   snapshotHistorico();
-  await update(ref(db, `users/${uid}/fin_v5`), {
+  await gravarPatch(uid, {
     [`receitas/${receitaId}`]: null,
     [`tvde/lancamentos/${n}`]: null,
   });

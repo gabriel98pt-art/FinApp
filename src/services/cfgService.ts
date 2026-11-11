@@ -1,7 +1,8 @@
 // Configuração da conta (antigo S.cfg) em users/{uid}/fin_v5/cfg.
 
-import { onValue, ref, remove, set, update } from "firebase/database";
+import { onValue, ref, update } from "firebase/database";
 import { db } from "./firebase";
+import { exigirRede, gravarPatch, gravarValor } from "./outbox";
 import { snapshotHistorico } from "../stores/historicoStore";
 import {
   useDespesasFixasStore,
@@ -46,6 +47,21 @@ import {
 } from "../utils/dados/renomear";
 
 const caminho = (uid: string, sufixo = "") => `users/${uid}/fin_v5/cfg${sufixo}`;
+
+/** Grava mudanças da configuração pela caixa de saída (`outbox.ts`), com as chaves relativas a
+ *  `cfg`.
+ *
+ *  Na nativa a configuração entra na fila, incluindo as listas que se reescrevem inteiras
+ *  (categorias, fontes, contas e cartões): vale a regra de toda a fila, «a última gravação
+ *  ganha». Duas edições seguidas no mesmo aparelho compõem-se bem (a segunda parte do valor local
+ *  que já inclui a primeira); só uma lista editada noutro aparelho entretanto pode ser pisada por
+ *  um pacote antigo, e os lançamentos guardam o nome em texto, por isso nada se perde. */
+const gravarCfg = (uid: string, mudancas: Record<string, unknown>) =>
+  gravarPatch(uid, mudancas, "cfg");
+
+/** Um valor só da configuração; `null` apaga. */
+const gravarValorCfg = (uid: string, caminho: string, valor: unknown) =>
+  gravarValor(uid, `cfg/${caminho}`, valor);
 
 /** O RTDB omite objetos/arrays vazios — repõe os defaults campo a campo, e de
  *  caminho põe `instituicoes` e os quatro campos antigos de conta/cartão a
@@ -101,7 +117,7 @@ export function observarConfig(
 }
 
 export async function atualizarConfig(uid: string, mudancas: Partial<ConfigConta>) {
-  await update(ref(db, caminho(uid)), mudancas);
+  await gravarCfg(uid, mudancas);
 }
 
 /** A mudança a fazer em `instituicoes`, no formato que o estado da conta pede.
@@ -145,7 +161,7 @@ export async function adicionarCartao(
   const id = idDisponivel(limpo, idsUsados(cfg.instituicoes));
   const nova: Instituicao = { id, nome: limpo, metodos: [{ id, tipo: tipoMetodo(tipo) }] };
   snapshotHistorico();
-  await update(ref(db, caminho(uid)), {
+  await gravarCfg(uid, {
     contasCartoes: [...cfg.contasCartoes, id],
     [`tipoCartao/${id}`]: tipo,
     ...patchInstituicoes(cfg, [...cfg.instituicoes, nova], {
@@ -181,7 +197,7 @@ export async function adicionarMetodo(
     i.id === instituicaoId ? { ...i, metodos: [...(i.metodos ?? []), novoMetodo] } : i,
   );
   snapshotHistorico();
-  await update(ref(db, caminho(uid)), {
+  await gravarCfg(uid, {
     contasCartoes: [...cfg.contasCartoes, id],
     [`tipoCartao/${id}`]: tipo,
     ...patchInstituicoes(cfg, depois, {
@@ -209,7 +225,7 @@ async function definirDiaFatura(
   const valor = diaDeFatura(dia);
   const achado = localizarMetodo(cfg, metodoId);
   snapshotHistorico();
-  await update(ref(db, caminho(uid)), {
+  await gravarCfg(uid, {
     [`${campo}/${metodoId}`]: valor,
     ...(achado
       ? patchInstituicoes(
@@ -291,14 +307,19 @@ export async function renomearCartao(uid: string, cfg: ConfigConta, de: string, 
   );
   const depois = cfg.instituicoes.map((i) => (i.id === instituicao.id ? { ...i, nome } : i));
   snapshotHistorico();
-  await update(
-    ref(db, caminho(uid)),
+  await gravarCfg(
+    uid,
     patchInstituicoes(cfg, depois, { [`instituicoes/${instituicao.id}/nome`]: nome }),
   );
 }
 
 /** Renomeia a categoria na lista indicada, no visual (ícone/cor), no orçamento
- *  e em todo lançamento categorizado com o nome antigo. */
+ *  e em todo lançamento categorizado com o nome antigo.
+ *
+ *  As três cascatas de renomear (categoria, fonte, local) ficam FORA da caixa de saída da app
+ *  nativa: o pacote sai da lista de lançamentos que o ecrã vê agora, e reenviado horas depois
+ *  falharia os que outro aparelho criou entretanto, deixando nomes misturados. Pedem rede
+ *  (`exigirRede`) e escrevem direto. */
 export async function renomearCategoria(
   uid: string,
   cfg: ConfigConta,
@@ -307,6 +328,7 @@ export async function renomearCategoria(
   para: string,
 ) {
   const nome = validarNomeNovo(cfg[lista], de, para);
+  await exigirRede(uid);
   snapshotHistorico();
   await update(ref(db, raiz(uid)), patchRenomearCategoria(cfg, dadosDasStores(), lista, de, nome));
 }
@@ -314,6 +336,7 @@ export async function renomearCategoria(
 /** Renomeia a fonte de receita na lista, no visual e nas receitas. */
 export async function renomearFonte(uid: string, cfg: ConfigConta, de: string, para: string) {
   const nome = validarNomeNovo(cfg.fontesReceita, de, para);
+  await exigirRede(uid);
   snapshotHistorico();
   await update(ref(db, raiz(uid)), patchRenomearFonte(cfg, dadosDasStores(), de, nome));
 }
@@ -321,6 +344,7 @@ export async function renomearFonte(uid: string, cfg: ConfigConta, de: string, p
 /** Renomeia o local de carregamento na lista e nas cargas. */
 export async function renomearLocal(uid: string, cfg: ConfigConta, de: string, para: string) {
   const nome = validarNomeNovo(cfg.locaisCarregamento, de, para);
+  await exigirRede(uid);
   snapshotHistorico();
   await update(ref(db, raiz(uid)), patchRenomearLocal(cfg, dadosDasStores(), de, nome));
 }
@@ -348,7 +372,7 @@ export async function removerCartao(uid: string, cfg: ConfigConta, nome: string)
       : { [`instituicoes/${achado.instituicao.id}/metodos/${nome}`]: null }
     : {};
   snapshotHistorico();
-  await update(ref(db, caminho(uid)), {
+  await gravarCfg(uid, {
     contasCartoes: cfg.contasCartoes.filter((c) => c !== nome),
     [`tipoCartao/${nome}`]: null,
     [`diaVencimentoFatura/${nome}`]: null,
@@ -375,7 +399,7 @@ export async function adicionarItemLista(
   if (!nome) throw new Error("Nome vazio.");
   if (cfg[lista].includes(nome)) throw new Error("Já existe um item com esse nome.");
   snapshotHistorico();
-  await update(ref(db, caminho(uid)), { [lista]: [...cfg[lista], nome] });
+  await gravarCfg(uid, { [lista]: [...cfg[lista], nome] });
 }
 
 /** Remove um item de uma das listas configuráveis. Não apaga lançamentos
@@ -387,24 +411,24 @@ export async function removerItemLista(
   item: string,
 ) {
   snapshotHistorico();
-  await update(ref(db, caminho(uid)), { [lista]: cfg[lista].filter((x) => x !== item) });
+  await gravarCfg(uid, { [lista]: cfg[lista].filter((x) => x !== item) });
 }
 
 /** Ícone da categoria (item 19) — guarda o id do ícone do `lucide-react`
  *  (ex. "utensils"); `null` volta ao círculo sem ícone. */
 export async function definirIconeCategoria(uid: string, categoria: string, icone: string | null) {
   snapshotHistorico();
-  const r = ref(db, caminho(uid, `/categoriaIcone/${categoria}`));
-  if (icone === null || icone === "") await remove(r);
-  else await set(r, icone);
+  await gravarValorCfg(
+    uid,
+    `categoriaIcone/${categoria}`,
+    icone === null || icone === "" ? null : icone,
+  );
 }
 
 /** Cor da categoria (item 19) — `null` volta à cor automática do nome. */
 export async function definirCorCategoria(uid: string, categoria: string, cor: string | null) {
   snapshotHistorico();
-  const r = ref(db, caminho(uid, `/categoriaCor/${categoria}`));
-  if (cor === null || cor === "") await remove(r);
-  else await set(r, cor);
+  await gravarValorCfg(uid, `categoriaCor/${categoria}`, cor === null || cor === "" ? null : cor);
 }
 
 /** Cor central do app (destaque/positivo/negativo/alerta/roxo), por tema —
@@ -418,9 +442,7 @@ export async function definirCorApp(
   cor: string | null,
 ) {
   snapshotHistorico();
-  const r = ref(db, caminho(uid, `/coresApp/${tema}/${token}`));
-  if (cor === null || cor === "") await remove(r);
-  else await set(r, cor);
+  await gravarValorCfg(uid, `coresApp/${tema}/${token}`, cor === null || cor === "" ? null : cor);
 }
 
 /** Personalização do Copiloto — `null` apaga o nó inteiro.
@@ -430,17 +452,17 @@ export async function definirCorApp(
  *  o nome de alguém não pode ficar para trás porque uma das escritas falhou. */
 export async function definirPreferenciasCopiloto(uid: string, prefs: PreferenciasCopiloto | null) {
   snapshotHistorico();
-  const r = ref(db, caminho(uid, "/copiloto"));
-  if (prefs === null) await remove(r);
-  else await set(r, semIndefinidos(prefs));
+  await gravarValorCfg(uid, "copiloto", prefs === null ? null : semIndefinidos(prefs));
 }
 
 /** Teto de orçamento mensal por categoria (seção 4.8) — `null`/0 remove o teto. */
 export async function definirOrcamento(uid: string, categoria: string, valor: Cents | null) {
   snapshotHistorico();
-  const r = ref(db, caminho(uid, `/orcamentos/${categoria}`));
-  if (valor === null || valor === 0) await remove(r);
-  else await set(r, valor);
+  await gravarValorCfg(
+    uid,
+    `orcamentos/${categoria}`,
+    valor === null || valor === 0 ? null : valor,
+  );
 }
 
 /** Total que se planeia gastar por mês, somando tudo — o guarda-chuva por
@@ -449,9 +471,7 @@ export async function definirOrcamento(uid: string, categoria: string, valor: Ce
  *  e "não definido" é o que se quer dizer. */
 export async function definirOrcamentoTotal(uid: string, valor: Cents | null) {
   snapshotHistorico();
-  const r = ref(db, caminho(uid, "/orcamentoTotalMensal"));
-  if (valor === null || valor === 0) await remove(r);
-  else await set(r, valor);
+  await gravarValorCfg(uid, "orcamentoTotalMensal", valor === null || valor === 0 ? null : valor);
 }
 
 /** Saldo inicial da conta/cartão de débito — a base de onde o saldo atual soma
@@ -459,9 +479,7 @@ export async function definirOrcamentoTotal(uid: string, valor: Cents | null) {
  *  assumido quando não há nada guardado. */
 export async function definirSaldoInicial(uid: string, conta: string, valor: Cents) {
   snapshotHistorico();
-  const r = ref(db, caminho(uid, `/saldosIniciais/${conta}`));
-  if (valor === 0) await remove(r);
-  else await set(r, valor);
+  await gravarValorCfg(uid, `saldosIniciais/${conta}`, valor === 0 ? null : valor);
 }
 
 /** Override manual da fatura (seção 4.1) — `null` volta ao cálculo automático. */
@@ -472,7 +490,5 @@ export async function definirFaturaManual(
   valor: Cents | null,
 ) {
   snapshotHistorico();
-  const r = ref(db, caminho(uid, `/faturaManual/${cartao}/${mes}`));
-  if (valor === null) await remove(r);
-  else await set(r, valor);
+  await gravarValorCfg(uid, `faturaManual/${cartao}/${mes}`, valor);
 }

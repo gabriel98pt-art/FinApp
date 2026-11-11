@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { gravarComLimite } from "../services/gravarComLimite";
 import { capturarEstadoAtual, restaurarEstado } from "../services/historicoService";
 import {
   desfazer,
@@ -66,8 +67,8 @@ export const useHistoricoStore = create<HistoricoState>((set, get) => ({
     if (r.estado === null) return;
     set({ pilha: r.h });
     try {
-      await restaurarEstado(uid, r.estado);
-      mostrarToast("↩ Desfeito");
+      // Com limite de espera: sem rede (app nativa) o aviso não pode ficar à espera do servidor.
+      await gravarComLimite(uid, restaurarEstado(uid, r.estado), "↩ Desfeito");
     } catch {
       mostrarToast("Não foi possível desfazer.");
     }
@@ -80,8 +81,7 @@ export const useHistoricoStore = create<HistoricoState>((set, get) => ({
     if (r.estado === null) return;
     set({ pilha: r.h });
     try {
-      await restaurarEstado(uid, r.estado);
-      mostrarToast("↪ Refeito");
+      await gravarComLimite(uid, restaurarEstado(uid, r.estado), "↪ Refeito");
     } catch {
       mostrarToast("Não foi possível refazer.");
     }

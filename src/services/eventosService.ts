@@ -1,8 +1,9 @@
 // Persistência de eventos do calendário em users/{uid}/fin_v5/eventos.
 
-import { onValue, push, ref, remove, set } from "firebase/database";
+import { onValue, push, ref } from "firebase/database";
 import { db } from "./firebase";
 import { semIndefinidos } from "./lancamentosService";
+import { gravarValor } from "./outbox";
 import { snapshotHistorico } from "../stores/historicoStore";
 import type { EventoCalendario, Id } from "../types";
 
@@ -23,12 +24,13 @@ export function observarEventos(
 
 export async function criarEvento(uid: string, dados: Omit<EventoCalendario, "id">) {
   snapshotHistorico();
-  const novo = push(ref(db, caminho(uid)));
-  await set(novo, semIndefinidos(dados));
-  return novo.key!;
+  // O id nasce aqui, sem rede: reenviar o pacote nunca duplica o evento.
+  const id = push(ref(db, caminho(uid))).key!;
+  await gravarValor(uid, `eventos/${id}`, semIndefinidos(dados));
+  return id;
 }
 
 export async function removerEvento(uid: string, id: Id) {
   snapshotHistorico();
-  await remove(ref(db, caminho(uid, id)));
+  await gravarValor(uid, `eventos/${id}`, null);
 }

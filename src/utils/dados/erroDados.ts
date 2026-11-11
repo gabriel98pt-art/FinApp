@@ -24,3 +24,24 @@ export function mensagemDeErroDados(err: unknown, fallback: string): string {
   if (err instanceof Error && !temCodigoDoFirebase(err) && err.message) return err.message;
   return fallback;
 }
+
+/** Avisos fixos da caixa de saída (app nativa). */
+export const MSG_SEM_REDE = "Sem ligação. Esta ação precisa de rede.";
+export const MSG_PENDENTE = "Guardado no telemóvel. Será enviado quando houver rede.";
+export const MSG_RECUSADO = "O servidor recusou este registo. Ficou guardado no telemóvel.";
+
+/** `.code` do SDK sem maiúsculas nem separadores (`PERMISSION_DENIED` e `permission-denied` dão o mesmo). */
+function codigoDe(err: Error): string {
+  const code = (err as { code?: unknown }).code;
+  return typeof code === "string" ? code.toLowerCase().replace(/[^a-z]/g, "") : "";
+}
+
+/** Recusas que repetir a escrita nunca resolve. Um erro sem código do SDK é validação síncrona
+ *  (chave inválida, NaN); `toobig` é dado grande demais. `permission_denied` só conta com a
+ *  sessão do dono da escrita (`sessaoDoDono`): com o token expirado, ou depois de sair da conta,
+ *  também chega como recusa e a escrita ainda pode valer. Qualquer outro código é transitório. */
+export function recusaDefinitiva(err: unknown, sessaoDoDono: boolean): boolean {
+  if (!(err instanceof Error) || !temCodigoDoFirebase(err)) return true;
+  const codigo = codigoDe(err);
+  return codigo === "toobig" || (codigo === "permissiondenied" && sessaoDoDono);
+}

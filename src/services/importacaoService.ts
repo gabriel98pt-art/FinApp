@@ -2,8 +2,9 @@
 // update() atômico. Nada é gravado sem essa chamada explícita — a tela de
 // Importar só manipula estado local até o usuário confirmar.
 
-import { push, ref, update } from "firebase/database";
+import { push, ref } from "firebase/database";
 import { db } from "./firebase";
+import { gravarPatch } from "./outbox";
 import {
   atualizarDespesaFixa,
   criarTransferencia,
@@ -284,10 +285,14 @@ export async function confirmarImportacao(
     }
   }
 
-  if (Object.keys(atualizacoes).length > 0) await update(ref(db, raiz), atualizacoes);
+  // Todas as gravações são pedidas ANTES de esperar por qualquer uma: na app nativa cada uma fica
+  // guardada na caixa de saída no instante em que é pedida, por isso fechar a app (ou perder a
+  // rede) a meio não deixa metade do extrato por gravar. A ordem da fila é a ordem dos pedidos.
+  const envios: Promise<unknown>[] = [];
+  if (Object.keys(atualizacoes).length > 0) envios.push(gravarPatch(uid, atualizacoes));
   await comHistoricoSuprimido(async () => {
-    for (const dados of cargas) await criarCarga(uid, dados);
-    for (const dados of transferencias) await criarTransferencia(uid, dados);
+    for (const dados of cargas) envios.push(criarCarga(uid, dados));
+    for (const dados of transferencias) envios.push(criarTransferencia(uid, dados));
     // Pagamento de fatura vai pelo MESMO caminho do pagamento feito à mão na
     // aba Cartões: cria o lançamento com origem "fat" (fora dos totais de
     // despesa — a compra já contou quando aconteceu), acrescenta o pagamento
@@ -295,24 +300,27 @@ export async function confirmarImportacao(
     // ciclo. Nada disso é reescrito aqui.
     for (const p of pagamentos) {
       const ctx = contextoFaturas!;
-      await pagarFatura(uid, {
-        cartao: p.cartao,
-        mes: p.mes,
-        valor: p.valor,
-        de: p.de,
-        data: p.data,
-        pagamentosAtuais: pagamentosDaFatura(ctx.faturasPagas?.[p.cartao]?.[p.mes]),
-        devido: calcularFaturaAutomatica(
-          p.cartao,
-          p.mes,
-          ctx.dados,
-          ctx.diaFechamentoFatura?.[p.cartao],
-        ),
-        parcelas: ctx.parcelas,
-        despesas: ctx.dados.despesasCorrentes,
-      });
+      envios.push(
+        pagarFatura(uid, {
+          cartao: p.cartao,
+          mes: p.mes,
+          valor: p.valor,
+          de: p.de,
+          data: p.data,
+          pagamentosAtuais: pagamentosDaFatura(ctx.faturasPagas?.[p.cartao]?.[p.mes]),
+          devido: calcularFaturaAutomatica(
+            p.cartao,
+            p.mes,
+            ctx.dados,
+            ctx.diaFechamentoFatura?.[p.cartao],
+          ),
+          parcelas: ctx.parcelas,
+          despesas: ctx.dados.despesasCorrentes,
+        }),
+      );
     }
   });
+  await Promise.all(envios);
   return (
     Object.keys(atualizacoes).length + cargas.length + transferencias.length + pagamentos.length
   );
@@ -342,40 +350,45 @@ export async function apagarExistentes(
   despesas: DespesaCorrente[],
 ) {
   const feitos = new Set<string>();
+  // Pedidos todos antes de esperar por qualquer um (ver `confirmarImportacao`).
+  const envios: Promise<unknown>[] = [];
   for (const ex of existentes) {
     const chave = `${ex.origem}:${ex.id}:${ex.mes ?? ""}`;
     if (feitos.has(chave)) continue;
     feitos.add(chave);
     switch (ex.origem) {
       case "receita":
-        await removerReceita(uid, ex.id);
+        envios.push(removerReceita(uid, ex.id));
         break;
       case "despesa":
-        await removerDespesa(uid, ex.id);
+        envios.push(removerDespesa(uid, ex.id));
         break;
       case "carga":
-        await removerCarga(uid, ex.id);
+        envios.push(removerCarga(uid, ex.id));
         break;
       case "despesaVeiculo":
-        await removerDespesaVeiculo(uid, ex.id);
+        envios.push(removerDespesaVeiculo(uid, ex.id));
         break;
       case "transferencia":
-        await removerTransferencia(uid, ex.id);
+        envios.push(removerTransferencia(uid, ex.id));
         break;
       case "despesaFixa": {
         const fixa = despesasFixas.find((f) => f.id === ex.id);
         if (!fixa || !ex.mes) break;
-        await atualizarDespesaFixa(uid, {
-          ...fixa,
-          pagoPorMes: { ...fixa.pagoPorMes, [ex.mes]: false },
-        });
+        envios.push(
+          atualizarDespesaFixa(uid, {
+            ...fixa,
+            pagoPorMes: { ...fixa.pagoPorMes, [ex.mes]: false },
+          }),
+        );
         for (const espelho of despesas.filter(
           (d) => d.origem === "fixa" && d.fixaId === fixa.id && d.fixaMes === ex.mes,
         )) {
-          await removerDespesa(uid, espelho.id);
+          envios.push(removerDespesa(uid, espelho.id));
         }
         break;
       }
     }
   }
+  await Promise.all(envios);
 }
