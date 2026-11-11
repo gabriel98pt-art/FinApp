@@ -46,7 +46,7 @@ Esforço: P pequeno, M médio, G grande. Cada fase passa pelo revisor, pelas 4 v
 - **P2b Caixa de saída durável (M). FEITA (11/11/2026), ver `docs/movel.md`.** Reaproveitar `outbox.ts`, `gravarComLimite.ts` e `plataformaOutbox.ts` da TVDE Pro, com MMKV e AppState. Os serviços de registo enviam um pacote por um único ponto de entrada. Fora da fila: `contribuirFundo`, lista da configuração, restaurar cópias, mudar nomes (pedem rede, com aviso). Desfazer/refazer e importação passam pela mesma fila.
   - Feito quando: um registo feito sem rede e com a app fechada aparece na conta ao voltar a rede, sem duplicar; recusa definitiva vai para quarentena; testes da fila passam.
   - Depende de: P2. Bloqueia P4 e P12.
-- **P3 Estrutura e ecrãs de leitura (G).** Abas, Mais, cabeçalho com seletor de mês, Início, Receitas, Despesas, Calendário e o sino de notificações.
+- **P3 Estrutura e ecrãs de leitura (G). FEITA (11/11/2026), ver `docs/movel.md`.** Abas, Mais, cabeçalho com seletor de mês, Início, Receitas, Despesas, Calendário e o sino de notificações.
   - Feito quando: na mesma conta, lado a lado com a web, uma lista de 20 números confere.
   - OBRIGATÓRIO (revisão da P2b): mostrar FORA do modo de desenvolvimento quantos registos faltam enviar e o que está em quarentena (`contarPendentes`, `lerQuarentena`), com «Tentar de novo» e «Descartar». Hoje a quarentena só aparece em `movel/prova/CaixaDeSaida.tsx`, e só em desenvolvimento. Ajustar a mensagem `MSG_RECUSADO` (`src/utils/dados/erroDados.ts`) para apontar para esse ecrã. Antes de «Sair» da conta, avisar se há pacotes por enviar.
   - Depende de: P2.

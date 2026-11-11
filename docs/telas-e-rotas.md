@@ -23,6 +23,10 @@ Escrito a partir da leitura do código. Se divergir do código, vale o código: 
 - `NAV_MOBILE_ESQUERDA`: Início, Receitas. `NAV_MOBILE_DIREITA`: Despesas. O «+» central e o «Mais» não são abas.
 - `ABAS_MENU_MAIS` (folha «Mais»): Cartões, Planejamento, Análise, Veículo, TVDE, Definições.
 
+## App nativa (`movel/`, P3)
+
+A app nativa tem a mesma navegação com expo-router: `movel/app/(abas)/` (`index`, `receitas`, `despesas`, `planeamento`, `cartoes`, `analise`, `veiculo`, `tvde`, `definicoes`, `caixa`), barra própria (Início, Receitas, «+», Despesas, Mais) e o mesmo «Mais». Nesta fase só Início, Receitas, Despesas e o Calendário (aba do Planeamento) têm conteúdo, e só de leitura; Cartões, Análise, Veículo e TVDE dizem «Em breve». A caixa de saída (Definições, Caixa de saída) é nova na nativa. Detalhes em `movel.md`.
+
 ## Rotas
 
 Todas dentro de `<Route element={<AppShell />}>`.

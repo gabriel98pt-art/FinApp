@@ -9,6 +9,16 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: fase P3, estrutura e ecrãs de leitura)
+
+- A app nativa já tem a casca de verdade: cabeçalho com a foto de perfil, o seletor de mês e o sino dos lembretes; barra de abas flutuante (Início, Receitas, botão +, Despesas, Mais); e o «Mais» com Cartões, Planeamento, Análise, Veículo, TVDE e Definições (Veículo e TVDE só aparecem se estiverem ligados). O botão + abre por agora só um aviso de que o registo chega numa próxima fase: não grava nada.
+- Já se podem ver, só para ler, o Início, as Receitas, as Despesas (correntes e fixas) e o Calendário (dentro do Planeamento). Os números vêm das mesmas contas da web. Para isso, as contas que a web fazia dentro das páginas passaram a funções próprias, com testes, sem mexer em nada na web. Cartões, Análise, Veículo, TVDE, Orçamento e Metas dizem «Em breve».
+- A caixa de saída passa a ver-se fora do modo de desenvolvimento: uma faixa amarela diz quantos registos faltam enviar e quantos o servidor recusou, e em Definições, Caixa de saída, cada recusado tem «Tentar de novo» e «Descartar» (pede confirmação). A mensagem de recusa aponta para esse ecrã. Ao sair da conta a app avisa se há registos por enviar.
+- Conferência com a web: um teste com uma conta de exemplo confirma ~30 números dos ecrãs (resultado do mês, receitas, despesas, a pagar, categorias, médias, variações, dias do calendário) contra as contas da web escritas à mão.
+- Fica por decidir: a web escreve «Planejamento» e a nativa «Planeamento»; o olho do modo discreto do cabeçalho espera pela gravação (P9).
+
+---
+
 ## 11/11/2026 (app nativa: fase P2b, caixa de saída durável)
 
 - Na app nativa, cada registo que se grava (despesa, receita, parcela, veículo, TVDE, fundo, evento, configuração, desfazer e importação) fica primeiro guardado no telemóvel e só depois vai ao servidor. Se não houver rede, ou se a app fechar a meio, o registo espera guardado e segue sozinho quando houver ligação, uma só vez (o identificador nasce no telemóvel, por isso reenviar nunca duplica).
