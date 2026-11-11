@@ -1,6 +1,6 @@
-import EcraEmBreve from "../../ecras/EcraEmBreve";
+import EcraCartoes from "../../ecras/EcraCartoes";
 import { useRecuoSobBarra } from "../../componentes/BarraAbas";
 
 export default function Rota() {
-  return <EcraEmBreve titulo="Cartões" recuo={useRecuoSobBarra()} />;
+  return <EcraCartoes recuo={useRecuoSobBarra()} />;
 }
