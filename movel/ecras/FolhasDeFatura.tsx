@@ -187,8 +187,6 @@ export function FolhaValorManual({
             </Text>
             <View
               style={{
-                minHeight: alvo,
-                justifyContent: "center",
                 paddingHorizontal: espaco.bloco,
                 borderWidth: 1,
                 borderRadius: raio.pequeno,
@@ -202,7 +200,8 @@ export function FolhaValorManual({
                 placeholder="automático"
                 accessibilityLabel="Valor manual"
                 disabled={ocupado}
-                estilo={{ fontSize: letra.titulo }}
+                // Altura fixa de 44 e sem folga em cima e em baixo: o texto fica centrado e inteiro.
+                estilo={{ fontSize: letra.titulo, height: alvo, paddingVertical: 0 }}
               />
             </View>
           </View>
