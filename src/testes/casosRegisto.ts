@@ -10,7 +10,6 @@
 import {
   MSG_BLOQUEIO_FATURA,
   MSG_BLOQUEIO_PARCELA,
-  MSG_BLOQUEIO_RECON,
   MSG_BLOQUEIO_REEMBOLSO,
 } from "../utils/lancamentos/montarRegisto";
 
@@ -265,13 +264,12 @@ export interface CasoEdicao {
 }
 
 /** Apagar a partir de uma linha da lista. `pacote` é o que se grava; `bloqueado` é o aviso da
- *  nativa, sem nada gravado (o `webDiverge` diz onde a web faz outra coisa, de propósito). */
+ *  nativa, sem nada gravado (igual à web). */
 export interface CasoApagar {
   nome: string;
   tipo: "despesa" | "receita";
   antes: Record<string, unknown>;
   esperado: { pacote: Record<string, unknown> } | { bloqueado: string };
-  webDiverge?: string;
 }
 
 const edicao = (
@@ -479,18 +477,22 @@ export const CASOS_APAGAR: CasoApagar[] = [
     esperado: { bloqueado: MSG_BLOQUEIO_PARCELA },
   },
   {
-    nome: "apagar um ajuste de reconciliação é bloqueado na nativa",
+    nome: "apagar um ajuste de reconciliação segue como na web",
     tipo: "despesa",
     antes: { ...antesDespesa, origem: "recon" },
-    esperado: { bloqueado: MSG_BLOQUEIO_RECON },
-    webDiverge: "a web apaga-o (sem trava); a nativa barra de propósito",
+    esperado: { pacote: { [caminhoDespesa]: null } },
   },
   {
-    nome: "apagar um ajuste de reconciliação de receita é bloqueado na nativa",
+    nome: "apagar um ajuste de reconciliação de receita segue como na web",
     tipo: "receita",
     antes: { ...antesReceita, origem: "recon" },
-    esperado: { bloqueado: MSG_BLOQUEIO_RECON },
-    webDiverge: "a web apaga-o (sem trava); a nativa barra de propósito",
+    esperado: { pacote: { [caminhoReceita]: null } },
+  },
+  {
+    nome: "apagar um reembolso segue como na web",
+    tipo: "despesa",
+    antes: { ...antesDespesa, valor: -500, origem: "reemb" },
+    esperado: { pacote: { [caminhoDespesa]: null } },
   },
 ];
 

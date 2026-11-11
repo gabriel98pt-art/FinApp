@@ -79,18 +79,17 @@ export type ResultadoEdicao =
   | { ok: true; tipo: "receita"; registo: Receita }
   | { ok: false; erro: string };
 
-export const MSG_BLOQUEIO_FATURA = "Pagamento de fatura — trate disto no ecrã Cartões.";
-export const MSG_BLOQUEIO_PARCELA = "Lançamento de parcela — trate disto no ecrã Cartões.";
+export const MSG_BLOQUEIO_FATURA = "Isto edita-se em Cartões. Por agora, use a versão web.";
+export const MSG_BLOQUEIO_PARCELA = "Isto edita-se em Cartões. Por agora, use a versão web.";
 export const MSG_BLOQUEIO_REEMBOLSO =
   "Reembolso — a edição ainda não está nesta app. Use a versão web.";
-export const MSG_BLOQUEIO_RECON = "Ajuste de reconciliação — não se apaga aqui.";
 
 /** O que NÃO se edita nem apaga a partir de uma linha da lista (texto a mostrar), ou `null` se
  *  pode. Pagamentos de fatura e de parcela pertencem a Cartões: mexer-lhes aqui desalinharia o
  *  que os gerou (a web trava-os da mesma maneira; ali o de parcela deixa trocar o cartão, o que
  *  aqui espera por Cartões). Reembolso (valor negativo, `origem` e `reembolsoDeId`) só se edita
- *  quando a nativa tiver o seu seletor. Apagar um ajuste `recon` fica barrado na nativa (a web
- *  deixa): mexe nos saldos sem a pessoa o ver. */
+ *  quando a nativa tiver o seu seletor (P4d). Apagar reembolso e ajuste `recon` pode-se, como na
+ *  web. O texto de fatura e parcela é honesto: Cartões da nativa ainda é «Em breve» (P5). */
 export function bloqueioDeAcao(
   item: { origem?: OrigemLancamento },
   acao: "editar" | "apagar",
@@ -98,7 +97,6 @@ export function bloqueioDeAcao(
   if (item.origem === "fat") return MSG_BLOQUEIO_FATURA;
   if (item.origem === "parc") return MSG_BLOQUEIO_PARCELA;
   if (acao === "editar" && item.origem === "reemb") return MSG_BLOQUEIO_REEMBOLSO;
-  if (acao === "apagar" && item.origem === "recon") return MSG_BLOQUEIO_RECON;
   return null;
 }
 

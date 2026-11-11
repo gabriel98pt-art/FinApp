@@ -291,11 +291,11 @@ describe("bloqueioDeAcao", () => {
     }
   });
 
-  test("reembolso só barra a edição; recon só barra o apagar", () => {
+  test("reembolso só barra a edição; o ajuste recon edita-se e apaga-se, como na web", () => {
     expect(bloqueioDeAcao({ origem: "reemb" }, "editar")).not.toBeNull();
     expect(bloqueioDeAcao({ origem: "reemb" }, "apagar")).toBeNull();
     expect(bloqueioDeAcao({ origem: "recon" }, "editar")).toBeNull();
-    expect(bloqueioDeAcao({ origem: "recon" }, "apagar")).not.toBeNull();
+    expect(bloqueioDeAcao({ origem: "recon" }, "apagar")).toBeNull();
   });
 
   test("sem origem, ou com a de uma fixa, pode-se tudo", () => {
