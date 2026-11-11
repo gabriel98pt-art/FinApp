@@ -1,0 +1,334 @@
+import { useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { CloudOff, Pencil, Plus, Trash2, type LucideIcon } from "lucide-react-native";
+import type { Cents, Currency, Id, IsoDate } from "@partilhado/types";
+import { formatMoney } from "@partilhado/utils/dinheiro/money";
+import { agruparPorDia, rotuloDoDia } from "@partilhado/utils/lancamentos/agruparPorDia";
+import { total as somar } from "@partilhado/utils/lancamentos/calculos";
+import { espaco, letra, useTema } from "../tema";
+import { estiloVidro, numeros } from "./base";
+import Botao from "./Botao";
+import EstadoVazio from "./EstadoVazio";
+import { EsqueletoLista, EsqueletoRegiao } from "./Esqueleto";
+import IconeLinha from "./IconeLinha";
+import MenuAcoesItem from "./MenuAcoesItem";
+
+/** Itens por «página». Mesmo valor da web (`DC_PGS`); aqui cada «Ver mais» acrescenta uma. */
+export const ITENS_POR_PAGINA = 15;
+
+export interface ItemLista {
+  id: Id;
+  descricao: string;
+  valor: Cents;
+  data: IsoDate;
+  /** Fonte (receita) ou categoria (despesa), já com a nota quando existe. */
+  etiqueta: string;
+  /** Nome puro da categoria ou fonte, só para o ícone: sem a nota. */
+  categoria?: string;
+  /** Terceira linha: hoje só a conta do líquido quando a despesa tem reembolso. */
+  sub?: string;
+  /** A linha aparece na lista mas não conta nos totais (pagamento de fatura, espelho de
+   *  parcela). O total do dia também a deixa de fora, para bater com o do rodapé. */
+  foraDoTotal?: boolean;
+}
+
+function dataCurta(data: IsoDate): string {
+  return `${data.slice(8, 10)}/${data.slice(5, 7)}`;
+}
+
+/** Quanto a lista mostra com `pagina` «páginas» abertas. */
+export function itensVisiveis<T>(itens: T[], paginas: number): T[] {
+  return itens.slice(0, paginas * ITENS_POR_PAGINA);
+}
+
+/** Uma linha: tocar abre o menu de ações (Editar e Apagar), nunca vai direto ao formulário. */
+function LinhaLancamento({
+  item,
+  tom,
+  moeda,
+  comData,
+  aoEditar,
+  aoExcluir,
+}: {
+  item: ItemLista;
+  tom: "verde" | "vermelho";
+  moeda: Currency;
+  /** Mostra a data na linha. Num bloco de um dia o cabeçalho já a diz. */
+  comData: boolean;
+  aoEditar: (id: Id) => void;
+  aoExcluir: (id: Id) => void;
+}) {
+  const tema = useTema();
+  const [menuAberto, setMenuAberto] = useState(false);
+  // O sinal e a cor são POR ITEM, não pelo `tom` da lista: um reembolso é uma despesa de valor
+  // negativo, dinheiro que VOLTOU (verde e com «+»), e o módulo evita o menos duplicado.
+  const entrada = item.valor < 0 ? true : tom === "verde";
+  const valor = `${entrada ? "+" : ""}${formatMoney(Math.abs(item.valor), moeda)}`;
+  const detalhe = `${comData ? `${dataCurta(item.data)} · ` : ""}${item.etiqueta}`;
+
+  return (
+    <View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${item.descricao}, ${detalhe}, ${valor}`}
+        accessibilityHint="Abre as ações"
+        onPress={() => setMenuAberto(true)}
+        style={({ pressed }) => ({
+          minHeight: 54,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: espaco.bloco,
+          opacity: pressed ? 0.6 : 1,
+        })}
+      >
+        <IconeLinha categoria={item.categoria} entrada={entrada} />
+        <View style={{ flex: 1, gap: 1 }}>
+          <Text
+            numberOfLines={2}
+            style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "500" }}
+          >
+            {item.descricao}
+          </Text>
+          <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{detalhe}</Text>
+          {item.sub !== undefined && (
+            <Text style={{ color: tema.verde, fontSize: letra.rotulo, ...numeros }}>
+              {item.sub}
+            </Text>
+          )}
+        </View>
+        {/* Só o dinheiro que entra leva sinal e verde: a saída é o valor simples. */}
+        <Text
+          style={{
+            color: entrada ? tema.verde : tema.texto,
+            fontSize: letra.titulo,
+            fontWeight: "600",
+            ...numeros,
+          }}
+        >
+          {valor}
+        </Text>
+      </Pressable>
+
+      <MenuAcoesItem
+        aberta={menuAberto}
+        aoFechar={() => setMenuAberto(false)}
+        titulo={item.descricao}
+        acoes={[
+          { rotulo: "Editar", Icone: Pencil, aoTocar: () => aoEditar(item.id) },
+          { rotulo: "Apagar", Icone: Trash2, aoTocar: () => aoExcluir(item.id), tom: "perigo" },
+        ]}
+      />
+    </View>
+  );
+}
+
+/** Fio fino entre linhas, começando depois do ícone (32 + 12). */
+function Fio() {
+  const tema = useTema();
+  return <View style={{ height: 1, marginLeft: 44, backgroundColor: tema.separador }} />;
+}
+
+/** Lista de lançamentos (porte de `src/components/ListaLancamentos.tsx`): um cartão de vidro
+ *  com o título e o «+», as linhas, o «Ver mais» e o rodapé de total. Sem paginador: o ecrã
+ *  rola, e cada «Ver mais» mostra mais 15. */
+export default function ListaLancamentos({
+  titulo,
+  itens,
+  carregado,
+  tom,
+  vazio,
+  vazioSub,
+  vazioIcone,
+  moeda,
+  aoAdicionar,
+  aoEditar,
+  aoExcluir,
+  rotuloTotal = "Total",
+  total,
+  erro = false,
+  agruparPorDia: agrupar = false,
+}: {
+  /** Sem título, o cartão nasce sem cabeçalho (quem chama já mostrou o contexto). */
+  titulo?: string;
+  itens: ItemLista[];
+  carregado: boolean;
+  tom: "verde" | "vermelho";
+  vazio: string;
+  vazioSub?: string;
+  vazioIcone: LucideIcon;
+  moeda: Currency;
+  aoAdicionar: () => void;
+  aoEditar: (id: Id) => void;
+  /** Quem chama decide se confirma antes: aqui só se passa o id. */
+  aoExcluir: (id: Id) => void;
+  /** A sincronização caiu. Com itens em mão continuam a mostrar-se, com o aviso por cima; sem
+   *  itens, o aviso ocupa o lugar do estado vazio, que aqui mentiria. */
+  erro?: boolean;
+  /** Texto do rodapé de total («Total julho 2026»). */
+  rotuloTotal?: string;
+  /** Total do rodapé quando não é a soma das linhas (Despesas mostra itens que não contam). */
+  total?: Cents;
+  /** A lista está ordenada por data: separa-a em blocos de um dia, com o total do dia. */
+  agruparPorDia?: boolean;
+}) {
+  const tema = useTema();
+  const [paginas, setPaginas] = useState(1);
+
+  // O total é sempre de TODOS os itens recebidos (o mês inteiro), nunca só dos visíveis.
+  const totalGeral = total ?? somar(itens);
+  const visiveis = itensVisiveis(itens, paginas);
+
+  const linha = (comData: boolean) => (item: ItemLista) => (
+    <LinhaLancamento
+      key={item.id}
+      item={item}
+      tom={tom}
+      moeda={moeda}
+      comData={comData}
+      aoEditar={aoEditar}
+      aoExcluir={aoExcluir}
+    />
+  );
+  const comFios = (linhas: React.ReactElement[]) =>
+    linhas.flatMap((l, i) => (i === 0 ? [l] : [<Fio key={`fio-${l.key}`} />, l]));
+
+  const aviso = (
+    <View
+      accessible
+      accessibilityRole="alert"
+      style={{ flexDirection: "row", alignItems: "center", gap: espaco.medio, paddingVertical: 8 }}
+    >
+      <CloudOff size={15} color={tema.amarelo} />
+      <Text style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}>
+        Não foi possível sincronizar. Os dados podem estar desatualizados.
+      </Text>
+    </View>
+  );
+
+  return (
+    <View style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}>
+      {titulo && (
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            minHeight: 32,
+          }}
+        >
+          <Text
+            accessibilityRole="header"
+            style={{
+              color: tema.texto,
+              fontSize: letra.cabecalho,
+              fontWeight: "600",
+              letterSpacing: -0.25,
+            }}
+          >
+            {titulo}
+          </Text>
+          <Botao
+            variante="secundario"
+            tamanho="pequeno"
+            soIcone
+            accessibilityLabel="Registar"
+            aoTocar={aoAdicionar}
+          >
+            <Plus size={18} color={tema.destaqueTexto} />
+          </Botao>
+        </View>
+      )}
+
+      {erro && itens.length > 0 && aviso}
+
+      {erro && itens.length === 0 ? (
+        aviso
+      ) : !carregado ? (
+        <EsqueletoRegiao rotulo="lançamentos">
+          <EsqueletoLista />
+        </EsqueletoRegiao>
+      ) : itens.length === 0 ? (
+        <EstadoVazio Icone={vazioIcone} mensagem={vazio} sub={vazioSub} />
+      ) : (
+        <>
+          {agrupar ? (
+            <View style={{ gap: 22 }}>
+              {agruparPorDia(visiveis).map((g) => {
+                const contam = g.itens.filter((i) => !i.foraDoTotal);
+                return (
+                  <View key={g.dia} style={{ gap: 4 }}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 10,
+                        minHeight: 24,
+                      }}
+                    >
+                      <Text
+                        accessibilityRole="header"
+                        style={{
+                          color: tema.textoSuave,
+                          fontSize: letra.rotulo,
+                          fontWeight: "600",
+                        }}
+                      >
+                        {rotuloDoDia(g.dia)}
+                      </Text>
+                      {/* Um movimento só: o total repetiria o valor da linha. Conta-se só o que
+                          entra no total: um dia de espelhos daria «€ 0,00» ao lado de linhas
+                          com valor. */}
+                      {contam.length >= 2 && (
+                        <Text
+                          style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}
+                        >
+                          {formatMoney(somar(contam), moeda)}
+                        </Text>
+                      )}
+                    </View>
+                    {comFios(g.itens.map(linha(false)))}
+                  </View>
+                );
+              })}
+            </View>
+          ) : (
+            <View>{comFios(visiveis.map(linha(true)))}</View>
+          )}
+
+          {visiveis.length < itens.length && (
+            <Botao variante="neutro" tamanho="pequeno" aoTocar={() => setPaginas(paginas + 1)}>
+              Ver mais
+            </Botao>
+          )}
+
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 10,
+              paddingTop: 10,
+              borderTopWidth: 1,
+              borderTopColor: tema.separador,
+            }}
+          >
+            <Text style={{ color: tema.textoSuave, fontSize: letra.corpo, fontWeight: "600" }}>
+              {rotuloTotal}
+            </Text>
+            <Text
+              style={{
+                color: tom === "verde" ? tema.verde : tema.texto,
+                fontSize: letra.titulo,
+                fontWeight: "600",
+                ...numeros,
+              }}
+            >
+              {formatMoney(totalGeral, moeda)}
+            </Text>
+          </View>
+        </>
+      )}
+    </View>
+  );
+}

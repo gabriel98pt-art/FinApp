@@ -1,0 +1,58 @@
+import { fireEvent, render, screen } from "@testing-library/react-native";
+import { useThemeStore } from "@partilhado/stores/themeStore";
+import { claro, escuro } from "../tema";
+import KpiCard, { corDoTom, VALOR_DISCRETO } from "./KpiCard";
+
+describe("corDoTom", () => {
+  it("cada tom tem a sua cor, em claro e em escuro", () => {
+    for (const t of [claro, escuro]) {
+      expect(corDoTom(t, "neutro")).toBe(t.texto);
+      expect(corDoTom(t, "acento")).toBe(t.destaqueTexto);
+      expect(corDoTom(t, "verde")).toBe(t.verde);
+      expect(corDoTom(t, "vermelho")).toBe(t.vermelho);
+      expect(corDoTom(t, "amarelo")).toBe(t.amarelo);
+      expect(corDoTom(t, "tvde")).toBe(t.tvde);
+    }
+  });
+});
+
+describe("KpiCard", () => {
+  beforeEach(() => useThemeStore.setState({ theme: "light" }));
+
+  it("mostra rótulo, detalhe e valor; o nome acessível junta rótulo e valor", async () => {
+    await render(<KpiCard rotulo="Despesas" sub="12 lançamentos" valor="€ 1.830,40" />);
+    expect(screen.getByText("Despesas")).toBeTruthy();
+    expect(screen.getByText("12 lançamentos")).toBeTruthy();
+    expect(screen.getByLabelText("Despesas: € 1.830,40")).toBeTruthy();
+  });
+
+  it("o valor leva a cor do tom", async () => {
+    await render(<KpiCard rotulo="Receitas" valor="€ 10,00" tom="verde" />);
+    expect(screen.getByText("€ 10,00")).toHaveStyle({ color: claro.verde });
+  });
+
+  it("modo discreto esconde o valor e o detalhe, mas não o rótulo", async () => {
+    await render(<KpiCard rotulo="Saldo" sub="€ 5,00 hoje" valor="€ 619,60" discreto />);
+    expect(screen.queryByText("€ 619,60")).toBeNull();
+    expect(screen.queryByText("€ 5,00 hoje")).toBeNull();
+    expect(screen.getAllByText(VALOR_DISCRETO)).toHaveLength(2);
+    expect(screen.getByText("Saldo")).toBeTruthy();
+    expect(screen.getByLabelText("Saldo: valor oculto")).toBeTruthy();
+  });
+
+  it("com aoClicar é um botão com pelo menos 44 de altura; sem ele não é", async () => {
+    const aoClicar = jest.fn();
+    await render(<KpiCard rotulo="Fatura" valor="€ 1,00" aoClicar={aoClicar} />);
+    const botao = screen.getByRole("button", { name: "Fatura: € 1,00" });
+    expect(botao).toHaveStyle({ minHeight: 44 });
+    await fireEvent.press(botao);
+    expect(aoClicar).toHaveBeenCalledTimes(1);
+    await render(<KpiCard rotulo="Fatura" valor="€ 1,00" />);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("o valor nunca quebra em duas linhas", async () => {
+    await render(<KpiCard rotulo="Total" valor="€ 1.234.567,89" />);
+    expect(screen.getByText("€ 1.234.567,89").props.numberOfLines).toBe(1);
+  });
+});

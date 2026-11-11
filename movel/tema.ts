@@ -136,6 +136,20 @@ export const letra = {
   titulo: 15,
   cabecalho: 17,
   destaque: 20,
+  /** Largetitle (34, negrito) do título de página e 2,5rem do número de `CampoValorDestaque`:
+   *  os dois tamanhos que o CSS usa fora da escala de 6. */
+  pagina: 34,
+  numero: 40,
+} as const;
+
+/** Espaçamentos que o CSS repete: margem lateral da página (16), espaço entre secções
+ *  (16 no telemóvel), entre linhas de um bloco (8 e 12). */
+export const espaco = {
+  pequeno: 4,
+  medio: 8,
+  bloco: 12,
+  margem: 16,
+  secao: 24,
 } as const;
 
 /** Raios `--r-*`. */
@@ -158,6 +172,13 @@ export const duracao = {
   entrada: 450,
   mola: 500,
   entradaGrande: 500,
+} as const;
+
+/** `motion.css`: mola crítica de resposta 0,35 s (rigidez (2π/0,35)², amortecimento
+ *  2√rigidez), sem ressalto; `salto` (amortecimento menor) só para gestos com momentum. */
+export const mola = {
+  padrao: { stiffness: 322, damping: 35.9, mass: 1 },
+  salto: { stiffness: 322, damping: 28.7, mass: 1 },
 } as const;
 
 /** A escolha manual (themeStore) manda; "system" segue o aparelho (claro por omissão). */

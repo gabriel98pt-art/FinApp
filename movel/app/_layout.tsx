@@ -2,6 +2,7 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useSyncConta } from "@partilhado/hooks/useSyncConta";
+import Toast from "../componentes/Toast";
 import { useTema } from "../tema";
 
 export default function Layout() {
@@ -14,6 +15,7 @@ export default function Layout() {
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: tema.fundo } }}
       />
+      <Toast />
     </SafeAreaProvider>
   );
 }

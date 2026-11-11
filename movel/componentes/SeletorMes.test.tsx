@@ -1,0 +1,55 @@
+import { fireEvent, render, screen } from "@testing-library/react-native";
+import SeletorMes from "./SeletorMes";
+
+describe("SeletorMes", () => {
+  it("mostra o mês por extenso", async () => {
+    await render(<SeletorMes mes="2026-07" aoMudar={() => {}} />);
+    expect(screen.getByText("julho 2026")).toBeTruthy();
+  });
+
+  it("as setas passam ao mês anterior e ao seguinte, também na virada do ano", async () => {
+    const aoMudar = jest.fn();
+    await render(<SeletorMes mes="2026-01" aoMudar={aoMudar} />);
+    await fireEvent.press(screen.getByRole("button", { name: "Mês anterior" }));
+    expect(aoMudar).toHaveBeenLastCalledWith("2025-12");
+    await fireEvent.press(screen.getByRole("button", { name: "Mês seguinte" }));
+    expect(aoMudar).toHaveBeenLastCalledWith("2026-02");
+  });
+
+  it("tocar no nome abre os 12 meses do ano e escolher um muda o mês", async () => {
+    const aoMudar = jest.fn();
+    await render(<SeletorMes mes="2026-07" aoMudar={aoMudar} />);
+    await fireEvent.press(screen.getByRole("button", { name: /Mês exibido: julho 2026/ }));
+    expect(screen.getByText("2026")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "julho 2026" })).toBeSelected();
+    await fireEvent.press(screen.getByRole("button", { name: "março 2026" }));
+    expect(aoMudar).toHaveBeenCalledWith("2026-03");
+  });
+
+  it("as setas do ano saltam de ano sem mudar o mês", async () => {
+    const aoMudar = jest.fn();
+    await render(<SeletorMes mes="2026-07" aoMudar={aoMudar} />);
+    await fireEvent.press(screen.getByRole("button", { name: /Mês exibido/ }));
+    await fireEvent.press(screen.getByRole("button", { name: "Ano anterior" }));
+    expect(screen.getByText("2025")).toBeTruthy();
+    expect(aoMudar).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole("button", { name: "dezembro 2025" }));
+    expect(aoMudar).toHaveBeenCalledWith("2025-12");
+  });
+
+  it("abrir volta ao ano do mês mostrado", async () => {
+    await render(<SeletorMes mes="2026-07" aoMudar={() => {}} />);
+    await fireEvent.press(screen.getByRole("button", { name: /Mês exibido/ }));
+    await fireEvent.press(screen.getByRole("button", { name: "Ano seguinte" }));
+    expect(screen.getByText("2027")).toBeTruthy();
+  });
+
+  it("os alvos de toque têm 44", async () => {
+    await render(<SeletorMes mes="2026-07" aoMudar={() => {}} compacto />);
+    expect(screen.getByRole("button", { name: "Mês anterior" })).toHaveStyle({
+      height: 44,
+      width: 44,
+    });
+    expect(screen.getByRole("button", { name: /Mês exibido/ })).toHaveStyle({ minHeight: 44 });
+  });
+});

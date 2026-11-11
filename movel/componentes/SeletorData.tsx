@@ -1,0 +1,250 @@
+import { useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react-native";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import type { IsoDate } from "@partilhado/types";
+import { diasDoGrid, rotulosDiasSemana } from "@partilhado/utils/datas-e-semanas/calendario";
+import {
+  hojeIso,
+  mesDe,
+  nomeDoMes,
+  rotuloMes,
+  somarDias,
+  somarMeses,
+} from "@partilhado/utils/lancamentos/calculos";
+import { alvo, espaco, letra, raio, useTema } from "../tema";
+import BottomSheet from "./BottomSheet";
+
+/** Uma de 7 colunas. Um pouco abaixo de 100/7 %: com o valor exato, o arredondamento faz a
+ *  7.ª célula não caber e a linha parte-se em 6. */
+const COLUNA = "14.28%";
+
+/** «2026-07-04» como «04/07/2026». */
+export function rotuloCurto(iso: IsoDate): string {
+  return `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+}
+
+/** Nome acessível de um dia da grelha, «4 de julho de 2026»: a grelha mostra dias do mês
+ *  anterior e do seguinte, e dois botões só com o número não se distinguiriam. */
+export function rotuloDiaCompleto(iso: IsoDate): string {
+  return `${Number(iso.slice(8, 10))} de ${nomeDoMes(mesDe(iso))} de ${iso.slice(0, 4)}`;
+}
+
+/** Escolha de data (porte de `src/components/SeletorData.tsx`): «Hoje» e «Ontem» num toque e
+ *  «Escolher data» a abrir um calendário em grelha numa folha. A data de hoje só entra por
+ *  `hojeIso`. */
+export default function SeletorData({
+  valor,
+  aoMudar,
+  rotulo = "Data",
+}: {
+  valor: IsoDate;
+  aoMudar: (data: IsoDate) => void;
+  rotulo?: string;
+}) {
+  const tema = useTema();
+  const diaInicioSemana = useCfgStore((s) => s.cfg.diaInicioSemana);
+  const hoje = hojeIso();
+  const ontem = somarDias(hoje, -1);
+  const [aberta, setAberta] = useState(false);
+  const [mesGrid, setMesGrid] = useState(() => mesDe(valor || hoje));
+
+  /** Abrir mostra sempre o mês da data já escolhida. */
+  function abrir() {
+    setMesGrid(mesDe(valor || hoje));
+    setAberta(true);
+  }
+
+  const ehHoje = valor === hoje;
+  const ehOntem = valor === ontem;
+
+  function atalho(texto: string, ativo: boolean, aoTocar: () => void, icone?: boolean) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ selected: ativo }}
+        onPress={aoTocar}
+        // A pílula desenha 36 dentro do contorno de 44.
+        hitSlop={{ top: 4, bottom: 4 }}
+        style={{
+          flex: 1,
+          minHeight: alvo - 8,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 6,
+          paddingHorizontal: 12,
+          borderRadius: raio.capsula,
+          backgroundColor: ativo ? tema.botao : "transparent",
+        }}
+      >
+        {icone && <CalendarDays size={18} color={ativo ? tema.sobreBotao : tema.textoSuave} />}
+        <Text
+          numberOfLines={1}
+          style={{
+            color: ativo ? tema.sobreBotao : tema.textoSuave,
+            fontSize: letra.corpo,
+            fontWeight: "700",
+          }}
+        >
+          {texto}
+        </Text>
+      </Pressable>
+    );
+  }
+
+  return (
+    <View style={{ gap: 6, minWidth: 0 }}>
+      <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{rotulo}</Text>
+      <View
+        style={{
+          flexDirection: "row",
+          gap: 6,
+          padding: 4,
+          borderRadius: raio.capsula,
+          backgroundColor: tema.superficie2,
+        }}
+      >
+        {atalho("Hoje", ehHoje, () => aoMudar(hoje))}
+        {atalho("Ontem", ehOntem, () => aoMudar(ontem))}
+        {atalho(
+          ehHoje || ehOntem ? "Escolher data" : rotuloCurto(valor),
+          !ehHoje && !ehOntem,
+          abrir,
+          true,
+        )}
+      </View>
+
+      <BottomSheet aberta={aberta} aoFechar={() => setAberta(false)} titulo="Escolher data">
+        <View style={{ paddingBottom: espaco.margem }}>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: espaco.medio,
+              paddingBottom: 10,
+            }}
+          >
+            <SetaMes
+              sentido={-1}
+              rotulo="Mês anterior"
+              aoTocar={() => setMesGrid(somarMeses(mesGrid, -1))}
+            />
+            <Text
+              accessibilityRole="header"
+              style={{
+                flex: 1,
+                textAlign: "center",
+                color: tema.texto,
+                fontSize: letra.titulo,
+                fontWeight: "700",
+                textTransform: "capitalize",
+              }}
+            >
+              {rotuloMes(mesGrid)}
+            </Text>
+            <SetaMes
+              sentido={1}
+              rotulo="Próximo mês"
+              aoTocar={() => setMesGrid(somarMeses(mesGrid, 1))}
+            />
+          </View>
+
+          <View style={{ flexDirection: "row", paddingBottom: 6 }} accessibilityElementsHidden>
+            {rotulosDiasSemana(diaInicioSemana).map((d, i) => (
+              <Text
+                key={i}
+                style={{
+                  width: COLUNA,
+                  textAlign: "center",
+                  color: tema.textoSuave,
+                  fontSize: letra.rotulo,
+                  fontWeight: "700",
+                }}
+              >
+                {d}
+              </Text>
+            ))}
+          </View>
+          <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+            {diasDoGrid(mesGrid, diaInicioSemana).map(({ data, foraDoMes }) => {
+              const escolhido = data === valor;
+              return (
+                <View key={data} style={{ width: COLUNA, padding: 2 }}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={rotuloDiaCompleto(data)}
+                    accessibilityState={{ selected: escolhido }}
+                    onPress={() => {
+                      aoMudar(data);
+                      setAberta(false);
+                    }}
+                    style={{
+                      minHeight: alvo,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      borderRadius: raio.pequeno,
+                      backgroundColor: escolhido
+                        ? tema.destaque
+                        : foraDoMes
+                          ? "transparent"
+                          : tema.superficie2,
+                      // O dia de hoje leva contorno; o acento fica para o escolhido.
+                      borderWidth: data === hoje && !escolhido ? 1 : 0,
+                      borderColor: tema.textoSuave,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: escolhido
+                          ? tema.sobreDestaque
+                          : foraDoMes
+                            ? tema.textoSuave
+                            : tema.texto,
+                        fontSize: letra.corpo,
+                        fontWeight: "600",
+                      }}
+                    >
+                      {Number(data.slice(8, 10))}
+                    </Text>
+                  </Pressable>
+                </View>
+              );
+            })}
+          </View>
+        </View>
+      </BottomSheet>
+    </View>
+  );
+}
+
+function SetaMes({
+  sentido,
+  rotulo,
+  aoTocar,
+}: {
+  sentido: -1 | 1;
+  rotulo: string;
+  aoTocar: () => void;
+}) {
+  const tema = useTema();
+  const Seta = sentido === -1 ? ChevronLeft : ChevronRight;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={rotulo}
+      onPress={aoTocar}
+      style={{
+        width: alvo,
+        height: alvo,
+        alignItems: "center",
+        justifyContent: "center",
+        borderRadius: raio.pequeno,
+        backgroundColor: tema.superficie2,
+      }}
+    >
+      <Seta size={18} color={tema.texto} />
+    </Pressable>
+  );
+}

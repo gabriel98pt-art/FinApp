@@ -6,6 +6,12 @@ import { hojeIso, mesAtual } from "@partilhado/utils/lancamentos/calculos";
 import { EcraProva } from "./EcraProva";
 
 jest.mock("@partilhado/services/authService", () => ({ sair: jest.fn() }));
+// O expo-router real não corre no jest (módulos ESM); só interessa o `router.push`.
+jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
+jest.mock("expo-constants", () => ({ __esModule: true, default: { expoConfig: { extra: {} } } }));
+const variante = (v: string) => {
+  jest.requireMock("expo-constants").default.expoConfig.extra = { variante: v };
+};
 const mockLer = jest.fn();
 jest.mock("../pdf/useLeitorPdf", () => ({
   useLeitorPdf: () => ({ vista: null, ler: mockLer, erro: null }),
@@ -73,5 +79,16 @@ describe("EcraProva", () => {
     await render(<EcraProva />);
     await fireEvent.press(screen.getByText("Ler PDF de teste"));
     expect(await screen.findByText("pdf.js não carregou")).toBeTruthy();
+  });
+
+  it("o botão da vitrine só aparece na variante development e abre /vitrine", async () => {
+    variante("production");
+    await render(<EcraProva />);
+    expect(screen.queryByText("Abrir vitrine")).toBeNull();
+    variante("development");
+    await render(<EcraProva />);
+    await fireEvent.press(screen.getByText("Abrir vitrine"));
+    expect(jest.requireMock("expo-router").router.push).toHaveBeenCalledWith("/vitrine");
+    variante("");
   });
 });

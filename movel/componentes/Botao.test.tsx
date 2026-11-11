@@ -1,0 +1,152 @@
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { Text } from "react-native";
+import { claro, escuro } from "../tema";
+import { useThemeStore } from "@partilhado/stores/themeStore";
+import Botao, { type VarianteBotao } from "./Botao";
+
+const movimento = jest.requireMock("react-native-reanimated").reduzir as { valor: boolean };
+
+/** Junta o estilo (matriz) de um nó. */
+const estilo = (id: string) => {
+  const p = screen.getByTestId(id);
+  return Object.assign({}, ...[p.props.style].flat(3)) as Record<string, unknown>;
+};
+
+describe("Botao", () => {
+  afterEach(async () => {
+    movimento.valor = false;
+    await act(async () => useThemeStore.setState({ theme: "system" }));
+  });
+
+  it("tem papel de botão, texto e dispara ao tocar", async () => {
+    const aoTocar = jest.fn();
+    await render(
+      <Botao variante="primario" aoTocar={aoTocar}>
+        Guardar
+      </Botao>,
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Guardar" }));
+    expect(aoTocar).toHaveBeenCalledTimes(1);
+  });
+
+  it("alvo de toque de pelo menos 44 (normal, grande e pequeno com hitSlop)", async () => {
+    await render(
+      <>
+        <Botao variante="neutro" testID="normal">
+          A
+        </Botao>
+        <Botao variante="neutro" tamanho="grande" testID="grande">
+          B
+        </Botao>
+        <Botao variante="neutro" tamanho="pequeno" testID="pequeno">
+          C
+        </Botao>
+      </>,
+    );
+    const altura = (id: string) => {
+      const slop = screen.getByTestId(id).props.hitSlop ?? { top: 0, bottom: 0 };
+      return (estilo(id).minHeight as number) + slop.top + slop.bottom;
+    };
+    expect(altura("normal")).toBe(44);
+    expect(altura("grande")).toBe(52);
+    expect(altura("pequeno")).toBeGreaterThanOrEqual(44);
+    expect(estilo("pequeno").minHeight).toBe(34);
+  });
+
+  it("grande ocupa a largura toda", async () => {
+    await render(
+      <Botao variante="primario" tamanho="grande" testID="g">
+        Guardar
+      </Botao>,
+    );
+    expect(estilo("g").width).toBe("100%");
+  });
+
+  it("a carregar: desativado, busy e não dispara", async () => {
+    const aoTocar = jest.fn();
+    await render(
+      <Botao variante="primario" carregando aoTocar={aoTocar}>
+        Registar
+      </Botao>,
+    );
+    const botao = screen.getByRole("button");
+    expect(botao).toBeBusy();
+    expect(botao).toBeDisabled();
+    await fireEvent.press(botao);
+    expect(aoTocar).not.toHaveBeenCalled();
+  });
+
+  it("desativado não dispara e fica a meia opacidade", async () => {
+    const aoTocar = jest.fn();
+    await render(
+      <Botao variante="perigo" desativado aoTocar={aoTocar} testID="b">
+        Apagar
+      </Botao>,
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Apagar" }));
+    expect(aoTocar).not.toHaveBeenCalled();
+    expect(estilo("b").opacity).toBe(0.5);
+  });
+
+  it("só ícone usa o rótulo acessível e é redondo", async () => {
+    await render(
+      <Botao variante="fantasma" soIcone accessibilityLabel="Registar abastecimento" testID="i">
+        <Text>+</Text>
+      </Botao>,
+    );
+    expect(screen.getByRole("button", { name: "Registar abastecimento" })).toBeTruthy();
+    expect(estilo("i").borderRadius).toBe(22);
+    expect(estilo("i").minWidth).toBe(44);
+  });
+
+  it("cada estilo usa as cores do tema, em claro e em escuro", async () => {
+    const casos: [VarianteBotao, "botao" | "superficie2" | "transparente"][] = [
+      ["primario", "botao"],
+      ["neutro", "superficie2"],
+      ["fantasma", "transparente"],
+    ];
+    for (const [tema, cores] of [
+      ["light", claro],
+      ["dark", escuro],
+    ] as const) {
+      await act(async () => useThemeStore.setState({ theme: tema }));
+      for (const [v, fundo] of casos) {
+        const { unmount } = await render(
+          <Botao variante={v} testID="b">
+            X
+          </Botao>,
+        );
+        expect(estilo("b").backgroundColor).toBe(
+          fundo === "transparente" ? "transparent" : cores[fundo],
+        );
+        await unmount();
+      }
+    }
+  });
+
+  it("o perigo é vermelho e o secundário usa o acento suave", async () => {
+    await render(
+      <>
+        <Botao variante="perigo" testID="p">
+          Apagar
+        </Botao>
+        <Botao variante="secundario" testID="s">
+          Ver
+        </Botao>
+      </>,
+    );
+    expect(String(estilo("p").backgroundColor)).toMatch(/^rgba\(\d+, \d+, \d+, 0\.12\)$/);
+    expect(String(estilo("s").backgroundColor)).toMatch(/^rgba\(\d+, \d+, \d+, 0\.14\)$/);
+    expect(screen.getByText("Apagar")).toHaveStyle({ color: expect.stringMatching(/^#/) });
+  });
+
+  it("a carregar deixa o texto na árvore, invisível, a segurar a largura", async () => {
+    await render(
+      <Botao variante="primario" carregando>
+        Registar
+      </Botao>,
+    );
+    expect(screen.getByText("Registar", { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText("Registar").parent).toHaveStyle({ opacity: 0 });
+  });
+});

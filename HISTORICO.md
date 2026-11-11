@@ -9,6 +9,18 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: fase P1, componentes base)
+
+- A app nativa ganhou os 19 componentes base, copiados da TVDE Pro e adaptados à FinApp: botão (5 estilos, 3 tamanhos), página, folha, aviso, confirmação, campos de dinheiro, escolha de data, de mês e de categoria, seletor, indicador, lista de lançamentos, linha com menu, menu de ações, estado vazio, esqueleto de carregamento e avatar. Ficam em `movel/componentes/` e usam só as cores, tamanhos e cantos do tema, em claro e em escuro.
+- As folhas são as folhas nativas do iOS (arrastar para fechar, véu e teclado vêm do sistema). Testado no simulador: abrem, empilham-se umas sobre as outras, fecham, e um alerta pedido ao fechar uma folha aparece bem.
+- Dois defeitos apanhados no simulador e já corrigidos: uma linha do calendário partia-se em 6 dias em vez de 7, e uma folha com rolagem deslocava o conteúdo por cima do título (por isso a folha que ajusta a altura não rola; listas longas usam a folha grande).
+- O dinheiro nos campos entra sempre em cêntimos inteiros, com a mesma regra da web (cada dígito entra pela direita).
+- Há uma vitrine só na variante de desenvolvimento (botão «Abrir vitrine» no ecrã de prova) para ver todos os componentes, com troca de tema claro e escuro.
+- Corrigido um comentário desatualizado em `movel/substitutos/persistenciaAdiada.native.ts`.
+- Nada mudou na web nem na app Capacitor.
+
+---
+
 ## 11/11/2026 (app nativa: fase P0, a fundação)
 
 - Nasceu a pasta `movel/` com o projeto da FinApp nativa (React Native com Expo), copiado da TVDE Pro e adaptado. A app Capacitor de hoje não foi tocada e continua a funcionar igual.

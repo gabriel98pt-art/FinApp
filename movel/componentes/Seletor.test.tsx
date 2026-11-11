@@ -1,0 +1,124 @@
+import { Text } from "react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
+import Seletor, { OPCOES_PARA_FOLHA_GRANDE } from "./Seletor";
+
+const OPCOES = ["credit", "debit"];
+const rotuloOpcao = (v: string) => (v === "credit" ? "Crédito" : "Débito");
+
+describe("Seletor", () => {
+  it("o gatilho diz de que campo é e qual o valor", async () => {
+    await render(
+      <Seletor
+        rotulo="Tipo"
+        valor="credit"
+        opcoes={OPCOES}
+        aoMudar={() => {}}
+        rotuloOpcao={rotuloOpcao}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Tipo, Crédito" })).toBeTruthy();
+  });
+
+  it("sem valor mostra «Escolher…» ou o rótulo de vazio", async () => {
+    await render(<Seletor rotulo="Cartão" valor="" opcoes={OPCOES} aoMudar={() => {}} />);
+    expect(screen.getByText("Escolher…")).toBeTruthy();
+    await render(
+      <Seletor rotulo="Cartão" valor="" opcoes={OPCOES} aoMudar={() => {}} rotuloVazio="Nenhum" />,
+    );
+    expect(screen.getByText("Nenhum")).toBeTruthy();
+  });
+
+  it("abre a lista, marca a opção atual e escolher chama aoMudar", async () => {
+    const aoMudar = jest.fn();
+    await render(
+      <Seletor
+        rotulo="Tipo"
+        valor="credit"
+        opcoes={OPCOES}
+        aoMudar={aoMudar}
+        rotuloOpcao={rotuloOpcao}
+      />,
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Tipo, Crédito" }));
+    expect(screen.getByRole("header")).toHaveTextContent("Tipo");
+    expect(screen.getAllByRole("button", { name: "Crédito" }).at(-1)).toBeSelected();
+    await fireEvent.press(screen.getByRole("button", { name: "Débito" }));
+    expect(aoMudar).toHaveBeenCalledWith("debit");
+  });
+
+  it("rotuloVazio acrescenta uma opção que limpa a escolha", async () => {
+    const aoMudar = jest.fn();
+    await render(
+      <Seletor
+        rotulo="Cartão"
+        valor="credit"
+        opcoes={OPCOES}
+        aoMudar={aoMudar}
+        rotuloVazio="Nenhum"
+      />,
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Cartão, credit" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Nenhum" }));
+    expect(aoMudar).toHaveBeenCalledWith("");
+  });
+
+  it("sem opções mostra o aviso", async () => {
+    await render(
+      <Seletor rotulo="Cartão" valor="" opcoes={[]} aoMudar={() => {}} aviso="Nenhum cartão." />,
+    );
+    await fireEvent.press(screen.getByRole("button", { name: /Cartão/ }));
+    expect(screen.getByText("Nenhum cartão.")).toBeTruthy();
+  });
+
+  it("desativado não abre", async () => {
+    await render(
+      <Seletor rotulo="Tipo" valor="credit" opcoes={OPCOES} aoMudar={() => {}} desativado />,
+    );
+    const gatilho = screen.getByRole("button", { name: /Tipo/ });
+    expect(gatilho).toBeDisabled();
+    await fireEvent.press(gatilho);
+    expect(screen.queryByRole("header")).toBeNull();
+  });
+
+  it("desenha o ícone de cada opção quando há renderIcone", async () => {
+    await render(
+      <Seletor
+        rotulo="Tipo"
+        valor="credit"
+        opcoes={OPCOES}
+        aoMudar={() => {}}
+        renderIcone={(v) => <Text>{`ícone ${v}`}</Text>}
+      />,
+    );
+    await fireEvent.press(screen.getByRole("button", { name: /Tipo/ }));
+    expect(screen.getByText("ícone debit")).toBeTruthy();
+  });
+
+  it("as opções e o gatilho têm pelo menos 44 de alto (36 no compacto, com margem de toque)", async () => {
+    await render(<Seletor rotulo="Tipo" valor="credit" opcoes={OPCOES} aoMudar={() => {}} />);
+    expect(screen.getByRole("button", { name: /Tipo/ })).toHaveStyle({ minHeight: 44 });
+    await render(
+      <Seletor rotulo="Tipo" valor="credit" opcoes={OPCOES} aoMudar={() => {}} variante="inline" />,
+    );
+    const compacto = screen.getByRole("button", { name: /Tipo/ });
+    expect(compacto).toHaveStyle({ minHeight: 36 });
+    expect(compacto.props.hitSlop).toEqual({ top: 4, bottom: 4 });
+  });
+
+  it("campo inválido pinta o contorno de vermelho", async () => {
+    await render(<Seletor rotulo="Tipo" valor="" opcoes={OPCOES} aoMudar={() => {}} invalido />);
+    expect(screen.getByRole("button", { name: /Tipo/ })).toHaveStyle({
+      borderColor: expect.stringMatching(/^#/),
+    });
+  });
+
+  it("uma lista longa continua toda acessível (folha grande, que rola)", async () => {
+    const muitas = Array.from(
+      { length: OPCOES_PARA_FOLHA_GRANDE + 4 },
+      (_, i) => `Cartão ${i + 1}`,
+    );
+    await render(<Seletor rotulo="Cartão" valor="" opcoes={muitas} aoMudar={() => {}} />);
+    await fireEvent.press(screen.getByRole("button", { name: /Cartão/ }));
+    expect(screen.getAllByRole("button", { name: /^Cartão \d+$/ })).toHaveLength(muitas.length);
+  });
+});

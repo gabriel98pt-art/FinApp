@@ -2,6 +2,8 @@
 // (datas, faturas, leitor de PDF do ActivoBank). Substitui-se pelo Início na P3.
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import Constants from "expo-constants";
+import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { sair } from "@partilhado/services/authService";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -20,6 +22,7 @@ import { extrairActivoBank } from "@partilhado/utils/importacao/extrairExtratoPd
 import type { LinhaExtrato } from "@partilhado/types";
 import { useLeitorPdf } from "../pdf/useLeitorPdf";
 import { base64DoExtratoTeste } from "../pdf/recursos";
+import Botao from "../componentes/Botao";
 import { alvo, letra, raio, useTema } from "../tema";
 
 export function EcraProva() {
@@ -117,6 +120,12 @@ export function EcraProva() {
         </View>
         {leitor.vista}
 
+        {/* A vitrine dos componentes só existe na variante development. */}
+        {Constants.expoConfig?.extra?.variante === "development" && (
+          <Botao variante="secundario" aoTocar={() => router.push("/vitrine")}>
+            Abrir vitrine
+          </Botao>
+        )}
         <Pressable
           accessibilityRole="button"
           onPress={() => void sair()}

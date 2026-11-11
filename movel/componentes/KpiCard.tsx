@@ -1,0 +1,101 @@
+import { Pressable, Text, View } from "react-native";
+import type { TomKpi } from "@partilhado/utils/planeamento/kpis";
+import { alvo, espaco, letra, useTema, type Tema } from "../tema";
+import { numeros } from "./base";
+
+export type { TomKpi };
+
+export interface PropsKpi {
+  rotulo: string;
+  /** Identidade do KPI para a escolha do número em destaque, só precisa quando o `rotulo`
+   *  muda de texto conforme o estado do ecrã. */
+  chave?: string;
+  valor: string;
+  /** Linha pequena por baixo do rótulo (o detalhe do valor). */
+  sub?: string;
+  tom?: TomKpi;
+  /** Modo discreto: o valor não se vê; o rótulo continua legível. */
+  discreto?: boolean;
+  /** Torna o KPI um botão, com o mesmo desenho. */
+  aoClicar?: () => void;
+}
+
+/** A cor do VALOR de um KPI (`COR_DO_TOM` da web, que usa variáveis CSS). */
+export function corDoTom(tema: Tema, tom: TomKpi): string {
+  return {
+    neutro: tema.texto,
+    acento: tema.destaqueTexto,
+    verde: tema.verde,
+    vermelho: tema.vermelho,
+    amarelo: tema.amarelo,
+    tvde: tema.tvde,
+  }[tom];
+}
+
+/** O que se mostra no lugar de um valor no modo discreto. */
+export const VALOR_DISCRETO = "••••";
+
+/** Um KPI na forma pequena (porte de `src/components/KpiCard.tsx`): uma linha com o rótulo e o
+ *  detalhe à esquerda e o valor à direita, sob um fio fino. O rótulo quebra se precisar; o
+ *  valor nunca. */
+export default function KpiCard({
+  rotulo,
+  valor,
+  sub,
+  tom = "neutro",
+  discreto = false,
+  aoClicar,
+}: PropsKpi) {
+  const tema = useTema();
+  const mostrado = discreto ? VALOR_DISCRETO : valor;
+  const conteudo = (
+    <>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={{ color: tema.texto, fontSize: letra.corpo }}>{rotulo}</Text>
+        {sub ? (
+          <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}>
+            {discreto ? VALOR_DISCRETO : sub}
+          </Text>
+        ) : null}
+      </View>
+      <Text
+        numberOfLines={1}
+        style={{
+          color: corDoTom(tema, tom),
+          fontSize: letra.titulo,
+          fontWeight: "600",
+          ...numeros,
+        }}
+      >
+        {mostrado}
+      </Text>
+    </>
+  );
+  const estilo = {
+    minHeight: alvo,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: espaco.bloco,
+    paddingVertical: espaco.medio,
+    borderTopWidth: 1,
+    borderTopColor: tema.separador,
+  } as const;
+
+  // O valor lê-se com o rótulo; no modo discreto o leitor de ecrã também não o diz.
+  const nome = `${rotulo}: ${discreto ? "valor oculto" : valor}`;
+  return aoClicar ? (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={nome}
+      onPress={aoClicar}
+      style={estilo}
+    >
+      {conteudo}
+    </Pressable>
+  ) : (
+    <View accessible accessibilityLabel={nome} style={estilo}>
+      {conteudo}
+    </View>
+  );
+}

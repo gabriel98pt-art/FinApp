@@ -1,7 +1,6 @@
-// Substitui `src/stores/persistenciaAdiada.ts` no Metro. Mesma API
-// (`persistenciaAdiada`, `flushPersistencia`). A fila é esvaziada ao ir para
-// segundo plano (`AppState`), o equivalente do `visibilitychange` da web.
-// Guarda os stores persistidos em MMKV e partilha a fila com `donoDosEspelhos.native.ts`.
+// Substitui `src/stores/persistenciaAdiada.ts` no Metro. A API que a web usa é só
+// `persistenciaAdiada`. A fila é esvaziada ao ir para segundo plano (`AppState`),
+// o equivalente do `visibilitychange` da web. Guarda os stores persistidos em MMKV.
 
 import { AppState } from "react-native";
 import { createJSONStorage } from "zustand/middleware";
@@ -10,8 +9,9 @@ import { criarStorageAdiado } from "../armazenamento/storageAdiado";
 
 const { storage, flush } = criarStorageAdiado(createMMKV({ id: "finapp-stores" }));
 
-// Exportado para `donoDosEspelhos.native.ts` usar a MESMA fila: o `removeItem`
-// limpa a fila e o disco, por isso nenhum espelho ressuscita depois de apagado.
+// Extras só da nativa, ainda sem uso (a P2 decide se ficam): o armazém e o `flush` da
+// fila. Quem apagar um espelho deve usar este mesmo armazém, porque o `removeItem`
+// limpa a fila e o disco e assim nenhum espelho ressuscita depois de apagado.
 export const storageDosEspelhos = storage;
 export const flushPersistencia = flush;
 

@@ -1,6 +1,6 @@
 # movel: a FinApp nativa (React Native)
 
-Escrito a partir do código da fase P0 do [plano](planos/migracao-react-native.md). Se divergir do código, vale o código.
+Escrito a partir do código das fases P0 e P1 do [plano](planos/migracao-react-native.md). Se divergir do código, vale o código.
 
 `movel/` é um projeto Expo próprio (SDK 58, New Architecture, `expo-router`, dev client, sem Expo Go), copiado e adaptado da TVDE Pro (`TVDE-Pro/movel/`). Convive com a app Capacitor: a Capacitor (`ios/`, `src/`) não foi tocada e fica congelada; a nativa lê e grava a mesma conta (`users/{uid}/fin_v5/...`).
 
@@ -42,6 +42,21 @@ Escrito a partir do código da fase P0 do [plano](planos/migracao-react-native.m
 - `prova/`: login e ecrã de prova (hoje, mês atual, fatura de cada cartão de crédito, leitura de PDF). Substituídos pelas fases P1 a P3.
 - `pdf/`, `armazenamento/` (adaptador MMKV do Auth e fila adiada), `substitutos/`, `tipos/`, `tema.ts` (tokens de `tokens.css` e `motion.css`, claro e escuro, `useTema()`).
 - Dependências todas com versão fixa; para atualizar, `npx expo install <pacote>` e voltar a fixar.
+
+## Componentes base (P1, `componentes/`)
+
+Cada um é o porte do equivalente de `src/components/` (mesmo nome e mesmas props em português), com o `.test.tsx` ao lado. Cores, letra (`letra`), cantos (`raio`), espaços (`espaco`), mola (`mola`) e alvo de 44 pt vêm de `tema.ts`. O desenho comum (vidro dos cartões, cor com opacidade, movimento reduzido) está em `componentes/base.ts`.
+
+- `Botao`: 5 estilos e 3 tamanhos; o pequeno desenha 34 e mantém o alvo de 44 com `hitSlop`. Só um primário por ecrã é convenção, não é imposto.
+- `BottomSheet`: folha nativa `formSheet` do react-native-screens (via `ScreenStack` e `ScreenStackItem`); não se usou o `@gorhom/bottom-sheet` porque a folha nativa chegou (arrastar, véu, teclado e movimento reduzido são do sistema). Regras aprendidas no simulador: o primeiro ecrã de uma pilha nunca é folha, por isso há um ecrã vazio à frente; fechar é tirar o ecrã da pilha (`activityState` não pode baixar); `onFinishTransitioning` diz quando a saída acabou (`aoFicarFechada`); `tamanho="conteudo"` ajusta a altura e NÃO tem ScrollView (o iOS desloca o conteúdo), `"grande"` tem altura fixa de 94% e rola. Uma folha dentro de outra empilha-se sozinha.
+- `ConfirmarAcao.ts`: `confirmarAcao(mensagem, { verbo, perigo })` com a assinatura do `confirmarStore` da web, mas sobre o alerta nativo (não há componente para montar). Ações de menus que abrem alertas esperam por `aoFicarFechada`.
+- `Toast`: monta-se uma vez na raiz (`app/_layout.tsx`), lê o `toastStore`, aparece no topo. Fica por baixo de uma folha aberta (a folha é uma camada nativa à parte).
+- `CampoMoeda` e `CampoValorDestaque`: a regra é `valorAposEntrada` (`entradaCampo.ts`, função pura testada): compara o texto novo com o mostrado, aplica `aplicarTecla` ou `parseMoney` e devolve cêntimos inteiros.
+- `ListaLancamentos`: sem paginador; «Ver mais» mostra mais 15. `KpiCard`: modo discreto mostra `••••` (a web desfoca).
+- `iconesCategoria.ts`: os ids da web com os ícones do `lucide-react-native`; um teste confere que a lista é igual à de `src/constants/aparenciaCategoria.ts`.
+- Vitrine: `dev/vitrine/` e a rota `app/vitrine.tsx` (só na variante `development`, senão volta a `/`); abre-se pelo botão «Abrir vitrine» do ecrã de prova.
+- Testes: `jest.reanimated-mock.js` substitui o Reanimated 4 (conta molas e pulsos) e `jest.setup.js` substitui as folhas nativas. Dependências novas (versões fixas, as da TVDE Pro): `react-native-reanimated`, `react-native-worklets`, `react-native-svg`, `lucide-react-native`.
+- No simulador: `pod install` precisa de `LANG=en_US.UTF-8`. O Simulator.app não corre nesta máquina, por isso não há toques; valida-se com um roteiro temporário que abre e fecha folhas por temporizador e capturas com `simctl io booted screenshot`. O aviso «Abrir com FinApp Dev?» de `simctl openurl` não se consegue aceitar sem toques.
 
 ## Por fazer
 

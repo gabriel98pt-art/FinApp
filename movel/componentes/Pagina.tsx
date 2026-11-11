@@ -1,0 +1,57 @@
+import type { ReactNode } from "react";
+import { ScrollView, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { espaco, letra, useTema } from "../tema";
+
+/** Esqueleto de todo o ecrã (porte de `src/components/Pagina.tsx`): título em letra grande,
+ *  um controlo da página por baixo (o seletor de período) e o conteúdo, tudo numa coluna que
+ *  rola, com margem lateral de 16 e 24 de espaço entre secções. `tituloVisivel={false}`
+ *  esconde o título à vista mas deixa-o para o leitor de ecrã (o Início). O espaço no fim
+ *  (acima da barra de abas) entra por `style.paddingBottom`. */
+export default function Pagina({
+  titulo,
+  tituloVisivel = true,
+  acao,
+  children,
+  style,
+  testID,
+}: {
+  titulo: string;
+  tituloVisivel?: boolean;
+  acao?: ReactNode;
+  children?: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+}) {
+  const tema = useTema();
+  return (
+    <ScrollView
+      testID={testID}
+      style={{ flex: 1, backgroundColor: tema.fundo }}
+      contentContainerStyle={[{ padding: espaco.margem, gap: espaco.secao }, style]}
+      contentInsetAdjustmentBehavior="automatic"
+      keyboardShouldPersistTaps="handled"
+    >
+      <View style={{ gap: espaco.bloco }}>
+        <Text
+          accessibilityRole="header"
+          // Escondido só à vista: fora do ecrã, o leitor de ecrã continua a anunciá-lo.
+          style={
+            tituloVisivel
+              ? {
+                  color: tema.texto,
+                  fontSize: letra.pagina,
+                  fontWeight: "700",
+                  letterSpacing: -0.85,
+                  lineHeight: 38,
+                }
+              : { position: "absolute", width: 1, height: 1, opacity: 0 }
+          }
+        >
+          {titulo}
+        </Text>
+        {acao}
+      </View>
+      {children}
+    </ScrollView>
+  );
+}

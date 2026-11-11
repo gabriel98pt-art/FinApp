@@ -1,0 +1,170 @@
+import { Alert, Text } from "react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import BottomSheet from "./BottomSheet";
+
+// A folha nativa não existe no jest: o substituto guarda as props de cada ecrã para os testes
+// confirmarem o que se pede ao sistema, e desenha só o conteúdo.
+const mockEcras: Record<string, unknown>[] = [];
+const mockPilhas: Record<string, unknown>[] = [];
+jest.mock("react-native-screens", () => {
+  const { View } = jest.requireActual("react-native");
+  return {
+    ScreenStack: (props: { children: unknown }) => {
+      mockPilhas.push(props as Record<string, unknown>);
+      return <View>{props.children as never}</View>;
+    },
+    Screen: () => <View />,
+    ScreenStackItem: (props: { children?: unknown }) => {
+      mockEcras.push(props as Record<string, unknown>);
+      return <View>{props.children as never}</View>;
+    },
+  };
+});
+
+/** Props da folha (o ecrã com `formSheet`) no último desenho. */
+const folha = () =>
+  [...mockEcras].reverse().find((p) => p.stackPresentation === "formSheet") as {
+    sheetAllowedDetents: unknown;
+    preventNativeDismiss: boolean;
+    onDismissed: () => void;
+    onNativeDismissCancelled: () => void;
+  };
+
+/** A pilha que hospeda a folha, no último desenho. */
+const pilha = () => mockPilhas.at(-1) as { onFinishTransitioning: () => void };
+
+beforeEach(() => {
+  mockEcras.length = 0;
+  mockPilhas.length = 0;
+});
+
+describe("BottomSheet", () => {
+  it("aberta mostra o título (cabeçalho) e o conteúdo", async () => {
+    await render(
+      <BottomSheet aberta aoFechar={() => {}} titulo="Nova despesa">
+        <Text>Conteúdo</Text>
+      </BottomSheet>,
+    );
+    expect(screen.getByRole("header")).toHaveTextContent("Nova despesa");
+    expect(screen.getByText("Conteúdo")).toBeTruthy();
+  });
+
+  it("fechada nunca montada não mostra nada", async () => {
+    await render(
+      <BottomSheet aberta={false} aoFechar={() => {}} titulo="Nova despesa">
+        <Text>Conteúdo</Text>
+      </BottomSheet>,
+    );
+    expect(screen.queryByText("Conteúdo")).toBeNull();
+  });
+
+  it("é uma folha nativa que ajusta a altura ao conteúdo", async () => {
+    await render(
+      <BottomSheet aberta aoFechar={() => {}} titulo="T">
+        <Text>x</Text>
+      </BottomSheet>,
+    );
+    expect(folha().sheetAllowedDetents).toBe("fitToContents");
+    expect(folha().preventNativeDismiss).toBe(false);
+  });
+
+  it("tamanho grande usa uma altura fixa de quase o ecrã", async () => {
+    await render(
+      <BottomSheet aberta aoFechar={() => {}} titulo="T" tamanho="grande">
+        <Text>x</Text>
+      </BottomSheet>,
+    );
+    expect(folha().sheetAllowedDetents).toEqual([0.94]);
+  });
+
+  it("arrastar para fechar chama aoFechar", async () => {
+    const aoFechar = jest.fn();
+    await render(
+      <BottomSheet aberta aoFechar={aoFechar} titulo="T">
+        <Text>x</Text>
+      </BottomSheet>,
+    );
+    folha().onDismissed();
+    expect(aoFechar).toHaveBeenCalledTimes(1);
+  });
+
+  it("com alterações barra o arrasto e pergunta «Descartar alterações?»", async () => {
+    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    const aoFechar = jest.fn();
+    await render(
+      <BottomSheet aberta aoFechar={aoFechar} titulo="T" temAlteracoes>
+        <Text>x</Text>
+      </BottomSheet>,
+    );
+    expect(folha().preventNativeDismiss).toBe(true);
+    folha().onNativeDismissCancelled();
+    expect(aoFechar).not.toHaveBeenCalled();
+    expect(alerta).toHaveBeenCalledWith("Descartar alterações?", undefined, [
+      { text: "Continuar a editar", style: "cancel" },
+      { text: "Descartar", style: "destructive", onPress: aoFechar },
+    ]);
+    alerta.mockRestore();
+  });
+
+  it("aoVoltar mostra a seta com o nome «Voltar»", async () => {
+    const aoVoltar = jest.fn();
+    await render(
+      <BottomSheet aberta aoFechar={() => {}} titulo="T" aoVoltar={aoVoltar}>
+        <Text>x</Text>
+      </BottomSheet>,
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Voltar" }));
+    expect(aoVoltar).toHaveBeenCalledTimes(1);
+  });
+
+  it("fechar pelo pai tira a folha da pilha e só avisa quando o sistema acaba a animação", async () => {
+    const aoFicarFechada = jest.fn();
+    const folhaFechada = (aberta: boolean) => (
+      <BottomSheet aberta={aberta} aoFechar={() => {}} titulo="T" aoFicarFechada={aoFicarFechada}>
+        <Text>Conteúdo</Text>
+      </BottomSheet>
+    );
+    const { rerender } = await render(folhaFechada(true));
+    await rerender(folhaFechada(false));
+    // A folha saiu da pilha (o sistema anima a saída), mas ainda não avisou.
+    expect(screen.queryByText("Conteúdo")).toBeNull();
+    expect(aoFicarFechada).not.toHaveBeenCalled();
+    await act(async () => {
+      pilha().onFinishTransitioning();
+    });
+    expect(aoFicarFechada).toHaveBeenCalledTimes(1);
+    // Uma transição a mais não repete o aviso.
+    await act(async () => {
+      pilha()?.onFinishTransitioning?.();
+    });
+    expect(aoFicarFechada).toHaveBeenCalledTimes(1);
+  });
+
+  it("a transição de entrada não conta como fecho", async () => {
+    const aoFicarFechada = jest.fn();
+    await render(
+      <BottomSheet aberta aoFechar={() => {}} titulo="T" aoFicarFechada={aoFicarFechada}>
+        <Text>x</Text>
+      </BottomSheet>,
+    );
+    await act(async () => {
+      pilha().onFinishTransitioning();
+    });
+    expect(aoFicarFechada).not.toHaveBeenCalled();
+  });
+
+  it("arrastar para fechar avisa o pai e conta como fechada", async () => {
+    const aoFicarFechada = jest.fn();
+    const aoFechar = jest.fn();
+    await render(
+      <BottomSheet aberta aoFechar={aoFechar} titulo="T" aoFicarFechada={aoFicarFechada}>
+        <Text>x</Text>
+      </BottomSheet>,
+    );
+    await act(async () => {
+      folha().onDismissed();
+    });
+    expect(aoFechar).toHaveBeenCalledTimes(1);
+    expect(aoFicarFechada).toHaveBeenCalledTimes(1);
+  });
+});

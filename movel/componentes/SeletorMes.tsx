@@ -1,0 +1,176 @@
+import { useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { ChevronLeft, ChevronRight } from "lucide-react-native";
+import type { YearMonth } from "@partilhado/types";
+import {
+  anoDe,
+  MESES_CURTOS_PT,
+  mesAtual,
+  mesDoAno,
+  rotuloMes,
+  somarMeses,
+} from "@partilhado/utils/lancamentos/calculos";
+import { alvo, espaco, letra, raio, useTema } from "../tema";
+import BottomSheet from "./BottomSheet";
+
+/** Seletor de mês (porte de `src/components/SeletorMes.tsx`): setas para o mês anterior e o
+ *  seguinte e, ao tocar no nome do mês, uma folha com os 12 meses do ano (voltar um ano pela
+ *  seta eram 12 toques). `compacto` é para o cabeçalho, onde o nome largo não cabe. */
+export default function SeletorMes({
+  mes,
+  aoMudar,
+  compacto = false,
+}: {
+  mes: YearMonth;
+  aoMudar: (novo: YearMonth) => void;
+  compacto?: boolean;
+}) {
+  const tema = useTema();
+  const [aberta, setAberta] = useState(false);
+  const [ano, setAno] = useState(() => anoDe(mes));
+  const hoje = mesAtual();
+
+  /** Abrir mostra sempre o ano do mês exibido, mesmo depois de ter navegado por outros anos. */
+  function abrir() {
+    setAno(anoDe(mes));
+    setAberta(true);
+  }
+
+  function escolher(ym: YearMonth) {
+    aoMudar(ym);
+    setAberta(false);
+  }
+
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        alignSelf: "flex-start",
+        maxWidth: "100%",
+        padding: 2,
+        borderRadius: compacto ? raio.capsula : raio.pequeno,
+        borderWidth: 1,
+        borderColor: tema.contorno,
+        backgroundColor: tema.superficie,
+      }}
+    >
+      <Seta sentido={-1} rotulo="Mês anterior" aoTocar={() => aoMudar(somarMeses(mes, -1))} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Mês exibido: ${rotuloMes(mes)}. Tocar para escolher outro.`}
+        onPress={abrir}
+        style={{ minHeight: alvo, justifyContent: "center", paddingHorizontal: 6, flexShrink: 1 }}
+      >
+        <Text
+          numberOfLines={1}
+          style={{
+            minWidth: compacto ? 0 : 122,
+            textAlign: "center",
+            color: tema.texto,
+            fontSize: compacto ? letra.rotulo : letra.corpo,
+            fontWeight: "700",
+            textTransform: "capitalize",
+          }}
+        >
+          {rotuloMes(mes)}
+        </Text>
+      </Pressable>
+      <Seta sentido={1} rotulo="Mês seguinte" aoTocar={() => aoMudar(somarMeses(mes, 1))} />
+
+      <BottomSheet aberta={aberta} aoFechar={() => setAberta(false)} titulo="Escolher mês">
+        <View style={{ paddingBottom: espaco.margem }}>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 10,
+              paddingBottom: espaco.bloco,
+            }}
+          >
+            <Seta sentido={-1} rotulo="Ano anterior" aoTocar={() => setAno(ano - 1)} />
+            <Text
+              accessibilityRole="header"
+              style={{
+                minWidth: 68,
+                textAlign: "center",
+                color: tema.texto,
+                fontSize: letra.cabecalho,
+                fontWeight: "700",
+              }}
+            >
+              {ano}
+            </Text>
+            <Seta sentido={1} rotulo="Ano seguinte" aoTocar={() => setAno(ano + 1)} />
+          </View>
+          <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+            {MESES_CURTOS_PT.map((nome, i) => {
+              const ym = mesDoAno(ano, i + 1);
+              const escolhido = ym === mes;
+              return (
+                <View key={ym} style={{ width: "33.3%", padding: 4 }}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={rotuloMes(ym)}
+                    accessibilityState={{ selected: escolhido }}
+                    onPress={() => escolher(ym)}
+                    style={{
+                      minHeight: alvo,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      paddingVertical: 10,
+                      borderRadius: raio.pequeno,
+                      backgroundColor: escolhido ? tema.destaque : tema.superficie2,
+                      // O mês de hoje só leva contorno: o acento fica para o escolhido.
+                      borderWidth: ym === hoje && !escolhido ? 1 : 0,
+                      borderColor: tema.contorno,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: escolhido
+                          ? tema.sobreDestaque
+                          : ym === hoje
+                            ? tema.textoSuave
+                            : tema.texto,
+                        fontSize: letra.titulo,
+                        fontWeight: "700",
+                        textTransform: "capitalize",
+                      }}
+                    >
+                      {nome}
+                    </Text>
+                  </Pressable>
+                </View>
+              );
+            })}
+          </View>
+        </View>
+      </BottomSheet>
+    </View>
+  );
+}
+
+function Seta({
+  sentido,
+  rotulo,
+  aoTocar,
+}: {
+  sentido: -1 | 1;
+  rotulo: string;
+  aoTocar: () => void;
+}) {
+  const tema = useTema();
+  const Icone = sentido === -1 ? ChevronLeft : ChevronRight;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={rotulo}
+      onPress={aoTocar}
+      style={{ width: alvo, height: alvo, alignItems: "center", justifyContent: "center" }}
+    >
+      <Icone size={18} color={tema.textoSuave} />
+    </Pressable>
+  );
+}

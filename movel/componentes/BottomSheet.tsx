@@ -1,0 +1,160 @@
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { Screen, ScreenStack, ScreenStackItem } from "react-native-screens";
+import { ArrowLeft } from "lucide-react-native";
+import { alvo, espaco, letra, raio, useTema } from "../tema";
+
+/** Folha inferior (porte de `src/components/BottomSheet.tsx`) sobre a folha NATIVA do iOS:
+ *  `formSheet` do react-native-screens. O arrasto para fechar, a mola, o véu, o pegador, o
+ *  teclado e o movimento reduzido são do sistema, por isso aqui não há gestos nem animações
+ *  próprios. Folhas abertas de dentro de outra empilham-se sozinhas (a web precisava de `nivel`).
+ *
+ *  - `tamanho="conteudo"` (omissão): a folha tem a altura do conteúdo, que não rola (tem de ser
+ *    curto). `"grande"`: quase o ecrã todo, com rolagem (o Registo rápido, listas longas).
+ *  - `temAlteracoes`: arrastar para fechar fica barrado e pergunta «Descartar alterações?».
+ *  - `aoVoltar`: seta de voltar no canto, no lugar de fechar.
+ *  - `aoFicarFechada`: corre depois de a folha sair de vez (ver a prop).
+ *
+ *  O ScreenStack não ocupa espaço no layout: serve só de anfitrião da folha. Precisa de um
+ *  primeiro ecrã vazio, porque o primeiro de uma pilha nunca é apresentado como folha. */
+export default function BottomSheet({
+  aberta,
+  aoFechar,
+  titulo,
+  children,
+  aoVoltar,
+  tamanho = "conteudo",
+  temAlteracoes = false,
+  aoFicarFechada,
+}: {
+  aberta: boolean;
+  aoFechar: () => void;
+  titulo: string;
+  children: ReactNode;
+  aoVoltar?: () => void;
+  tamanho?: "conteudo" | "grande";
+  temAlteracoes?: boolean;
+  /** Corre quando o sistema acaba de a fechar. Quem precisa de abrir outra coisa por cima do
+   *  ecrã (um alerta) espera por isto: apresentar durante a saída da folha falha no iOS. */
+  aoFicarFechada?: () => void;
+}) {
+  const tema = useTema();
+  const idEcra = useId();
+  // A pilha fica montada enquanto a folha sai: desmontá-la a meio cortava a animação de saída.
+  // Fechar é tirar o ecrã da pilha (o `activityState` não pode baixar numa pilha nativa).
+  const [montada, setMontada] = useState(aberta);
+  if (aberta && !montada) setMontada(true);
+  // Os eventos do sistema chegam depois do desenho: leem o estado mais recente por refs.
+  const abertaRef = useRef(aberta);
+  const montadaRef = useRef(montada);
+  useEffect(() => {
+    abertaRef.current = aberta;
+    montadaRef.current = montada;
+  }, [aberta, montada]);
+
+  /** A folha já saiu de vez: desmonta a pilha e avisa, uma só vez. */
+  const terminar = useCallback(() => {
+    if (!montadaRef.current) return;
+    montadaRef.current = false;
+    setMontada(false);
+    aoFicarFechada?.();
+  }, [aoFicarFechada]);
+
+  // Soltar o arrasto com alterações por gravar: a folha volta e pergunta.
+  const pedirDescarte = useCallback(() => {
+    Alert.alert("Descartar alterações?", undefined, [
+      { text: "Continuar a editar", style: "cancel" },
+      { text: "Descartar", style: "destructive", onPress: aoFechar },
+    ]);
+  }, [aoFechar]);
+
+  if (!montada) return null;
+
+  return (
+    <ScreenStack
+      style={{ position: "absolute", width: 0, height: 0 }}
+      // Acaba a animação de entrar ou de sair; só interessa a de sair.
+      onFinishTransitioning={() => {
+        if (!abertaRef.current) terminar();
+      }}
+    >
+      <Screen style={{ position: "absolute", width: 0, height: 0 }} />
+      {aberta && (
+        <ScreenStackItem
+          screenId={idEcra}
+          headerConfig={{ hidden: true }}
+          stackPresentation="formSheet"
+          sheetAllowedDetents={tamanho === "grande" ? [0.94] : "fitToContents"}
+          sheetGrabberVisible
+          sheetCornerRadius={raio.folha}
+          sheetExpandsWhenScrolledToEdge={false}
+          preventNativeDismiss={temAlteracoes}
+          onNativeDismissCancelled={pedirDescarte}
+          // Arrastar para fechar: o sistema já fechou; o pai passa a `aberta=false`.
+          onDismissed={() => {
+            aoFechar();
+            terminar();
+          }}
+          contentStyle={{ backgroundColor: tema.superficie }}
+        >
+          <View
+            style={{
+              backgroundColor: tema.superficie,
+              paddingHorizontal: 20,
+              paddingBottom: espaco.margem,
+              ...(tamanho === "grande" ? { flex: 1 } : null),
+            }}
+          >
+            <View style={{ minHeight: alvo, justifyContent: "center", paddingTop: espaco.medio }}>
+              <Text
+                accessibilityRole="header"
+                style={{
+                  color: tema.texto,
+                  fontSize: letra.cabecalho,
+                  fontWeight: "700",
+                  textAlign: "center",
+                  paddingHorizontal: aoVoltar ? alvo : 0,
+                }}
+              >
+                {titulo}
+              </Text>
+              {aoVoltar ? (
+                <Pressable
+                  onPress={aoVoltar}
+                  accessibilityRole="button"
+                  accessibilityLabel="Voltar"
+                  style={{
+                    position: "absolute",
+                    left: -espaco.medio,
+                    top: espaco.medio,
+                    width: alvo,
+                    height: alvo,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: alvo / 2,
+                  }}
+                >
+                  <ArrowLeft size={22} color={tema.texto} />
+                </Pressable>
+              ) : null}
+            </View>
+            {tamanho === "grande" ? (
+              <ScrollView
+                style={{ flex: 1 }}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+              >
+                {children}
+              </ScrollView>
+            ) : (
+              // Sem ScrollView: dentro de uma folha que ajusta a altura ao conteúdo o iOS desloca
+              // o conteúdo da ScrollView para cima do título (visto no simulador). Conteúdo que
+              // pode ser longo pede `tamanho="grande"`.
+              <View>{children}</View>
+            )}
+          </View>
+        </ScreenStackItem>
+      )}
+    </ScreenStack>
+  );
+}
