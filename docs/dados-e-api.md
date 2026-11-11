@@ -30,7 +30,8 @@ Raiz de cada conta: `users/{uid}/fin_v5/...`.
 - `caminhoDominio(uid, dominio, id?)` em `lancamentosService.ts` monta os caminhos de receitas, despesasCorrentes, parcelas, despesasFixas e transferencias.
 - `erros_app` e `_seguranca` ficam FORA de `fin_v5` de propósito: essa árvore é sobrescrita por restaurar-backup e por desfazer/refazer. `apagarConta` remove `users/{uid}` inteiro, por isso os dois saem com a conta.
 - O RTDB remove objetos e listas vazios: `normalizarConfig` e `normalizarTvde` repõem os valores por omissão, e `pagoPorMes` é reposto no `syncService`.
-- O RTDB recusa `undefined`: `semIndefinidos` (em `lancamentosService.ts`) antes de gravar.
+- O RTDB recusa `undefined`: `semIndefinidos` (`utils/dados/semIndefinidos.ts`, re-exportada por `lancamentosService.ts`) antes de gravar. Na nativa, `gravarPatch` recusa também `NaN`, `Infinity`, `undefined` em profundidade e datas (o JSON da caixa transformaria `NaN` em `null`, que no RTDB APAGA).
+- Ids novos (`push().key`) nascem no cliente antes de gravar, para o pacote poder ser reenviado sem duplicar.
 - Em escritas feitas à mão, listas guardadas como mapa por id (ex.: `cfg.instituicoes`, `tvde.despesas`) têm de ser gravadas como mapa; gravá-las como lista faz o RTDB reindexar por posição e troca os ids (ver comentários em `historicoService.ts`).
 - Campos que já não se usam podem ficar na conta, ignorados (ex.: `cfg.currency`, `cfg.fontesReceita`, `cfg.kpisMobile`). Confirmar a lista completa antes de os apagar. Nada se apaga da conta (regra do `CLAUDE.md`).
 
@@ -50,6 +51,10 @@ Só o dono lê e escreve: `auth != null && auth.uid === $uid`, em `users/$uid` (
 
 Cascatas (um só `update()` na raiz `fin_v5`, mapa de caminhos montado por `utils/dados/renomear.ts`): `renomearCategoria`, `renomearFonte`, `renomearLocal`. Varrem receitas, despesas, fixas, transferências, parcelas e as coleções do veículo, lidas das stores. Cartão e conta não entram: o lançamento guarda o id do método de pagamento, que não muda; renomear é uma escrita só no nome da instituição.
 
+### `outbox.ts`, `gravarComLimite.ts` e `plataformaOutbox.ts` (caixa de saída)
+
+Todas as gravações de registo passam por `gravarPatch(uid, patch, sub?)` (pacote de caminhos relativos a `users/{uid}/fin_v5`, `null` apaga) ou `gravarValor(uid, caminho, valor)`. Na app nativa cada pacote fica primeiro guardado no telemóvel (MMKV, por uid) e só sai da fila quando o servidor confirma; recusa definitiva vai para a quarentena (`lerQuarentena`), nunca se apaga. Na web e na app Capacitor não há caixa (`armazem()` é `null`): `gravarPatch` é o `update` direto de sempre e `gravarValor` é `set`/`remove`. `gravarComLimite(uid, escrita, ok)` dá o limite de 2 s à folha de registo. `exigirRede(uid)` protege o que não pode ir para a fila (`pagarFatura`, `removerPagamentoFatura`, `reabrirFatura`, `contribuirFundo`, `renomearCategoria`/`Fonte`/`Local`, `importarBackup`, `restaurarSnapshotDeSeguranca`, `exportarBackup`). Desenho, decisões e limites em `docs/movel.md`, «Caixa de saída durável (P2b)».
+
 ### `lancamentosService.ts`
 
 Para cada domínio (receitas, despesas correntes, parcelas, despesas fixas, transferências): `observarX`, `criarX`, `atualizarX`, `removerX`. Mais `alternarPagoDespesaFixa` e `caminhoDominio`.
@@ -60,11 +65,11 @@ Updates multi-caminho: `criarParcela`, `pagarMesParcela`, `espelhosDoMes`, `defi
 
 ### `faturaService.ts`
 
-`pagarFatura(uid, ctx)`, `removerPagamentoFatura`, `reabrirFatura`. Cada uma é um `update()` atómico: o lançamento do pagamento, a lista em `cfg/faturasPagas/{cartao}/{mes}` e as parcelas quitadas ficam sempre em sincronia.
+`pagarFatura(uid, ctx)` (e `patchPagarFatura`, só o pacote), `removerPagamentoFatura`, `reabrirFatura`. Cada uma é um `update()` atómico: o lançamento do pagamento, a lista em `cfg/faturasPagas/{cartao}/{mes}` e as parcelas quitadas ficam sempre em sincronia.
 
 ### `importacaoService.ts`
 
-`confirmarImportacao` grava as linhas marcadas para importar num só `update()` (receitas, despesas correntes, cargas, transferências, pagamentos de fatura); nada é gravado antes dessa chamada. Também `construirExistentes`, `dadosDaCarga`, `dadosDaTransferencia`, `pagamentoDaLinha`, `apagarExistentes`.
+`confirmarImportacao` grava as linhas marcadas para importar num `update()` (receitas e despesas correntes) mais um por carga, transferência e pagamento de fatura; todos são pedidos antes de esperar por qualquer um (na nativa ficam logo na caixa de saída); nada é gravado antes dessa chamada. Também `construirExistentes`, `dadosDaCarga`, `dadosDaTransferencia`, `pagamentoDaLinha`, `apagarExistentes`.
 
 ### `eventosService.ts` e `fundosService.ts`
 
@@ -80,7 +85,7 @@ Updates multi-caminho: `criarParcela`, `pagarMesParcela`, `espelhosDoMes`, `defi
 
 ### `historicoService.ts`
 
-`capturarEstadoAtual()` (JSON das stores em memória, sem rede) e `restaurarEstado(uid, json)` (um `update()` por domínio; `iaUso` e outros nós sem store ficam intactos).
+`capturarEstadoAtual()` (JSON das stores em memória, sem rede) e `restaurarEstado(uid, json)` (um `update()` por domínio; `iaUso` e outros nós sem store ficam intactos). Na nativa vai pela caixa de saída e envia só as folhas que mudaram (`diferencaDeEstados`).
 
 ### `backupService.ts`
 

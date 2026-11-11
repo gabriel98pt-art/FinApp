@@ -72,17 +72,20 @@ Funções puras: sem React, sem Firebase, sem DOM (as exceções estão assinala
 
 ## Aparência, interface e dados da conta
 
-| Ficheiro             | O que faz e exportações principais                                                                                                                                                |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `categoriaVisual.ts` | Ícone e cor de uma categoria, por nome: `corDaCategoriaVisual`, `iconeDaCategoria`, `inicialDaCategoria`, `corDoIconeSobre`, `razaoContraste`, `luminanciaRelativa`, `hexParaRgb` |
-| `coresCategoria.ts`  | Cor semântica por categoria e paleta de reserva: `corSemanticaDaCategoria`, `corFallbackDaCategoria`, `PALETA_CATEGORIA`, `PALETA_FALLBACK`, `VERDE_RECEITA`                      |
-| `popover.ts`         | Geometria do popover ancorado (abre por baixo ou por cima): `posicionarPopover`, `MARGEM`, `ESPACO`, `ALTURA_MINIMA`                                                              |
-| `spring.ts`          | Física de mola para o gesto de fechar folhas: `passoMola`, `molaAssentou`, `projetarMomentum`, `rubberBand`. O hook `useDragToClose` integra e mede                               |
-| `abas.ts`            | `idAba`, `idPainelAba`: ids do par separador/painel (padrão ARIA). Ficheiro à parte por causa do Fast Refresh                                                                     |
-| `historico.ts`       | Pilha de desfazer/refazer sobre estado serializado: `pilhaVazia`, `empilhar`, `desfazer`, `refazer`, `podeDesfazer`, `podeRefazer`                                                |
-| `erroDados.ts`       | `mensagemDeErroDados`: traduz um erro de escrita do RTDB para o toast (chega como `Error` comum, não `FirebaseError`)                                                             |
-| `perfil.ts`          | `nomeLimpo`, `fotoValida`, `iniciaisDe`, `NOME_MAX`, `FOTO_MAX_CHARS`: mesmas regras no `normalizarConfig` e no avatar                                                            |
-| `imagem.ts`          | Reduz a foto de perfil no aparelho (quadrado ~200 px, ~30 KB): `reduzirImagem`, `recorteQuadrado`, `comprimirAteCaber`, `LADO_FOTO`, `FOTO_MAX_BYTES`. Exceção: usa canvas        |
+| Ficheiro              | O que faz e exportações principais                                                                                                                                                                                |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `categoriaVisual.ts`  | Ícone e cor de uma categoria, por nome: `corDaCategoriaVisual`, `iconeDaCategoria`, `inicialDaCategoria`, `corDoIconeSobre`, `razaoContraste`, `luminanciaRelativa`, `hexParaRgb`                                 |
+| `coresCategoria.ts`   | Cor semântica por categoria e paleta de reserva: `corSemanticaDaCategoria`, `corFallbackDaCategoria`, `PALETA_CATEGORIA`, `PALETA_FALLBACK`, `VERDE_RECEITA`                                                      |
+| `popover.ts`          | Geometria do popover ancorado (abre por baixo ou por cima): `posicionarPopover`, `MARGEM`, `ESPACO`, `ALTURA_MINIMA`                                                                                              |
+| `spring.ts`           | Física de mola para o gesto de fechar folhas: `passoMola`, `molaAssentou`, `projetarMomentum`, `rubberBand`. O hook `useDragToClose` integra e mede                                                               |
+| `abas.ts`             | `idAba`, `idPainelAba`: ids do par separador/painel (padrão ARIA). Ficheiro à parte por causa do Fast Refresh                                                                                                     |
+| `historico.ts`        | Pilha de desfazer/refazer sobre estado serializado: `pilhaVazia`, `empilhar`, `desfazer`, `refazer`, `podeDesfazer`, `podeRefazer`                                                                                |
+| `erroDados.ts`        | `mensagemDeErroDados`: traduz um erro de escrita do RTDB para o toast (chega como `Error` comum, não `FirebaseError`); `recusaDefinitiva` (a caixa de saída: recusa que repetir não resolve) e as mensagens fixas |
+| `semIndefinidos.ts`   | `semIndefinidos`: tira as chaves `undefined` do nível de cima antes de gravar no RTDB                                                                                                                             |
+| `esperarAte.ts`       | `esperarAte` e `LIMITE_ESPERA_MS`: espera pela gravação até 2 s, para a folha não ficar presa sem rede                                                                                                            |
+| `diferencaEstados.ts` | `diferencaDeEstados(atual, alvo)`: só as folhas que mudam entre dois estados; o desfazer da nativa envia isto                                                                                                     |
+| `perfil.ts`           | `nomeLimpo`, `fotoValida`, `iniciaisDe`, `NOME_MAX`, `FOTO_MAX_CHARS`: mesmas regras no `normalizarConfig` e no avatar                                                                                            |
+| `imagem.ts`           | Reduz a foto de perfil no aparelho (quadrado ~200 px, ~30 KB): `reduzirImagem`, `recorteQuadrado`, `comprimirAteCaber`, `LADO_FOTO`, `FOTO_MAX_BYTES`. Exceção: usa canvas                                        |
 
 ## Constantes (`src/constants/`)
 

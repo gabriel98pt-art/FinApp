@@ -49,7 +49,7 @@ O tema por conta é outro: `cfg.theme`.
 
 ## Histórico (desfazer e refazer)
 
-`useHistoricoStore` (`historicoStore.ts`, não persistido): `pilha`, `uid`, `iniciar(uid)`, `parar()`, `snapshot()`, `desfazer()`, `refazer()`. `iniciar` é chamado no início da sincronização e `parar` no logout, para nunca passar o histórico de uma conta para outra.
+`useHistoricoStore` (`historicoStore.ts`, não persistido): `pilha`, `uid`, `iniciar(uid)`, `parar()`, `snapshot()`, `desfazer()`, `refazer()`. `desfazer` e `refazer` gravam por `gravarComLimite` (sem rede, na nativa, o aviso não fica à espera do servidor). `iniciar` é chamado no início da sincronização e `parar` no logout, para nunca passar o histórico de uma conta para outra.
 
 - `snapshotHistorico()` deve ser chamado antes de qualquer mutação desfazível; os serviços de escrita já o fazem.
 - `comHistoricoSuprimido(fn)`: várias escritas dentro de `fn` contam como um único passo de desfazer (usado na importação). O snapshot é tirado à mão antes.

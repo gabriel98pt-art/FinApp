@@ -25,7 +25,7 @@ Mudar isto seria uma refatoração grande sem ganho para quem usa a app.
 Firebase Auth --observarSessao--> authStore (status: carregando | autenticado | deslogado)
 AppShell: useSyncConta() --> iniciarSyncConta(uid)
 iniciarSyncConta: 10 subscrições (observarX) --> stores espelho
-telas leem as stores; escrevem pelos serviços (criarReceita, pagarFatura, atualizarConfig...)
+telas leem as stores; escrevem pelos serviços (criarReceita, pagarFatura, atualizarConfig...), que gravam por gravarPatch (outbox.ts)
 ```
 
 - Sucesso de uma subscrição grava os dados e põe `carregado: true`, `erro: false`. Erro marca `erro: true` e `carregado: true` sem apagar o que já estava.
@@ -65,6 +65,7 @@ telas leem as stores; escrevem pelos serviços (criarReceita, pagarFatura, atual
 - A chave do Gemini nunca está no browser: só como variável `GEMINI_API_KEY` na Vercel.
 - Cabeçalhos de segurança em `vercel.json` (CSP em modo só-relatório, `X-Frame-Options: DENY`, etc.).
 - Escritas ligadas (pagar fatura, parcelas, importação, cascatas de renomear) vão num só `update()` multi-caminho.
+- Todas as gravações de registo passam por `gravarPatch` (`services/outbox.ts`). Na app nativa o pacote fica primeiro guardado no telemóvel (caixa de saída durável, `docs/movel.md`); na web e na Capacitor é o `update` direto de sempre (`plataformaOutbox.ts` devolve sem armazém).
 - Desfazer/refazer não vai à rede: captura as stores em memória e restaura com um `update()` por domínio (ver `stores.md`).
 - Backup restaura sobrescrevendo `fin_v5`, mas só depois de guardar uma cópia de segurança fora dele.
 - Destino: loja iOS e Android. Código específico de iOS fica isolado (ver `CLAUDE.md`).

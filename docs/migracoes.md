@@ -34,6 +34,15 @@ Como a versão não é gravada, uma conta antiga volta a passar por toda a norma
 4. Teste com um estado antigo, um estado novo e a leitura repetida.
 5. Registar no `HISTORICO.md` e neste documento.
 
+## Pacotes guardados na caixa de saída (app nativa)
+
+A caixa de saída (`docs/movel.md`) guarda pacotes de escrita no telemóvel e pode reenviá-los horas ou dias depois, até depois de uma versão nova da app. Por isso:
+
+- Um pacote é uma lista de valores absolutos por caminho (reenviar é idempotente) e usa o formato da versão que o criou. Uma mudança de formato que quebre a leitura de campos antigos tem de ser lida na leitura (como todas as migrações), nunca exigir reescrever pacotes pendentes.
+- Nunca se reescreve nem se apaga um pacote pendente ou em quarentena numa migração. A quarentena é dado do utilizador.
+- A fila e a quarentena são por conta; migrar a conta A não toca nos pacotes da B.
+- Dois aparelhos com a mesma conta: a última escrita a chegar ao servidor ganha, também para um pacote antigo reenviado tarde.
+
 ## Android
 
 Os dados vivem no Firebase, por isso a app Android lê os mesmos dados. Qualquer migração tem de funcionar para quem ainda usa a versão antiga da app no iPhone: nunca gravar um formato que a versão anterior não saiba ler.

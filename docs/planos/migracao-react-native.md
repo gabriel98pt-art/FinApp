@@ -43,11 +43,12 @@ Esforço: P pequeno, M médio, G grande. Cada fase passa pelo revisor, pelas 4 v
 - **P2 Login, sessão e sincronização (M).** Login, recuperar senha, `iniciarSyncConta`, espelhos MMKV, `historicoStore` (desfazer e refazer).
   - Feito quando: reabrir sem rede mostra os dados; sair e entrar noutra conta não deixa nada da anterior.
   - Depende de: P1.
-- **P2b Caixa de saída durável (M).** Reaproveitar `outbox.ts`, `gravarComLimite.ts` e `plataformaOutbox.ts` da TVDE Pro, com MMKV e AppState. Os serviços de registo enviam um pacote por um único ponto de entrada. Fora da fila: `contribuirFundo`, lista da configuração, restaurar cópias, mudar nomes (pedem rede, com aviso). Desfazer/refazer e importação passam pela mesma fila.
+- **P2b Caixa de saída durável (M). FEITA (11/11/2026), ver `docs/movel.md`.** Reaproveitar `outbox.ts`, `gravarComLimite.ts` e `plataformaOutbox.ts` da TVDE Pro, com MMKV e AppState. Os serviços de registo enviam um pacote por um único ponto de entrada. Fora da fila: `contribuirFundo`, lista da configuração, restaurar cópias, mudar nomes (pedem rede, com aviso). Desfazer/refazer e importação passam pela mesma fila.
   - Feito quando: um registo feito sem rede e com a app fechada aparece na conta ao voltar a rede, sem duplicar; recusa definitiva vai para quarentena; testes da fila passam.
   - Depende de: P2. Bloqueia P4 e P12.
 - **P3 Estrutura e ecrãs de leitura (G).** Abas, Mais, cabeçalho com seletor de mês, Início, Receitas, Despesas, Calendário e o sino de notificações.
   - Feito quando: na mesma conta, lado a lado com a web, uma lista de 20 números confere.
+  - OBRIGATÓRIO (revisão da P2b): mostrar FORA do modo de desenvolvimento quantos registos faltam enviar e o que está em quarentena (`contarPendentes`, `lerQuarentena`), com «Tentar de novo» e «Descartar». Hoje a quarentena só aparece em `movel/prova/CaixaDeSaida.tsx`, e só em desenvolvimento. Ajustar a mensagem `MSG_RECUSADO` (`src/utils/dados/erroDados.ts`) para apontar para esse ecrã. Antes de «Sair» da conta, avisar se há pacotes por enviar.
   - Depende de: P2.
 - **P4 Registo e edição (G).** RegistroRapido com a folha de parcelamento, editar, apagar, desfazer, as cascatas de `renomear.ts` num só `update`, o link interno de registo e o Atalho.
   - Feito quando: o que se cria ou edita na nativa aparece na web em segundos; o teste da cascata passa.
@@ -56,6 +57,7 @@ Esforço: P pequeno, M médio, G grande. Cada fase passa pelo revisor, pelas 4 v
   - Feito quando: em 3 meses e em cada cartão, o total e o vencimento são iguais aos da web; pagar a fatura vai num só `update`.
   - Depende de: P4.
 - **P6 Importação (G, zona frágil).** Escolher ficheiro (CSV, TXT, PDF) com `expo-document-picker`. O PDF lê-se numa WebView escondida com o mesmo `pdfjs-dist`, que devolve `ItemTexto[][]`. A revisão, os duplicados e a confirmação ficam iguais.
+  - Tratar também: (1) importação parcial: com a caixa de saída, uma linha recusada pelo servidor deixa a importação parcial e só se vê na quarentena; (2) defeito antigo: dois pagamentos da mesma fatura no mesmo extrato (o segundo apaga o primeiro da lista, ver `PENDENCIAS.md` e `src/services/importacaoPagamentosDuplos.test.ts`).
   - Feito quando: os mesmos extratos (ActivoBank conta e cartão, Wise, Revolut, CSV) dão as mesmas linhas que na web; um PDF de 13 páginas abre no iPhone sem a app fechar.
   - Depende de: P5.
 - **P7 Planeamento e Análise com Copiloto (G).** Planejamento, metas, orçamento, os gráficos da Análise em SVG, o Copiloto local e o Copiloto com IA (endereço completo da Vercel; a função não verifica a origem do pedido [V: `api/copiloto-ia.ts`]).
@@ -116,6 +118,12 @@ Esforço: P pequeno, M médio, G grande. Cada fase passa pelo revisor, pelas 4 v
 2. **DECIDIDO (11/11/2026): não há campo `origem: "applepay"`.** O Apple Pay é só um atalho para trazer o gasto depressa, sem refazer o registo todo; a despesa é igual a qualquer outra e é o Gabriel que escolhe a categoria. Em consequência, a sugestão automática de categoria da P12 é opcional, e a lista «A rever» só serve para pagamentos que a app não consiga ler. Os 3 níveis anti-duplicados mantêm-se.
 3. **DECIDIDO (11/11/2026): a versão web (PWA na Vercel) fica de reserva** enquanto o Gabriel quiser usá-la, pelo menos até a app nativa estar instalada de forma estável no iPhone. A função da IA continua na Vercel em qualquer caso.
 4. **CONFIRMADO no repositório (11/11/2026): a FinApp não está publicada.** É instalada no iPhone por Xcode/`devicectl` com conta Apple gratuita (a app expira ao fim de 7 dias, `docs/ios-e-deploy.md`); não há arquivos de build nem TestFlight, e a etapa de TestFlight de `plano-app-apple.md` não arrancou (precisa da conta Apple Developer paga, decisão 1 desse plano). A P15 é, portanto, a primeira publicação. Atualização (11/11/2026): o Gabriel já pagou a conta Apple Developer e espera que a Apple a valide. Nota: a P14 (TestFlight) e o uso estável no iPhone sem expirar dependem de a conta paga existir.
+
+## Pode esperar (registado na revisão da P2b)
+
+- Edição enviada só pelos campos alterados: hoje um pacote de edição reescreve o registo inteiro, e uma edição antiga reenviada depois de o registo ter sido apagado noutro aparelho RESSUSCITA o registo. Mudar para campos alterados reduz o risco, mas muda o formato dos pacotes.
+- Cópia de segurança do conteúdo bruto antes de limpar um MMKV estragado: feita para a caixa (`lerCopiasBrutas`); falta um ecrã para as recuperar e rever.
+- Ecrã com a quarentena e as cópias brutas para exportar (a P3 só pede contar, tentar de novo e descartar).
 
 ## 7. Modelo de negócio (a definir)
 

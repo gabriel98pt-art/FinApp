@@ -9,6 +9,66 @@ Entrada mais recente no topo.
 
 ---
 
+## Importação: dois pagamentos da mesma fatura no mesmo extrato (11/11/2026) — DEFEITO ANTIGO, PARA A P6
+
+**O que acontece**: se o mesmo extrato tiver dois pagamentos do mesmo cartão e do
+mesmo mês, os dois lançamentos de pagamento são criados, mas a lista de
+pagamentos da fatura fica só com o último. A fatura mostra menos dinheiro pago do
+que realmente saiu. Vem de antes da caixa de saída (cada pagamento parte da mesma
+lista que o ecrã tinha). Está confirmado por um teste automático
+(`src/services/importacaoPagamentosDuplos.test.ts`, marcado como defeito conhecido:
+quando alguém o corrigir, o teste falha e a marca sai).
+
+**O que fazer**: tratar na fase P6 (importação), juntando os pagamentos da mesma
+fatura antes de os gravar. Não mexer no formato dos dados.
+
+---
+
+## Espelhos da web sem marca de conta (11/11/2026) — A VERIFICAR
+
+**Vindo da P2 da app nativa**: na nativa, uma marca de conta garante que, ao
+trocar de conta, nada da anterior fica nos espelhos locais. O agente notou que
+a web guarda os espelhos `finapp-*` em `localStorage` sem essa marca, por isso
+pode haver rasto entre contas num mesmo browser. Não foi verificado nem mexido.
+A app Capacitor está congelada (só correções): se for real, é uma correção a
+fazer em `src/` e chega às duas apps. Ver `stores/persistenciaAdiada.ts`.
+
+---
+
+## O que é pago e o que é grátis (11/11/2026) — POR DEFINIR
+
+**Ideia do Gabriel**: a app nativa (e funcionalidades como o registo rápido de
+pagamentos do Apple Pay) é o caminho para a FinApp ser vendável. Precisa de
+separar melhor o que entra na parte paga e o que fica grátis.
+
+**Estado**: só anotado. Nada decidido e nada implementado.
+
+**O que ver quando chegar a hora**: lista de funcionalidades por camada; como
+cobrar (assinatura ou compra única, compras dentro da app da Apple); o que
+exige a conta Apple Developer paga; efeito nos custos do Firebase e da IA do
+Copiloto (hoje sem limite por conta além da cota diária). Ligado a
+`docs/lancamento-app-store.md` e ao plano em
+`docs/planos/migracao-react-native.md`.
+
+---
+
+## Ligação automática TVDE Pro → FinApp (11/11/2026) — A PENSAR
+
+**Ideia do Gabriel**: quando fechar a semana na TVDE Pro, o valor líquido (e,
+mais tarde, despesas e vencimentos) seguir sozinho para a FinApp como receita.
+
+**Estado**: só anotado, nada feito. O Gabriel quer pensar antes de decidir.
+
+**O que se sabe**: as duas apps usam projetos Firebase separados
+(`tvde-pro-2026` e `finapp1-20d00`), por isso não se leem uma à outra. Caminhos
+possíveis: (1) exportar um ficheiro na TVDE Pro e importar na FinApp, sem
+automatismo; (2) função no servidor (Vercel) que envia o líquido ao fechar a
+semana; (3) base de dados única, a mais arriscada. Se avançar, usar um
+identificador por semana para não duplicar ao editar, e enviar só valores já
+fechados, em cêntimos. A recomendação foi começar pelo caminho 1.
+
+---
+
 ## Sweep de padronização (01/09/2026) — FECHADO
 
 **Contexto**: dois agentes rodando em paralelo, cada um varrendo um grupo de

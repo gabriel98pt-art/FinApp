@@ -9,6 +9,20 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: fase P2b, caixa de saída durável)
+
+- Na app nativa, cada registo que se grava (despesa, receita, parcela, veículo, TVDE, fundo, evento, configuração, desfazer e importação) fica primeiro guardado no telemóvel e só depois vai ao servidor. Se não houver rede, ou se a app fechar a meio, o registo espera guardado e segue sozinho quando houver ligação, uma só vez (o identificador nasce no telemóvel, por isso reenviar nunca duplica).
+- Se o servidor recusar mesmo um registo, ele não se apaga: vai para uma «quarentena» no telemóvel. Se nem a quarentena couber (aparelho cheio), o registo fica na fila e a app avisa.
+- Sem rede, a folha de registo já não fica presa em «a gravar»: passados 2 segundos fecha e diz «Guardado no telemóvel. Será enviado quando houver rede.»
+- Cada conta tem a sua fila. Sair da conta não apaga os registos por enviar; só seguem quando se voltar a entrar nessa conta, e nunca vão para outra conta. Apagar a conta limpa-os.
+- Ficam de fora da fila, e pedem rede com um aviso claro: contribuir para um fundo, mudar o nome de categorias, fontes e locais, restaurar cópias de segurança e pagar, remover ou reabrir faturas (reenviar mais tarde podia apagar um pagamento feito noutro aparelho). Importar um extrato com pagamentos de fatura também pede rede.
+- O desfazer e o refazer passam pela mesma fila e enviam só o que mudou, para um desfazer guardado não apagar o que outro aparelho gravou entretanto.
+- A app nativa passa a registar na conta os erros que ninguém tratou (como a web já fazia).
+- Provado no simulador (versão Release, conta de teste): com o servidor inalcançável, uma despesa fica guardada e a folha liberta-se em 2 s; fechada e reaberta a app com rede, a despesa chega ao servidor uma só vez; um erro solto aparece nos erros da conta. A despesa e o erro de teste foram apagados.
+- Web e app Capacitor: nada mudou (os 2014 testes antigos passam sem alterações; há testes novos que fixam a sequência da web). Encontrado um defeito antigo da importação (dois pagamentos da mesma fatura no mesmo extrato: o segundo apaga o primeiro da lista); ficou anotado em `PENDENCIAS.md` para a P6, não corrigido.
+
+---
+
 ## 11/11/2026 (app nativa: fase P2, login, sessão e sincronização)
 
 - O login da app nativa é agora o de verdade: e-mail e senha, «Esqueci a senha» (a resposta é sempre a mesma, exista a conta ou não), mensagens de erro em português, botão com indicador enquanto entra e tecla Enter a avançar. Contas novas continuam a criar-se na web. A sessão fica guardada no aparelho, por isso a app abre já dentro da conta.
