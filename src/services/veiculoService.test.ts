@@ -320,3 +320,15 @@ describe("observarVeiculo", () => {
     expect(observadores.size).toBe(0);
   });
 });
+
+describe("gravarMoverCarga", () => {
+  test("UM update na raiz da conta (não no sub veículo) com as duas folhas, e UM ponto de desfazer", async () => {
+    const patch = {
+      "despesasCorrentes/N1": { descricao: "Continente", valor: 1000 },
+      "veiculo/cargas/c1": null,
+    };
+    await s.gravarMoverCarga(UID, patch);
+    expect(updates).toEqual([{ caminho: `users/${UID}/fin_v5`, mudancas: patch }]);
+    expect(snapshot).toHaveBeenCalledTimes(1);
+  });
+});

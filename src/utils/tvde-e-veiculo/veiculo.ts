@@ -10,6 +10,7 @@ import type {
   IsoDate,
   YearMonth,
 } from "../../types";
+import { semIndefinidos } from "../dados/semIndefinidos";
 import { cargasProprias } from "./cargasProprias";
 import { despesasNosTotais, mesDe, totalDoMes } from "../lancamentos/calculos";
 import {
@@ -165,5 +166,23 @@ export function dadosDespesaDaCarga(
     categoria: categoria.trim() || "Outros",
     contaCartao: carga.contaCartao,
     nota: carga.nota,
+  };
+}
+
+/** O pacote que move uma carga para as despesas num SÓ passo: cria `despesasCorrentes/{novoId}` e
+ *  apaga `veiculo/cargas/{id}`, com caminhos relativos a `users/{uid}/fin_v5` (a raiz da conta, não
+ *  o sub «veiculo»). A web faz o mesmo em dois passos (criar a despesa e depois apagar a carga, cada
+ *  um com o seu ponto de desfazer); aqui a caixa de saída da nativa grava tudo ou nada e um
+ *  desfazer devolve tudo. `novoId` já tem de existir (nasce no telemóvel antes de gravar, para
+ *  reenviar nunca duplicar). Sem `undefined`: uma carga sem conta nem nota não leva essas chaves.
+ *  Uma carga da frota também passa a contar (a despesa não tem a marca `frota`), como na web. */
+export function montarMoverCarga(
+  carga: Abastecimento,
+  categoria: string,
+  novoId: string,
+): Record<string, unknown> {
+  return {
+    [`despesasCorrentes/${novoId}`]: semIndefinidos(dadosDespesaDaCarga(carga, categoria)),
+    [`veiculo/cargas/${carga.id}`]: null,
   };
 }

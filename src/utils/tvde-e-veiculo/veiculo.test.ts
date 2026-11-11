@@ -5,6 +5,7 @@ import {
   dadosDespesaDaCarga,
   kwhPeloCusto,
   litrosPeloCusto,
+  montarMoverCarga,
   precoKwhDoLocal,
   precoLitroDoLocal,
   totalCargasMes,
@@ -265,6 +266,50 @@ describe("dadosDespesaDaCarga — recarga que afinal não era recarga", () => {
     const d = dadosDespesaDaCarga(carga({ contaCartao: undefined, nota: undefined }), "Outros");
     expect(d.contaCartao).toBeUndefined();
     expect(d.nota).toBeUndefined();
+  });
+});
+
+describe("montarMoverCarga — o pacote único", () => {
+  test("cria a despesa no id novo e apaga a carga, na raiz da conta", () => {
+    const c = carga({
+      id: "cX",
+      data: "2026-08-03",
+      custo: 4287,
+      local: "Continente",
+      contaCartao: "AB Gold (C)",
+      nota: "Compras",
+    });
+    expect(montarMoverCarga(c, "Supermercado", "ID_1")).toEqual({
+      "despesasCorrentes/ID_1": {
+        descricao: "Continente",
+        valor: 4287,
+        data: "2026-08-03",
+        categoria: "Supermercado",
+        contaCartao: "AB Gold (C)",
+        nota: "Compras",
+      },
+      "veiculo/cargas/cX": null,
+    });
+  });
+
+  test("sem conta e sem nota não há chaves undefined", () => {
+    const p = montarMoverCarga(carga({ contaCartao: undefined, nota: undefined }), "Outros", "N1");
+    const despesa = p["despesasCorrentes/N1"] as Record<string, unknown>;
+    expect(Object.keys(despesa).sort()).toEqual(["categoria", "data", "descricao", "valor"]);
+    expect(Object.values(p).includes(undefined)).toBe(false);
+  });
+
+  test("categoria só com espaços cai em Outros; não leva kwh, preço nem a marca da frota", () => {
+    const p = montarMoverCarga(carga({ frota: true }), "   ", "N1");
+    const despesa = p["despesasCorrentes/N1"] as Record<string, unknown>;
+    expect(despesa.categoria).toBe("Outros");
+    for (const chave of ["kwh", "precoKwh", "frota", "custo", "local"]) {
+      expect(despesa).not.toHaveProperty(chave);
+    }
+  });
+
+  test("tem exatamente duas chaves", () => {
+    expect(Object.keys(montarMoverCarga(carga(), "Outros", "N1"))).toHaveLength(2);
   });
 });
 

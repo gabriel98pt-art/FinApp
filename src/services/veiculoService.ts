@@ -135,6 +135,14 @@ export const atualizarCarga = (uid: string, item: Abastecimento) =>
   atualizar<Abastecimento>(uid, "cargas", item);
 export const removerCarga = (uid: string, id: Id) => remover(uid, "cargas", id);
 
+/** Move uma carga para as despesas comuns num SÓ pacote (ver `montarMoverCarga`): UM ponto de
+ *  desfazer e uma só escrita na raiz da conta (não o sub «veiculo»), por isso pela caixa de saída ou
+ *  grava as duas folhas ou nenhuma. Só a app nativa o usa; a web continua com os dois passos. */
+export async function gravarMoverCarga(uid: string, patch: Record<string, unknown>) {
+  snapshotHistorico();
+  await gravarPatch(uid, patch);
+}
+
 // ---- Despesas variáveis do veículo ----
 export const criarDespesaVeiculo = (uid: string, dados: Omit<DespesaVeiculo, "id">) =>
   criar<DespesaVeiculo>(uid, "despesas", dados);
