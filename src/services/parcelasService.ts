@@ -8,6 +8,7 @@ import { gravarPatch } from "./outbox";
 import { snapshotHistorico } from "../stores/historicoStore";
 import type { Cents, DespesaCorrente, IsoDate, Parcela, YearMonth } from "../types";
 import { hojeIso, mesAtual } from "../utils/lancamentos/calculos";
+import { espelhosDoMes } from "../utils/cartoes-e-parcelas/acoesParcela";
 import {
   mesesDaParcela,
   mesesNaoPagos,
@@ -45,13 +46,10 @@ export async function pagarMesParcela(uid: string, p: Parcela, mes: YearMonth) {
   });
 }
 
-/** Lançamentos de despesa que espelham um mês pago da parcela — os mesmos que
- *  `pagarMesParcela` cria (e `estornarMesParcela` apaga). */
-export function espelhosDoMes(p: Parcela, mes: YearMonth, despesas: DespesaCorrente[]) {
-  return despesas.filter(
-    (d) => d.origem === "parc" && d.parcelaId === p.id && d.parcelaMes === mes,
-  );
-}
+// Os lançamentos que espelham um mês pago da parcela (os mesmos que `pagarMesParcela` cria e
+// `estornarMesParcela` apaga). Vive em `utils/cartoes-e-parcelas/acoesParcela.ts` (pura, também
+// usada pela app nativa); re-exportada daqui porque é onde a web já a importa.
+export { espelhosDoMes };
 
 /** Ajusta à mão o valor de UM mês do plano. Serve para serviços como a
  *  Klarna, que às vezes cobram parcelas desiguais (160,75 em 3× → 53,33 +
