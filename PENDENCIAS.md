@@ -9,6 +9,19 @@ Entrada mais recente no topo.
 
 ---
 
+## Parcelas, escrita: o que a web faz e a nativa copiou, para decidir (11/11/2026) — SÓ COM PERMISSÃO DO GABRIEL
+
+**Vindo da P5c da app nativa (escrita das parcelas)**: a validação da edição, as condições do menu de cada parcela e as contas de «Valores por mês» estão agora em `src/utils/cartoes-e-parcelas/` (`montarEdicaoParcela.ts`, `acoesParcela.ts`, `quadroValoresParcela.ts`), com testes. A web NÃO as usa (tem as cópias dentro de `pages/Parcelas.tsx` e `FolhaValoresParcela.tsx`); `src/testes/casosParcelasEscrita.ts` prova, caso a caso, que dão o mesmo pacote. `espelhosDoMes` passou a viver em `acoesParcela.ts` (o serviço re-exporta-a). Pontos de integridade que a web tem hoje e que a nativa copiou de propósito; RECOMENDAÇÃO para decidir:
+
+- **Soma dos meses acertados:** a web só avisa quando não bate com o total e deixa guardar (a Klarna pode cobrar um total diferente; cada mês grava-se sozinho). O parecer pedia recusar; recusar mudaria o comportamento e nem seria possível a meio do acerto. Recomendo manter o aviso.
+- **Editar total, nº de parcelas ou primeiro mês com meses pagos:** não se mexe nas marcas de pago nem nos lançamentos. Reduzir o nº de parcelas abaixo dos meses pagos, ou adiantar o primeiro mês, deixa meses pagos fora do plano que continuam marcados. Recomendo, se o Gabriel quiser, recusar essas duas mudanças enquanto houver meses pagos que ficariam fora do plano (e dizer porquê), mas é decisão dele.
+- **Mudar o cartão de uma parcela com meses pagos:** os lançamentos já criados mantêm o cartão com que foram pagos (certo); numa parcela em débito direto muda a fatura onde os meses em aberto contam.
+- **Estornar:** a web tem `estornarMesParcela` no serviço mas nenhum botão; a nativa oferece-o só para o último mês pago por fora da fatura e com lançamento próprio. A web não passa a ter o botão sem pedido do Gabriel.
+- **Editar escreve a parcela inteira** (como na web): uma edição feita com uma cópia antiga pode pisar uma marca de pago feita noutro aparelho. A nativa lê a parcela da conta no instante de gravar, o que reduz a janela; mudar para campos alterados está em «Pode esperar» do plano.
+- A web grava uma descrição vazia se só houver espaços (a nativa recusa) e deixa o nº de parcelas ser travado só pelo HTML (1 a 120).
+
+---
+
 ## Extrato e Parcelas: a web continua com a sua junção das contas (11/11/2026) — SÓ COM PERMISSÃO DO GABRIEL
 
 **Vindo da P5b da app nativa (Transações e Parcelas só leitura)**: a junção que `pages/Transacoes.tsx` e `pages/Parcelas.tsx` fazem dentro dos componentes (blocos de um dia, texto de cada linha, filtros, anel, «por mês», «a pagar», totais de cima) está agora em `src/utils/lancamentos/quadroExtrato.ts` e `src/utils/cartoes-e-parcelas/quadroParcelas.ts`, com testes. A web NÃO as usa: passar a usá-las é um passo à parte (menos código repetido). Dois defeitos pequenos da web, a corrigir SÓ se o Gabriel pedir: (1) o total de um dia na web soma apenas as linhas da página de 15 (um dia partido entre duas páginas mostra totais diferentes em cada uma); a nativa soma o dia inteiro, que é o correto; (2) a web escreve «1 transações» (a nativa já diz «1 transação»; o teste de paridade da web continua a esperar o plural, por isso a correção na web obriga a mudar esse teste). Também: `movel/componentes/LinhaDetalhe.tsx` repete o `linhaDetalhe` que está dentro de `EcraCartoes.tsx`; passar o `EcraCartoes` a usar o componente é um refactor à parte. Na P5c/P5e ficam por migrar «Mover para despesas» de uma carga (detalhe do extrato) e os botões «Abrir em ...».

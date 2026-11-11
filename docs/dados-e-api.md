@@ -77,7 +77,7 @@ Updates multi-caminho: `criarParcela`, `pagarMesParcela`, `espelhosDoMes`, `defi
 
 ### `parcelasService.ts`: criar pela nativa
 
-A app nativa cria a compra parcelada com `criarParcela` (`registo/registarLancamento.ts`, `registarParcelada`): UM valor em `parcelas/{id}` com o total e o número de parcelas (nunca uma lista de prestações; cada mês vale a divisão do total em cêntimos, com o resto às primeiras), um só `snapshotHistorico`, e o id nasce no telemóvel. Pela caixa de saída chega inteira uma só vez. Editar, apagar e pagar parcelas continuam fora (P5).
+A app nativa cria a compra parcelada com `criarParcela` (`registo/registarLancamento.ts`, `registarParcelada`): UM valor em `parcelas/{id}` com o total e o número de parcelas (nunca uma lista de prestações; cada mês vale a divisão do total em cêntimos, com o resto às primeiras), um só `snapshotHistorico`, e o id nasce no telemóvel. Pela caixa de saída chega inteira uma só vez. Pagar, quitar, estornar, acertar valores, editar e apagar parcelas, os serviços de prestações e o cartão de um pagamento são a P5c (ver `docs/movel.md`, «Parcelas, escrita (P5c)»): cada operação é UM `gravarPatch` pelos serviços abaixo, sem alterações.
 
 ### `eventosService.ts` e `fundosService.ts`
 

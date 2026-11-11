@@ -9,6 +9,16 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: fase P5c, escrever nas parcelas)
+
+- Na aba Parcelas da app nativa, tocar numa parcela abre o detalhe e, nele, os botões: Pagar o mês, Pagar tudo, Ajustar valores por mês, Estornar o último mês pago, Editar e Apagar. Há também a lista dos serviços de prestações (Klarna e afins) para registar e apagar. Quando se edita o pagamento de uma parcela a partir de uma lista de despesas, abre «Cartão deste pagamento», só para mudar o cartão (como na web).
+- Cada ação grava tudo num pacote só: pagar um mês cria o lançamento e marca o mês como pago juntos; pagar tudo cria um lançamento e marca os meses em aberto; apagar a parcela deixa os lançamentos dos meses pagos como despesas normais. Sem rede, o pedido fica guardado no telemóvel e chega uma só vez quando houver rede, mesmo depois de fechar a app. Pagar tudo, Estornar e Apagar pedem confirmação. Antes de gravar a app volta a ler a parcela: se outro aparelho já pagou o mês ou apagou a parcela, não paga outra vez nem recria.
+- Os pacotes são os da web: 53 casos escritos à mão (pagar o 1.º mês, o último, na virada do ano, quitar, estornar, acertar valores, editar, mudar o cartão, apagar, 1 cêntimo, recusas) dão o mesmo na web, na app nativa e nos serviços, e as faturas dos meses seguintes batem com a conta à mão. Nenhuma diferença. A soma dos meses acertados que não bate com o total continua a ser só um aviso, como na web.
+- Provado no simulador (versão Release, conta de teste): pagar, estornar, quitar, acertar um mês, mudar o cartão de uma parcela e apagar, tudo confirmado na base de dados; uma operação sem rede, com a app fechada e reaberta, chegou uma só vez; a conta de teste ficou igual ao início. A web não mudou. Também: pequenas correções da revisão da P5b (prova do reembolso no total do dia, medidas soltas e «1 transação» no singular na app nativa).
+- Em `PENDENCIAS.md` ficaram as decisões que o Gabriel pode querer tomar (por exemplo, recusar mudar o nº de parcelas abaixo dos meses já pagos).
+
+---
+
 ## 11/11/2026 (app nativa: fase P5b, Transações e Parcelas só para ler)
 
 - No ecrã Cartões da app nativa, por baixo da lista de contas, há agora dois separadores: Transações e Parcelas. Transações mostra tudo o que mexeu em dinheiro no mês, do mais recente para o mais antigo, por dia (com o total do dia), com pesquisa e filtros por categoria, conta e período; mostra 15 de cada vez e «Ver mais». Parcelas mostra cada compra parcelada com o círculo de progresso, o valor por mês e o que falta pagar, mais as já liquidadas numa folha à parte; tocar numa parcela abre o detalhe (próximo mês em aberto, débito direto e o valor de cada mês).
