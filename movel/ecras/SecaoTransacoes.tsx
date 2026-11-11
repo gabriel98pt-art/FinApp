@@ -1,0 +1,507 @@
+// Transações (P5b, extrato do mês): porte de `pages/Transacoes.tsx`, a primeira aba de Cartões.
+// Tudo o que movimentou dinheiro no mês mostrado, num feed só, mais recente primeiro, em blocos de
+// um dia com o total do dia, com pesquisa e filtros (categoria, conta e período). Os números vêm
+// de `extratoDoMes` e `diasDoExtrato` (só juntam `transacoesDoMes`, `filtrarTransacoes` e
+// `agruparPorDia`, como a página). NÃO grava nada por si: nas linhas de receita e de despesa,
+// tocar abre Editar e Apagar, que são as ações da P4b (`registo/acoesLancamento`, com as travas:
+// o pagamento de fatura edita-se e apaga-se em Cartões). As outras linhas (fixa, parcela,
+// transferência, carga e despesa do veículo) abrem um detalhe só de leitura. Mover uma carga para
+// despesas, que a web faz no detalhe, escreve na conta e fica para quando houver o ecrã Veículo.
+import { useMemo, useState } from "react";
+import { Pressable, Text, TextInput, View } from "react-native";
+import { ListFilter, ListTree, Pencil, Search, Trash2 } from "lucide-react-native";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import {
+  useDespesasFixasStore,
+  useDespesasStore,
+  useReceitasStore,
+  useTransferenciasStore,
+} from "@partilhado/stores/lancamentosStore";
+import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
+import { useParcelasStore } from "@partilhado/stores/parcelasStore";
+import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
+import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
+import { formatMoney } from "@partilhado/utils/dinheiro/money";
+import { diasDoMes, hojeIso, mesAtual, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
+import {
+  diasDoExtrato,
+  extratoDoMes,
+  FILTROS_VAZIOS,
+  filtroAtivo,
+  filtrosDoPainel,
+  type FiltrosExtrato,
+  type LinhaDoExtrato,
+} from "@partilhado/utils/lancamentos/quadroExtrato";
+import {
+  FILTRO_DESPESA,
+  FILTRO_RECEITA,
+  FILTRO_TRANSFERENCIA,
+  type DadosTransacoes,
+} from "@partilhado/utils/lancamentos/transacoes";
+import AvisoDados from "../componentes/AvisoDados";
+import { estiloVidro, numeros } from "../componentes/base";
+import Botao from "../componentes/Botao";
+import BottomSheet from "../componentes/BottomSheet";
+import CategoriaBolha from "../componentes/CategoriaBolha";
+import EstadoVazio from "../componentes/EstadoVazio";
+import { EsqueletoLista, EsqueletoRegiao } from "../componentes/Esqueleto";
+import IconeLinha from "../componentes/IconeLinha";
+import { VALOR_DISCRETO } from "../componentes/KpiCard";
+import LinhaDetalhe from "../componentes/LinhaDetalhe";
+import { ITENS_POR_PAGINA } from "../componentes/ListaLancamentos";
+import MenuAcoesItem from "../componentes/MenuAcoesItem";
+import Seletor from "../componentes/Seletor";
+import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
+import { alvo, altura, espaco, letra, peso, raio, useTema } from "../tema";
+import CabecalhoSecao from "./CabecalhoSecao";
+
+/** «2026-07-03» → «03/07»: a data curta de uma opção do período. */
+const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+const dataCompleta = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+
+type Dinheiro = (c: number) => string;
+
+function LinhaDoDia({
+  linha,
+  dinheiro,
+  aoAbrirDetalhe,
+}: {
+  linha: LinhaDoExtrato;
+  dinheiro: Dinheiro;
+  aoAbrirDetalhe: (l: LinhaDoExtrato) => void;
+}) {
+  const tema = useTema();
+  const [menuAberto, setMenuAberto] = useState(false);
+  // Aqui entram e saem coisas na mesma lista, por isso o sinal fica nos dois lados; só o que entra
+  // leva verde.
+  const valor = `${linha.entrada ? "+" : "−"}${dinheiro(linha.valor)}`;
+  const valorOculto = valor.includes("•");
+  const tipo = linha.origem === "receita" ? "receita" : "despesa";
+  return (
+    <View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${linha.titulo}, ${linha.detalhe}, ${valorOculto ? "valor oculto" : valor}`}
+        accessibilityHint={linha.editavel ? "Abre as ações" : "Abre o detalhe"}
+        onPress={() => (linha.editavel ? setMenuAberto(true) : aoAbrirDetalhe(linha))}
+        style={({ pressed }) => ({
+          minHeight: altura.linhaLista,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: espaco.bloco,
+          opacity: pressed ? 0.6 : 1,
+        })}
+      >
+        <IconeLinha categoria={linha.categoria} entrada={linha.entrada} />
+        <View style={{ flex: 1, gap: 1 }}>
+          <Text numberOfLines={2} style={{ color: tema.texto, fontSize: letra.titulo }}>
+            {linha.titulo}
+          </Text>
+          {linha.detalhe !== "" && (
+            <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{linha.detalhe}</Text>
+          )}
+        </View>
+        <Text
+          style={{
+            color: linha.entrada ? tema.verde : tema.texto,
+            fontSize: letra.titulo,
+            fontWeight: peso.medio,
+            ...numeros,
+          }}
+        >
+          {valorOculto ? VALOR_DISCRETO : valor}
+        </Text>
+      </Pressable>
+      {linha.editavel && (
+        <MenuAcoesItem
+          aberta={menuAberto}
+          aoFechar={() => setMenuAberto(false)}
+          titulo={linha.titulo}
+          acoes={[
+            {
+              rotulo: "Editar",
+              Icone: Pencil,
+              aoTocar: () => editarLancamento(tipo, linha.refId),
+            },
+            {
+              rotulo: "Apagar",
+              Icone: Trash2,
+              aoTocar: () => void excluirLancamento(tipo, linha.refId),
+              tom: "perigo",
+            },
+          ]}
+        />
+      )}
+    </View>
+  );
+}
+
+/** O extrato em blocos de um dia. Componente à parte por causa da `key` de quem o usa: outro mês
+ *  ou outro filtro é outra lista e volta ao princípio, em vez de deixar à vista uma fatia do meio. */
+function ExtratoLista({
+  filtradas,
+  nomeDaConta,
+  dinheiro,
+  aoAbrirDetalhe,
+}: {
+  filtradas: Parameters<typeof diasDoExtrato>[0];
+  nomeDaConta: (id: string) => string;
+  dinheiro: Dinheiro;
+  aoAbrirDetalhe: (l: LinhaDoExtrato) => void;
+}) {
+  const tema = useTema();
+  const [paginas, setPaginas] = useState(1);
+  const dias = diasDoExtrato(filtradas, paginas * ITENS_POR_PAGINA, nomeDaConta);
+  const mostradas = dias.reduce((s, d) => s + d.linhas.length, 0);
+  return (
+    <View style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}>
+      <View style={{ gap: 22 }}>
+        {dias.map((d) => (
+          <View key={d.dia} style={{ gap: espaco.pequeno }}>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: espaco.medio,
+                minHeight: 24,
+              }}
+            >
+              <Text
+                accessibilityRole="header"
+                style={{ color: tema.textoSuave, fontSize: letra.rotulo, fontWeight: peso.medio }}
+              >
+                {d.rotulo}
+              </Text>
+              {d.mostrarTotal && (
+                <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}>
+                  {`${d.liquido < 0 ? "−" : d.liquido > 0 ? "+" : ""}${dinheiro(Math.abs(d.liquido))}`}
+                </Text>
+              )}
+            </View>
+            {d.linhas.map((l, i) => (
+              <View key={l.chave}>
+                {i > 0 && (
+                  <View style={{ height: 1, marginLeft: 44, backgroundColor: tema.separador }} />
+                )}
+                <LinhaDoDia linha={l} dinheiro={dinheiro} aoAbrirDetalhe={aoAbrirDetalhe} />
+              </View>
+            ))}
+          </View>
+        ))}
+      </View>
+      {mostradas < filtradas.length && (
+        <Botao variante="neutro" tamanho="pequeno" aoTocar={() => setPaginas(paginas + 1)}>
+          Ver mais
+        </Botao>
+      )}
+    </View>
+  );
+}
+
+export default function SecaoTransacoes({ aoVerParcelas }: { aoVerParcelas?: () => void }) {
+  const tema = useTema();
+  const cfg = useCfgStore((s) => s.cfg);
+  const moeda = cfg.currency;
+  const discreto = cfg.modoDiscreto;
+  const mes = useMesVisivelStore((s) => s.mes);
+
+  const receitas = useReceitasStore((s) => s.itens);
+  const despesasCorrentes = useDespesasStore((s) => s.itens);
+  const despesasFixas = useDespesasFixasStore((s) => s.itens);
+  const parcelas = useParcelasStore((s) => s.itens);
+  const transferencias = useTransferenciasStore((s) => s.itens);
+  const veiculo = useVeiculoStore((s) => s.dados);
+  // O extrato junta seis domínios: só é «vazio» quando todos já carregaram, senão a tela afirmava
+  // «nada movimentado» enquanto o servidor ainda responde.
+  const carregado = [
+    useReceitasStore((s) => s.carregado),
+    useDespesasStore((s) => s.carregado),
+    useDespesasFixasStore((s) => s.carregado),
+    useParcelasStore((s) => s.carregado),
+    useTransferenciasStore((s) => s.carregado),
+    useVeiculoStore((s) => s.carregado),
+  ].every(Boolean);
+  // Numa queda de sincronização a store marca `carregado` e `erro` juntos: sem linhas, o vazio
+  // seria uma afirmação errada sobre dados que não chegaram.
+  const erro = [
+    useReceitasStore((s) => s.erro),
+    useDespesasStore((s) => s.erro),
+    useDespesasFixasStore((s) => s.erro),
+    useParcelasStore((s) => s.erro),
+    useTransferenciasStore((s) => s.erro),
+    useVeiculoStore((s) => s.erro),
+  ].some(Boolean);
+
+  const [escolhidos, setFiltros] = useState<FiltrosExtrato>(FILTROS_VAZIOS);
+  const [painelAberto, setPainelAberto] = useState(false);
+  const [detalhe, setDetalhe] = useState<LinhaDoExtrato | null>(null);
+  const [detalheAberto, setDetalheAberto] = useState(false);
+
+  // O período só vale dentro do mês mostrado: ao mudar de mês, as datas do anterior deixam de contar.
+  const { categoria, conta, busca } = escolhidos;
+  const de = escolhidos.de.slice(0, 7) === mes ? escolhidos.de : "";
+  const ate = escolhidos.ate.slice(0, 7) === mes ? escolhidos.ate : "";
+  const nomeDaConta = (id: string) => nomeAtualDoMetodo(cfg, id);
+  const dinheiro: Dinheiro = (c) => (discreto ? VALOR_DISCRETO : formatMoney(c, moeda));
+
+  const { todas, filtradas } = useMemo(() => {
+    const dados: DadosTransacoes = {
+      receitas,
+      despesasCorrentes,
+      despesasFixas,
+      parcelas,
+      transferencias,
+      veiculo,
+    };
+    return extratoDoMes({
+      dados,
+      mes,
+      mesAtual: mesAtual(),
+      hoje: hojeIso(),
+      nomeDaConta: (id) => nomeAtualDoMetodo(cfg, id),
+      filtros: { categoria, conta, busca, de, ate },
+    });
+  }, [
+    receitas,
+    despesasCorrentes,
+    despesasFixas,
+    parcelas,
+    transferencias,
+    veiculo,
+    mes,
+    cfg,
+    categoria,
+    conta,
+    busca,
+    de,
+    ate,
+  ]);
+
+  const filtros: FiltrosExtrato = { categoria, conta, busca, de, ate };
+  const ativo = filtroAtivo(filtros);
+  const noPainel = filtrosDoPainel(filtros);
+  const mudar = (parte: Partial<FiltrosExtrato>) => setFiltros({ ...escolhidos, ...parte });
+
+  const primeiro = `${mes}-01` as const;
+  const diasDoPeriodo = Array.from(
+    { length: diasDoMes(mes) },
+    (_, i) => `${mes}-${String(i + 1).padStart(2, "0")}`,
+  );
+  const ultimo = diasDoPeriodo[diasDoPeriodo.length - 1];
+  const opcoesDe = diasDoPeriodo.filter((d) => d <= (filtros.ate || ultimo));
+  const opcoesAte = diasDoPeriodo.filter((d) => d >= (filtros.de || primeiro));
+  const opcoesCategoria = [
+    FILTRO_RECEITA,
+    FILTRO_DESPESA,
+    FILTRO_TRANSFERENCIA,
+    ...cfg.categoriasDespesa,
+  ];
+
+  const abrirDetalhe = (l: LinhaDoExtrato) => {
+    setDetalhe(l);
+    setDetalheAberto(true);
+  };
+  const t = detalhe?.transacao;
+
+  return (
+    <View style={{ gap: espaco.bloco }}>
+      {todas.length > 0 ? (
+        <CabecalhoSecao
+          titulo={
+            ativo
+              ? `${filtradas.length} de ${todas.length} transações`
+              : `${todas.length} transações`
+          }
+        >
+          {ativo && (
+            <Botao
+              variante="fantasma"
+              tamanho="pequeno"
+              aoTocar={() => {
+                setFiltros(FILTROS_VAZIOS);
+              }}
+            >
+              Limpar tudo
+            </Botao>
+          )}
+          <View>
+            <Botao
+              variante="neutro"
+              tamanho="pequeno"
+              soIcone
+              accessibilityLabel={
+                noPainel > 0 ? `Filtrar transações, ${noPainel} ativos` : "Filtrar transações"
+              }
+              aoTocar={() => setPainelAberto(!painelAberto)}
+            >
+              <ListFilter size={18} color={tema.texto} />
+            </Botao>
+            {noPainel > 0 && (
+              <View
+                pointerEvents="none"
+                style={{
+                  position: "absolute",
+                  top: -espaco.pequeno,
+                  right: -espaco.pequeno,
+                  minWidth: 18,
+                  height: 18,
+                  paddingHorizontal: espaco.pequeno,
+                  borderRadius: raio.capsula,
+                  backgroundColor: tema.destaque,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Text
+                  style={{
+                    color: tema.sobreDestaque,
+                    fontSize: letra.micro,
+                    fontWeight: peso.forte,
+                  }}
+                >
+                  {noPainel}
+                </Text>
+              </View>
+            )}
+          </View>
+        </CabecalhoSecao>
+      ) : (
+        <CabecalhoSecao titulo="Transações" />
+      )}
+
+      {painelAberto && todas.length > 0 && (
+        <View style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}>
+          <Seletor
+            rotulo="Categoria"
+            valor={filtros.categoria}
+            opcoes={opcoesCategoria}
+            aoMudar={(categoria) => mudar({ categoria })}
+            rotuloVazio="Todas"
+            renderIcone={(v, tamanho) => <CategoriaBolha categoria={v} tamanho={tamanho} />}
+          />
+          <Seletor
+            rotulo="Conta/cartão"
+            valor={filtros.conta}
+            opcoes={cfg.contasCartoes}
+            rotuloOpcao={nomeDaConta}
+            aoMudar={(conta) => mudar({ conta })}
+            rotuloVazio="Todas"
+          />
+          <View style={{ flexDirection: "row", gap: espaco.bloco }}>
+            <Seletor
+              rotulo="De"
+              valor={filtros.de}
+              opcoes={opcoesDe}
+              rotuloOpcao={ddmm}
+              aoMudar={(de) => mudar({ de: de as FiltrosExtrato["de"] })}
+              rotuloVazio="Início do mês"
+            />
+            <Seletor
+              rotulo="Até"
+              valor={filtros.ate}
+              opcoes={opcoesAte}
+              rotuloOpcao={ddmm}
+              aoMudar={(ate) => mudar({ ate: ate as FiltrosExtrato["ate"] })}
+              rotuloVazio="Fim do mês"
+            />
+          </View>
+        </View>
+      )}
+
+      {todas.length > 0 && (
+        <View
+          style={{
+            minHeight: alvo,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: espaco.medio,
+            paddingHorizontal: espaco.bloco,
+            borderWidth: 1,
+            borderRadius: raio.pequeno,
+            borderColor: tema.contorno,
+            backgroundColor: tema.superficie2,
+          }}
+        >
+          <Search size={16} color={tema.textoSuave} />
+          <TextInput
+            accessibilityLabel="Pesquisar transações"
+            value={escolhidos.busca}
+            onChangeText={(busca) => mudar({ busca })}
+            placeholder="Pesquisar por descrição"
+            placeholderTextColor={tema.textoSuave}
+            returnKeyType="search"
+            autoCorrect={false}
+            style={{ flex: 1, minHeight: alvo, color: tema.texto, fontSize: letra.titulo }}
+          />
+        </View>
+      )}
+
+      {/* Há linhas no ecrã: faixa fina por cima, elas continuam a valer. */}
+      {erro && filtradas.length > 0 && <AvisoDados />}
+
+      {erro && todas.length === 0 ? (
+        <AvisoDados mensagem="Não deu para carregar o extrato deste mês." />
+      ) : !carregado ? (
+        <EsqueletoRegiao rotulo="extrato">
+          <EsqueletoLista />
+        </EsqueletoRegiao>
+      ) : todas.length === 0 ? (
+        <EstadoVazio
+          Icone={ListTree}
+          mensagem={`Nada movimentado em ${rotuloMes(mes)}`}
+          sub="Receitas, despesas, parcelas, transferências e o veículo aparecem aqui juntos."
+        />
+      ) : filtradas.length === 0 ? (
+        <EstadoVazio
+          Icone={ListTree}
+          mensagem="Nenhuma transação com esse filtro"
+          sub="Tente outra pesquisa ou filtro, ou use Limpar tudo."
+        />
+      ) : (
+        <ExtratoLista
+          // Outro mês ou outro filtro é outra lista: volta ao princípio.
+          key={`${mes}-${filtros.categoria}-${filtros.conta}-${filtros.busca}-${filtros.de}-${filtros.ate}`}
+          filtradas={filtradas}
+          nomeDaConta={nomeDaConta}
+          dinheiro={dinheiro}
+          aoAbrirDetalhe={abrirDetalhe}
+        />
+      )}
+
+      <BottomSheet
+        aberta={detalheAberto}
+        aoFechar={() => setDetalheAberto(false)}
+        titulo={detalhe?.titulo ?? ""}
+      >
+        {detalhe && t && (
+          <View style={{ gap: espaco.bloco }}>
+            <View>
+              <LinhaDetalhe
+                rotulo="Valor"
+                valor={`${detalhe.entrada ? "+" : "−"}${dinheiro(detalhe.valor)}`}
+                primeira
+                cor={detalhe.entrada ? tema.verde : undefined}
+              />
+              <LinhaDetalhe rotulo="Data" valor={dataCompleta(t.data)} />
+              {t.categoria ? <LinhaDetalhe rotulo="Categoria" valor={t.categoria} /> : null}
+              {t.conta ? <LinhaDetalhe rotulo="Conta/cartão" valor={nomeDaConta(t.conta)} /> : null}
+              {t.nota ? <LinhaDetalhe rotulo="Nota" valor={t.nota} /> : null}
+            </View>
+            {detalhe.origem === "parcela" && aoVerParcelas && (
+              <Botao
+                variante="neutro"
+                aoTocar={() => {
+                  setDetalheAberto(false);
+                  aoVerParcelas();
+                }}
+              >
+                Ver em Parcelas
+              </Botao>
+            )}
+          </View>
+        )}
+      </BottomSheet>
+    </View>
+  );
+}

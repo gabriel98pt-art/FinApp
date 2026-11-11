@@ -3,7 +3,8 @@
 // vencimento) e o saldo de hoje de cada conta de débito. Os números vêm de `linhasDosCartoes`
 // (só junta `calcularFatura`, `resumosDasContas` e `pagamentosDaFatura`, como a página).
 // Sem Pagar, Ajustar, Reabrir, Remover nem Ajustar saldo: a escrita das faturas é a P5d, e o
-// ecrã não grava nada. As abas Transações e Parcelas e as transferências são a P5b e a P5e.
+// ecrã não grava nada. Por baixo da lista, as abas Transações e Parcelas (P5b, também só de
+// leitura); as transferências são a P5e.
 import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { ChevronDown, ChevronUp, CreditCard, Landmark } from "lucide-react-native";
@@ -36,7 +37,16 @@ import EstadoVazio from "../componentes/EstadoVazio";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import Pagina from "../componentes/Pagina";
 import { alvo, altura, espaco, letra, peso, raio, useTema, type Tema } from "../tema";
+import Segmentado from "../componentes/Segmentado";
 import CabecalhoSecao from "./CabecalhoSecao";
+import SecaoParcelas from "./SecaoParcelas";
+import SecaoTransacoes from "./SecaoTransacoes";
+
+type Aba = "transacoes" | "parcelas";
+const ABAS = [
+  { valor: "transacoes", rotulo: "Transações" },
+  { valor: "parcelas", rotulo: "Parcelas" },
+] as const;
 
 /** «dd/mm» de uma data ISO. Um pagamento do formato antigo pode vir sem data: fica vazio (a web
  *  desenha só «/» nesse caso; aqui não se desenha lixo). */
@@ -180,6 +190,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
   // A conta aberta guarda-se à parte do estado da folha: ao fechar, o conteúdo fica até ela sair.
   const [contaAberta, setContaAberta] = useState<string | null>(null);
   const [folhaAberta, setFolhaAberta] = useState(false);
+  const [aba, setAba] = useState<Aba>("transacoes");
 
   const linhas = useMemo(() => {
     const dados = montarDadosFatura({
@@ -246,41 +257,49 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
           sub="Crie a primeira em Definições → Contas e cartões."
         />
       ) : (
-        <View style={{ gap: espaco.bloco }}>
-          <CabecalhoSecao
-            titulo={`Cartões e contas${escondidas ? ` · ${linhas.length} escondidos` : ""}`}
-          >
-            <Botao variante="neutro" tamanho="pequeno" aoTocar={alternarContas}>
-              <Text style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}>
-                {escondidas ? "Mostrar" : "Esconder"}
-              </Text>
-              {escondidas ? (
-                <ChevronDown size={15} color={tema.texto} />
-              ) : (
-                <ChevronUp size={15} color={tema.texto} />
-              )}
-            </Botao>
-          </CabecalhoSecao>
-          {!escondidas && (
-            <View
-              style={[estiloVidro(tema), { paddingHorizontal: espaco.lista, paddingVertical: 2 }]}
+        <>
+          <View style={{ gap: espaco.bloco }}>
+            <CabecalhoSecao
+              titulo={`Cartões e contas${escondidas ? ` · ${linhas.length} escondidos` : ""}`}
             >
-              {linhas.map((l, i) => (
-                <LinhaDaLista
-                  key={l.id}
-                  linha={l}
-                  moeda={moeda}
-                  discreto={discreto}
-                  primeira={i === 0}
-                  aoAbrir={() => {
-                    setContaAberta(l.id);
-                    setFolhaAberta(true);
-                  }}
-                />
-              ))}
-            </View>
+              <Botao variante="neutro" tamanho="pequeno" aoTocar={alternarContas}>
+                <Text style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}>
+                  {escondidas ? "Mostrar" : "Esconder"}
+                </Text>
+                {escondidas ? (
+                  <ChevronDown size={15} color={tema.texto} />
+                ) : (
+                  <ChevronUp size={15} color={tema.texto} />
+                )}
+              </Botao>
+            </CabecalhoSecao>
+            {!escondidas && (
+              <View
+                style={[estiloVidro(tema), { paddingHorizontal: espaco.lista, paddingVertical: 2 }]}
+              >
+                {linhas.map((l, i) => (
+                  <LinhaDaLista
+                    key={l.id}
+                    linha={l}
+                    moeda={moeda}
+                    discreto={discreto}
+                    primeira={i === 0}
+                    aoAbrir={() => {
+                      setContaAberta(l.id);
+                      setFolhaAberta(true);
+                    }}
+                  />
+                ))}
+              </View>
+            )}
+          </View>
+          <Segmentado rotulo="Transações e parcelas" opcoes={ABAS} valor={aba} aoMudar={setAba} />
+          {aba === "transacoes" ? (
+            <SecaoTransacoes aoVerParcelas={() => setAba("parcelas")} />
+          ) : (
+            <SecaoParcelas />
           )}
-        </View>
+        </>
       )}
 
       <BottomSheet

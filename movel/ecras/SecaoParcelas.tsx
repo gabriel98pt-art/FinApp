@@ -1,0 +1,294 @@
+// Parcelas (P5b, SÓ LEITURA): porte da lista de `pages/Parcelas.tsx`, a segunda aba de Cartões.
+// Cada compra parcelada com o anel «pagas/total», o que pesa por mês, o que falta pagar e, tocando,
+// o detalhe (próximo mês em aberto, débito direto e os meses com o valor de cada um). Os números
+// vêm de `quadroDeParcelas` (só junta as contas de `parcelas.ts` e `ordemParcelas.ts`, como a
+// página). Sem Pagar, Pagar tudo, Ajustar valores, Editar, Apagar nem serviços de prestações: a
+// escrita das parcelas é a P5c, e o ecrã não grava nada. Criar uma compra parcelada faz-se, desde a
+// P4e, pelo «+» (Nova despesa, Parcelada).
+import { useMemo, useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { History, Layers } from "lucide-react-native";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
+import { useParcelasStore } from "@partilhado/stores/parcelasStore";
+import {
+  LINHAS_ORDEM_PARCELA,
+  type OrdemParcela,
+} from "@partilhado/utils/cartoes-e-parcelas/ordemParcelas";
+import {
+  quadroDeParcelas,
+  type LinhaParcela,
+} from "@partilhado/utils/cartoes-e-parcelas/quadroParcelas";
+import { formatMoney } from "@partilhado/utils/dinheiro/money";
+import { hojeIso, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
+import AnelProgresso from "../componentes/AnelProgresso";
+import AvisoDados from "../componentes/AvisoDados";
+import { estiloVidro, numeros } from "../componentes/base";
+import Botao from "../componentes/Botao";
+import BottomSheet from "../componentes/BottomSheet";
+import EstadoVazio from "../componentes/EstadoVazio";
+import { VALOR_DISCRETO } from "../componentes/KpiCard";
+import { itensVisiveis } from "../componentes/ListaLancamentos";
+import LinhaDetalhe from "../componentes/LinhaDetalhe";
+import SeletorOrdemFolha from "../componentes/SeletorOrdemFolha";
+import { altura, espaco, letra, peso, useTema } from "../tema";
+import CabecalhoSecao from "./CabecalhoSecao";
+
+/** Uma linha da lista: o anel, o nome, o cartão e o «por mês» e, à direita, o que falta pagar. */
+function LinhaDaParcela({
+  linha,
+  dinheiro,
+  primeira,
+  aoAbrir,
+}: {
+  linha: LinhaParcela;
+  dinheiro: (c: number) => string;
+  primeira: boolean;
+  aoAbrir: () => void;
+}) {
+  const tema = useTema();
+  const porMes = `${dinheiro(linha.porMes)}/mês`;
+  const falta = linha.quitada ? "liquidada" : `${dinheiro(linha.porPagar)} a pagar`;
+  return (
+    <Pressable
+      onPress={aoAbrir}
+      accessibilityRole="button"
+      accessibilityLabel={`${linha.descricao}, ${linha.pagas} de ${linha.total} pagas, ${linha.nomeCartao ? `${linha.nomeCartao}, ` : ""}${porMes}, ${falta}`}
+      accessibilityHint="Abre o detalhe"
+      style={({ pressed }) => ({
+        minHeight: altura.linhaLista,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: espaco.bloco,
+        paddingVertical: espaco.pequeno,
+        borderTopWidth: primeira ? 0 : 1,
+        borderTopColor: tema.separador,
+        opacity: pressed ? 0.6 : 1,
+      })}
+    >
+      <AnelProgresso pagas={linha.pagas} total={linha.total} quitada={linha.quitada} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text
+          numberOfLines={1}
+          style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio }}
+        >
+          {linha.descricao}
+        </Text>
+        {/* Se faltar espaço encurta-se o nome do cartão, nunca o valor. */}
+        <View style={{ flexDirection: "row", alignItems: "center" }}>
+          {linha.nomeCartao !== null && (
+            <>
+              <Text
+                numberOfLines={1}
+                style={{ flexShrink: 1, color: tema.textoSuave, fontSize: letra.rotulo }}
+              >
+                {linha.nomeCartao}
+              </Text>
+              <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}> · </Text>
+            </>
+          )}
+          <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}>
+            {porMes}
+          </Text>
+        </View>
+      </View>
+      <View style={{ alignItems: "flex-end", gap: 2 }}>
+        {linha.quitada ? (
+          <Text style={{ color: tema.verde, fontSize: letra.corpo, fontWeight: peso.medio }}>
+            liquidada
+          </Text>
+        ) : (
+          <>
+            <Text
+              style={{
+                color: tema.texto,
+                fontSize: letra.titulo,
+                fontWeight: peso.medio,
+                ...numeros,
+              }}
+            >
+              {dinheiro(linha.porPagar)}
+            </Text>
+            <Text style={{ color: tema.textoSuave, fontSize: letra.micro }}>a pagar</Text>
+          </>
+        )}
+      </View>
+    </Pressable>
+  );
+}
+
+function ListaDeParcelas({
+  linhas,
+  dinheiro,
+  aoAbrir,
+}: {
+  linhas: LinhaParcela[];
+  dinheiro: (c: number) => string;
+  aoAbrir: (id: string) => void;
+}) {
+  const [paginas, setPaginas] = useState(1);
+  const visiveis = itensVisiveis(linhas, paginas);
+  return (
+    <>
+      {visiveis.map((l, i) => (
+        <LinhaDaParcela
+          key={l.id}
+          linha={l}
+          dinheiro={dinheiro}
+          primeira={i === 0}
+          aoAbrir={() => aoAbrir(l.id)}
+        />
+      ))}
+      {visiveis.length < linhas.length && (
+        <Botao variante="neutro" tamanho="pequeno" aoTocar={() => setPaginas(paginas + 1)}>
+          Ver mais
+        </Botao>
+      )}
+    </>
+  );
+}
+
+export default function SecaoParcelas() {
+  const tema = useTema();
+  const cfg = useCfgStore((s) => s.cfg);
+  const moeda = cfg.currency;
+  const discreto = cfg.modoDiscreto;
+  const mes = useMesVisivelStore((s) => s.mes);
+  const hoje = hojeIso();
+  const parcelas = useParcelasStore((s) => s.itens);
+  const carregado = useParcelasStore((s) => s.carregado);
+  const erro = useParcelasStore((s) => s.erro);
+  const [ordem, setOrdem] = useState<OrdemParcela>("recentes");
+  const [liquidadasAbertas, setLiquidadasAbertas] = useState(false);
+  // A parcela aberta guarda-se à parte do estado da folha: ao fechar, o conteúdo fica até ela sair.
+  const [abertaId, setAbertaId] = useState<string | null>(null);
+  const [detalheAberto, setDetalheAberto] = useState(false);
+
+  const quadro = useMemo(
+    () => quadroDeParcelas({ parcelas, cfg, mes, hoje, ordem }),
+    [parcelas, cfg, mes, hoje, ordem],
+  );
+  const dinheiro = (c: number) => (discreto ? VALOR_DISCRETO : formatMoney(c, moeda));
+  const aberta = [...quadro.ativas, ...quadro.liquidadas].find((l) => l.id === abertaId) ?? null;
+  const abrir = (id: string) => {
+    setAbertaId(id);
+    setDetalheAberto(true);
+  };
+
+  return (
+    <View style={{ gap: espaco.bloco }}>
+      <CabecalhoSecao titulo="Parcelas">
+        {parcelas.length > 1 && (
+          <SeletorOrdemFolha valor={ordem} linhas={LINHAS_ORDEM_PARCELA} aoMudar={setOrdem} />
+        )}
+      </CabecalhoSecao>
+      <Text style={{ color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
+        {`${dinheiro(quadro.totalDoMes)}/mês · ${dinheiro(quadro.restanteTotal)} a pagar`}
+      </Text>
+
+      {erro && <AvisoDados />}
+
+      {carregado && parcelas.length === 0 ? (
+        <EstadoVazio
+          Icone={Layers}
+          mensagem="Nenhuma compra em prestações"
+          sub="Registe uma compra parcelada pelo botão +, em Nova despesa."
+        />
+      ) : quadro.ativas.length === 0 && quadro.liquidadas.length > 0 ? (
+        <Text style={{ color: tema.textoSuave, fontSize: letra.corpo, textAlign: "center" }}>
+          Tudo liquidado. Toque em Liquidadas abaixo para rever.
+        </Text>
+      ) : quadro.ativas.length > 0 ? (
+        <View style={[estiloVidro(tema), { paddingHorizontal: espaco.lista, paddingVertical: 2 }]}>
+          <ListaDeParcelas
+            // Outro mês ou outra ordem é outra lista: volta ao princípio.
+            key={`${mes}-${ordem}`}
+            linhas={quadro.ativas}
+            dinheiro={dinheiro}
+            aoAbrir={abrir}
+          />
+        </View>
+      ) : null}
+
+      {/* As liquidadas ficam fora da lista principal: o botão abre a folha com o histórico. */}
+      {quadro.liquidadas.length > 0 && (
+        <View style={{ alignItems: "flex-start" }}>
+          <Botao variante="neutro" tamanho="pequeno" aoTocar={() => setLiquidadasAbertas(true)}>
+            <History size={15} color={tema.texto} />
+            <Text style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}>
+              {`Liquidadas (${quadro.liquidadas.length})`}
+            </Text>
+          </Botao>
+        </View>
+      )}
+
+      <BottomSheet
+        aberta={liquidadasAbertas}
+        aoFechar={() => setLiquidadasAbertas(false)}
+        titulo={`Liquidadas (${quadro.liquidadas.length})`}
+        tamanho="grande"
+      >
+        <View style={{ paddingBottom: espaco.secao }}>
+          <ListaDeParcelas
+            linhas={quadro.liquidadas}
+            dinheiro={dinheiro}
+            aoAbrir={(id) => {
+              abrir(id);
+            }}
+          />
+        </View>
+      </BottomSheet>
+
+      <BottomSheet
+        aberta={detalheAberto}
+        aoFechar={() => setDetalheAberto(false)}
+        titulo={aberta ? aberta.descricao : ""}
+        tamanho="grande"
+      >
+        {aberta && (
+          <View style={{ gap: espaco.bloco, paddingBottom: espaco.secao }}>
+            <View>
+              <LinhaDetalhe rotulo="Cartão" valor={aberta.nomeCartao ?? "Sem cartão"} primeira />
+              <LinhaDetalhe rotulo="Categoria" valor={aberta.categoria} />
+              {aberta.intermediador !== null && (
+                <LinhaDetalhe rotulo="Serviço de prestações" valor={aberta.intermediador} />
+              )}
+              <LinhaDetalhe rotulo="Parcelas pagas" valor={`${aberta.pagas} de ${aberta.total}`} />
+              <LinhaDetalhe rotulo="Por mês" valor={dinheiro(aberta.porMes)} />
+              <LinhaDetalhe rotulo="Falta pagar" valor={dinheiro(aberta.porPagar)} />
+              <LinhaDetalhe
+                rotulo="Próximo mês em aberto"
+                valor={aberta.proximoMes ? rotuloMes(aberta.proximoMes) : "Nenhum"}
+              />
+              <LinhaDetalhe
+                rotulo="Débito direto"
+                valor={aberta.debitoDireto ? "Sim, entra na fatura do cartão" : "Não"}
+              />
+            </View>
+            <Text
+              accessibilityRole="header"
+              style={{
+                color: tema.texto,
+                fontSize: letra.titulo,
+                fontWeight: peso.medio,
+              }}
+            >
+              Meses
+            </Text>
+            <View>
+              {aberta.meses.map((m, i) => (
+                <LinhaDetalhe
+                  key={m.mes}
+                  rotulo={`${rotuloMes(m.mes)} · ${m.paga ? "paga" : "em aberto"}`}
+                  valor={dinheiro(m.valor)}
+                  primeira={i === 0}
+                  cor={m.paga ? tema.verde : undefined}
+                />
+              ))}
+            </View>
+          </View>
+        )}
+      </BottomSheet>
+    </View>
+  );
+}

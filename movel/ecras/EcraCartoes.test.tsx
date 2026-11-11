@@ -245,6 +245,37 @@ describe("EcraCartoes: pagamentos e faturas fora do comum", () => {
   });
 });
 
+describe("EcraCartoes: abas Transações e Parcelas (P5b)", () => {
+  it("por baixo da lista abre em Transações e o outro separador mostra as Parcelas", async () => {
+    await render(<EcraCartoes />);
+    const abas = screen.getByLabelText("Transações e parcelas");
+    expect(within(abas).getByRole("tab", { selected: true })).toHaveProp(
+      "accessibilityLabel",
+      "Transações",
+    );
+    expect(screen.getByRole("header", { name: /transações$/ })).toBeTruthy();
+    expect(screen.queryByRole("header", { name: "Parcelas" })).toBeNull();
+    await fireEvent.press(within(abas).getByRole("tab", { name: "Parcelas" }));
+    expect(screen.getByRole("header", { name: "Parcelas" })).toBeTruthy();
+    expect(screen.queryByRole("header", { name: /transações$/ })).toBeNull();
+    expect(screen.getByLabelText(/^Telemóvel, /)).toBeTruthy();
+  });
+
+  it("sem contas nem cartões não há abas", async () => {
+    useCfgStore.setState({ cfg: { ...cfgCartoes, contasCartoes: [], tipoCartao: {} } });
+    await render(<EcraCartoes />);
+    expect(screen.queryByLabelText("Transações e parcelas")).toBeNull();
+  });
+
+  it("o botão «Ver em Parcelas» do detalhe de uma parcela do extrato troca de separador", async () => {
+    useMesVisivelStore.setState({ mes: "2026-06" });
+    await render(<EcraCartoes />);
+    await fireEvent.press(screen.getByLabelText(/^Telemóvel \(1\/3\), /));
+    await fireEvent.press(screen.getByRole("button", { name: "Ver em Parcelas" }));
+    expect(screen.getByRole("header", { name: "Parcelas" })).toBeTruthy();
+  });
+});
+
 describe("EcraCartoes: estados do ecrã", () => {
   it("sem contas nem cartões diz que não há nenhum", async () => {
     useCfgStore.setState({ cfg: { ...cfgCartoes, contasCartoes: [], tipoCartao: {} } });
