@@ -1,15 +1,15 @@
 import { Pressable, Text, View } from "react-native";
-import { ChevronRight, TrendingDown, TrendingUp, type LucideIcon } from "lucide-react-native";
+import { Car, ChevronRight, TrendingDown, TrendingUp, type LucideIcon } from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { corDaCategoriaVisual } from "@partilhado/utils/interface/categoriaVisual";
 import { alvo, espaco, letra, raio, useTema } from "../tema";
 import { comOpacidade } from "./base";
 import BottomSheet from "./BottomSheet";
-import type { TipoRegisto } from "./RegistoRapido";
+import type { TipoFolha } from "./RegistoRapido";
 
 const OPCOES: {
-  categoria: "Despesa" | "Receita";
-  tipo: TipoRegisto;
+  categoria: "Despesa" | "Receita" | "Veículo";
+  tipo: TipoFolha;
   titulo: string;
   subtitulo: string;
   Icone: LucideIcon;
@@ -28,11 +28,19 @@ const OPCOES: {
     subtitulo: "Salário, TVDE ou outra entrada",
     Icone: TrendingUp,
   },
+  {
+    categoria: "Veículo",
+    tipo: "carga",
+    titulo: "Veículo",
+    subtitulo: "Abastecimento ou despesa do carro",
+    Icone: Car,
+  },
 ];
 
 /** Menu do «+» (porte de `src/layout/MenuRegistroRapido.tsx`): a primeira escolha antes do
- *  registo. Só Despesa e Receita; as outras entradas (veículo, parcelada) chegam com as suas
- *  fases. Cada linha usa a cor da categoria que a folha seguinte vai vestir. Quem abre a folha
+ *  registo: Nova despesa, Nova receita e, só com o módulo Veículo ligado (`cfg.showVeiculo`), Veículo
+ *  (a folha escolhe depois entre abastecimento e despesa, como na web). Cada linha usa a cor da
+ *  categoria que a folha seguinte vai vestir. Quem abre a folha
  *  depois espera por `aoFicarFechada` (duas folhas nativas não se trocam a meio da saída). */
 export default function MenuRegisto({
   aberta,
@@ -42,11 +50,12 @@ export default function MenuRegisto({
 }: {
   aberta: boolean;
   aoFechar: () => void;
-  aoEscolher: (tipo: TipoRegisto) => void;
+  aoEscolher: (tipo: TipoFolha) => void;
   aoFicarFechada: () => void;
 }) {
   const tema = useTema();
   const cfg = useCfgStore((s) => s.cfg);
+  const opcoes = OPCOES.filter((o) => o.categoria !== "Veículo" || cfg.showVeiculo);
   return (
     <BottomSheet
       aberta={aberta}
@@ -55,7 +64,7 @@ export default function MenuRegisto({
       aoFicarFechada={aoFicarFechada}
     >
       <View style={{ gap: espaco.medio, paddingBottom: espaco.margem }}>
-        {OPCOES.map(({ categoria, tipo, titulo, subtitulo, Icone }) => {
+        {opcoes.map(({ categoria, tipo, titulo, subtitulo, Icone }) => {
           const cor = corDaCategoriaVisual(cfg, categoria);
           return (
             <Pressable

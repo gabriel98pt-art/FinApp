@@ -5,6 +5,7 @@ import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore, useReceitasStore } from "@partilhado/stores/lancamentosStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
+import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import type { Cents, Id, IsoDate } from "@partilhado/types";
 import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
 import {
@@ -13,12 +14,22 @@ import {
   OUTROS_NUMEROS_DE_PARCELAS,
 } from "@partilhado/utils/cartoes-e-parcelas/montarParcelada";
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
-import { formatMoney } from "@partilhado/utils/dinheiro/money";
+import { CURRENCY_SYMBOLS, formatMoney } from "@partilhado/utils/dinheiro/money";
 import { hojeIso } from "@partilhado/utils/lancamentos/calculos";
 import { candidatasDeReembolso } from "@partilhado/utils/lancamentos/reembolsos";
+import { ordenarLocaisPorUso } from "@partilhado/utils/tvde-e-veiculo/locais";
+import {
+  dimensaoDoVeiculo,
+  palpiteDeQuantidade,
+  rotuloAbastecimento,
+  type Dimensao,
+  type ModoCusto,
+} from "@partilhado/utils/tvde-e-veiculo/montarVeiculo";
 import {
   atualizarLancamento,
   MSG_SEM_SESSAO,
+  registarCarga,
+  registarDespesaVeiculo,
   registarLancamento,
   registarParcelada,
   trocarLadoLancamento,
@@ -38,6 +49,9 @@ export { MSG_SEM_SESSAO };
 export const MSG_JA_NAO_EXISTE = "Este lançamento já não existe.";
 
 export type TipoRegisto = "despesa" | "receita";
+/** O que a folha pode ser: despesa ou receita (que também se editam) e, só a criar e só com o
+ *  módulo Veículo ligado, o abastecimento (`carga`) e a despesa do veículo. */
+export type TipoFolha = TipoRegisto | "carga" | "despesaVeiculo";
 
 const LADOS = [
   { valor: "despesa", rotulo: "Despesa" },
@@ -63,10 +77,16 @@ const DEBITO = [
 const BOTOES_PARCELAS = ATALHOS_PARCELAS.map((n) => ({ valor: String(n), rotulo: `${n}x` }));
 const rotuloParcelas = (n: string) => `${n}x`;
 
-const TITULOS: Record<TipoRegisto, string> = {
+const TITULOS: Record<TipoFolha, string> = {
   despesa: "Nova despesa",
   receita: "Nova receita",
+  carga: "Veículo",
+  despesaVeiculo: "Veículo",
 };
+const DIMENSOES = [
+  { valor: "eletrico", rotulo: "Elétrico" },
+  { valor: "combustao", rotulo: "Combustível" },
+] as const;
 
 /** Folha do registo rápido (porte do caso simples de `src/layout/RegistroRapido.tsx`): despesa ou
  *  receita com valor, descrição, data, categoria (ou fonte) e conta. Reembolso e compra parcelada
@@ -88,6 +108,12 @@ const TITULOS: Record<TipoRegisto, string> = {
  *  aqui seria uma terceira, com o calendário e o seletor, e a folha já rola). Grava UMA parcela
  *  (`registarParcelada`), não despesas.
  *
+ *  Veículo (P4f, só a criar e só com `showVeiculo` ligado; o menu do «+» decide): `carga` é o
+ *  abastecimento (elétrico, a combustível ou, no híbrido, à escolha) e `despesaVeiculo` a despesa do
+ *  carro, com a escolha entre as duas no topo, como na web. Cada uma grava UM registo na árvore do
+ *  veículo (`registarCarga` e `registarDespesaVeiculo`): não cria nenhum lançamento financeiro ao
+ *  lado. O local escolhe-se da lista de `cfg.locaisCarregamento` (a web também só deixa escolher).
+ *
  *  - Erro de validação ou de gravação dentro do limite: a folha fica aberta com os dados e diz
  *    porquê (`mensagemDeErroDados`).
  *  - Sem rede: passados 2 s (`gravarComLimite`) o registo já está guardado no telemóvel; a folha
@@ -100,7 +126,7 @@ export default function RegistoRapido({
   aoFechar,
 }: {
   aberta: boolean;
-  tipo: TipoRegisto;
+  tipo: TipoFolha;
   /** O registo a editar; sem ele a folha cria um novo. */
   editandoId?: Id | null;
   aoFechar: () => void;
@@ -120,9 +146,10 @@ export default function RegistoRapido({
   const cfg = useCfgStore((s) => s.cfg);
   const despesas = useDespesasStore((s) => s.itens);
   const receitas = useReceitasStore((s) => s.itens);
+  const veiculo = useVeiculoStore((s) => s.dados);
   // O que a folha é, fixado ao abrir: fechar muda as props (o menu volta ao «+», o `uiStore` limpa
   // o id) e o título não pode saltar durante a animação de saída.
-  const [tipoAtual, setTipoAtual] = useState<TipoRegisto>(tipo);
+  const [tipoAtual, setTipoAtual] = useState<TipoFolha>(tipo);
   const [editandoAtual, setEditandoAtual] = useState<Id | null>(editandoId);
   const [descricao, setDescricao] = useState("");
   const [valor, setValor] = useState<Cents | null>(null);
@@ -139,6 +166,19 @@ export default function RegistoRapido({
   // Débito direto: o cartão sugere (crédito liga) até a pessoa escolher; `null` = ainda não mexeu.
   const [debitoEscolhido, setDebitoEscolhido] = useState<boolean | null>(null);
   const [intermediador, setIntermediador] = useState("");
+  // Veículo (P4f): o local, a dimensão (só o híbrido pergunta), como se informa o custo, os kWh ou
+  // litros (texto, como se escrevem), o preço por unidade e a recarga da frota.
+  const [local, setLocal] = useState("");
+  const [dimensaoCarga, setDimensaoCarga] = useState<Dimensao>("eletrico");
+  const [modoCusto, setModoCusto] = useState<ModoCusto>("total");
+  const [kwh, setKwh] = useState("");
+  const [litros, setLitros] = useState("");
+  const [precoKwh, setPrecoKwh] = useState<Cents | null>(null);
+  const [precoLitro, setPrecoLitro] = useState<Cents | null>(null);
+  const [frota, setFrota] = useState(false);
+  // O kWh ou litros preenche-se sozinho a partir do custo e do histórico do local, mas deixa de o
+  // fazer assim que a pessoa toca no campo: o palpite nunca apaga o que ela escreveu.
+  const [quantidadeTocada, setQuantidadeTocada] = useState(false);
   // O lado escolhido à mão numa edição, quando difere do que o registo é. Fica à parte de
   // `tipoAtual` porque é este que diz em que coleção o registo existe.
   const [ladoTrocado, setLadoTrocado] = useState<TipoRegisto | null>(null);
@@ -165,6 +205,20 @@ export default function RegistoRapido({
     geracaoAtual.current = geracao;
     emCurso.current = false;
   }, [geracao]);
+
+  /** O veículo recomeça vazio a cada abertura e a cada troca entre abastecimento e despesa (a
+   *  web também limpa o que só pertence a um dos dois). */
+  function reporVeiculo() {
+    setLocal("");
+    setDimensaoCarga("eletrico");
+    setModoCusto("total");
+    setKwh("");
+    setLitros("");
+    setPrecoKwh(null);
+    setPrecoLitro(null);
+    setFrota(false);
+    setQuantidadeTocada(false);
+  }
 
   // Recomeça ao abrir ("ajustar estado durante o render", sem effect; como a folha da web).
   const [abertaAntes, setAbertaAntes] = useState(false);
@@ -214,6 +268,7 @@ export default function RegistoRapido({
       setDiaVencimento("");
       setDebitoEscolhido(null);
       setIntermediador("");
+      reporVeiculo();
       setErro(null);
       setSalvando(false);
       setGuardadoNoTelemovel(false);
@@ -223,6 +278,19 @@ export default function RegistoRapido({
   // O lado que o formulário mostra e vai gravar; o `tipoAtual` é o do registo guardado.
   const lado = ladoTrocado ?? tipoAtual;
   const ehReceita = lado === "receita";
+  const ehCarga = tipoAtual === "carga";
+  const ehVeiculo = ehCarga || tipoAtual === "despesaVeiculo";
+  const dimensao = dimensaoDoVeiculo(cfg.tipoVeiculo, dimensaoCarga);
+  const eletrico = dimensao === "eletrico";
+  const simbolo = CURRENCY_SYMBOLS[cfg.currency];
+  // No modo «preço por unidade» o campo grande pede o preço por kWh ou litro, não o custo total.
+  const campoPorUnidade = ehCarga && modoCusto === "unidade";
+  const valorDoCampo = campoPorUnidade ? (eletrico ? precoKwh : precoLitro) : valor;
+  const quantidade = eletrico ? kwh : litros;
+  const locaisPorUso = useMemo(
+    () => ordenarLocaisPorUso(cfg.locaisCarregamento, veiculo.cargas),
+    [cfg.locaisCarregamento, veiculo.cargas],
+  );
   const opcoes = ehReceita ? cfg.fontesReceita : cfg.categoriasDespesa;
   const editando =
     editandoAtual === null
@@ -238,7 +306,13 @@ export default function RegistoRapido({
     reembolso !== inicial.reembolso ||
     reembolsoDe !== inicial.reembolsoDe ||
     parcelada ||
-    lado !== tipoAtual;
+    lado !== tipoAtual ||
+    local !== "" ||
+    kwh !== "" ||
+    litros !== "" ||
+    precoKwh !== null ||
+    precoLitro !== null ||
+    frota;
   const reembolsoAtivo = lado === "despesa" && reembolso;
   // Um reembolso não se parcela (dinheiro que volta), e uma edição não cria parcelas.
   const podeParcelar = !emEdicao && lado === "despesa" && !reembolso;
@@ -253,6 +327,45 @@ export default function RegistoRapido({
         : [],
     [reembolsoAtivo, despesas, data, etiqueta, editandoAtual],
   );
+
+  /** Refaz o palpite de kWh ou litros com o custo e o local de agora (ver `palpiteDeQuantidade`). */
+  function palpitar(custo: Cents | null, localEscolhido: string) {
+    const p = palpiteDeQuantidade(veiculo.cargas, localEscolhido, custo, dimensao, modoCusto);
+    if (p === undefined) return;
+    if (eletrico) setKwh(p);
+    else setLitros(p);
+  }
+
+  function mudarValor(novo: Cents | null) {
+    if (campoPorUnidade) {
+      if (eletrico) setPrecoKwh(novo);
+      else setPrecoLitro(novo);
+      return;
+    }
+    setValor(novo);
+    if (ehCarga && !quantidadeTocada) palpitar(novo, local);
+  }
+
+  function mudarLocal(novo: string) {
+    setLocal(novo);
+    // Outro local, outro preço: o palpite volta a valer.
+    setQuantidadeTocada(false);
+    palpitar(valor, novo);
+  }
+
+  /** Abastecimento ou despesa: o que só pertence a um dos dois recomeça vazio (como na web). */
+  function escolherDoVeiculo(novo: "carga" | "despesaVeiculo") {
+    if (novo === tipoAtual) return;
+    setTipoAtual(novo);
+    reporVeiculo();
+    setErro(null);
+  }
+
+  function mudarQuantidade(texto: string) {
+    setQuantidadeTocada(true);
+    if (eletrico) setKwh(texto);
+    else setLitros(texto);
+  }
 
   async function registar() {
     // Um segundo toque enquanto o primeiro corre não pode criar outro registo.
@@ -276,7 +389,7 @@ export default function RegistoRapido({
       if (geracaoAtual.current === minha) aoFechar();
     };
     const entrada = {
-      tipo: lado,
+      tipo: lado === "receita" ? ("receita" as const) : ("despesa" as const),
       descricao,
       valor,
       data,
@@ -288,7 +401,29 @@ export default function RegistoRapido({
       reembolsoDeId: reembolsoAtivo ? reembolsoDe : undefined,
     };
     let resultado: ResultadoRegisto;
-    if (parceladaAtiva) {
+    if (ehVeiculo) {
+      resultado = ehCarga
+        ? await registarCarga(
+            uid,
+            {
+              dimensao,
+              modo: modoCusto,
+              valor: valorDoCampo,
+              quantidade,
+              data,
+              local,
+              conta,
+              contasCartoes: cfg.contasCartoes,
+              frota,
+            },
+            avisar,
+          )
+        : await registarDespesaVeiculo(
+            uid,
+            { descricao, valor, data, conta, contasCartoes: cfg.contasCartoes },
+            avisar,
+          );
+    } else if (parceladaAtiva) {
       resultado = await registarParcelada(
         uid,
         {
@@ -363,12 +498,53 @@ export default function RegistoRapido({
           onPress={Keyboard.dismiss}
           style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
         >
+          {ehVeiculo ? (
+            <Segmentado
+              rotulo="Lançamento do veículo"
+              opcoes={[
+                { valor: "carga", rotulo: rotuloAbastecimento(cfg.tipoVeiculo) },
+                { valor: "despesaVeiculo", rotulo: "Despesa" },
+              ]}
+              valor={ehCarga ? "carga" : "despesaVeiculo"}
+              aoMudar={escolherDoVeiculo}
+            />
+          ) : null}
+          {ehCarga ? (
+            <Seletor
+              rotulo="Local"
+              valor={local}
+              opcoes={locaisPorUso}
+              aoMudar={mudarLocal}
+              aviso="Ainda não há locais guardados — adicione um no Veículo, em Carregamentos (por agora, na versão web)."
+            />
+          ) : null}
+          {/* Só um veículo híbrido pergunta: elétrico e combustão têm uma só dimensão. */}
+          {ehCarga && cfg.tipoVeiculo === "hibrido" ? (
+            <Segmentado
+              rotulo="Elétrico ou combustível"
+              opcoes={DIMENSOES}
+              valor={dimensaoCarga}
+              aoMudar={setDimensaoCarga}
+            />
+          ) : null}
+          {ehCarga ? (
+            <Segmentado
+              rotulo="Como informar o custo"
+              estilo="pilulas"
+              opcoes={[
+                { valor: "total", rotulo: "Custo total" },
+                { valor: "unidade", rotulo: `${simbolo}/${eletrico ? "kWh" : "litro"}` },
+              ]}
+              valor={modoCusto}
+              aoMudar={setModoCusto}
+            />
+          ) : null}
           {/* Classificar mal receita ou despesa é o engano mais comum: na edição dá para trocar. */}
           {emEdicao && editando ? (
             <Segmentado
               rotulo="Receita ou despesa"
               opcoes={LADOS}
-              valor={lado}
+              valor={lado === "receita" ? "receita" : "despesa"}
               aoMudar={(novo) => {
                 if (novo === lado) return;
                 setLadoTrocado(novo === tipoAtual ? null : novo);
@@ -384,26 +560,60 @@ export default function RegistoRapido({
                 ? modoValor === "parcela"
                   ? "Valor da parcela"
                   : "Valor total"
-                : undefined
+                : campoPorUnidade
+                  ? `Preço por ${eletrico ? "kWh" : "litro"} (${simbolo})`
+                  : undefined
             }
-            valor={valor}
-            aoMudar={setValor}
+            valor={valorDoCampo}
+            aoMudar={mudarValor}
             tom={ehReceita ? "receita" : undefined}
             disabled={salvando}
           />
-          <View style={{ gap: espaco.rotulo }}>
-            <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Descrição</Text>
-            <TextInput
-              accessibilityLabel="Descrição"
-              value={descricao}
-              onChangeText={setDescricao}
-              editable={!salvando}
-              maxLength={120}
-              returnKeyType="done"
-              placeholderTextColor={tema.textoSuave}
-              style={estiloCampo}
-            />
-          </View>
+          {ehCarga ? (
+            <View style={{ gap: espaco.rotulo }}>
+              <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                Recarga da frota
+              </Text>
+              <Segmentado
+                rotulo="Recarga da frota"
+                estilo="pilulas"
+                opcoes={DEBITO}
+                valor={frota ? "sim" : "nao"}
+                aoMudar={(v) => setFrota(v === "sim")}
+              />
+            </View>
+          ) : null}
+          {!ehCarga ? (
+            <View style={{ gap: espaco.rotulo }}>
+              <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Descrição</Text>
+              <TextInput
+                accessibilityLabel="Descrição"
+                value={descricao}
+                onChangeText={setDescricao}
+                editable={!salvando}
+                maxLength={120}
+                returnKeyType="done"
+                placeholderTextColor={tema.textoSuave}
+                style={estiloCampo}
+              />
+            </View>
+          ) : (
+            <View style={{ gap: espaco.rotulo }}>
+              <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                {eletrico ? "kWh" : "Litros"}
+              </Text>
+              <TextInput
+                accessibilityLabel={eletrico ? "kWh" : "Litros"}
+                value={quantidade}
+                onChangeText={mudarQuantidade}
+                editable={!salvando}
+                keyboardType="decimal-pad"
+                maxLength={10}
+                placeholderTextColor={tema.textoSuave}
+                style={estiloCampo}
+              />
+            </View>
+          )}
           {/* Despesa ou dinheiro que voltou: só do lado da despesa. */}
           {lado === "despesa" ? (
             <Segmentado
@@ -427,17 +637,20 @@ export default function RegistoRapido({
             aoMudar={setData}
             rotulo={parceladaAtiva ? "Data 1º pagamento" : undefined}
           />
-          <SeletorCategoria
-            rotulo={ehReceita ? "Fonte" : "Categoria"}
-            valor={etiqueta}
-            opcoes={opcoes}
-            aoMudar={setEtiqueta}
-            aviso={
-              ehReceita
-                ? "Nenhuma fonte ainda — crie em Definições."
-                : "Nenhuma categoria ainda — crie em Definições."
-            }
-          />
+          {/* A despesa do veículo não escolhe categoria: é sempre «Veículo» (como na web). */}
+          {!ehVeiculo ? (
+            <SeletorCategoria
+              rotulo={ehReceita ? "Fonte" : "Categoria"}
+              valor={etiqueta}
+              opcoes={opcoes}
+              aoMudar={setEtiqueta}
+              aviso={
+                ehReceita
+                  ? "Nenhuma fonte ainda — crie em Definições."
+                  : "Nenhuma categoria ainda — crie em Definições."
+              }
+            />
+          ) : null}
           {reembolsoAtivo ? (
             <Seletor
               rotulo="Reembolso de qual despesa? (opcional)"

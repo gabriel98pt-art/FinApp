@@ -1098,6 +1098,385 @@ export const CASOS_PARCELADA: CasoParcelada[] = [
   }),
 ];
 
+// ---- Veículo: abastecimento e despesa do veículo (P4f) ----
+
+export interface CasoVeiculo {
+  nome: string;
+  /** «carga» é o abastecimento (elétrico ou a combustível); «despesaVeiculo» a despesa do carro. */
+  tipo: "carga" | "despesaVeiculo";
+  /** A motorização da conta: só o híbrido pergunta a dimensão. */
+  tipoVeiculo: "eletrico" | "combustao" | "hibrido";
+  /** Só no híbrido: toca em «Combustível» (por omissão fica o elétrico). */
+  dimensao?: "combustao";
+  /** «Custo total» (por omissão) ou «€/kWh» e «€/litro» (preço por unidade). */
+  modo: "total" | "unidade";
+  /** O que se escreve no campo de dinheiro, dígito a dígito (cêntimos): o custo total ou o preço
+   *  por unidade, conforme `modo`. */
+  digitos: string;
+  /** O que se escreve em «kWh» ou «Litros»; vazio = não escreve (o palpite pode preenchê-lo). */
+  quantidade: string;
+  /** O local escolhido da lista; vazio = não escolhe. */
+  local: string;
+  locais: string[];
+  /** Só na despesa do veículo. */
+  descricao: string;
+  /** Marca «Recarga da frota». */
+  frota?: true;
+  data: CasoRegisto["data"];
+  /** Cartão escolhido; vazio = não escolhe. */
+  conta: string;
+  contas: string[];
+  /** As categorias da conta: a despesa do veículo nunca as usa (a categoria é fixa). */
+  categorias: string[];
+  /** Abastecimentos que já existem na conta (de onde sai o palpite de kWh ou litros). */
+  cargasExistentes?: Record<string, unknown>[];
+  /** Pacote esperado, ou o erro que a folha mostra e sem nada gravado. */
+  esperado: { pacote: Record<string, unknown> } | { erro: string };
+  /** A web barra este caso sem escrever texto nenhum (o `required` do HTML). */
+  webSemTexto?: true;
+}
+
+const LOCAIS = ["Casa", "Ionity"];
+
+const veiculoBase: Omit<CasoVeiculo, "nome" | "esperado"> = {
+  tipo: "carga",
+  tipoVeiculo: "eletrico",
+  modo: "total",
+  digitos: "1250",
+  quantidade: "25",
+  local: "Ionity",
+  locais: LOCAIS,
+  descricao: "Revisão",
+  data: "hoje",
+  conta: "",
+  contas: [],
+  categorias: CATEGORIAS,
+};
+
+const veiculo = (
+  c: Partial<CasoVeiculo> & Pick<CasoVeiculo, "nome" | "esperado">,
+): CasoVeiculo => ({
+  ...veiculoBase,
+  ...c,
+});
+
+const pacoteCarga = (v: Record<string, unknown>) => ({
+  pacote: { [`veiculo/cargas/${ID_FIXO}`]: v },
+});
+const pacoteDespesaVeiculo = (v: Record<string, unknown>) => ({
+  pacote: { [`veiculo/despesas/${ID_FIXO}`]: v },
+});
+
+/** Uma carga elétrica já feita na Ionity a 0,50 €/kWh, de onde sai o palpite. */
+const CARGA_ANTIGA = {
+  id: "CARGA1",
+  data: "2026-07-01",
+  kwh: 20,
+  precoKwh: 50,
+  custo: 1000,
+  local: "Ionity",
+};
+
+export const CASOS_VEICULO: CasoVeiculo[] = [
+  veiculo({
+    nome: "carga elétrica completa: custo total, kWh, local, data e cartão",
+    conta: "Nubank",
+    contas: CONTAS,
+    esperado: pacoteCarga({
+      data: "2026-07-15",
+      kwh: 25,
+      precoKwh: 50,
+      custo: 1250,
+      local: "Ionity",
+      contaCartao: "Nubank",
+    }),
+  }),
+  veiculo({
+    nome: "carga elétrica só com valor, kWh e local, sem cartões cadastrados",
+    digitos: "800",
+    quantidade: "10,5",
+    local: "Casa",
+    esperado: pacoteCarga({
+      data: "2026-07-15",
+      kwh: 10.5,
+      precoKwh: 76,
+      custo: 800,
+      local: "Casa",
+    }),
+  }),
+  veiculo({
+    nome: "carga elétrica com a data de ontem",
+    data: "ontem",
+    esperado: pacoteCarga({
+      data: "2026-07-14",
+      kwh: 25,
+      precoKwh: 50,
+      custo: 1250,
+      local: "Ionity",
+    }),
+  }),
+  veiculo({
+    nome: "carga elétrica com a data escolhida no calendário",
+    data: "2026-07-10",
+    esperado: pacoteCarga({
+      data: "2026-07-10",
+      kwh: 25,
+      precoKwh: 50,
+      custo: 1250,
+      local: "Ionity",
+    }),
+  }),
+  veiculo({
+    nome: "recarga da frota: fica registada com frota verdadeiro",
+    frota: true,
+    esperado: pacoteCarga({
+      data: "2026-07-15",
+      kwh: 25,
+      precoKwh: 50,
+      custo: 1250,
+      local: "Ionity",
+      frota: true,
+    }),
+  }),
+  veiculo({
+    nome: "carregador grátis: custo zero é um abastecimento válido (preço zero)",
+    digitos: "0",
+    quantidade: "10",
+    esperado: pacoteCarga({
+      data: "2026-07-15",
+      kwh: 10,
+      precoKwh: 0,
+      custo: 0,
+      local: "Ionity",
+    }),
+  }),
+  veiculo({
+    nome: "o preço por kWh arredonda para o cêntimo mais próximo (49,99 em 13 kWh)",
+    digitos: "4999",
+    quantidade: "13",
+    esperado: pacoteCarga({
+      data: "2026-07-15",
+      kwh: 13,
+      precoKwh: 385,
+      custo: 4999,
+      local: "Ionity",
+    }),
+  }),
+  veiculo({
+    nome: "modo €/kWh: o custo é kWh vezes o preço (12,5 kWh a 0,40 €)",
+    modo: "unidade",
+    digitos: "40",
+    quantidade: "12,5",
+    esperado: pacoteCarga({
+      data: "2026-07-15",
+      kwh: 12.5,
+      precoKwh: 40,
+      custo: 500,
+      local: "Ionity",
+    }),
+  }),
+  veiculo({
+    nome: "modo €/kWh: o custo arredonda meio cêntimo para cima (10,5 kWh a 0,25 €)",
+    modo: "unidade",
+    digitos: "25",
+    quantidade: "10,5",
+    esperado: pacoteCarga({
+      data: "2026-07-15",
+      kwh: 10.5,
+      precoKwh: 25,
+      custo: 263,
+      local: "Ionity",
+    }),
+  }),
+  veiculo({
+    nome: "combustão, só valor e litros: o preço por litro sai da divisão (50,00 em 32,7 L)",
+    tipoVeiculo: "combustao",
+    digitos: "5000",
+    quantidade: "32,7",
+    local: "Casa",
+    esperado: pacoteCarga({
+      data: "2026-07-15",
+      litros: 32.7,
+      precoLitro: 153,
+      custo: 5000,
+      local: "Casa",
+    }),
+  }),
+  veiculo({
+    nome: "combustão: o preço por litro arredonda para cima (49,99 em 30 L)",
+    tipoVeiculo: "combustao",
+    digitos: "4999",
+    quantidade: "30",
+    esperado: pacoteCarga({
+      data: "2026-07-15",
+      litros: 30,
+      precoLitro: 167,
+      custo: 4999,
+      local: "Ionity",
+    }),
+  }),
+  veiculo({
+    nome: "combustão, modo €/litro: o custo arredonda meio cêntimo para cima (30,5 L a 1,65 €)",
+    tipoVeiculo: "combustao",
+    modo: "unidade",
+    digitos: "165",
+    quantidade: "30,5",
+    esperado: pacoteCarga({
+      data: "2026-07-15",
+      litros: 30.5,
+      precoLitro: 165,
+      custo: 5033,
+      local: "Ionity",
+    }),
+  }),
+  veiculo({
+    nome: "híbrido, elétrico por omissão: grava kWh",
+    tipoVeiculo: "hibrido",
+    esperado: pacoteCarga({
+      data: "2026-07-15",
+      kwh: 25,
+      precoKwh: 50,
+      custo: 1250,
+      local: "Ionity",
+    }),
+  }),
+  veiculo({
+    nome: "híbrido a combustível: grava litros",
+    tipoVeiculo: "hibrido",
+    dimensao: "combustao",
+    digitos: "3000",
+    quantidade: "20",
+    conta: "Carteira",
+    contas: CONTAS,
+    esperado: pacoteCarga({
+      data: "2026-07-15",
+      litros: 20,
+      precoLitro: 150,
+      custo: 3000,
+      local: "Ionity",
+      contaCartao: "Carteira",
+    }),
+  }),
+  veiculo({
+    nome: "palpite: sem escrever os kWh, saem do custo e do preço da última carga no local",
+    quantidade: "",
+    cargasExistentes: [CARGA_ANTIGA],
+    esperado: pacoteCarga({
+      data: "2026-07-15",
+      kwh: 25,
+      precoKwh: 50,
+      custo: 1250,
+      local: "Ionity",
+    }),
+  }),
+  veiculo({
+    nome: "sem odómetro nem outros campos: o registo rápido só grava o que a carga pede",
+    digitos: "999",
+    quantidade: "9",
+    local: "Casa",
+    esperado: pacoteCarga({
+      data: "2026-07-15",
+      kwh: 9,
+      precoKwh: 111,
+      custo: 999,
+      local: "Casa",
+    }),
+  }),
+  veiculo({
+    nome: "despesa do veículo completa, com cartão e categoria fixa",
+    tipo: "despesaVeiculo",
+    digitos: "12000",
+    conta: "Nubank",
+    contas: CONTAS,
+    esperado: pacoteDespesaVeiculo({
+      data: "2026-07-15",
+      valor: 12000,
+      categoria: "Veículo",
+      descricao: "Revisão",
+      contaCartao: "Nubank",
+    }),
+  }),
+  veiculo({
+    nome: "despesa do veículo sem cartões cadastrados",
+    tipo: "despesaVeiculo",
+    digitos: "4550",
+    descricao: "Lavagem",
+    esperado: pacoteDespesaVeiculo({
+      data: "2026-07-15",
+      valor: 4550,
+      categoria: "Veículo",
+      descricao: "Lavagem",
+    }),
+  }),
+  veiculo({
+    nome: "despesa do veículo: a categoria é sempre Veículo, mesmo havendo uma categoria com esse nome",
+    tipo: "despesaVeiculo",
+    categorias: ["Veículo", "Outros"],
+    digitos: "700",
+    descricao: "Portagem",
+    data: "ontem",
+    esperado: pacoteDespesaVeiculo({
+      data: "2026-07-14",
+      valor: 700,
+      categoria: "Veículo",
+      descricao: "Portagem",
+    }),
+  }),
+  veiculo({
+    nome: "despesa do veículo sem nenhuma categoria na conta grava na mesma Veículo",
+    tipo: "despesaVeiculo",
+    categorias: [],
+    digitos: "700",
+    descricao: "Portagem",
+    esperado: pacoteDespesaVeiculo({
+      data: "2026-07-15",
+      valor: 700,
+      categoria: "Veículo",
+      descricao: "Portagem",
+    }),
+  }),
+  veiculo({
+    nome: "despesa do veículo com valor zero é recusada",
+    tipo: "despesaVeiculo",
+    digitos: "0",
+    esperado: { erro: ERRO_VALOR },
+  }),
+  veiculo({
+    nome: "despesa do veículo sem descrição é recusada",
+    tipo: "despesaVeiculo",
+    descricao: "",
+    esperado: { erro: "Escreva uma descrição." },
+    webSemTexto: true,
+  }),
+  veiculo({
+    nome: "despesa do veículo sem escolher o cartão, havendo cartões, é recusada",
+    tipo: "despesaVeiculo",
+    contas: CONTAS,
+    esperado: { erro: ERRO_CONTA },
+  }),
+  veiculo({
+    nome: "carga sem escolher o cartão, havendo cartões, é recusada",
+    contas: CONTAS,
+    esperado: { erro: ERRO_CONTA },
+  }),
+  veiculo({
+    nome: "carga sem local é recusada",
+    local: "",
+    esperado: { erro: "Escolha o local do abastecimento." },
+  }),
+  veiculo({
+    nome: "carga com kWh zero é recusada",
+    quantidade: "0",
+    esperado: { erro: "kWh inválido." },
+  }),
+  veiculo({
+    nome: "combustão com litros zero é recusada",
+    tipoVeiculo: "combustao",
+    quantidade: "0",
+    esperado: { erro: "Litros inválido." },
+  }),
+];
+
 /** JSON com as chaves por ordem alfabética, em qualquer profundidade: dois lados que chegam ao
  *  mesmo pacote por caminhos diferentes dão o mesmo texto. */
 export function canonico(valor: unknown): string {

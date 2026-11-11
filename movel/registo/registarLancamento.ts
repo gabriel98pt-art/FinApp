@@ -1,5 +1,5 @@
-// Gravar na nativa uma despesa ou receita simples: registar (P4a), editar e apagar (P4b), e a
-// compra parcelada (P4e). Valida e
+// Gravar na nativa uma despesa ou receita simples: registar (P4a), editar e apagar (P4b), a
+// compra parcelada (P4e) e o abastecimento e a despesa do veículo (P4f). Valida e
 // monta (`montarRegisto` e `montarEdicao`, a lógica pura, igual à da web) e grava pelos serviços
 // de lançamentos, que seguem pela caixa de saída; cada serviço regista o ponto de desfazer
 // (`snapshotHistorico`) antes de gravar, como na web. Os ecrãs só chamam isto.
@@ -24,6 +24,7 @@ import {
 } from "@partilhado/services/lancamentosService";
 import { localAtual } from "@partilhado/services/localAtual";
 import { criarParcela } from "@partilhado/services/parcelasService";
+import { criarCarga, criarDespesaVeiculo } from "@partilhado/services/veiculoService";
 import {
   montarParcelada,
   type EntradaParcelada,
@@ -35,6 +36,12 @@ import {
   type EntradaRegisto,
 } from "@partilhado/utils/lancamentos/montarRegisto";
 import { montarTrocaDeLado } from "@partilhado/utils/lancamentos/trocaDeLado";
+import {
+  montarCarga,
+  montarDespesaVeiculo,
+  type EntradaCarga,
+  type EntradaDespesaVeiculo,
+} from "@partilhado/utils/tvde-e-veiculo/montarVeiculo";
 
 export const MSG_ERRO_GRAVAR = "Não foi possível guardar. Tente de novo.";
 /** Exportado para o teste. */
@@ -110,6 +117,44 @@ export function registarParcelada(
     uid,
     () => criarParcela(uid, r.dados),
     `Parcela criada em ${r.dados.numParcelas}x`,
+    avisar,
+    MSG_ERRO_GRAVAR,
+  );
+}
+
+/** Cria um abastecimento (carga elétrica ou a combustível): UM registo `veiculo/cargas/{id}` num só
+ *  valor, por isso pela caixa de saída ou chega inteiro ou não chega, com um só ponto de desfazer.
+ *  Não cria nenhum lançamento financeiro ao lado (como na web): os totais e as faturas leem o
+ *  veículo. O id nasce no telemóvel: reenviar nunca duplica. Editar e apagar são do Veículo (P8). */
+export function registarCarga(
+  uid: string,
+  entrada: EntradaCarga,
+  avisar?: (mensagem: string) => void,
+): Promise<ResultadoRegisto> {
+  const r = montarCarga(entrada);
+  if (!r.ok) return Promise.resolve({ estado: "invalido", erro: r.erro });
+  return gravar(
+    uid,
+    () => criarCarga(uid, r.dados),
+    "Abastecimento registado",
+    avisar,
+    MSG_ERRO_GRAVAR,
+  );
+}
+
+/** Cria uma despesa do veículo: UM registo `veiculo/despesas/{id}`, com as mesmas garantias de
+ *  `registarCarga`. */
+export function registarDespesaVeiculo(
+  uid: string,
+  entrada: EntradaDespesaVeiculo,
+  avisar?: (mensagem: string) => void,
+): Promise<ResultadoRegisto> {
+  const r = montarDespesaVeiculo(entrada);
+  if (!r.ok) return Promise.resolve({ estado: "invalido", erro: r.erro });
+  return gravar(
+    uid,
+    () => criarDespesaVeiculo(uid, r.dados),
+    "Despesa do veículo registada",
     avisar,
     MSG_ERRO_GRAVAR,
   );

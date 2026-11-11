@@ -2,7 +2,7 @@
 // Receitas, o «+» ao centro, Despesas e Mais. A aba ativa é um círculo de 44 que desliza (mola
 // crítica, sem ressalto; com movimento reduzido salta) entre os quatro destinos; o «+» nunca é
 // destino. «Mais» abre uma folha com o resto das abas, menos Veículo e TVDE se o módulo estiver
-// desligado. O «+» abre o menu do registo (Despesa e Receita) e depois a folha `RegistoRapido`.
+// desligado. O «+» abre o menu do registo (Despesa, Receita e, com o módulo ligado, Veículo) e depois a folha `RegistoRapido`.
 import { useRef, useState, type ComponentProps } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Tabs } from "expo-router";
@@ -17,7 +17,7 @@ import { useReduzirMovimento } from "./base";
 import BottomSheet from "./BottomSheet";
 import FundoVidro from "./FundoVidro";
 import MenuRegisto from "./MenuRegisto";
-import RegistoRapido, { type TipoRegisto } from "./RegistoRapido";
+import RegistoRapido, { type TipoFolha } from "./RegistoRapido";
 
 type PropsBarra = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
 
@@ -46,7 +46,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
   const [maisAberto, setMaisAberto] = useState(false);
   const [menuRegistoAberto, setMenuRegistoAberto] = useState(false);
   const [registoAberto, setRegistoAberto] = useState(false);
-  const [tipoRegisto, setTipoRegisto] = useState<TipoRegisto>("despesa");
+  const [tipoRegisto, setTipoRegisto] = useState<TipoFolha>("despesa");
   // A edição (P4b) abre-se das linhas das listas pelo `uiStore`, como na web; a folha é a mesma do
   // registo novo. Só despesa e receita têm edição aqui.
   const edicaoAberta = useUiStore((s) => s.registroAberto && s.editandoId !== null);

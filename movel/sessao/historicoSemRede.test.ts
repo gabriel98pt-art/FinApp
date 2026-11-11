@@ -7,6 +7,8 @@ import type * as Hist from "@partilhado/stores/historicoStore";
 import type * as Lanc from "@partilhado/stores/lancamentosStore";
 import type * as FundosStore from "@partilhado/stores/fundosStore";
 import type * as ParcelasStore from "@partilhado/stores/parcelasStore";
+import type * as VeiculoStore from "@partilhado/stores/veiculoStore";
+import type * as VeiculoServico from "@partilhado/services/veiculoService";
 import type { DespesaCorrente } from "@partilhado/types";
 
 const mockDiscos = new Map<string, Map<string, string>>();
@@ -69,6 +71,8 @@ let historico: typeof Hist;
 let lancamentos: typeof Lanc;
 let fundos: typeof FundosStore;
 let parcelasStore: typeof ParcelasStore;
+let veiculoStore: typeof VeiculoStore;
+let veiculoServico: typeof VeiculoServico;
 function reabrir() {
   jest.resetModules();
   /* eslint-disable @typescript-eslint/no-require-imports */
@@ -78,6 +82,8 @@ function reabrir() {
   lancamentos = require("@partilhado/stores/lancamentosStore");
   fundos = require("@partilhado/stores/fundosStore");
   parcelasStore = require("@partilhado/stores/parcelasStore");
+  veiculoStore = require("@partilhado/stores/veiculoStore");
+  veiculoServico = require("@partilhado/services/veiculoService");
   /* eslint-enable @typescript-eslint/no-require-imports */
   historico.useHistoricoStore.getState().iniciar("A");
 }
@@ -285,5 +291,29 @@ describe("desfazer e refazer pela caixa de saída", () => {
     await h().refazer();
     expect(banco.chamadas).toHaveLength(2);
     expect(noServidor("users/A/fin_v5/parcelas/NOVO")).toEqual(parcela);
+  });
+  it("abastecimento e despesa do veículo são UM ponto de desfazer cada: desfazer tira, refazer devolve", async () => {
+    const h = () => historico.useHistoricoStore.getState();
+    const carga = { data: "2026-07-15", kwh: 25, precoKwh: 50, custo: 1250, local: "Ionity" };
+    const id = await veiculoServico.criarCarga("A", carga);
+    expect(h().pilha.pilha).toHaveLength(1);
+    const dadosVeiculo = (cargas: object[]) => ({
+      dados: { cargas, despesas: [], despesasFixas: [], quilometragem: [] },
+      carregado: true,
+      erro: false,
+    });
+    // O eco local do RTDB: o abastecimento passa a existir.
+    veiculoStore.useVeiculoStore.setState(dadosVeiculo([{ id, ...carga }]) as never);
+
+    banco.chamadas = [];
+    await h().desfazer();
+    expect(banco.chamadas).toHaveLength(1);
+    expect(banco.chamadas[0].patch).toEqual({ "veiculo/cargas/NOVO": null });
+    expect(noServidor("users/A/fin_v5/veiculo/cargas/NOVO")).toBeUndefined();
+    veiculoStore.useVeiculoStore.setState(dadosVeiculo([]) as never);
+
+    await h().refazer();
+    expect(banco.chamadas).toHaveLength(2);
+    expect(noServidor("users/A/fin_v5/veiculo/cargas/NOVO")).toEqual(carga);
   });
 });

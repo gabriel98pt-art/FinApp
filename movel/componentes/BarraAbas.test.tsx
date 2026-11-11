@@ -133,15 +133,34 @@ describe("BarraAbas", () => {
     expect(navigateToTab).toHaveBeenCalledWith("k-definicoes");
   });
 
-  it("o botão + abre o menu com Despesa e Receita, e só isso", async () => {
+  it("o botão + abre o menu com Despesa, Receita e (módulo Veículo ligado) Veículo", async () => {
     const { navigateToTab } = await montar("index");
     expect(screen.queryByText("Novo lançamento")).toBeNull();
     await fireEvent.press(screen.getByLabelText("Registo rápido"));
     expect(screen.getByText("Novo lançamento")).toBeTruthy();
     expect(screen.getByLabelText("Nova despesa")).toBeTruthy();
     expect(screen.getByLabelText("Nova receita")).toBeTruthy();
-    expect(screen.queryByLabelText("Veículo")).toBeNull();
+    expect(screen.getByLabelText("Veículo")).toBeTruthy();
     expect(navigateToTab).not.toHaveBeenCalled();
+  });
+
+  it("com o módulo Veículo desligado o menu só tem Despesa e Receita", async () => {
+    useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showTvde: false, showVeiculo: false } });
+    await montar("index");
+    await fireEvent.press(screen.getByLabelText("Registo rápido"));
+    expect(screen.getByLabelText("Nova despesa")).toBeTruthy();
+    expect(screen.getByLabelText("Nova receita")).toBeTruthy();
+    expect(screen.queryByLabelText("Veículo")).toBeNull();
+  });
+
+  it("escolher Veículo abre a folha do abastecimento só depois de o menu sair", async () => {
+    await montar("index");
+    await fireEvent.press(screen.getByLabelText("Registo rápido"));
+    await fireEvent.press(screen.getByLabelText("Veículo"));
+    expect(screen.queryByLabelText("Quanto?")).toBeNull();
+    await act(async () => fechadas["Novo lançamento"]?.());
+    expect(screen.getByLabelText("kWh")).toBeTruthy();
+    expect(screen.getByLabelText("Local, Escolher")).toBeTruthy();
   });
 
   it("escolher Receita abre a folha da receita só depois de o menu sair", async () => {

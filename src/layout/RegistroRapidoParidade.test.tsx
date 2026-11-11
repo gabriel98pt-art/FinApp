@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 // Prova de paridade da P4a (e da edição e do apagar, P4b; da troca de lado, P4d; da compra parcelada,
-// P4e), lado da web: os casos de `testes/casosRegisto.ts` preenchem o formulário
+// P4e; do abastecimento e da despesa do veículo, P4f), lado da web: os casos de `testes/casosRegisto.ts` preenchem o formulário
 // de verdade e o que chega ao ponto de escrita (`gravarValor` e `gravarPatch`, com o id fixo) tem de
 // ser, byte a byte, o que a folha da app nativa grava com os mesmos casos
 // (`movel/componentes/RegistoRapido.test.tsx`). Fica à parte de `RegistroRapido.test.tsx` porque
@@ -10,7 +10,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { DespesaCorrente, Receita } from "../types";
+import type { Abastecimento, DadosVeiculo, DespesaCorrente, Receita } from "../types";
 import { CONFIG_PADRAO } from "../constants/configPadrao";
 import {
   canonico,
@@ -19,6 +19,7 @@ import {
   CASOS_PARCELADA,
   CASOS_REGISTO,
   CASOS_TROCA,
+  CASOS_VEICULO,
   caminhoNoCalendario,
   ID_EDITADO,
   ID_FIXO,
@@ -26,6 +27,7 @@ import {
   type CasoParcelada,
   type CasoRegisto,
   type CasoTroca,
+  type CasoVeiculo,
 } from "../testes/casosRegisto";
 import { lista, veiculoVazio } from "../testes/dobras";
 
@@ -46,14 +48,10 @@ vi.mock("../services/outbox", () => ({
   },
 }));
 vi.mock("../stores/historicoStore", () => ({ snapshotHistorico: vi.fn() }));
-vi.mock("../services/veiculoService", () => ({
-  criarCarga: vi.fn(),
-  criarDespesaVeiculo: vi.fn(),
-}));
 
 let estadoUi = {
   registroAberto: true,
-  registroTipo: "despesa" as "despesa" | "receita",
+  registroTipo: "despesa" as "despesa" | "receita" | "carga" | "despesaVeiculo",
   editandoId: null as string | null,
   abrirRegistro: vi.fn(),
   fecharRegistro: vi.fn(),
@@ -74,8 +72,14 @@ vi.mock("../stores/lancamentosStore", () => ({
 vi.mock("../stores/parcelasStore", () => ({
   useParcelasStore: (s: (e: unknown) => unknown) => s(lista()),
 }));
+// As cargas que já existem na conta: de onde sai o palpite de kWh e litros.
+let cargasExistentes: Abastecimento[] = [];
 vi.mock("../stores/veiculoStore", () => ({
-  useVeiculoStore: (s: (e: unknown) => unknown) => s(veiculoVazio()),
+  useVeiculoStore: (s: (e: unknown) => unknown) =>
+    s({
+      ...veiculoVazio(),
+      dados: { ...veiculoVazio().dados, cargas: cargasExistentes } as DadosVeiculo,
+    }),
 }));
 let cfg = CONFIG_PADRAO;
 vi.mock("../stores/cfgStore", () => ({
@@ -96,6 +100,7 @@ beforeEach(() => {
   for (const k of Object.keys(gravado)) delete gravado[k];
   despesas = lista<DespesaCorrente>();
   receitas = lista<Receita>();
+  cargasExistentes = [];
   estadoUi = { ...estadoUi, editandoId: null };
 });
 afterEach(() => vi.useRealTimers());
@@ -371,6 +376,63 @@ async function parcelar(c: CasoParcelada) {
 describe("paridade da compra parcelada com a app nativa", () => {
   test.each(CASOS_PARCELADA.map((c) => [c.nome, c] as const))("%s", async (_nome, c) => {
     await parcelar(c);
+    if ("erro" in c.esperado) {
+      // A web barra a descrição vazia no próprio campo (`required`), sem texto.
+      if (c.webSemTexto) await new Promise((r) => setTimeout(r, 50));
+      else expect(await screen.findByText(c.esperado.erro)).toBeInTheDocument();
+      expect(gravado).toEqual({});
+      return;
+    }
+    await vi.waitFor(() => expect(Object.keys(gravado).length).toBeGreaterThan(0));
+    expect(Object.keys(gravado)).toEqual(Object.keys(c.esperado.pacote));
+    expect(canonico(gravado)).toBe(canonico(c.esperado.pacote));
+    expect(Object.keys(gravado)[0]).toContain(ID_FIXO);
+  });
+});
+
+/** Preenche o abastecimento ou a despesa do veículo como a pessoa o faz, pela ordem do formulário. */
+async function registarVeiculo(c: CasoVeiculo) {
+  cfg = {
+    ...CONFIG_PADRAO,
+    showVeiculo: true,
+    tipoVeiculo: c.tipoVeiculo,
+    locaisCarregamento: c.locais,
+    contasCartoes: c.contas,
+    categoriasDespesa: c.categorias,
+  };
+  cargasExistentes = (c.cargasExistentes ?? []) as unknown as Abastecimento[];
+  estadoUi = { ...estadoUi, registroTipo: c.tipo };
+  render(<RegistroRapido />);
+
+  if (c.tipo === "carga") {
+    if (c.local) await userEvent.click(screen.getByRole("radio", { name: c.local }));
+    if (c.dimensao === "combustao") {
+      await userEvent.click(screen.getByRole("radio", { name: "Combustível" }));
+    }
+    const eletrico = c.tipoVeiculo === "eletrico" || (c.tipoVeiculo === "hibrido" && !c.dimensao);
+    if (c.modo === "unidade") {
+      await userEvent.click(screen.getByRole("radio", { name: eletrico ? "€/kWh" : "€/litro" }));
+    }
+    await userEvent.type(screen.getByLabelText(/Quanto|Preço por/), c.digitos);
+    if (c.frota) await userEvent.click(screen.getByRole("checkbox", { name: /Recarga da frota/ }));
+    if (c.quantidade) {
+      await userEvent.type(screen.getByLabelText(eletrico ? "kWh" : "Litros"), c.quantidade);
+    }
+  } else {
+    if (c.descricao) await userEvent.type(screen.getByLabelText(/Descrição/), c.descricao);
+    await userEvent.type(screen.getByLabelText(/Quanto/), c.digitos);
+  }
+  if (c.data === "hoje") await userEvent.click(screen.getByRole("button", { name: "Hoje" }));
+  else if (c.data === "ontem") await userEvent.click(screen.getByRole("button", { name: "Ontem" }));
+  else await escolherDataNoCalendario(c.data);
+  if (c.conta) await userEvent.click(screen.getByRole("radio", { name: c.conta }));
+
+  await userEvent.click(screen.getByRole("button", { name: "Registar" }));
+}
+
+describe("paridade do veículo com a app nativa", () => {
+  test.each(CASOS_VEICULO.map((c) => [c.nome, c] as const))("%s", async (_nome, c) => {
+    await registarVeiculo(c);
     if ("erro" in c.esperado) {
       // A web barra a descrição vazia no próprio campo (`required`), sem texto.
       if (c.webSemTexto) await new Promise((r) => setTimeout(r, 50));

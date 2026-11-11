@@ -5,6 +5,8 @@ import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore, useReceitasStore } from "@partilhado/stores/lancamentosStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { useThemeStore } from "@partilhado/stores/themeStore";
+import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
+import { VEICULO_VAZIO } from "@partilhado/constants/veiculoPadrao";
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import {
   canonico,
@@ -13,17 +15,20 @@ import {
   CASOS_PARCELADA,
   CASOS_REGISTO,
   CASOS_TROCA,
+  CASOS_VEICULO,
   ID_EDITADO,
   ID_FIXO,
   type CasoEdicao,
   type CasoParcelada,
   type CasoRegisto,
   type CasoTroca,
+  type CasoVeiculo,
 } from "@partilhado/testes/casosRegisto";
-import type { DespesaCorrente, Receita } from "@partilhado/types";
+import type { Abastecimento, DespesaCorrente, Receita } from "@partilhado/types";
 import RegistoRapido, {
   MSG_JA_NAO_EXISTE,
   MSG_SEM_SESSAO,
+  type TipoFolha,
   type TipoRegisto,
 } from "./RegistoRapido";
 
@@ -110,11 +115,12 @@ beforeEach(() => {
   definirConta();
   useDespesasStore.setState({ itens: [], carregado: true });
   useReceitasStore.setState({ itens: [], carregado: true });
+  useVeiculoStore.setState({ dados: VEICULO_VAZIO, carregado: true });
   fixarHoje();
 });
 afterEach(() => jest.useRealTimers());
 
-async function montar(tipo: TipoRegisto = "despesa") {
+async function montar(tipo: TipoFolha = "despesa") {
   const aoFechar = jest.fn();
   const ecra = await render(<RegistoRapido aberta tipo={tipo} aoFechar={aoFechar} />);
   return { aoFechar, ...ecra };
@@ -915,6 +921,277 @@ describe("RegistoRapido: compra parcelada", () => {
     await escrever("Descrição", "Telemóvel");
     await fireEvent.press(screen.getByLabelText("Parcelada"));
     await fireEvent.changeText(screen.getByLabelText("Valor total"), "1");
+    await registar();
+    expect(await screen.findByText(MSG_PENDENTE, {}, { timeout: 4000 })).toBeTruthy();
+    expect(mockEscrita.chamadas).toBe(1);
+    await fireEvent.press(screen.getByText("Concluir"));
+    expect(aoFechar).toHaveBeenCalledTimes(1);
+  }, 10000);
+});
+
+// ---- Veículo (P4f) ----
+
+/** Escreve num campo de dinheiro, um dígito de cada vez (o teclado do telemóvel). */
+async function digitarEm(rotulo: string, digitos: string) {
+  for (const d of digitos) {
+    const campo = screen.getByLabelText(rotulo);
+    await fireEvent.changeText(campo, `${campo.props.value}${d}`);
+  }
+}
+
+function contaDoVeiculo(parcial: Partial<typeof CONFIG_PADRAO> = {}) {
+  definirConta({
+    showVeiculo: true,
+    tipoVeiculo: "eletrico",
+    locaisCarregamento: ["Casa", "Ionity"],
+    ...parcial,
+  });
+}
+
+/** Faz na folha o que a pessoa faz, pela ordem em que o formulário o pede. */
+async function registarVeiculo(c: CasoVeiculo) {
+  definirConta({
+    showVeiculo: true,
+    tipoVeiculo: c.tipoVeiculo,
+    locaisCarregamento: c.locais,
+    contasCartoes: c.contas,
+    categoriasDespesa: c.categorias,
+  });
+  useVeiculoStore.setState({
+    dados: { ...VEICULO_VAZIO, cargas: (c.cargasExistentes ?? []) as unknown as Abastecimento[] },
+  });
+  const ecra = await montar(c.tipo);
+  if (c.tipo === "carga") {
+    if (c.local) await escolher(/^Local/, c.local);
+    if (c.dimensao === "combustao") await fireEvent.press(screen.getByLabelText("Combustível"));
+    const eletrico = c.tipoVeiculo === "eletrico" || (c.tipoVeiculo === "hibrido" && !c.dimensao);
+    if (c.modo === "unidade") {
+      await fireEvent.press(screen.getByLabelText(eletrico ? "€/kWh" : "€/litro"));
+    }
+    await digitarEm(
+      c.modo === "unidade" ? `Preço por ${eletrico ? "kWh" : "litro"} (€)` : "Quanto?",
+      c.digitos,
+    );
+    if (c.frota) await fireEvent.press(screen.getByLabelText("Sim"));
+    if (c.quantidade) await escrever(eletrico ? "kWh" : "Litros", c.quantidade);
+  } else {
+    await fireEvent.press(screen.getByLabelText("Despesa"));
+    await digitarEm("Quanto?", c.digitos);
+    if (c.descricao) await escrever("Descrição", c.descricao);
+  }
+  if (c.data === "hoje") await fireEvent.press(screen.getByText("Hoje"));
+  else if (c.data === "ontem") await fireEvent.press(screen.getByText("Ontem"));
+  else {
+    const { meses, rotuloDia } = caminhoNoCalendario(c.data);
+    await fireEvent.press(screen.getByText("Escolher data"));
+    for (let i = 0; i < meses; i++) {
+      await fireEvent.press(screen.getByRole("button", { name: "Próximo mês" }));
+    }
+    await fireEvent.press(screen.getByRole("button", { name: rotuloDia }));
+  }
+  if (c.conta) await escolher(/^Cartão/, c.conta);
+  await registar();
+  return ecra;
+}
+
+describe("RegistoRapido: veículo, paridade com a web (mesmos casos, mesmo pacote)", () => {
+  it.each(CASOS_VEICULO.map((c) => [c.nome, c] as const))("%s", async (_nome, c) => {
+    await registarVeiculo(c);
+    if ("erro" in c.esperado) {
+      expect(await screen.findByText(c.esperado.erro)).toBeTruthy();
+      expect(mockGravado).toEqual({});
+      return;
+    }
+    await waitFor(() => expect(Object.keys(mockGravado).length).toBeGreaterThan(0));
+    expect(Object.keys(mockGravado)).toEqual(Object.keys(c.esperado.pacote));
+    expect(canonico(mockGravado)).toBe(canonico(c.esperado.pacote));
+    // UMA gravação, num só valor: nada a meio e nenhum lançamento financeiro ao lado.
+    expect(mockEscrita.chamadas).toBe(1);
+  });
+});
+
+describe("RegistoRapido: veículo", () => {
+  it("abre como «Veículo», com o abastecimento por omissão e um só botão primário", async () => {
+    contaDoVeiculo();
+    await montar("carga");
+    expect(screen.getByText("Veículo")).toBeTruthy();
+    expect(screen.getByLabelText("Carga Elétrica")).toBeTruthy();
+    expect(screen.getByLabelText("Despesa")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Local, Escolher" })).toBeTruthy();
+    expect(screen.getByLabelText("kWh")).toBeTruthy();
+    expect(screen.getByLabelText("Quanto?")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Categoria/ })).toBeNull();
+    expect(screen.queryByLabelText("Natureza")).toBeNull();
+    expect(screen.queryByLabelText("Pagamento")).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Registar" })).toHaveLength(1);
+  });
+
+  it("só o veículo 100% elétrico diz «Carga Elétrica»; só o híbrido pergunta a dimensão", async () => {
+    contaDoVeiculo({ tipoVeiculo: "combustao" });
+    const { unmount } = await montar("carga");
+    expect(screen.getByLabelText("Abastecimento")).toBeTruthy();
+    expect(screen.getByLabelText("Litros")).toBeTruthy();
+    expect(screen.queryByLabelText("Combustível")).toBeNull();
+    await unmount();
+    contaDoVeiculo({ tipoVeiculo: "hibrido" });
+    await montar("carga");
+    expect(screen.getByLabelText("Abastecimento")).toBeTruthy();
+    expect(screen.getByLabelText("Elétrico")).toBeTruthy();
+    expect(screen.getByLabelText("Combustível")).toBeTruthy();
+    expect(screen.getByLabelText("kWh")).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Combustível"));
+    expect(screen.getByLabelText("Litros")).toBeTruthy();
+    expect(screen.queryByLabelText("kWh")).toBeNull();
+  });
+
+  it("o modo €/kWh troca o rótulo do valor e guarda o preço à parte do custo", async () => {
+    contaDoVeiculo();
+    await montar("carga");
+    await digitarEm("Quanto?", "1250");
+    await fireEvent.press(screen.getByLabelText("€/kWh"));
+    expect(screen.getByLabelText("Preço por kWh (€)")).toHaveDisplayValue("0,00");
+    await digitarEm("Preço por kWh (€)", "40");
+    await fireEvent.press(screen.getByLabelText("Custo total"));
+    expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("12,50");
+  });
+
+  it("despesa do veículo: descrição, sem categoria, sem local e sem kWh", async () => {
+    contaDoVeiculo();
+    await montar("despesaVeiculo");
+    expect(screen.getByLabelText("Descrição")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Local/ })).toBeNull();
+    expect(screen.queryByLabelText("kWh")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Categoria/ })).toBeNull();
+    expect(screen.queryByLabelText("Recarga da frota")).toBeNull();
+  });
+
+  it("trocar entre abastecimento e despesa limpa o que só pertence a um deles e guarda o valor", async () => {
+    contaDoVeiculo();
+    await montar("carga");
+    await escolher(/^Local/, "Casa");
+    await escrever("kWh", "10");
+    await digitarEm("Quanto?", "800");
+    await fireEvent.press(screen.getByLabelText("Despesa"));
+    expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("8,00");
+    await fireEvent.press(screen.getByLabelText("Carga Elétrica"));
+    expect(screen.getByLabelText("kWh")).toHaveDisplayValue("");
+    expect(screen.getByRole("button", { name: "Local, Escolher" })).toBeTruthy();
+  });
+
+  it("sem locais guardados o seletor avisa onde criá-los", async () => {
+    contaDoVeiculo({ locaisCarregamento: [] });
+    await montar("carga");
+    await fireEvent.press(screen.getByRole("button", { name: /^Local/ }));
+    expect(screen.getByText(/Ainda não há locais guardados/)).toBeTruthy();
+  });
+
+  describe("palpite de kWh e litros", () => {
+    const anterior = [
+      { id: "C1", data: "2026-07-01", kwh: 20, precoKwh: 50, custo: 1000, local: "Ionity" },
+    ] as unknown as Abastecimento[];
+
+    beforeEach(() => {
+      contaDoVeiculo();
+      useVeiculoStore.setState({ dados: { ...VEICULO_VAZIO, cargas: anterior } });
+    });
+
+    it("preenche os kWh a partir do custo e do preço da última carga no local", async () => {
+      await montar("carga");
+      await escolher(/^Local/, "Ionity");
+      await digitarEm("Quanto?", "1250");
+      expect(screen.getByLabelText("kWh")).toHaveDisplayValue("25,00");
+    });
+
+    it("deixa de mexer no campo assim que a pessoa lhe toca", async () => {
+      await montar("carga");
+      await escolher(/^Local/, "Ionity");
+      await digitarEm("Quanto?", "1250");
+      await escrever("kWh", "30");
+      await digitarEm("Quanto?", "0");
+      expect(screen.getByLabelText("kWh")).toHaveDisplayValue("30");
+    });
+
+    it("outro local volta a valer o palpite; sem histórico no local, não adivinha", async () => {
+      await montar("carga");
+      await digitarEm("Quanto?", "1250");
+      await escrever("kWh", "30");
+      await escolher(/^Local/, "Ionity");
+      expect(screen.getByLabelText("kWh")).toHaveDisplayValue("25,00");
+      await escolher(/^Local/, "Casa");
+      expect(screen.getByLabelText("kWh")).toHaveDisplayValue("25,00");
+    });
+  });
+
+  it("grava, avisa e fecha a folha; abrir de novo recomeça vazio", async () => {
+    contaDoVeiculo();
+    const aoFechar = jest.fn();
+    const { rerender } = await render(<RegistoRapido aberta tipo="carga" aoFechar={aoFechar} />);
+    await escolher(/^Local/, "Ionity");
+    await digitarEm("Quanto?", "1250");
+    await escrever("kWh", "25");
+    await registar();
+    await waitFor(() => expect(aoFechar).toHaveBeenCalledTimes(1));
+    expect(mostrarToast).toHaveBeenCalledWith("Abastecimento registado");
+    expect(mockEscrita.chamadas).toBe(1);
+    await rerender(<RegistoRapido aberta={false} tipo="carga" aoFechar={aoFechar} />);
+    await rerender(<RegistoRapido aberta tipo="carga" aoFechar={aoFechar} />);
+    expect(screen.getByLabelText("kWh")).toHaveDisplayValue("");
+    expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("0,00");
+    expect(screen.getByRole("button", { name: "Local, Escolher" })).toBeTruthy();
+  });
+
+  it("despesa do veículo: grava e avisa «Despesa do veículo registada»", async () => {
+    contaDoVeiculo();
+    const { aoFechar } = await montar("despesaVeiculo");
+    await digitarEm("Quanto?", "12000");
+    await escrever("Descrição", "Revisão");
+    await registar();
+    await waitFor(() => expect(aoFechar).toHaveBeenCalledTimes(1));
+    expect(mostrarToast).toHaveBeenCalledWith("Despesa do veículo registada");
+    expect(Object.keys(mockGravado)).toEqual([`veiculo/despesas/${ID_FIXO}`]);
+  });
+
+  it("um segundo toque enquanto grava não cria outro registo", async () => {
+    contaDoVeiculo();
+    mockEscrita.resposta = () => new Promise((resolve) => setTimeout(resolve, 300));
+    await montar("carga");
+    await escolher(/^Local/, "Ionity");
+    await digitarEm("Quanto?", "1250");
+    await escrever("kWh", "25");
+    await registar();
+    await registar();
+    await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("Abastecimento registado"));
+    expect(mockEscrita.chamadas).toBe(1);
+  });
+
+  it("erro de gravação: a folha fica aberta com os dados e repetir grava", async () => {
+    contaDoVeiculo();
+    mockEscrita.resposta = () =>
+      Promise.reject(
+        Object.assign(new Error("PERMISSION_DENIED: técnico"), { code: "PERMISSION_DENIED" }),
+      );
+    const { aoFechar } = await montar("carga");
+    await escolher(/^Local/, "Ionity");
+    await digitarEm("Quanto?", "1250");
+    await escrever("kWh", "25");
+    await registar();
+    expect(await screen.findByText("Não foi possível guardar. Tente de novo.")).toBeTruthy();
+    expect(screen.queryByText(/técnico/)).toBeNull();
+    expect(screen.getByLabelText("kWh")).toHaveDisplayValue("25");
+    expect(aoFechar).not.toHaveBeenCalled();
+    mockEscrita.resposta = () => Promise.resolve();
+    await registar();
+    await waitFor(() => expect(aoFechar).toHaveBeenCalledTimes(1));
+  });
+
+  it("sem rede: passado o limite fica guardado no telemóvel, com uma só gravação", async () => {
+    contaDoVeiculo();
+    mockEscrita.ligado = false;
+    mockEscrita.resposta = () => new Promise<void>(() => {});
+    const { aoFechar } = await montar("carga");
+    await escolher(/^Local/, "Ionity");
+    await digitarEm("Quanto?", "1250");
+    await escrever("kWh", "25");
     await registar();
     expect(await screen.findByText(MSG_PENDENTE, {}, { timeout: 4000 })).toBeTruthy();
     expect(mockEscrita.chamadas).toBe(1);
