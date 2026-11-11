@@ -1,11 +1,18 @@
 // Operações de fatura (seção 4.1). Cada operação é um update multi-path
 // ATÔMICO no RTDB — o lançamento de pagamento, a lista de pagamentos e as
 // parcelas quitadas nunca ficam fora de sincronia entre si.
+//
+// FORA da caixa de saída da app nativa (`exigirRede`): a lista de pagamentos
+// `cfg/faturasPagas/{cartão}/{mês}` grava-se INTEIRA a partir do que o ecrã vê.
+// Um pagamento pendente reenviado tarde apagaria da lista o pagamento feito
+// entretanto noutro aparelho, e a fatura apareceria por pagar com o dinheiro já
+// saído. Pedem rede e a fila vazia, escrevem direto (nunca pela fila) e sem rede recusam com um aviso claro. Na
+// web `exigirRede` não faz nada.
 
-import { push, ref } from "firebase/database";
+import { push, ref, update } from "firebase/database";
 import { db } from "./firebase";
 import { semIndefinidos } from "./lancamentosService";
-import { gravarPatch } from "./outbox";
+import { exigirRede } from "./outbox";
 import { snapshotHistorico } from "../stores/historicoStore";
 import type {
   Cents,
@@ -53,12 +60,7 @@ export interface ContextoPagamento {
  *    da parcela nunca ficar invisível nos totais (bug 2 da seção 4.1). */
 export async function pagarFatura(uid: string, ctx: ContextoPagamento) {
   snapshotHistorico();
-  await gravarPatch(uid, patchPagarFatura(uid, ctx));
-}
-
-/** O pacote de `pagarFatura`, sem o gravar: a importação junta vários num só envio. Os ids novos
- *  nascem aqui (`push` não vai à rede), por isso reenviar o pacote nunca duplica. */
-export function patchPagarFatura(uid: string, ctx: ContextoPagamento): Record<string, unknown> {
+  await exigirRede(uid);
   // A data do pagamento. As parcelas que a quitação da fatura arrasta ficam com
   // a mesma: saíram no mesmo movimento de dinheiro.
   const dataPagamento = ctx.data ?? hojeIso();
@@ -138,7 +140,7 @@ export function patchPagarFatura(uid: string, ctx: ContextoPagamento): Record<st
     atualizacoes[`despesasCorrentes/${parcDcId}`] = semIndefinidos(lancamentoParcela);
   }
 
-  return atualizacoes;
+  await update(ref(db, raiz(uid)), atualizacoes);
 }
 
 /** Desfaz, dentro de `atualizacoes`, a quitação que `pagarFatura` arrastou
@@ -192,6 +194,7 @@ export async function removerPagamentoFatura(
   despesas: DespesaCorrente[],
 ) {
   snapshotHistorico();
+  await exigirRede(uid);
   const restantes = pagamentosAtuais.filter((p) => p.id !== pagamento.id);
   const atualizacoes: Record<string, unknown> = {
     [`despesasCorrentes/${pagamento.id}`]: null,
@@ -201,7 +204,7 @@ export async function removerPagamentoFatura(
     if (d.fatPagId === pagamento.id) atualizacoes[`despesasCorrentes/${d.id}`] = null;
   const aindaQuitada = restantes.reduce((s, p) => s + p.valor, 0) >= devido;
   if (!aindaQuitada) reverterQuitacaoDeParcelas(cartao, mes, parcelas, despesas, atualizacoes);
-  await gravarPatch(uid, atualizacoes);
+  await update(ref(db, raiz(uid)), atualizacoes);
 }
 
 /** Reabre a fatura: remove todos os pagamentos e os lançamentos deles, e
@@ -215,6 +218,7 @@ export async function reabrirFatura(
   despesas: DespesaCorrente[],
 ) {
   snapshotHistorico();
+  await exigirRede(uid);
   const atualizacoes: Record<string, unknown> = {
     [`cfg/faturasPagas/${cartao}/${mes}`]: null,
   };
@@ -223,5 +227,5 @@ export async function reabrirFatura(
   for (const d of despesas)
     if (d.fatPagId && ids.has(d.fatPagId)) atualizacoes[`despesasCorrentes/${d.id}`] = null;
   reverterQuitacaoDeParcelas(cartao, mes, parcelas, despesas, atualizacoes);
-  await gravarPatch(uid, atualizacoes);
+  await update(ref(db, raiz(uid)), atualizacoes);
 }
