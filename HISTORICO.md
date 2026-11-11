@@ -9,6 +9,17 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: fase P5e, transferências, mover carga e «Abrir em...»)
+
+- Em Cartões da app nativa, no fim do ecrã, há agora a lista «Transferências entre contas» do mês, com o «+» para registar, e cada linha abre Editar e Apagar. A folha tem o valor, a data, De, Para e a descrição (no máximo 120 letras); apagar pede «Apagar esta transferência?». Uma transferência antiga com descrição e nota mostra as duas juntas e a nota deixa de existir ao guardar (a web faz o mesmo). Fechar com alterações pergunta «Descartar alterações?». Cada operação grava um valor só e pode ficar guardada no telemóvel sem rede. Diferença da web, de propósito: «Apagar transferência» dentro da folha fecha-a e só depois pergunta (um alerta por cima de uma folha aberta falha no iPhone).
+- No detalhe de uma carga no extrato há «Não foi uma recarga — mover para despesas»: escolhe-se a categoria na mesma folha, o detalhe fecha-se, pergunta-se «Mover {nome} para despesas comuns?» e grava-se num só pacote (cria a despesa e apaga a carga juntas, com um só ponto de desfazer; a web faz dois passos). Com cartão de crédito a fatura fica igual. Uma recarga da frota movida passa a contar nas despesas e na fatura (é o que a web faz; o extrato nunca as mostra, por isso o ecrã nem oferece o caso).
+- «Abrir em...» no detalhe do extrato: a transferência tem Editar e Apagar, a despesa fixa tem «Ver em Despesas» (abre a aba Fixas) e a parcela mantém «Ver em Parcelas». Carga e despesa do veículo ficam sem botão até haver o ecrã Veículo (anotado em `PENDENCIAS.md` para a P8).
+- Os pacotes são os da web: 22 casos de transferências (criar, editar, apagar e recusas) e 5 de mover carga, escritos à mão, dão exatamente o mesmo na web, na app nativa e nos serviços, e o estado final bate com a conta à mão (saldos das contas e fatura do cartão). Sem rede, cada operação é um pacote só e chega uma só vez. Nenhuma diferença.
+- Provado no simulador (versão Release, conta de teste): criar, editar e apagar transferências, mover uma carga num cartão de crédito com a fatura igual, desfazer, e sem rede com a app fechada e reaberta (chegou uma só vez); folhas vistas em claro e em escuro; a conta de teste ficou igual ao início, byte a byte. Não ficou instalada no iPhone (conta gratuita com as 3 apps).
+- Correções da revisão da P5d: um teste fixa que a conta só se lê depois da rede; um erro no cálculo já não prende os botões; um teste prova que o pacote de pagamentos não leva chaves vazias; uma resposta do servidor depois dos 15 segundos mostra o resultado. Em `PENDENCIAS.md`: montar o botão Desfazer das faturas fica bloqueado até o desfazer conferir a lista como o pagar, e a defesa barata futura com uma transação no nó da fatura.
+
+---
+
 ## 11/11/2026 (app nativa: fase P5d, escrever nas faturas)
 
 - Na folha de cada cartão de crédito do ecrã Cartões da app nativa há agora os botões Pagar (primário, só quando falta pagar), Ajustar valor e Reabrir (só quando já há algo pago), e um botão de apagar em cada pagamento; na folha de uma conta de débito há Ajustar saldo. Pagar tem o valor (pode ser parcial), a data e de onde sai o dinheiro. Os números e os textos são os da web. As folhas abrem uma de cada vez (a da conta fecha primeiro) e, enquanto um pedido corre, os botões ficam desligados.

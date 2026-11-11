@@ -9,6 +9,19 @@ Entrada mais recente no topo.
 
 ---
 
+## Transferências e mover uma carga: o que ficou para depois (11/11/2026)
+
+**Vindo da P5e da app nativa (transferências entre contas, mover uma carga para despesas e «Abrir em...»):**
+
+- **Veículo (P8):** o detalhe de uma carga e de uma despesa do veículo no extrato NÃO tem «Abrir em Veículo», porque o ecrã Veículo ainda é «Em breve». Na P8, acrescentar os dois botões (a web abre `/veiculo` nas abas Carregamentos e Despesas) e levar o «mover para despesas» para a lista de carregamentos.
+- **Mover sem rede (limite aceite, igual à troca de lado):** um pacote guardado no telemóvel e enviado depois de a carga ter sido apagada noutro aparelho cria a despesa na mesma (um `update` do RTDB não tem condições). O dinheiro não se perde, só fica uma despesa a mais que se apaga à mão. O mesmo vale para uma edição de transferência enviada depois de a transferência ter sido apagada noutro aparelho: volta a criá-la.
+- **A web continua com as suas cópias** da lógica (`salvarTransferencia` em `pages/Cartoes.tsx`, os dois passos de `moverParaDespesas` em `pages/Transacoes.tsx`). Passar a usar `montarTransferencia`, `montarMoverCarga` e `gravarMoverCarga` é um passo à parte (menos código repetido). Diferenças a favor da nativa, que a web ganharia ao passar a usá-las: valor, data e descrição validados com uma frase (a web só tem o HTML), erro de gravação registado em `erros_app` (a web tem `catch` sem registo e diz só «Não foi possível concluir. Tente de novo.»), e o mover como UM pacote com UM ponto de desfazer (a web faz dois passos: se o segundo falhar fica a despesa E a carga, e desfazer pede dois toques).
+- **Recarga da frota movida para despesas passa a contar:** a despesa criada não leva a marca `frota`, por isso a fatura SOBE desse valor. É o que a web faz e a nativa copiou. O extrato nunca mostra as recargas da frota, por isso o ecrã nem oferece o caso (só se faria por código). Recomendação: manter; se o Gabriel quiser, a despesa podia levar uma nota «recarga da frota».
+- **Apagar pela folha de edição:** a nativa fecha a folha e só depois pergunta «Apagar esta transferência?»; se a pessoa cancelar, a folha não volta e o que escreveu perde-se (a web pergunta primeiro e a folha fica). É o preço de nunca pôr um alerta por cima de uma folha. Se incomodar, a pergunta pode passar a ser uma segunda página da própria folha.
+- **Transferência antiga com descrição e nota:** ao guardar, a nota passa para dentro da descrição («Renda — Julho») e a chave `nota` deixa de existir no registo (a web faz o mesmo). A app Capacitor continua a ler as duas formas.
+
+---
+
 ## Faturas, escrita: riscos e decisões que ficam (11/11/2026) — SÓ COM PERMISSÃO DO GABRIEL
 
 **Vindo da P5d da app nativa (pagar, apagar pagamento, reabrir, valor manual e saldo):**
