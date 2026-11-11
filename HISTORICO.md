@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: pequenas correções depois da P4f)
+
+- No abastecimento da app nativa, um texto de kWh ou litros colado com mais de 10 caracteres já não é cortado em silêncio: fica inteiro no campo e a folha diz «kWh inválido.» (ou «Litros inválido.»).
+- Dentro do código, a escolha Sim ou Não da «Recarga da frota» e do débito direto passou a chamar-se `SIM_NAO` (antes `DEBITO`, nome enganador). Nada muda no ecrã.
+- Em `PENDENCIAS.md` ficou anotado que a web continua com a sua cópia da lógica do veículo.
+
 ## 11/11/2026 (app nativa: fase P4f, abastecimento e despesa do veículo)
 
 - Na app nativa, o «+» ganhou a linha «Veículo» (só aparece com o módulo Veículo ligado, como na web). A folha deixa escolher entre abastecimento (carga elétrica, a combustível ou, no híbrido, à escolha) e despesa do veículo. No abastecimento: local, custo total ou preço por kWh ou litro, recarga da frota, kWh ou litros (que se preenchem sozinhos a partir do último preço naquele local) e cartão. A despesa leva valor, descrição, data e cartão, e fica sempre na categoria «Veículo».

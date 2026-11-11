@@ -19,6 +19,8 @@ Entrada mais recente no topo.
 
 **Vindo da P4d da app nativa (reembolso e trocar o lado)**: a lista de despesas candidatas a um reembolso (`candidatasDeReembolso`) e a troca de lado num só pacote (`montarTrocaDeLado`) existem só para a nativa; a web continua com a sua cópia e com os dois passos (cria, depois apaga, cada um com o seu ponto de desfazer). Duas diferenças conhecidas a favor da nativa, para o Gabriel decidir se a web as adota: a troca de lado leva a `nota` e desliga os reembolsos ligados a uma despesa que muda de lado (a web perde a nota e deixa o `reembolsoDeId` pendurado). Na edição de um reembolso a nativa não oferece o próprio registo como despesa de origem (a web oferece).
 
+**Vindo da P4f da app nativa (veículo)**: a lógica do abastecimento e da despesa do veículo está em `src/utils/tvde-e-veiculo/montarVeiculo.ts`, com teste. A web (`src/layout/RegistroRapido.tsx`, função `guardar`) NÃO a usa: tem a sua cópia, incluindo `rotuloAbastecimento` e a conta da dimensão (elétrico, combustível ou híbrido). Uma prova de paridade (`CASOS_VEICULO` em `src/testes/casosRegisto.ts`) garante o mesmo pacote byte a byte. Fazer a web usar `montarVeiculo` é refatorar: só se o Gabriel pedir. Diferenças pequenas a favor da nativa: kWh e litros só aceitam um número escrito normalmente (com no máximo 10 caracteres), e data inexistente ou descrição só com espaços são recusadas.
+
 **Texto desatualizado na web (congelada, não corrigido)**: `src/pages/Importar.tsx` (~linha 79) diz «clica em Desfazer (↩) no menu Mais», mas o Gabriel retirou esses botões do menu «Mais» em 01/11/2026 (commit 08c5edd). Sugestão, só do texto: dizer que a importação se desfaz pelo botão «Desfazer» da faixa de sucesso (enquanto estiver visível) ou tirar a frase.
 
 ---

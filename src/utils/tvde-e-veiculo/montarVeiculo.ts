@@ -52,11 +52,16 @@ export function palpiteDeQuantidade(
   return preco === undefined ? undefined : litrosPeloCusto(custo, preco);
 }
 
+/** Tamanho máximo do texto de kWh ou litros (a nativa já limitava o campo a 10 caracteres). */
+const MAX_CARACTERES_QUANTIDADE = 10;
+
 /** Lê o campo de kWh ou de litros: número positivo, com ponto ou vírgula decimal. A web usa
  *  `parseFloat`, que aceita lixo à direita («12abc» dá 12) e notação científica («1e2» dá 100); aqui
  *  só passa um número escrito normalmente. */
 function lerQuantidade(texto: string): number | null {
   const t = texto.trim();
+  // O campo não corta o que se cola (cortar em silêncio gravaria outro número): recusa-se aqui.
+  if (t.length > MAX_CARACTERES_QUANTIDADE) return null;
   if (!/^(\d+([.,]\d*)?|[.,]\d+)$/.test(t)) return null;
   const n = parseFloat(t.replace(",", "."));
   return Number.isFinite(n) && n > 0 ? n : null;

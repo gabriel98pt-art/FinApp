@@ -1055,6 +1055,18 @@ describe("RegistoRapido: veículo", () => {
     expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("12,50");
   });
 
+  it("um kWh colado maior que o limite não se corta em silêncio: fica inteiro e é recusado", async () => {
+    contaDoVeiculo({ contasCartoes: [] });
+    await montar("carga");
+    await escolher(/^Local/, "Casa");
+    await digitarEm("Quanto?", "1250");
+    await escrever("kWh", "12345678901,5");
+    expect(screen.getByLabelText("kWh")).toHaveDisplayValue("12345678901,5");
+    await registar();
+    expect(await screen.findByText("kWh inválido.")).toBeTruthy();
+    expect(mockGravado).toEqual({});
+  });
+
   it("despesa do veículo: descrição, sem categoria, sem local e sem kWh", async () => {
     contaDoVeiculo();
     await montar("despesaVeiculo");

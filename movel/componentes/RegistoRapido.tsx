@@ -70,7 +70,7 @@ const MODOS_VALOR = [
   { valor: "total", rotulo: "Sei o valor total" },
   { valor: "parcela", rotulo: "Sei o valor da parcela" },
 ] as const;
-const DEBITO = [
+const SIM_NAO = [
   { valor: "sim", rotulo: "Sim" },
   { valor: "nao", rotulo: "Não" },
 ] as const;
@@ -577,7 +577,7 @@ export default function RegistoRapido({
               <Segmentado
                 rotulo="Recarga da frota"
                 estilo="pilulas"
-                opcoes={DEBITO}
+                opcoes={SIM_NAO}
                 valor={frota ? "sim" : "nao"}
                 aoMudar={(v) => setFrota(v === "sim")}
               />
@@ -608,7 +608,6 @@ export default function RegistoRapido({
                 onChangeText={mudarQuantidade}
                 editable={!salvando}
                 keyboardType="decimal-pad"
-                maxLength={10}
                 placeholderTextColor={tema.textoSuave}
                 style={estiloCampo}
               />
@@ -741,7 +740,7 @@ export default function RegistoRapido({
                 <Segmentado
                   rotulo="Débito direto"
                   estilo="pilulas"
-                  opcoes={DEBITO}
+                  opcoes={SIM_NAO}
                   valor={debitoDireto ? "sim" : "nao"}
                   aoMudar={(v) => setDebitoEscolhido(v === "sim")}
                 />

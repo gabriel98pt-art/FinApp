@@ -119,6 +119,18 @@ describe("montarCarga: o dinheiro e as unidades", () => {
     });
   });
 
+  test("um texto de kWh maior que 10 caracteres é recusado, não cortado", () => {
+    expect(montarCarga(carga({ quantidade: "1234567890" }))).toMatchObject({ ok: true });
+    expect(montarCarga(carga({ quantidade: "12345678901" }))).toEqual({
+      ok: false,
+      erro: "kWh inválido.",
+    });
+    expect(montarCarga(carga({ quantidade: `1${"0".repeat(400)}` }))).toEqual({
+      ok: false,
+      erro: "kWh inválido.",
+    });
+  });
+
   test("zero é válido (carregador grátis); vazio, NaN, negativo e fração não", () => {
     expect(montarCarga(carga({ valor: 0 }))).toMatchObject({
       ok: true,
@@ -145,7 +157,7 @@ describe("montarCarga: o dinheiro e as unidades", () => {
 
   test("um custo que não cabe em cêntimos inteiros seguros é recusado", () => {
     expect(
-      montarCarga(carga({ modo: "unidade", valor: 99999999, quantidade: "999999999999999" })),
+      montarCarga(carga({ modo: "unidade", valor: 99999999, quantidade: "9999999999" })),
     ).toEqual({ ok: false, erro: "Valor inválido — use por exemplo 12,50." });
   });
 
