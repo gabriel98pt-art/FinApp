@@ -84,6 +84,32 @@ describe("editarTransferencia", () => {
     expect("nota" in gravado).toBe(false);
   });
 
+  it("uma descrição antiga acima de 120 guarda-se se a pessoa não lhe mexeu", async () => {
+    const antiga = `${"a".repeat(100)} — ${"b".repeat(50)}`;
+    const r = await editarTransferencia(
+      "A",
+      "t1",
+      { ...entrada, descricao: antiga, descricaoDeAbertura: antiga },
+      () => {},
+    );
+    expect(r).toEqual({ estado: "pedido" });
+    expect((atualizarTransferencia as jest.Mock).mock.calls[0][1]).toMatchObject({
+      descricao: antiga,
+    });
+    // Mexeu no texto: o limite volta a valer.
+    (atualizarTransferencia as jest.Mock).mockClear();
+    const cortada = await editarTransferencia("A", "t1", {
+      ...entrada,
+      descricao: `${antiga}!`,
+      descricaoDeAbertura: antiga,
+    });
+    expect(cortada).toMatchObject({
+      estado: "invalido",
+      erro: "A descrição pode ter no máximo 120 caracteres.",
+    });
+    expect(atualizarTransferencia).not.toHaveBeenCalled();
+  });
+
   it("lê a transferência de agora: se desapareceu, diz-o e não grava", async () => {
     useTransferenciasStore.setState({ itens: [] });
     const r = await editarTransferencia("A", "t1", entrada);

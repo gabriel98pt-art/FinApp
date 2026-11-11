@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: pequenas correções da revisão da P5e)
+
+- Um teste novo (apagar um pagamento antigo, sem a conta de origem, quando sobra outro igual na lista) falha na app nativa se alguém tirar a limpeza dos valores vazios que protege o pacote de pagamentos.
+- Editar uma transferência antiga cuja descrição e nota juntas passam de 120 letras já não obriga a cortar texto à mão: se a pessoa não mexe na descrição, guarda-se como está; se mexe, o limite de 120 volta a valer. A web não mudou.
+- Em `PENDENCIAS.md`: a folha de apagar fecha antes de perguntar (aceite), e a folha da carga abre grande mesmo antes de escolher a categoria (estética, para o polimento).
+
+---
+
 ## 11/11/2026 (app nativa: fase P5e, transferências, mover carga e «Abrir em...»)
 
 - Em Cartões da app nativa, no fim do ecrã, há agora a lista «Transferências entre contas» do mês, com o «+» para registar, e cada linha abre Editar e Apagar. A folha tem o valor, a data, De, Para e a descrição (no máximo 120 letras); apagar pede «Apagar esta transferência?». Uma transferência antiga com descrição e nota mostra as duas juntas e a nota deixa de existir ao guardar (a web faz o mesmo). Fechar com alterações pergunta «Descartar alterações?». Cada operação grava um valor só e pode ficar guardada no telemóvel sem rede. Diferença da web, de propósito: «Apagar transferência» dentro da folha fecha-a e só depois pergunta (um alerta por cima de uma folha aberta falha no iPhone).

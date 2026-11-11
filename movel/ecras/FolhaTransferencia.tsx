@@ -149,7 +149,12 @@ export default function FolhaTransferencia({
     const resultado =
       editandoAtual === null
         ? await registarTransferencia(uid, campos, avisar)
-        : await editarTransferencia(uid, editandoAtual, campos, avisar);
+        : await editarTransferencia(
+            uid,
+            editandoAtual,
+            { ...campos, descricaoDeAbertura: inicial.descricao },
+            avisar,
+          );
     if (geracaoAtual.current !== minha) return;
     // Pedido ou guardado: a folha fecha ou muda de ecrã, por isso fica «a gravar» até reabrir e um
     // toque a mais não repete. Só uma recusa deixa corrigir e repetir.

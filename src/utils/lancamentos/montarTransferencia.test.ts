@@ -78,6 +78,18 @@ describe("montarTransferencia", () => {
     expect(montarTransferencia({ ...base, descricao: ` ${"a".repeat(120)} ` }).ok).toBe(true);
   });
 
+  it("uma descrição antiga acima de 120 guarda-se como está se não foi alterada", () => {
+    const antiga = `${"a".repeat(100)} — ${"b".repeat(50)}`;
+    const r = montarTransferencia({ ...base, descricao: antiga, descricaoDeAbertura: antiga });
+    expect(r).toMatchObject({ ok: true, dados: { descricao: antiga } });
+    // Mexer na descrição volta a aplicar o limite.
+    expect(
+      montarTransferencia({ ...base, descricao: `${antiga}x`, descricaoDeAbertura: antiga }),
+    ).toEqual({ ok: false, erro: "A descrição pode ter no máximo 120 caracteres." });
+    // Sem texto de abertura (transferência nova) o limite aplica-se sempre.
+    expect(montarTransferencia({ ...base, descricao: antiga }).ok).toBe(false);
+  });
+
   it("a ordem das recusas é a da web: valor, origem e destino, iguais; só depois data e texto", () => {
     expect(montarTransferencia({ ...base, valor: 0, de: "", data: "x" })).toMatchObject({
       erro: "Valor inválido.",

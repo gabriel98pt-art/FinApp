@@ -115,6 +115,7 @@ describe("FolhaTransferencia", () => {
         de: "Conta E",
         para: "Conta D",
         descricao: "Renda — Julho",
+        descricaoDeAbertura: "Renda — Julho",
       },
       expect.any(Function),
     );
