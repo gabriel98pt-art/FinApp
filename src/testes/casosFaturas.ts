@@ -559,6 +559,39 @@ export const CASOS_FATURAS: CasoFatura[] = [
     depois: { fatura: { devido: 8000, pago: 8000, falta: 0 } },
   },
   {
+    // Mastercard B junho (devido 12000) com dois pagamentos no formato antigo `payments`, sem
+    // `from`: 50,00 (id "77") e 20,00 (id "78"). Apagar o segundo deixa na lista o antigo, cujo
+    // `de` lê-se vazio: a lista que se grava NÃO leva a chave `de` (o Firebase recusa `undefined`
+    // e perdia-se o pacote inteiro). Falha se tirarem `semIndefinidos` de `removerPagamentoFatura`.
+    nome: "remover um pagamento deixando um antigo sem from (sem undefined na lista)",
+    conta: MASTER_B,
+    mes: "2026-06",
+    ajuste: {
+      faturasPagas: [
+        {
+          cartao: MASTER_B,
+          mes: "2026-06",
+          entrada: {
+            payments: [
+              { val: 50, date: "2026-06-09", dcId: 77 },
+              { val: 20, date: "2026-06-10", dcId: 78 },
+            ],
+          },
+        },
+      ],
+    },
+    operacao: { tipo: "apagarPagamento", id: "78" },
+    esperado: {
+      pacote: {
+        "despesasCorrentes/78": null,
+        "cfg/faturasPagas/Mastercard B/2026-06": {
+          pagamentos: [{ data: "2026-06-09", id: "77", valor: 5000 }],
+        },
+      },
+    },
+    depois: { fatura: { devido: 12000, pago: 5000, falta: 7000 } },
+  },
+  {
     // Visa A julho quitada em dois pagamentos (pg1 20000 + pg2 32500). Apagar o segundo (o que
     // quitou): ficam 20000 < 52500, a fatura deixa de estar quitada. Desfaz-se a quitação: sai a
     // marca «fatura» da prestação e o lançamento dela (esp2). O espelho do parcial (esp1) fica.
