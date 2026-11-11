@@ -9,6 +9,18 @@ Entrada mais recente no topo.
 
 ---
 
+## Faturas, escrita: riscos e decisões que ficam (11/11/2026) — SÓ COM PERMISSÃO DO GABRIEL
+
+**Vindo da P5d da app nativa (pagar, apagar pagamento, reabrir, valor manual e saldo):**
+
+- **Frescura entre dois aparelhos:** antes de pagar, apagar um pagamento ou reabrir, a nativa pede rede e confere que a lista de pagamentos e o valor devido são os que a folha mostrava, mas lê-os das stores (a cópia do ouvinte do Firebase), não do servidor. Se o outro aparelho gravou há instantes e a cópia deste ainda não chegou, a conferência passa e a lista inteira que se grava pisa esse pagamento. É um risco pequeno (só com dois aparelhos a mexer na MESMA fatura em segundos), e a web tem-no muito maior (grava a lista que tem no ecrã, sem conferir). A defesa completa pede guardar cada pagamento no seu próprio caminho (`.../pagamentos/{id}`) e nunca reescrever a lista, mas isso muda o formato: a app Capacitor lê `Array.isArray(entrada.pagamentos)` e deixaria de ver os pagamentos. Só quando a Capacitor deixar de ser usada (P15) ou se se mantiver a leitura dos dois formatos. Decisão do Gabriel.
+- **Mensagem do desfazer quando se montar o botão:** desfazer algo que toque em `cfg/faturasPagas` pede rede (até 5,5 s) e escreve direto, mas o `historicoStore` envolve o desfazer no `gravarComLimite` de 2 s. Sem rede, passados 2 s o aviso diria «Guardado no telemóvel. Será enviado quando houver rede.» (mentira: não entra na caixa) em vez de «Não foi possível desfazer.». Hoje não há botão de desfazer montado (P4c), por isso não aparece; quando se montar, o desfazer de pagamentos tem de saltar o limite de 2 s (ou o `historicoStore` tem de saber que a restauração pede rede) e o texto deve dizer «Sem ligação. Esta ação precisa de rede.». Está provado em `movel/sessao/historicoSemRede.test.ts` que sem rede nada entra na caixa; falta só o texto.
+- **Pagar a fatura nunca vai para a caixa de saída:** sem rede a pessoa vê «Sem ligação. Esta ação precisa de rede.» e tem de repetir depois; é o preço de não correr o risco do pagamento duplicado ou da lista pisada. Se o Gabriel preferir o registo sem rede para pagar, só é seguro com o formato por pagamento (ponto acima).
+- **«Sem resposta do servidor» em 15 s:** a escrita continua pendente no SDK (em memória, não no disco): se a app fechar nessa altura, perde-se. A frase manda conferir a fatura antes de pagar outra vez; não há como saber, sem rede, se chegou.
+- **O saldo ajustado usa o «Calculado agora» do momento do toque** (a web usa o do momento em que a folha abriu). Se um lançamento novo chegar entre o abrir e o guardar, a nativa acerta com o que a folha mostra nesse instante.
+
+---
+
 ## Parcelas, escrita: o que a web faz e a nativa copiou, para decidir (11/11/2026) — SÓ COM PERMISSÃO DO GABRIEL
 
 **Vindo da P5c da app nativa (escrita das parcelas)**: a validação da edição, as condições do menu de cada parcela e as contas de «Valores por mês» estão agora em `src/utils/cartoes-e-parcelas/` (`montarEdicaoParcela.ts`, `acoesParcela.ts`, `quadroValoresParcela.ts`), com testes. A web NÃO as usa (tem as cópias dentro de `pages/Parcelas.tsx` e `FolhaValoresParcela.tsx`); `src/testes/casosParcelasEscrita.ts` prova, caso a caso, que dão o mesmo pacote. `espelhosDoMes` passou a viver em `acoesParcela.ts` (o serviço re-exporta-a). Pontos de integridade que a web tem hoje e que a nativa copiou de propósito; RECOMENDAÇÃO para decidir:

@@ -65,7 +65,7 @@ Updates multi-caminho: `criarParcela`, `pagarMesParcela`, `espelhosDoMes`, `defi
 
 ### `faturaService.ts`
 
-`pagarFatura(uid, ctx)` (e `patchPagarFatura`, só o pacote), `removerPagamentoFatura`, `reabrirFatura`. Cada uma é um `update()` atómico: o lançamento do pagamento, a lista em `cfg/faturasPagas/{cartao}/{mes}` e as parcelas quitadas ficam sempre em sincronia.
+`pagarFatura(uid, ctx)` (e `patchPagarFatura`, só o pacote), `removerPagamentoFatura`, `reabrirFatura`. Cada uma é um `update()` atómico: o lançamento do pagamento, a lista em `cfg/faturasPagas/{cartao}/{mes}` e as parcelas quitadas ficam sempre em sincronia. Pedem rede ANTES do ponto de desfazer (`exigirRede`), por isso uma recusa não deixa um ponto sem escrita. A lista que gravam não leva a chave `de` vazia (um pagamento do formato antigo sem `from`). Desfazer algo que toque em `cfg/faturasPagas` (`restaurarEstado`, na nativa) também pede rede e escreve direto, nunca pela fila.
 
 ### `importacaoService.ts`
 
