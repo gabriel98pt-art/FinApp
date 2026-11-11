@@ -9,6 +9,12 @@ Entrada mais recente no topo.
 
 ---
 
+## Extrato e Parcelas: a web continua com a sua junção das contas (11/11/2026) — SÓ COM PERMISSÃO DO GABRIEL
+
+**Vindo da P5b da app nativa (Transações e Parcelas só leitura)**: a junção que `pages/Transacoes.tsx` e `pages/Parcelas.tsx` fazem dentro dos componentes (blocos de um dia, texto de cada linha, filtros, anel, «por mês», «a pagar», totais de cima) está agora em `src/utils/lancamentos/quadroExtrato.ts` e `src/utils/cartoes-e-parcelas/quadroParcelas.ts`, com testes. A web NÃO as usa: passar a usá-las é um passo à parte (menos código repetido). Dois pontos para decidir nessa altura: (1) na web o total de um dia é só o das linhas da página de 15 (um dia partido entre duas páginas mostra totais diferentes em cada uma); a função pura soma o dia inteiro; (2) «1 transações» no singular. Também: `movel/componentes/LinhaDetalhe.tsx` repete o `linhaDetalhe` que está dentro de `EcraCartoes.tsx`; passar o `EcraCartoes` a usar o componente é um refactor à parte. Na P5c/P5e ficam por migrar «Mover para despesas» de uma carga (detalhe do extrato) e os botões «Abrir em ...».
+
+---
+
 ## Cartões: a web continua com a sua junção das contas (11/11/2026) — SÓ COM PERMISSÃO DO GABRIEL
 
 **Vindo da P5a da app nativa (Cartões só leitura)**: a junção de `calcularFatura`, `resumosDasContas`, `pagamentosDaFatura` e `vencimentosDeFaturas` por conta e por mês está agora em `src/utils/cartoes-e-parcelas/quadroCartoes.ts` (`linhasDosCartoes`), com teste. A web (`src/pages/Cartoes.tsx`) NÃO a usa: tem a sua cópia dentro do componente (a lista de contas, `faturas`, `faturasSeguintes`, o estado Pago, Parcial ou A pagar de `ControlesFatura`). A prova de que as duas dão os mesmos números é `src/testes/casosCartoes.ts`, que corre na web (`pages/CartoesParidade.test.tsx`), na nativa e sobre a função. Passar a web a usá-la é refatorar, e Cartões é zona frágil: só se o Gabriel pedir.

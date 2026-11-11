@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: fase P5b, Transações e Parcelas só para ler)
+
+- No ecrã Cartões da app nativa, por baixo da lista de contas, há agora dois separadores: Transações e Parcelas. Transações mostra tudo o que mexeu em dinheiro no mês, do mais recente para o mais antigo, por dia (com o total do dia), com pesquisa e filtros por categoria, conta e período; mostra 15 de cada vez e «Ver mais». Parcelas mostra cada compra parcelada com o círculo de progresso, o valor por mês e o que falta pagar, mais as já liquidadas numa folha à parte; tocar numa parcela abre o detalhe (próximo mês em aberto, débito direto e o valor de cada mês).
+- Só serve para ler. Nas receitas e despesas do extrato, tocar abre Editar e Apagar (os mesmos da fase 4b, com as mesmas travas: o pagamento de fatura continua a editar-se e apagar-se só em Cartões). Pagar, quitar, editar e apagar parcelas e mover uma carga para despesas ficam para a fase seguinte.
+- Os números são os da web: uma conta fixa com 6 compras parceladas (em curso, liquidada, uma parcela só, débito direto, valor diferente em cada mês e uma que atravessa o ano) e 4 meses de extrato, com os valores escritos à mão, dão o mesmo na web, na app nativa e nas funções de cálculo. Nenhuma diferença. Diferença de propósito: o total de um dia na app nativa é o do dia inteiro; a web só soma as linhas da página.
+- Provado no simulador (versão Release, conta de teste): criei 25 registos de teste, os números de setembro, outubro e novembro conferem com a web a ler os mesmos dados, em escuro e em claro, e apaguei tudo: a conta ficou igual ao início. A web não mudou.
+
+---
+
 ## 11/11/2026 (app nativa: correções da revisão da P5a)
 
 - A folha deixa de poder ficar «aberta para sempre» sem se ver: se o sistema não avisar que a saída acabou, passado um segundo e meio a app dá a folha por fechada, e o link do registo volta a abrir em vez de dizer «Já há uma folha aberta». Há testes para o aviso normal, o aviso perdido, o aviso repetido e reabrir a meio.
