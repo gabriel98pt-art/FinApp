@@ -95,6 +95,7 @@ describe("EcraCaixaDeSaida", () => {
     await act(async () => {});
     expect(descartarDaQuarentena).toHaveBeenCalledWith("A", "q1");
     expect(jest.mocked(confirmarAcao).mock.calls[0][0]).toContain("Descartar este registo?");
+    expect(jest.mocked(confirmarAcao).mock.calls[0][0]).toContain("o registo perde-se");
     expect(jest.mocked(confirmarAcao).mock.calls[0][1]).toEqual({
       verbo: "Descartar",
       perigo: true,

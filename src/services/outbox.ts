@@ -68,6 +68,8 @@ const MSG_SEM_ARMAZEM =
   "Não foi possível guardar no telemóvel. Mantenha a app aberta até o registo ser enviado.";
 const MSG_SEM_ARMAZEM_QUARENTENA =
   "Um registo foi recusado pelo servidor e o telemóvel não conseguiu pô-lo de parte. Libertar espaço e voltar a abrir a app.";
+const MSG_SEM_ARMAZEM_DESCARTE =
+  "Não foi possível guardar a alteração no telemóvel. O registo continua na caixa de saída.";
 const MSG_PATCH_INVALIDO = "Dados inválidos: não foi possível guardar.";
 
 /** Entradas com um envio em curso nesta sessão, com a promessa desse envio: o reenvio não as
@@ -220,29 +222,39 @@ function poremQuarentena(uid: string, entrada: EntradaOutbox) {
 }
 
 /** O utilizador desistiu de uma entrada recusada: só aqui (e em `descartarCaixa`) é que a
- *  quarentena perde coisas, e só por ação explícita. */
-export function descartarDaQuarentena(uid: string, id: string) {
-  guardar(
+ *  quarentena perde coisas, e só por ação explícita. Devolve false (e avisa) se o aparelho não
+ *  conseguir guardar a alteração: a entrada continua na quarentena. */
+export function descartarDaQuarentena(uid: string, id: string): boolean {
+  const ok = guardar(
     uid,
     chaveQuarentena(uid),
     lerQuarentena(uid).filter((e) => e.id !== id),
   );
+  if (!ok) mostrarToast(MSG_SEM_ARMAZEM_DESCARTE);
   avisarOuvintes(uid);
+  return ok;
 }
 
 /** «Tentar de novo» numa entrada recusada: volta ao FIM da fila (é uma escrita nova, não pisa as
  *  que entraram depois) e reenvia logo. Primeiro entra na fila e só depois sai da quarentena:
- *  se o aparelho recusar guardar, a entrada continua onde estava. Se o servidor a recusar outra
- *  vez, `poremQuarentena` devolve-a à quarentena e o aviso do costume aparece. */
-export async function recolocarDaQuarentena(uid: string, id: string): Promise<void> {
+ *  se o aparelho recusar guardar, a entrada continua onde estava. Se sair da quarentena falhar,
+ *  desfaz-se a entrada na fila (nunca fica nas duas) e avisa. Se o servidor a recusar outra vez,
+ *  `poremQuarentena` devolve-a à quarentena e o aviso do costume aparece. Devolve false quando
+ *  não chegou a reenviar. */
+export async function recolocarDaQuarentena(uid: string, id: string): Promise<boolean> {
   const entrada = lerQuarentena(uid).find((e) => e.id === id);
-  if (!entrada) return;
+  if (!entrada) return false;
   if (!guardar(uid, chaveDe(uid), [...lerFila(uid), entrada])) {
     mostrarToast(MSG_SEM_ARMAZEM);
-    return;
+    return false;
   }
-  descartarDaQuarentena(uid, id);
+  // Já avisa por si; se falhar, a entrada está na fila E na quarentena: tira-se da fila.
+  if (!descartarDaQuarentena(uid, id)) {
+    tirar(uid, id);
+    return false;
+  }
   await reenviarPendentes(uid);
+  return true;
 }
 
 /** Apagar a conta: some a fila e a quarentena do uid (dados financeiros não ficam no aparelho e

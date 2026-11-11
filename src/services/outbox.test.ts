@@ -357,6 +357,44 @@ describe("quarentena", () => {
     expect(servidor[`${RAIZ}/receitas/r1`]).toBeUndefined();
   });
 
+  test("descartar com o aparelho cheio: a entrada fica, devolve false e avisa", async () => {
+    resposta = async () => {
+      throw recusa();
+    };
+    await o.gravarPatch("u1", { "receitas/r1": { valor: 1 } }).catch(() => {});
+    await o.gravarPatch("u1", { "receitas/r2": { valor: 2 } }).catch(() => {});
+    const [entrada] = o.lerQuarentena("u1");
+    mostrarToast.mockClear();
+    // O aparelho recusa escrever a lista que sobraria (guardar uma lista vazia é só apagar a chave).
+    chavesCheias.add("finapp_outbox_quarentena_u1");
+    expect(o.descartarDaQuarentena("u1", entrada.id)).toBe(false);
+    expect(o.lerQuarentena("u1")).toHaveLength(2);
+    expect(mostrarToast).toHaveBeenCalledWith(
+      expect.stringContaining("continua na caixa de saída"),
+    );
+    chavesCheias.delete("finapp_outbox_quarentena_u1");
+    expect(o.descartarDaQuarentena("u1", entrada.id)).toBe(true);
+    expect(o.lerQuarentena("u1")).toHaveLength(1);
+  });
+
+  test("tentar de novo sem conseguir tirar da quarentena: não fica na fila E na quarentena", async () => {
+    resposta = async () => {
+      throw recusa();
+    };
+    await o.gravarPatch("u1", { "receitas/r1": { valor: 1 } }).catch(() => {});
+    await o.gravarPatch("u1", { "receitas/r2": { valor: 2 } }).catch(() => {});
+    const [entrada, outra] = o.lerQuarentena("u1");
+    mostrarToast.mockClear();
+    resposta = async () => {};
+    chavesCheias.add("finapp_outbox_quarentena_u1");
+    expect(await o.recolocarDaQuarentena("u1", entrada.id)).toBe(false);
+    // Fica só na quarentena: a fila foi desfeita e nada foi enviado.
+    expect(o.lerFila("u1")).toEqual([]);
+    expect(o.lerQuarentena("u1").map((e) => e.id)).toEqual([entrada.id, outra.id]);
+    expect(servidor[`${RAIZ}/receitas/r1`]).toBeUndefined();
+    expect(mostrarToast).toHaveBeenCalledTimes(1);
+  });
+
   test("descartar tira só a entrada escolhida", async () => {
     resposta = async () => {
       throw recusa();

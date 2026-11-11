@@ -65,7 +65,7 @@ export function EcraCaixaDeSaida({ recuo = 0 }: { recuo?: number }) {
 
   async function descartar(e: EntradaOutbox) {
     const ok = await confirmarAcao(
-      "Descartar este registo?\nO servidor recusou-o. Ao descartar, ele deixa de existir no telemóvel e não volta a ser enviado.",
+      "Descartar este registo?\nO servidor recusou-o. Ao descartar, o registo perde-se: deixa de existir no telemóvel e não volta a ser enviado.",
       { verbo: "Descartar", perigo: true },
     );
     if (ok) descartarDaQuarentena(uid, e.id);
