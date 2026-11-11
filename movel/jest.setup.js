@@ -26,3 +26,9 @@ jest.mock("react-native-screens", () => {
 jest.mock("expo-router", () => ({
   router: { navigate: jest.fn(), push: jest.fn(), back: jest.fn(), replace: jest.fn() },
 }));
+
+// O desfoque é uma vista nativa que não existe no jest: um View que deixa ver as props.
+jest.mock("expo-blur", () => {
+  const { View } = jest.requireActual("react-native");
+  return { BlurView: (props) => require("react").createElement(View, props) };
+});

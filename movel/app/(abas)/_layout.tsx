@@ -1,12 +1,11 @@
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator } from "react-native";
 import { Redirect, Tabs } from "expo-router";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { BarraAbas } from "../../componentes/BarraAbas";
-import CabecalhoApp from "../../componentes/CabecalhoApp";
-import FaixaSync from "../../componentes/FaixaSync";
+import TopoApp from "../../componentes/TopoApp";
 import { irPara } from "../../navegacao/irPara";
 import { useContaPronta } from "../../sessao/syncEstado";
-import { espaco, useTema } from "../../tema";
+import { useTema } from "../../tema";
 
 /** A casca da app com sessão: cabeçalho (perfil, mês e sino), avisos de sincronização e da caixa
  *  de saída, o ecrã da aba e a barra flutuante. Sem sessão vai para o login; antes de a conta
@@ -26,19 +25,18 @@ export default function LayoutAbas() {
         // Só um fade rápido entre abas; o círculo da barra é que desliza.
         animation: "fade",
         sceneStyle: { backgroundColor: tema.fundo },
+        // O topo flutua por cima do ecrã (com vidro ao rolar): o ecrã começa por baixo dele.
+        headerTransparent: true,
         header: ({ route, navigation }) => (
-          <View style={{ backgroundColor: tema.fundo }}>
-            <CabecalhoApp
-              rota={route.name}
-              irPara={irPara}
-              aoVoltar={() =>
-                navigation.canGoBack()
-                  ? navigation.goBack()
-                  : navigation.navigate(route.name === "caixa" ? "definicoes" : "index")
-              }
-            />
-            <FaixaSync style={{ marginHorizontal: espaco.margem, marginBottom: espaco.medio }} />
-          </View>
+          <TopoApp
+            rota={route.name}
+            irPara={irPara}
+            aoVoltar={() =>
+              navigation.canGoBack()
+                ? navigation.goBack()
+                : navigation.navigate(route.name === "caixa" ? "definicoes" : "index")
+            }
+          />
         ),
       }}
     >

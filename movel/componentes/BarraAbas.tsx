@@ -4,7 +4,7 @@
 // destino. «Mais» abre uma folha com o resto das abas, menos Veículo e TVDE se o módulo estiver
 // desligado. O «+» abre, por agora, só um espaço reservado: o registo chega na P4 e nada se grava.
 import { useRef, useState, type ComponentProps } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Tabs } from "expo-router";
 import { MoreHorizontal, Plus } from "lucide-react-native";
 import Animated, { useAnimatedStyle, withSpring } from "react-native-reanimated";
@@ -14,6 +14,7 @@ import { abasDoMais, NAV_DIREITA, NAV_ESQUERDA, type AbaDef } from "../navegacao
 import { alvo, espaco, letra, mola, raio, useTema } from "../tema";
 import { useReduzirMovimento } from "./base";
 import BottomSheet from "./BottomSheet";
+import FundoVidro from "./FundoVidro";
 
 type PropsBarra = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
 
@@ -170,12 +171,24 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
         <View
           accessibilityRole="tablist"
           accessibilityLabel="Navegação principal"
-          style={[
-            estilos.barra,
-            { backgroundColor: tema.vidroSolido, borderColor: tema.vidroContorno },
-            tema.sombraCartao,
-          ]}
+          // A sombra fica fora do recorte do vidro (o `overflow` cortaria a sombra no iOS).
+          style={[estilos.barra, tema.sombraCartao]}
         >
+          <View
+            pointerEvents="none"
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                overflow: "hidden",
+                borderRadius: raio.capsula,
+                borderWidth: 1,
+                borderColor: tema.vidroContorno,
+              },
+            ]}
+          >
+            {/* `--vidro-bg-blur`: o fundo do vidro; sólido com «Reduzir transparência» e no Android. */}
+            <FundoVidro corVidro={tema.vidro} corSolida={tema.vidroSolido} />
+          </View>
           <Animated.View
             pointerEvents="none"
             style={[
@@ -233,7 +246,6 @@ const estilos = {
     justifyContent: "space-between",
     paddingHorizontal: PREENCHIMENTO,
     borderRadius: raio.capsula,
-    borderWidth: 1,
   },
   // O fundo da ativa: 44, por baixo dos ícones, centrado na vertical.
   circulo: {

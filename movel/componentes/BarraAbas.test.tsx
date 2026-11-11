@@ -1,8 +1,9 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
+import { AccessibilityInfo, StyleSheet } from "react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
-import { alvo } from "../tema";
+import { useThemeStore } from "@partilhado/stores/themeStore";
+import { alvo, claro } from "../tema";
 import { ALTURA_BARRA, BarraAbas, folgaIndicador, margemInferiorBarra } from "./BarraAbas";
 
 // O sistema avisa que a folha saiu de vez; aqui captura-se a prop de cada folha pelo título.
@@ -58,6 +59,8 @@ async function montar(atual: string) {
 }
 
 describe("BarraAbas", () => {
+  afterEach(() => jest.restoreAllMocks());
+
   beforeEach(() => {
     useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showTvde: false, showVeiculo: true } });
   });
@@ -141,5 +144,22 @@ describe("BarraAbas", () => {
     expect(folgaIndicador(0)).toBe(6);
     expect(folgaIndicador(34)).toBe(14);
     expect(margemInferiorBarra(34)).toBe(20);
+  });
+
+  it("tem vidro por omissão e fundo sólido com «Reduzir transparência»", async () => {
+    await montar("index");
+    expect(screen.getByTestId("fundo-desfocado")).toBeTruthy();
+    expect(screen.queryByTestId("fundo-solido")).toBeNull();
+  });
+
+  it("com transparência reduzida o fundo da barra fica sólido", async () => {
+    useThemeStore.setState({ theme: "light" });
+    jest.spyOn(AccessibilityInfo, "isReduceTransparencyEnabled").mockResolvedValue(true);
+    await montar("index");
+    await act(async () => {});
+    expect(screen.queryByTestId("fundo-desfocado")).toBeNull();
+    expect(StyleSheet.flatten(screen.getByTestId("fundo-solido").props.style)).toMatchObject({
+      backgroundColor: claro.vidroSolido,
+    });
   });
 });

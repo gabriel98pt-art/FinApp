@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ScrollView, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { espaco, letra, useTema } from "../tema";
+import { LIMITE_ROLADO, useTopoStore } from "./topoEstado";
 
 /** Esqueleto de todo o ecrã (porte de `src/components/Pagina.tsx`): título em letra grande,
  *  um controlo da página por baixo (o seletor de período) e o conteúdo, tudo numa coluna que
@@ -23,12 +24,21 @@ export default function Pagina({
   testID?: string;
 }) {
   const tema = useTema();
+  // O cabeçalho flutua por cima: o conteúdo começa por baixo dele e diz-lhe quando já rolou.
+  const alturaTopo = useTopoStore((s) => s.altura);
+  const definirRolado = useTopoStore((s) => s.definirRolado);
   return (
     <ScrollView
       testID={testID}
       style={{ flex: 1, backgroundColor: tema.fundo }}
-      contentContainerStyle={[{ padding: espaco.margem, gap: espaco.secao }, style]}
-      contentInsetAdjustmentBehavior="automatic"
+      // O cabeçalho flutua por cima: o recuo de cima é o dele (`altura`), não o automático do iOS.
+      contentContainerStyle={[
+        { padding: espaco.margem, paddingTop: alturaTopo + espaco.margem, gap: espaco.secao },
+        style,
+      ]}
+      scrollEventThrottle={16}
+      onScroll={(e) => definirRolado(e.nativeEvent.contentOffset.y > LIMITE_ROLADO)}
+      contentInsetAdjustmentBehavior="never"
       keyboardShouldPersistTaps="handled"
     >
       <View style={{ gap: espaco.bloco }}>

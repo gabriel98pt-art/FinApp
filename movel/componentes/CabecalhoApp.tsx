@@ -39,7 +39,6 @@ export default function CabecalhoApp({
         paddingHorizontal: espaco.margem,
         flexDirection: "row",
         alignItems: "center",
-        backgroundColor: tema.fundo,
       }}
     >
       {/* Três colunas: as pontas dividem o que sobra, e o meio fica no meio. */}
