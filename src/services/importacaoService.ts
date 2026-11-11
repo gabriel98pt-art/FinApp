@@ -4,7 +4,7 @@
 
 import { push, ref } from "firebase/database";
 import { db } from "./firebase";
-import { gravarPatch } from "./outbox";
+import { exigirRede, filaDuravelAtiva, gravarPatch } from "./outbox";
 import {
   atualizarDespesaFixa,
   criarTransferencia,
@@ -203,11 +203,35 @@ export interface ContextoFaturas {
   dados: DadosFatura;
 }
 
+/** Como pedir as várias gravações de uma importação.
+ *  - Web e Capacitor (sem caixa de saída): uma de cada vez, esperando por cada, como sempre foi.
+ *  - App nativa (caixa de saída): todas pedidas ANTES de esperar por qualquer uma. Cada uma fica
+ *    guardada no telemóvel no instante em que é pedida, por isso fechar a app (ou perder a rede) a
+ *    meio não deixa metade do extrato por gravar; a ordem da fila é a ordem dos pedidos. */
+function pedidosDeGravacao() {
+  const juntos = filaDuravelAtiva();
+  const emCurso: Promise<unknown>[] = [];
+  return {
+    pedir: async (gravar: () => Promise<unknown>) => {
+      if (juntos) emCurso.push(gravar());
+      else await gravar();
+    },
+    esperarTodos: async () => {
+      await Promise.all(emCurso);
+    },
+  };
+}
+
 export async function confirmarImportacao(
   uid: string,
   linhas: LinhaAnalisada[],
   contextoFaturas?: ContextoFaturas,
 ) {
+  // O pagamento de fatura não vai para a fila durável (ver `faturaService.ts`): sem rede recusa-se
+  // a importação INTEIRA antes de gravar o que quer que seja, em vez de ficar a meio.
+  if (linhas.some((l) => l.acao === "import" && l.destino === "pagamento_fatura")) {
+    await exigirRede(uid);
+  }
   // Um snapshot só, aqui, ANTES de qualquer escrita — pra importação inteira
   // (lançamentos + cargas + transferências + pagamentos de fatura, cada um
   // podendo ser dezenas) contar como UM passo de "Desfazer", não um por
@@ -285,14 +309,11 @@ export async function confirmarImportacao(
     }
   }
 
-  // Todas as gravações são pedidas ANTES de esperar por qualquer uma: na app nativa cada uma fica
-  // guardada na caixa de saída no instante em que é pedida, por isso fechar a app (ou perder a
-  // rede) a meio não deixa metade do extrato por gravar. A ordem da fila é a ordem dos pedidos.
-  const envios: Promise<unknown>[] = [];
-  if (Object.keys(atualizacoes).length > 0) envios.push(gravarPatch(uid, atualizacoes));
+  const { pedir, esperarTodos } = pedidosDeGravacao();
+  if (Object.keys(atualizacoes).length > 0) await pedir(() => gravarPatch(uid, atualizacoes));
   await comHistoricoSuprimido(async () => {
-    for (const dados of cargas) envios.push(criarCarga(uid, dados));
-    for (const dados of transferencias) envios.push(criarTransferencia(uid, dados));
+    for (const dados of cargas) await pedir(() => criarCarga(uid, dados));
+    for (const dados of transferencias) await pedir(() => criarTransferencia(uid, dados));
     // Pagamento de fatura vai pelo MESMO caminho do pagamento feito à mão na
     // aba Cartões: cria o lançamento com origem "fat" (fora dos totais de
     // despesa — a compra já contou quando aconteceu), acrescenta o pagamento
@@ -300,7 +321,7 @@ export async function confirmarImportacao(
     // ciclo. Nada disso é reescrito aqui.
     for (const p of pagamentos) {
       const ctx = contextoFaturas!;
-      envios.push(
+      await pedir(() =>
         pagarFatura(uid, {
           cartao: p.cartao,
           mes: p.mes,
@@ -320,7 +341,7 @@ export async function confirmarImportacao(
       );
     }
   });
-  await Promise.all(envios);
+  await esperarTodos();
   return (
     Object.keys(atualizacoes).length + cargas.length + transferencias.length + pagamentos.length
   );
@@ -350,45 +371,45 @@ export async function apagarExistentes(
   despesas: DespesaCorrente[],
 ) {
   const feitos = new Set<string>();
-  // Pedidos todos antes de esperar por qualquer um (ver `confirmarImportacao`).
-  const envios: Promise<unknown>[] = [];
+  const { pedir, esperarTodos } = pedidosDeGravacao();
   for (const ex of existentes) {
     const chave = `${ex.origem}:${ex.id}:${ex.mes ?? ""}`;
     if (feitos.has(chave)) continue;
     feitos.add(chave);
     switch (ex.origem) {
       case "receita":
-        envios.push(removerReceita(uid, ex.id));
+        await pedir(() => removerReceita(uid, ex.id));
         break;
       case "despesa":
-        envios.push(removerDespesa(uid, ex.id));
+        await pedir(() => removerDespesa(uid, ex.id));
         break;
       case "carga":
-        envios.push(removerCarga(uid, ex.id));
+        await pedir(() => removerCarga(uid, ex.id));
         break;
       case "despesaVeiculo":
-        envios.push(removerDespesaVeiculo(uid, ex.id));
+        await pedir(() => removerDespesaVeiculo(uid, ex.id));
         break;
       case "transferencia":
-        envios.push(removerTransferencia(uid, ex.id));
+        await pedir(() => removerTransferencia(uid, ex.id));
         break;
       case "despesaFixa": {
         const fixa = despesasFixas.find((f) => f.id === ex.id);
         if (!fixa || !ex.mes) break;
-        envios.push(
+        const mes = ex.mes;
+        await pedir(() =>
           atualizarDespesaFixa(uid, {
             ...fixa,
-            pagoPorMes: { ...fixa.pagoPorMes, [ex.mes]: false },
+            pagoPorMes: { ...fixa.pagoPorMes, [mes]: false },
           }),
         );
         for (const espelho of despesas.filter(
           (d) => d.origem === "fixa" && d.fixaId === fixa.id && d.fixaMes === ex.mes,
         )) {
-          envios.push(removerDespesa(uid, espelho.id));
+          await pedir(() => removerDespesa(uid, espelho.id));
         }
         break;
       }
     }
   }
-  await Promise.all(envios);
+  await esperarTodos();
 }
