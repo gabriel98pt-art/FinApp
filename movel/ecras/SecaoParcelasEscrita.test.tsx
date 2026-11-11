@@ -411,6 +411,35 @@ describe("SecaoParcelas: confirmações, avisos e travas", () => {
     expect(mockPacotes).toEqual([]);
   });
 
+  it("Pagar tudo: se o valor mudou entre a pergunta e a gravação, recusa e não grava", async () => {
+    // Outro aparelho acerta o valor de um mês enquanto a pergunta está no ecrã.
+    mockConfirmar.mockImplementation(async () => {
+      useParcelasStore.setState(
+        lista(
+          parcelasEscrita.map((p) =>
+            p.id === "pB" ? { ...p, overridePorMes: { ...p.overridePorMes, "2026-08": 12345 } } : p,
+          ),
+        ),
+      );
+      return true;
+    });
+    await abrirDetalhe("pB");
+    await tocar("pB", "Pagar tudo");
+    await waitFor(() =>
+      expect(mostrarToast).toHaveBeenCalledWith(
+        "O valor mudou entretanto. Veja os valores e tente de novo.",
+      ),
+    );
+    expect(mockPacotes).toEqual([]);
+  });
+
+  it("Pagar tudo: se nada mudou, grava o valor que a pergunta mostrou", async () => {
+    await abrirDetalhe("pB");
+    await tocar("pB", "Pagar tudo");
+    await waitFor(() => expect(mockPacotes).toHaveLength(1));
+    expect(mockPacotes[0]["despesasCorrentes/ID_FIXO"]).toMatchObject({ valor: 30000 });
+  });
+
   it("um segundo toque no mesmo botão não paga duas vezes", async () => {
     await abrirDetalhe("pH");
     const botao = screen.getByRole("button", { name: /^Pagar (?!tudo)/ });
@@ -460,6 +489,88 @@ describe("FolhaEditarParcela: o que a folha mostra e protege", () => {
     expect(screen.getByText("Dia do vencimento deve ser entre 1 e 31.")).toBeTruthy();
     expect(screen.getByLabelText("Dia do vencimento").props.value).toBe("40");
     expect(mockPacotes).toEqual([]);
+  });
+
+  describe("meses já pagos: pede confirmação antes de gravar", () => {
+    const FORA =
+      "Há meses já pagos que ficam fora do novo plano. O lançamento desse mês deixa de aparecer no extrato e nos totais do mês. Quer continuar?";
+
+    it("menos parcelas do que os meses pagos: pergunta com o texto certo e, confirmado, grava", async () => {
+      await abrirDetalhe("pB");
+      await tocar("pB", "Editar");
+      await fireEvent.changeText(screen.getByLabelText("Nº parcelas"), "2");
+      await fireEvent.press(screen.getByRole("button", { name: "Guardar alterações" }));
+      await waitFor(() => expect(mockPacotes).toHaveLength(1));
+      expect(mockConfirmar).toHaveBeenCalledWith(FORA, { verbo: "Continuar", perigo: false });
+    });
+
+    it("recusar a pergunta não grava nada e deixa a folha aberta para corrigir", async () => {
+      mockConfirmar.mockImplementation(async () => false);
+      await abrirDetalhe("pB");
+      await tocar("pB", "Editar");
+      await fireEvent.changeText(screen.getByLabelText("Nº parcelas"), "2");
+      await fireEvent.press(screen.getByRole("button", { name: "Guardar alterações" }));
+      await waitFor(() => expect(mockConfirmar).toHaveBeenCalledTimes(1));
+      expect(mockPacotes).toEqual([]);
+      expect(screen.getByLabelText("Nº parcelas").props.value).toBe("2");
+      // Pode tentar de novo: o botão voltou a estar livre.
+      mockConfirmar.mockImplementation(async () => true);
+      await fireEvent.press(screen.getByRole("button", { name: "Guardar alterações" }));
+      await waitFor(() => expect(mockPacotes).toHaveLength(1));
+    });
+
+    it("só o primeiro mês muda e os pagos ficam dentro: pergunta sobre o número da parcela", async () => {
+      await abrirDetalhe("pB");
+      await tocar("pB", "Editar");
+      await fireEvent.press(screen.getByLabelText("Mês anterior"));
+      await fireEvent.press(screen.getByRole("button", { name: "Guardar alterações" }));
+      await waitFor(() => expect(mockConfirmar).toHaveBeenCalledTimes(1));
+      expect(mockConfirmar.mock.calls[0][0]).toMatch(/^O primeiro mês muda e há meses já pagos/);
+      await waitFor(() => expect(mockPacotes).toHaveLength(1));
+    });
+
+    it("mudar só a descrição, ou aumentar as parcelas, não pergunta nada", async () => {
+      await abrirDetalhe("pB");
+      await tocar("pB", "Editar");
+      await fireEvent.changeText(screen.getByLabelText("Descrição"), "Sofá novo");
+      await fireEvent.changeText(screen.getByLabelText("Nº parcelas"), "12");
+      await fireEvent.press(screen.getByRole("button", { name: "Guardar alterações" }));
+      await waitFor(() => expect(mockPacotes).toHaveLength(1));
+      expect(mockConfirmar).not.toHaveBeenCalled();
+    });
+
+    it("parcela sem nada pago: mudar o plano não pergunta", async () => {
+      await abrirDetalhe("pH");
+      await tocar("pH", "Editar");
+      await fireEvent.changeText(screen.getByLabelText("Nº parcelas"), "2");
+      await fireEvent.press(screen.getByRole("button", { name: "Guardar alterações" }));
+      await waitFor(() => expect(mockPacotes).toHaveLength(1));
+      expect(mockConfirmar).not.toHaveBeenCalled();
+    });
+
+    it("se a parcela mudou enquanto a pergunta estava no ecrã, recusa e diz porquê", async () => {
+      mockConfirmar.mockImplementation(async () => {
+        // Outro aparelho paga mais um mês: o que se confirmou já não é o que se gravaria.
+        useParcelasStore.setState(
+          lista(
+            parcelasEscrita.map((p) =>
+              p.id === "pB"
+                ? { ...p, pagoPorMes: { ...p.pagoPorMes, "2026-08": true as const } }
+                : p,
+            ),
+          ),
+        );
+        return true;
+      });
+      await abrirDetalhe("pB");
+      await tocar("pB", "Editar");
+      await fireEvent.changeText(screen.getByLabelText("Nº parcelas"), "2");
+      await fireEvent.press(screen.getByRole("button", { name: "Guardar alterações" }));
+      expect(
+        await screen.findByText("A parcela mudou entretanto. Veja os valores e tente de novo."),
+      ).toBeTruthy();
+      expect(mockPacotes).toEqual([]);
+    });
   });
 
   it("sem rede a folha não fica presa: diz que ficou guardado e fecha com Concluir", async () => {
@@ -523,6 +634,19 @@ describe("FolhaValoresParcela: o quadro dos meses", () => {
     expect(
       screen.getAllByText("Já pago — ajustar aqui também corrige o lançamento em Despesas."),
     ).toHaveLength(3);
+  });
+
+  it("grava com os lançamentos de AGORA, não com os do último desenho", async () => {
+    await abrirValores("pB");
+    await digitar("Valor de julho 2026", "10500");
+    // Outro aparelho apagou o lançamento de julho; a mudança ainda não chegou ao desenho (fora do
+    // `act` de propósito: o aviso do React sobre isso é esperado).
+    const erros = jest.spyOn(console, "error").mockImplementation(() => {});
+    useDespesasStore.setState(lista(despesasEscrita.filter((d) => d.id !== "mB7")));
+    await fireEvent.press(screen.getByLabelText("Guardar julho 2026"));
+    erros.mockRestore();
+    await waitFor(() => expect(mockPacotes).toHaveLength(1));
+    expect(Object.keys(mockPacotes[0])).toEqual(["parcelas/pB/overridePorMes/2026-07"]);
   });
 
   it("Guardar só acende com um valor novo, positivo", async () => {

@@ -82,10 +82,16 @@ export default function FolhaValoresParcela({
   }
 
   /** Corre uma gravação de UM mês: sem sessão ou sem parcela diz-se; um segundo toque no mesmo mês
-   *  enquanto grava é ignorado. */
+   *  enquanto grava é ignorado. A parcela, os lançamentos e a moeda são os da conta NESTE instante
+   *  (não os do último desenho): o lançamento que se corrige tem de ser o que existe agora. */
   async function gravarMes(
     mes: YearMonth,
-    escrever: (u: string, atual: NonNullable<typeof p>) => ReturnType<typeof definirValor>,
+    escrever: (
+      u: string,
+      atual: NonNullable<typeof p>,
+      despesasAgora: typeof despesas,
+      moedaAgora: typeof moeda,
+    ) => ReturnType<typeof definirValor>,
   ) {
     if (ocupado !== null) return;
     if (!uid) {
@@ -98,7 +104,12 @@ export default function FolhaValoresParcela({
       return;
     }
     setOcupado(mes);
-    const r = await escrever(uid, atual);
+    const r = await escrever(
+      uid,
+      atual,
+      useDespesasStore.getState().itens,
+      useCfgStore.getState().cfg.currency,
+    );
     setOcupado(null);
     if (r.estado === "invalido" || r.estado === "recusado") mostrarToast(r.erro);
     else {
@@ -210,8 +221,8 @@ export default function FolhaValoresParcela({
                       accessibilityLabel={`Guardar ${rotulo}`}
                       aoTocar={() => {
                         if (emEdicao === null) return;
-                        void gravarMes(m.mes, (u, atual) =>
-                          definirValor(u, atual, m.mes, emEdicao, despesas, moeda),
+                        void gravarMes(m.mes, (u, atual, d, mo) =>
+                          definirValor(u, atual, m.mes, emEdicao, d, mo),
                         );
                       }}
                     >
@@ -241,8 +252,8 @@ export default function FolhaValoresParcela({
                         desativado={ocupado !== null}
                         accessibilityLabel={`Usar valor automático em ${rotulo}`}
                         aoTocar={() =>
-                          void gravarMes(m.mes, (u, atual) =>
-                            usarValorAutomatico(u, atual, m.mes, despesas),
+                          void gravarMes(m.mes, (u, atual, d) =>
+                            usarValorAutomatico(u, atual, m.mes, d),
                           )
                         }
                       >

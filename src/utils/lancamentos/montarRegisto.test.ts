@@ -291,10 +291,10 @@ describe("montarEdicao", () => {
 describe("bloqueioDeAcao", () => {
   test("pagamento de fatura: nem editar nem apagar, com o verbo certo", () => {
     expect(bloqueioDeAcao({ origem: "fat" }, "editar")).toBe(
-      "Isto edita-se em Cartões. Por agora, use a versão web.",
+      "Pagamento de fatura — gerencie na folha do cartão, em Cartões.",
     );
     expect(bloqueioDeAcao({ origem: "fat" }, "apagar")).toBe(
-      "Isto apaga-se em Cartões. Por agora, use a versão web.",
+      "Pagamento de fatura — gerencie na folha do cartão, em Cartões.",
     );
   });
 
@@ -303,7 +303,7 @@ describe("bloqueioDeAcao", () => {
       "O pagamento de uma parcela só deixa mudar o cartão.",
     );
     expect(bloqueioDeAcao({ origem: "parc" }, "apagar")).toBe(
-      "Lançamento de parcela — gerencie em Cartões, Parcelas.",
+      "Lançamento de parcela — gerencie na aba Parcelas, em Cartões.",
     );
   });
 

@@ -1,4 +1,5 @@
 import type { Cents, Parcela, TipoCartao, YearMonth } from "../../types";
+import { mesesDaParcela } from "./parcelas";
 
 // Do que a pessoa preenche ao EDITAR uma parcela (a folha «Editar parcela» de `FormParcela` em
 // `pages/Parcelas.tsx`) ao registo inteiro que se grava em `parcelas/{id}`. É a lógica de `guardar`
@@ -97,4 +98,26 @@ export function montarEdicaoParcela(
       autoDebit: cartaoCredito && e.debitoDireto,
     },
   };
+}
+
+export interface MesesPagosAfetados {
+  /** Meses pagos que o plano novo deixa de fora: o lançamento deles deixa de aparecer no extrato e
+   *  nos totais do mês. */
+  fora: YearMonth[];
+  /** Meses pagos que ficam dentro do plano mas com outro número de parcela (mudou o primeiro mês). */
+  deslocados: YearMonth[];
+}
+
+/** O que a edição faz aos meses JÁ PAGOS (a web não reconcilia nada, ver o cabeçalho): quais ficam
+ *  fora do plano novo e quais mudam de número. A nativa pede confirmação antes de gravar se houver
+ *  algum. `depois` é a parcela de `montarEdicaoParcela`. */
+export function mesesPagosAfetados(antes: Parcela, depois: Parcela): MesesPagosAfetados {
+  const pagos = Object.keys(antes.pagoPorMes)
+    .filter((m) => Boolean(antes.pagoPorMes[m]))
+    .sort();
+  const noPlano = new Set(mesesDaParcela(depois));
+  const fora = pagos.filter((m) => !noPlano.has(m));
+  const deslocados =
+    antes.primeiroMes === depois.primeiroMes ? [] : pagos.filter((m) => noPlano.has(m));
+  return { fora, deslocados };
 }

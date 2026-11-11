@@ -30,7 +30,6 @@ import {
   type LinhaParcela,
 } from "@partilhado/utils/cartoes-e-parcelas/quadroParcelas";
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
-import { valorQuitacao } from "@partilhado/utils/cartoes-e-parcelas/parcelas";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { hojeIso, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import AnelProgresso from "../componentes/AnelProgresso";
@@ -49,6 +48,7 @@ import {
   apagarParcela,
   estornarMes,
   MSG_PARCELA_JA_NAO_EXISTE,
+  MSG_VALOR_MUDOU,
   pagarMes,
   pagarTudo,
 } from "../registo/registarParcelas";
@@ -256,20 +256,26 @@ export default function SecaoParcelas() {
           return m ? pagarMes(u, p, m) : mudouEntretanto("Já não há mês por pagar nesta parcela.");
         }),
       ),
-    // A pergunta diz o que sai da conta: o número que se confirma é o que se grava (o mesmo mês de
-    // referência e o mesmo dia).
+    // A pergunta diz o que sai da conta: o que se grava tem de ser exatamente isso. A parcela é lida
+    // de novo ao gravar; se outro aparelho mudou os meses ou o valor entretanto, recusa-se.
     aoPagarTudo: () =>
       depoisDeFechar(async () => {
         const p = useParcelasStore.getState().itens.find((x) => x.id === abertaId);
         if (!p) return mostrarToast(MSG_PARCELA_JA_NAO_EXISTE);
-        const emAberto = acoesDaParcela(p, despesas, mes, hoje).pagarTudo;
-        if (!emAberto) return;
-        const valor = formatMoney(valorQuitacao(p, mes, hoje), moeda);
+        const confirmado = acoesDaParcela(p, despesas, mes, hoje).pagarTudo;
+        if (!confirmado) return;
+        const valor = formatMoney(confirmado.valor, moeda);
         const sim = await confirmarAcao(
-          `Pagar tudo de ${p.descricao} agora?\n\n${emAberto.meses} parcela(s) em aberto → ${valor} numa única despesa, registada hoje.\n\nQuita a compra inteira de uma vez e não dá para desfazer.`,
+          `Pagar tudo de ${p.descricao} agora?\n\n${confirmado.meses} parcela(s) em aberto → ${valor} numa única despesa, registada hoje.\n\nQuita a compra inteira de uma vez e não dá para desfazer.`,
           { verbo: "Pagar", perigo: false },
         );
-        if (sim) await executar((u, atual) => pagarTudo(u, atual, mes, hoje, moeda));
+        if (!sim) return;
+        await executar((u, atual, d) => {
+          const agora = acoesDaParcela(atual, d, mes, hoje).pagarTudo;
+          return agora?.meses === confirmado.meses && agora.valor === confirmado.valor
+            ? pagarTudo(u, atual, mes, hoje, moeda)
+            : mudouEntretanto(MSG_VALOR_MUDOU);
+        });
       }),
     aoAjustar: () => depoisDeFechar(() => setValoresAberto(true)),
     aoEstornar: () =>

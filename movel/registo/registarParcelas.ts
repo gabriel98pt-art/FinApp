@@ -45,6 +45,7 @@ import {
 type Avisar = ((mensagem: string) => void) | undefined;
 
 export const MSG_PARCELA_JA_NAO_EXISTE = "Esta parcela já não existe.";
+export const MSG_VALOR_MUDOU = "O valor mudou entretanto. Veja os valores e tente de novo.";
 
 /** Paga um mês: marca-o pago e cria o lançamento dele, no mesmo pacote. */
 export function pagarMes(
@@ -91,7 +92,14 @@ export function estornarMes(
 ): Promise<ResultadoRegisto> {
   return gravar(
     uid,
-    () => estornarMesParcela(uid, p, mes, despesas),
+    // Os espelhos de um pagamento parcial de fatura (`fatPagId`) saem com esse pagamento, nunca aqui.
+    () =>
+      estornarMesParcela(
+        uid,
+        p,
+        mes,
+        despesas.filter((d) => !d.fatPagId),
+      ),
     `${p.descricao} — ${rotuloMes(mes)} estornada`,
     avisar,
     MSG_ERRO_GRAVAR,

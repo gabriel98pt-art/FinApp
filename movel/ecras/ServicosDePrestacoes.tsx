@@ -31,7 +31,8 @@ export default function ServicosDePrestacoes() {
       return;
     }
     setOcupado(true);
-    const r = await registarServico(uid, cfg, nome);
+    // A lista de agora, não a do último desenho: a lista grava-se inteira.
+    const r = await registarServico(uid, useCfgStore.getState().cfg, nome);
     setOcupado(false);
     if (r.estado === "invalido" || r.estado === "recusado") mostrarToast(r.erro);
     else {

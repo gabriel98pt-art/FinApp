@@ -389,6 +389,19 @@ describe("duas operações seguidas sem rede entram por ordem e nunca se mistura
   });
 });
 
+describe("estornar nunca apaga o lançamento de um pagamento parcial de fatura", () => {
+  it("o espelho com fatPagId fica e a marca sai", async () => {
+    const parcial: DespesaCorrente = { ...despesaDe("mB7"), id: "fp1", fatPagId: "pagamento1" };
+    banco.servidor = contaNoServidor();
+    await registar.estornarMes("A", parcelaDe("pB"), "2026-07", [despesaDe("mB7"), parcial]);
+    await assentar();
+    expect(Object.keys(banco.chamadas[0].patch).sort()).toEqual([
+      "despesasCorrentes/mB7",
+      "parcelas/pB/pagoPorMes/2026-07",
+    ]);
+  });
+});
+
 describe("trocar de conta com um pacote pendente", () => {
   it("a conta B não envia nem vê o pacote da A; ao voltar a A, segue uma só vez", async () => {
     banco.rede = false;

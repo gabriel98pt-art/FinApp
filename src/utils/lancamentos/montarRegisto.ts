@@ -104,20 +104,23 @@ export type ResultadoEdicao =
   | { ok: true; tipo: "receita"; registo: Receita }
   | { ok: false; erro: string };
 
-/** Pagamento de fatura: o verbo tem de encaixar no que a pessoa tentou. */
-export const MSG_BLOQUEIO_EDITAR_CARTOES = "Isto edita-se em Cartões. Por agora, use a versão web.";
-export const MSG_BLOQUEIO_APAGAR_CARTOES = "Isto apaga-se em Cartões. Por agora, use a versão web.";
+/** Pagamento de fatura: desde a P5d gere-se na folha do cartão, em Cartões (apagar o pagamento ou
+ *  reabrir a fatura). A web diz «gerencie no ecrã Cartões». */
+export const MSG_BLOQUEIO_EDITAR_CARTOES =
+  "Pagamento de fatura — gerencie na folha do cartão, em Cartões.";
+export const MSG_BLOQUEIO_APAGAR_CARTOES = MSG_BLOQUEIO_EDITAR_CARTOES;
 /** Pagamento de parcela: o formulário não o edita (só se muda o cartão, noutra folha) e apaga-se
- *  pela parcela, em Cartões, Parcelas. */
+ *  pela parcela, na aba Parcelas de Cartões (a web diz «no ecrã Parcelas»). */
 export const MSG_BLOQUEIO_EDITAR_PARCELA = "O pagamento de uma parcela só deixa mudar o cartão.";
-export const MSG_BLOQUEIO_APAGAR_PARCELA = "Lançamento de parcela — gerencie em Cartões, Parcelas.";
+export const MSG_BLOQUEIO_APAGAR_PARCELA =
+  "Lançamento de parcela — gerencie na aba Parcelas, em Cartões.";
 
 /** O que NÃO se edita nem apaga a partir de uma linha da lista (texto a mostrar), ou `null` se
  *  pode. Pagamentos de fatura e de parcela pertencem a Cartões: mexer-lhes aqui desalinharia o
  *  que os gerou (a web trava-os da mesma maneira). O de parcela só deixa trocar o cartão, como na
  *  web: quem chama `editar` trata esse caso à parte (`registo/acoesLancamento.ts`); o texto de
  *  editar fica para o formulário, que nunca o edita. Reembolso e ajuste `recon` editam-se e
- *  apagam-se, como na web. O pagamento de fatura espera pela P5d. */
+ *  apagam-se, como na web. O pagamento de fatura gere-se na folha do cartão (P5d). */
 export function bloqueioDeAcao(
   item: { origem?: OrigemLancamento },
   acao: "editar" | "apagar",

@@ -15,6 +15,8 @@ import type { Id } from "@partilhado/types";
 import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
 import {
   camposDaEdicao,
+  mesesPagosAfetados,
+  montarEdicaoParcela,
   type EntradaEdicaoParcela,
 } from "@partilhado/utils/cartoes-e-parcelas/montarEdicaoParcela";
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
@@ -22,6 +24,7 @@ import { MSG_SEM_SESSAO } from "../registo/registarLancamento";
 import { editarParcela, MSG_PARCELA_JA_NAO_EXISTE } from "../registo/registarParcelas";
 import Botao from "../componentes/Botao";
 import BottomSheet from "../componentes/BottomSheet";
+import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import CampoValorDestaque from "../componentes/CampoValorDestaque";
 import Segmentado from "../componentes/Segmentado";
 import Seletor from "../componentes/Seletor";
@@ -35,6 +38,14 @@ const SIM_NAO = [
 ] as const;
 
 type Campos = Omit<EntradaEdicaoParcela, "tipoCartao">;
+
+// A web não reconcilia nada ao mudar o plano de uma parcela com meses pagos. A nativa mantém a
+// capacidade mas pede confirmação antes de gravar (ver `mesesPagosAfetados`).
+export const PERGUNTA_MESES_FORA =
+  "Há meses já pagos que ficam fora do novo plano. O lançamento desse mês deixa de aparecer no extrato e nos totais do mês. Quer continuar?";
+export const PERGUNTA_MESES_DESLOCADOS =
+  "O primeiro mês muda e há meses já pagos. Os pagamentos ficam nos mesmos meses, mas passam a ter outro número de parcela. Quer continuar?";
+export const MSG_PARCELA_MUDOU = "A parcela mudou entretanto. Veja os valores e tente de novo.";
 
 export default function FolhaEditarParcela({
   aberta,
@@ -115,6 +126,40 @@ export default function FolhaEditarParcela({
     const minha = geracaoAtual.current;
     setSalvando(true);
     setErro(null);
+    const entrada = { ...campos, tipoCartao: cfg.tipoCartao };
+    // Se o novo plano deixa meses pagos de fora ou muda o número deles, pergunta primeiro. Uma
+    // entrada inválida segue para `editarParcela`, que diz porquê.
+    let base = atual;
+    const antes = montarEdicaoParcela(atual, entrada);
+    if (antes.ok) {
+      const afetados = mesesPagosAfetados(atual, antes.parcela);
+      if (afetados.fora.length > 0 || afetados.deslocados.length > 0) {
+        const sim = await confirmarAcao(
+          afetados.fora.length > 0 ? PERGUNTA_MESES_FORA : PERGUNTA_MESES_DESLOCADOS,
+          { verbo: "Continuar", perigo: false },
+        );
+        if (geracaoAtual.current !== minha) return;
+        if (!sim) {
+          emCurso.current = false;
+          setSalvando(false);
+          return;
+        }
+        // Passou tempo: se outro aparelho mexeu na parcela, o que se confirmou já não vale.
+        const depois = useParcelasStore.getState().itens.find((x) => x.id === idAtual);
+        const r2 = depois ? montarEdicaoParcela(depois, entrada) : null;
+        if (
+          !depois ||
+          !r2?.ok ||
+          JSON.stringify(mesesPagosAfetados(depois, r2.parcela)) !== JSON.stringify(afetados)
+        ) {
+          emCurso.current = false;
+          setSalvando(false);
+          setErro(depois ? MSG_PARCELA_MUDOU : MSG_PARCELA_JA_NAO_EXISTE);
+          return;
+        }
+        base = depois;
+      }
+    }
     const avisar = (mensagem: string) => {
       if (geracaoAtual.current === minha && mensagem === MSG_PENDENTE) {
         setGuardadoNoTelemovel(true);
@@ -123,7 +168,7 @@ export default function FolhaEditarParcela({
       mostrarToast(mensagem);
       if (geracaoAtual.current === minha) aoFechar();
     };
-    const r = await editarParcela(uid, atual, { ...campos, tipoCartao: cfg.tipoCartao }, avisar);
+    const r = await editarParcela(uid, base, entrada, avisar);
     if (geracaoAtual.current !== minha) return;
     // Pedido ou guardado: a folha fecha ou muda de ecrã. Só uma recusa deixa corrigir e repetir.
     if (r.estado === "invalido" || r.estado === "recusado") {

@@ -3,6 +3,7 @@ import { cfgEscrita, parcelasEscrita } from "../../testes/casosParcelasEscrita";
 import {
   camposDaEdicao,
   MAX_PARCELAS_EDICAO,
+  mesesPagosAfetados,
   montarEdicaoParcela,
   type EntradaEdicaoParcela,
 } from "./montarEdicaoParcela";
@@ -131,5 +132,67 @@ describe("montarEdicaoParcela", () => {
         expect(soma).toBe(total);
       }
     }
+  });
+});
+
+describe("mesesPagosAfetados", () => {
+  // pB: 6 prestações a partir de 2026-05, com 05, 06 e 07 pagos.
+  const depoisDe = (muda: Partial<EntradaEdicaoParcela>) => {
+    const r = montarEdicaoParcela(parcela("pB"), entrada("pB", muda));
+    if (!r.ok) throw new Error(r.erro);
+    return r.parcela;
+  };
+
+  test("sem mexer no plano: nada é afetado", () => {
+    expect(mesesPagosAfetados(parcela("pB"), depoisDe({ descricao: "Outro nome" }))).toEqual({
+      fora: [],
+      deslocados: [],
+    });
+    expect(mesesPagosAfetados(parcela("pB"), depoisDe({ total: 99900 }))).toEqual({
+      fora: [],
+      deslocados: [],
+    });
+  });
+
+  test("menos parcelas do que os meses já pagos: os pagos que sobram ficam fora", () => {
+    expect(mesesPagosAfetados(parcela("pB"), depoisDe({ numParcelas: "2" }))).toEqual({
+      fora: ["2026-07"],
+      deslocados: [],
+    });
+  });
+
+  test("mais parcelas: os pagos continuam dentro", () => {
+    expect(mesesPagosAfetados(parcela("pB"), depoisDe({ numParcelas: "12" })).fora).toEqual([]);
+  });
+
+  test("adiantar o primeiro mês deixa o mais antigo de fora e desloca os que ficam", () => {
+    expect(mesesPagosAfetados(parcela("pB"), depoisDe({ primeiroMes: "2026-06" }))).toEqual({
+      fora: ["2026-05"],
+      deslocados: ["2026-06", "2026-07"],
+    });
+  });
+
+  test("mudar o primeiro mês para julho: os primeiros pagos ficam fora e julho desloca-se", () => {
+    expect(mesesPagosAfetados(parcela("pB"), depoisDe({ primeiroMes: "2026-07" }))).toEqual({
+      fora: ["2026-05", "2026-06"],
+      deslocados: ["2026-07"],
+    });
+  });
+
+  test("sem meses pagos nada se afeta, mesmo mudando o plano", () => {
+    const r = montarEdicaoParcela(parcela("pH"), {
+      ...camposDaEdicao(parcela("pH")),
+      tipoCartao: cfgEscrita.tipoCartao,
+      numParcelas: "1",
+      primeiroMes: "2027-01",
+    });
+    if (!r.ok) throw new Error(r.erro);
+    expect(mesesPagosAfetados(parcela("pH"), r.parcela)).toEqual({ fora: [], deslocados: [] });
+  });
+
+  test("uma marca «fatura» também é um mês pago", () => {
+    const antes = { ...parcela("pH"), pagoPorMes: { "2026-08": "fatura" as const } };
+    const depois = { ...antes, primeiroMes: "2026-09" };
+    expect(mesesPagosAfetados(antes, depois).fora).toEqual(["2026-08"]);
   });
 });

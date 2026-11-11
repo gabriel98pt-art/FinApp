@@ -58,6 +58,34 @@ describe("mesEstornavel: só o último mês pago, e só com o seu lançamento", 
     expect(mesEstornavel(p, [...despesasEscrita, quit])).toBeNull();
   });
 
+  test("o único espelho ser de um pagamento parcial de fatura: não se estorna", () => {
+    // Parcela em débito direto, fatura paga em parte (espelho com fatPagId) e depois «Pagar tudo»:
+    // o último mês fica `true` mas o único lançamento desse mês é do pagamento da fatura.
+    const p: Parcela = {
+      ...parcela("pB"),
+      pagoPorMes: { "2026-05": true, "2026-06": true, "2026-07": true },
+    };
+    const semEspelhos = despesasEscrita.filter(
+      (d) => !(d.origem === "parc" && d.parcelaId === "pB"),
+    );
+    const parcial: DespesaCorrente = {
+      id: "fp1",
+      descricao: "Sofá",
+      valor: 1000,
+      data: "2026-07-10",
+      categoria: "Casa",
+      origem: "parc",
+      parcelaId: "pB",
+      parcelaMes: "2026-07",
+      fatPagId: "pagamento1",
+    };
+    expect(mesEstornavel(p, [...semEspelhos, parcial])).toBeNull();
+    // Com o lançamento normal ao lado, o mês continua a poder estornar-se.
+    expect(
+      mesEstornavel(p, [...semEspelhos, parcial, { ...parcial, id: "n1", fatPagId: undefined }]),
+    ).toBe("2026-07");
+  });
+
   test("um mês quitado pela fatura não se estorna aqui", () => {
     const p: Parcela = { ...parcela("pB"), pagoPorMes: { "2026-05": true, "2026-06": "fatura" } };
     expect(mesEstornavel(p, despesasEscrita)).toBeNull();

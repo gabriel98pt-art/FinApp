@@ -247,7 +247,7 @@ describe("SecaoTransacoes: tocar numa linha", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Editar" }));
     await act(async () => fechadas["Pagamento da fatura"]?.());
     expect(mostrarToast).toHaveBeenLastCalledWith(
-      "Isto edita-se em Cartões. Por agora, use a versão web.",
+      "Pagamento de fatura — gerencie na folha do cartão, em Cartões.",
     );
     expect(useUiStore.getState().registroAberto).toBe(false);
 
@@ -255,7 +255,7 @@ describe("SecaoTransacoes: tocar numa linha", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Apagar" }));
     await act(async () => fechadas["Pagamento da fatura"]?.());
     expect(mostrarToast).toHaveBeenLastCalledWith(
-      "Isto apaga-se em Cartões. Por agora, use a versão web.",
+      "Pagamento de fatura — gerencie na folha do cartão, em Cartões.",
     );
     expect(confirmarAcao).not.toHaveBeenCalled();
     expect(gravarPatch).not.toHaveBeenCalled();

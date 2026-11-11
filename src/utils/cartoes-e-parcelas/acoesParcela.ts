@@ -19,11 +19,14 @@ export function espelhosDoMes(p: Parcela, mes: YearMonth, despesas: DespesaCorre
  *  da fatura (`true`) e tem o lançamento que o pagamento criou: estornar apaga esse lançamento e a
  *  marca de pago, e mais nada. Um mês pago por quitação (um só lançamento para vários meses), pelo
  *  pagamento da fatura (`"fatura"`) ou sem lançamento ligado não se estorna aqui: apagar-lhe só a
- *  marca deixava o dinheiro registado sem parcela. */
+ *  marca deixava o dinheiro registado sem parcela. Um lançamento que só existe por um pagamento
+ *  parcial de fatura (`fatPagId`) também não conta. */
 export function mesEstornavel(p: Parcela, despesas: DespesaCorrente[]): YearMonth | null {
   const ultimo = [...mesesDaParcela(p)].reverse().find((m) => Boolean(p.pagoPorMes[m]));
   if (ultimo === undefined || p.pagoPorMes[ultimo] !== true) return null;
-  return espelhosDoMes(p, ultimo, despesas).length > 0 ? ultimo : null;
+  // Os espelhos de um pagamento parcial de fatura (`fatPagId`) pertencem a esse pagamento e saem
+  // com ele: estornar não pode apagá-los, por isso não contam como «o lançamento do mês».
+  return espelhosDoMes(p, ultimo, despesas).some((d) => !d.fatPagId) ? ultimo : null;
 }
 
 export interface AcoesDaParcela {
