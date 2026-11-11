@@ -1,19 +1,16 @@
-import { Text, View } from "react-native";
-import { CloudOff } from "lucide-react-native";
+import type { ReactNode } from "react";
+import { Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { CloudOff, Inbox } from "lucide-react-native";
+import { irPara } from "../navegacao/irPara";
+import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
 import { useEstadoSync, useSyncEstadoStore } from "../sessao/syncEstado";
 import { espaco, letra, raio, useTema } from "../tema";
 import Botao from "./Botao";
 import { comOpacidade } from "./base";
 
-/** Aviso de sincronização (porte de `layout/FaixaErroSync`): amarelo, nunca vermelho, e não
- *  bloqueia nada. Erro da subscrição pede «Tentar novamente»; sem ligação só avisa que os dados
- *  são os do último acesso (voltam a atualizar sozinhos com a rede). */
-export default function FaixaSync() {
+/** A moldura amarela dos avisos: nunca vermelho, e não bloqueia nada. */
+function Aviso({ icone, children }: { icone: ReactNode; children: ReactNode }) {
   const tema = useTema();
-  const estado = useEstadoSync();
-  const tentarNovamente = useSyncEstadoStore((s) => s.tentarNovamente);
-  if (estado !== "erro" && estado !== "offline") return null;
-
   return (
     <View
       accessibilityRole="alert"
@@ -30,16 +27,64 @@ export default function FaixaSync() {
         backgroundColor: comOpacidade(tema.amarelo, 0.14),
       }}
     >
-      <CloudOff size={16} color={tema.amarelo} />
-      <Text style={{ flex: 1, color: tema.texto, fontSize: letra.corpo, fontWeight: "600" }}>
-        {estado === "erro"
-          ? "Não foi possível sincronizar."
-          : "Sem ligação. Os dados são os do último acesso."}
-      </Text>
-      {estado === "erro" && (
-        <Botao variante="neutro" tamanho="pequeno" aoTocar={tentarNovamente}>
-          Tentar novamente
-        </Botao>
+      {icone}
+      {children}
+    </View>
+  );
+}
+
+/** Os avisos globais, sempre acima do conteúdo (porte de `layout/FaixaErroSync`, mais a caixa de
+ *  saída da P2b):
+ *  - sincronização: erro da subscrição pede «Tentar novamente»; sem ligação só avisa que os dados
+ *    são os do último acesso (voltam a atualizar sozinhos com a rede);
+ *  - caixa de saída: quantos registos faltam enviar e, se o servidor recusou algum, quantos, com
+ *    «Ver» para a Caixa de saída (onde se tenta de novo ou se descarta). */
+export default function FaixaSync({ style }: { style?: StyleProp<ViewStyle> }) {
+  const tema = useTema();
+  const estado = useEstadoSync();
+  const tentarNovamente = useSyncEstadoStore((s) => s.tentarNovamente);
+  const { pendentes, quarentena } = useCaixaDeSaida();
+  const recusados = quarentena.length;
+  const sincronizacao = estado === "erro" || estado === "offline";
+  if (!sincronizacao && pendentes === 0 && recusados === 0) return null;
+
+  const texto = { flex: 1, color: tema.texto, fontSize: letra.corpo, fontWeight: "600" } as const;
+  return (
+    <View style={[{ gap: espaco.medio }, style]}>
+      {sincronizacao && (
+        <Aviso icone={<CloudOff size={16} color={tema.amarelo} />}>
+          <Text style={texto}>
+            {estado === "erro"
+              ? "Não foi possível sincronizar."
+              : "Sem ligação. Os dados são os do último acesso."}
+          </Text>
+          {estado === "erro" && (
+            <Botao variante="neutro" tamanho="pequeno" aoTocar={tentarNovamente}>
+              Tentar novamente
+            </Botao>
+          )}
+        </Aviso>
+      )}
+      {(pendentes > 0 || recusados > 0) && (
+        <Aviso icone={<Inbox size={16} color={tema.amarelo} />}>
+          <View style={{ flex: 1, gap: 2 }}>
+            {pendentes > 0 && (
+              <Text style={{ ...texto, flex: 0 }}>
+                {pendentes === 1 ? "1 registo por enviar" : `${pendentes} registos por enviar`}
+              </Text>
+            )}
+            {recusados > 0 && (
+              <Text style={{ ...texto, flex: 0 }}>
+                {recusados === 1
+                  ? "1 registo recusado pelo servidor"
+                  : `${recusados} registos recusados pelo servidor`}
+              </Text>
+            )}
+          </View>
+          <Botao variante="neutro" tamanho="pequeno" aoTocar={() => irPara("caixa")}>
+            Ver
+          </Botao>
+        </Aviso>
       )}
     </View>
   );

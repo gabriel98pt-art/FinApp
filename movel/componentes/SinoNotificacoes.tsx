@@ -1,0 +1,171 @@
+// O sino do cabeçalho (porte de `components/NotificacoesSino.tsx`): quanto está vencido e por pagar,
+// agora. A lista é o retrato do momento (`utils/dados/notificacoes.ts`, via o mesmo hook da web):
+// sem «marcar como lido» e sem nada gravado. Paga-se a parcela ou a fatura e ela sai daqui.
+import { useRef, useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { Bell, BellOff, CreditCard, Layers, PiggyBank, Repeat } from "lucide-react-native";
+import { useNotificacoes } from "@partilhado/hooks/useNotificacoes";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { formatMoney } from "@partilhado/utils/dinheiro/money";
+import type { Notificacao, TipoNotificacao } from "@partilhado/utils/dados/notificacoes";
+import { alvo, espaco, letra, raio, useTema } from "../tema";
+import { numeros } from "./base";
+import BottomSheet from "./BottomSheet";
+import EstadoVazio from "./EstadoVazio";
+
+/** Para onde cada tipo leva (nomes de rotas de `app/(abas)/`) e o ícone na lista. */
+export const POR_TIPO: Record<TipoNotificacao, { rota: string; Icone: typeof Bell }> = {
+  parcela: { rota: "cartoes", Icone: Layers },
+  fixa: { rota: "despesas", Icone: Repeat },
+  fatura: { rota: "cartoes", Icone: CreditCard },
+  orcamento: { rota: "planeamento", Icone: PiggyBank },
+};
+
+/** «há 3 dias», «há 1 dia» ou, no orçamento, «120% do teto». */
+export function detalheDaNotificacao(n: Notificacao): string {
+  const quando =
+    n.tipo === "orcamento"
+      ? `${n.pct}% do teto`
+      : n.diasAtraso === 1
+        ? "há 1 dia"
+        : `há ${n.diasAtraso} dias`;
+  return `${quando}${n.detalhe ? ` · ${n.detalhe}` : ""}`;
+}
+
+export default function SinoNotificacoes({ irPara }: { irPara: (rota: string) => void }) {
+  const tema = useTema();
+  const moeda = useCfgStore((s) => s.cfg.currency);
+  const notificacoes = useNotificacoes();
+  const [aberta, setAberta] = useState(false);
+  // Navega-se só depois de a folha sair (o iOS falha se se mudar de ecrã a meio da saída).
+  const pendente = useRef<(() => void) | null>(null);
+  const n = notificacoes.length;
+
+  return (
+    <>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={n === 0 ? "Lembretes, nada pendente" : `Lembretes, ${n} pendência(s)`}
+        onPress={() => setAberta(true)}
+        style={{ width: alvo, height: alvo, alignItems: "center", justifyContent: "center" }}
+      >
+        <View>
+          <Bell size={20} strokeWidth={1.75} color={tema.textoSuave} />
+          {n > 0 && (
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={{
+                position: "absolute",
+                top: -6,
+                right: -7,
+                minWidth: 14,
+                height: 14,
+                paddingHorizontal: 3,
+                borderRadius: raio.capsula,
+                backgroundColor: tema.vermelho,
+                borderWidth: 2,
+                borderColor: tema.fundo,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Text
+                style={{ color: tema.fundo, fontSize: letra.micro, fontWeight: "800", ...numeros }}
+              >
+                {n}
+              </Text>
+            </View>
+          )}
+        </View>
+      </Pressable>
+
+      <BottomSheet
+        aberta={aberta}
+        aoFechar={() => setAberta(false)}
+        titulo="Lembretes"
+        // Uma lista longa não cabe numa folha que só ajusta a altura (essa não rola).
+        tamanho={n > 5 ? "grande" : "conteudo"}
+        aoFicarFechada={() => {
+          const seguir = pendente.current;
+          pendente.current = null;
+          seguir?.();
+        }}
+      >
+        {n === 0 ? (
+          <EstadoVazio
+            Icone={BellOff}
+            mensagem="Tudo em dia"
+            sub="Parcelas, fixas e faturas vencidas, e categorias que estouraram o orçamento, aparecem aqui."
+          />
+        ) : (
+          <View style={{ gap: 6, paddingBottom: espaco.medio }}>
+            {notificacoes.map((nt) => {
+              const { rota, Icone } = POR_TIPO[nt.tipo];
+              const valor = `${nt.tipo === "orcamento" ? "+" : ""}${formatMoney(nt.valor, moeda)}`;
+              return (
+                <Pressable
+                  key={nt.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${nt.titulo}, ${detalheDaNotificacao(nt)}, ${valor}`}
+                  onPress={() => {
+                    pendente.current = () => irPara(rota);
+                    setAberta(false);
+                  }}
+                  style={({ pressed }) => ({
+                    minHeight: 54,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: espaco.bloco,
+                    paddingVertical: 11,
+                    paddingHorizontal: 14,
+                    backgroundColor: pressed ? tema.superficie2 : tema.superficie,
+                    borderWidth: 1,
+                    borderColor: tema.contorno,
+                    borderRadius: raio.cartao,
+                  })}
+                >
+                  <View
+                    accessibilityElementsHidden
+                    importantForAccessibility="no-hide-descendants"
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: 16,
+                      backgroundColor: tema.suaveVermelho,
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <Icone size={16} color={tema.vermelho} />
+                  </View>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text
+                      numberOfLines={1}
+                      style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "700" }}
+                    >
+                      {nt.titulo}
+                    </Text>
+                    <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
+                      {detalheDaNotificacao(nt)}
+                    </Text>
+                  </View>
+                  <Text
+                    style={{
+                      color: tema.texto,
+                      fontSize: letra.titulo,
+                      fontWeight: "600",
+                      ...numeros,
+                    }}
+                  >
+                    {valor}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
+      </BottomSheet>
+    </>
+  );
+}

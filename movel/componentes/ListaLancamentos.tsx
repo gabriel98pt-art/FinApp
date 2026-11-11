@@ -55,8 +55,9 @@ function LinhaLancamento({
   moeda: Currency;
   /** Mostra a data na linha. Num bloco de um dia o cabeçalho já a diz. */
   comData: boolean;
-  aoEditar: (id: Id) => void;
-  aoExcluir: (id: Id) => void;
+  /** Sem estas duas a linha é só de leitura: não abre o menu de ações. */
+  aoEditar?: (id: Id) => void;
+  aoExcluir?: (id: Id) => void;
 }) {
   const tema = useTema();
   const [menuAberto, setMenuAberto] = useState(false);
@@ -66,47 +67,60 @@ function LinhaLancamento({
   const valor = `${entrada ? "+" : ""}${formatMoney(Math.abs(item.valor), moeda)}`;
   const detalhe = `${comData ? `${dataCurta(item.data)} · ` : ""}${item.etiqueta}`;
 
+  const comMenu = aoEditar !== undefined && aoExcluir !== undefined;
+  const conteudo = (
+    <>
+      <IconeLinha categoria={item.categoria} entrada={entrada} />
+      <View style={{ flex: 1, gap: 1 }}>
+        <Text
+          numberOfLines={2}
+          style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "500" }}
+        >
+          {item.descricao}
+        </Text>
+        <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{detalhe}</Text>
+        {item.sub !== undefined && (
+          <Text style={{ color: tema.verde, fontSize: letra.rotulo, ...numeros }}>{item.sub}</Text>
+        )}
+      </View>
+      {/* Só o dinheiro que entra leva sinal e verde: a saída é o valor simples. */}
+      <Text
+        style={{
+          color: entrada ? tema.verde : tema.texto,
+          fontSize: letra.titulo,
+          fontWeight: "600",
+          ...numeros,
+        }}
+      >
+        {valor}
+      </Text>
+    </>
+  );
+  const nome = `${item.descricao}, ${detalhe}, ${valor}`;
+  const estilo = {
+    minHeight: 54,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: espaco.bloco,
+  } as const;
+
+  if (!comMenu) {
+    return (
+      <View accessible accessibilityLabel={nome} style={estilo}>
+        {conteudo}
+      </View>
+    );
+  }
   return (
     <View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${item.descricao}, ${detalhe}, ${valor}`}
+        accessibilityLabel={nome}
         accessibilityHint="Abre as ações"
         onPress={() => setMenuAberto(true)}
-        style={({ pressed }) => ({
-          minHeight: 54,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: espaco.bloco,
-          opacity: pressed ? 0.6 : 1,
-        })}
+        style={({ pressed }) => ({ ...estilo, opacity: pressed ? 0.6 : 1 })}
       >
-        <IconeLinha categoria={item.categoria} entrada={entrada} />
-        <View style={{ flex: 1, gap: 1 }}>
-          <Text
-            numberOfLines={2}
-            style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "500" }}
-          >
-            {item.descricao}
-          </Text>
-          <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{detalhe}</Text>
-          {item.sub !== undefined && (
-            <Text style={{ color: tema.verde, fontSize: letra.rotulo, ...numeros }}>
-              {item.sub}
-            </Text>
-          )}
-        </View>
-        {/* Só o dinheiro que entra leva sinal e verde: a saída é o valor simples. */}
-        <Text
-          style={{
-            color: entrada ? tema.verde : tema.texto,
-            fontSize: letra.titulo,
-            fontWeight: "600",
-            ...numeros,
-          }}
-        >
-          {valor}
-        </Text>
+        {conteudo}
       </Pressable>
 
       <MenuAcoesItem
@@ -157,10 +171,11 @@ export default function ListaLancamentos({
   vazioSub?: string;
   vazioIcone: LucideIcon;
   moeda: Currency;
-  aoAdicionar: () => void;
-  aoEditar: (id: Id) => void;
+  /** Sem as três ações a lista é só de leitura: sem o «+» e sem menu nas linhas. */
+  aoAdicionar?: () => void;
+  aoEditar?: (id: Id) => void;
   /** Quem chama decide se confirma antes: aqui só se passa o id. */
-  aoExcluir: (id: Id) => void;
+  aoExcluir?: (id: Id) => void;
   /** A sincronização caiu. Com itens em mão continuam a mostrar-se, com o aviso por cima; sem
    *  itens, o aviso ocupa o lugar do estado vazio, que aqui mentiria. */
   erro?: boolean;
@@ -227,15 +242,17 @@ export default function ListaLancamentos({
           >
             {titulo}
           </Text>
-          <Botao
-            variante="secundario"
-            tamanho="pequeno"
-            soIcone
-            accessibilityLabel="Registar"
-            aoTocar={aoAdicionar}
-          >
-            <Plus size={18} color={tema.destaqueTexto} />
-          </Botao>
+          {aoAdicionar && (
+            <Botao
+              variante="secundario"
+              tamanho="pequeno"
+              soIcone
+              accessibilityLabel="Registar"
+              aoTocar={aoAdicionar}
+            >
+              <Plus size={18} color={tema.destaqueTexto} />
+            </Botao>
+          )}
         </View>
       )}
 

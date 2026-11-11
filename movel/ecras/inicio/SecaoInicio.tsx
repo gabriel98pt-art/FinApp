@@ -1,0 +1,77 @@
+import type { ReactNode } from "react";
+import { Text, View } from "react-native";
+import { ChevronRight } from "lucide-react-native";
+import Botao from "../../componentes/Botao";
+import { estiloVidro } from "../../componentes/base";
+import { espaco, letra, useTema } from "../../tema";
+
+/** Base comum das secções do Início (A pagar, Categorias, Últimos movimentos), porte de
+ *  `InicioSecoes.module.css`: um cartão de vidro com título, um «Ver todos» fantasma opcional e as
+ *  linhas por baixo. */
+export default function SecaoInicio({
+  titulo,
+  verTodos,
+  aoVerTodos,
+  resumo,
+  children,
+}: {
+  titulo: string;
+  /** Texto do botão fantasma («Ver todos», «Ver todas»). Sem ele não há botão. */
+  verTodos?: string;
+  aoVerTodos?: () => void;
+  /** Linha pequena por baixo do título. */
+  resumo?: ReactNode;
+  children: ReactNode;
+}) {
+  const tema = useTema();
+  return (
+    <View
+      accessibilityLabel={titulo}
+      style={[
+        estiloVidro(tema),
+        {
+          paddingTop: espaco.margem,
+          paddingHorizontal: espaco.margem,
+          paddingBottom: espaco.medio,
+        },
+      ]}
+    >
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          minHeight: 32,
+        }}
+      >
+        <Text
+          accessibilityRole="header"
+          style={{
+            color: tema.texto,
+            fontSize: letra.cabecalho,
+            fontWeight: "600",
+            letterSpacing: -0.25,
+          }}
+        >
+          {titulo}
+        </Text>
+        {verTodos && aoVerTodos ? (
+          <Botao variante="fantasma" tamanho="pequeno" aoTocar={aoVerTodos}>
+            <Text style={{ color: tema.destaqueTexto, fontSize: letra.corpo, fontWeight: "600" }}>
+              {verTodos}
+            </Text>
+            <ChevronRight size={15} color={tema.destaqueTexto} />
+          </Botao>
+        ) : null}
+      </View>
+      {resumo}
+      <View style={{ marginTop: espaco.bloco }}>{children}</View>
+    </View>
+  );
+}
+
+/** Fio fino entre linhas, a começar depois do ícone (32 + 12). */
+export function FioDeLinha() {
+  const tema = useTema();
+  return <View style={{ height: 1, marginLeft: 44, backgroundColor: tema.separador }} />;
+}

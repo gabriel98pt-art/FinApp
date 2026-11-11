@@ -1,0 +1,160 @@
+// Caixa de saída (P3, parecer do advisor sobre a P2b): mostra FORA do modo de desenvolvimento
+// quantos registos faltam enviar e o que o servidor recusou (quarentena), com «Tentar de novo» e
+// «Descartar». É daqui que `MSG_RECUSADO` manda o utilizador. Nada se apaga em silêncio: descartar
+// pede confirmação, e é a única forma de uma entrada recusada sair da quarentena sem ser enviada.
+import { Text, View } from "react-native";
+import { CircleCheck } from "lucide-react-native";
+import {
+  descartarDaQuarentena,
+  reconectarAgora,
+  recolocarDaQuarentena,
+  type EntradaOutbox,
+} from "@partilhado/services/outbox";
+import { registrarErro } from "@partilhado/services/erroService";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { mostrarToast } from "@partilhado/stores/toastStore";
+import Botao from "../componentes/Botao";
+import { confirmarAcao } from "../componentes/ConfirmarAcao";
+import { estiloVidro, numeros } from "../componentes/base";
+import EstadoVazio from "../componentes/EstadoVazio";
+import Pagina from "../componentes/Pagina";
+import { descreverEntrada } from "../sessao/descreverEntrada";
+import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
+import { espaco, letra, useTema } from "../tema";
+
+/** «15/07 às 09:30», pela hora do telemóvel. */
+function quando(ms: number): string {
+  const d = new Date(ms);
+  const dois = (n: number) => String(n).padStart(2, "0");
+  return `${dois(d.getDate())}/${dois(d.getMonth() + 1)} às ${dois(d.getHours())}:${dois(d.getMinutes())}`;
+}
+
+/** Falhas inesperadas vão para `erros_app`; o utilizador vê só um aviso curto. */
+function registarFalha(uid: string, err: unknown) {
+  mostrarToast("Não foi possível tentar de novo.");
+  void registrarErro(uid, {
+    mensagem: `Caixa de saída: ${err instanceof Error ? err.message : String(err)}`,
+    url: "caixa-de-saida",
+    timestamp: Date.now(),
+  });
+}
+
+export function EcraCaixaDeSaida({ recuo = 0 }: { recuo?: number }) {
+  const tema = useTema();
+  const moeda = useCfgStore((s) => s.cfg.currency);
+  const { uid, pendentes, quarentena } = useCaixaDeSaida();
+  const vazia = pendentes === 0 && quarentena.length === 0;
+
+  const falhou = (err: unknown) => registarFalha(uid, err);
+
+  async function tentarPendentes() {
+    try {
+      await reconectarAgora(uid);
+    } catch (err) {
+      falhou(err);
+    }
+  }
+
+  async function tentarDeNovo(e: EntradaOutbox) {
+    try {
+      await recolocarDaQuarentena(uid, e.id);
+    } catch (err) {
+      falhou(err);
+    }
+  }
+
+  async function descartar(e: EntradaOutbox) {
+    const ok = await confirmarAcao(
+      "Descartar este registo?\nO servidor recusou-o. Ao descartar, ele deixa de existir no telemóvel e não volta a ser enviado.",
+      { verbo: "Descartar", perigo: true },
+    );
+    if (ok) descartarDaQuarentena(uid, e.id);
+  }
+
+  return (
+    <Pagina titulo="Caixa de saída" style={{ paddingBottom: recuo }}>
+      <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+        Os registos ficam guardados no telemóvel e seguem para a sua conta quando houver rede.
+      </Text>
+
+      {vazia ? (
+        <EstadoVazio
+          Icone={CircleCheck}
+          mensagem="Tudo enviado"
+          sub="Não há registos à espera nem recusados."
+        />
+      ) : null}
+
+      {pendentes > 0 && (
+        <View style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}>
+          <Text
+            accessibilityRole="header"
+            style={{ color: tema.texto, fontSize: letra.cabecalho, fontWeight: "600" }}
+          >
+            Por enviar
+          </Text>
+          <Text style={{ color: tema.texto, fontSize: letra.titulo, ...numeros }}>
+            {pendentes === 1
+              ? "1 registo à espera de rede"
+              : `${pendentes} registos à espera de rede`}
+          </Text>
+          <Botao variante="neutro" tamanho="pequeno" aoTocar={() => void tentarPendentes()}>
+            Tentar de novo
+          </Botao>
+        </View>
+      )}
+
+      {quarentena.length > 0 && (
+        <View style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}>
+          <Text
+            accessibilityRole="header"
+            style={{ color: tema.texto, fontSize: letra.cabecalho, fontWeight: "600" }}
+          >
+            Recusados pelo servidor
+          </Text>
+          <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+            Ficam guardados aqui até decidir. Pode tentar enviar de novo ou descartar.
+          </Text>
+          {quarentena.map((e) => {
+            const d = descreverEntrada(e, moeda);
+            return (
+              <View
+                key={e.id}
+                style={{
+                  gap: espaco.medio,
+                  paddingTop: espaco.bloco,
+                  borderTopWidth: 1,
+                  borderTopColor: tema.separador,
+                }}
+              >
+                <View accessible style={{ gap: 2 }}>
+                  <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
+                    {quando(e.criadoEm)}
+                  </Text>
+                  {d.linhas.map((l, i) => (
+                    <Text key={i} style={{ color: tema.texto, fontSize: letra.titulo }}>
+                      {l}
+                    </Text>
+                  ))}
+                  {d.resto > 0 && (
+                    <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                      e mais {d.resto}
+                    </Text>
+                  )}
+                </View>
+                <View style={{ flexDirection: "row", gap: espaco.medio }}>
+                  <Botao variante="neutro" tamanho="pequeno" aoTocar={() => void tentarDeNovo(e)}>
+                    Tentar de novo
+                  </Botao>
+                  <Botao variante="perigo" tamanho="pequeno" aoTocar={() => void descartar(e)}>
+                    Descartar
+                  </Botao>
+                </View>
+              </View>
+            );
+          })}
+        </View>
+      )}
+    </Pagina>
+  );
+}

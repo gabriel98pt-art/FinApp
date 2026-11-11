@@ -1,0 +1,145 @@
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
+import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { alvo } from "../tema";
+import { ALTURA_BARRA, BarraAbas, folgaIndicador, margemInferiorBarra } from "./BarraAbas";
+
+// O sistema avisa que a folha saiu de vez; aqui captura-se a prop de cada folha pelo título.
+const fechadas: Record<string, (() => void) | undefined> = {};
+jest.mock("./BottomSheet", () => {
+  const { View, Text } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: (props: {
+      aberta: boolean;
+      titulo: string;
+      children: unknown;
+      aoFicarFechada?: () => void;
+    }) => {
+      fechadas[props.titulo] = props.aoFicarFechada;
+      return props.aberta ? (
+        <View>
+          <Text accessibilityRole="header">{props.titulo}</Text>
+          {props.children as never}
+        </View>
+      ) : null;
+    },
+  };
+});
+
+const nomes = [
+  "index",
+  "receitas",
+  "despesas",
+  "cartoes",
+  "planeamento",
+  "analise",
+  "veiculo",
+  "tvde",
+  "definicoes",
+];
+
+async function montar(atual: string) {
+  const navigateToTab = jest.fn();
+  const props = {
+    state: {
+      index: nomes.indexOf(atual),
+      routes: nomes.map((name) => ({ key: `k-${name}`, name })),
+    },
+    descriptors: {},
+    emitter: { emit: jest.fn(() => ({ defaultPrevented: false })) },
+    navigateToTab,
+    insets: { top: 0, bottom: 34, left: 0, right: 0 },
+  };
+  // @ts-expect-error props mínimas de teste: só o que a barra lê
+  await render(<BarraAbas {...props} />);
+  return { navigateToTab };
+}
+
+describe("BarraAbas", () => {
+  beforeEach(() => {
+    useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showTvde: false, showVeiculo: true } });
+  });
+
+  it("tem Início, Receitas, o botão +, Despesas e Mais, por esta ordem", async () => {
+    await montar("index");
+    const nomesNaBarra = screen.getAllByRole("tab").map((t) => t.props.accessibilityLabel);
+    expect(nomesNaBarra).toEqual(["Início", "Receitas", "Despesas", "Mais abas"]);
+    expect(screen.getByLabelText("Registo rápido")).toBeTruthy();
+  });
+
+  it("marca só a aba ativa; as abas do Mais acendem o Mais", async () => {
+    await montar("receitas");
+    expect(screen.getAllByRole("tab", { selected: true })).toHaveLength(1);
+    expect(screen.getByLabelText("Receitas")).toHaveProp("accessibilityState", {
+      selected: true,
+    });
+  });
+
+  it("estando numa aba do Mais, o Mais é o selecionado", async () => {
+    await montar("cartoes");
+    const selecionadas = screen.getAllByRole("tab", { selected: true });
+    expect(selecionadas.map((t) => t.props.accessibilityLabel)).toEqual(["Mais abas"]);
+  });
+
+  it("alvos de toque de pelo menos 44", async () => {
+    await montar("index");
+    for (const aba of screen.getAllByRole("tab")) {
+      const estilo = StyleSheet.flatten(aba.props.style);
+      expect(estilo.width).toBeGreaterThanOrEqual(alvo);
+      expect(estilo.height).toBeGreaterThanOrEqual(alvo);
+    }
+    expect(ALTURA_BARRA).toBeGreaterThanOrEqual(alvo);
+  });
+
+  it("tocar noutra aba navega para ela; tocar na ativa não faz nada", async () => {
+    const { navigateToTab } = await montar("index");
+    await fireEvent.press(screen.getByLabelText("Início"));
+    expect(navigateToTab).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByLabelText("Despesas"));
+    expect(navigateToTab).toHaveBeenCalledWith("k-despesas");
+  });
+
+  it("o Mais lista Cartões, Planeamento, Análise, Veículo e Definições (TVDE desligado)", async () => {
+    await montar("index");
+    await fireEvent.press(screen.getByLabelText("Mais abas"));
+    for (const t of ["Cartões", "Planeamento", "Análise", "Veículo", "Definições"]) {
+      expect(screen.getByLabelText(t)).toBeTruthy();
+    }
+    expect(screen.queryByLabelText("TVDE")).toBeNull();
+  });
+
+  it("com o TVDE ligado e o Veículo desligado, o Mais troca um pelo outro", async () => {
+    useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showTvde: true, showVeiculo: false } });
+    await montar("index");
+    await fireEvent.press(screen.getByLabelText("Mais abas"));
+    expect(screen.getByLabelText("TVDE")).toBeTruthy();
+    expect(screen.queryByLabelText("Veículo")).toBeNull();
+  });
+
+  it("escolher uma aba do Mais navega para ela depois de a folha sair", async () => {
+    const { navigateToTab } = await montar("index");
+    await fireEvent.press(screen.getByLabelText("Mais abas"));
+    await fireEvent.press(screen.getByLabelText("Definições"));
+    // Só navega depois de a folha sair de vez.
+    expect(navigateToTab).not.toHaveBeenCalled();
+    await act(async () => fechadas["Mais"]?.());
+    expect(navigateToTab).toHaveBeenCalledWith("k-definicoes");
+  });
+
+  it("o botão + abre só o espaço reservado, claramente marcado", async () => {
+    const { navigateToTab } = await montar("index");
+    expect(screen.queryByTestId("registo-reservado")).toBeNull();
+    await fireEvent.press(screen.getByLabelText("Registo rápido"));
+    expect(screen.getByTestId("registo-reservado")).toBeTruthy();
+    expect(screen.getByText("Espaço reservado")).toBeTruthy();
+    expect(navigateToTab).not.toHaveBeenCalled();
+  });
+
+  it("assenta acima do indicador de gestos", () => {
+    expect(folgaIndicador(0)).toBe(6);
+    expect(folgaIndicador(34)).toBe(14);
+    expect(margemInferiorBarra(34)).toBe(20);
+  });
+});

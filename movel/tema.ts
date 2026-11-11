@@ -52,6 +52,9 @@ export interface Tema {
   suaveVerde: string;
   suaveVermelho: string;
   suaveAmarelo: string;
+  /** `--aba-ativa-bg` e `--aba-ativa-txt`: o círculo da aba ativa na barra e o ícone sobre ele. */
+  abaAtiva: string;
+  sobreAbaAtiva: string;
   /** `--veu`: atrás de folhas e diálogos. */
   veu: string;
   sombraCartao: Sombra;
@@ -93,6 +96,8 @@ export const claro: Tema = {
   suaveVerde: "#ddf3ee",
   suaveVermelho: "#fbe3ea",
   suaveAmarelo: "#fbefd6",
+  abaAtiva: "#ffffff",
+  sobreAbaAtiva: "#1c1712",
   veu: "rgba(0, 0, 0, 0.45)",
   sombraCartao: sombra("#783c1e", 10, 30, 0.1),
 };
@@ -124,6 +129,8 @@ export const escuro: Tema = {
   suaveVerde: "rgba(60, 203, 181, 0.16)",
   suaveVermelho: "rgba(253, 123, 151, 0.16)",
   suaveAmarelo: "rgba(242, 193, 78, 0.16)",
+  abaAtiva: "#f6eee7",
+  sobreAbaAtiva: "#1a120d",
   veu: "rgba(0, 0, 0, 0.45)",
   sombraCartao: sombra("#000000", 10, 30, 0.28),
 };

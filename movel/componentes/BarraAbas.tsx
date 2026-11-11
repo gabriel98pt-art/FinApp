@@ -1,0 +1,276 @@
+// A barra de abas da app (porte de `layout/MobileNav.tsx`): uma cápsula flutuante com Início,
+// Receitas, o «+» ao centro, Despesas e Mais. A aba ativa é um círculo de 44 que desliza (mola
+// crítica, sem ressalto; com movimento reduzido salta) entre os quatro destinos; o «+» nunca é
+// destino. «Mais» abre uma folha com o resto das abas, menos Veículo e TVDE se o módulo estiver
+// desligado. O «+» abre, por agora, só um espaço reservado: o registo chega na P4 e nada se grava.
+import { useRef, useState, type ComponentProps } from "react";
+import { Pressable, Text, View } from "react-native";
+import type { Tabs } from "expo-router";
+import { MoreHorizontal, Plus } from "lucide-react-native";
+import Animated, { useAnimatedStyle, withSpring } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { abasDoMais, NAV_DIREITA, NAV_ESQUERDA, type AbaDef } from "../navegacao/abas";
+import { alvo, espaco, letra, mola, raio, useTema } from "../tema";
+import { useReduzirMovimento } from "./base";
+import BottomSheet from "./BottomSheet";
+
+type PropsBarra = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
+
+/** Altura da cápsula (a da web: 56). */
+export const ALTURA_BARRA = 56;
+const PREENCHIMENTO = 6;
+const CENTRAL = 50;
+
+/** Espaço até à borda de baixo: assenta 6 acima da faixa do indicador de gestos
+ *  (`--folga-indicador`: entre 6 e 14, conforme a zona segura). */
+export const folgaIndicador = (inferior: number) => Math.max(6, Math.min(14, inferior));
+export const margemInferiorBarra = (inferior: number) => folgaIndicador(inferior) + 6;
+
+/** Recuo de fim de página: a barra flutua por cima do conteúdo. */
+export function useRecuoSobBarra(): number {
+  const { bottom } = useSafeAreaInsets();
+  return ALTURA_BARRA + margemInferiorBarra(bottom) + espaco.margem;
+}
+
+type Destino = AbaDef["id"] | "mais";
+
+export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
+  const tema = useTema();
+  const reduzir = useReduzirMovimento();
+  const cfg = useCfgStore((s) => s.cfg);
+  const [maisAberto, setMaisAberto] = useState(false);
+  const [registoAberto, setRegistoAberto] = useState(false);
+  // Ao escolher uma aba no «Mais», navega-se só depois de a folha sair (o iOS falha se não).
+  const pendente = useRef<(() => void) | null>(null);
+  const [xs, setXs] = useState<Partial<Record<Destino, number>>>({});
+
+  const atual = state.routes[state.index]?.name ?? "";
+  const abasMais = abasDoMais(cfg);
+  const maisAtivo = abasMais.some((a) => a.rota === atual);
+  const fixas = [...NAV_ESQUERDA, ...NAV_DIREITA];
+  const ativo: Destino | null =
+    fixas.find((a) => a.rota === atual)?.id ?? (maisAtivo ? "mais" : null);
+
+  const irPara = (rota: string) => {
+    const r = state.routes.find((x) => x.name === rota);
+    if (r) navigateToTab(r.key);
+  };
+
+  const alvoX = ativo !== null ? xs[ativo] : undefined;
+  const estiloCirculo = useAnimatedStyle(
+    () => ({
+      opacity: alvoX === undefined ? 0 : 1,
+      transform: [
+        {
+          translateX: reduzir ? (alvoX ?? 0) : withSpring(alvoX ?? 0, mola.padrao),
+        },
+      ],
+    }),
+    [alvoX, reduzir],
+  );
+
+  const medir = (id: Destino) => (e: { nativeEvent: { layout: { x: number } } }) => {
+    const x = e.nativeEvent.layout.x;
+    setXs((anterior) => (anterior[id] === x ? anterior : { ...anterior, [id]: x }));
+  };
+
+  const item = (a: AbaDef) => {
+    const selecionado = ativo === a.id;
+    const Icone = a.Icone;
+    return (
+      <Pressable
+        key={a.id}
+        onLayout={medir(a.id)}
+        accessibilityRole="tab"
+        accessibilityLabel={a.titulo}
+        accessibilityState={{ selected: selecionado }}
+        onPress={() => {
+          setMaisAberto(false);
+          if (!selecionado) irPara(a.rota);
+        }}
+        style={estilos.item}
+      >
+        <Icone size={20} color={selecionado ? tema.sobreAbaAtiva : tema.textoSuave} />
+      </Pressable>
+    );
+  };
+
+  return (
+    <>
+      <BottomSheet
+        aberta={maisAberto}
+        aoFechar={() => setMaisAberto(false)}
+        titulo="Mais"
+        aoFicarFechada={() => {
+          const seguir = pendente.current;
+          pendente.current = null;
+          seguir?.();
+        }}
+      >
+        <View style={estilos.menuMais}>
+          {abasMais.map((a) => {
+            const selecionado = a.rota === atual;
+            return (
+              <Pressable
+                key={a.id}
+                accessibilityRole="button"
+                accessibilityLabel={a.titulo}
+                accessibilityState={{ selected: selecionado }}
+                onPress={() => {
+                  pendente.current = () => irPara(a.rota);
+                  setMaisAberto(false);
+                }}
+                style={({ pressed }) => [
+                  estilos.itemMais,
+                  {
+                    backgroundColor: selecionado || pressed ? tema.superficie2 : "transparent",
+                  },
+                ]}
+              >
+                <a.Icone size={18} color={selecionado ? tema.destaqueTexto : tema.texto} />
+                <Text
+                  style={{
+                    color: selecionado ? tema.destaqueTexto : tema.texto,
+                    fontSize: letra.titulo,
+                    fontWeight: "600",
+                  }}
+                >
+                  {a.titulo}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </BottomSheet>
+
+      {/* Espaço reservado do registo rápido (P4). Não grava nada. */}
+      <BottomSheet
+        aberta={registoAberto}
+        aoFechar={() => setRegistoAberto(false)}
+        titulo="Novo registo"
+      >
+        <View
+          testID="registo-reservado"
+          style={{ gap: espaco.medio, paddingBottom: espaco.margem }}
+        >
+          <Text style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "600" }}>
+            Espaço reservado
+          </Text>
+          <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+            O registo de despesas e receitas chega numa próxima fase. Por agora nada é gravado.
+          </Text>
+        </View>
+      </BottomSheet>
+
+      <View
+        pointerEvents="box-none"
+        style={[estilos.zona, { paddingBottom: margemInferiorBarra(insets.bottom) }]}
+      >
+        <View
+          accessibilityRole="tablist"
+          accessibilityLabel="Navegação principal"
+          style={[
+            estilos.barra,
+            { backgroundColor: tema.vidroSolido, borderColor: tema.vidroContorno },
+            tema.sombraCartao,
+          ]}
+        >
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              estilos.circulo,
+              { backgroundColor: tema.abaAtiva, shadowColor: tema.sombraCartao.shadowColor },
+              estiloCirculo,
+            ]}
+          />
+          {NAV_ESQUERDA.map(item)}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Registo rápido"
+            onPress={() => {
+              setMaisAberto(false);
+              setRegistoAberto(true);
+            }}
+            hitSlop={{ top: 6, bottom: 6 }}
+            style={[estilos.central, { backgroundColor: tema.destaque }]}
+          >
+            <Plus size={24} strokeWidth={2.5} color={tema.sobreDestaque} />
+          </Pressable>
+          {NAV_DIREITA.map(item)}
+          <Pressable
+            onLayout={medir("mais")}
+            accessibilityRole="tab"
+            accessibilityLabel="Mais abas"
+            accessibilityHint="Abre as outras abas"
+            accessibilityState={{ selected: ativo === "mais", expanded: maisAberto }}
+            onPress={() => setMaisAberto(!maisAberto)}
+            style={estilos.item}
+          >
+            <MoreHorizontal
+              size={20}
+              color={ativo === "mais" ? tema.sobreAbaAtiva : tema.textoSuave}
+            />
+          </Pressable>
+        </View>
+      </View>
+    </>
+  );
+}
+
+const estilos = {
+  zona: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: 14,
+  },
+  barra: {
+    height: ALTURA_BARRA,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: PREENCHIMENTO,
+    borderRadius: raio.capsula,
+    borderWidth: 1,
+  },
+  // O fundo da ativa: 44, por baixo dos ícones, centrado na vertical.
+  circulo: {
+    position: "absolute",
+    top: (ALTURA_BARRA - 2 - alvo) / 2,
+    left: 0,
+    width: alvo,
+    height: alvo,
+    borderRadius: alvo / 2,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+  },
+  item: {
+    width: alvo,
+    height: alvo,
+    borderRadius: alvo / 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  // Maior que o círculo (50 contra 44): nunca se lê como aba selecionada.
+  central: {
+    width: CENTRAL,
+    height: CENTRAL,
+    borderRadius: CENTRAL / 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  menuMais: { flexDirection: "row", flexWrap: "wrap", paddingBottom: espaco.margem },
+  itemMais: {
+    width: "50%",
+    minHeight: alvo,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    borderRadius: raio.pequeno,
+  },
+} as const;

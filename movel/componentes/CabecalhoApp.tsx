@@ -1,0 +1,71 @@
+// O cabeçalho da app (porte de `layout/Header.tsx`): o perfil à esquerda (ou «Voltar» nas
+// sub-páginas), o seletor de mês ao centro nos ecrãs que navegam por mês, e o sino à direita. O
+// olho do modo discreto só chega quando houver gravação (P9): o modo discreto da conta já se
+// respeita nos valores.
+import { Pressable, Text, View } from "react-native";
+import { ChevronLeft } from "lucide-react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
+import { ROTAS_COM_MES, ROTAS_SUBPAGINA } from "../navegacao/abas";
+import { alvo, espaco, letra, useTema } from "../tema";
+import BotaoPerfil from "./BotaoPerfil";
+import SeletorMes from "./SeletorMes";
+import SinoNotificacoes from "./SinoNotificacoes";
+
+/** Altura do cabeçalho abaixo da zona segura (`--cabecalho-alt`: 44). */
+export const ALTURA_CABECALHO = 44;
+
+export default function CabecalhoApp({
+  rota,
+  aoVoltar,
+  irPara,
+}: {
+  /** Nome da rota atual em `app/(abas)/`. */
+  rota: string;
+  aoVoltar: () => void;
+  irPara: (rota: string) => void;
+}) {
+  const tema = useTema();
+  const { top } = useSafeAreaInsets();
+  const mes = useMesVisivelStore((s) => s.mes);
+  const setMes = useMesVisivelStore((s) => s.setMes);
+  const subpagina = ROTAS_SUBPAGINA.includes(rota);
+
+  return (
+    <View
+      style={{
+        height: ALTURA_CABECALHO + top,
+        paddingTop: top,
+        paddingHorizontal: espaco.margem,
+        flexDirection: "row",
+        alignItems: "center",
+        backgroundColor: tema.fundo,
+      }}
+    >
+      {/* Três colunas: as pontas dividem o que sobra, e o meio fica no meio. */}
+      <View style={{ flex: 1, flexDirection: "row", alignItems: "center" }}>
+        {subpagina ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Voltar"
+            onPress={aoVoltar}
+            style={{ minHeight: alvo, flexDirection: "row", alignItems: "center", marginLeft: -8 }}
+          >
+            <ChevronLeft size={22} color={tema.destaqueTexto} />
+            <Text style={{ color: tema.destaqueTexto, fontSize: letra.titulo, fontWeight: "500" }}>
+              Voltar
+            </Text>
+          </Pressable>
+        ) : (
+          <BotaoPerfil />
+        )}
+      </View>
+      {ROTAS_COM_MES.includes(rota) ? <SeletorMes mes={mes} aoMudar={setMes} compacto /> : null}
+      <View
+        style={{ flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "flex-end" }}
+      >
+        <SinoNotificacoes irPara={irPara} />
+      </View>
+    </View>
+  );
+}

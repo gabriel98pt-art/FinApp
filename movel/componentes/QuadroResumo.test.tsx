@@ -1,0 +1,98 @@
+import { fireEvent, render, screen } from "@testing-library/react-native";
+import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { useThemeStore } from "@partilhado/stores/themeStore";
+import { claro } from "../tema";
+import { VALOR_DISCRETO } from "./KpiCard";
+import { Kpis, NotaDoQuadro, ValorGrande } from "./QuadroResumo";
+
+beforeEach(() => {
+  useThemeStore.setState({ theme: "light" });
+  useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, modoDiscreto: false } });
+});
+
+describe("ValorGrande", () => {
+  it("parte o valor em símbolo, parte inteira e centavos, com o texto inteiro para o leitor de ecrã", async () => {
+    await render(<ValorGrande texto="€ 1.220,50" />);
+    expect(screen.getByLabelText("€ 1.220,50")).toBeTruthy();
+    expect(screen.getByText("€")).toBeTruthy();
+    expect(screen.getByText("1.220")).toBeTruthy();
+    expect(screen.getByText(",50")).toBeTruthy();
+  });
+
+  it("um valor que não é número mostra-se inteiro", async () => {
+    await render(<ValorGrande texto="Alimentação" />);
+    expect(screen.getByText("Alimentação")).toBeTruthy();
+  });
+
+  it("a cor do valor é a pedida", async () => {
+    await render(<ValorGrande texto="€ 1,00" cor={claro.verde} />);
+    expect(screen.getByText("1")).toHaveStyle({ color: claro.verde });
+  });
+
+  it("no modo discreto o valor não se vê nem se lê", async () => {
+    await render(<ValorGrande texto="€ 1.220,50" discreto />);
+    expect(screen.queryByText("1.220")).toBeNull();
+    expect(screen.getByText(VALOR_DISCRETO)).toBeTruthy();
+    expect(screen.getByLabelText("Valor oculto")).toBeTruthy();
+  });
+});
+
+describe("NotaDoQuadro", () => {
+  it("mostra o texto", async () => {
+    await render(<NotaDoQuadro>Receitas menos despesas</NotaDoQuadro>);
+    expect(screen.getByText("Receitas menos despesas")).toBeTruthy();
+  });
+});
+
+describe("Kpis", () => {
+  const kpis = [
+    { rotulo: "Total do mês", valor: "€ 100,00", sub: "inclui tudo", tom: "verde" as const },
+    { rotulo: "Maior fonte", valor: "€ 80,00" },
+    { rotulo: "vs junho", chave: "vs mês passado", valor: "+7%", sub: "era € 93,00" },
+  ];
+
+  it("sem escolha, o primeiro vai em destaque e os outros em linhas", async () => {
+    await render(<Kpis pagina="receitas" kpis={kpis} />);
+    expect(screen.getByLabelText("€ 100,00")).toBeTruthy();
+    expect(screen.getByText("inclui tudo")).toBeTruthy();
+    expect(screen.getByLabelText("Maior fonte: € 80,00")).toBeTruthy();
+    expect(screen.getByLabelText("vs junho: +7%")).toBeTruthy();
+  });
+
+  it("a escolha da pessoa (kpiDestaque) casa pela chave", async () => {
+    useCfgStore.setState({
+      cfg: { ...CONFIG_PADRAO, kpiDestaque: { receitas: "vs mês passado" } },
+    });
+    await render(<Kpis pagina="receitas" kpis={kpis} />);
+    expect(screen.getByLabelText("+7%")).toBeTruthy();
+    expect(screen.getByLabelText("Total do mês: € 100,00")).toBeTruthy();
+  });
+
+  it("uma chave que já não existe cai no primeiro", async () => {
+    useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, kpiDestaque: { receitas: "não existe" } } });
+    await render(<Kpis pagina="receitas" kpis={kpis} />);
+    expect(screen.getByLabelText("€ 100,00")).toBeTruthy();
+  });
+
+  it("modo discreto: nenhum valor nem detalhe aparece", async () => {
+    useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, modoDiscreto: true } });
+    await render(<Kpis pagina="receitas" kpis={kpis} />);
+    expect(screen.queryByText("1")).toBeNull();
+    expect(screen.queryByText("era € 93,00")).toBeNull();
+    expect(screen.getByLabelText("Maior fonte: valor oculto")).toBeTruthy();
+    expect(screen.getByText("Maior fonte")).toBeTruthy();
+  });
+
+  it("o destaque pode ser um botão", async () => {
+    const aoClicar = jest.fn();
+    await render(<Kpis kpis={[{ ...kpis[0], aoClicar }]} />);
+    await fireEvent.press(screen.getByRole("button"));
+    expect(aoClicar).toHaveBeenCalledTimes(1);
+  });
+
+  it("sem KPIs não desenha nada", async () => {
+    await render(<Kpis kpis={[]} />);
+    expect(screen.toJSON()).toBeNull();
+  });
+});

@@ -162,3 +162,28 @@ describe("ListaLancamentos", () => {
     });
   });
 });
+
+describe("ListaLancamentos só de leitura", () => {
+  it("sem ações não há «+» nem menu: a linha é só texto", async () => {
+    await render(
+      <ListaLancamentos
+        titulo="Lançamentos"
+        itens={[item(1)]}
+        carregado
+        tom="vermelho"
+        vazio="Nenhuma despesa"
+        vazioIcone={Receipt}
+        moeda="EUR"
+      />,
+    );
+    expect(screen.queryByLabelText("Registar")).toBeNull();
+    const linha = screen.getByLabelText(/^Compra 1, /);
+    expect(linha).not.toHaveProp("accessibilityRole", "button");
+    expect(screen.queryByText("Editar")).toBeNull();
+    // Tocar não abre menu nenhum.
+    fireEvent.press(linha);
+    expect(screen.queryByText("Apagar")).toBeNull();
+    // O total continua a ser o das linhas.
+    expect(screen.getByText("Total")).toBeTruthy();
+  });
+});

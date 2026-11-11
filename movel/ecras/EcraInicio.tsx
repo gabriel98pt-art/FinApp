@@ -1,0 +1,127 @@
+// Início (P3, só leitura): porte de `pages/Inicio.tsx`. O resumo do mês, o que falta pagar, as
+// maiores categorias e os últimos movimentos, todos calculados pelas funções partilhadas de
+// `src/utils` (nada de cálculo aqui). O «Perguntar ao Copiloto» chega com a P7.
+import { useMemo } from "react";
+import { Text } from "react-native";
+import { useDadosFatura } from "@partilhado/hooks/useDadosFatura";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import {
+  useDespesasFixasStore,
+  useDespesasStore,
+  useReceitasStore,
+  useTransferenciasStore,
+} from "@partilhado/stores/lancamentosStore";
+import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
+import { useParcelasStore } from "@partilhado/stores/parcelasStore";
+import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
+import { aPagarEsteMes } from "@partilhado/utils/cartoes-e-parcelas/compromissos";
+import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
+import { hojeIso, mesAtual } from "@partilhado/utils/lancamentos/calculos";
+import { despesaPorCategoriaRegistradaMes } from "@partilhado/utils/lancamentos/despesaPorCategoria";
+import { resultadoDoMes } from "@partilhado/utils/lancamentos/resumoMensal";
+import { transacoesDoMes } from "@partilhado/utils/lancamentos/transacoes";
+import { statusOrcamentoMes } from "@partilhado/utils/planeamento/orcamento";
+import AvisoDados from "../componentes/AvisoDados";
+import Pagina from "../componentes/Pagina";
+import { irPara } from "../navegacao/irPara";
+import { letra, useTema } from "../tema";
+import APagarEsteMes from "./inicio/APagarEsteMes";
+import AvisoOrcamento from "./inicio/AvisoOrcamento";
+import OndeFoiODinheiro from "./inicio/OndeFoiODinheiro";
+import ResultadoDoMes from "./inicio/ResultadoDoMes";
+import UltimosMovimentos, { QUANTOS_MOVIMENTOS } from "./inicio/UltimosMovimentos";
+
+export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
+  const tema = useTema();
+  const cfg = useCfgStore((s) => s.cfg);
+  const receitas = useReceitasStore((s) => s.itens);
+  const despesas = useDespesasStore((s) => s.itens);
+  const despesasFixas = useDespesasFixasStore((s) => s.itens);
+  const transferencias = useTransferenciasStore((s) => s.itens);
+  const parcelas = useParcelasStore((s) => s.itens);
+  const veiculo = useVeiculoStore((s) => s.dados);
+  const dadosFatura = useDadosFatura();
+  // Início só soma: se um domínio não sincronizou, o total pode estar incompleto e um «€ 0,00» lê-se
+  // como «não tem nada». Cada domínio avisa aqui, acima dos números.
+  const erroDados = [
+    useReceitasStore((s) => s.erro),
+    useDespesasStore((s) => s.erro),
+    useDespesasFixasStore((s) => s.erro),
+    useParcelasStore((s) => s.erro),
+    useVeiculoStore((s) => s.erro),
+  ].some(Boolean);
+
+  // O mês exibido vem do seletor do cabeçalho; `mesReal` é o de hoje e NÃO segue a navegação: é
+  // ele que decide se uma fixa ou parcela do mês corrente só conta depois de paga.
+  const mes = useMesVisivelStore((s) => s.mes);
+  const mesReal = mesAtual();
+  const hoje = hojeIso();
+
+  const resumo = useMemo(
+    () => resultadoDoMes(receitas, despesas, despesasFixas, veiculo, mes, mesReal, hoje),
+    [receitas, despesas, despesasFixas, veiculo, mes, mesReal, hoje],
+  );
+  const status = useMemo(
+    () => statusOrcamentoMes(despesas, parcelas, cfg.orcamentos, mes, mesReal, hoje),
+    [despesas, parcelas, cfg.orcamentos, mes, mesReal, hoje],
+  );
+  const aPagar = useMemo(
+    () => aPagarEsteMes(dadosFatura, cfg, mesReal, hoje),
+    [dadosFatura, cfg, mesReal, hoje],
+  );
+  const fatias = useMemo(
+    () => despesaPorCategoriaRegistradaMes(despesas, despesasFixas, veiculo, mes, mesReal, hoje),
+    [despesas, despesasFixas, veiculo, mes, mesReal, hoje],
+  );
+  const movimentos = useMemo(
+    () =>
+      transacoesDoMes(
+        { receitas, despesasCorrentes: despesas, despesasFixas, parcelas, transferencias, veiculo },
+        mes,
+        mesReal,
+        hoje,
+        (id) => nomeAtualDoMetodo(cfg, id),
+      ).slice(0, QUANTOS_MOVIMENTOS),
+    [receitas, despesas, despesasFixas, parcelas, transferencias, veiculo, mes, mesReal, hoje, cfg],
+  );
+
+  return (
+    <Pagina titulo="Início" tituloVisivel={false} style={{ paddingBottom: recuo }}>
+      {erroDados && <AvisoDados mensagem="Alguns dados não sincronizaram" />}
+      {resumo.receitas === 0 && resumo.despesas === 0 && !erroDados && (
+        <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+          Ainda não registou nada neste mês.
+        </Text>
+      )}
+      <AvisoOrcamento status={status} aoAbrir={() => irPara("planeamento")} />
+      <ResultadoDoMes
+        receitas={resumo.receitas}
+        despesas={resumo.despesas}
+        moeda={cfg.currency}
+        discreto={cfg.modoDiscreto}
+        aoAbrirReceitas={() => irPara("receitas")}
+        aoAbrirDespesas={() => irPara("despesas")}
+      />
+      <APagarEsteMes
+        vencimentos={aPagar.vencimentos}
+        total={aPagar.total}
+        moeda={cfg.currency}
+        hoje={hoje}
+        discreto={cfg.modoDiscreto}
+        aoVerTodos={() => irPara("planeamento")}
+      />
+      <OndeFoiODinheiro
+        fatias={fatias}
+        moeda={cfg.currency}
+        mes={mes}
+        discreto={cfg.modoDiscreto}
+      />
+      <UltimosMovimentos
+        movimentos={movimentos}
+        moeda={cfg.currency}
+        discreto={cfg.modoDiscreto}
+        aoVerTodos={() => irPara("cartoes")}
+      />
+    </Pagina>
+  );
+}

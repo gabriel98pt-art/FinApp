@@ -1,0 +1,155 @@
+import { useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import type { Currency, YearMonth } from "@partilhado/types";
+import type { FatiaCategoria } from "@partilhado/utils/lancamentos/despesaPorCategoria";
+import { formatMoney } from "@partilhado/utils/dinheiro/money";
+import { numeros } from "../../componentes/base";
+import BottomSheet from "../../componentes/BottomSheet";
+import CategoriaBolha from "../../componentes/CategoriaBolha";
+import { VALOR_DISCRETO } from "../../componentes/KpiCard";
+import Segmentado from "../../componentes/Segmentado";
+import { rotuloMes } from "@partilhado/utils/lancamentos/calculos";
+import { raio, letra, espaco, useTema } from "../../tema";
+import SecaoInicio from "./SecaoInicio";
+
+/** Quantas categorias se mostram no cartão; as restantes vêm em «Ver todas». */
+export const QUANTAS_CATEGORIAS = 4;
+
+type OrdemFatias = "maiorValor" | "menorValor" | "nome";
+const ORDENS = [
+  { valor: "maiorValor", rotulo: "Maior valor" },
+  { valor: "menorValor", rotulo: "Menor valor" },
+  { valor: "nome", rotulo: "Nome" },
+] as const;
+
+/** A ordem da folha «Despesas por categoria» (a mesma da web). */
+export function ordenarFatias(fatias: FatiaCategoria[], ordem: OrdemFatias): FatiaCategoria[] {
+  return [...fatias].sort((a, b) => {
+    if (ordem === "nome") return a.categoria.localeCompare(b.categoria, "pt");
+    if (ordem === "menorValor") return a.valor - b.valor;
+    return b.valor - a.valor;
+  });
+}
+
+/** «Categorias»: as maiores categorias de despesa do mês (porte de `OndeFoiODinheiro`). A fonte é
+ *  a mesma da web (fluxo de caixa, `despesaPorCategoriaRegistradaMes`); «Ver todas» abre a folha com
+ *  a lista completa. A barra de cada linha é proporcional à MAIOR categoria, não ao total: é isso
+ *  que as faz comparáveis entre si. Valores sensíveis: ocultos no modo discreto. */
+export default function OndeFoiODinheiro({
+  fatias,
+  moeda,
+  mes,
+  discreto,
+}: {
+  fatias: FatiaCategoria[];
+  moeda: Currency;
+  mes: YearMonth;
+  discreto: boolean;
+}) {
+  const tema = useTema();
+  const [aberta, setAberta] = useState(false);
+  const [ordem, setOrdem] = useState<OrdemFatias>("maiorValor");
+  if (fatias.length === 0) return null;
+
+  const maiores = ordenarFatias(fatias, "maiorValor").slice(0, QUANTAS_CATEGORIAS);
+  const maior = maiores[0].valor;
+  const dinheiro = (v: number) => (discreto ? VALOR_DISCRETO : formatMoney(v, moeda));
+
+  return (
+    <SecaoInicio titulo="Categorias" verTodos="Ver todas" aoVerTodos={() => setAberta(true)}>
+      {maiores.map((f, i) => (
+        <View
+          key={f.categoria}
+          accessible
+          accessibilityLabel={`${f.categoria}, ${f.pct}%, ${discreto ? "valor oculto" : dinheiro(f.valor)}`}
+          style={{
+            paddingTop: 10,
+            paddingBottom: 11,
+            borderTopWidth: i > 0 ? 1 : 0,
+            borderTopColor: tema.separador,
+          }}
+        >
+          <View style={{ flexDirection: "row", alignItems: "baseline", gap: espaco.medio }}>
+            <Text numberOfLines={1} style={{ flex: 1, color: tema.texto, fontSize: letra.titulo }}>
+              {f.categoria}
+            </Text>
+            <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}>
+              {f.pct}%
+            </Text>
+            <Text
+              style={{
+                minWidth: 78,
+                textAlign: "right",
+                color: tema.texto,
+                fontSize: letra.titulo,
+                fontWeight: "600",
+                ...numeros,
+              }}
+            >
+              {dinheiro(f.valor)}
+            </Text>
+          </View>
+          <View
+            style={{
+              height: 3,
+              marginTop: 9,
+              borderRadius: raio.capsula,
+              backgroundColor: tema.superficie2,
+              overflow: "hidden",
+            }}
+          >
+            <View
+              style={{
+                width: `${maior > 0 ? (f.valor / maior) * 100 : 0}%`,
+                height: "100%",
+                borderRadius: raio.capsula,
+                backgroundColor: tema.destaque,
+              }}
+            />
+          </View>
+        </View>
+      ))}
+
+      <BottomSheet
+        aberta={aberta}
+        aoFechar={() => setAberta(false)}
+        titulo="Despesas por categoria"
+        tamanho="grande"
+      >
+        <View style={{ gap: espaco.bloco, paddingBottom: espaco.secao }}>
+          <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{rotuloMes(mes)}</Text>
+          <Segmentado rotulo="Ordenar por" opcoes={ORDENS} valor={ordem} aoMudar={setOrdem} />
+          {ordenarFatias(fatias, ordem).map((f) => (
+            <Pressable
+              key={f.categoria}
+              accessible
+              accessibilityLabel={`${f.categoria}, ${f.pct}%, ${discreto ? "valor oculto" : dinheiro(f.valor)}`}
+              style={{
+                minHeight: 44,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: espaco.bloco,
+              }}
+            >
+              <CategoriaBolha categoria={f.categoria} tamanho={28} />
+              <Text
+                numberOfLines={1}
+                style={{ flex: 1, color: tema.texto, fontSize: letra.titulo }}
+              >
+                {f.categoria}
+              </Text>
+              <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}>
+                {f.pct}%
+              </Text>
+              <Text
+                style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "600", ...numeros }}
+              >
+                {dinheiro(f.valor)}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      </BottomSheet>
+    </SecaoInicio>
+  );
+}

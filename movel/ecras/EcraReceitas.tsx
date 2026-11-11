@@ -1,0 +1,121 @@
+// Receitas (P3, só leitura): porte de `pages/Receitas.tsx`. Os quadros vêm de `kpisDeReceitas`
+// (a mesma conta da web) e a lista é a de `ListaLancamentos`, sem menu nem «+»: editar, apagar e
+// registar chegam na P4.
+import { useState } from "react";
+import { TrendingUp } from "lucide-react-native";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { useReceitasStore } from "@partilhado/stores/lancamentosStore";
+import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
+import {
+  indiceDaSemana,
+  rotuloDaSemana,
+  semanasDoMes,
+} from "@partilhado/utils/datas-e-semanas/semanas";
+import { formatMoney } from "@partilhado/utils/dinheiro/money";
+import { hojeIso, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
+import { kpisDeReceitas } from "@partilhado/utils/lancamentos/kpisDeLista";
+import { compararPorOrdem, ordemPorData, type Ordem } from "@partilhado/utils/lancamentos/ordem";
+import ListaLancamentos from "../componentes/ListaLancamentos";
+import Pagina from "../componentes/Pagina";
+import { Kpis } from "../componentes/QuadroResumo";
+import SeletorOrdem from "../componentes/SeletorOrdem";
+import SeletorVisao, { type Visao } from "../componentes/SeletorVisao";
+import { espaco } from "../tema";
+import CabecalhoSecao from "./CabecalhoSecao";
+import { kpiContraMesAnterior, kpiMedia } from "./textosKpi";
+import { View } from "react-native";
+
+export default function EcraReceitas({ recuo = 0 }: { recuo?: number }) {
+  const moeda = useCfgStore((s) => s.cfg.currency);
+  const diaInicioSemana = useCfgStore((s) => s.cfg.diaInicioSemana);
+  const itens = useReceitasStore((s) => s.itens);
+  const carregado = useReceitasStore((s) => s.carregado);
+  const erro = useReceitasStore((s) => s.erro);
+  const mes = useMesVisivelStore((s) => s.mes);
+
+  // Nenhum dos dois persiste: sair do ecrã volta a «Mais recentes» e a «Mês».
+  const [ordem, setOrdem] = useState<Ordem>("recentes");
+  const [visao, setVisao] = useState<Visao>("mes");
+
+  const hoje = hojeIso();
+  // Trocar de mês reposiciona na semana de hoje (ou na ponta mais perto dela).
+  const semanas = semanasDoMes(mes, diaInicioSemana);
+  const idxPadrao = indiceDaSemana(semanas, hoje);
+  const [semanaIdx, setSemanaIdx] = useState(idxPadrao);
+  const [mesDaSemana, setMesDaSemana] = useState(mes);
+  if (mesDaSemana !== mes) {
+    setMesDaSemana(mes);
+    setSemanaIdx(idxPadrao);
+  }
+  const semana = semanas[Math.min(semanaIdx, semanas.length - 1)];
+  const porSemana = visao === "semana" && semana !== undefined;
+  const k = kpisDeReceitas(itens, mes, porSemana ? semana : undefined);
+
+  return (
+    <Pagina titulo="Receitas" style={{ paddingBottom: recuo }}>
+      <Kpis
+        pagina="receitas"
+        kpis={[
+          {
+            rotulo: porSemana ? "Total da semana" : "Total do mês",
+            chave: "Total do mês",
+            valor: formatMoney(porSemana ? k.totalPeriodo : k.totalMes, moeda),
+            sub: porSemana && semana ? rotuloDaSemana(semana) : undefined,
+            tom: "verde",
+          },
+          {
+            rotulo: "Maior fonte",
+            valor: k.maiorFonte ? formatMoney(k.maiorFonte.valor, moeda) : "—",
+            sub: k.maiorFonte
+              ? `${k.maiorFonte.nome} · ${k.maiorFonte.pct}%`
+              : "sem receitas no mês",
+          },
+          // Do lado da receita, subir é bom.
+          kpiContraMesAnterior({ ...k, moeda, subir: "bom" }),
+          kpiMedia(k.media, moeda),
+        ]}
+      />
+
+      <View style={{ gap: espaco.bloco }}>
+        <CabecalhoSecao titulo="Lançamentos">
+          <SeletorOrdem valor={ordem} aoMudar={setOrdem} />
+        </CabecalhoSecao>
+        <SeletorVisao
+          valor={visao}
+          aoMudar={setVisao}
+          semanas={semanas}
+          semanaIdx={semanaIdx}
+          aoMudarSemana={setSemanaIdx}
+        />
+        <ListaLancamentos
+          // Trocar de mês, de ordem ou de semana remonta a lista e volta à primeira página.
+          key={`${mes}-${ordem}-${visao}-${semanaIdx}`}
+          itens={[...k.doPeriodo].sort(compararPorOrdem(ordem)).map((r) => ({
+            id: r.id,
+            descricao: r.descricao,
+            valor: r.valor,
+            data: r.data,
+            etiqueta: r.nota ? `${r.fonte} · ${r.nota}` : r.fonte,
+            categoria: r.fonte,
+          }))}
+          carregado={carregado}
+          erro={erro}
+          agruparPorDia={ordemPorData(ordem)}
+          tom="verde"
+          moeda={moeda}
+          rotuloTotal={
+            porSemana && semana ? `Total ${rotuloDaSemana(semana)}` : `Total ${rotuloMes(mes)}`
+          }
+          total={k.totalPeriodo}
+          vazio={
+            porSemana && semana
+              ? `Nenhuma receita em ${rotuloDaSemana(semana)}`
+              : `Nenhuma receita em ${rotuloMes(mes)}`
+          }
+          vazioSub="Toque em + para registar."
+          vazioIcone={TrendingUp}
+        />
+      </View>
+    </Pagina>
+  );
+}

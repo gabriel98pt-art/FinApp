@@ -23,20 +23,25 @@ function blockListDa(variante: string | undefined): RegExp[] {
 const bloqueia = (lista: RegExp[], ficheiro: string) =>
   lista.some((r) => r.test(path.resolve(__dirname, ficheiro)));
 
-describe("metro.config: vitrine fora da produção", () => {
-  it("na produção bloqueia a rota e a pasta da vitrine, e só elas", () => {
+describe("metro.config: vitrine e ecrã de prova fora da produção", () => {
+  it("na produção bloqueia as rotas e as pastas da vitrine e da prova, e só elas", () => {
     const lista = blockListDa("production");
     expect(bloqueia(lista, "app/vitrine.tsx")).toBe(true);
     expect(bloqueia(lista, "dev/vitrine/indice.tsx")).toBe(true);
-    expect(bloqueia(lista, "app/index.tsx")).toBe(false);
+    expect(bloqueia(lista, "app/prova.tsx")).toBe(true);
+    expect(bloqueia(lista, "prova/EcraProva.tsx")).toBe(true);
+    expect(bloqueia(lista, "app/(abas)/index.tsx")).toBe(false);
+    expect(bloqueia(lista, "ecras/EcraCaixaDeSaida.tsx")).toBe(false);
     expect(bloqueia(lista, "componentes/Botao.tsx")).toBe(false);
   });
 
-  it("em development (ou sem variante) a vitrine existe", () => {
+  it("em development (ou sem variante) existem", () => {
     for (const variante of ["development", undefined]) {
       const lista = blockListDa(variante);
       expect(bloqueia(lista, "app/vitrine.tsx")).toBe(false);
       expect(bloqueia(lista, "dev/vitrine/indice.tsx")).toBe(false);
+      expect(bloqueia(lista, "app/prova.tsx")).toBe(false);
+      expect(bloqueia(lista, "prova/EcraProva.tsx")).toBe(false);
     }
   });
 });

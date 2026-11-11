@@ -20,3 +20,9 @@ jest.mock("react-native-screens", () => {
     ScreenStackItem: caixa,
   };
 });
+
+// O expo-router real não corre no jest (módulos ESM da navegação). Só interessa o `router`
+// imperativo; cada teste que precise de mais declara o seu `jest.mock("expo-router")`.
+jest.mock("expo-router", () => ({
+  router: { navigate: jest.fn(), push: jest.fn(), back: jest.fn(), replace: jest.fn() },
+}));

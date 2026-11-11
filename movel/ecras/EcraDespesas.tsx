@@ -1,0 +1,304 @@
+// Despesas (P3, só leitura): porte de `pages/Despesas.tsx`. As abas Correntes e Fixas; os quadros
+// vêm de `kpisDeDespesas` (a mesma conta da web). Editar, apagar, registar e marcar uma fixa como
+// paga chegam na P4: aqui o selo Pago ou A pagar só mostra o estado.
+import { useMemo, useState } from "react";
+import { Text, View } from "react-native";
+import { Repeat, RotateCw, TrendingDown } from "lucide-react-native";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { useDespesasFixasStore, useDespesasStore } from "@partilhado/stores/lancamentosStore";
+import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
+import { useParcelasStore } from "@partilhado/stores/parcelasStore";
+import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
+import { fixaAtivaNoMes, fixaEfetivamentePaga } from "@partilhado/utils/cartoes-e-parcelas/fatura";
+import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
+import {
+  indiceDaSemana,
+  rotuloDaSemana,
+  semanasDoMes,
+} from "@partilhado/utils/datas-e-semanas/semanas";
+import { formatMoney, semQuebra } from "@partilhado/utils/dinheiro/money";
+import { hojeIso, mesAtual, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
+import { kpisDeDespesas } from "@partilhado/utils/lancamentos/kpisDeLista";
+import { compararPorOrdem, ordemPorData, type Ordem } from "@partilhado/utils/lancamentos/ordem";
+import { liquidoDaDespesa } from "@partilhado/utils/lancamentos/reembolsos";
+import AvisoDados from "../componentes/AvisoDados";
+import { estiloVidro, numeros } from "../componentes/base";
+import EstadoVazio from "../componentes/EstadoVazio";
+import ListaLancamentos from "../componentes/ListaLancamentos";
+import Pagina from "../componentes/Pagina";
+import { Kpis } from "../componentes/QuadroResumo";
+import Segmentado from "../componentes/Segmentado";
+import SeletorOrdem from "../componentes/SeletorOrdem";
+import SeletorVisao, { type Visao } from "../componentes/SeletorVisao";
+import { espaco, letra, raio, useTema } from "../tema";
+import CabecalhoSecao from "./CabecalhoSecao";
+import { kpiContraMesAnterior, kpiMedia } from "./textosKpi";
+
+type Aba = "correntes" | "fixas";
+const ABAS = [
+  { valor: "correntes", rotulo: "Correntes" },
+  { valor: "fixas", rotulo: "Fixas" },
+] as const;
+
+export default function EcraDespesas({ recuo = 0 }: { recuo?: number }) {
+  const tema = useTema();
+  const cfg = useCfgStore((s) => s.cfg);
+  const moeda = cfg.currency;
+  const itens = useDespesasStore((s) => s.itens);
+  const carregado = useDespesasStore((s) => s.carregado);
+  const erroDespesas = useDespesasStore((s) => s.erro);
+  const erroFixas = useDespesasFixasStore((s) => s.erro);
+  const despesasFixas = useDespesasFixasStore((s) => s.itens);
+  const parcelas = useParcelasStore((s) => s.itens);
+  const veiculo = useVeiculoStore((s) => s.dados);
+  const mes = useMesVisivelStore((s) => s.mes);
+  const mesReal = mesAtual();
+  const hoje = hojeIso();
+
+  const [aba, setAba] = useState<Aba>("correntes");
+  const [ordem, setOrdem] = useState<Ordem>("recentes");
+  const [visao, setVisao] = useState<Visao>("mes");
+
+  // Já nasce na semana de hoje, e trocar de mês reposiciona-a (ver `indiceDaSemana`).
+  const semanas = semanasDoMes(mes, cfg.diaInicioSemana);
+  const idxPadrao = indiceDaSemana(semanas, hoje);
+  const [semanaIdx, setSemanaIdx] = useState(idxPadrao);
+  const [mesDaSemana, setMesDaSemana] = useState(mes);
+  if (mesDaSemana !== mes) {
+    setMesDaSemana(mes);
+    setSemanaIdx(idxPadrao);
+  }
+  const semana = semanas[Math.min(semanaIdx, semanas.length - 1)];
+  // O primeiro número só fala da semana na aba Correntes, onde vive o alternador Mês e Semana.
+  const porSemana = aba === "correntes" && visao === "semana" && semana !== undefined;
+
+  const k = useMemo(
+    () =>
+      kpisDeDespesas({
+        despesas: itens,
+        despesasFixas,
+        parcelas,
+        veiculo,
+        orcamentos: cfg.orcamentos,
+        mes,
+        mesReal,
+        hoje,
+        semana: porSemana ? semana : undefined,
+      }),
+    [
+      itens,
+      despesasFixas,
+      parcelas,
+      veiculo,
+      cfg.orcamentos,
+      mes,
+      mesReal,
+      hoje,
+      porSemana,
+      semana,
+    ],
+  );
+  const fixasVisiveis = despesasFixas.filter((f) => fixaAtivaNoMes(f, mes));
+
+  const tomMaior =
+    k.tetoMaiorCategoria === "estourou"
+      ? "vermelho"
+      : k.tetoMaiorCategoria === "perto"
+        ? "amarelo"
+        : "neutro";
+
+  return (
+    <Pagina titulo="Despesas" style={{ paddingBottom: recuo }}>
+      <Kpis
+        pagina="despesas"
+        kpis={[
+          {
+            rotulo: porSemana ? "Total da semana" : "Total do mês",
+            chave: "Total do mês",
+            valor: formatMoney(k.totalKpi, moeda),
+            // O cartão soma quatro coisas (correntes, fixas, parcelas e veículo) e o rodapé da
+            // lista só as correntes: o sub diz o que entra.
+            sub: porSemana && semana ? rotuloDaSemana(semana) : "inclui fixas, parcelas e veículo",
+            tom: "vermelho",
+          },
+          {
+            rotulo: "Maior categoria",
+            valor: k.maiorCategoria ? formatMoney(k.maiorCategoria.valor, moeda) : "—",
+            sub: k.maiorCategoria
+              ? `${k.maiorCategoria.categoria}${
+                  k.tetoMaiorCategoria === "estourou"
+                    ? " — estourou o teto"
+                    : k.tetoMaiorCategoria === "perto"
+                      ? " — perto do teto"
+                      : ""
+                }`
+              : undefined,
+            tom: tomMaior,
+          },
+          // Aqui subir é mau: o verde e o vermelho são o contrário do cartão de Receitas.
+          kpiContraMesAnterior({ ...k, totalMes: k.totalDoMes, moeda, subir: "mau" }),
+          kpiMedia(k.media, moeda),
+        ]}
+      />
+
+      <Segmentado rotulo="Despesas" opcoes={ABAS} valor={aba} aoMudar={setAba} />
+
+      {aba === "correntes" && (
+        <View style={{ gap: espaco.bloco }}>
+          <CabecalhoSecao titulo="Movimentos">
+            <SeletorOrdem valor={ordem} aoMudar={setOrdem} />
+          </CabecalhoSecao>
+          <SeletorVisao
+            valor={visao}
+            aoMudar={setVisao}
+            semanas={semanas}
+            semanaIdx={semanaIdx}
+            aoMudarSemana={setSemanaIdx}
+          />
+          <ListaLancamentos
+            key={`${mes}-${ordem}-${visao}-${semanaIdx}`}
+            agruparPorDia={ordemPorData(ordem)}
+            itens={[...k.doPeriodo].sort(compararPorOrdem(ordem)).map((d) => {
+              // O líquido conta contra o mês INTEIRO e não contra o período: na visão por
+              // semana o reembolso costuma cair noutra semana que não a do jantar.
+              const liq = liquidoDaDespesa(d, itens);
+              return {
+                id: d.id,
+                descricao: d.descricao,
+                valor: d.valor,
+                data: d.data,
+                etiqueta: d.nota ? `${d.categoria} · ${d.nota}` : d.categoria,
+                categoria: d.categoria,
+                foraDoTotal: !k.contamNosTotais.has(d.id),
+                sub: liq.temReembolso
+                  ? `${formatMoney(liq.bruto, moeda)} − ${formatMoney(liq.reembolsado, moeda)} reembolsado = ${formatMoney(liq.liquido, moeda)} líquido`
+                  : undefined,
+              };
+            })}
+            carregado={carregado}
+            erro={erroDespesas}
+            tom="vermelho"
+            moeda={moeda}
+            // Soma só das despesas do dia a dia do período: não é o «Total do mês» de cima, que
+            // soma também fixas, parcelas e veículo.
+            rotuloTotal={
+              visao === "semana" && semana
+                ? `Soma das despesas do dia a dia · ${rotuloDaSemana(semana)}`
+                : `Soma das despesas do dia a dia · ${rotuloMes(mes)}`
+            }
+            total={k.totalLista}
+            vazio={
+              visao === "semana" && semana
+                ? `Nenhuma despesa em ${rotuloDaSemana(semana)}`
+                : `Nenhuma despesa em ${rotuloMes(mes)}`
+            }
+            vazioSub="Toque em + para registar."
+            vazioIcone={TrendingDown}
+          />
+        </View>
+      )}
+
+      {aba === "fixas" && (
+        <View style={{ gap: espaco.bloco }}>
+          <CabecalhoSecao titulo="Despesas fixas" />
+          <View
+            style={[
+              estiloVidro(tema),
+              { paddingHorizontal: espaco.margem, paddingVertical: espaco.medio },
+            ]}
+          >
+            {erroFixas && <AvisoDados />}
+            {fixasVisiveis.length === 0 && !erroFixas ? (
+              <EstadoVazio
+                Icone={Repeat}
+                mensagem={
+                  despesasFixas.length === 0
+                    ? "Nenhuma despesa fixa ainda"
+                    : `Nenhuma despesa fixa em ${rotuloMes(mes)}`
+                }
+                sub={
+                  despesasFixas.length === 0
+                    ? "Toque em + para registar."
+                    : "As já criadas começam ou terminam em outros meses."
+                }
+              />
+            ) : (
+              fixasVisiveis.map((f, i) => {
+                // Débito automático paga sozinho a partir do dia de vencimento.
+                const paga = fixaEfetivamentePaga(f, mes, mesReal, hoje);
+                const detalhe = [
+                  f.categoria,
+                  f.nota,
+                  f.contaCartao ? nomeAtualDoMetodo(cfg, f.contaCartao) : null,
+                  f.diaVencimento ? `dia ${f.diaVencimento}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
+                const valor = formatMoney(f.valor, moeda);
+                return (
+                  <View
+                    key={f.id}
+                    accessible
+                    accessibilityLabel={`${f.descricao}, ${detalhe}${f.autoDebit ? ", débito direto" : ""}, ${valor}, ${paga ? "pago" : "a pagar"}`}
+                    style={{
+                      minHeight: 54,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 10,
+                      borderTopWidth: i > 0 ? 1 : 0,
+                      borderTopColor: tema.separador,
+                    }}
+                  >
+                    <View style={{ flex: 1, gap: 1 }}>
+                      <Text
+                        style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "500" }}
+                      >
+                        {f.descricao}
+                      </Text>
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                        <Text
+                          style={{ flexShrink: 1, color: tema.textoSuave, fontSize: letra.rotulo }}
+                        >
+                          {detalhe}
+                        </Text>
+                        {f.autoDebit && <RotateCw size={12} color={tema.textoSuave} />}
+                      </View>
+                    </View>
+                    <Text
+                      style={{
+                        color: tema.texto,
+                        fontSize: letra.titulo,
+                        fontWeight: "600",
+                        ...numeros,
+                      }}
+                    >
+                      {semQuebra(valor)}
+                    </Text>
+                    <View
+                      style={{
+                        paddingHorizontal: 10,
+                        paddingVertical: 4,
+                        borderRadius: raio.capsula,
+                        backgroundColor: paga ? tema.suaveVerde : tema.suaveAmarelo,
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: letra.micro,
+                          fontWeight: "700",
+                          color: paga ? tema.verde : tema.amarelo,
+                        }}
+                      >
+                        {paga ? "✓ Pago" : "◷ A pagar"}
+                      </Text>
+                    </View>
+                  </View>
+                );
+              })
+            )}
+          </View>
+        </View>
+      )}
+    </Pagina>
+  );
+}

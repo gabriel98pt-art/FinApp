@@ -2,10 +2,19 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { limparEspelhos } from "../sessao/espelhos";
 import { useSyncEstadoStore } from "../sessao/syncEstado";
+import { irPara } from "../navegacao/irPara";
 import FaixaSync from "./FaixaSync";
+
+const mockCaixa = { pendentes: 0, quarentena: [] as unknown[] };
+jest.mock("../sessao/useCaixaDeSaida", () => ({
+  useCaixaDeSaida: () => ({ uid: "A", ...mockCaixa }),
+}));
+jest.mock("../navegacao/irPara", () => ({ irPara: jest.fn() }));
 
 describe("FaixaSync", () => {
   beforeEach(() => {
+    mockCaixa.pendentes = 0;
+    mockCaixa.quarentena = [];
     limparEspelhos();
     useSyncEstadoStore.setState({ ligado: true });
   });
@@ -32,5 +41,42 @@ describe("FaixaSync", () => {
     await act(async () => useSyncEstadoStore.setState({ ligado: false }));
     expect(screen.getByText("Sem ligação. Os dados são os do último acesso.")).toBeTruthy();
     expect(screen.queryByText("Tentar novamente")).toBeNull();
+  });
+
+  describe("caixa de saída", () => {
+    beforeEach(async () => {
+      await act(async () => useCfgStore.setState({ carregado: true }));
+    });
+
+    it("mostra quantos registos faltam enviar e leva à Caixa de saída", async () => {
+      mockCaixa.pendentes = 3;
+      await render(<FaixaSync />);
+      expect(screen.getByText("3 registos por enviar")).toBeTruthy();
+      expect(screen.queryByText(/recusado/)).toBeNull();
+      await fireEvent.press(screen.getByText("Ver"));
+      expect(irPara).toHaveBeenCalledWith("caixa");
+    });
+
+    it("mostra o que o servidor recusou, no singular e no plural", async () => {
+      mockCaixa.quarentena = [{}];
+      const { rerender } = await render(<FaixaSync />);
+      expect(screen.getByText("1 registo recusado pelo servidor")).toBeTruthy();
+      mockCaixa.quarentena = [{}, {}];
+      await rerender(<FaixaSync />);
+      expect(screen.getByText("2 registos recusados pelo servidor")).toBeTruthy();
+    });
+
+    it("com tudo enviado e a sincronização em dia não aparece nada", async () => {
+      await render(<FaixaSync />);
+      expect(screen.queryByRole("alert")).toBeNull();
+    });
+
+    it("convive com o aviso de sincronização", async () => {
+      mockCaixa.pendentes = 1;
+      await render(<FaixaSync />);
+      await act(async () => useSyncEstadoStore.setState({ ligado: false }));
+      expect(screen.getByText("Sem ligação. Os dados são os do último acesso.")).toBeTruthy();
+      expect(screen.getByText("1 registo por enviar")).toBeTruthy();
+    });
   });
 });

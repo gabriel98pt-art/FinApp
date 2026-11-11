@@ -1,0 +1,96 @@
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { sair } from "@partilhado/services/authService";
+import { useAuthStore } from "@partilhado/stores/authStore";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
+import { mostrarToast } from "@partilhado/stores/toastStore";
+import { confirmarAcao } from "./ConfirmarAcao";
+import BotaoPerfil, { perguntaDeSair } from "./BotaoPerfil";
+
+jest.mock("@partilhado/services/authService", () => ({
+  sair: jest.fn(async () => {}),
+  observarSessao: jest.fn(),
+  mensagemDeErroAuth: () => "Não foi possível concluir. Tente de novo.",
+}));
+jest.mock("@partilhado/stores/toastStore", () => ({ mostrarToast: jest.fn() }));
+jest.mock("./ConfirmarAcao", () => ({ confirmarAcao: jest.fn() }));
+const mockPendentes = { n: 0 };
+jest.mock("../sessao/useCaixaDeSaida", () => ({
+  useCaixaDeSaida: () => ({ uid: "A", pendentes: mockPendentes.n, quarentena: [] }),
+}));
+
+let aoFicarFechada: (() => void) | undefined;
+jest.mock("./BottomSheet", () => {
+  const { View } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: (p: { aberta: boolean; children: unknown; aoFicarFechada?: () => void }) => {
+      aoFicarFechada = p.aoFicarFechada;
+      return p.aberta ? <View>{p.children as never}</View> : null;
+    },
+  };
+});
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockPendentes.n = 0;
+  useAuthStore.setState({ status: "autenticado", sessao: { uid: "A", email: "ana@exemplo.pt" } });
+  useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, nome: "Ana", foto: "" } });
+});
+
+describe("perguntaDeSair", () => {
+  it("sem pacotes por enviar é só a pergunta", () => {
+    expect(perguntaDeSair(0)).toBe("Sair da conta?");
+  });
+  it("com pacotes avisa quantos e que ficam guardados", () => {
+    expect(perguntaDeSair(1)).toContain("1 registo por enviar");
+    expect(perguntaDeSair(3)).toContain("3 registos por enviar");
+    expect(perguntaDeSair(3)).toContain("Ficam guardados no telemóvel");
+  });
+});
+
+describe("BotaoPerfil", () => {
+  it("o botão diz de quem é o perfil e tem 44 de alvo", async () => {
+    await render(<BotaoPerfil />);
+    expect(screen.getByLabelText("Perfil de Ana")).toHaveStyle({ width: 44, height: 44 });
+  });
+
+  it("a folha mostra o nome e o e-mail", async () => {
+    await render(<BotaoPerfil />);
+    await fireEvent.press(screen.getByLabelText("Perfil de Ana"));
+    expect(screen.getByText("ana@exemplo.pt")).toBeTruthy();
+    expect(screen.getByText("Ana")).toBeTruthy();
+  });
+
+  it("sair pergunta primeiro, só depois de a folha fechar, e sai se confirmar", async () => {
+    jest.mocked(confirmarAcao).mockResolvedValue(true);
+    await render(<BotaoPerfil />);
+    await fireEvent.press(screen.getByLabelText("Perfil de Ana"));
+    await fireEvent.press(screen.getByText("Sair"));
+    expect(confirmarAcao).not.toHaveBeenCalled();
+    await act(async () => aoFicarFechada?.());
+    expect(confirmarAcao).toHaveBeenCalledWith("Sair da conta?", { verbo: "Sair", perigo: false });
+    expect(sair).toHaveBeenCalledTimes(1);
+  });
+
+  it("com pacotes por enviar a pergunta avisa, e cancelar não sai", async () => {
+    mockPendentes.n = 2;
+    jest.mocked(confirmarAcao).mockResolvedValue(false);
+    await render(<BotaoPerfil />);
+    await fireEvent.press(screen.getByLabelText("Perfil de Ana"));
+    await fireEvent.press(screen.getByText("Sair"));
+    await act(async () => aoFicarFechada?.());
+    expect(jest.mocked(confirmarAcao).mock.calls[0][0]).toContain("2 registos por enviar");
+    expect(sair).not.toHaveBeenCalled();
+  });
+
+  it("uma falha ao sair vai para o aviso", async () => {
+    jest.mocked(confirmarAcao).mockResolvedValue(true);
+    jest.mocked(sair).mockRejectedValueOnce(new Error("rede"));
+    await render(<BotaoPerfil />);
+    await fireEvent.press(screen.getByLabelText("Perfil de Ana"));
+    await fireEvent.press(screen.getByText("Sair"));
+    await act(async () => aoFicarFechada?.());
+    expect(mostrarToast).toHaveBeenCalledWith("Não foi possível concluir. Tente de novo.");
+  });
+});

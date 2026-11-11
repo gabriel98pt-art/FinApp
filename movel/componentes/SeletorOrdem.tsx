@@ -1,0 +1,72 @@
+import { useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { ArrowUpDown, Check } from "lucide-react-native";
+import { ORDENS, ROTULOS_ORDEM, type Ordem } from "@partilhado/utils/lancamentos/ordem";
+import { letra, raio, useTema } from "../tema";
+import Botao from "./Botao";
+import BottomSheet from "./BottomSheet";
+
+/** Ordenação das listas de lançamentos (porte de `SeletorOrdem`): um botão redondo que abre a
+ *  folha com as quatro opções, a atual marcada. Não persiste: sair do ecrã volta a «Mais recentes». */
+export default function SeletorOrdem({
+  valor,
+  aoMudar,
+}: {
+  valor: Ordem;
+  aoMudar: (o: Ordem) => void;
+}) {
+  const tema = useTema();
+  const [aberta, setAberta] = useState(false);
+  return (
+    <>
+      <Botao
+        variante="neutro"
+        tamanho="pequeno"
+        soIcone
+        accessibilityLabel={`Ordenar por, atual: ${ROTULOS_ORDEM[valor]}`}
+        aoTocar={() => setAberta(true)}
+      >
+        <ArrowUpDown size={18} color={tema.texto} />
+      </Botao>
+      <BottomSheet aberta={aberta} aoFechar={() => setAberta(false)} titulo="Ordenar por">
+        <View style={{ gap: 2, paddingBottom: 8 }}>
+          {ORDENS.map((o) => {
+            const ativa = o === valor;
+            return (
+              <Pressable
+                key={o}
+                accessibilityRole="radio"
+                accessibilityLabel={ROTULOS_ORDEM[o]}
+                accessibilityState={{ checked: ativa }}
+                onPress={() => {
+                  aoMudar(o);
+                  setAberta(false);
+                }}
+                style={({ pressed }) => ({
+                  minHeight: 44,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  paddingHorizontal: 12,
+                  borderRadius: raio.pequeno,
+                  backgroundColor: ativa || pressed ? tema.superficie2 : "transparent",
+                })}
+              >
+                <Text
+                  style={{
+                    color: ativa ? tema.destaqueTexto : tema.texto,
+                    fontSize: letra.titulo,
+                    fontWeight: ativa ? "600" : "400",
+                  }}
+                >
+                  {ROTULOS_ORDEM[o]}
+                </Text>
+                {ativa && <Check size={16} color={tema.destaqueTexto} />}
+              </Pressable>
+            );
+          })}
+        </View>
+      </BottomSheet>
+    </>
+  );
+}

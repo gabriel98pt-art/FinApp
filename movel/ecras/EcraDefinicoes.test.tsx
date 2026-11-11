@@ -1,0 +1,66 @@
+import { fireEvent, render, screen } from "@testing-library/react-native";
+import { irPara } from "../navegacao/irPara";
+import EcraDefinicoes, { resumoDaCaixa } from "./EcraDefinicoes";
+
+const mockCaixa = { pendentes: 0, quarentena: [] as unknown[] };
+jest.mock("../sessao/useCaixaDeSaida", () => ({
+  useCaixaDeSaida: () => ({ uid: "A", ...mockCaixa }),
+}));
+jest.mock("../navegacao/irPara", () => ({ irPara: jest.fn() }));
+jest.mock("expo-constants", () => ({ __esModule: true, default: { expoConfig: { extra: {} } } }));
+const variante = (v: string) => {
+  jest.requireMock("expo-constants").default.expoConfig.extra = { variante: v };
+};
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockCaixa.pendentes = 0;
+  mockCaixa.quarentena = [];
+  variante("production");
+});
+
+describe("resumoDaCaixa", () => {
+  it("diz o estado da caixa em poucas palavras", () => {
+    expect(resumoDaCaixa(0, 0)).toBe("Tudo enviado");
+    expect(resumoDaCaixa(1, 0)).toBe("1 por enviar");
+    expect(resumoDaCaixa(4, 0)).toBe("4 por enviar");
+    expect(resumoDaCaixa(0, 1)).toBe("1 recusado");
+    expect(resumoDaCaixa(2, 3)).toBe("2 por enviar · 3 recusados");
+  });
+});
+
+describe("EcraDefinicoes", () => {
+  it("tem a porta da Caixa de saída, também fora do modo de desenvolvimento", async () => {
+    mockCaixa.pendentes = 2;
+    await render(<EcraDefinicoes />);
+    const linha = screen.getByLabelText("Caixa de saída, 2 por enviar");
+    await fireEvent.press(linha);
+    expect(irPara).toHaveBeenCalledWith("caixa");
+  });
+
+  it("o que o servidor recusou também se vê aqui", async () => {
+    mockCaixa.quarentena = [{}];
+    await render(<EcraDefinicoes />);
+    expect(screen.getByLabelText("Caixa de saída, 1 recusado")).toBeTruthy();
+  });
+
+  it("em produção não mostra as ferramentas de desenvolvimento", async () => {
+    await render(<EcraDefinicoes />);
+    expect(screen.queryByText("Ecrã de prova")).toBeNull();
+    expect(screen.queryByText("Vitrine dos componentes")).toBeNull();
+  });
+
+  it("em desenvolvimento mostra o ecrã de prova e a vitrine", async () => {
+    variante("development");
+    await render(<EcraDefinicoes />);
+    await fireEvent.press(screen.getByText("Ecrã de prova"));
+    expect(irPara).toHaveBeenCalledWith("prova");
+    await fireEvent.press(screen.getByText("Vitrine dos componentes"));
+    expect(irPara).toHaveBeenCalledWith("vitrine");
+  });
+
+  it("a linha da caixa tem pelo menos 44 de altura", async () => {
+    await render(<EcraDefinicoes />);
+    expect(screen.getByLabelText(/^Caixa de saída/)).toHaveStyle({ minHeight: 54 });
+  });
+});

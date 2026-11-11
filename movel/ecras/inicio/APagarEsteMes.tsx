@@ -1,0 +1,111 @@
+import { Text, View } from "react-native";
+import { CreditCard, Receipt, Repeat, type LucideIcon } from "lucide-react-native";
+import type { Cents, Currency, IsoDate } from "@partilhado/types";
+import { rotuloDoVencimento } from "@partilhado/utils/cartoes-e-parcelas/compromissos";
+import type { TipoVencimento, Vencimento } from "@partilhado/utils/cartoes-e-parcelas/vencimentos";
+import { formatMoney } from "@partilhado/utils/dinheiro/money";
+import { numeros } from "../../componentes/base";
+import { VALOR_DISCRETO } from "../../componentes/KpiCard";
+import { espaco, letra, raio, useTema } from "../../tema";
+import SecaoInicio, { FioDeLinha } from "./SecaoInicio";
+
+const ICONE: Record<TipoVencimento, LucideIcon> = {
+  fixa: Repeat,
+  parcela: CreditCard,
+  fatura: Receipt,
+};
+
+/** Quantas linhas se mostram; o total e a contagem são sempre de todos os pendentes. */
+export const QUANTOS_A_PAGAR = 4;
+
+/** O que ainda falta pagar no mês de hoje (porte de `components/APagarEsteMes.tsx`): fixas,
+ *  parcelas e faturas, já ordenadas e somadas por `aPagarEsteMes`. Segue o mês REAL e não o do
+ *  seletor. São previsões, nunca movimentos já realizados. */
+export default function APagarEsteMes({
+  vencimentos,
+  total,
+  moeda,
+  hoje,
+  discreto,
+  aoVerTodos,
+}: {
+  vencimentos: Vencimento[];
+  total: Cents;
+  moeda: Currency;
+  hoje: IsoDate;
+  discreto: boolean;
+  aoVerTodos: () => void;
+}) {
+  const tema = useTema();
+  if (vencimentos.length === 0) return null;
+  const n = vencimentos.length;
+  return (
+    <SecaoInicio
+      titulo="A pagar este mês"
+      verTodos="Ver todos"
+      aoVerTodos={aoVerTodos}
+      resumo={
+        <Text style={{ marginTop: 2, color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
+          <Text style={{ color: tema.texto, fontWeight: "600" }}>
+            {discreto ? VALOR_DISCRETO : formatMoney(total, moeda)}
+          </Text>
+          {` em ${n} ${n === 1 ? "pagamento" : "pagamentos"}`}
+        </Text>
+      }
+    >
+      {vencimentos.slice(0, QUANTOS_A_PAGAR).map((v, i) => {
+        const Icone = ICONE[v.tipo];
+        const dia = rotuloDoVencimento(v.dia, hoje);
+        const sub = `${v.tipo === "fixa" ? "Despesa fixa" : v.detalhe} · ${dia.texto}`;
+        const valor = discreto ? VALOR_DISCRETO : formatMoney(v.valor, moeda);
+        return (
+          <View key={`${v.tipo}-${v.titulo}-${v.dia}`}>
+            {i > 0 && <FioDeLinha />}
+            <View
+              accessible
+              accessibilityLabel={`${v.titulo}, ${sub}, ${discreto ? "valor oculto" : valor}`}
+              style={{
+                minHeight: 54,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: espaco.bloco,
+              }}
+            >
+              <View
+                style={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: raio.pequeno,
+                  backgroundColor: tema.superficie2,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Icone size={17} strokeWidth={1.75} color={tema.textoSuave} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text
+                  numberOfLines={1}
+                  style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "500" }}
+                >
+                  {v.titulo}
+                </Text>
+                <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, marginTop: 1 }}>
+                  {v.tipo === "fixa" ? "Despesa fixa" : v.detalhe} {"· "}
+                  <Text style={dia.perto ? { color: tema.amarelo, fontWeight: "500" } : undefined}>
+                    {dia.texto}
+                  </Text>
+                </Text>
+              </View>
+              <Text
+                style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "600", ...numeros }}
+              >
+                {valor}
+              </Text>
+            </View>
+          </View>
+        );
+      })}
+    </SecaoInicio>
+  );
+}
