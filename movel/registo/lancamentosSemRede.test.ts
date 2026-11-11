@@ -4,6 +4,8 @@
 // rede, e que apagar não é desfeito por um reenvio.
 import type * as Outbox from "@partilhado/services/outbox";
 import type * as Servico from "@partilhado/services/lancamentosService";
+import type * as Registar from "./registarLancamento";
+import type { EntradaParcelada } from "@partilhado/utils/cartoes-e-parcelas/montarParcelada";
 import type { DespesaCorrente } from "@partilhado/types";
 import { montarTrocaDeLado } from "@partilhado/utils/lancamentos/trocaDeLado";
 
@@ -56,11 +58,13 @@ jest.mock("firebase/database", () => ({
 const banco = mockBanco;
 let outbox: typeof Outbox;
 let servico: typeof Servico;
+let registar: typeof Registar;
 function reabrir() {
   jest.resetModules();
   /* eslint-disable @typescript-eslint/no-require-imports */
   outbox = require("@partilhado/services/outbox");
   servico = require("@partilhado/services/lancamentosService");
+  registar = require("./registarLancamento");
   /* eslint-enable @typescript-eslint/no-require-imports */
 }
 const assentar = () => new Promise((r) => setTimeout(r, 0));
@@ -232,5 +236,88 @@ describe("editar e apagar sem rede", () => {
       await outbox.reenviarPendentes("A");
       expect(banco.chamadas).toHaveLength(0);
     });
+  });
+});
+
+// A compra parcelada (P4e) pelo caminho verdadeiro da nativa: `registarParcelada`, o limite de
+// espera, o serviço e a caixa de saída. A parcela é UM valor em `parcelas/{id}` (o total e o número
+// de parcelas, nunca uma lista de prestações): ou chega inteira ou não chega.
+describe("compra parcelada sem rede", () => {
+  const CAMINHO_PARCELA = "users/A/fin_v5/parcelas/NOVO";
+  const entrada: EntradaParcelada = {
+    descricao: "Telemóvel",
+    valor: 5599,
+    data: "2026-07-15",
+    etiqueta: "Lazer",
+    conta: "Nubank",
+    opcoes: ["Lazer", "Outros"],
+    contasCartoes: ["Nubank"],
+    numParcelas: 3,
+    modo: "total",
+    diaVencimento: "",
+    debitoDireto: true,
+    intermediador: "",
+  };
+  const parcelaEsperada = {
+    descricao: "Telemóvel",
+    total: 5599,
+    numParcelas: 3,
+    primeiroMes: "2026-07",
+    categoria: "Lazer",
+    cartao: "Nubank",
+    autoDebit: true,
+    pagoPorMes: {},
+  };
+
+  it("com rede chega inteira numa só chamada, com o id feito no telemóvel", async () => {
+    const avisos: string[] = [];
+    const r = await registar.registarParcelada("A", entrada, (m) => avisos.push(m));
+    expect(r).toEqual({ estado: "pedido" });
+    expect(avisos).toEqual(["Parcela criada em 3x"]);
+    expect(banco.chamadas).toHaveLength(1);
+    expect(Object.keys(banco.chamadas[0].patch)).toEqual(["parcelas/NOVO"]);
+    expect(banco.servidor[CAMINHO_PARCELA]).toEqual(parcelaEsperada);
+    expect(outbox.contarPendentes("A")).toBe(0);
+  });
+
+  it("sem rede: um pacote na caixa, nada a meio; fechar a app e reabrir com rede grava uma só vez", async () => {
+    banco.rede = false;
+    const avisos: string[] = [];
+    // Passado o limite de espera a folha fecha: o pedido já está guardado no telemóvel.
+    await registar.registarParcelada("A", entrada, (m) => avisos.push(m));
+    // Um só aviso (o texto «Guardado no telemóvel» depende do estado da ligação, que aqui não existe).
+    expect(avisos).toHaveLength(1);
+    const fila = JSON.parse(mockDisco("finapp-outbox").get("finapp_outbox_A")!);
+    expect(fila).toHaveLength(1);
+    expect(Object.keys(fila[0].patch)).toEqual(["parcelas/NOVO"]);
+    expect(banco.servidor[CAMINHO_PARCELA]).toBeUndefined();
+
+    banco.rede = true;
+    banco.chamadas = [];
+    reabrir();
+    expect(outbox.contarPendentes("A")).toBe(1);
+    await outbox.reenviarPendentes("A");
+    await outbox.reenviarPendentes("A");
+    expect(banco.chamadas).toHaveLength(1);
+    expect(banco.servidor[CAMINHO_PARCELA]).toEqual(parcelaEsperada);
+    expect(outbox.contarPendentes("A")).toBe(0);
+
+    // Reabrir outra vez não reenvia o que o servidor já confirmou: não duplica.
+    banco.chamadas = [];
+    reabrir();
+    await outbox.reenviarPendentes("A");
+    expect(banco.chamadas).toHaveLength(0);
+    expect(Object.keys(banco.servidor).filter((k) => k.includes("/parcelas/"))).toHaveLength(1);
+  }, 15000);
+
+  it("uma entrada inválida não grava nada nem entra na caixa", async () => {
+    banco.rede = false;
+    const r = await registar.registarParcelada("A", { ...entrada, numParcelas: 1 });
+    expect(r).toEqual({
+      estado: "invalido",
+      erro: "Escolha em quantas parcelas — pelo menos 2.",
+    });
+    expect(mockDisco("finapp-outbox").get("finapp_outbox_A")).toBeUndefined();
+    expect(banco.chamadas).toHaveLength(0);
   });
 });

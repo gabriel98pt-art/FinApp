@@ -8,12 +8,15 @@ import { useThemeStore } from "@partilhado/stores/themeStore";
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import {
   canonico,
+  caminhoNoCalendario,
   CASOS_EDICAO,
+  CASOS_PARCELADA,
   CASOS_REGISTO,
   CASOS_TROCA,
   ID_EDITADO,
   ID_FIXO,
   type CasoEdicao,
+  type CasoParcelada,
   type CasoRegisto,
   type CasoTroca,
 } from "@partilhado/testes/casosRegisto";
@@ -731,4 +734,191 @@ describe("RegistoRapido: reembolso", () => {
     await fireEvent.press(screen.getByRole("button", { name: /^Reembolso de qual/ }));
     expect(screen.getByText("Nenhuma despesa nos últimos 30 dias para associar.")).toBeTruthy();
   });
+});
+
+// ---- Compra parcelada (P4e) ----
+
+/** Faz na folha o que a pessoa faz: o formulário, depois «Parcelada» e o bloco das prestações. */
+async function parcelar(c: CasoParcelada) {
+  definirConta({
+    categoriasDespesa: c.categorias,
+    contasCartoes: c.contas,
+    tipoCartao: c.tipoCartao,
+    intermediadoresParcelamento: c.intermediadores,
+  });
+  const ecra = await montar("despesa");
+  if (c.descricao) await escrever("Descrição", c.descricao);
+  if (c.data === "hoje") await fireEvent.press(screen.getByText("Hoje"));
+  else {
+    const { meses, rotuloDia } = caminhoNoCalendario(c.data);
+    await fireEvent.press(screen.getByText("Escolher data"));
+    for (let i = 0; i < meses; i++) {
+      await fireEvent.press(screen.getByRole("button", { name: "Próximo mês" }));
+    }
+    await fireEvent.press(screen.getByRole("button", { name: rotuloDia }));
+  }
+  if (c.etiqueta) await escolher(/^Categoria/, c.etiqueta);
+  if (c.conta) await escolher(/^Cartão/, c.conta);
+
+  await fireEvent.press(screen.getByLabelText("Parcelada"));
+  if (c.modo === "parcela") await fireEvent.press(screen.getByLabelText("Sei o valor da parcela"));
+  const campo = screen.getByLabelText(c.modo === "parcela" ? "Valor da parcela" : "Valor total");
+  for (const d of c.digitos) {
+    await fireEvent.changeText(campo, `${campo.props.value}${d}`);
+  }
+  if ([3, 6, 9, 12].includes(c.numParcelas)) {
+    await fireEvent.press(screen.getByLabelText(`${c.numParcelas}x`));
+  } else {
+    await escolher(/^Outro número de parcelas/, `${c.numParcelas}x`);
+  }
+  if (c.dia) await escrever("Dia do vencimento (opcional)", c.dia);
+  if (c.debitoDireto !== undefined) {
+    await fireEvent.press(screen.getByLabelText(c.debitoDireto ? "Sim" : "Não"));
+  }
+  if (c.intermediador) await escolher(/^Intermediador/, c.intermediador);
+  await registar();
+  return ecra;
+}
+
+describe("RegistoRapido: compra parcelada, paridade com a web (mesmos casos, mesmo pacote)", () => {
+  it.each(CASOS_PARCELADA.map((c) => [c.nome, c] as const))("%s", async (_nome, c) => {
+    await parcelar(c);
+    if ("erro" in c.esperado) {
+      expect(await screen.findByText(c.esperado.erro)).toBeTruthy();
+      expect(mockGravado).toEqual({});
+      return;
+    }
+    await waitFor(() => expect(Object.keys(mockGravado).length).toBeGreaterThan(0));
+    expect(Object.keys(mockGravado)).toEqual(Object.keys(c.esperado.pacote));
+    expect(canonico(mockGravado)).toBe(canonico(c.esperado.pacote));
+    // UMA gravação, num só valor: a parcela inteira.
+    expect(mockEscrita.chamadas).toBe(1);
+  });
+});
+
+describe("RegistoRapido: compra parcelada", () => {
+  it("só se oferece numa despesa nova, fora do reembolso", async () => {
+    const { unmount } = await montar("despesa");
+    expect(screen.getByLabelText("Parcelada")).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Reembolso"));
+    expect(screen.queryByLabelText("Parcelada")).toBeNull();
+    await unmount();
+    await montar("receita");
+    expect(screen.queryByLabelText("Parcelada")).toBeNull();
+  });
+
+  it("não se oferece ao editar", async () => {
+    useDespesasStore.setState({ itens: [despesaGuardada] });
+    await montarEdicao();
+    expect(screen.queryByLabelText("Parcelada")).toBeNull();
+  });
+
+  it("marcar Parcelada pede o total, mostra as prestações e mantém um só botão primário", async () => {
+    await montar("despesa");
+    expect(screen.queryByLabelText("Valor total")).toBeNull();
+    await fireEvent.press(screen.getByLabelText("Parcelada"));
+    expect(screen.getByLabelText("Valor total")).toBeTruthy();
+    expect(screen.queryByLabelText("Quanto?")).toBeNull();
+    expect(screen.getByText("Data 1º pagamento")).toBeTruthy();
+    expect(screen.getByLabelText("Nº de parcelas")).toBeTruthy();
+    expect(screen.getByLabelText("Dia do vencimento (opcional)")).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Registar" })).toHaveLength(1);
+    await fireEvent.press(screen.getByLabelText("Sei o valor da parcela"));
+    expect(screen.getByLabelText("Valor da parcela")).toBeTruthy();
+  });
+
+  it("escolher Reembolso desmarca Parcelada", async () => {
+    await montar("despesa");
+    await fireEvent.press(screen.getByLabelText("Parcelada"));
+    await fireEvent.press(screen.getByLabelText("Reembolso"));
+    await fireEvent.press(screen.getByLabelText("Gasto"));
+    expect(screen.queryByLabelText("Valor total")).toBeNull();
+    expect(screen.getByLabelText("Quanto?")).toBeTruthy();
+  });
+
+  it("um só número manda: o atalho aceso esvazia o seletor, e o seletor apaga o atalho", async () => {
+    await montar("despesa");
+    await fireEvent.press(screen.getByLabelText("Parcelada"));
+    expect(screen.getByLabelText("3x").props.accessibilityState).toMatchObject({ checked: true });
+    expect(screen.getByRole("button", { name: "Outro número de parcelas, Escolher" })).toBeTruthy();
+    await escolher(/^Outro número de parcelas/, "10x");
+    expect(screen.getByLabelText("3x").props.accessibilityState).toMatchObject({ checked: false });
+    expect(screen.getByRole("button", { name: "Outro número de parcelas, 10x" })).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("6x"));
+    expect(screen.getByRole("button", { name: "Outro número de parcelas, Escolher" })).toBeTruthy();
+  });
+
+  it("o seletor só oferece números que os atalhos não cobrem, de 2 a 36", async () => {
+    await montar("despesa");
+    await fireEvent.press(screen.getByLabelText("Parcelada"));
+    await fireEvent.press(screen.getByRole("button", { name: /^Outro número de parcelas/ }));
+    expect(screen.getByRole("button", { name: "2x" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "36x" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "3x" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "12x" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "37x" })).toBeNull();
+  });
+
+  it("o débito direto segue o cartão até a pessoa escolher", async () => {
+    definirConta({
+      contasCartoes: ["Nubank", "Carteira"],
+      tipoCartao: { Nubank: "credit", Carteira: "debit" },
+    });
+    await montar("despesa");
+    await fireEvent.press(screen.getByLabelText("Parcelada"));
+    const sim = () => screen.getByLabelText("Sim").props.accessibilityState.checked;
+    expect(sim()).toBe(false);
+    await escolher(/^Cartão/, "Nubank");
+    expect(sim()).toBe(true);
+    await fireEvent.press(screen.getByLabelText("Não"));
+    await escolher(/^Cartão/, "Carteira");
+    await escolher(/^Cartão/, "Nubank");
+    expect(sim()).toBe(false);
+  });
+
+  it("registar grava a parcela, avisa e fecha a folha; abrir de novo recomeça À vista", async () => {
+    const aoFechar = jest.fn();
+    const { rerender } = await render(<RegistoRapido aberta tipo="despesa" aoFechar={aoFechar} />);
+    await escrever("Descrição", "Telemóvel");
+    await fireEvent.press(screen.getByLabelText("Parcelada"));
+    for (const d of "60000") {
+      const campo = screen.getByLabelText("Valor total");
+      await fireEvent.changeText(campo, `${campo.props.value}${d}`);
+    }
+    await registar();
+    await waitFor(() => expect(aoFechar).toHaveBeenCalledTimes(1));
+    expect(mostrarToast).toHaveBeenCalledWith("Parcela criada em 3x");
+    expect(Object.keys(mockGravado)).toEqual([`parcelas/${ID_FIXO}`]);
+    await rerender(<RegistoRapido aberta={false} tipo="despesa" aoFechar={aoFechar} />);
+    await rerender(<RegistoRapido aberta tipo="despesa" aoFechar={aoFechar} />);
+    expect(screen.queryByLabelText("Valor total")).toBeNull();
+    expect(screen.getByLabelText("Quanto?")).toBeTruthy();
+  });
+
+  it("um segundo toque enquanto grava não cria outra parcela", async () => {
+    mockEscrita.resposta = () => new Promise((resolve) => setTimeout(resolve, 300));
+    await montar("despesa");
+    await escrever("Descrição", "Telemóvel");
+    await fireEvent.press(screen.getByLabelText("Parcelada"));
+    const campo = screen.getByLabelText("Valor total");
+    await fireEvent.changeText(campo, "1");
+    await registar();
+    await registar();
+    await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("Parcela criada em 3x"));
+    expect(mockEscrita.chamadas).toBe(1);
+  });
+
+  it("sem rede: passado o limite fica guardado no telemóvel, com uma só gravação", async () => {
+    mockEscrita.ligado = false;
+    mockEscrita.resposta = () => new Promise<void>(() => {});
+    const { aoFechar } = await montar("despesa");
+    await escrever("Descrição", "Telemóvel");
+    await fireEvent.press(screen.getByLabelText("Parcelada"));
+    await fireEvent.changeText(screen.getByLabelText("Valor total"), "1");
+    await registar();
+    expect(await screen.findByText(MSG_PENDENTE, {}, { timeout: 4000 })).toBeTruthy();
+    expect(mockEscrita.chamadas).toBe(1);
+    await fireEvent.press(screen.getByText("Concluir"));
+    expect(aoFechar).toHaveBeenCalledTimes(1);
+  }, 10000);
 });

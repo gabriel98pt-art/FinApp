@@ -41,29 +41,45 @@ export function dataValida(data: string): boolean {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === data;
 }
 
+/** O que a despesa, a receita e a compra parcelada validam do mesmo modo: devolve o valor já
+ *  garantido ou o erro. Número inteiro e positivo: zero não é um registo, e NaN ou fração nunca vêm
+ *  do campo de dinheiro. Todo lançamento sai de algum lugar: quem ainda não cadastrou nenhuma conta
+ *  não tem o que escolher. */
+export function validarCampos(e: {
+  valor: Cents | null;
+  descricao: string;
+  data: IsoDate;
+  conta: string;
+  contasCartoes: string[];
+}): { valor: Cents } | { erro: string } {
+  if (e.valor === null || !Number.isInteger(e.valor) || e.valor <= 0) {
+    return { erro: "Valor inválido — use por exemplo 12,50." };
+  }
+  if (e.descricao.trim() === "") return { erro: "Escreva uma descrição." };
+  if (!dataValida(e.data)) return { erro: "Escolha uma data válida." };
+  if (e.contasCartoes.length > 0 && !e.conta) return { erro: "Escolha o cartão ou conta." };
+  return { valor: e.valor };
+}
+
+/** Sem escolha cai em «Outros» pelo NOME, não pela posição: as criadas em Definições entram no fim. */
+export function etiquetaOuOutros(etiqueta: string, opcoes: string[]): string {
+  return etiqueta || opcoes.find((o) => o === "Outros") || opcoes[0] || "Outros";
+}
+
 /** Valida e monta os dados a gravar. `conta` vazia fica `undefined` (quem grava tira-o com
  *  `semIndefinidos`: o RTDB não aceita `undefined`). A descrição vai como foi escrita, como na web.
  *  Diferença para a web: ali o campo `required` do HTML barra a descrição vazia; aqui barra-se
  *  também a que só tem espaços. */
 export function montarRegisto(e: EntradaRegisto): ResultadoRegisto {
-  // Número inteiro e positivo: zero não é um registo, e NaN ou fração nunca vêm do campo de dinheiro.
-  if (e.valor === null || !Number.isInteger(e.valor) || e.valor <= 0) {
-    return { ok: false, erro: "Valor inválido — use por exemplo 12,50." };
-  }
-  if (e.descricao.trim() === "") return { ok: false, erro: "Escreva uma descrição." };
-  if (!dataValida(e.data)) return { ok: false, erro: "Escolha uma data válida." };
-  // Todo lançamento sai de algum lugar: quem ainda não cadastrou nenhuma conta não tem o que escolher.
-  if (e.contasCartoes.length > 0 && !e.conta) {
-    return { ok: false, erro: "Escolha o cartão ou conta." };
-  }
-  // Sem escolha cai em «Outros» pelo NOME, não pela posição: as criadas em Definições entram no fim.
-  const etiqueta = e.etiqueta || e.opcoes.find((o) => o === "Outros") || e.opcoes[0] || "Outros";
+  const v = validarCampos(e);
+  if ("erro" in v) return { ok: false, erro: v.erro };
+  const etiqueta = etiquetaOuOutros(e.etiqueta, e.opcoes);
   const conta = e.conta || undefined;
   if (e.tipo === "receita") {
     return {
       ok: true,
       tipo: "receita",
-      dados: { descricao: e.descricao, valor: e.valor, data: e.data, fonte: etiqueta, conta },
+      dados: { descricao: e.descricao, valor: v.valor, data: e.data, fonte: etiqueta, conta },
     };
   }
   return {
@@ -71,7 +87,7 @@ export function montarRegisto(e: EntradaRegisto): ResultadoRegisto {
     tipo: "despesa",
     dados: {
       descricao: e.descricao,
-      valor: e.reembolso ? -e.valor : e.valor,
+      valor: e.reembolso ? -v.valor : v.valor,
       data: e.data,
       categoria: etiqueta,
       contaCartao: conta,

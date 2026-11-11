@@ -7,6 +7,11 @@ import { useDespesasStore, useReceitasStore } from "@partilhado/stores/lancament
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import type { Cents, Id, IsoDate } from "@partilhado/types";
 import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
+import {
+  ATALHOS_PARCELAS,
+  debitoDiretoSugerido,
+  OUTROS_NUMEROS_DE_PARCELAS,
+} from "@partilhado/utils/cartoes-e-parcelas/montarParcelada";
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { hojeIso } from "@partilhado/utils/lancamentos/calculos";
@@ -15,6 +20,7 @@ import {
   atualizarLancamento,
   MSG_SEM_SESSAO,
   registarLancamento,
+  registarParcelada,
   trocarLadoLancamento,
   type ResultadoRegisto,
 } from "../registo/registarLancamento";
@@ -42,14 +48,29 @@ const NATUREZAS = [
   { valor: "reembolso", rotulo: "Reembolso" },
 ] as const;
 
+const PAGAMENTOS = [
+  { valor: "vista", rotulo: "À vista" },
+  { valor: "parcelada", rotulo: "Parcelada" },
+] as const;
+const MODOS_VALOR = [
+  { valor: "total", rotulo: "Sei o valor total" },
+  { valor: "parcela", rotulo: "Sei o valor da parcela" },
+] as const;
+const DEBITO = [
+  { valor: "sim", rotulo: "Sim" },
+  { valor: "nao", rotulo: "Não" },
+] as const;
+const BOTOES_PARCELAS = ATALHOS_PARCELAS.map((n) => ({ valor: String(n), rotulo: `${n}x` }));
+const rotuloParcelas = (n: string) => `${n}x`;
+
 const TITULOS: Record<TipoRegisto, string> = {
   despesa: "Nova despesa",
   receita: "Nova receita",
 };
 
 /** Folha do registo rápido (porte do caso simples de `src/layout/RegistroRapido.tsx`): despesa ou
- *  receita com valor, descrição, data, categoria (ou fonte) e conta. Reembolso, compra parcelada e
- *  veículo são de fases seguintes. Grava UM registo por `registarLancamento`.
+ *  receita com valor, descrição, data, categoria (ou fonte) e conta. Reembolso e compra parcelada
+ *  (P4d e P4e) vêm abaixo; o veículo é de uma fase seguinte. Grava UM registo por `registarLancamento`.
  *
  *  Com `editandoId` é a edição desse registo (P4b): os campos arrancam com o que está guardado, o
  *  botão diz «Guardar alterações» e grava o registo inteiro no mesmo caminho
@@ -60,6 +81,12 @@ const TITULOS: Record<TipoRegisto, string> = {
  *
  *  Reembolso (P4d, só despesa): «Gasto» ou «Reembolso» e, no reembolso, a despesa de origem
  *  (opcional, dos 30 dias anteriores à data). Grava o valor negativo com `origem: "reemb"`.
+ *
+ *  Compra parcelada (P4e, só despesa nova e fora do reembolso): «À vista» ou «Parcelada». Ao
+ *  escolher «Parcelada» o mesmo campo de valor passa a pedir o total (ou o valor da parcela) e
+ *  abre-se o bloco das prestações aqui mesmo, na folha (a web usa uma segunda folha por cima desta;
+ *  aqui seria uma terceira, com o calendário e o seletor, e a folha já rola). Grava UMA parcela
+ *  (`registarParcelada`), não despesas.
  *
  *  - Erro de validação ou de gravação dentro do limite: a folha fica aberta com os dados e diz
  *    porquê (`mensagemDeErroDados`).
@@ -79,6 +106,16 @@ export default function RegistoRapido({
   aoFechar: () => void;
 }) {
   const tema = useTema();
+  const estiloCampo = {
+    minHeight: alvo,
+    borderWidth: 1,
+    borderRadius: raio.pequeno,
+    paddingHorizontal: espaco.bloco,
+    fontSize: letra.titulo,
+    backgroundColor: tema.superficie2,
+    color: tema.texto,
+    borderColor: tema.contorno,
+  } as const;
   const uid = useAuthStore((s) => s.sessao?.uid);
   const cfg = useCfgStore((s) => s.cfg);
   const despesas = useDespesasStore((s) => s.itens);
@@ -94,6 +131,14 @@ export default function RegistoRapido({
   const [conta, setConta] = useState("");
   const [reembolso, setReembolso] = useState(false);
   const [reembolsoDe, setReembolsoDe] = useState("");
+  // Compra parcelada (P4e); recomeça em «À vista» de cada vez que a folha abre.
+  const [parcelada, setParcelada] = useState(false);
+  const [numParcelas, setNumParcelas] = useState(3);
+  const [modoValor, setModoValor] = useState<"total" | "parcela">("total");
+  const [diaVencimento, setDiaVencimento] = useState("");
+  // Débito direto: o cartão sugere (crédito liga) até a pessoa escolher; `null` = ainda não mexeu.
+  const [debitoEscolhido, setDebitoEscolhido] = useState<boolean | null>(null);
+  const [intermediador, setIntermediador] = useState("");
   // O lado escolhido à mão numa edição, quando difere do que o registo é. Fica à parte de
   // `tipoAtual` porque é este que diz em que coleção o registo existe.
   const [ladoTrocado, setLadoTrocado] = useState<TipoRegisto | null>(null);
@@ -163,6 +208,12 @@ export default function RegistoRapido({
       setReembolso(campos.reembolso);
       setReembolsoDe(campos.reembolsoDe);
       setLadoTrocado(null);
+      setParcelada(false);
+      setNumParcelas(3);
+      setModoValor("total");
+      setDiaVencimento("");
+      setDebitoEscolhido(null);
+      setIntermediador("");
       setErro(null);
       setSalvando(false);
       setGuardadoNoTelemovel(false);
@@ -186,8 +237,13 @@ export default function RegistoRapido({
     conta !== inicial.conta ||
     reembolso !== inicial.reembolso ||
     reembolsoDe !== inicial.reembolsoDe ||
+    parcelada ||
     lado !== tipoAtual;
   const reembolsoAtivo = lado === "despesa" && reembolso;
+  // Um reembolso não se parcela (dinheiro que volta), e uma edição não cria parcelas.
+  const podeParcelar = !emEdicao && lado === "despesa" && !reembolso;
+  const parceladaAtiva = podeParcelar && parcelada;
+  const debitoDireto = debitoEscolhido ?? debitoDiretoSugerido(conta, cfg.tipoCartao);
   // As despesas que podem ter gerado este reembolso. Na edição o próprio registo fica de fora (a
   // web deixa-o aparecer como candidato a reembolsar-se a si mesmo).
   const candidatas = useMemo(
@@ -232,7 +288,26 @@ export default function RegistoRapido({
       reembolsoDeId: reembolsoAtivo ? reembolsoDe : undefined,
     };
     let resultado: ResultadoRegisto;
-    if (!emEdicao) resultado = await registarLancamento(uid, entrada, avisar);
+    if (parceladaAtiva) {
+      resultado = await registarParcelada(
+        uid,
+        {
+          descricao,
+          valor,
+          data,
+          etiqueta,
+          conta,
+          opcoes,
+          contasCartoes: cfg.contasCartoes,
+          numParcelas,
+          modo: modoValor,
+          diaVencimento,
+          debitoDireto,
+          intermediador,
+        },
+        avisar,
+      );
+    } else if (!emEdicao) resultado = await registarLancamento(uid, entrada, avisar);
     // Apagado entretanto (por exemplo noutro aparelho): gravar criaria o registo outra vez.
     else if (!editando) resultado = { estado: "invalido", erro: MSG_JA_NAO_EXISTE };
     else if (lado !== tipoAtual) {
@@ -304,6 +379,13 @@ export default function RegistoRapido({
             />
           ) : null}
           <CampoValorDestaque
+            rotulo={
+              parceladaAtiva
+                ? modoValor === "parcela"
+                  ? "Valor da parcela"
+                  : "Valor total"
+                : undefined
+            }
             valor={valor}
             aoMudar={setValor}
             tom={ehReceita ? "receita" : undefined}
@@ -319,16 +401,7 @@ export default function RegistoRapido({
               maxLength={120}
               returnKeyType="done"
               placeholderTextColor={tema.textoSuave}
-              style={{
-                minHeight: alvo,
-                borderWidth: 1,
-                borderRadius: raio.pequeno,
-                paddingHorizontal: espaco.bloco,
-                fontSize: letra.titulo,
-                backgroundColor: tema.superficie2,
-                color: tema.texto,
-                borderColor: tema.contorno,
-              }}
+              style={estiloCampo}
             />
           </View>
           {/* Despesa ou dinheiro que voltou: só do lado da despesa. */}
@@ -342,12 +415,18 @@ export default function RegistoRapido({
                 setReembolso(v === "reembolso");
                 // Um reembolso não herda o cartão que pagou a conta original: o dinheiro costuma
                 // voltar para a conta ou em numerário (como na web).
-                if (v === "reembolso") setConta("");
-                else setReembolsoDe("");
+                if (v === "reembolso") {
+                  setConta("");
+                  setParcelada(false);
+                } else setReembolsoDe("");
               }}
             />
           ) : null}
-          <SeletorData valor={data} aoMudar={setData} />
+          <SeletorData
+            valor={data}
+            aoMudar={setData}
+            rotulo={parceladaAtiva ? "Data 1º pagamento" : undefined}
+          />
           <SeletorCategoria
             rotulo={ehReceita ? "Fonte" : "Categoria"}
             valor={etiqueta}
@@ -382,6 +461,87 @@ export default function RegistoRapido({
               aoMudar={setConta}
               rotuloOpcao={(c) => nomeAtualDoMetodo(cfg, c)}
             />
+          ) : null}
+          {podeParcelar ? (
+            <Segmentado
+              rotulo="Pagamento"
+              estilo="pilulas"
+              opcoes={PAGAMENTOS}
+              valor={parcelada ? "parcelada" : "vista"}
+              aoMudar={(v) => setParcelada(v === "parcelada")}
+            />
+          ) : null}
+          {parceladaAtiva ? (
+            <View style={{ gap: espaco.margem }}>
+              <View style={{ gap: espaco.rotulo }}>
+                <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                  Como sabe o valor
+                </Text>
+                <Segmentado
+                  rotulo="Como sabe o valor"
+                  estilo="pilulas"
+                  opcoes={MODOS_VALOR}
+                  valor={modoValor}
+                  aoMudar={setModoValor}
+                />
+              </View>
+              <View style={{ gap: espaco.rotulo }}>
+                <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                  Nº de parcelas
+                </Text>
+                <Segmentado
+                  rotulo="Nº de parcelas"
+                  estilo="pilulas"
+                  opcoes={BOTOES_PARCELAS}
+                  valor={ATALHOS_PARCELAS.includes(numParcelas) ? String(numParcelas) : ""}
+                  aoMudar={(n) => setNumParcelas(Number(n))}
+                />
+              </View>
+              {/* Vazio enquanto um botão estiver aceso: um só número manda (como na web). */}
+              <Seletor
+                rotulo="Outro número de parcelas"
+                valor={ATALHOS_PARCELAS.includes(numParcelas) ? "" : String(numParcelas)}
+                opcoes={OUTROS_NUMEROS_DE_PARCELAS.map(String)}
+                aoMudar={(n) => setNumParcelas(Number(n))}
+                rotuloOpcao={rotuloParcelas}
+              />
+              <View style={{ gap: espaco.rotulo }}>
+                <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                  Dia do vencimento (opcional)
+                </Text>
+                <TextInput
+                  accessibilityLabel="Dia do vencimento (opcional)"
+                  value={diaVencimento}
+                  onChangeText={setDiaVencimento}
+                  editable={!salvando}
+                  keyboardType="number-pad"
+                  maxLength={2}
+                  placeholder="1-31"
+                  placeholderTextColor={tema.textoSuave}
+                  style={estiloCampo}
+                />
+              </View>
+              <View style={{ gap: espaco.rotulo }}>
+                <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                  Débito direto — entra na fatura do cartão
+                </Text>
+                <Segmentado
+                  rotulo="Débito direto"
+                  estilo="pilulas"
+                  opcoes={DEBITO}
+                  valor={debitoDireto ? "sim" : "nao"}
+                  aoMudar={(v) => setDebitoEscolhido(v === "sim")}
+                />
+              </View>
+              <Seletor
+                rotulo="Intermediador (opcional)"
+                valor={intermediador}
+                opcoes={cfg.intermediadoresParcelamento}
+                aoMudar={setIntermediador}
+                rotuloVazio="Sem intermediador"
+                aviso="Nenhum intermediador guardado."
+              />
+            </View>
           ) : null}
           {erro !== null ? (
             <Text

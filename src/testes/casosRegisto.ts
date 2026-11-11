@@ -873,6 +873,231 @@ export const CASOS_EDICAO_BLOQUEADA: {
   },
 ];
 
+// ---- Compra parcelada (P4e) ----
+
+export interface CasoParcelada {
+  nome: string;
+  descricao: string;
+  /** O que se escreve no campo de dinheiro, dígito a dígito (cêntimos). */
+  digitos: string;
+  /** «hoje» é o atalho; qualquer outra data escolhe-se no calendário (a partir de julho de 2026). */
+  data: CasoRegisto["data"];
+  /** Categoria escolhida; vazio = não escolhe. */
+  etiqueta: string;
+  /** Cartão escolhido; vazio = não escolhe. */
+  conta: string;
+  categorias: string[];
+  contas: string[];
+  tipoCartao: Record<string, "credit" | "debit">;
+  intermediadores: string[];
+  /** «Sei o valor total» (por omissão) ou «Sei o valor da parcela». */
+  modo: "total" | "parcela";
+  numParcelas: number;
+  /** O que se escreve em «Dia do vencimento»; vazio = não escreve. */
+  dia: string;
+  /** Escolha explícita do débito direto; omitido = a sugestão do cartão (crédito liga). */
+  debitoDireto?: boolean;
+  /** O intermediador escolhido; vazio = nenhum. */
+  intermediador: string;
+  /** Pacote esperado, ou o erro que a folha mostra e sem nada gravado. */
+  esperado: { pacote: Record<string, unknown> } | { erro: string };
+  /** A web barra este caso sem escrever texto nenhum (o `required` do HTML): fica sem nada gravado
+   *  nos dois lados, mas só a nativa diz porquê. */
+  webSemTexto?: true;
+}
+
+const MESES_POR_EXTENSO = [
+  "janeiro",
+  "fevereiro",
+  "março",
+  "abril",
+  "maio",
+  "junho",
+  "julho",
+  "agosto",
+  "setembro",
+  "outubro",
+  "novembro",
+  "dezembro",
+];
+
+/** Como se chega a uma data no calendário que abre em julho de 2026: quantas vezes tocar em
+ *  «Próximo mês» e o nome do dia. */
+export function caminhoNoCalendario(data: string): { meses: number; rotuloDia: string } {
+  const [ano, mes, dia] = data.split("-").map(Number);
+  return {
+    meses: (ano - 2026) * 12 + (mes - 7),
+    rotuloDia: `${dia} de ${MESES_POR_EXTENSO[mes - 1]} de ${ano}`,
+  };
+}
+
+const parceladaBase: Omit<CasoParcelada, "nome" | "esperado"> = {
+  descricao: "Telemóvel",
+  digitos: "60000",
+  data: "hoje",
+  etiqueta: "Lazer",
+  conta: "Nubank",
+  categorias: CATEGORIAS,
+  contas: CONTAS,
+  tipoCartao: { Nubank: "credit", Carteira: "debit" },
+  intermediadores: ["Klarna", "Scalapay"],
+  modo: "total",
+  numParcelas: 3,
+  dia: "",
+  intermediador: "",
+};
+
+const parcelada = (c: Partial<CasoParcelada> & Pick<CasoParcelada, "nome" | "esperado">) => ({
+  ...parceladaBase,
+  ...c,
+});
+
+const pacoteParcela = (v: Record<string, unknown>) => ({
+  pacote: { [`parcelas/${ID_FIXO}`]: v },
+});
+
+/** A parcela que se grava quando nada de especial acontece, com o que muda por cima. */
+const parcela = (v: Record<string, unknown>) =>
+  pacoteParcela({
+    descricao: "Telemóvel",
+    total: 60000,
+    numParcelas: 3,
+    primeiroMes: "2026-07",
+    categoria: "Lazer",
+    cartao: "Nubank",
+    autoDebit: true,
+    pagoPorMes: {},
+    ...v,
+  });
+
+export const CASOS_PARCELADA: CasoParcelada[] = [
+  parcelada({
+    nome: "3 parcelas pelo atalho, num cartão de crédito: débito direto ligado",
+    esperado: parcela({}),
+  }),
+  parcelada({
+    nome: "2 parcelas pelo seletor Outro número",
+    numParcelas: 2,
+    digitos: "20000",
+    esperado: parcela({ total: 20000, numParcelas: 2 }),
+  }),
+  parcelada({
+    nome: "10 parcelas pelo seletor Outro número",
+    numParcelas: 10,
+    digitos: "100000",
+    esperado: parcela({ total: 100000, numParcelas: 10 }),
+  }),
+  parcelada({
+    nome: "12 parcelas pelo atalho",
+    numParcelas: 12,
+    digitos: "120000",
+    esperado: parcela({ total: 120000, numParcelas: 12 }),
+  }),
+  parcelada({
+    nome: "36 parcelas, o máximo do seletor",
+    numParcelas: 36,
+    digitos: "360000",
+    esperado: parcela({ total: 360000, numParcelas: 36 }),
+  }),
+  parcelada({
+    nome: "total que não divide exato: o resto fica para as primeiras (55,99 em 3x)",
+    digitos: "5599",
+    esperado: parcela({ total: 5599 }),
+  }),
+  parcelada({
+    nome: "um cêntimo em 3 parcelas",
+    digitos: "1",
+    esperado: parcela({ total: 1 }),
+  }),
+  parcelada({
+    nome: "sei o valor da parcela: o total é a parcela vezes o número delas",
+    modo: "parcela",
+    digitos: "1999",
+    numParcelas: 6,
+    esperado: parcela({ total: 11994, numParcelas: 6 }),
+  }),
+  parcelada({
+    nome: "sei o valor da parcela de um cêntimo",
+    modo: "parcela",
+    digitos: "1",
+    esperado: parcela({ total: 3 }),
+  }),
+  parcelada({
+    nome: "as parcelas atravessam a virada de ano",
+    data: "2026-11-20",
+    numParcelas: 6,
+    dia: "5",
+    esperado: parcela({ numParcelas: 6, primeiroMes: "2026-11", diaVencimento: 5 }),
+  }),
+  parcelada({
+    nome: "começa no último dia do ano e vence no dia 31",
+    data: "2026-12-31",
+    numParcelas: 4,
+    dia: "31",
+    esperado: parcela({ numParcelas: 4, primeiroMes: "2026-12", diaVencimento: 31 }),
+  }),
+  parcelada({
+    nome: "começa em fevereiro de 2027 e vence no dia 29",
+    data: "2027-02-28",
+    numParcelas: 3,
+    dia: "29",
+    esperado: parcela({ primeiroMes: "2027-02", diaVencimento: 29 }),
+  }),
+  parcelada({
+    nome: "cartão de débito: o débito direto sugerido fica desligado",
+    conta: "Carteira",
+    esperado: parcela({ cartao: "Carteira", autoDebit: false }),
+  }),
+  parcelada({
+    nome: "cartão de crédito com o débito direto desligado à mão",
+    debitoDireto: false,
+    esperado: parcela({ autoDebit: false }),
+  }),
+  parcelada({
+    nome: "cartão de débito com o débito direto ligado à mão",
+    conta: "Carteira",
+    debitoDireto: true,
+    esperado: parcela({ cartao: "Carteira", autoDebit: true }),
+  }),
+  parcelada({
+    nome: "com intermediador",
+    intermediador: "Klarna",
+    esperado: parcela({ intermediador: "Klarna" }),
+  }),
+  parcelada({
+    nome: "sem categoria cai em Outros pelo nome",
+    etiqueta: "",
+    esperado: parcela({ categoria: "Outros" }),
+  }),
+  parcelada({
+    nome: "sem contas na configuração: parcela sem cartão e sem débito direto",
+    contas: [],
+    conta: "",
+    esperado: parcela({ cartao: null, autoDebit: false }),
+  }),
+  parcelada({
+    nome: "sem escolher o cartão, havendo cartões, é recusada",
+    conta: "",
+    esperado: { erro: ERRO_CONTA },
+  }),
+  parcelada({
+    nome: "valor zero é recusado",
+    digitos: "0",
+    esperado: { erro: ERRO_VALOR },
+  }),
+  parcelada({
+    nome: "dia do vencimento fora de 1 a 31 é recusado",
+    dia: "32",
+    esperado: { erro: "Dia do vencimento deve ser entre 1 e 31." },
+  }),
+  parcelada({
+    nome: "descrição vazia é recusada",
+    descricao: "",
+    esperado: { erro: "Escreva uma descrição." },
+    webSemTexto: true,
+  }),
+];
+
 /** JSON com as chaves por ordem alfabética, em qualquer profundidade: dois lados que chegam ao
  *  mesmo pacote por caminhos diferentes dão o mesmo texto. */
 export function canonico(valor: unknown): string {

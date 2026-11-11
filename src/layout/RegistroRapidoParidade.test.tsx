@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 
-// Prova de paridade da P4a (e da edição e do apagar, P4b), lado da web: os casos de `testes/casosRegisto.ts` preenchem o formulário
+// Prova de paridade da P4a (e da edição e do apagar, P4b; da troca de lado, P4d; da compra parcelada,
+// P4e), lado da web: os casos de `testes/casosRegisto.ts` preenchem o formulário
 // de verdade e o que chega ao ponto de escrita (`gravarValor` e `gravarPatch`, com o id fixo) tem de
 // ser, byte a byte, o que a folha da app nativa grava com os mesmos casos
 // (`movel/componentes/RegistoRapido.test.tsx`). Fica à parte de `RegistroRapido.test.tsx` porque
 // aquele isola o serviço de lançamentos, e aqui o serviço corre a sério para se ver o pacote final.
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { DespesaCorrente, Receita } from "../types";
 import { CONFIG_PADRAO } from "../constants/configPadrao";
@@ -15,11 +16,14 @@ import {
   canonico,
   CASOS_APAGAR,
   CASOS_EDICAO,
+  CASOS_PARCELADA,
   CASOS_REGISTO,
   CASOS_TROCA,
+  caminhoNoCalendario,
   ID_EDITADO,
   ID_FIXO,
   type CasoEdicao,
+  type CasoParcelada,
   type CasoRegisto,
   type CasoTroca,
 } from "../testes/casosRegisto";
@@ -46,7 +50,6 @@ vi.mock("../services/veiculoService", () => ({
   criarCarga: vi.fn(),
   criarDespesaVeiculo: vi.fn(),
 }));
-vi.mock("../services/parcelasService", () => ({ criarParcela: vi.fn() }));
 
 let estadoUi = {
   registroAberto: true,
@@ -303,5 +306,81 @@ describe("paridade da troca de lado com a app nativa", () => {
     }
     await vi.waitFor(() => expect(Object.keys(gravado).length).toBe(2));
     expect(canonico(gravado)).toBe(canonico(c.esperado.pacote));
+  });
+});
+
+/** Escolhe uma data pelo calendário, a partir de julho de 2026 (que é o mês em que abre). */
+async function escolherDataNoCalendario(data: string) {
+  const { meses, rotuloDia } = caminhoNoCalendario(data);
+  await userEvent.click(screen.getByRole("button", { name: /Escolher data|^\d\d\/\d\d\/\d{4}$/ }));
+  for (let i = 0; i < meses; i++) {
+    await userEvent.click(screen.getByRole("button", { name: "Próximo mês" }));
+  }
+  await userEvent.click(screen.getByRole("button", { name: rotuloDia }));
+}
+
+/** Preenche a compra parcelada como a pessoa a faz: o formulário primeiro, depois marca Parcelada e
+ *  completa a folha das prestações. */
+async function parcelar(c: CasoParcelada) {
+  cfg = {
+    ...CONFIG_PADRAO,
+    categoriasDespesa: c.categorias,
+    contasCartoes: c.contas,
+    tipoCartao: c.tipoCartao,
+    intermediadoresParcelamento: c.intermediadores,
+  };
+  estadoUi = { ...estadoUi, registroTipo: "despesa" };
+  render(<RegistroRapido />);
+
+  if (c.descricao) await userEvent.type(screen.getByLabelText(/Descrição/), c.descricao);
+  if (c.data === "hoje") await userEvent.click(screen.getByRole("button", { name: "Hoje" }));
+  else await escolherDataNoCalendario(c.data);
+  if (c.etiqueta) {
+    await userEvent.click(screen.getByRole("button", { name: /^Categoria/ }));
+    await userEvent.click(screen.getByRole("button", { name: c.etiqueta }));
+  }
+  if (c.conta) await userEvent.click(screen.getByRole("radio", { name: c.conta }));
+
+  await userEvent.click(screen.getByRole("checkbox", { name: /Parcelada/ }));
+  const folha = screen.getByRole("dialog", { name: "Prestações" });
+  if (c.modo === "parcela") {
+    await userEvent.click(within(folha).getByRole("radio", { name: "Sei o valor da parcela" }));
+  }
+  await userEvent.type(within(folha).getByLabelText(/^Valor (total|parcela)/), c.digitos);
+  if ([3, 6, 9, 12].includes(c.numParcelas)) {
+    await userEvent.click(within(folha).getByRole("button", { name: `${c.numParcelas}x` }));
+  } else {
+    await userEvent.click(within(folha).getByRole("button", { name: /^Outro número de parcelas/ }));
+    await userEvent.click(screen.getByRole("button", { name: `${c.numParcelas}x` }));
+  }
+  if (c.dia) await userEvent.type(within(folha).getByPlaceholderText("1-31"), c.dia);
+  if (c.debitoDireto !== undefined) {
+    const debito = within(folha).getByRole("checkbox", { name: /Débito direto/ });
+    if ((debito.getAttribute("aria-checked") === "true") !== c.debitoDireto) {
+      await userEvent.click(debito);
+    }
+  }
+  if (c.intermediador) {
+    await userEvent.click(within(folha).getByRole("button", { name: /^Intermediador/ }));
+    await userEvent.click(screen.getByRole("button", { name: c.intermediador }));
+  }
+  await userEvent.click(within(folha).getByRole("button", { name: /Confirmar/ }));
+  await userEvent.click(await screen.findByRole("button", { name: "Registar" }));
+}
+
+describe("paridade da compra parcelada com a app nativa", () => {
+  test.each(CASOS_PARCELADA.map((c) => [c.nome, c] as const))("%s", async (_nome, c) => {
+    await parcelar(c);
+    if ("erro" in c.esperado) {
+      // A web barra a descrição vazia no próprio campo (`required`), sem texto.
+      if (c.webSemTexto) await new Promise((r) => setTimeout(r, 50));
+      else expect(await screen.findByText(c.esperado.erro)).toBeInTheDocument();
+      expect(gravado).toEqual({});
+      return;
+    }
+    await vi.waitFor(() => expect(Object.keys(gravado).length).toBeGreaterThan(0));
+    expect(Object.keys(gravado)).toEqual(Object.keys(c.esperado.pacote));
+    expect(canonico(gravado)).toBe(canonico(c.esperado.pacote));
+    expect(Object.keys(gravado)[0]).toContain(ID_FIXO);
   });
 });

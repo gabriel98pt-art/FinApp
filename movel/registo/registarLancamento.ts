@@ -1,4 +1,5 @@
-// Gravar na nativa uma despesa ou receita simples: registar (P4a), editar e apagar (P4b). Valida e
+// Gravar na nativa uma despesa ou receita simples: registar (P4a), editar e apagar (P4b), e a
+// compra parcelada (P4e). Valida e
 // monta (`montarRegisto` e `montarEdicao`, a lógica pura, igual à da web) e grava pelos serviços
 // de lançamentos, que seguem pela caixa de saída; cada serviço regista o ponto de desfazer
 // (`snapshotHistorico`) antes de gravar, como na web. Os ecrãs só chamam isto.
@@ -22,6 +23,11 @@ import {
   removerReceita,
 } from "@partilhado/services/lancamentosService";
 import { localAtual } from "@partilhado/services/localAtual";
+import { criarParcela } from "@partilhado/services/parcelasService";
+import {
+  montarParcelada,
+  type EntradaParcelada,
+} from "@partilhado/utils/cartoes-e-parcelas/montarParcelada";
 import { mensagemDeErroDados, recusaDefinitiva } from "@partilhado/utils/dados/erroDados";
 import {
   montarEdicao,
@@ -84,6 +90,26 @@ export function registarLancamento(
     uid,
     () => (r.tipo === "receita" ? criarReceita(uid, r.dados) : criarDespesa(uid, r.dados)),
     r.tipo === "receita" ? "Receita registada" : "Despesa registada",
+    avisar,
+    MSG_ERRO_GRAVAR,
+  );
+}
+
+/** Cria uma compra parcelada: UMA parcela (`parcelas/{id}`, com o total e o número de parcelas;
+ *  nunca uma lista de prestações) num só valor, por isso pela caixa de saída ou chega inteira ou não
+ *  chega, com um só ponto de desfazer (o `snapshotHistorico` do serviço). O id nasce no telemóvel:
+ *  reenviar nunca duplica. Editar e apagar parcelas são do Cartões (P5). */
+export function registarParcelada(
+  uid: string,
+  entrada: EntradaParcelada,
+  avisar?: (mensagem: string) => void,
+): Promise<ResultadoRegisto> {
+  const r = montarParcelada(entrada);
+  if (!r.ok) return Promise.resolve({ estado: "invalido", erro: r.erro });
+  return gravar(
+    uid,
+    () => criarParcela(uid, r.dados),
+    `Parcela criada em ${r.dados.numParcelas}x`,
     avisar,
     MSG_ERRO_GRAVAR,
   );

@@ -6,6 +6,7 @@ import type * as Servico from "@partilhado/services/lancamentosService";
 import type * as Hist from "@partilhado/stores/historicoStore";
 import type * as Lanc from "@partilhado/stores/lancamentosStore";
 import type * as FundosStore from "@partilhado/stores/fundosStore";
+import type * as ParcelasStore from "@partilhado/stores/parcelasStore";
 import type { DespesaCorrente } from "@partilhado/types";
 
 const mockDiscos = new Map<string, Map<string, string>>();
@@ -67,6 +68,7 @@ let servico: typeof Servico;
 let historico: typeof Hist;
 let lancamentos: typeof Lanc;
 let fundos: typeof FundosStore;
+let parcelasStore: typeof ParcelasStore;
 function reabrir() {
   jest.resetModules();
   /* eslint-disable @typescript-eslint/no-require-imports */
@@ -75,6 +77,7 @@ function reabrir() {
   historico = require("@partilhado/stores/historicoStore");
   lancamentos = require("@partilhado/stores/lancamentosStore");
   fundos = require("@partilhado/stores/fundosStore");
+  parcelasStore = require("@partilhado/stores/parcelasStore");
   /* eslint-enable @typescript-eslint/no-require-imports */
   historico.useHistoricoStore.getState().iniciar("A");
 }
@@ -254,5 +257,33 @@ describe("desfazer e refazer pela caixa de saída", () => {
       `receitas/${id}`,
     ]);
     expect(banco.chamadas[0].patch[`receitas/${id}`]).toBeNull();
+  });
+  it("compra parcelada é UM ponto de desfazer: um desfazer tira a parcela, um refazer devolve-a", async () => {
+    const h = () => historico.useHistoricoStore.getState();
+    const parcela = {
+      descricao: "Telemóvel",
+      total: 5599,
+      numParcelas: 3,
+      primeiroMes: "2026-07",
+      categoria: "Lazer",
+      cartao: "Nubank",
+      autoDebit: true,
+      pagoPorMes: {},
+    };
+    const id = await servico.criarParcela("A", parcela);
+    expect(h().pilha.pilha).toHaveLength(1);
+    // O eco local do RTDB: a parcela passa a existir.
+    parcelasStore.useParcelasStore.setState({ itens: [{ id, ...parcela }], carregado: true });
+
+    banco.chamadas = [];
+    await h().desfazer();
+    expect(banco.chamadas).toHaveLength(1);
+    expect(banco.chamadas[0].patch).toEqual({ "parcelas/NOVO": null });
+    expect(noServidor("users/A/fin_v5/parcelas/NOVO")).toBeUndefined();
+    parcelasStore.useParcelasStore.setState({ itens: [], carregado: true });
+
+    await h().refazer();
+    expect(banco.chamadas).toHaveLength(2);
+    expect(noServidor("users/A/fin_v5/parcelas/NOVO")).toEqual(parcela);
   });
 });
