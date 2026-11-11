@@ -71,6 +71,10 @@ Updates multi-caminho: `criarParcela`, `pagarMesParcela`, `espelhosDoMes`, `defi
 
 `confirmarImportacao` grava as linhas marcadas para importar num `update()` (receitas e despesas correntes) mais um por carga, transferência e pagamento de fatura; todos são pedidos antes de esperar por qualquer um (na nativa ficam logo na caixa de saída); nada é gravado antes dessa chamada. Também `construirExistentes`, `dadosDaCarga`, `dadosDaTransferencia`, `pagamentoDaLinha`, `apagarExistentes`.
 
+### `lancamentosService.ts`: troca de lado
+
+`novoIdDeLancamento(uid, dominio)` (o id nasce no telemóvel) e `gravarTrocaDeLado(uid, patch)`: um só `gravarPatch` com um só ponto de desfazer, para trocar um lançamento entre receitas e despesas (cria no domínio novo e apaga o antigo; o pacote vem de `utils/lancamentos/trocaDeLado.ts`). Só a app nativa os usa.
+
 ### `eventosService.ts` e `fundosService.ts`
 
 `observarEventos`, `criarEvento`, `removerEvento` · `observarFundos`, `criarFundo`, `removerFundo`, `contribuirFundo`.

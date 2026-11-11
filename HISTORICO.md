@@ -9,6 +9,17 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: fase P4d, reembolso e trocar o lado)
+
+- Na app nativa, a folha de registo ganhou «Gasto ou Reembolso»: um reembolso grava o valor em negativo, na mesma categoria, e pode apontar para a despesa de que veio (as dos 30 dias anteriores à data, com a categoria escolhida primeiro). Os reembolsos já se podem editar (a trava da P4b saiu) e apagar.
+- Na edição, um seletor «Despesa ou Receita» troca o lado do lançamento (classificar mal é o engano mais comum). Ao contrário da web, que faz dois passos (cria o novo e depois apaga o antigo), a nativa faz tudo de uma vez: ou grava tudo ou nada, mesmo sem rede, e um só «desfazer» volta tudo. O lançamento leva a nota; se era uma despesa com reembolsos ligados, esses reembolsos ficam soltos em vez de apontarem para uma despesa que já não existe.
+- A folha passou a ser grande (rola) porque já não cabe em altura de conteúdo.
+- Pequena correção de texto: o aviso de fatura e parcela tem agora uma frase para editar («Isto edita-se em Cartões...») e outra para apagar («Isto apaga-se em Cartões...»). O texto desatualizado de `Importar.tsx` sobre o «Desfazer» no menu «Mais» ficou anotado em `PENDENCIAS.md`, sem mexer na web.
+- A prova de paridade com a web ganhou casos de reembolso e de troca de lado; na troca, como a web grava em dois passos, compara-se o resultado final. Testes novos de trocar o lado sem rede, com a app fechada e reaberta.
+- Provado no simulador (versão Release, conta de teste): reembolso ligado, edição, troca de lado de uma despesa com reembolso (num só pacote), desfazer e refazer; sem rede, a troca ficou guardada e chegou uma só vez. Folha vista em escuro e em claro. Conta de teste limpa no fim. Nada mudou na web nem na app Capacitor.
+
+---
+
 ## 11/11/2026 (app nativa: fase P4c, desfazer e refazer)
 
 - A app nativa já sabe desfazer e refazer passos (criar, editar, apagar), com a mesma memória de passos da web. Sem rede, o desfazer fica guardado no telemóvel e segue quando houver ligação, uma só vez. Dois toques seguidos andam só um passo; sem histórico fica desativado.
