@@ -8,7 +8,8 @@ import prettier from "eslint-config-prettier";
 export default tseslint.config(
   // `coverage` é gerado pelo relatório de testes e traz JS de terceiros (o
   // visualizador HTML), que aparecia como avisos em todo o `npx eslint .`.
-  { ignores: ["dist", "coverage", "ios"] },
+  // `movel` (projeto Expo) tem o seu próprio ESLint (`movel/eslint.config.mjs`).
+  { ignores: ["dist", "coverage", "ios", "movel"] },
   {
     files: ["**/*.{ts,tsx}"],
     extends: [

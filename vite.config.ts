@@ -1,4 +1,4 @@
-/// <reference types="vitest/config" />
+import { configDefaults } from "vitest/config";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
@@ -6,6 +6,8 @@ import { VitePWA } from "vite-plugin-pwa";
 // https://vite.dev/config/
 export default defineConfig({
   test: {
+    // `movel/` (projeto Expo) tem os seus próprios testes (jest).
+    exclude: [...configDefaults.exclude, "movel/**"],
     // O ambiente por omissão continua a ser `node`: 781 dos testes são lógica
     // pura e correm em ~400 ms assim. Os testes de componente pedem jsdom com
     // `// @vitest-environment jsdom` no topo do próprio ficheiro — é o
@@ -35,7 +37,7 @@ export default defineConfig({
       include: ["src/utils/**", "src/services/**", "api/**"],
       // `firebase.ts` é só a inicialização do SDK (não há lógica para cobrir) e
       // os próprios testes não se medem a si mesmos.
-      exclude: ["src/services/firebase.ts", "**/*.test.ts"],
+      exclude: ["src/services/firebase.ts", "src/services/firebaseConfig.ts", "**/*.test.ts"],
       reporter: ["text", "html"],
     },
   },

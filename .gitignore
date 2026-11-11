@@ -35,3 +35,9 @@ graphify-out/
 
 # registo de extensões do Claude, só interessa a quem as usa
 skills-lock.json
+
+# Projeto Expo (movel/): as pastas nativas são geradas pelo prebuild, nunca versionadas.
+movel/ios/
+movel/android/
+movel/.expo/
+movel/node_modules/

@@ -10,16 +10,7 @@ import {
   initializeAuth,
 } from "firebase/auth";
 import { getDatabase } from "firebase/database";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyC1bT8peqqED1g9BlNs02nJsW501JRWDqU",
-  authDomain: "finapp1-20d00.firebaseapp.com",
-  databaseURL: "https://finapp1-20d00-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "finapp1-20d00",
-  storageBucket: "finapp1-20d00.firebasestorage.app",
-  messagingSenderId: "239032194040",
-  appId: "1:239032194040:web:fdc8303c2d700e169f7c0d",
-};
+import { firebaseConfig } from "./firebaseConfig";
 
 export const firebaseApp = initializeApp(firebaseConfig);
 // `initializeAuth` em vez de `getAuth`, como no TVDE-Pro: o `getAuth` liga o
