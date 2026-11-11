@@ -75,6 +75,10 @@ Updates multi-caminho: `criarParcela`, `pagarMesParcela`, `espelhosDoMes`, `defi
 
 `novoIdDeLancamento(uid, dominio)` (o id nasce no telemóvel) e `gravarTrocaDeLado(uid, patch)`: um só `gravarPatch` com um só ponto de desfazer, para trocar um lançamento entre receitas e despesas (cria no domínio novo e apaga o antigo; o pacote vem de `utils/lancamentos/trocaDeLado.ts`). Só a app nativa os usa.
 
+### `parcelasService.ts`: criar pela nativa
+
+A app nativa cria a compra parcelada com `criarParcela` (`registo/registarLancamento.ts`, `registarParcelada`): UM valor em `parcelas/{id}` com o total e o número de parcelas (nunca uma lista de prestações; cada mês vale a divisão do total em cêntimos, com o resto às primeiras), um só `snapshotHistorico`, e o id nasce no telemóvel. Pela caixa de saída chega inteira uma só vez. Editar, apagar e pagar parcelas continuam fora (P5).
+
 ### `eventosService.ts` e `fundosService.ts`
 
 `observarEventos`, `criarEvento`, `removerEvento` · `observarFundos`, `criarFundo`, `removerFundo`, `contribuirFundo`.

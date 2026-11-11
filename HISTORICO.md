@@ -9,6 +9,16 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: fase P4e, compra parcelada)
+
+- Na app nativa, a folha de registo da despesa nova ganhou «À vista ou Parcelada». Parcelada pede o valor total (ou o valor de cada parcela), o número de parcelas (3x, 6x, 9x, 12x ou outro de 2 a 36), o dia do vencimento, se é débito direto na fatura do cartão (já vem certo conforme o cartão) e o intermediador. Grava UMA compra parcelada, como a web. Reembolso não se parcela.
+- As contas são as da web: a soma das prestações dá sempre o total ao cêntimo, o resto da divisão fica para as primeiras prestações (55,99 em 3x: 18,67, 18,66 e 18,66) e, quando se sabe o valor da parcela, o total é a parcela vezes o número delas.
+- Diferença de desenho: a web abre uma segunda folha («Prestações»); na nativa os campos ficam na mesma folha, que rola, porque seriam três folhas nativas empilhadas.
+- Prova de paridade com a web: 22 casos (2, 3, 10, 12 e 36 parcelas, resto de cêntimos, um cêntimo, virada de ano, fim de mês, cartão de crédito e de débito, sem cartões e recusas) dão o mesmo pacote nas duas, letra a letra. Testes de fatura nos 3 meses seguintes, de sem rede com a app fechada e reaberta, e do desfazer.
+- Provado no simulador (versão Release, conta de teste): com rede, as faturas dos 3 meses (atravessando o ano) subiram o que a conta à mão manda; sem rede, ficou guardado e chegou uma só vez ao reabrir, sem duplicar. A conta de teste ficou igual ao início. Nada mudou na web nem na app Capacitor, mas `montarRegisto` passou a partilhar duas funções pequenas com a nova lógica.
+
+---
+
 ## 11/11/2026 (app nativa: fase P4d, reembolso e trocar o lado)
 
 - Na app nativa, a folha de registo ganhou «Gasto ou Reembolso»: um reembolso grava o valor em negativo, na mesma categoria, e pode apontar para a despesa de que veio (as dos 30 dias anteriores à data, com a categoria escolhida primeiro). Os reembolsos já se podem editar (a trava da P4b saiu) e apagar.
