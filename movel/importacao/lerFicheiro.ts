@@ -1,0 +1,53 @@
+// Lê o ficheiro que a pessoa escolheu para importar (cópia na cache feita pelo seletor): vê o
+// tamanho ANTES de ler, decide o tipo pelo nome e pelos primeiros bytes e só então lê o texto.
+// Apaga a cópia da cache no fim, qualquer que seja o resultado. Nunca regista o conteúdo nem o
+// nome do ficheiro. A lógica de tipo, limites e descodificação é a de
+// `src/utils/importacao/ficheiroImportacao.ts` (pura, testada e igual à da web).
+import { File } from "expo-file-system";
+import { decodificarTexto, tipoDoFicheiro } from "@partilhado/utils/importacao/ficheiroImportacao";
+
+export interface FicheiroEscolhido {
+  uri: string;
+  name: string;
+  mimeType?: string;
+}
+
+export type LeituraFicheiro =
+  { tipo: "texto"; texto: string } | { tipo: "pdf" } | { tipo: "erro"; erro: string };
+
+/** Os primeiros bytes (chegam 5 para reconhecer um PDF), sem ler o ficheiro todo. */
+function primeirosBytes(ficheiro: File, tamanho: number): Uint8Array {
+  if (tamanho === 0) return new Uint8Array();
+  const alca = ficheiro.open();
+  try {
+    return alca.readBytesSync(Math.min(8, tamanho));
+  } finally {
+    alca.close();
+  }
+}
+
+/** Uma falha de leitura lança (quem chama regista só o tipo do erro e avisa). */
+export async function lerFicheiroEscolhido(escolhido: FicheiroEscolhido): Promise<LeituraFicheiro> {
+  const ficheiro = new File(escolhido.uri);
+  try {
+    if (!ficheiro.exists) throw new Error("O ficheiro escolhido não existe.");
+    const tamanho = ficheiro.size;
+    const tipo = tipoDoFicheiro({
+      nome: escolhido.name,
+      mime: escolhido.mimeType,
+      tamanho,
+      primeirosBytes: primeirosBytes(ficheiro, tamanho),
+    });
+    if (typeof tipo === "object") return { tipo: "erro", erro: tipo.erro };
+    // O PDF só se lê na P6b: aqui basta saber que é um PDF válido e cabe no limite.
+    if (tipo === "pdf") return { tipo: "pdf" };
+    return { tipo: "texto", texto: decodificarTexto(await ficheiro.bytes()) };
+  } finally {
+    try {
+      ficheiro.delete();
+    } catch {
+      // A cópia fica na cache do sistema, que a limpa sozinho; não há conteúdo a registar.
+      console.warn("Não foi possível apagar a cópia temporária do extrato.");
+    }
+  }
+}

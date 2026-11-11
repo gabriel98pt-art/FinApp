@@ -22,11 +22,13 @@ import {
 } from "@partilhado/testes/casosCartoes";
 import { gravarPatch, gravarValor } from "@partilhado/services/outbox";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
+import { irPara } from "../navegacao/irPara";
 import { escuro } from "../tema";
 import { fixarRelogio } from "./dadosDeTeste";
 import EcraCartoes from "./EcraCartoes";
 
 // Prova de que o ecrã só lê: nenhuma gravação passa pelo ponto de entrada da caixa de saída.
+jest.mock("../navegacao/irPara", () => ({ irPara: jest.fn() }));
 jest.mock("@partilhado/services/outbox", () => ({
   ...jest.requireActual("@partilhado/services/outbox"),
   gravarPatch: jest.fn(),
@@ -358,5 +360,12 @@ describe("EcraCartoes: estados do ecrã", () => {
     expect(within(screen.getByLabelText(/^Conta E, /)).getByText(eur(-500))).toHaveStyle({
       color: escuro.vermelho,
     });
+  });
+
+  it("«Importar» abre o ecrã de importar extrato (P6a)", async () => {
+    await render(<EcraCartoes />);
+    expect(irPara).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole("button", { name: "Importar" }));
+    expect(irPara).toHaveBeenCalledWith("importar");
   });
 });

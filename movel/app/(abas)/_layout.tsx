@@ -34,7 +34,13 @@ export default function LayoutAbas() {
             aoVoltar={() =>
               navigation.canGoBack()
                 ? navigation.goBack()
-                : navigation.navigate(route.name === "caixa" ? "definicoes" : "index")
+                : navigation.navigate(
+                    route.name === "caixa"
+                      ? "definicoes"
+                      : route.name === "importar"
+                        ? "cartoes"
+                        : "index",
+                  )
             }
           />
         ),
@@ -50,6 +56,7 @@ export default function LayoutAbas() {
       <Tabs.Screen name="tvde" options={{ title: "TVDE" }} />
       <Tabs.Screen name="definicoes" options={{ title: "Definições" }} />
       <Tabs.Screen name="caixa" options={{ title: "Caixa de saída" }} />
+      <Tabs.Screen name="importar" options={{ title: "Importar extrato" }} />
     </Tabs>
   );
 }

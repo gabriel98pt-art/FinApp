@@ -59,6 +59,12 @@ describe("CabecalhoApp", () => {
     expect(screen.getByLabelText("Voltar")).toBeTruthy();
   });
 
+  it("o importar extrato também é sub-página", async () => {
+    await montar("importar");
+    expect(screen.getByLabelText("Voltar")).toBeTruthy();
+    expect(screen.queryByLabelText(/Mês exibido/)).toBeNull();
+  });
+
   it("o «Voltar» tem 44 de alvo", async () => {
     await montar("definicoes");
     expect(screen.getByLabelText("Voltar")).toHaveStyle({ minHeight: 44 });

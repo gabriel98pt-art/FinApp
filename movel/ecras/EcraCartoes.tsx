@@ -11,7 +11,7 @@
 // as transferências entre contas (P5e): criar, editar e apagar, também a partir do detalhe do extrato.
 import { useMemo, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { ChevronDown, ChevronUp, CreditCard, Landmark, X } from "lucide-react-native";
+import { ChevronDown, ChevronUp, CreditCard, Landmark, Upload, X } from "lucide-react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCartoesVistaStore } from "@partilhado/stores/cartoesVistaStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -457,7 +457,21 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
   const linhaDoSaldo = saldo ? linhas.find((x) => x.id === saldo.id) : undefined;
 
   return (
-    <Pagina titulo="Cartões" style={{ paddingBottom: recuo }}>
+    <Pagina
+      titulo="Cartões"
+      style={{ paddingBottom: recuo }}
+      acao={
+        // Como a web: «Importar» por baixo do título. Abre o ecrã de importar extrato (P6a).
+        <View style={{ alignItems: "flex-start" }}>
+          <Botao variante="neutro" tamanho="pequeno" aoTocar={() => irPara("importar")}>
+            <Upload size={15} color={tema.texto} />
+            <Text style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}>
+              Importar
+            </Text>
+          </Botao>
+        </View>
+      }
+    >
       {erroValores && (
         <AvisoDados mensagem="Alguns valores não sincronizaram. Os dados podem estar desatualizados." />
       )}

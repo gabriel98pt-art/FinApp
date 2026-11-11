@@ -89,5 +89,5 @@ export const ROTAS_COM_MES: string[] = [
 ];
 
 /** Ecrãs em que o canto esquerdo é «Voltar» e não o perfil (`SUBPAGINAS` da web, mais a caixa de
- *  saída, que se abre das Definições). */
-export const ROTAS_SUBPAGINA: string[] = ["definicoes", "caixa"];
+ *  saída, que se abre das Definições, e o importar extrato, que se abre de Cartões). */
+export const ROTAS_SUBPAGINA: string[] = ["definicoes", "caixa", "importar"];
