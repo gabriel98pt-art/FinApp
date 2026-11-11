@@ -9,6 +9,12 @@ Entrada mais recente no topo.
 
 ---
 
+## App nativa: links só para uma lista de rotas (P15) (11/11/2026)
+
+**Vindo da P4g**: hoje o expo-router abre por link QUALQUER rota da app (`finapp://definicoes`, `finapp://caixa`...), não só `registo/<tipo>`. Não é grave (as rotas pedem sessão e nenhuma grava ao abrir), mas é mais superfície do que o Atalho precisa. Na P15 (troca final para a variante de produção), decidir com o Gabriel e, em `app/+native-intent.ts` (`navegacao/redirecionarLink.ts`), aceitar por link apenas uma lista de rotas (por exemplo só o registo) e mandar o resto para a raiz.
+
+---
+
 ## Registo: a web continua com a sua cópia da lógica de `guardar` (11/11/2026) — SÓ COM PERMISSÃO DO GABRIEL
 
 **Vindo da P4a da app nativa**: a lógica de registar uma despesa ou receita simples (validar valor, «Outros» pelo nome, conta vazia sem `undefined`) está agora em `src/utils/lancamentos/montarRegisto.ts`, com teste. A web (`src/layout/RegistroRapido.tsx`, função `guardar`) NÃO a usa: tem a sua cópia dentro do formulário. Uma prova de paridade (`src/testes/casosRegisto.ts`, corrida na web e na nativa) garante que as duas dão o mesmo pacote byte a byte, por isso não há risco hoje. Fazer a web usar `montarRegisto` é refatorar: só se o Gabriel pedir. Diferenças pequenas e conhecidas: a nativa também recusa descrição só com espaços, valor com fração de cêntimo e data que não existe (a web só tem o `required` do HTML).

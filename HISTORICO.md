@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: correções da revisão da P4g)
+
+- O link do registo não atravessa a troca de conta: se A sai, se abre um link no ecrã de login e entra B, a folha não abre na B. No arranque a frio, sem ninguém com sessão, o link continua a esperar pelo login.
+- Com o link, a folha do registo já não abre se QUALQUER folha da app estiver aberta (perfil, sino, mês, menus das linhas e as outras), não só o «Mais», o menu do «+» e o registo. Um alerta de confirmação aberto continua sem cobertura (anotado em `docs/movel.md`).
+- O passo a passo dos Atalhos foi partido para uma só instrução por passo.
+- A leitura do link recusa mais alguns caracteres invisíveis no texto e, com mais de 20 parâmetros, não lê nenhum campo.
+- Em `PENDENCIAS.md` ficou anotado, para a P15, aceitar por link só uma lista de rotas.
+
 ## 11/11/2026 (app nativa: fase P4g, link para abrir o registo rápido)
 
 - A app nativa abre o registo rápido por um link: `finapp://registo/despesa` (e `receita`, `carga`, `despesaVeiculo`). Na versão de desenvolvimento o início do link é `finapp-dev://`. É o gatilho para o Toque Traseiro e para a automação «Transação» do Apple Pay: o Atalho abre a FinApp e a folha aparece pronta. O Atalho atual do Gabriel, que abre a versão web, não foi mexido.
