@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: fase P5a, Cartões só para ler)
+
+- O ecrã Cartões da app nativa já não diz «Em breve»: mostra, por mês, cada cartão de crédito com o que falta pagar, o estado (pago ou a pagar), o dia em que fecha e o dia em que vence, e cada conta de débito com o saldo de hoje. Tocar numa conta abre os detalhes: a fatura do mês, a do mês seguinte (em formação), o total, o pago, o que falta e a lista de pagamentos.
+- Só serve para ler: não tem Pagar, Ajustar, Reabrir nem Apagar pagamento. Isso vem na P5d.
+- Os números são os mesmos da web, provados com uma conta fixa de 5 contas e 4 meses (com a virada de ano), escrita à mão, que corre na web, na app nativa e na função de contas. Nenhuma diferença.
+- A web não mudou. A divisão da P5 ficou em cinco partes (P5a Cartões a ler, P5b Transações e Parcelas a ler, P5c escrita das parcelas, P5d faturas, P5e transferências); os fundos passam para a P7.
+
+---
+
 ## 11/11/2026 (app nativa: correções da revisão da P4g)
 
 - O link do registo não atravessa a troca de conta: se A sai, se abre um link no ecrã de login e entra B, a folha não abre na B. No arranque a frio, sem ninguém com sessão, o link continua a esperar pelo login.

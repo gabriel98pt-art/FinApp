@@ -56,7 +56,12 @@ Esforço: P pequeno, M médio, G grande. Cada fase passa pelo revisor, pelas 4 v
   - Decisões do advisor: o `renomear.ts` (cascatas) NÃO é usado pelo registo, por isso sai da P4: passa para a P9 (categorias e fontes) e para a P8 (locais). O orçamento por categoria não entra na P4. A web NÃO passa a usar a lógica nova (seria refatorar; fica em `PENDENCIAS.md`).
   - Feito quando: o que se cria ou edita na nativa aparece na web em segundos; cada sub-fase tem a sua prova de paridade com a web e a prova no simulador.
   - Depende de: P3.
-- **P5 Cartões, faturas e parcelas (G, zona frágil).** `Cartoes.tsx` (1061 linhas), `Parcelas.tsx` (730), `Transacoes.tsx` (515), `FolhaValoresParcela`, pagar fatura total e parcial, fundos.
+- **P5 Cartões, faturas e parcelas (G, zona frágil).** `Cartoes.tsx` (1061 linhas), `Parcelas.tsx` (730), `Transacoes.tsx` (515), `FolhaValoresParcela`, pagar fatura total e parcial. Dividida pelo advisor (11/11/2026) em cinco sub-fases, sempre em sequência e cada uma revista antes da seguinte, só na conta de teste. Os fundos passam para a P7 (estão no Planeamento).
+  - **P5a** Cartões SÓ LEITURA: por mês, cada cartão de crédito com total, pago, falta, estado da fatura, fecho e vencimento; cada conta de débito com o saldo de hoje. **FEITA (11/11/2026), ver `docs/movel.md`.**
+  - **P5b** extrato Transações e Parcelas, só leitura.
+  - **P5c** escrita das parcelas, incluindo `FolhaValoresParcela` (e levantar a trava de editar e apagar parcelas da P4b).
+  - **P5d** faturas: pagar (total e parcial), remover pagamento, reabrir, valor manual e ajustar saldo. **Pagar fica SÓ com rede para sempre**: `cfg/faturasPagas/{cartão}/{mês}` não pode mudar de formato enquanto a app Capacitor ler `Array.isArray(entrada.pagamentos)`, e a lista grava-se inteira (ver `exigirRede` em `docs/movel.md`).
+  - **P5e** transferências entre contas.
   - Feito quando: em 3 meses e em cada cartão, o total e o vencimento são iguais aos da web; pagar a fatura vai num só `update`.
   - Depende de: P4.
 - **P6 Importação (G, zona frágil).** Escolher ficheiro (CSV, TXT, PDF) com `expo-document-picker`. O PDF lê-se numa WebView escondida com o mesmo `pdfjs-dist`, que devolve `ItemTexto[][]`. A revisão, os duplicados e a confirmação ficam iguais.

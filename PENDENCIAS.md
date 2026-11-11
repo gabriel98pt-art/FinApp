@@ -9,6 +9,12 @@ Entrada mais recente no topo.
 
 ---
 
+## Cartões: a web continua com a sua junção das contas (11/11/2026) — SÓ COM PERMISSÃO DO GABRIEL
+
+**Vindo da P5a da app nativa (Cartões só leitura)**: a junção de `calcularFatura`, `resumosDasContas`, `pagamentosDaFatura` e `vencimentosDeFaturas` por conta e por mês está agora em `src/utils/cartoes-e-parcelas/quadroCartoes.ts` (`linhasDosCartoes`), com teste. A web (`src/pages/Cartoes.tsx`) NÃO a usa: tem a sua cópia dentro do componente (a lista de contas, `faturas`, `faturasSeguintes`, o estado Pago, Parcial ou A pagar de `ControlesFatura`). A prova de que as duas dão os mesmos números é `src/testes/casosCartoes.ts`, que corre na web (`pages/CartoesParidade.test.tsx`), na nativa e sobre a função. Passar a web a usá-la é refatorar, e Cartões é zona frágil: só se o Gabriel pedir.
+
+---
+
 ## App nativa: links só para uma lista de rotas (P15) (11/11/2026)
 
 **Vindo da P4g**: hoje o expo-router abre por link QUALQUER rota da app (`finapp://definicoes`, `finapp://caixa`...), não só `registo/<tipo>`. Não é grave (as rotas pedem sessão e nenhuma grava ao abrir), mas é mais superfície do que o Atalho precisa. Na P15 (troca final para a variante de produção), decidir com o Gabriel e, em `app/+native-intent.ts` (`navegacao/redirecionarLink.ts`), aceitar por link apenas uma lista de rotas (por exemplo só o registo) e mandar o resto para a raiz.
