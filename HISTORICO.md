@@ -9,6 +9,16 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: fase P4c, desfazer e refazer)
+
+- A app nativa já sabe desfazer e refazer passos (criar, editar, apagar), com a mesma memória de passos da web. Sem rede, o desfazer fica guardado no telemóvel e segue quando houver ligação, uma só vez. Dois toques seguidos andam só um passo; sem histórico fica desativado.
+- Corrigido um pequeno defeito do código que a web e a nativa partilham: depois de refazer tudo até ao fim, o primeiro «desfazer» não fazia nada (voltava ao estado em que já estava). Agora volta ao passo anterior. Na web nada muda de visível.
+- Os botões Desfazer e Refazer NÃO apareceram na nativa, de propósito: descobri que a web os retirou do menu «Mais» em 01/11/2026 por decisão do Gabriel. Deixei a lógica pronta e testada (montá-la são duas linhas); fica para ele decidir, em `PENDENCIAS.md`.
+- Também nesta ronda (alinhado com a web): apagar ajustes de reconciliação e reembolsos passou a ser possível na nativa, e o aviso de fatura e parcela diz «Isto edita-se em Cartões. Por agora, use a versão web.», porque Cartões da nativa ainda não existe.
+- Provado no simulador (versão Release, conta de teste): desfazer 3 passos e refazer 3 passos com rede, na ordem certa; sem rede, criar e desfazer ficaram guardados e, com a app fechada e reaberta, o servidor recebeu cada um uma só vez e o registo ficou ausente. Conta de teste limpa no fim. Nada mudou na app Capacitor.
+
+---
+
 ## 11/11/2026 (app nativa: fase P4b, editar e apagar)
 
 - Na app nativa, tocar numa despesa ou receita (em Receitas, Despesas e nos últimos movimentos do Início) abre um menu com Editar e Apagar. Editar abre a mesma folha do registo, já preenchida, com «Guardar alterações»; Apagar pergunta primeiro («Apagar Café?») e é o único sítio com vermelho.

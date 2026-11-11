@@ -15,6 +15,8 @@ Entrada mais recente no topo.
 
 **Vindo da P4b da app nativa (editar e apagar)**: duas travas de EDIÇÃO que só tiram capacidade temporariamente e têm de ser levantadas: reembolso (a edição chega com o seletor da P4d) e lançamento de parcela (a web deixa trocar o cartão; a nativa espera pelo ecrã Cartões da P5; fatura trava-se nos dois lados). Apagar segue a web, incluindo `recon` e `reemb`. Limite aceite: uma edição guardada sem rede e reenviada depois de o registo ter sido apagado noutro aparelho volta a criá-lo (ver `src/services/outbox.ts`).
 
+**Vindo da P4c da app nativa (desfazer e refazer)**: DECIDIR com o Gabriel: a web retirou os botões Desfazer e Refazer em 01/11/2026 (commit 08c5edd) e a nativa não os mostra; o hook `movel/sessao/useHistorico.ts` está pronto e provado, montá-lo na folha «Mais» são duas linhas. Se não os quiser, o hook serve só ao «Desfazer importação» (P6). Limites: desfazer uma contribuição para um fundo pisa uma contribuição feita entretanto noutro aparelho; se o servidor recusar um desfazer, a pilha já andou um passo (ver `movel/sessao/useHistorico.ts`).
+
 ---
 
 ## App nativa: texto «Planejamento» e contas repetidas entre a web e a nativa (11/11/2026) — SÓ COM PERMISSÃO DO GABRIEL
