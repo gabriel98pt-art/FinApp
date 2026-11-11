@@ -91,6 +91,8 @@ A app nativa cria a compra parcelada com `criarParcela` (`registo/registarLancam
 
 `observarVeiculo` (junta as 4 sub-coleções num `DadosVeiculo`) · cargas, despesas, fixas e km: `criarX`, `atualizarX`, `removerX` · `alternarPagoFixaVeiculo(uid, fixa, mes, pago, despesas)`. Re-exporta `VEICULO_VAZIO`.
 
+A app nativa cria o abastecimento e a despesa do veículo com `criarCarga` e `criarDespesaVeiculo` (`registo/registarLancamento.ts`, `registarCarga` e `registarDespesaVeiculo`): cada um é UM valor (`veiculo/cargas/{id}` ou `veiculo/despesas/{id}`), um só `snapshotHistorico` e o id nasce no telemóvel. Não se cria nenhum lançamento financeiro ao lado (como na web): os totais e as faturas leem o veículo (`calcularFatura` soma as cargas próprias e as despesas do veículo pagas no cartão; a recarga da frota fica fora). Pela caixa de saída chega inteiro uma só vez. O registo rápido não grava quilometragem (`veiculo/quilometragem` é do ecrã Veículo, P8). Editar e apagar ficam para o Veículo.
+
 ### `historicoService.ts`
 
 `capturarEstadoAtual()` (JSON das stores em memória, sem rede) e `restaurarEstado(uid, json)` (um `update()` por domínio; `iaUso` e outros nós sem store ficam intactos). Na nativa vai pela caixa de saída e envia só as folhas que mudaram (`diferencaDeEstados`).

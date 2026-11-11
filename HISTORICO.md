@@ -9,6 +9,18 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: fase P4f, abastecimento e despesa do veículo)
+
+- Na app nativa, o «+» ganhou a linha «Veículo» (só aparece com o módulo Veículo ligado, como na web). A folha deixa escolher entre abastecimento (carga elétrica, a combustível ou, no híbrido, à escolha) e despesa do veículo. No abastecimento: local, custo total ou preço por kWh ou litro, recarga da frota, kWh ou litros (que se preenchem sozinhos a partir do último preço naquele local) e cartão. A despesa leva valor, descrição, data e cartão, e fica sempre na categoria «Veículo».
+- Cada registo grava UM valor na área do veículo, sem criar nenhum lançamento financeiro ao lado (a web também não): as contas do mês e as faturas leem o veículo, por isso a carga paga no cartão entra na fatura e a recarga da frota não. As contas são as da web: preço por kWh é o custo a dividir pelos kWh, e no outro modo o custo é os kWh vezes o preço, sempre arredondado ao cêntimo. Carregador grátis (custo zero) é um abastecimento válido.
+- Um pouco mais exigente que a web: kWh e litros só aceitam um número escrito normalmente («12abc» deixa de valer 12) e datas que não existem são recusadas.
+- Limite: sem nenhum local guardado não dá para registar uma carga (os locais criam-se no ecrã Veículo, que na nativa vem mais tarde; a web é igual).
+- Prova de paridade com a web: 27 casos (carga elétrica e a combustível, híbrido, arredondamentos, custo zero, palpite, despesa e recusas) dão o mesmo pacote nas duas, letra a letra. Testes de fatura, de sem rede com a app fechada e reaberta e do desfazer.
+- Provado no simulador (versão Release, conta de teste): com rede, os registos chegaram certos e o desfazer e o refazer funcionaram; sem rede ficou guardado e chegou uma só vez ao reabrir. A conta de teste ficou igual ao início. Nada mudou na web nem na app Capacitor. No iPhone não ficou instalada: a conta gratuita da Apple já tem as 3 apps.
+- Registada também a decisão de que as prestações da compra parcelada ficam na mesma folha na nativa (diferença intencional da web).
+
+---
+
 ## 11/11/2026 (app nativa: fase P4e, compra parcelada)
 
 - Na app nativa, a folha de registo da despesa nova ganhou «À vista ou Parcelada». Parcelada pede o valor total (ou o valor de cada parcela), o número de parcelas (3x, 6x, 9x, 12x ou outro de 2 a 36), o dia do vencimento, se é débito direto na fatura do cartão (já vem certo conforme o cartão) e o intermediador. Grava UMA compra parcelada, como a web. Reembolso não se parcela.
