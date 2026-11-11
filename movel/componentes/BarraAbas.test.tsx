@@ -4,12 +4,17 @@ import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import { useThemeStore } from "@partilhado/stores/themeStore";
+import { useToastStore } from "@partilhado/stores/toastStore";
 import { useUiStore } from "@partilhado/stores/uiStore";
+import { redirecionarLink } from "../navegacao/redirecionarLink";
+import { usePedidoRegistoStore, VALIDADE_PEDIDO_MS } from "../navegacao/pedidoRegisto";
+import { MSG_FOLHA_ABERTA, MSG_VEICULO_DESLIGADO } from "../navegacao/useAbrirRegistoPorLink";
 import { alvo, claro } from "../tema";
 import { ALTURA_BARRA, BarraAbas, folgaIndicador, margemInferiorBarra } from "./BarraAbas";
 
 // O sistema avisa que a folha saiu de vez; aqui captura-se a prop de cada folha pelo título.
 const fechadas: Record<string, (() => void) | undefined> = {};
+const fechar: Record<string, (() => void) | undefined> = {};
 jest.mock("./BottomSheet", () => {
   const { View, Text } = jest.requireActual("react-native");
   return {
@@ -19,8 +24,10 @@ jest.mock("./BottomSheet", () => {
       titulo: string;
       children: unknown;
       aoFicarFechada?: () => void;
+      aoFechar?: () => void;
     }) => {
       fechadas[props.titulo] = props.aoFicarFechada;
+      fechar[props.titulo] = props.aoFechar;
       return props.aberta ? (
         <View>
           <Text accessibilityRole="header">{props.titulo}</Text>
@@ -65,6 +72,8 @@ describe("BarraAbas", () => {
 
   beforeEach(() => {
     useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showTvde: false, showVeiculo: true } });
+    usePedidoRegistoStore.setState({ pedido: null, recebidoEm: 0 });
+    useToastStore.setState({ mensagem: "", visivel: false });
   });
 
   it("tem Início, Receitas, o botão +, Despesas e Mais, por esta ordem", async () => {
@@ -228,6 +237,103 @@ describe("BarraAbas", () => {
     expect(screen.queryByTestId("fundo-desfocado")).toBeNull();
     expect(StyleSheet.flatten(screen.getByTestId("fundo-solido").props.style)).toMatchObject({
       backgroundColor: claro.vidroSolido,
+    });
+  });
+
+  describe("link do registo (P4g)", () => {
+    /** O que o expo-router faz com cada URL que abre a app, ponta a ponta. */
+    const chegaLink = (url: string, inicial = false) =>
+      act(async () => void redirecionarLink({ path: url, initial: inicial }));
+
+    it("abre a folha da despesa já preenchida, sem passar pelo menu e sem gravar nada", async () => {
+      await montar("index");
+      await chegaLink("finapp-dev://registo/despesa?valor=12,50&descricao=Teste");
+      expect(screen.getByText("Nova despesa")).toBeTruthy();
+      expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("12,50");
+      expect(screen.getByLabelText("Descrição")).toHaveDisplayValue("Teste");
+      expect(screen.queryByText("Novo lançamento")).toBeNull();
+      // Atendido uma só vez.
+      expect(usePedidoRegistoStore.getState().pedido).toBeNull();
+    });
+
+    it("abre a receita, e valores inválidos deixam os campos vazios", async () => {
+      await montar("index");
+      await chegaLink("finapp-dev://registo/receita?valor=abc&descricao=%00");
+      expect(screen.getByText("Nova receita")).toBeTruthy();
+      expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("0,00");
+      expect(screen.getByLabelText("Descrição")).toHaveDisplayValue("");
+    });
+
+    it("tipo desconhecido não abre nada nem avisa", async () => {
+      await montar("index");
+      await chegaLink("finapp-dev://registo/transferencia?valor=10");
+      expect(screen.queryByLabelText("Quanto?")).toBeNull();
+      expect(useToastStore.getState().visivel).toBe(false);
+    });
+
+    it("com o Veículo ligado o abastecimento abre com o valor", async () => {
+      await montar("index");
+      await chegaLink("finapp-dev://registo/carga?valor=20");
+      expect(screen.getByLabelText("kWh")).toBeTruthy();
+      expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("20,00");
+    });
+
+    it("com o Veículo desligado, carga e despesaVeiculo avisam e não abrem", async () => {
+      useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showTvde: false, showVeiculo: false } });
+      await montar("index");
+      await chegaLink("finapp-dev://registo/carga?valor=20");
+      expect(screen.queryByLabelText("Quanto?")).toBeNull();
+      expect(useToastStore.getState().mensagem).toBe(MSG_VEICULO_DESLIGADO);
+      useToastStore.setState({ mensagem: "", visivel: false });
+      await chegaLink("finapp-dev://registo/despesaVeiculo");
+      expect(screen.queryByLabelText("Quanto?")).toBeNull();
+      expect(useToastStore.getState().mensagem).toBe(MSG_VEICULO_DESLIGADO);
+    });
+
+    it("com a folha já aberta não empilha outra: avisa e mantém o que está", async () => {
+      await montar("index");
+      await chegaLink("finapp-dev://registo/despesa?descricao=Primeira");
+      await chegaLink("finapp-dev://registo/receita?descricao=Segunda");
+      expect(screen.getAllByLabelText("Quanto?")).toHaveLength(1);
+      expect(screen.getByText("Nova despesa")).toBeTruthy();
+      expect(screen.getByLabelText("Descrição")).toHaveDisplayValue("Primeira");
+      expect(useToastStore.getState().mensagem).toBe(MSG_FOLHA_ABERTA);
+    });
+
+    it("com o menu do «+» ou o «Mais» aberto também não abre por cima", async () => {
+      await montar("index");
+      await fireEvent.press(screen.getByLabelText("Registo rápido"));
+      await chegaLink("finapp-dev://registo/despesa");
+      expect(screen.queryByLabelText("Quanto?")).toBeNull();
+      expect(useToastStore.getState().mensagem).toBe(MSG_FOLHA_ABERTA);
+    });
+
+    it("um pedido que já esperava (arranque a frio, ou o login) abre quando a barra aparece", async () => {
+      await chegaLink("finapp-dev://registo/despesa?valor=3&descricao=Frio", true);
+      expect(usePedidoRegistoStore.getState().pedido).not.toBeNull();
+      await montar("index");
+      expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("3,00");
+      expect(screen.getByLabelText("Descrição")).toHaveDisplayValue("Frio");
+    });
+
+    it("um pedido velho (esquecido no ecrã de login) já não abre", async () => {
+      usePedidoRegistoStore
+        .getState()
+        .guardar({ tipo: "despesa" }, Date.now() - VALIDADE_PEDIDO_MS - 1);
+      await montar("index");
+      expect(screen.queryByLabelText("Quanto?")).toBeNull();
+      expect(usePedidoRegistoStore.getState().pedido).toBeNull();
+    });
+
+    it("depois de um link, a folha aberta pelo «+» volta a vir vazia", async () => {
+      await montar("index");
+      await chegaLink("finapp-dev://registo/despesa?valor=12,50&descricao=Teste");
+      await act(async () => fechar["Nova despesa"]?.());
+      await fireEvent.press(screen.getByLabelText("Registo rápido"));
+      await fireEvent.press(screen.getByLabelText("Nova despesa"));
+      await act(async () => fechadas["Novo lançamento"]?.());
+      expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("0,00");
+      expect(screen.getByLabelText("Descrição")).toHaveDisplayValue("");
     });
   });
 });

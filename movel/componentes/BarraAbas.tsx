@@ -12,6 +12,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useUiStore } from "@partilhado/stores/uiStore";
 import { abasDoMais, NAV_DIREITA, NAV_ESQUERDA, type AbaDef } from "../navegacao/abas";
+import type { PedidoRegisto } from "../navegacao/linkRegisto";
+import { useAbrirRegistoPorLink } from "../navegacao/useAbrirRegistoPorLink";
 import { alvo, espaco, letra, mola, raio, useTema } from "../tema";
 import { useReduzirMovimento } from "./base";
 import BottomSheet from "./BottomSheet";
@@ -47,11 +49,22 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
   const [menuRegistoAberto, setMenuRegistoAberto] = useState(false);
   const [registoAberto, setRegistoAberto] = useState(false);
   const [tipoRegisto, setTipoRegisto] = useState<TipoFolha>("despesa");
+  // O que o link do registo (P4g) sugere; vazio quando a folha vem do menu do «+».
+  const [preenchimento, setPreenchimento] = useState<Omit<PedidoRegisto, "tipo"> | undefined>();
   // A edição (P4b) abre-se das linhas das listas pelo `uiStore`, como na web; a folha é a mesma do
   // registo novo. Só despesa e receita têm edição aqui.
   const edicaoAberta = useUiStore((s) => s.registroAberto && s.editandoId !== null);
   const editandoId = useUiStore((s) => s.editandoId);
   const tipoEdicao = useUiStore((s) => s.registroTipo);
+  // O link `finapp://registo/<tipo>` abre a folha diretamente, sem passar pelo menu do «+».
+  useAbrirRegistoPorLink(
+    maisAberto || menuRegistoAberto || registoAberto || edicaoAberta,
+    ({ tipo, ...sugestao }) => {
+      setTipoRegisto(tipo);
+      setPreenchimento(sugestao);
+      setRegistoAberto(true);
+    },
+  );
   // O menu do «+» fecha-se primeiro e só depois a folha do registo abre (duas folhas nativas
   // não se trocam durante a saída da primeira).
   const aposMenuRegisto = useRef<(() => void) | null>(null);
@@ -163,6 +176,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
         aoFechar={() => setMenuRegistoAberto(false)}
         aoEscolher={(tipo) => {
           setTipoRegisto(tipo);
+          setPreenchimento(undefined);
           aposMenuRegisto.current = () => setRegistoAberto(true);
           setMenuRegistoAberto(false);
         }}
@@ -176,6 +190,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
         aberta={registoAberto || edicaoAberta}
         tipo={edicaoAberta ? (tipoEdicao === "receita" ? "receita" : "despesa") : tipoRegisto}
         editandoId={edicaoAberta ? editandoId : null}
+        preenchimento={edicaoAberta ? undefined : preenchimento}
         aoFechar={() => {
           setRegistoAberto(false);
           useUiStore.getState().fecharRegistro();

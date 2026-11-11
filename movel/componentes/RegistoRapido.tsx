@@ -118,17 +118,23 @@ const DIMENSOES = [
  *    porquê (`mensagemDeErroDados`).
  *  - Sem rede: passados 2 s (`gravarComLimite`) o registo já está guardado no telemóvel; a folha
  *    deixa de estar presa e mostra isso, com «Concluir».
+ *  Link do registo (P4g): `preenchimento` traz o valor e a descrição sugeridos; contam como o estado
+ *  inicial (fechar sem mexer não pergunta nada) e só se grava ao tocar em Registar.
  *  O formulário recomeça de novo cada vez que a folha abre. */
 export default function RegistoRapido({
   aberta,
   tipo,
   editandoId = null,
+  preenchimento,
   aoFechar,
 }: {
   aberta: boolean;
   tipo: TipoFolha;
   /** O registo a editar; sem ele a folha cria um novo. */
   editandoId?: Id | null;
+  /** Valor e descrição que o link do registo (P4g) sugere. Só pré-preenche um registo NOVO: a
+   *  pessoa confirma e toca em Registar; nada se grava sozinho. */
+  preenchimento?: { valor?: Cents; descricao?: string };
   aoFechar: () => void;
 }) {
   const tema = useTema();
@@ -245,8 +251,8 @@ export default function RegistoRapido({
             reembolsoDe: ("reembolsoDeId" in doRegisto && doRegisto.reembolsoDeId) || "",
           }
         : {
-            descricao: "",
-            valor: null,
+            descricao: preenchimento?.descricao ?? "",
+            valor: preenchimento?.valor ?? null,
             data: hojeIso(),
             etiqueta: "",
             conta: "",

@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: fase P4g, link para abrir o registo rápido)
+
+- A app nativa abre o registo rápido por um link: `finapp://registo/despesa` (e `receita`, `carga`, `despesaVeiculo`). Na versão de desenvolvimento o início do link é `finapp-dev://`. É o gatilho para o Toque Traseiro e para a automação «Transação» do Apple Pay: o Atalho abre a FinApp e a folha aparece pronta. O Atalho atual do Gabriel, que abre a versão web, não foi mexido.
+- O link pode trazer `valor` (por exemplo `12,50` ou `12.50`) e `descricao` (ou `comerciante`) e a folha abre já preenchida; a pessoa confirma e toca em «Registar». O link nunca grava nada sozinho, e não escolhe categoria nem cartão.
+- Tudo o que vem num link é tratado como não confiável: valor só no formato limpo e entre 1 cêntimo e 1 000 000 €; texto de até 120 caracteres, sem caracteres invisíveis; campos repetidos ou inválidos ignoram-se um a um e a folha abre na mesma. Tipo desconhecido não faz nada. Os tipos do veículo só abrem com o módulo ligado, senão aparece um aviso curto.
+- Sem sessão iniciada, a app leva ao login e, depois de entrar, abre o registo pedido (o pedido caduca em 5 minutos). Com uma folha já aberta, o link não abre outra: mostra «Já há uma folha aberta.».
+- Em `docs/movel.md` ficou o passo a passo, uma instrução de cada vez, para criar o Atalho do Toque Traseiro e a automação «Transação». Não foi instalado nenhum Atalho.
+- Provado no simulador (versão Release, conta de teste): despesa e receita, com valor e descrição, valor inválido ignorado, tipo desconhecido sem efeito, abastecimento só com valor, segundo link com a folha aberta, e a conta ficou sem nenhum registo novo. O simulador pede um toque para aceitar links vindos de fora, por isso o link foi entregue pela própria app ao sistema; arranque a frio e segundo plano com um link externo real ficam por ver no iPhone. Nada mudou na web nem na app Capacitor.
+
 ## 11/11/2026 (app nativa: pequenas correções depois da P4f)
 
 - No abastecimento da app nativa, um texto de kWh ou litros colado com mais de 10 caracteres já não é cortado em silêncio: fica inteiro no campo e a folha diz «kWh inválido.» (ou «Litros inválido.»).

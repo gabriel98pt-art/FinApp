@@ -1,0 +1,41 @@
+import { redirecionarLink } from "./redirecionarLink";
+import { usePedidoRegistoStore } from "./pedidoRegisto";
+
+beforeEach(() => usePedidoRegistoStore.setState({ pedido: null, recebidoEm: 0 }));
+const pendente = () => usePedidoRegistoStore.getState().pedido;
+
+describe("redirecionarLink (o que o expo-router chama com cada URL)", () => {
+  it("link do registo: guarda o pedido; com a app aberta não navega, no arranque vai à raiz", () => {
+    expect(
+      redirecionarLink({ path: "finapp://registo/despesa?valor=3", initial: false }),
+    ).toBeNull();
+    expect(pendente()).toEqual({ tipo: "despesa", valor: 300 });
+    usePedidoRegistoStore.setState({ pedido: null });
+    expect(redirecionarLink({ path: "finapp://registo/receita", initial: true })).toBe("/");
+    expect(pendente()).toEqual({ tipo: "receita" });
+  });
+
+  it("tipo desconhecido: não guarda nada e não navega (no arranque, raiz)", () => {
+    expect(redirecionarLink({ path: "finapp://registo/xpto", initial: false })).toBeNull();
+    expect(redirecionarLink({ path: "finapp://registo/xpto", initial: true })).toBe("/");
+    expect(pendente()).toBeNull();
+  });
+
+  it("um tipo desconhecido não apaga um pedido válido que esperava", () => {
+    redirecionarLink({ path: "finapp://registo/despesa", initial: true });
+    redirecionarLink({ path: "finapp://registo/xpto", initial: false });
+    expect(pendente()).toEqual({ tipo: "despesa" });
+  });
+
+  it("qualquer outro URL segue para o router como veio (inclui o arranque do dev client)", () => {
+    for (const path of [
+      "finapp://definicoes",
+      "exp+finapp://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081",
+      "/caixa",
+    ]) {
+      expect(redirecionarLink({ path, initial: false })).toBe(path);
+      expect(redirecionarLink({ path, initial: true })).toBe(path);
+    }
+    expect(pendente()).toBeNull();
+  });
+});

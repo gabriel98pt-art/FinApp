@@ -1,6 +1,6 @@
 # movel: a FinApp nativa (React Native)
 
-Escrito a partir do código das fases P0, P1, P2, P2b, P3, P4a, P4b, P4c, P4d, P4e e P4f do [plano](planos/migracao-react-native.md). Se divergir do código, vale o código.
+Escrito a partir do código das fases P0, P1, P2, P2b, P3, P4a, P4b, P4c, P4d, P4e, P4f e P4g do [plano](planos/migracao-react-native.md). Se divergir do código, vale o código.
 
 `movel/` é um projeto Expo próprio (SDK 58, New Architecture, `expo-router`, dev client, sem Expo Go), copiado e adaptado da TVDE Pro (`TVDE-Pro/movel/`). Convive com a app Capacitor: a Capacitor (`ios/`, `src/`) não foi tocada e fica congelada; a nativa lê e grava a mesma conta (`users/{uid}/fin_v5/...`).
 
@@ -42,7 +42,7 @@ Escrito a partir do código das fases P0, P1, P2, P2b, P3, P4a, P4b, P4c, P4d, P
 
 ## Estrutura
 
-- `app/`: rotas. `login`, `vitrine` e `prova` ficam na raiz; o resto vive em `app/(abas)/` (ver «Estrutura e ecrãs de leitura»). Nunca pôr `*.test.*` aqui (o `expo export` falha).
+- `app/`: rotas. `login`, `vitrine` e `prova` ficam na raiz; o resto vive em `app/(abas)/` (ver «Estrutura e ecrãs de leitura»). Nunca pôr `*.test.*` aqui (o `expo export` falha). `app/+native-intent.ts` é o ponto de entrada dos links profundos (ver «Link do registo e Atalhos (P4g)»); a lógica e os testes ficam em `navegacao/`.
 - `ecras/`: ecrãs definitivos (`EcraLogin`, `EcraInicio`, `EcraReceitas`, `EcraDespesas`, `EcraPlaneamento` com `SecaoCalendario`, `EcraDefinicoes`, `EcraCaixaDeSaida`, `EcraEmBreve`). `prova/`: ecrã de prova das fases P0 a P2b (dados reais da conta, estado da sincronização, fatura de cada cartão, leitura de PDF, botões de teste da caixa de saída); desde a P3 só se abre na variante development, a partir das Definições, e o Metro não o põe na produção.
 - `sessao/`: ligação à conta (ver «Sessão e sincronização»). `registo/`: o que a folha do registo chama para gravar (`registarLancamento`).
 - `pdf/`, `armazenamento/` (adaptador MMKV do Auth e fila adiada), `substitutos/`, `tipos/`, `tema.ts` (tokens de `tokens.css` e `motion.css`, claro e escuro, `useTema()`).
@@ -181,6 +181,50 @@ Criar um abastecimento (ou carga elétrica) e uma despesa do veículo a partir d
 - **Paridade com a web:** `casosRegisto.ts` ganhou `CASOS_VEICULO` (27: carga elétrica completa, só valor e kWh, data, frota, custo zero, arredondamentos, modos por unidade, combustão, híbrido elétrico e a combustível, palpite, despesa com e sem cartão e com a categoria «Veículo» na lista ou sem ela, e 7 recusas). Correm na web (`RegistroRapidoParidade.test.tsx`, serviço de veículo a sério), na nativa (`RegistoRapido.test.tsx`) e sobre `montarCarga` e `montarDespesaVeiculo`: o pacote é igual byte a byte; nenhum caso diferiu. O NaN, a data inexistente e o modo por unidade vazio só se provam na lógica (o campo de dinheiro e o calendário nunca os produzem). `montarVeiculo.test.ts` confere as faturas com `calcularFatura` (a carga e a despesa no cartão entram na fatura de agosto; a recarga da frota e a carga sem cartão não).
 - **Sem rede e desfazer:** `registo/lancamentosSemRede.test.ts` (um pacote na caixa, nada a meio, fechar e reabrir com rede grava uma só vez, sem duplicar, para a carga e para a despesa) e `sessao/historicoSemRede.test.ts` (um desfazer tira a carga, um refazer devolve-a).
 - **Prova no simulador (Release, conta de teste, guião e ponte temporários já apagados; credenciais em runtime, bundle instalado limpo):** com rede, uma carga elétrica, uma a combustível, uma em modo €/kWh com frota e uma despesa do veículo chegaram ao RTDB com os campos certos (conferido por um script com o SDK e pelo código partilhado com a web, `observarVeiculo`); desfazer tirou a carga e refazer devolveu-a. Com `goOffline`: a carga e a despesa deram «Guardado no telemóvel», 2 pacotes por enviar e nada no servidor; app fechada e reaberta com rede, o servidor recebeu UMA de cada, e uma segunda reabertura não enviou nada. A conta de teste ficou igual ao início (cópia comparada), `showVeiculo` já estava ligado. A folha vista em claro (carga elétrica, híbrido, despesa); o escuro e os toques (teclado, arrastar, escolher local) ficam por provar (Simulator.app não corre aqui).
+
+## Link do registo e Atalhos (P4g)
+
+O link `<esquema>://registo/<tipo>` abre a folha do registo rápido. É a versão nativa do `?registro=despesa` da web (`src/hooks/useAbrirRegistroPorUrl.ts`), que continua como estava, e a base do Atalho do Toque Traseiro e da automação «Transação» da Wallet. O Atalho atual do Gabriel abre a web e não se altera.
+
+- **Esquema por variante** (`app.config.ts`): `finapp` em produção, `finapp-dev` na variante dev. Os dois convivem no iPhone.
+- **Tipos:** `despesa`, `receita`, `carga` e `despesaVeiculo` (iguais aos da web). Os dois do veículo só abrem com `cfg.showVeiculo` ligado; desligado, o aviso diz «O módulo Veículo está desligado nas definições.» e nada abre. Tipo desconhecido (ou sem tipo, ou com caminho a mais): nada abre e não aparece erro.
+- **Parâmetros opcionais, só para pré-preencher** (`valor`, `descricao` e o alternativo `comerciante`; nada de `categoria`, `conta`, `data`): a pessoa confirma e toca em «Registar». O link nunca grava. É a «versão 1» do Atalho de pagamentos do Apple Pay: o Atalho passa a quantia e o comerciante da transação, a folha abre pronta e falta o toque.
+- **Leitura estrita** (`navegacao/linkRegisto.ts`, função pura; tudo o que vem de um URL é entrada não confiável): `valor` só aceita um decimal limpo, com ponto ou vírgula e no máximo 2 casas (`12`, `12,5`, `12.50`), sem símbolo, sinal nem milhar (`1.234` é recusado de propósito: seria milhar ou decimal?). Passa pelo `parseMoney` da app, tem de ser maior que zero e no máximo 1 000 000,00. `descricao` e `comerciante`: texto aparado, espaços e mudanças de linha juntos num só, no máximo 120 caracteres (o limite do campo; maior é ignorado, não cortado), sem controlo nem formatação invisível (incluindo os que trocam o sentido da escrita). Não se tira HTML porque o texto só vai para um campo e para a conta como texto. `descricao` manda; o abastecimento não tem descrição. Um parâmetro repetido é ambíguo e ignora-se. Cada campo inválido é ignorado sozinho, sem partir a abertura. Limites: URL de mais de 2048 caracteres abre a folha vazia; só se leem os primeiros 20 parâmetros; `+` vale um espaço.
+- **Como chega à folha:** não há ecrã `registo`. `app/+native-intent.ts` (o ponto de entrada do expo-router para links; a lógica está em `navegacao/redirecionarLink.ts`, com teste) lê o URL: se for do registo, guarda o pedido (`navegacao/pedidoRegisto.ts`, na memória) e a app NÃO navega (um link com a app já aberta deixa o ecrã onde está; no arranque a frio vai à raiz); qualquer outro URL segue para o router como veio (inclui o arranque do dev client). `useAbrirRegistoPorLink` (em `BarraAbas`, dona da folha) toma o pedido e abre `RegistoRapido` com a prop `preenchimento`, sem passar pelo menu do «+».
+- **Sem sessão (decisão):** o pedido espera na memória e o `(abas)/_layout` leva ao login; depois de entrar, a barra monta-se e abre o registo pedido. O pedido caduca em 5 minutos (um link esquecido no login não abre uma folha horas depois) e só se atende uma vez.
+- **Folha já aberta (decisão):** não se empilha outra (duas folhas nativas a meio falham no iOS). Se o menu do «+», o «Mais», o registo ou a edição estão abertos, o pedido é recusado com o aviso «Já há uma folha aberta.» e a folha que lá está fica como estava. O pedido não fica à espera.
+- **Provado no simulador (Release, conta de teste, bundle temporário já substituído por um limpo):** o `simctl openurl` mostra a pergunta «Abrir com FinApp Dev?», que só se aceita com um toque (o Simulator.app não corre aqui), por isso o link foi entregue pelo próprio sistema com a app a abri-lo para si mesma (um temporizador temporário a ler um ficheiro, já retirado): passa pelo `Linking` do sistema e pelo expo-router, exatamente como um link externo com a app aberta, e o iOS não pergunta nada. Vistos: `despesa` e `receita` vazias; `despesa?valor=12,50&descricao=Teste` pré-preenchida; receita com `valor=100.5` e emoji; `valor=1.234,56` ignorado e a descrição mantida; `xpto` sem efeito; `carga?valor=20,5` com o valor e sem descrição; um segundo link com a folha aberta avisou e não empilhou. Arranque a frio: um pedido guardado antes de a árvore montar abriu a folha pré-preenchida ao aparecer a barra (simulado por um bloco temporário no arranque, já retirado). Nada foi gravado: a conta de teste ficou com as mesmas contagens (despesas, receitas, parcelas e veículo) até ao fim. **Por provar com o sistema a entregar o link** (precisa de toques ou do iPhone): arranque a frio e segundo plano com o `openurl` real, e o login com o pedido à espera. O caminho de cada um está coberto por testes (`BarraAbas.test.tsx`, `redirecionarLink.test.ts`, `useAbrirRegistoPorLink.test.tsx`); o arranque a frio e o login dependem do expo-router chamar `redirectSystemPath` com `initial: true`, o que o código do expo-router mostra (`getLinkingConfig.js`). Em segundo plano, o temporizador temporário não conseguiu abrir o link (a app não corre JavaScript em segundo plano), por isso esse caso não foi visto.
+- **Testes:** `linkRegisto.test.ts` (tipos, vírgula e ponto, lixo, valores gigantes, NaN, texto enorme, caracteres estranhos, parâmetros repetidos e em excesso), `pedidoRegisto.test.ts`, `redirecionarLink.test.ts`, `useAbrirRegistoPorLink.test.tsx`, os de ponta a ponta em `BarraAbas.test.tsx` e os do pré-preenchimento em `RegistoRapido.test.tsx`.
+
+### Como criar o Atalho (para o Gabriel, quando voltar)
+
+Não foi instalado nem alterado nenhum Atalho. Os nomes seguem o app Atalhos em português; se o iOS mostrar outro nome parecido, procurar pela palavra principal. O esquema da produção é `finapp`. **Na variante dev o esquema é `finapp-dev`**: para experimentar com a FinApp Dev, trocar `finapp://` por `finapp-dev://` em tudo o que se segue. O primeiro uso pode pedir uma confirmação do iOS para abrir a app (um toque em Abrir ou Permitir); não foi visto no iPhone.
+
+**A. Atalho do Toque Traseiro (abre o registo de despesa)**
+
+1. Abrir o app Atalhos.
+2. No separador «Atalhos», tocar em «+» (canto de cima).
+3. Tocar em «Adicionar ação» (ou na barra de pesquisa).
+4. Pesquisar «Abrir URLs» e tocar nela.
+5. Na ação, tocar em «URL» e escrever `finapp://registo/despesa`. Para receita, `finapp://registo/receita`.
+6. Tocar no nome do atalho (em cima) e escolher «Mudar o nome»: «Registar despesa». Tocar em «OK».
+7. Abrir as Definições do iPhone, «Acessibilidade», «Tocar», «Toque traseiro».
+8. Escolher «Toque duplo» (ou «Toque triplo») e, na lista, o atalho «Registar despesa».
+9. Dar dois toques atrás do iPhone: a FinApp abre com a folha da despesa.
+
+**B. Automação «Transação» da Wallet (a quantia e o comerciante já vêm preenchidos)**
+
+1. No app Atalhos, tocar no separador «Automatização» e depois em «+».
+2. Escolher «Transação».
+3. Em «Cartões», escolher o cartão (ou os cartões) a acompanhar. Deixar «Comerciante» e «Categoria» como estão. Tocar em «Seguinte».
+4. Tocar em «Adicionar ação». Pesquisar «Formatar número» e tocá-la. Tocar em «Número» e escolher a variável «Quantia» (aparece como uma das propriedades de «Entrada do atalho»). Pôr 2 em «Casas decimais».
+5. Tocar em «+» para outra ação. Pesquisar «Codificar URL» (ou «URL») e escolher a que codifica texto. Tocar em «Texto» e escolher a variável «Comerciante» (de «Entrada do atalho»).
+6. Tocar em «+» para outra ação. Pesquisar «Texto» e tocar na ação «Texto». Escrever `finapp://registo/despesa?valor=` e, logo a seguir, tocar na variável do passo 4 («Número formatado»). Escrever `&descricao=` e tocar na variável do passo 5 («Texto codificado»).
+7. Tocar em «+». Pesquisar «Abrir URLs» e tocá-la. Em «URL», tocar e escolher a variável «Texto» do passo 6.
+8. Tocar em «Seguinte». Escolher «Executar imediatamente» (para não pedir confirmação) e desligar «Notificar quando executar». Tocar em «Concluído».
+9. Pagar com o cartão: a FinApp abre com a despesa a pedir só o toque em «Registar». Escolher a categoria e o cartão na folha, se quiser.
+
+Notas: a folha nunca grava sozinha. Se a quantia vier com milhares (acima de 999), o formato não é aceite e o campo do valor fica vazio, para a pessoa escrever. Se o nome do comerciante for muito longo (mais de 120 caracteres) é ignorado. Se a FinApp já estiver com uma folha aberta, o link só mostra o aviso.
 
 ## Caixa de saída visível (P3)
 

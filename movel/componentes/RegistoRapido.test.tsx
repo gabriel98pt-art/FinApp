@@ -208,6 +208,66 @@ describe("RegistoRapido: formulário", () => {
   });
 });
 
+describe("RegistoRapido: pré-preenchido pelo link do registo (P4g)", () => {
+  it("abre com o valor e a descrição sugeridos e NADA se grava até tocar em Registar", async () => {
+    const aoFechar = jest.fn();
+    await render(
+      <RegistoRapido
+        aberta
+        tipo="despesa"
+        preenchimento={{ valor: 1250, descricao: "Teste" }}
+        aoFechar={aoFechar}
+      />,
+    );
+    expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("12,50");
+    expect(screen.getByLabelText("Descrição")).toHaveDisplayValue("Teste");
+    expect(mockEscrita.chamadas).toBe(0);
+    expect(mockGravado).toEqual({});
+    expect(aoFechar).not.toHaveBeenCalled();
+    await registar();
+    await waitFor(() => expect(aoFechar).toHaveBeenCalledTimes(1));
+    expect(Object.keys(mockGravado)).toEqual([`despesasCorrentes/${ID_FIXO}`]);
+    expect(mockGravado[`despesasCorrentes/${ID_FIXO}`]).toMatchObject({
+      valor: 1250,
+      descricao: "Teste",
+    });
+  });
+
+  it("a receita e a despesa do veículo também; o abastecimento só leva o valor", async () => {
+    definirConta({ showVeiculo: true, locaisCarregamento: ["Casa"] });
+    const r = await render(
+      <RegistoRapido aberta tipo="receita" preenchimento={{ valor: 500 }} aoFechar={jest.fn()} />,
+    );
+    expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("5,00");
+    await r.unmount();
+    const v = await render(
+      <RegistoRapido
+        aberta
+        tipo="despesaVeiculo"
+        preenchimento={{ valor: 2000, descricao: "Revisão" }}
+        aoFechar={jest.fn()}
+      />,
+    );
+    expect(screen.getByLabelText("Descrição")).toHaveDisplayValue("Revisão");
+    await v.unmount();
+    await render(
+      <RegistoRapido aberta tipo="carga" preenchimento={{ valor: 2000 }} aoFechar={jest.fn()} />,
+    );
+    expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("20,00");
+    expect(screen.getByLabelText("kWh")).toHaveDisplayValue("");
+  });
+
+  it("abrir de novo sem sugestão recomeça vazio", async () => {
+    const aoFechar = jest.fn();
+    const { rerender } = await render(
+      <RegistoRapido aberta tipo="despesa" preenchimento={{ valor: 1250 }} aoFechar={aoFechar} />,
+    );
+    await rerender(<RegistoRapido aberta={false} tipo="despesa" aoFechar={aoFechar} />);
+    await rerender(<RegistoRapido aberta tipo="despesa" aoFechar={aoFechar} />);
+    expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("0,00");
+  });
+});
+
 describe("RegistoRapido: validação (nada se grava e a folha fica aberta)", () => {
   it.each([
     ["valor vazio", "", "Café", "Valor inválido — use por exemplo 12,50."],
