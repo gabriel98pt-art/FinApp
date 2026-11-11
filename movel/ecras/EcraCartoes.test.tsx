@@ -139,7 +139,7 @@ describe("EcraCartoes: os números desenhados são os da conta fixa de casosCart
   }
 });
 
-describe("EcraCartoes: só leitura", () => {
+describe("EcraCartoes: abrir e olhar não grava", () => {
   it("abrir, trocar de mês e abrir a folha não grava nada", async () => {
     await render(<EcraCartoes />);
     await fireEvent.press(screen.getByLabelText(/^Mastercard B, /));
@@ -154,15 +154,51 @@ describe("EcraCartoes: só leitura", () => {
     expect(gravarValor).not.toHaveBeenCalled();
   });
 
-  it("a folha não tem Pagar, Ajustar, Reabrir, Remover nem Ajustar saldo", async () => {
+  it("cada folha oferece só o que a conta deixa fazer (a escrita está em EcraCartoesEscrita.test)", async () => {
     await render(<EcraCartoes />);
-    for (const conta of ["Visa A", "Mastercard B", "Conta D"]) {
-      await fireEvent.press(screen.getByLabelText(new RegExp(`^${conta}, `)));
-      expect(
-        screen.queryByRole("button", { name: /Pagar|Ajustar|Reabrir|Remover|Apagar/ }),
-      ).toBeNull();
-      expect(screen.queryByText(/^(Pagar|Ajustar valor|Ajustar saldo|Reabrir)$/)).toBeNull();
-    }
+    const botoes = () => ({
+      pagar: screen.queryByRole("button", { name: "Pagar" }) !== null,
+      ajustarValor: screen.queryByRole("button", { name: "Ajustar valor" }) !== null,
+      reabrir: screen.queryByRole("button", { name: "Reabrir" }) !== null,
+      apagar: screen.queryAllByRole("button", { name: "Apagar pagamento" }).length,
+      ajustarSaldo: screen.queryByRole("button", { name: "Ajustar saldo" }) !== null,
+    });
+    // Visa A: por pagar, sem pagamentos.
+    await fireEvent.press(screen.getByLabelText(/^Visa A, /));
+    expect(botoes()).toEqual({
+      pagar: true,
+      ajustarValor: true,
+      reabrir: false,
+      apagar: 0,
+      ajustarSaldo: false,
+    });
+    // Mastercard B: pagamento parcial (40,00 de 110,00).
+    await fireEvent.press(screen.getByLabelText(/^Mastercard B, /));
+    expect(botoes()).toEqual({
+      pagar: true,
+      ajustarValor: true,
+      reabrir: true,
+      apagar: 1,
+      ajustarSaldo: false,
+    });
+    // Amex C: paga por inteiro, em dois pagamentos: já não se paga.
+    await fireEvent.press(screen.getByLabelText(/^Amex Platinum, /));
+    expect(botoes()).toEqual({
+      pagar: false,
+      ajustarValor: true,
+      reabrir: true,
+      apagar: 2,
+      ajustarSaldo: false,
+    });
+    // Conta de débito: só o saldo.
+    await fireEvent.press(screen.getByLabelText(/^Conta D, /));
+    expect(botoes()).toEqual({
+      pagar: false,
+      ajustarValor: false,
+      reabrir: false,
+      apagar: 0,
+      ajustarSaldo: true,
+    });
   });
 });
 

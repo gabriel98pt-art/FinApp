@@ -1,13 +1,18 @@
-// Cartões (P5a, SÓ LEITURA): porte da lista «Cartões e contas» e da folha de cada conta de
-// `pages/Cartoes.tsx`. Por mês: o que falta pagar de cada cartão de crédito (com o fecho e o
-// vencimento) e o saldo de hoje de cada conta de débito. Os números vêm de `linhasDosCartoes`
+// Cartões (P5a leitura, P5d escrita das faturas): porte da lista «Cartões e contas» e da folha de cada
+// conta de `pages/Cartoes.tsx`. Por mês: o que falta pagar de cada cartão de crédito (com o fecho e
+// o vencimento) e o saldo de hoje de cada conta de débito. Os números vêm de `linhasDosCartoes`
 // (só junta `calcularFatura`, `resumosDasContas` e `pagamentosDaFatura`, como a página).
-// Sem Pagar, Ajustar, Reabrir, Remover nem Ajustar saldo: a escrita das faturas é a P5d, e o
-// ecrã não grava nada. Por baixo da lista, as abas Transações e Parcelas (P5b, também só de
-// leitura); as transferências são a P5e.
-import { useMemo, useState } from "react";
+// Na folha do crédito: Pagar (total ou em parte), Ajustar valor, Reabrir e, em cada pagamento,
+// apagar; na do débito: Ajustar saldo. Pagar, apagar e reabrir só com rede, em UMA escrita direta,
+// e só depois de conferir que a fatura é a que se via (`registo/registarFaturas.ts`); o valor manual
+// e o saldo são um valor absoluto e vão pela caixa de saída. Cada ação fecha primeiro a folha da
+// conta e só corre quando ela acaba de sair (`aoFicarFechada`): nunca duas folhas empilhadas, nem
+// um alerta por cima de uma folha a sair. Por baixo da lista, as abas Transações e Parcelas; as
+// transferências são a P5e.
+import { useMemo, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { ChevronDown, ChevronUp, CreditCard, Landmark } from "lucide-react-native";
+import { ChevronDown, ChevronUp, CreditCard, Landmark, X } from "lucide-react-native";
+import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCartoesVistaStore } from "@partilhado/stores/cartoesVistaStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import {
@@ -18,27 +23,51 @@ import {
 } from "@partilhado/stores/lancamentosStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
 import { useParcelasStore } from "@partilhado/stores/parcelasStore";
+import { mostrarToast } from "@partilhado/stores/toastStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
-import type { Currency } from "@partilhado/types";
+import type { Cents, Currency, PagamentoFatura } from "@partilhado/types";
 import type { DadosContas } from "@partilhado/utils/cartoes-e-parcelas/contas";
 import { cicloDaFatura, montarDadosFatura } from "@partilhado/utils/cartoes-e-parcelas/fatura";
-import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
+import {
+  debitoDaMesmaInstituicao,
+  nomeAtualDoMetodo,
+} from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
 import {
   linhasDosCartoes,
   type LinhaCartao,
 } from "@partilhado/utils/cartoes-e-parcelas/quadroCartoes";
+import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { hojeIso, rotuloMes, somarMeses } from "@partilhado/utils/lancamentos/calculos";
 import AvisoDados from "../componentes/AvisoDados";
 import { estiloVidro, numeros } from "../componentes/base";
 import Botao from "../componentes/Botao";
 import BottomSheet from "../componentes/BottomSheet";
+import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import EstadoVazio from "../componentes/EstadoVazio";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import Pagina from "../componentes/Pagina";
 import { alvo, altura, espaco, letra, peso, raio, useTema, type Tema } from "../tema";
 import Segmentado from "../componentes/Segmentado";
+import { MSG_SEM_SESSAO } from "../registo/registarLancamento";
+import {
+  ajustarSaldo,
+  definirValorManual,
+  MSG_SEM_RESPOSTA,
+  pagarFaturaNativa,
+  removerPagamento,
+  reabrir,
+  type FaturaVista,
+  type ResultadoFatura,
+} from "../registo/registarFaturas";
 import CabecalhoSecao from "./CabecalhoSecao";
+import {
+  FolhaPagarFatura,
+  FolhaSaldo,
+  FolhaValorManual,
+  type DadosDoPagamento,
+  type DadosDoValorManual,
+} from "./FolhasDeFatura";
 import SecaoParcelas from "./SecaoParcelas";
 import SecaoTransacoes from "./SecaoTransacoes";
 
@@ -192,6 +221,25 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
   const [folhaAberta, setFolhaAberta] = useState(false);
   const [aba, setAba] = useState<Aba>("transacoes");
 
+  // ---- escrita (P5d) ----
+  const uid = useAuthStore((s) => s.sessao?.uid);
+  // Cada folha guarda os dados do que abriu à parte do estado «aberta»: ao fechar, o conteúdo fica
+  // até ela sair.
+  const [pagar, setPagar] = useState<DadosDoPagamento | null>(null);
+  const [pagarAberta, setPagarAberta] = useState(false);
+  const [manual, setManual] = useState<
+    (DadosDoValorManual & { cartao: string; mes: string }) | null
+  >(null);
+  const [manualAberta, setManualAberta] = useState(false);
+  const [saldo, setSaldo] = useState<{ id: string; titulo: string } | null>(null);
+  const [saldoAberta, setSaldoAberta] = useState(false);
+  // Um só pedido de escrita de cada vez, em todo o ecrã: os botões ficam desligados até haver
+  // resposta (também depois de «sem resposta do servidor», até a escrita pendente se resolver).
+  const [emCurso, setEmCurso] = useState(false);
+  const emCursoRef = useRef(false);
+  // O que corre quando a folha da conta acaba de sair (abrir outra folha ou um alerta).
+  const depoisDaConta = useRef<(() => void) | null>(null);
+
   const linhas = useMemo(() => {
     const dados = montarDadosFatura({
       despesas,
@@ -243,6 +291,148 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
 
   const fatura = aberta?.fatura ?? null;
   const paga = aberta?.estado === "Pago";
+
+  /** Fecha a folha da conta e só então corre `acao` (quando ela acaba de sair). */
+  const depoisDeFecharConta = (acao: () => void) => {
+    depoisDaConta.current = acao;
+    setFolhaAberta(false);
+  };
+
+  /** A fatura como a folha a mostra, para a escrita conferir que não mudou. */
+  const vistaDe = (l: LinhaCartao): FaturaVista | null =>
+    l.fatura
+      ? { cartao: l.id, mes: l.fatura.mes, devido: l.fatura.devido, pagamentos: l.pagamentos }
+      : null;
+
+  /** Corre UM pedido de escrita, diz o que correu mal e mantém os botões desligados enquanto
+   *  houver resposta por chegar. Devolve `null` se já havia outro pedido a correr. */
+  async function correr(pedido: () => Promise<ResultadoFatura>): Promise<ResultadoFatura | null> {
+    if (emCursoRef.current) return null;
+    emCursoRef.current = true;
+    setEmCurso(true);
+    const libertar = () => {
+      emCursoRef.current = false;
+      setEmCurso(false);
+    };
+    const r = await pedido();
+    if (r.estado === "semResposta") {
+      mostrarToast(MSG_SEM_RESPOSTA);
+      void r.fim.then(libertar);
+      return r;
+    }
+    libertar();
+    if (r.estado === "recusado") mostrarToast(r.erro);
+    else if (r.estado === "guardado") mostrarToast(MSG_PENDENTE);
+    return r;
+  }
+
+  /** Fecha a folha depois de um pedido aceite (ou, sem resposta, quando a resposta chegar). */
+  function fecharQuando(r: ResultadoFatura | null, fechar: () => void) {
+    if (r === null) return;
+    if (r.estado === "feito" || r.estado === "guardado") fechar();
+    else if (r.estado === "semResposta") void r.fim.then((ok) => ok && fechar());
+  }
+
+  const aoPagar = (l: LinhaCartao) => {
+    const vista = vistaDe(l);
+    if (!vista || !l.fatura) return;
+    const contasDebito = cfg.contasCartoes.filter((c) => cfg.tipoCartao[c] !== "credit");
+    depoisDeFecharConta(() => {
+      setPagar({
+        vista,
+        titulo: `Pagar fatura — ${l.nome} · ${rotuloMes(vista.mes)}`,
+        pago: l.fatura?.pago ?? 0,
+        restante: l.fatura?.restante ?? 0,
+        contasDebito,
+        valorInicial: l.fatura?.restante ?? 0,
+        // O débito do MESMO banco do cartão, quando existir; senão a primeira conta de débito.
+        deInicial: debitoDaMesmaInstituicao(cfg, l.id) ?? contasDebito[0] ?? "",
+        dataInicial: hojeIso(),
+      });
+      setPagarAberta(true);
+    });
+  };
+
+  async function submeterPagamento(valor: Cents | null, de: string, data: string) {
+    if (!pagar) return;
+    if (!uid) return void mostrarToast(MSG_SEM_SESSAO);
+    const vista = pagar.vista;
+    fecharQuando(await correr(() => pagarFaturaNativa(uid, { vista, valor, de, data })), () =>
+      setPagarAberta(false),
+    );
+  }
+
+  const aoApagarPagamento = (l: LinhaCartao, p: PagamentoFatura) => {
+    const vista = vistaDe(l);
+    if (!vista) return;
+    depoisDeFecharConta(() => {
+      void (async () => {
+        if (!(await confirmarAcao("Apagar este pagamento?"))) return;
+        if (!uid) return void mostrarToast(MSG_SEM_SESSAO);
+        await correr(() => removerPagamento(uid, vista, p));
+      })();
+    });
+  };
+
+  const aoReabrir = (l: LinhaCartao) => {
+    const vista = vistaDe(l);
+    if (!vista) return;
+    depoisDeFecharConta(() => {
+      void (async () => {
+        const sim = await confirmarAcao(
+          `Reabrir a fatura de ${rotuloMes(vista.mes)}? Apaga ${vista.pagamentos.length} pagamento(s).`,
+          { verbo: "Reabrir", perigo: true },
+        );
+        if (!sim) return;
+        if (!uid) return void mostrarToast(MSG_SEM_SESSAO);
+        await correr(() => reabrir(uid, vista));
+      })();
+    });
+  };
+
+  const aoAjustarValor = (l: LinhaCartao) => {
+    const f = l.fatura;
+    if (!f) return;
+    depoisDeFecharConta(() => {
+      setManual({
+        cartao: l.id,
+        mes: f.mes,
+        titulo: `Fatura — ${l.nome} · ${rotuloMes(f.mes)}`,
+        devidoAutomatico: f.devidoAutomatico,
+        valorInicial: f.overrideManual,
+      });
+      setManualAberta(true);
+    });
+  };
+
+  async function submeterManual(valor: Cents | null) {
+    if (!manual) return;
+    if (!uid) return void mostrarToast(MSG_SEM_SESSAO);
+    const { cartao, mes: mesDaFatura } = manual;
+    fecharQuando(await correr(() => definirValorManual(uid, cartao, mesDaFatura, valor)), () =>
+      setManualAberta(false),
+    );
+  }
+
+  const aoAjustarSaldo = (l: LinhaCartao) =>
+    depoisDeFecharConta(() => {
+      setSaldo({ id: l.id, titulo: `Saldo — ${l.nome}` });
+      setSaldoAberta(true);
+    });
+
+  async function submeterSaldo(alvoSaldo: Cents | null) {
+    if (!saldo) return;
+    if (!uid) return void mostrarToast(MSG_SEM_SESSAO);
+    // Os números de agora (o último desenho, que acompanha a conta): o que a folha mostra em
+    // «Calculado agora» é a base da conta.
+    const l = linhas.find((x) => x.id === saldo.id);
+    if (!l) return void mostrarToast("Esta conta já não existe.");
+    const inicial = cfg.saldosIniciais?.[l.id] ?? 0;
+    fecharQuando(await correr(() => ajustarSaldo(uid, l, inicial, alvoSaldo)), () =>
+      setSaldoAberta(false),
+    );
+  }
+  const linhaDoSaldo = saldo ? linhas.find((x) => x.id === saldo.id) : undefined;
 
   return (
     <Pagina titulo="Cartões" style={{ paddingBottom: recuo }}>
@@ -308,6 +498,11 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
         titulo={aberta ? aberta.nome : ""}
         // A lista de pagamentos pode crescer: o crédito rola. O débito cabe sempre.
         tamanho={aberta?.tipo === "credit" ? "grande" : "conteudo"}
+        aoFicarFechada={() => {
+          const seguir = depoisDaConta.current;
+          depoisDaConta.current = null;
+          seguir?.();
+        }}
       >
         {aberta && (
           <View style={{ gap: espaco.bloco, paddingBottom: espaco.secao }}>
@@ -327,6 +522,20 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
               {linhaDetalhe(`Despesas em ${rotuloMes(mes)}`, String(aberta.despesasMes))}
               {linhaDetalhe(`Receitas em ${rotuloMes(mes)}`, String(aberta.receitasMes))}
             </View>
+
+            {/* Débito não tem fatura para ajustar, mas tem o saldo. */}
+            {aberta.tipo !== "credit" && (
+              <View style={{ alignItems: "flex-start" }}>
+                <Botao
+                  variante="neutro"
+                  tamanho="pequeno"
+                  desativado={emCurso}
+                  aoTocar={() => aoAjustarSaldo(aberta)}
+                >
+                  Ajustar saldo
+                </Botao>
+              </View>
+            )}
 
             {fatura && (
               <View
@@ -406,40 +615,116 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
                     {aberta.pagamentos.map((p) => (
                       <View
                         key={p.id}
-                        accessible
-                        accessibilityLabel={[
-                          ddmm(p.data),
-                          p.de ? nomeAtualDoMetodo(cfg, p.de) : "",
-                          discreto ? "valor oculto" : dinheiro(p.valor),
-                        ]
-                          .filter(Boolean)
-                          .join(", ")}
                         style={{
-                          minHeight: altura.linhaCompacta,
+                          minHeight: alvo,
                           flexDirection: "row",
                           alignItems: "center",
                           justifyContent: "space-between",
                           gap: espaco.bloco,
                         }}
                       >
-                        <Text
-                          numberOfLines={1}
-                          style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}
+                        <View
+                          accessible
+                          accessibilityLabel={[
+                            ddmm(p.data),
+                            p.de ? nomeAtualDoMetodo(cfg, p.de) : "",
+                            discreto ? "valor oculto" : dinheiro(p.valor),
+                          ]
+                            .filter(Boolean)
+                            .join(", ")}
+                          style={{
+                            flex: 1,
+                            flexDirection: "row",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            gap: espaco.bloco,
+                          }}
                         >
-                          {textoDoPagamento(p.data, p.de ? nomeAtualDoMetodo(cfg, p.de) : "")}
-                        </Text>
-                        <Text style={{ color: tema.texto, fontSize: letra.corpo, ...numeros }}>
-                          {dinheiro(p.valor)}
-                        </Text>
+                          <Text
+                            numberOfLines={1}
+                            style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}
+                          >
+                            {textoDoPagamento(p.data, p.de ? nomeAtualDoMetodo(cfg, p.de) : "")}
+                          </Text>
+                          <Text style={{ color: tema.texto, fontSize: letra.corpo, ...numeros }}>
+                            {dinheiro(p.valor)}
+                          </Text>
+                        </View>
+                        <Botao
+                          variante="perigo"
+                          tamanho="pequeno"
+                          soIcone
+                          accessibilityLabel="Apagar pagamento"
+                          desativado={emCurso}
+                          aoTocar={() => aoApagarPagamento(aberta, p)}
+                        >
+                          <X size={15} color={tema.vermelho} />
+                        </Botao>
                       </View>
                     ))}
                   </View>
                 )}
+
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: espaco.medio }}>
+                  {fatura.restante > 0 && (
+                    <Botao variante="primario" desativado={emCurso} aoTocar={() => aoPagar(aberta)}>
+                      Pagar
+                    </Botao>
+                  )}
+                  <Botao
+                    variante="neutro"
+                    tamanho="pequeno"
+                    desativado={emCurso}
+                    aoTocar={() => aoAjustarValor(aberta)}
+                  >
+                    Ajustar valor
+                  </Botao>
+                  {fatura.pago > 0 && (
+                    <Botao
+                      variante="neutro"
+                      tamanho="pequeno"
+                      desativado={emCurso}
+                      aoTocar={() => aoReabrir(aberta)}
+                    >
+                      Reabrir
+                    </Botao>
+                  )}
+                </View>
               </View>
             )}
           </View>
         )}
       </BottomSheet>
+
+      <FolhaPagarFatura
+        aberta={pagarAberta}
+        dados={pagar}
+        nomeDe={(id) => nomeAtualDoMetodo(cfg, id)}
+        moeda={moeda}
+        discreto={discreto}
+        ocupado={emCurso}
+        aoPagar={(valor, de, data) => void submeterPagamento(valor, de, data)}
+        aoFechar={() => setPagarAberta(false)}
+      />
+      <FolhaValorManual
+        aberta={manualAberta}
+        dados={manual}
+        moeda={moeda}
+        discreto={discreto}
+        ocupado={emCurso}
+        aoGuardar={(valor) => void submeterManual(valor)}
+        aoFechar={() => setManualAberta(false)}
+      />
+      <FolhaSaldo
+        aberta={saldoAberta}
+        titulo={saldo?.titulo ?? ""}
+        saldoAtual={linhaDoSaldo?.saldoAtual ?? 0}
+        moeda={moeda}
+        discreto={discreto}
+        ocupado={emCurso}
+        aoGuardar={(valor) => void submeterSaldo(valor)}
+        aoFechar={() => setSaldoAberta(false)}
+      />
     </Pagina>
   );
 }
