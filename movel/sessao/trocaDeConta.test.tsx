@@ -8,7 +8,8 @@ import { useImportacaoStore } from "@partilhado/stores/importacaoStore";
 import { useDespesasStore, useReceitasStore } from "@partilhado/stores/lancamentosStore";
 import { flushPersistencia, storageDosEspelhos } from "../substitutos/persistenciaAdiada.native";
 import { CHAVES_DA_CONTA, limparEspelhos } from "./espelhos";
-import { contaGuardada } from "./contaAtiva";
+import { usePedidoRegistoStore } from "../navegacao/pedidoRegisto";
+import { contaGuardada, reiniciarMemoriaDeContas } from "./contaAtiva";
 import { useSyncEstadoStore } from "./syncEstado";
 import { useSessaoConta } from "./useSessaoConta";
 
@@ -50,6 +51,8 @@ describe("troca de conta", () => {
   beforeEach(() => {
     mockObservadores.clear();
     limparEspelhos();
+    reiniciarMemoriaDeContas();
+    usePedidoRegistoStore.setState({ pedido: null, recebidoEm: 0 });
     useAuthStore.setState({ status: "carregando", sessao: null });
     useSyncEstadoStore.setState({ contaPreparada: null, ligado: true });
   });
@@ -174,5 +177,48 @@ describe("troca de conta", () => {
     expect(useDespesasStore.getState().erro).toBe(false);
     expect(mockObservadores.size).toBe(SUBSCRICOES);
     expect(useHistoricoStore.getState().uid).toBe("A");
+  });
+
+  describe("pedido de abrir o registo por link (P4g)", () => {
+    const chegaLink = () =>
+      act(async () =>
+        usePedidoRegistoStore.getState().guardar({ tipo: "despesa", valor: 100 }, Date.now()),
+      );
+    const pendente = () => usePedidoRegistoStore.getState().pedido;
+
+    it("um link aberto no login depois de A sair não abre na conta B", async () => {
+      await renderHook(() => useSessaoConta());
+      await entrarComo("A");
+      await sairDaConta();
+      await chegaLink();
+      await entrarComo("B");
+      expect(pendente()).toBeNull();
+    });
+
+    it("sair da conta leva o pedido que ainda esperava", async () => {
+      await renderHook(() => useSessaoConta());
+      await entrarComo("A");
+      await chegaLink();
+      await sairDaConta();
+      expect(pendente()).toBeNull();
+    });
+
+    it("arranque a frio sem sessão: o link espera e abre depois do login", async () => {
+      await renderHook(() => useSessaoConta());
+      await chegaLink();
+      await sairDaConta(); // a app descobre que não há sessão: `esquecerConta`
+      expect(pendente()).not.toBeNull();
+      await entrarComo("A");
+      expect(pendente()).not.toBeNull();
+    });
+
+    it("a mesma conta a sair e a voltar a entrar mantém o link aberto no login", async () => {
+      await renderHook(() => useSessaoConta());
+      await entrarComo("A");
+      await sairDaConta();
+      await chegaLink();
+      await entrarComo("A");
+      expect(pendente()).not.toBeNull();
+    });
   });
 });

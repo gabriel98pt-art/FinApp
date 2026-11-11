@@ -2,6 +2,7 @@
 // ficariam no aparelho se a sessão de A acabasse fora da app (token revogado, reinstalação
 // parcial) e B os veria até a sua própria sincronização chegar.
 import { mmkvAuth } from "../armazenamento/adaptadorMmkv";
+import { usePedidoRegistoStore } from "../navegacao/pedidoRegisto";
 import {
   esvaziarArmazemMantendo,
   flushPersistencia,
@@ -19,6 +20,15 @@ function limparTudoDaConta(): void {
   esvaziarArmazemMantendo(DO_APARELHO);
 }
 
+// A última conta com sessão NESTA execução da app. Serve para o link do registo (P4g): um link aberto
+// no ecrã de login espera pela primeira pessoa que entrar (arranque a frio: ninguém teve sessão ainda),
+// mas não pode abrir na conta B depois de A ter saído: o pedido de A não atravessa a troca.
+let ultimaConta: string | null = null;
+/** Só para os testes: esquece as contas desta execução. */
+export function reiniciarMemoriaDeContas(): void {
+  ultimaConta = null;
+}
+
 export function contaGuardada(): string | null {
   return storageDosEspelhos.getItem(CHAVE);
 }
@@ -26,6 +36,8 @@ export function contaGuardada(): string | null {
 /** Antes de sincronizar `uid`: se os espelhos são de outra conta (ou de ninguém conhecido),
  *  apaga-os. Devolve se apagou. */
 export function prepararConta(uid: string): boolean {
+  if (ultimaConta !== null && ultimaConta !== uid) usePedidoRegistoStore.getState().descartar();
+  ultimaConta = uid;
   if (contaGuardada() === uid) return false;
   limparTudoDaConta();
   storageDosEspelhos.setItem(CHAVE, uid);
@@ -35,6 +47,9 @@ export function prepararConta(uid: string): boolean {
 
 /** Sessão terminada: não fica nada da conta no aparelho. */
 export function esquecerConta(): void {
+  // Sair de uma conta com sessão leva consigo o pedido de link que esperava. (Sem sessão desde o
+  // arranque não há nada a esquecer e o pedido do link, a frio, espera pelo login.)
+  if (ultimaConta !== null) usePedidoRegistoStore.getState().descartar();
   limparTudoDaConta();
   // Também a sessão do Firebase (garante que nada dela fica no armazém depois do `signOut`).
   mmkvAuth.clearAll();

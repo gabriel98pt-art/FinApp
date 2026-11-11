@@ -14,12 +14,15 @@ interface Estado {
   guardar: (pedido: PedidoRegisto, agora: number) => void;
   /** Devolve o pedido (se ainda for válido) e esvazia-o: cada link atende-se uma só vez. */
   tomar: (agora: number) => PedidoRegisto | null;
+  /** Deita fora o que esperava (troca de conta). */
+  descartar: () => void;
 }
 
 export const usePedidoRegistoStore = create<Estado>((set, get) => ({
   pedido: null,
   recebidoEm: 0,
   guardar: (pedido, agora) => set({ pedido, recebidoEm: agora }),
+  descartar: () => set({ pedido: null }),
   tomar: (agora) => {
     const { pedido, recebidoEm } = get();
     set({ pedido: null });
