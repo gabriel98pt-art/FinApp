@@ -13,6 +13,8 @@ Entrada mais recente no topo.
 
 **Vindo da P4a da app nativa**: a lógica de registar uma despesa ou receita simples (validar valor, «Outros» pelo nome, conta vazia sem `undefined`) está agora em `src/utils/lancamentos/montarRegisto.ts`, com teste. A web (`src/layout/RegistroRapido.tsx`, função `guardar`) NÃO a usa: tem a sua cópia dentro do formulário. Uma prova de paridade (`src/testes/casosRegisto.ts`, corrida na web e na nativa) garante que as duas dão o mesmo pacote byte a byte, por isso não há risco hoje. Fazer a web usar `montarRegisto` é refatorar: só se o Gabriel pedir. Diferenças pequenas e conhecidas: a nativa também recusa descrição só com espaços, valor com fração de cêntimo e data que não existe (a web só tem o `required` do HTML).
 
+**Vindo da P4b da app nativa (editar e apagar)**: duas diferenças deliberadas para a web, a decidir pelo Gabriel quando a P5 (Cartões) estiver feita. (1) A web deixa apagar um ajuste de reconciliação (`origem: 'recon'`); a nativa barra, porque mexe nos saldos sem a pessoa o ver. (2) A web, ao tocar no lançamento de uma parcela, abre uma caixa só para trocar o cartão; a nativa avisa e manda para Cartões até a P5. A edição de reembolsos fica barrada na nativa até à P4d. Limite aceite: uma edição guardada sem rede e reenviada depois de o registo ter sido apagado noutro aparelho volta a criá-lo (ver `src/services/outbox.ts`).
+
 ---
 
 ## App nativa: texto «Planejamento» e contas repetidas entre a web e a nativa (11/11/2026) — SÓ COM PERMISSÃO DO GABRIEL

@@ -9,6 +9,16 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: fase P4b, editar e apagar)
+
+- Na app nativa, tocar numa despesa ou receita (em Receitas, Despesas e nos últimos movimentos do Início) abre um menu com Editar e Apagar. Editar abre a mesma folha do registo, já preenchida, com «Guardar alterações»; Apagar pergunta primeiro («Apagar Café?») e é o único sítio com vermelho.
+- Editar grava o registo inteiro no mesmo sítio e mantém tudo o que a folha não mostra (nota, recorrência, ligação à despesa fixa, ajuste de reconciliação). Se o registo foi apagado entretanto noutro aparelho, a folha avisa em vez de o criar outra vez. Sem rede, editar e apagar ficam guardados no telemóvel e seguem quando houver ligação, uma só vez; apagar nunca volta a aparecer por causa de um reenvio.
+- Travas, como na web: pagamentos de fatura e de parcela não se editam nem apagam aqui (o aviso manda para Cartões). Duas escolhas minhas, que o Gabriel pode rever (estão em `PENDENCIAS.md`): reembolsos ainda não se editam (chega com a P4d) e ajustes de reconciliação não se apagam na nativa (a web deixa).
+- Prova de paridade com a web alargada: 16 casos de edição e 7 de apagar correm na web e na nativa e dão o mesmo pacote, letra a letra; mais testes de editar e apagar sem rede com a app fechada e reaberta.
+- Provado no simulador (versão Release, conta de teste): criar, editar e apagar com rede; sem rede, 2 pedidos ficaram guardados, a app foi fechada e reaberta e o servidor recebeu cada um uma só vez. A conta de teste ficou como estava. Não houve toques (o Simulator não corre aqui). Nada mudou na web nem na app Capacitor. O iPhone do Gabriel estava indisponível, por isso a app não ficou instalada lá.
+
+---
+
 ## 11/11/2026 (app nativa: correção da folha grande)
 
 - Corrigido o defeito das folhas grandes da app nativa (a lista aparecia por cima do título e sem margens). A causa era o título e a lista estarem dentro de uma caixa com margens: o sistema só ajusta bem a lista quando ela e o título estão ligados diretamente à folha. Agora estão, e as margens passaram para dentro da lista. Visto no simulador, em escuro e em claro, com duas linhas e com 12 opções: título inteiro e margens certas. Há um teste novo que fixa a estrutura. O registo de despesas e receitas continua na folha de altura ao conteúdo, que chega.
