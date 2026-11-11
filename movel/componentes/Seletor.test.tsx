@@ -1,6 +1,7 @@
 import { Text } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import Seletor, { OPCOES_PARA_FOLHA_GRANDE } from "./Seletor";
+import { escuro } from "../tema";
 
 const OPCOES = ["credit", "debit"];
 const rotuloOpcao = (v: string) => (v === "credit" ? "Crédito" : "Débito");
@@ -105,11 +106,11 @@ describe("Seletor", () => {
     expect(compacto.props.hitSlop).toEqual({ top: 4, bottom: 4 });
   });
 
-  it("campo inválido pinta o contorno de vermelho", async () => {
+  it("campo inválido não usa vermelho (só para apagar): avisa o leitor de ecrã", async () => {
     await render(<Seletor rotulo="Tipo" valor="" opcoes={OPCOES} aoMudar={() => {}} invalido />);
-    expect(screen.getByRole("button", { name: /Tipo/ })).toHaveStyle({
-      borderColor: expect.stringMatching(/^#/),
-    });
+    const gatilho = screen.getByRole("button", { name: /Tipo/ });
+    expect(gatilho).toHaveStyle({ borderColor: escuro.contorno });
+    expect(gatilho.props.accessibilityHint).toBe("Escolha uma opção");
   });
 
   it("uma lista longa continua toda acessível (folha grande, que rola)", async () => {

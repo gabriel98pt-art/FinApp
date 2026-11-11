@@ -41,7 +41,8 @@ export default function Seletor({
   /** «campo»: rótulo em cima e largura toda. «inline»: compacto, sem rótulo visível (quem
    *  embute já mostra o nome ao lado). */
   variante?: "campo" | "inline";
-  /** Campo com erro: marca o gatilho como inválido e pinta o contorno. */
+  /** Campo com erro. Como na web (`aria-invalid` sem estilo próprio), não muda o desenho: o
+   *  vermelho é só para apagar. Chega ao leitor de ecrã como dica. */
   invalido?: boolean;
 }) {
   const tema = useTema();
@@ -103,6 +104,7 @@ export default function Seletor({
           valor ? `${rotulo}, ${texto(valor)}` : `${rotulo}, ${rotuloVazio ?? "Escolher"}`
         }
         accessibilityState={{ disabled: desativado, expanded: aberta }}
+        accessibilityHint={invalido ? "Escolha uma opção" : undefined}
         disabled={desativado}
         onPress={() => setAberta(true)}
         style={{
@@ -114,7 +116,7 @@ export default function Seletor({
           paddingVertical: inline ? 7 : 8,
           borderRadius: raio.pequeno,
           borderWidth: 1,
-          borderColor: invalido ? tema.vermelho : tema.contorno,
+          borderColor: tema.contorno,
           backgroundColor: tema.superficie2,
           opacity: desativado ? 0.5 : 1,
           alignSelf: inline ? "flex-start" : "stretch",

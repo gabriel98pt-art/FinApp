@@ -24,6 +24,18 @@ config.resolver.blockList = [
 ];
 config.resolver.nodeModulesPaths = [path.resolve(raiz, "node_modules")];
 
+// A vitrine dos componentes é só da variante development. Na produção os ficheiros deixam de
+// existir para o Metro (nem o `require.context` do expo-router os apanha), por isso não entram
+// no bundle. `APP_VARIANT` ausente conta como development (como em `app.config.ts`).
+if (process.env.APP_VARIANT === "production") {
+  const escapar = (caminho) => caminho.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  config.resolver.blockList = [
+    ...config.resolver.blockList,
+    new RegExp(`^${escapar(path.resolve(raiz, "dev", "vitrine"))}/.*`),
+    new RegExp(`^${escapar(path.resolve(raiz, "app", "vitrine.tsx"))}$`),
+  ];
+}
+
 // Substitutos nativos de ficheiros web de `src/`. Ficam em `movel/substitutos/`
 // (e não ao lado dos originais) para o `tsc -b` e o Vite da raiz não os verem.
 const substitutos = {
