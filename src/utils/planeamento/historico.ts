@@ -48,7 +48,10 @@ export function desfazer(h: HistoricoStack, estadoAoVivo: string): ResultadoHist
   if (h.indice < 0) return { h, estado: null };
   let pilha = h.pilha;
   let indice = h.indice;
-  if (indice === pilha.length - 1) {
+  // Só se empilha o ao vivo se ele ainda não é o topo: depois de refazer até ao fim, o topo JÁ é o
+  // estado ao vivo (foi empilhado pelo undo anterior) e empilhá-lo outra vez dava um primeiro
+  // desfazer que restaurava o estado em que já se estava (um toque sem efeito).
+  if (indice === pilha.length - 1 && pilha[indice] !== estadoAoVivo) {
     pilha = [...pilha, estadoAoVivo];
     indice = pilha.length - 1;
   }

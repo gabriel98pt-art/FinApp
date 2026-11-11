@@ -110,6 +110,25 @@ describe("desfazer — cenário EXATO do bug antigo (seção 4.7, NÃO reproduzi
     expect(r.estado).toBe(vivo);
   });
 
+  test("desfazer depois de refazer até ao fim restaura o passo anterior, não o estado em que já está", () => {
+    let h = pilhaVazia();
+    h = empilhar(h, "s0");
+    h = empilhar(h, "s1");
+    // Duas edições: o estado ao vivo é «s2». Desfaz tudo e refaz tudo.
+    let r = desfazer(h, "s2");
+    r = desfazer(r.h, "s2");
+    expect(r.estado).toBe("s0");
+    r = refazer(r.h);
+    r = refazer(r.h);
+    expect(r.estado).toBe("s2");
+    // Agora, ao vivo, está-se em «s2»: desfazer volta a «s1» (e não a «s2» outra vez).
+    const d = desfazer(r.h, "s2");
+    expect(d.estado).toBe("s1");
+    expect(d.h.pilha).toEqual(["s0", "s1", "s2"]);
+    // E refazer volta a «s2».
+    expect(refazer(d.h).estado).toBe("s2");
+  });
+
   test("undo com só 1 entrada funciona, e o botão reflete isso (podeDesfazer true)", () => {
     // "vivo" é a edição real feita depois de empilhar "s0".
     let h = pilhaVazia();
