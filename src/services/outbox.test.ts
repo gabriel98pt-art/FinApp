@@ -14,6 +14,8 @@ import { MSG_SEM_REDE } from "../utils/dados/erroDados";
 type Chamada = { caminho: string; patch: Record<string, unknown>; fila: string | null };
 /** O que está guardado no aparelho (sobrevive a «fechar a app»: não é reposto entre reimportações). */
 let disco = new Map<string, string>();
+/** Chaves que o aparelho recusa gravar (cheio). */
+const chavesCheias = new Set<string>();
 /** true = app nativa (com caixa); false = web/Capacitor. */
 let comCaixa = true;
 /** Cada `update`, com o conteúdo da fila de u1 NO MOMENTO da chamada. */
@@ -33,7 +35,10 @@ vi.mock("./plataformaOutbox", () => ({
     comCaixa
       ? {
           getItem: (k: string) => disco.get(k) ?? null,
-          setItem: (k: string, v: string) => void disco.set(k, v),
+          setItem: (k: string, v: string) => {
+            if (chavesCheias.has(k)) throw new Error("aparelho cheio");
+            disco.set(k, v);
+          },
           removeItem: (k: string) => void disco.delete(k),
         }
       : null,
@@ -119,6 +124,7 @@ const RAIZ = "users/u1/fin_v5";
 
 beforeEach(async () => {
   disco = new Map();
+  chavesCheias.clear();
   comCaixa = true;
   chamadas = [];
   servidor = {};
@@ -679,24 +685,66 @@ describe("serviços através da caixa", () => {
     expect(registos).toEqual([`${RAIZ}/despesasCorrentes/k1`]);
   });
 
-  test("pagar uma fatura sem rede guarda UM pacote com lançamento, lista de pagamentos e parcela", async () => {
-    resposta = pendente;
-    const { pagarFatura } = await import("./faturaService");
-    void pagarFatura("u1", {
-      cartao: "Gold",
-      mes: "2026-08",
-      valor: 10000,
-      de: "Conta",
-      pagamentosAtuais: [],
-      devido: 10000,
-      parcelas: [],
-    }).catch(() => {});
-    await assentar();
-    const fila = o.lerFila("u1");
-    expect(fila).toHaveLength(1);
-    const chaves = Object.keys(fila[0].patch);
+  const pagamento = {
+    cartao: "Gold",
+    mes: "2026-08",
+    valor: 10000,
+    de: "Conta",
+    pagamentosAtuais: [],
+    devido: 10000,
+    parcelas: [],
+  };
+
+  test("pagar uma fatura sem rede é recusado com aviso e NÃO entra na fila", async () => {
+    vi.useFakeTimers();
+    try {
+      const { pagarFatura } = await import("./faturaService");
+      const parar = o.iniciarReenvio("u1");
+      aoMudarLigacao?.(false);
+      const feito = expect(pagarFatura("u1", pagamento)).rejects.toThrow(MSG_SEM_REDE);
+      await vi.advanceTimersByTimeAsync(LIMITE_LIGACAO_MS);
+      await feito;
+      expect(o.lerFila("u1")).toEqual([]);
+      expect(chamadas).toHaveLength(0);
+      parar();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("com rede, pagar a fatura escreve direto num só update, sem passar pela fila", async () => {
+    const { pagarFatura, removerPagamentoFatura, reabrirFatura } = await import("./faturaService");
+    const parar = o.iniciarReenvio("u1");
+    aoMudarLigacao?.(true);
+    await pagarFatura("u1", pagamento);
+    expect(chamadas).toHaveLength(1);
+    expect(chamadas[0].fila).toBeNull();
+    const chaves = Object.keys(chamadas[0].patch);
     expect(chaves).toContain("cfg/faturasPagas/Gold/2026-08");
     expect(chaves.some((c) => c.startsWith("despesasCorrentes/"))).toBe(true);
+    // Remover e reabrir seguem a mesma regra (a lista de pagamentos grava-se inteira).
+    await removerPagamentoFatura(
+      "u1",
+      "Gold",
+      "2026-08",
+      { id: "p", data: "2026-08-01", valor: 1 },
+      [],
+      1,
+      [],
+      [],
+    );
+    await reabrirFatura("u1", "Gold", "2026-08", [], [], []);
+    expect(chamadas.every((c) => c.fila === null)).toBe(true);
+    expect(o.lerFila("u1")).toEqual([]);
+    parar();
+  });
+
+  test("na web pagar a fatura é o update de sempre, sem exigir nada", async () => {
+    comCaixa = false;
+    const { pagarFatura } = await import("./faturaService");
+    await pagarFatura("u1", pagamento);
+    expect(chamadas).toHaveLength(1);
+    expect(chamadas[0].caminho).toBe(RAIZ);
   });
 
   test("desfazer um registo ainda por enviar: o registo não volta quando for reenviado", async () => {
@@ -741,5 +789,108 @@ describe("serviços através da caixa", () => {
     await restaurarEstado("u1", JSON.stringify(antes));
     expect(chamadas).toHaveLength(1);
     expect(chamadas[0].patch).toEqual({ "receitas/r2/valor": 999 });
+  });
+});
+
+describe("quarentena que não se consegue guardar", () => {
+  test("a entrada recusada NÃO sai da fila se a quarentena não ficou guardada", async () => {
+    chavesCheias.add("finapp_outbox_quarentena_u1");
+    resposta = async () => {
+      throw recusa();
+    };
+    await expect(o.gravarPatch("u1", { "receitas/r1": { valor: 1 } })).rejects.toThrow(
+      "PERMISSION_DENIED",
+    );
+    expect(caminhosDaFila()).toEqual(["receitas/r1"]);
+    expect(o.lerQuarentena("u1")).toEqual([]);
+    expect(registrarErro).toHaveBeenCalled();
+    expect(mostrarToast).toHaveBeenCalledWith(expect.stringContaining("recusado"));
+  });
+
+  test("libertado o espaço, o reenvio põe-na em quarentena e só então sai da fila", async () => {
+    chavesCheias.add("finapp_outbox_quarentena_u1");
+    resposta = async () => {
+      throw recusa();
+    };
+    await o.gravarPatch("u1", { "receitas/r1": { valor: 1 } }).catch(() => {});
+    chavesCheias.clear();
+    await o.reenviarPendentes("u1");
+    expect(o.lerFila("u1")).toEqual([]);
+    expect(o.lerQuarentena("u1")).toHaveLength(1);
+  });
+});
+
+describe("caixa ilegível: nada se perde em silêncio", () => {
+  test("JSON estragado: o texto original fica numa cópia antes de a gravação seguinte o sobrescrever", async () => {
+    disco.set("finapp_outbox_u1", '[{"id":"a","criadoEm":1,"patch":{"x":1}}, estragado');
+    await o.gravarPatch("u1", { "receitas/r2": { valor: 2 } });
+    const copias = o.lerCopiasBrutas("u1");
+    expect(copias).toHaveLength(1);
+    expect(copias[0].bruto).toContain("estragado");
+    expect(copias[0].chave).toBe("finapp_outbox_u1");
+    // Várias leituras seguidas não repetem a cópia nem o relatório de erro.
+    o.lerFila("u1");
+    o.lerFila("u1");
+    expect(o.lerCopiasBrutas("u1")).toHaveLength(1);
+  });
+
+  test("entradas inválidas no meio de válidas: as válidas ficam, o original guarda-se", () => {
+    const original = JSON.stringify([
+      { id: "a", criadoEm: 1, patch: { "receitas/r1": { valor: 1 } } },
+      { id: 7 },
+    ]);
+    disco.set("finapp_outbox_u1", original);
+    expect(o.lerFila("u1").map((e) => e.id)).toEqual(["a"]);
+    expect(o.lerCopiasBrutas("u1").map((c) => c.bruto)).toEqual([original]);
+  });
+
+  test("apagar a conta apaga também as cópias", () => {
+    disco.set("finapp_outbox_u1", "lixo");
+    o.lerFila("u1");
+    expect(o.lerCopiasBrutas("u1")).toHaveLength(1);
+    o.descartarCaixa("u1");
+    expect(o.lerCopiasBrutas("u1")).toEqual([]);
+  });
+});
+
+describe("troca de conta no mesmo processo (sem reabrir a app)", () => {
+  test("o envio de A ainda pendente não passa para B, e confirma em A quando o servidor responder", async () => {
+    let confirmarA: () => void = () => {};
+    resposta = (patch) =>
+      "receitas/rA" in patch ? new Promise<void>((r) => (confirmarA = r)) : Promise.resolve();
+    void o.gravarPatch("u1", { "receitas/rA": { valor: 1 } });
+    await assentar();
+    expect(chamadas).toHaveLength(1);
+
+    // Sai a conta A e entra a B, sem fechar a app.
+    sessao = "u2";
+    await o.gravarPatch("u2", { "receitas/rB": { valor: 2 } });
+    expect(chamadas.map((c) => c.caminho)).toEqual(["users/u1/fin_v5", "users/u2/fin_v5"]);
+    expect(caminhosDaFila("u2")).toEqual([]);
+    expect(caminhosDaFila("u1")).toEqual(["receitas/rA"]);
+
+    // Reenviar a A com a sessão da B não envia nada.
+    await o.reenviarPendentes("u1");
+    expect(chamadas).toHaveLength(2);
+
+    // O servidor acaba por confirmar o envio original de A: sai da fila de A, e só dela.
+    confirmarA();
+    await assentar();
+    expect(o.lerFila("u1")).toEqual([]);
+    expect(servidor[`${RAIZ}/receitas/rA`]).toEqual({ valor: 1 });
+    expect(servidor["users/u2/fin_v5/receitas/rB"]).toEqual({ valor: 2 });
+  });
+
+  test("se o envio de A for recusado já com a sessão da B, a entrada de A fica na fila (não é da B)", async () => {
+    let falharA: (e: Error) => void = () => {};
+    resposta = (patch) =>
+      "receitas/rA" in patch ? new Promise<void>((_, rej) => (falharA = rej)) : Promise.resolve();
+    const envioA = o.gravarPatch("u1", { "receitas/rA": { valor: 1 } }).catch(() => {});
+    await assentar();
+    sessao = "u2";
+    falharA(recusa());
+    await envioA;
+    expect(caminhosDaFila("u1")).toEqual(["receitas/rA"]);
+    expect(o.lerQuarentena("u1")).toEqual([]);
   });
 });

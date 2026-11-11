@@ -15,8 +15,9 @@
 // «Última escrita ganha»: um pendente velho, reenviado horas depois, pisa o que outro aparelho
 // tenha escrito entretanto nos mesmos caminhos. É o preço de poder registar sem rede; os pacotes
 // são pequenos e por registo (o desfazer envia só as folhas que mudaram, ver
-// `utils/dados/diferencaEstados.ts`). Um pacote que mexe num campo de um registo apagado entretanto
-// noutro aparelho deixa o registo incompleto; é um limite conhecido, igual ao da fila do SDK.
+// `utils/dados/diferencaEstados.ts`). Um pacote que edita um registo que foi apagado entretanto
+// noutro aparelho RESSUSCITA o registo inteiro (o pacote reescreve-o por completo); é um limite
+// conhecido, igual ao da fila do SDK mas com uma janela maior.
 //
 // Contas: a fila e a quarentena são POR UID e sobrevivem a sair da conta (nada se perde). Só se
 // reenvia a fila do uid que tem a sessão ativa: a conta B nunca envia nem vê os pacotes da A, e
@@ -51,15 +52,22 @@ export interface EntradaOutbox {
   patch: Patch;
 }
 
+/** A app tem caixa de saída durável (só a nativa). */
+export const filaDuravelAtiva = () => armazem() !== null;
+
 export const raizConta = (uid: string) => `users/${uid}/fin_v5`;
 
 const chaveDe = (uid: string) => `finapp_outbox_${uid}`;
 const chaveQuarentena = (uid: string) => `finapp_outbox_quarentena_${uid}`;
+/** Cópias do conteúdo bruto de uma chave que não se conseguiu ler por inteiro (ver `ler`). */
+const chaveCopias = (uid: string) => `finapp_outbox_copias_${uid}`;
 
 /** Aviso quando uma operação que não pode ir para a fila (ver `exigirRede`) é pedida sem ligação. */
 export const MSG_FILA_PENDENTE = "Ainda há registos por enviar. Tente de novo daqui a pouco.";
 const MSG_SEM_ARMAZEM =
   "Não foi possível guardar no telemóvel. Mantenha a app aberta até o registo ser enviado.";
+const MSG_SEM_ARMAZEM_QUARENTENA =
+  "Um registo foi recusado pelo servidor e o telemóvel não conseguiu pô-lo de parte. Libertar espaço e voltar a abrir a app.";
 const MSG_PATCH_INVALIDO = "Dados inválidos: não foi possível guardar.";
 
 /** Entradas com um envio em curso nesta sessão, com a promessa desse envio: o reenvio não as
@@ -87,16 +95,57 @@ function ehEntrada(x: unknown): x is EntradaOutbox {
   );
 }
 
+/** Guarda uma cópia do texto bruto de uma chave ilegível ou com entradas inválidas ANTES de a
+ *  gravação seguinte a sobrescrever: assim nada do que lá estava se perde em silêncio. Nunca se
+ *  apaga (só `descartarCaixa`). */
+function guardarCopiaBruta(uid: string, chave: string, bruto: string): boolean {
+  const a = armazem();
+  if (!a) return false;
+  try {
+    const parsed: unknown = JSON.parse(a.getItem(chaveCopias(uid)) ?? "[]");
+    const copias = Array.isArray(parsed) ? parsed : [];
+    if (copias.some((c) => c?.chave === chave && c?.bruto === bruto)) return false;
+    a.setItem(
+      chaveCopias(uid),
+      JSON.stringify([...copias, { chave, bruto, guardadoEm: Date.now() }]),
+    );
+    return true;
+  } catch (err) {
+    registarFalhaLocal(uid, err);
+    return false;
+  }
+}
+
+/** As cópias brutas guardadas por `guardarCopiaBruta` (para diagnóstico e recuperação à mão). */
+export function lerCopiasBrutas(uid: string): { chave: string; bruto: string }[] {
+  try {
+    const parsed: unknown = JSON.parse(armazem()?.getItem(chaveCopias(uid)) ?? "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (err) {
+    registarFalhaLocal(uid, err);
+    return [];
+  }
+}
+
 function ler(uid: string, chave: string): EntradaOutbox[] {
   const a = armazem();
   if (!a) return [];
+  let bruto: string | null = null;
   try {
-    const bruto = a.getItem(chave);
+    bruto = a.getItem(chave);
     if (!bruto) return [];
     const lista: unknown = JSON.parse(bruto);
-    return Array.isArray(lista) ? lista.filter(ehEntrada) : [];
+    if (!Array.isArray(lista)) throw new Error("a caixa não tem uma lista");
+    const validas = lista.filter(ehEntrada);
+    // Entradas que não são entradas: ficam fora da lista, mas o texto original guarda-se antes de a
+    // próxima gravação o substituir.
+    if (validas.length !== lista.length && guardarCopiaBruta(uid, chave, bruto)) {
+      registarFalhaLocal(uid, new Error("a caixa tinha entradas inválidas (cópia guardada)"));
+    }
+    return validas;
   } catch (err) {
-    registarFalhaLocal(uid, err);
+    // Só regista na primeira vez que vê este texto (lê-se a caixa muitas vezes).
+    if (!bruto || guardarCopiaBruta(uid, chave, bruto)) registarFalhaLocal(uid, err);
     return [];
   }
 }
@@ -161,7 +210,12 @@ function tirar(uid: string, id: string) {
 function poremQuarentena(uid: string, entrada: EntradaOutbox) {
   // Já tratada por outro envio da mesma entrada (reenvios repetidos).
   if (!lerFila(uid).some((e) => e.id === entrada.id)) return;
-  guardar(uid, chaveQuarentena(uid), [...lerQuarentena(uid), entrada]);
+  // Só sai da fila depois de a quarentena estar guardada. Se o aparelho recusar (cheio), a entrada
+  // fica na fila, o erro vai para `erros_app` (em `guardar`) e o utilizador é avisado.
+  if (!guardar(uid, chaveQuarentena(uid), [...lerQuarentena(uid), entrada])) {
+    mostrarToast(MSG_SEM_ARMAZEM_QUARENTENA);
+    return;
+  }
   tirar(uid, entrada.id);
 }
 
@@ -170,6 +224,7 @@ function poremQuarentena(uid: string, entrada: EntradaOutbox) {
 export function descartarCaixa(uid: string) {
   guardar(uid, chaveDe(uid), []);
   guardar(uid, chaveQuarentena(uid), []);
+  armazem()?.removeItem(chaveCopias(uid));
 }
 
 const sessaoDoDono = (uid: string) => auth.currentUser?.uid === uid;
