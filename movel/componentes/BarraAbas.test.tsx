@@ -131,13 +131,43 @@ describe("BarraAbas", () => {
     expect(navigateToTab).toHaveBeenCalledWith("k-definicoes");
   });
 
-  it("o botão + abre só o espaço reservado, claramente marcado", async () => {
+  it("o botão + abre o menu com Despesa e Receita, e só isso", async () => {
     const { navigateToTab } = await montar("index");
-    expect(screen.queryByTestId("registo-reservado")).toBeNull();
+    expect(screen.queryByText("Novo lançamento")).toBeNull();
     await fireEvent.press(screen.getByLabelText("Registo rápido"));
-    expect(screen.getByTestId("registo-reservado")).toBeTruthy();
-    expect(screen.getByText("Espaço reservado")).toBeTruthy();
+    expect(screen.getByText("Novo lançamento")).toBeTruthy();
+    expect(screen.getByLabelText("Nova despesa")).toBeTruthy();
+    expect(screen.getByLabelText("Nova receita")).toBeTruthy();
+    expect(screen.queryByLabelText("Veículo")).toBeNull();
     expect(navigateToTab).not.toHaveBeenCalled();
+  });
+
+  it("escolher Receita abre a folha da receita só depois de o menu sair", async () => {
+    await montar("index");
+    await fireEvent.press(screen.getByLabelText("Registo rápido"));
+    await fireEvent.press(screen.getByLabelText("Nova receita"));
+    // O menu ainda está a sair: a folha do registo espera.
+    expect(screen.queryByLabelText("Quanto?")).toBeNull();
+    await act(async () => fechadas["Novo lançamento"]?.());
+    expect(screen.getByText("Nova receita")).toBeTruthy();
+    expect(screen.getByLabelText("Quanto?")).toBeTruthy();
+    expect(screen.getByLabelText("Fonte, Escolher")).toBeTruthy();
+  });
+
+  it("escolher Despesa abre a folha da despesa, com Categoria", async () => {
+    await montar("index");
+    await fireEvent.press(screen.getByLabelText("Registo rápido"));
+    await fireEvent.press(screen.getByLabelText("Nova despesa"));
+    await act(async () => fechadas["Novo lançamento"]?.());
+    expect(screen.getByText("Nova despesa")).toBeTruthy();
+    expect(screen.getByLabelText("Categoria, Escolher")).toBeTruthy();
+  });
+
+  it("fechar o menu sem escolher não abre nenhuma folha de registo", async () => {
+    await montar("index");
+    await fireEvent.press(screen.getByLabelText("Registo rápido"));
+    await act(async () => fechadas["Novo lançamento"]?.());
+    expect(screen.queryByLabelText("Quanto?")).toBeNull();
   });
 
   it("assenta acima do indicador de gestos", () => {

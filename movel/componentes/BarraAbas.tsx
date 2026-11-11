@@ -2,7 +2,7 @@
 // Receitas, o «+» ao centro, Despesas e Mais. A aba ativa é um círculo de 44 que desliza (mola
 // crítica, sem ressalto; com movimento reduzido salta) entre os quatro destinos; o «+» nunca é
 // destino. «Mais» abre uma folha com o resto das abas, menos Veículo e TVDE se o módulo estiver
-// desligado. O «+» abre, por agora, só um espaço reservado: o registo chega na P4 e nada se grava.
+// desligado. O «+» abre o menu do registo (Despesa e Receita) e depois a folha `RegistoRapido`.
 import { useRef, useState, type ComponentProps } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Tabs } from "expo-router";
@@ -15,6 +15,8 @@ import { alvo, espaco, letra, mola, raio, useTema } from "../tema";
 import { useReduzirMovimento } from "./base";
 import BottomSheet from "./BottomSheet";
 import FundoVidro from "./FundoVidro";
+import MenuRegisto from "./MenuRegisto";
+import RegistoRapido, { type TipoRegisto } from "./RegistoRapido";
 
 type PropsBarra = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
 
@@ -41,7 +43,12 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
   const reduzir = useReduzirMovimento();
   const cfg = useCfgStore((s) => s.cfg);
   const [maisAberto, setMaisAberto] = useState(false);
+  const [menuRegistoAberto, setMenuRegistoAberto] = useState(false);
   const [registoAberto, setRegistoAberto] = useState(false);
+  const [tipoRegisto, setTipoRegisto] = useState<TipoRegisto>("despesa");
+  // O menu do «+» fecha-se primeiro e só depois a folha do registo abre (duas folhas nativas
+  // não se trocam durante a saída da primeira).
+  const aposMenuRegisto = useRef<(() => void) | null>(null);
   // Ao escolher uma aba no «Mais», navega-se só depois de a folha sair (o iOS falha se não).
   const pendente = useRef<(() => void) | null>(null);
   const [xs, setXs] = useState<Partial<Record<Destino, number>>>({});
@@ -145,24 +152,25 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
         </View>
       </BottomSheet>
 
-      {/* Espaço reservado do registo rápido (P4). Não grava nada. */}
-      <BottomSheet
+      <MenuRegisto
+        aberta={menuRegistoAberto}
+        aoFechar={() => setMenuRegistoAberto(false)}
+        aoEscolher={(tipo) => {
+          setTipoRegisto(tipo);
+          aposMenuRegisto.current = () => setRegistoAberto(true);
+          setMenuRegistoAberto(false);
+        }}
+        aoFicarFechada={() => {
+          const seguir = aposMenuRegisto.current;
+          aposMenuRegisto.current = null;
+          seguir?.();
+        }}
+      />
+      <RegistoRapido
         aberta={registoAberto}
+        tipo={tipoRegisto}
         aoFechar={() => setRegistoAberto(false)}
-        titulo="Novo registo"
-      >
-        <View
-          testID="registo-reservado"
-          style={{ gap: espaco.medio, paddingBottom: espaco.margem }}
-        >
-          <Text style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "600" }}>
-            Espaço reservado
-          </Text>
-          <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-            O registo de despesas e receitas chega numa próxima fase. Por agora nada é gravado.
-          </Text>
-        </View>
-      </BottomSheet>
+      />
 
       <View
         pointerEvents="box-none"
@@ -203,7 +211,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
             accessibilityLabel="Registo rápido"
             onPress={() => {
               setMaisAberto(false);
-              setRegistoAberto(true);
+              setMenuRegistoAberto(true);
             }}
             hitSlop={{ top: 6, bottom: 6 }}
             style={[estilos.central, { backgroundColor: tema.destaque }]}

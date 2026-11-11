@@ -10,6 +10,7 @@ export default function SeletorCategoria({
   opcoes,
   aoMudar,
   rotuloVazio,
+  aviso = "Nenhuma categoria ainda — crie em Definições.",
 }: {
   rotulo?: string;
   valor: string;
@@ -17,6 +18,8 @@ export default function SeletorCategoria({
   aoMudar: (valor: string) => void;
   /** Quando definido, a lista ganha uma opção que limpa a escolha (valor ""). */
   rotuloVazio?: string;
+  /** O que a lista diz quando está vazia (as fontes de receita não são «categorias»). */
+  aviso?: string;
 }) {
   return (
     <Seletor
@@ -26,7 +29,7 @@ export default function SeletorCategoria({
       aoMudar={aoMudar}
       rotuloVazio={rotuloVazio}
       renderIcone={(c, tamanho) => <CategoriaBolha categoria={c} tamanho={tamanho} />}
-      aviso="Nenhuma categoria ainda — crie em Definições."
+      aviso={aviso}
     />
   );
 }
