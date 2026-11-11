@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: correções da revisão da fase P5c)
+
+- Estornar um mês de uma parcela já não apaga o lançamento de um pagamento parcial de fatura (esse lançamento pertence ao pagamento da fatura e sai com ele). Antes, uma parcela em débito direto, com a fatura paga em parte e depois «Pagar tudo», oferecia o estorno do último mês e apagava um lançamento ligado à fatura.
+- «Pagar tudo» confirma o valor com a parcela que o ecrã viu e grava com a parcela lida de novo: se outro aparelho mudou entretanto os meses ou o valor, recusa com «O valor mudou entretanto. Veja os valores e tente de novo.». A folha dos valores por mês e os serviços de prestações passaram a ler os lançamentos e a lista da conta no instante de gravar.
+- Editar uma parcela com meses já pagos continua possível (a web também deixa), mas a app nativa passa a pedir confirmação quando o novo plano deixa meses pagos de fora ou muda o número deles, com o texto: «Há meses já pagos que ficam fora do novo plano. O lançamento desse mês deixa de aparecer no extrato e nos totais do mês. Quer continuar?». Fica em `PENDENCIAS.md` a recomendação de recusar nas duas apps.
+- O aviso de apagar o lançamento de uma parcela diz agora «gerencie na aba Parcelas, em Cartões.» e o do pagamento de fatura «gerencie na folha do cartão, em Cartões.». `PENDENCIAS.md` ganhou dois riscos: a edição da parcela grava a parcela inteira (pode apagar a marca «fatura» posta noutro aparelho se for enviada tarde) e pagar um mês sem rede enquanto outro aparelho paga a fatura dá um lançamento a dobrar.
+
+---
+
 ## 11/11/2026 (app nativa: fase P5c, escrever nas parcelas)
 
 - Na aba Parcelas da app nativa, tocar numa parcela abre o detalhe e, nele, os botões: Pagar o mês, Pagar tudo, Ajustar valores por mês, Estornar o último mês pago, Editar e Apagar. Há também a lista dos serviços de prestações (Klarna e afins) para registar e apagar. Quando se edita o pagamento de uma parcela a partir de uma lista de despesas, abre «Cartão deste pagamento», só para mudar o cartão (como na web).
