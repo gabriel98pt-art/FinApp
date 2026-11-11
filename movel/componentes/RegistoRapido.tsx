@@ -17,6 +17,9 @@ import Seletor from "./Seletor";
 import SeletorCategoria from "./SeletorCategoria";
 import SeletorData from "./SeletorData";
 
+/** Exportado para o teste. */
+export const MSG_SEM_SESSAO = "A sessão terminou. Entre de novo para registar.";
+
 export type TipoRegisto = "despesa" | "receita";
 
 const TITULOS: Record<TipoRegisto, string> = {
@@ -87,7 +90,13 @@ export default function RegistoRapido({
 
   async function registar() {
     // Um segundo toque enquanto o primeiro corre não pode criar outro registo.
-    if (!uid || emCurso.current) return;
+    if (emCurso.current) return;
+    if (!uid) {
+      // Sem sessão não há conta onde gravar nem onde registar o erro (`erros_app` é da conta):
+      // diz-se à pessoa, para o toque nunca parecer ignorado.
+      mostrarToast(MSG_SEM_SESSAO);
+      return;
+    }
     emCurso.current = true;
     const minha = geracaoAtual.current;
     setSalvando(true);
@@ -162,7 +171,7 @@ export default function RegistoRapido({
             tom={ehReceita ? "receita" : undefined}
             disabled={salvando}
           />
-          <View style={{ gap: 6 }}>
+          <View style={{ gap: espaco.rotulo }}>
             <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Descrição</Text>
             <TextInput
               accessibilityLabel="Descrição"
@@ -176,7 +185,7 @@ export default function RegistoRapido({
                 minHeight: alvo,
                 borderWidth: 1,
                 borderRadius: raio.pequeno,
-                paddingHorizontal: 12,
+                paddingHorizontal: espaco.bloco,
                 fontSize: letra.titulo,
                 backgroundColor: tema.superficie2,
                 color: tema.texto,

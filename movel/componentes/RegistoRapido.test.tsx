@@ -11,7 +11,7 @@ import {
   ID_FIXO,
   type CasoRegisto,
 } from "@partilhado/testes/casosRegisto";
-import RegistoRapido, { type TipoRegisto } from "./RegistoRapido";
+import RegistoRapido, { MSG_SEM_SESSAO, type TipoRegisto } from "./RegistoRapido";
 
 // Só o ponto de escrita e o servidor são simulados: o serviço de lançamentos, o limite de espera e
 // o `montarRegisto` partilhado correm a sério, para o pacote final se poder comparar com o da web.
@@ -228,6 +228,17 @@ describe("RegistoRapido: gravar", () => {
     await waitFor(() => expect(aoFechar).toHaveBeenCalledTimes(1));
     expect(mostrarToast).toHaveBeenCalledWith("Receita registada");
     expect(Object.keys(mockGravado)).toEqual([`receitas/${ID_FIXO}`]);
+  });
+
+  it("sem sessão o toque não fica calado: avisa e não grava", async () => {
+    useAuthStore.setState({ status: "deslogado", sessao: null });
+    const { aoFechar } = await montar();
+    await escrever("Descrição", "Café");
+    await digitar("250");
+    await registar();
+    expect(mostrarToast).toHaveBeenCalledWith(MSG_SEM_SESSAO);
+    expect(mockEscrita.chamadas).toBe(0);
+    expect(aoFechar).not.toHaveBeenCalled();
   });
 
   it("um segundo toque enquanto grava não cria outro registo", async () => {

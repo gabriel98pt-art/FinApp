@@ -160,6 +160,8 @@ export const letra = {
  *  (16 no telemóvel), entre linhas de um bloco (8 e 12). */
 export const espaco = {
   pequeno: 4,
+  /** Entre o rótulo de um campo e o campo (os seletores e a descrição do registo). */
+  rotulo: 6,
   medio: 8,
   bloco: 12,
   margem: 16,

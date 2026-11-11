@@ -68,9 +68,9 @@ export default function MenuRegisto({
                 minHeight: alvo + 12,
                 flexDirection: "row",
                 alignItems: "center",
-                gap: 12,
-                paddingHorizontal: 12,
-                paddingVertical: 8,
+                gap: espaco.bloco,
+                paddingHorizontal: espaco.bloco,
+                paddingVertical: espaco.medio,
                 borderRadius: raio.pequeno,
                 backgroundColor: pressed ? tema.superficie2 : "transparent",
               })}
