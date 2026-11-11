@@ -16,7 +16,7 @@ type Sucesso = (snap: { val: () => unknown }) => void;
 type Observador = { sucesso: Sucesso; erro?: (e: Error) => void };
 const mockObservadores = new Map<string, Observador>();
 
-jest.mock("@partilhado/services/firebase", () => ({ db: {} }));
+jest.mock("@partilhado/services/firebase", () => ({ db: {}, auth: { currentUser: null } }));
 jest.mock("@partilhado/services/authService", () => ({ observarSessao: jest.fn() }));
 jest.mock("firebase/database", () => ({
   ref: (_db: unknown, caminho: string) => ({ caminho }),

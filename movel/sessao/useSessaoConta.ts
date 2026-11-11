@@ -1,6 +1,7 @@
 // Liga a nativa à conta: faz o que a web faz em `useSyncConta`, mais o que só a nativa precisa
 // (espelhos em MMKV que sobrevivem ao fecho da app e por isso têm de ser da conta certa).
 import { useEffect } from "react";
+import { iniciarReenvio } from "@partilhado/services/outbox";
 import { iniciarSyncConta } from "@partilhado/services/syncService";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { esquecerConta, prepararConta } from "./contaAtiva";
@@ -26,12 +27,16 @@ export function useSessaoConta(): void {
     prepararConta(uid);
     const repor = consumirReposicao();
     const parar = iniciarSyncConta(uid);
+    // Caixa de saída: reenvia o que ficou por enviar DESTA conta (a fila é por conta) e volta a
+    // reenviar quando a app regressa ao primeiro plano. Os pacotes de outra conta ficam guardados.
+    const pararReenvio = iniciarReenvio(uid);
     // Reinício manual: repõe já, antes de qualquer callback do banco, o que estava no ecrã.
     repor?.();
     useSyncEstadoStore.setState({ contaPreparada: uid });
     const pararLigacao = observarLigacao((ligado) => useSyncEstadoStore.setState({ ligado }));
     return () => {
       pararLigacao();
+      pararReenvio();
       parar();
     };
   }, [uid, tentativa]);

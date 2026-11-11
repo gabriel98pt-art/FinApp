@@ -14,6 +14,9 @@ module.exports = {
     // Espelha o Metro (`metro.config.js`): as stores de `src/` importam `./persistenciaAdiada`,
     // e na nativa isso é o substituto em MMKV. Sem isto os testes provariam a versão da web.
     "^\\./persistenciaAdiada$": "<rootDir>/substitutos/persistenciaAdiada.native.ts",
+    // Idem para a caixa de saída e a rota dos relatórios de erro (importadas por `outbox.ts`).
+    "^\\./plataformaOutbox$": "<rootDir>/substitutos/plataformaOutbox.native.ts",
+    "^\\./localAtual$": "<rootDir>/substitutos/localAtual.native.ts",
   },
   // Como o preset, mais o MMKV e os nitro modules (publicados em ESM).
   transformIgnorePatterns: [

@@ -41,6 +41,9 @@ if (process.env.APP_VARIANT === "production") {
 const substitutos = {
   "services/firebase.ts": path.resolve(raiz, "substitutos/firebase.native.ts"),
   "stores/persistenciaAdiada.ts": path.resolve(raiz, "substitutos/persistenciaAdiada.native.ts"),
+  // É a troca que liga a caixa de saída: sem ela `gravarPatch` escreve direto, como na web.
+  "services/plataformaOutbox.ts": path.resolve(raiz, "substitutos/plataformaOutbox.native.ts"),
+  "services/localAtual.ts": path.resolve(raiz, "substitutos/localAtual.native.ts"),
 };
 
 // `.pdfjs`: o pdf.js copiado por `scripts/copiar-pdfjs.mjs`, lido como texto e entregue à WebView.

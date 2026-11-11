@@ -5,11 +5,12 @@ import { snapshotHistorico, useHistoricoStore } from "@partilhado/stores/histori
 import { useReceitasStore } from "@partilhado/stores/lancamentosStore";
 import { useToastStore } from "@partilhado/stores/toastStore";
 import type { Receita } from "@partilhado/types";
+import { armazem } from "../substitutos/plataformaOutbox.native";
 import { limparEspelhos } from "./espelhos";
 
 const mockUpdate = jest.fn<Promise<void>, [unknown, unknown]>(async () => {});
 
-jest.mock("@partilhado/services/firebase", () => ({ db: {} }));
+jest.mock("@partilhado/services/firebase", () => ({ db: {}, auth: { currentUser: { uid: "A" } } }));
 jest.mock("firebase/database", () => ({
   ref: (_db: unknown, caminho: string) => ({ caminho }),
   onValue: () => () => {},
@@ -30,10 +31,11 @@ const antes: Receita = {
 };
 const depois: Receita = { ...antes, valor: 160000 };
 
-/** O que `restaurarEstado` gravou na última chamada, só as receitas. */
-function receitasGravadas(): Record<string, { valor: number }> {
+/** O pacote que `restaurarEstado` enviou na última chamada. Na nativa passa pela caixa de saída e
+ *  vai só o que mudou (uma chave por folha), não o domínio inteiro como na web. */
+function pacoteGravado(): Record<string, unknown> {
   const [, valor] = mockUpdate.mock.calls.at(-1)!;
-  return (valor as { receitas: Record<string, { valor: number }> }).receitas;
+  return valor as Record<string, unknown>;
 }
 
 describe("historico (desfazer e refazer) na nativa", () => {
@@ -41,6 +43,9 @@ describe("historico (desfazer e refazer) na nativa", () => {
   beforeEach(() => {
     jest.useFakeTimers();
     mockUpdate.mockClear();
+    // A caixa de saída é do aparelho (MMKV): cada teste começa com ela vazia.
+    armazem().removeItem("finapp_outbox_A");
+    armazem().removeItem("finapp_outbox_quarentena_A");
     limparEspelhos();
     useToastStore.setState({ mensagem: "", visivel: false });
   });
@@ -54,11 +59,13 @@ describe("historico (desfazer e refazer) na nativa", () => {
 
     await useHistoricoStore.getState().desfazer();
     expect(mockUpdate.mock.calls.at(-1)![0]).toEqual({ caminho: "users/A/fin_v5" });
-    expect(receitasGravadas().r1.valor).toBe(150000);
+    expect(pacoteGravado()).toEqual({ "receitas/r1/valor": 150000 });
     expect(useToastStore.getState().mensagem).toContain("Desfeito");
 
+    // O banco devolve a mudança e a store segue-a (aqui o `update` é um duplo, por isso à mão).
+    useReceitasStore.setState({ itens: [antes] });
     await useHistoricoStore.getState().refazer();
-    expect(receitasGravadas().r1.valor).toBe(160000);
+    expect(pacoteGravado()).toEqual({ "receitas/r1/valor": 160000 });
     expect(useToastStore.getState().mensagem).toContain("Refeito");
     parar();
   });
@@ -87,7 +94,9 @@ describe("historico (desfazer e refazer) na nativa", () => {
 
   it("falha ao gravar avisa em vez de calar", async () => {
     const parar = iniciarSyncConta("A");
+    useReceitasStore.setState({ itens: [antes], carregado: true });
     snapshotHistorico();
+    useReceitasStore.setState({ itens: [depois] });
     mockUpdate.mockRejectedValueOnce(new Error("sem rede"));
     await useHistoricoStore.getState().desfazer();
     expect(useToastStore.getState().mensagem).toBe("Não foi possível desfazer.");

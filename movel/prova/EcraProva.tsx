@@ -1,6 +1,7 @@
 // Ecrã de prova (P0 e P2): mostra o que a web mostra, calculado pela MESMA lógica de `src/`
 // (datas, faturas, leitor de PDF do ActivoBank) e os dados reais que a sincronização trouxe.
-// SÓ LEITURA: nada aqui grava na conta. Substitui-se pelo Início na P3.
+// Só lê da conta; a única escrita são os botões de teste da caixa de saída, e só na variante
+// development (`CaixaDeSaida`). Substitui-se pelo Início na P3.
 import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import Constants from "expo-constants";
@@ -29,6 +30,7 @@ import { useLeitorPdf } from "../pdf/useLeitorPdf";
 import { base64DoExtratoTeste } from "../pdf/recursos";
 import Botao from "../componentes/Botao";
 import FaixaSync from "../componentes/FaixaSync";
+import { CaixaDeSaida } from "./CaixaDeSaida";
 import { useEstadoSync, type EstadoSync } from "../sessao/syncEstado";
 import { letra, raio, useTema } from "../tema";
 
@@ -117,6 +119,8 @@ export function EcraProva() {
           <Linha rotulo="Hoje" valor={hojeIso()} />
           <Linha rotulo="Mês atual" valor={mes} />
         </View>
+
+        <CaixaDeSaida />
 
         <Text style={[estilos.secao, { color: tema.textoSuave }]}>Faturas de {mes}</Text>
         <View style={[estilos.cartao, cartao]}>

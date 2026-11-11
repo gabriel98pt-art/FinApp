@@ -1,14 +1,21 @@
-import { Stack } from "expo-router";
+import { useEffect } from "react";
+import { Stack, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import Toast from "../componentes/Toast";
+import { useCapturarErros } from "../sessao/useCapturarErros";
 import { useSessaoConta } from "../sessao/useSessaoConta";
+import { definirLocalAtual } from "../substitutos/localAtual.native";
 import { useTema } from "../tema";
 
 export default function Layout() {
   const tema = useTema();
   // Liga as stores à conta com sessão (como o `useSyncConta` da web) e guarda os espelhos por conta.
   useSessaoConta();
+  // Erros que ninguém tratou vão para `erros_app` da conta, com a rota em que aconteceram.
+  useCapturarErros();
+  const rota = usePathname();
+  useEffect(() => definirLocalAtual(rota), [rota]);
   return (
     <SafeAreaProvider>
       <StatusBar style="auto" />

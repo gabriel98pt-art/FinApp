@@ -1,0 +1,22 @@
+// Substitui `src/services/plataformaOutbox.ts` no Metro (na web não há caixa de saída). É AQUI que
+// a caixa de saída se liga: MMKV próprio, separado do dos espelhos (`finapp-stores`), porque
+// sair da conta limpa os espelhos mas NÃO pode apagar registos ainda por enviar. Ver
+// `armazenamento/armazemOutbox.ts`.
+import { AppState } from "react-native";
+import { createMMKV } from "react-native-mmkv";
+import { armazemOutbox, retomarAoAtivar, type ArmazemOutbox } from "../armazenamento/armazemOutbox";
+
+const mmkv = createMMKV({ id: "finapp-outbox" });
+const armazemUnico = armazemOutbox(mmkv);
+
+export type { ArmazemOutbox };
+
+export function armazem(): ArmazemOutbox {
+  return armazemUnico;
+}
+
+/** Sem rede-evento no nativo (sem NetInfo): a ligação vem do `.info/connected` do banco e o
+ *  reenvio parte do arranque da sessão e do regresso ao primeiro plano. */
+export function aoRetomar(cb: () => void): () => void {
+  return retomarAoAtivar((tipo, f) => AppState.addEventListener(tipo, f), cb);
+}

@@ -40,3 +40,40 @@ describe("metro.config: vitrine fora da produção", () => {
     }
   });
 });
+
+describe("metro.config: a caixa de saída só se liga na nativa", () => {
+  const src = path.resolve(__dirname, "../src");
+  const resolver = () => {
+    let r: (c: unknown, nome: string, p: string) => { type: string; filePath: string } = () => {
+      throw new Error("sem resolver");
+    };
+    jest.isolateModules(() => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      r = require("./metro.config.js").resolver.resolveRequest;
+    });
+    return r;
+  };
+  // O Metro resolve primeiro o ficheiro de `src/` e depois troca-o; aqui o resolvedor de baixo
+  // devolve o caminho de `src/` como o Metro faria.
+  const contexto = {
+    resolveRequest: (_c: unknown, nome: string) => ({
+      type: "sourceFile",
+      filePath: `${nome}.ts`,
+    }),
+  };
+
+  it.each([
+    ["services/plataformaOutbox", "substitutos/plataformaOutbox.native.ts"],
+    ["services/localAtual", "substitutos/localAtual.native.ts"],
+    ["services/firebase", "substitutos/firebase.native.ts"],
+    ["stores/persistenciaAdiada", "substitutos/persistenciaAdiada.native.ts"],
+  ])("%s é trocado pelo substituto nativo", (nome, substituto) => {
+    const r = resolver()(contexto, `@partilhado/${nome}`, "ios");
+    expect(r.filePath).toBe(path.resolve(__dirname, substituto));
+  });
+
+  it("o resto de src/ não é trocado", () => {
+    const r = resolver()(contexto, "@partilhado/services/outbox", "ios");
+    expect(r.filePath).toBe(path.join(src, "services/outbox.ts"));
+  });
+});
