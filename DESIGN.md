@@ -8,7 +8,7 @@ Direção: «vidro + terracota». Fundo quente em mesh, superfícies de vidro, t
 
 1. Cores só por `src/styles/tokens.css`. Tamanhos de letra só pela escala de 6 (`--fs-*`; exceções: 13px em pílulas e segmentados, 17px em títulos de secção). Cantos por `--r-*`.
 2. Movimento só por `src/styles/motion.css`. Respeitar `prefers-reduced-motion`.
-3. Botões só pelo componente `Botao`: 5 estilos (primário, secundário, neutro, fantasma, perigo) e 3 tamanhos. Só um primário por ecrã. Vermelho só para apagar.
+3. Botões só pelo componente `Botao`: 5 estilos (primário, secundário, neutro, fantasma, perigo) e 3 tamanhos. Só um primário por ecrã. Em ações, vermelho só para apagar; como aviso (negativo, estourado, número de alertas) é permitido.
 4. Alvos de toque de pelo menos 44px.
 5. Claro e escuro sempre.
 6. Textos sem «» e sem legendas a mais.

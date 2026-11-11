@@ -127,7 +127,7 @@ Todos são cápsulas (`--r-pill`); `soIcone` é redondo e exige `aria-label` com
 
 1. Cores só por tokens: sem cores soltas, sem `color-mix` novo se já houver `--tint-*`.
 2. Tamanhos de letra só pela escala `--fs-*`. Cantos só pelos `--r-*`. Movimento só pelos tokens de `motion.css`.
-3. Um só botão primário por ecrã. Vermelho (`perigo`) só para apagar dados, com o texto «Apagar».
+3. Um só botão primário por ecrã. Vermelho (`perigo`) só para apagar dados, com o texto «Apagar». Em ações, vermelho só para apagar; como aviso (negativo, estourado, número de alertas) é permitido.
 4. Só 5 estilos de botão e 3 tamanhos, sempre pelo `Botao`. O que não encaixa é controlo com componente próprio (segmento, chip, selo).
 5. Alvos de toque de pelo menos 44px.
 6. Funciona em claro e em escuro, e com movimento e transparência reduzidos.

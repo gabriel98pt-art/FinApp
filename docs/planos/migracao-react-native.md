@@ -66,7 +66,7 @@ Esforço: P pequeno, M médio, G grande. Cada fase passa pelo revisor, pelas 4 v
 - **P8 TVDE e Veículo (G).** `Veiculo.tsx` (1312 linhas) e `Tvde.tsx` (771), partidos em ecrãs e folhas.
   - Feito quando: os números conferem com a web; as abas só aparecem com `showVeiculo` e `showTvde` ligados.
   - Depende de: P4.
-- **P9 Definições e conta (M).** As 14 folhas de `pages/definicoes/` e `pages/conta/`: backup (`expo-file-system`, `expo-sharing`), foto, senha, cores, modo discreto, apagar conta.
+- **P9 Definições e conta (M).** As 14 folhas de `pages/definicoes/` e `pages/conta/`: backup (`expo-file-system`, `expo-sharing`), foto, senha, cores, modo discreto, apagar conta. Inclui a exportação da quarentena da caixa de saída e das cópias brutas (`lerCopiasBrutas`), antes da P14 (TestFlight).
   - Feito quando: um backup da nativa restaura na web e vice-versa; apagar conta testado na conta de teste.
   - Depende de: P3.
 - **P10 Gestos e movimento (M).** Arrastar para fechar, puxar para atualizar, vibração (haptics), transições.

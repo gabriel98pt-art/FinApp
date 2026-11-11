@@ -9,6 +9,12 @@ Entrada mais recente no topo.
 
 ---
 
+## App nativa: texto «Planejamento» e contas repetidas entre a web e a nativa (11/11/2026) — SÓ COM PERMISSÃO DO GABRIEL
+
+**Vindo da P3**: (a) a nativa escreve «Planeamento»; a web escreve «Planejamento» (`src/constants/abas.ts:50`, `src/constants/kpis.ts:48,54`). Alinhar o texto visível da web, mantendo o id e a rota `planejamento`, SÓ se o Gabriel pedir. (b) As contas dos quadros de Receitas e Despesas, do «A pagar este mês», do Calendário e do aviso do orçamento existem duas vezes: dentro das páginas da web e nas funções puras de `src/utils` (`kpisDeLista.ts`, `compromissos.ts`, `avisoOrcamento.ts`) que a nativa usa. Pôr a web a usar essas funções é refatorar: só com permissão do Gabriel. Risco enquanto não se fizer: corrigir uma conta num sítio e não no outro dá valores diferentes na web e na nativa (hoje só o teste `movel/ecras/paridade.test.tsx` o apanha).
+
+---
+
 ## Importação: dois pagamentos da mesma fatura no mesmo extrato (11/11/2026) — DEFEITO ANTIGO, PARA A P6
 
 **O que acontece**: se o mesmo extrato tiver dois pagamentos do mesmo cartão e do
