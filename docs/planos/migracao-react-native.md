@@ -50,8 +50,11 @@ Esforço: P pequeno, M médio, G grande. Cada fase passa pelo revisor, pelas 4 v
   - Feito quando: na mesma conta, lado a lado com a web, uma lista de 20 números confere.
   - OBRIGATÓRIO (revisão da P2b): mostrar FORA do modo de desenvolvimento quantos registos faltam enviar e o que está em quarentena (`contarPendentes`, `lerQuarentena`), com «Tentar de novo» e «Descartar». Hoje a quarentena só aparece em `movel/prova/CaixaDeSaida.tsx`, e só em desenvolvimento. Ajustar a mensagem `MSG_RECUSADO` (`src/utils/dados/erroDados.ts`) para apontar para esse ecrã. Antes de «Sair» da conta, avisar se há pacotes por enviar.
   - Depende de: P2.
-- **P4 Registo e edição (G).** RegistroRapido com a folha de parcelamento, editar, apagar, desfazer, as cascatas de `renomear.ts` num só `update`, o link interno de registo e o Atalho.
-  - Feito quando: o que se cria ou edita na nativa aparece na web em segundos; o teste da cascata passa.
+- **P4 Registo e edição (G, zona frágil: é a primeira fase que GRAVA).** RegistroRapido com a folha de parcelamento, editar, apagar, desfazer, o link interno de registo e o Atalho. Dividida pelo advisor (11/11/2026) em sete sub-fases, sempre em sequência e cada uma revista antes da seguinte, só na conta de teste:
+  - **P4a** criar despesa e receita simples (`montarRegisto`, menu do «+», folha `RegistoRapido`, prova de paridade com a web). **FEITA (11/11/2026), ver `docs/movel.md`.**
+  - **P4b** editar e apagar. **P4c** desfazer e refazer. **P4d** reembolso e trocar o lado receita/despesa. **P4e** compra parcelada (folha do parcelamento). **P4f** veículo (abastecimento e despesa). **P4g** link interno `finapp://registo/<tipo>` e Atalho (o do Toque Traseiro atual abre a web e não se muda; a nativa terá o seu link).
+  - Decisões do advisor: o `renomear.ts` (cascatas) NÃO é usado pelo registo, por isso sai da P4: passa para a P9 (categorias e fontes) e para a P8 (locais). O orçamento por categoria não entra na P4. A web NÃO passa a usar a lógica nova (seria refatorar; fica em `PENDENCIAS.md`).
+  - Feito quando: o que se cria ou edita na nativa aparece na web em segundos; cada sub-fase tem a sua prova de paridade com a web e a prova no simulador.
   - Depende de: P3.
 - **P5 Cartões, faturas e parcelas (G, zona frágil).** `Cartoes.tsx` (1061 linhas), `Parcelas.tsx` (730), `Transacoes.tsx` (515), `FolhaValoresParcela`, pagar fatura total e parcial, fundos.
   - Feito quando: em 3 meses e em cada cartão, o total e o vencimento são iguais aos da web; pagar a fatura vai num só `update`.

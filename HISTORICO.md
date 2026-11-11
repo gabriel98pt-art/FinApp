@@ -9,6 +9,16 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: fase P4a, criar despesa e receita)
+
+- O botão + da app nativa já regista: abre um menu com «Nova despesa» e «Nova receita» e depois uma folha com valor, descrição, data, categoria (ou fonte) e cartão. É a primeira vez que a nativa grava na conta. O registo fica logo guardado no telemóvel e segue para o servidor; o identificador nasce no telemóvel, por isso nunca duplica.
+- Erros: valor vazio ou zero, descrição vazia, data que não existe ou cartão por escolher não gravam nada e dizem porquê, com a folha aberta e os dados mantidos. Se o servidor recusar, também. Sem rede, passados 2 segundos a folha diz «Guardado no telemóvel. Será enviado quando houver rede.» e o registo segue quando houver ligação. Um toque a mais enquanto grava não cria outro registo.
+- A lógica de registar (validar, «Outros» pelo nome, cartão vazio) ficou numa função própria com testes. A web não a usa (continua com a sua cópia; passar a usá-la só se o Gabriel pedir, está em `PENDENCIAS.md`). Uma prova de paridade com 16 casos corre na web e na nativa e confirma que o que se grava é igual, letra a letra.
+- Provado no simulador (versão Release, conta de teste): com rede, a despesa e a receita chegaram à conta; sem rede ficaram guardadas (2 por enviar); com a app fechada e reaberta com rede seguiram e chegaram uma só vez cada. Os registos de teste foram apagados.
+- Encontrado: a folha grande do `BottomSheet` desenha o conteúdo por cima do título no simulador. O registo usa a folha de altura ao conteúdo e o defeito ficou anotado em `docs/movel.md` para investigar. Plano: a P4 ficou dividida em P4a a P4g; as cascatas de `renomear.ts` passam para a P9 e a P8, o orçamento por categoria não entra na P4. Nada mudou na web nem na app Capacitor.
+
+---
+
 ## 11/11/2026 (app nativa: acertos da revisão da P3)
 
 - A barra de abas e o cabeçalho da app nativa passam a ter vidro fosco (desfoque), como na web no telemóvel; o cabeçalho flutua por cima do conteúdo e só ganha vidro quando se rola. Com «Reduzir transparência» ligado no iPhone, e no Android, ficam sólidos. Os cartões e as folhas continuam sólidos. Nova dependência aprovada no plano: `expo-blur`.

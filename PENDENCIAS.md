@@ -9,6 +9,12 @@ Entrada mais recente no topo.
 
 ---
 
+## Registo: a web continua com a sua cópia da lógica de `guardar` (11/11/2026) — SÓ COM PERMISSÃO DO GABRIEL
+
+**Vindo da P4a da app nativa**: a lógica de registar uma despesa ou receita simples (validar valor, «Outros» pelo nome, conta vazia sem `undefined`) está agora em `src/utils/lancamentos/montarRegisto.ts`, com teste. A web (`src/layout/RegistroRapido.tsx`, função `guardar`) NÃO a usa: tem a sua cópia dentro do formulário. Uma prova de paridade (`src/testes/casosRegisto.ts`, corrida na web e na nativa) garante que as duas dão o mesmo pacote byte a byte, por isso não há risco hoje. Fazer a web usar `montarRegisto` é refatorar: só se o Gabriel pedir. Diferenças pequenas e conhecidas: a nativa também recusa descrição só com espaços, valor com fração de cêntimo e data que não existe (a web só tem o `required` do HTML).
+
+---
+
 ## App nativa: texto «Planejamento» e contas repetidas entre a web e a nativa (11/11/2026) — SÓ COM PERMISSÃO DO GABRIEL
 
 **Vindo da P3**: (a) a nativa escreve «Planeamento»; a web escreve «Planejamento» (`src/constants/abas.ts:50`, `src/constants/kpis.ts:48,54`). Alinhar o texto visível da web, mantendo o id e a rota `planejamento`, SÓ se o Gabriel pedir. (b) As contas dos quadros de Receitas e Despesas, do «A pagar este mês», do Calendário e do aviso do orçamento existem duas vezes: dentro das páginas da web e nas funções puras de `src/utils` (`kpisDeLista.ts`, `compromissos.ts`, `avisoOrcamento.ts`) que a nativa usa. Pôr a web a usar essas funções é refatorar: só com permissão do Gabriel. Risco enquanto não se fizer: corrigir uma conta num sítio e não no outro dá valores diferentes na web e na nativa (hoje só o teste `movel/ecras/paridade.test.tsx` o apanha).
