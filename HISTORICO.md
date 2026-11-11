@@ -9,6 +9,16 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: acertos da revisão da P3)
+
+- A barra de abas e o cabeçalho da app nativa passam a ter vidro fosco (desfoque), como na web no telemóvel; o cabeçalho flutua por cima do conteúdo e só ganha vidro quando se rola. Com «Reduzir transparência» ligado no iPhone, e no Android, ficam sólidos. Os cartões e as folhas continuam sólidos. Nova dependência aprovada no plano: `expo-blur`.
+- Caixa de saída: se o telemóvel não conseguir guardar a alteração, «Descartar» e «Tentar de novo» avisam e o registo não se perde nem fica duas vezes (na fila e na quarentena). «Descartar» diz que o registo se perde.
+- Regra do vermelho (para o Gabriel poder reverter): passou a estar escrita em `DESIGN.md` que, em ações, o vermelho é só para apagar, mas como aviso (valor negativo, categoria estourada, número de alertas) é permitido. É só documentar o que a web já faz; se quiser outra regra, diga.
+- Em `PENDENCIAS.md`: alinhar «Planejamento» da web com «Planeamento» da nativa e pôr a web a usar as contas partilhadas só se o Gabriel pedir. No plano, a exportação da quarentena passou para a P9, antes do TestFlight.
+- A sombra do cartão terracota, o tamanho do texto do valor e a cor do ícone da Análise passaram para o tema da nativa.
+
+---
+
 ## 11/11/2026 (app nativa: fase P3, estrutura e ecrãs de leitura)
 
 - A app nativa já tem a casca de verdade: cabeçalho com a foto de perfil, o seletor de mês e o sino dos lembretes; barra de abas flutuante (Início, Receitas, botão +, Despesas, Mais); e o «Mais» com Cartões, Planeamento, Análise, Veículo, TVDE e Definições (Veículo e TVDE só aparecem se estiverem ligados). O botão + abre por agora só um aviso de que o registo chega numa próxima fase: não grava nada.
