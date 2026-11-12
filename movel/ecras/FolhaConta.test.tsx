@@ -233,8 +233,10 @@ describe("Minha conta: a foto", () => {
     await abrir();
     await fireEvent.press(botao("Apagar foto"));
     await waitFor(() => expect(mockPacotes).toEqual([{ "cfg/foto": "" }]));
-    expect(botao("A processar…")).toBeDisabled();
-    await fireEvent.press(botao("A processar…"));
+    // Só o botão que trabalha diz «A processar…»; «Trocar foto» só fica desligado.
+    expect(screen.queryByRole("button", { name: "A processar…" })).toBeNull();
+    expect(botao("Trocar foto")).toBeDisabled();
+    await fireEvent.press(botao("Trocar foto"));
     expect(escolherEReduzirFoto).not.toHaveBeenCalled();
     await act(async () => largar());
     await waitFor(() => expect(botao("Trocar foto")).toBeEnabled());

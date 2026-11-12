@@ -427,6 +427,24 @@ describe("os dias da fatura", () => {
     nadaMudou();
   });
 
+  it("«05» com 5 guardado é igual: nem pede rede nem mostra «sem rede», com ou sem ligação", async () => {
+    carregarCfg({
+      ...contaMigrada(),
+      diaFechamentoFatura: { Nubank: 5 },
+      instituicoes: contaMigrada().instituicoes.map((i) =>
+        i.id === "Nubank"
+          ? { ...i, metodos: [{ id: "Nubank", tipo: "credito" as const, diaFechamentoFatura: 5 }] }
+          : i,
+      ),
+    });
+    mockRede.erro = new Error(MSG_SEM_REDE);
+    expect(await definirDia(UID, "Nubank", "fechamento", "05")).toEqual({ estado: "pedido" });
+    expect(await definirDia(UID, "Nubank", "fechamento", " 005 ")).toEqual({ estado: "pedido" });
+    nadaMudou();
+    // Um dia que de facto muda continua a pedir rede.
+    expect((await definirDia(UID, "Nubank", "fechamento", "06")).estado).toBe("recusado");
+  });
+
   it("só o cartão de crédito tem dias", async () => {
     carregarCfg(contaMigrada());
     expect(await definirDia(UID, "Itaú", "fechamento", "5")).toEqual({

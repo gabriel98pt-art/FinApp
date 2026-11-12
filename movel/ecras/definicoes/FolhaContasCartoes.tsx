@@ -9,7 +9,7 @@
 // pequenos; os dias da fatura gravam ao sair do campo (não a cada tecla) e só se mudaram, e fora de
 // 1 a 31 recusam em vez de apagar o dia em silêncio; o aviso de apagar diz que os pagamentos de
 // fatura, o saldo inicial e a fatura manual também se apagam; todas as ações só com rede.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Keyboard, Pressable, Text, View } from "react-native";
 import { MoreHorizontal, Pencil, Trash2, Wallet } from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -52,13 +52,27 @@ function CampoDia({
   const [texto, setTexto] = useState<string | null>(null);
   const guardado = valor === undefined ? "" : String(valor);
   const fecho = campo === "fechamento";
+  // O texto escrito que ainda não foi entregue. Sai daqui ao começar a entrega (sair do campo e
+  // fechar a folha não o entregam duas vezes).
+  const pendente = useRef<string | null>(null);
 
   async function sair() {
-    if (texto === null) return;
+    const enviado = pendente.current;
+    if (enviado === null) return;
+    pendente.current = null;
     // Sem mudança não há pedido (nem aviso de rede).
-    if (texto.trim() !== guardado) await guardarDiaComAviso(id, campo, texto);
-    setTexto(null);
+    if (enviado.trim() !== guardado) await guardarDiaComAviso(id, campo, enviado);
+    // Só limpa se a pessoa não escreveu mais entretanto.
+    setTexto((atual) => (atual === enviado ? null : atual));
   }
+
+  // Fechar a folha com o teclado aberto (arrastar, ou o «fechar» do cabeçalho) desmonta o campo, e o
+  // `onEndEditing` pode já não chegar a JS: o dia escrito grava-se aqui, ao desmontar.
+  const sairRef = useRef(sair);
+  useEffect(() => {
+    sairRef.current = sair;
+  });
+  useEffect(() => () => void sairRef.current(), []);
 
   return (
     <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: espaco.medio }}>
@@ -81,7 +95,10 @@ function CampoDia({
         keyboardType="number-pad"
         maxLength={2}
         value={texto ?? guardado}
-        onChangeText={setTexto}
+        onChangeText={(t) => {
+          pendente.current = t;
+          setTexto(t);
+        }}
         onEndEditing={() => void sair()}
       />
     </View>

@@ -19,9 +19,10 @@ import { esquecerFolhas, instantaneos } from "./folhaDeTeste";
 import EcraDefinicoes from "./EcraDefinicoes";
 
 const mockPacotes: Record<string, unknown>[] = [];
-const mockRede = { erro: null as Error | null };
+const mockRede = { erro: null as Error | null, espera: null as Promise<void> | null };
 jest.mock("@partilhado/services/outbox", () => ({
   exigirRede: jest.fn(async () => {
+    if (mockRede.espera) await mockRede.espera;
     if (mockRede.erro) throw mockRede.erro;
   }),
   gravarPatch: jest.fn((_uid: string, patch: Record<string, unknown>, sub = "") => {
@@ -77,6 +78,7 @@ beforeEach(async () => {
   jest.clearAllMocks();
   mockPacotes.length = 0;
   mockRede.erro = null;
+  mockRede.espera = null;
   mockConfirmar.mockImplementation(async () => true);
   esquecerFolhas();
   await definirEscalaDeLetra(ESCALA_NORMAL);
@@ -368,6 +370,20 @@ describe("registar método", () => {
     await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("Conta de débito registado"));
   });
 
+  it("reabrir recomeça em crédito, mesmo que tenha ficado em débito", async () => {
+    await abrir();
+    await menuDe("Nubank", "Registar método");
+    await fireEvent.press(
+      folha("Registar método em Nubank").getByRole("radio", { name: "Débito" }),
+    );
+    await fireEvent.press(screen.getByLabelText("Fechar Registar método em Nubank"));
+    await menuDe("Nubank", "Registar método");
+    const tipo = (nome: string) =>
+      folha("Registar método em Nubank").getByRole("radio", { name: nome });
+    expect(tipo("Crédito").props.accessibilityState.checked).toBe(true);
+    expect(tipo("Débito").props.accessibilityState.checked).toBe(false);
+  });
+
   it("sem rede: a frase fica na folha e nada se grava", async () => {
     mockRede.erro = new Error(MSG_SEM_REDE);
     await abrir();
@@ -426,6 +442,71 @@ describe("os dias da fatura", () => {
     await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith(MSG_SEM_REDE));
     await waitFor(() => expect(campoFecho("Nubank").props.value).toBe(""));
     expect(mockPacotes).toHaveLength(0);
+  });
+
+  it("«05» com o 5 guardado é igual: nem pede rede nem mostra «sem rede»", async () => {
+    const c = contaMigrada();
+    carregar({
+      ...c,
+      diaFechamentoFatura: { Nubank: 5 },
+      instituicoes: c.instituicoes.map((i) =>
+        i.id === "Nubank"
+          ? { ...i, metodos: [{ id: "Nubank", tipo: "credito" as const, diaFechamentoFatura: 5 }] }
+          : i,
+      ),
+    });
+    mockRede.erro = new Error(MSG_SEM_REDE);
+    await abrir();
+    await sairDoCampo(campoFecho("Nubank"), "05");
+    await waitFor(() => expect(campoFecho("Nubank").props.value).toBe("5"));
+    expect(mostrarToast).not.toHaveBeenCalled();
+    expect(mockPacotes).toHaveLength(0);
+  });
+
+  it("dois campos seguidos com a trava ocupada: o segundo avisa e volta ao valor da conta", async () => {
+    let largar: () => void = () => {};
+    mockRede.espera = new Promise<void>((r) => (largar = r));
+    await abrir();
+    await sairDoCampo(campoFecho("Nubank"), "5");
+    await sairDoCampo(campoVencimento("Nubank"), "12");
+    await waitFor(() =>
+      expect(mostrarToast).toHaveBeenCalledWith("Há um pedido de contas em curso. Aguarde."),
+    );
+    await waitFor(() => expect(campoVencimento("Nubank").props.value).toBe(""));
+    expect(mockPacotes).toHaveLength(0);
+    await act(async () => largar());
+    await waitFor(() => expect(mockPacotes).toHaveLength(1));
+    expect(mockPacotes[0]["cfg/diaFechamentoFatura/Nubank"]).toBe(5);
+    expect(mockPacotes[0]["cfg/diaVencimentoFatura/Nubank"]).toBeUndefined();
+  });
+
+  it("o que se escreve enquanto o pedido corre não se perde", async () => {
+    let largar: () => void = () => {};
+    mockRede.espera = new Promise<void>((r) => (largar = r));
+    await abrir();
+    await sairDoCampo(campoFecho("Nubank"), "5");
+    await fireEvent.changeText(campoFecho("Nubank"), "7");
+    await act(async () => largar());
+    await waitFor(() => expect(mockPacotes).toHaveLength(1));
+    expect(campoFecho("Nubank").props.value).toBe("7");
+  });
+
+  it("fechar a folha com o teclado aberto grava o dia escrito, uma só vez", async () => {
+    await abrir();
+    await fireEvent.changeText(campoFecho("Nubank"), "9");
+    await fireEvent.press(screen.getByLabelText("Fechar Contas e cartões"));
+    await waitFor(() => expect(mockPacotes).toHaveLength(1));
+    expect(mockPacotes[0]["cfg/diaFechamentoFatura/Nubank"]).toBe(9);
+    expect(mostrarToast).toHaveBeenCalledWith("Dia de fechamento guardado");
+  });
+
+  it("sair do campo e fechar a folha a seguir não grava duas vezes", async () => {
+    await abrir();
+    await sairDoCampo(campoFecho("Nubank"), "9");
+    await fireEvent.press(screen.getByLabelText("Fechar Contas e cartões"));
+    await waitFor(() => expect(mockPacotes).toHaveLength(1));
+    await act(async () => {});
+    expect(mockPacotes).toHaveLength(1);
   });
 
   it("vazio apaga um dia que existia", async () => {

@@ -172,6 +172,15 @@ export function apagarContaOuCartao(
   });
 }
 
+/** Um cartão de crédito que já tem este dia (`null`: sem dia). */
+function jaTemODia(cfg: ConfigConta, id: string, campo: CampoDiaFatura, dia: number | null) {
+  const metodo = localizarMetodo(cfg, id)?.metodo;
+  if (metodo?.tipo !== "credito") return false;
+  const guardado =
+    (campo === "fechamento" ? metodo.diaFechamentoFatura : metodo.diaVencimentoFatura) ?? null;
+  return guardado === dia;
+}
+
 /** O dia de fecho ou de vencimento da fatura de um cartão de crédito. `texto` vazio apaga o dia;
  *  1 a 31 grava; o resto recusa-se. Igual ao guardado não grava nada. */
 export function definirDia(
@@ -183,15 +192,16 @@ export function definirDia(
 ): Promise<ResultadoRegisto> {
   const dia = montarDiaFatura(texto);
   if (!dia.ok) return Promise.resolve(invalido(dia.erro));
+  // Igual ao que a conta já tem (também «05» com 5 guardado): nada a gravar, por isso nem rede nem
+  // trava. Lê-se a conta local; sem ela segue o caminho normal, que a lê depois da rede.
+  const local = cfgAgora();
+  if (local && jaTemODia(local, id, campo, dia.valor)) return Promise.resolve({ estado: "pedido" });
   return umDeCadaVez(uid, (cfg) => {
     const achado = localizarMetodo(cfg, id);
     if (!achado) return Promise.resolve(invalido(MSG_CONTA_JA_NAO_EXISTE));
     if (achado.metodo.tipo !== "credito") return Promise.resolve(invalido(MSG_SO_CREDITO_TEM_DIAS));
-    const guardado =
-      (campo === "fechamento"
-        ? achado.metodo.diaFechamentoFatura
-        : achado.metodo.diaVencimentoFatura) ?? null;
-    if (guardado === dia.valor) return Promise.resolve<ResultadoRegisto>({ estado: "pedido" });
+    if (jaTemODia(cfg, id, campo, dia.valor))
+      return Promise.resolve<ResultadoRegisto>({ estado: "pedido" });
     const escrever =
       campo === "fechamento" ? definirDiaFechamentoFatura : definirDiaVencimentoFatura;
     return gravar(

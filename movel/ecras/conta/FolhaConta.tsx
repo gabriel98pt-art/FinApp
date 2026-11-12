@@ -2,11 +2,12 @@
 // nome (opcional), o e-mail (só leitura), «Trocar senha» e «Sair». «Apagar a conta» fica para a P9i.
 // Nenhum botão primário: são todos neutros, e vermelho só em «Apagar foto» (apaga um dado).
 //
-// Quem a abre (`BotaoPerfil`) trata de «Sair» e «Trocar senha»: ambos fecham esta folha e só
-// abrem o que vem a seguir (o alerta, a folha da senha) quando ela sair de vez (`aoFicarFechada`).
-// O campo do nome recomeça, em cada abertura, com o nome guardado. A foto (escolher e apagar) faz um pedido de
-// cada vez; o nome tem o seu, porque grava noutro campo. A foto não cresce com a letra do sistema (o círculo é fixo, ver `Avatar`); a folha passa
-// a `grande` (rola) com letra muito grande.
+// Quem a abre (`BotaoPerfil`) trata de «Sair» e «Trocar senha»: ambos fecham esta folha e só abrem
+// o que vem a seguir (o alerta, a folha da senha) quando ela sair de vez (`aoFicarFechada`).
+// O campo do nome recomeça, em cada abertura, com o nome guardado. A foto (escolher e apagar) faz
+// um pedido de cada vez; o nome tem o seu, porque grava noutro campo. A foto não cresce com a
+// letra do sistema (o círculo é fixo, ver `Avatar`); com letra muito grande a folha passa a
+// `grande` (rola).
 import { useState } from "react";
 import { Keyboard, Pressable, Text, View } from "react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
@@ -44,6 +45,8 @@ export default function FolhaConta({
   const [nome, setNome] = useState(nomeGuardado);
   // Escolher e apagar mexem na mesma `cfg/foto`: uma trava só, para a foto nova não anular o apagar.
   const fotoEmCurso = usePedidoUnico();
+  // Qual dos dois está a trabalhar: só o botão dele mostra «A processar…» (o outro só se desliga).
+  const [aApagarFoto, setAApagarFoto] = useState(false);
   const guardar = usePedidoUnico();
 
   // Cada abertura recomeça com o nome que está guardado ("ajustar estado durante o render").
@@ -61,6 +64,17 @@ export default function FolhaConta({
     dizer(r);
     // O campo fica com o nome já limpo (como a web); numa recusa o texto fica para corrigir.
     if (r.estado === "pedido" || r.estado === "guardado") setNome(nomeLimpo(nome));
+  }
+
+  async function apagarAFoto() {
+    await fotoEmCurso.correr(async () => {
+      setAApagarFoto(true);
+      try {
+        await apagarFotoComAviso();
+      } finally {
+        setAApagarFoto(false);
+      }
+    });
   }
 
   const nomeAlterado = nomeLimpo(nome) !== nomeGuardado;
@@ -88,14 +102,18 @@ export default function FolhaConta({
               desativado={fotoEmCurso.emCurso}
               aoTocar={() => void fotoEmCurso.correr(escolherEGuardarFoto)}
             >
-              {fotoEmCurso.emCurso ? "A processar…" : foto ? "Trocar foto" : "Escolher foto"}
+              {fotoEmCurso.emCurso && !aApagarFoto
+                ? "A processar…"
+                : foto
+                  ? "Trocar foto"
+                  : "Escolher foto"}
             </Botao>
             {foto ? (
               <Botao
                 variante="perigo"
                 tamanho="pequeno"
                 desativado={fotoEmCurso.emCurso}
-                aoTocar={() => void fotoEmCurso.correr(apagarFotoComAviso)}
+                aoTocar={() => void apagarAFoto()}
               >
                 Apagar foto
               </Botao>
