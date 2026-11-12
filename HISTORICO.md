@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P9h, Backup)
+
+- Em Definições › Dados da app nativa há agora «Backup», antes da Caixa de saída. «Exportar dados» guarda todos os dados da conta num ficheiro e abre a folha de partilha do telemóvel (para Arquivos, e-mail, etc.); o ficheiro temporário apaga-se logo a seguir. «Escolher ficheiro» abre um backup, mostra um resumo (data, lançamentos, contas, categorias) e só depois deixa restaurar.
+- Restaurar substitui a conta inteira, por isso tem várias defesas: o ficheiro é verificado por inteiro antes de qualquer pergunta; só funciona com rede e sem registos por enviar; guarda uma cópia de segurança dos dados atuais ANTES de substituir (se essa cópia falhar, nada muda); pede duas confirmações (o resumo e um alerta a vermelho). Depois de restaurar, o «Desfazer» recomeça do zero, para não desfazer metade da restauração. Ficheiros com mais de 20 MB são recusados sem os ler.
+- Novo, só na nativa: «Repor os dados de antes» devolve a conta ao que havia antes da última restauração (a cópia de segurança é uma só). Pergunta 58 para o Gabriel: pôr o mesmo botão na web.
+- Para a exportação ao servidor sem ligação, a app espera no máximo 15 segundos e diz «Sem resposta do servidor» (sem rede o pedido ficava à espera para sempre).
+- A web só mudou numa coisa: o texto do resumo do backup passou para um sítio comum, igual. Uma biblioteca nova: `expo-sharing`, sem permissões novas.
+- Provado em testes (45 só do backup, a restauração sem rede de ponta a ponta, sete mutações que os fazem falhar) e no simulador com a conta de teste: o ficheiro exportado igual aos dados do servidor, restaurar e repor uma categoria de teste, ficheiros de 21 MB e vazio recusados, sem rede nada muda, e a conta igual byte a byte no fim. Visto em escuro, claro e letra grande. Por provar com toques; não instalada no iPhone (conta gratuita, limite de 3 apps), instalada no simulador.
+
 ## 12/11/2026 (correções da revisão da P9f)
 
 - Nas contas e cartões da app nativa: escrever «05» no dia da fatura quando o 5 já está guardado já não pede rede nem diz «sem rede» (é o mesmo dia). Quando se escreve um dia e o pedido ainda está a correr, o que se escreveu a seguir já não é apagado. Fechar a folha com o teclado aberto grava o dia escrito, em vez de o perder em silêncio.

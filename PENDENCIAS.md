@@ -9,6 +9,19 @@ Entrada mais recente no topo.
 
 ---
 
+## Backup na app nativa (P9h): o que fica (12/11/2026)
+
+- **Prova com toques** (Simulator.app não corre aqui): os toques nos botões, o seletor de ficheiros (JSON e texto), o envio real da folha de partilha para uma app (só se viu abrir) e o rolar da folha com letra grande (o fundo do resumo corta na captura, é o rolar).
+- **Limite de 20 MB** (`BACKUP_MAX_BYTES`, estimativa): subir se um backup real passar de 10 MB. A web não tem limite.
+- **Rascunhos depois de restaurar:** o rascunho da importação e o do link do registo NÃO se apagam (são da pessoa). Um rascunho de importação pode apontar para contas ou categorias que o backup não tem (não verificado).
+- **Uma só cópia de segurança:** uma segunda restauração substitui-a (o texto da folha diz-o). Sem backups automáticos nem vários.
+- **«Não há cópia de segurança para restaurar.»** vai também para `erros_app` (o `esperarResposta` regista toda a falha); é só ruído, não perde nada.
+- **Sem resposta do servidor:** a escrita fica na fila do SDK e pode chegar horas depois; a trava mantém-se até lá e o texto manda conferir os dados. Uma exportação sem resposta não deixa nada pendente.
+- **Pergunta 58:** «Repor os dados de antes» só existe na nativa.
+- **Android:** nada do que se fez o impede (`expo-sharing` e `expo-file-system` são neutros); não compilado.
+
+---
+
 ## Contas e cartões na app nativa (P9f): o que fica (12/11/2026)
 
 - **Prova com toques** (Simulator.app não corre aqui): os toques nas linhas, no menu, nos campos dos dias (o teclado numérico e o gravar ao sair do campo), a pergunta de apagar e a folha «Registar método». As ações correram no simulador por uma ponte temporária que chama as mesmas funções.
