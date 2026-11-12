@@ -549,13 +549,17 @@ describe("sem resposta do servidor em 15 s: os botões ficam desligados até hav
 
 describe("um só pedido por toque", () => {
   it("dois toques seguidos em Registar pagamento gravam uma vez", async () => {
-    mockEscrita.resposta = () => new Promise<void>((r) => setTimeout(r, 30));
+    // O servidor só responde quando o teste manda (e não ao fim de N ms): com a máquina ocupada, um
+    // prazo de relógio deixava o servidor responder ANTES do segundo toque e o teste media a sorte.
+    let responder: () => void = () => {};
+    mockEscrita.resposta = () => new Promise<void>((r) => (responder = r));
     const c = caso("pagar o total, com uma parcela");
     await fazer(c);
     const botao = screen.getByRole("button", { name: "Registar pagamento" });
     await fireEvent.press(botao);
     await fireEvent.press(botao);
     await waitFor(() => expect(mockPacotes).toHaveLength(1));
+    await act(async () => responder());
     await new Promise((r) => setTimeout(r, 80));
     expect(mockPacotes).toHaveLength(1);
   });

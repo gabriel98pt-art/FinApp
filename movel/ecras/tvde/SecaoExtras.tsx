@@ -11,7 +11,7 @@ import {
 } from "@partilhado/utils/tvde-e-veiculo/textosTvde";
 import { estiloVidro, numeros } from "../../componentes/base";
 import { useLetraGrande } from "../../componentes/useLetraGrande";
-import { espaco, letra, peso, useTema } from "../../tema";
+import { altura, espaco, letra, peso, useTema } from "../../tema";
 
 function Bloco({
   testID,
@@ -28,7 +28,10 @@ function Bloco({
   return (
     <View
       testID={testID}
-      style={[estiloVidro(tema), { paddingHorizontal: 16, paddingVertical: 14, gap: espaco.medio }]}
+      style={[
+        estiloVidro(tema),
+        { paddingHorizontal: espaco.margem, paddingVertical: espaco.lista, gap: espaco.medio },
+      ]}
     >
       <Text
         accessibilityRole="header"
@@ -56,7 +59,7 @@ function LinhaExtra({ nome, valor, lido }: { nome: string; valor: string; lido: 
         alignItems: letraGrande ? "flex-start" : "center",
         justifyContent: "space-between",
         gap: espaco.bloco,
-        minHeight: 36,
+        minHeight: altura.linhaCompacta,
       }}
     >
       <Text style={{ flex: letraGrande ? undefined : 1, color: tema.texto, fontSize: letra.corpo }}>

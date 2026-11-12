@@ -66,6 +66,9 @@ export default function KpiCard({
       </View>
       <Text
         numberOfLines={1}
+        // Letra enorme (AX5) e um valor de 6 dígitos não cabem numa linha: encolhe em vez de «…».
+        adjustsFontSizeToFit
+        minimumFontScale={0.6}
         style={{
           color: corDoTom(tema, tom),
           fontSize: letra.titulo,

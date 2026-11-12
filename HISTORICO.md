@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: correções da revisão da P8b)
+
+- Os testes da app nativa corriam com a letra do sistema a 2 (o dobro), o que escondia o aspeto com a letra normal. Passam a correr com a letra normal e os testes da letra grande pedem-na de propósito; o quadro pequeno (KpiCard), a linha com menu e a linha das tabelas do TVDE têm teste nos dois modos.
+- Os testes passam a correr sempre no fuso de Lisboa (com horário de verão), na web e na app nativa. O servidor de verificação usa UTC, onde a mudança de hora não existe, e deixaria passar o erro de contar mal a semana do TVDE perto da mudança de hora. Confirmado: estragando a conta de propósito, o teste falha mesmo a partir do servidor.
+- Valores soltos no destaque e nos Extras do TVDE passaram a usar os tamanhos do tema. O valor de um quadro pequeno encolhe em vez de ficar cortado com letra enorme. Foi registado que o número grande de todos os ecrãs cresce no máximo 20% com a letra grande.
+- Um teste da app nativa (pagar duas vezes seguidas) falhou uma vez por depender do relógio; passou a esperar pela resposta do servidor em vez de um prazo.
+
+---
+
 ## 12/11/2026 (app nativa: fase P8b, TVDE só leitura)
 
 - A aba TVDE da app nativa deixa de dizer «Em breve». Mostra o destaque da semana (a de hoje ou a mais recente registada, com horas, euros por hora, viagens e euros por viagem), os 4 quadros (lucro sem testes, média por semana, média por hora e líquido) e as abas Semanas, Meses, Períodos e Extras. Só lê: não há nenhum botão que grave (nem registar semana, nem editar, nem registar receita, nem os seletores e formulários dos Extras). Com o TVDE desligado nas definições o ecrã volta ao Início.

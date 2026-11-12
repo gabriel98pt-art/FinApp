@@ -63,4 +63,11 @@ describe("KpiCard", () => {
     await render(<KpiCard rotulo="Total" valor="€ 1.234.567,89" />);
     expect(screen.getByText("€ 1.234.567,89").props.numberOfLines).toBe(1);
   });
+
+  it("com letra enorme o valor encolhe em vez de ficar com «…»", async () => {
+    await render(<KpiCard rotulo="Total" valor="€ 123.456,78" />);
+    const valor = screen.getByText("€ 123.456,78");
+    expect(valor.props.adjustsFontSizeToFit).toBe(true);
+    expect(valor.props.minimumFontScale).toBe(0.6);
+  });
 });

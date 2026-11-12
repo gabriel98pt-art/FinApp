@@ -13,7 +13,10 @@ export default function HeroSemana({ destaque }: { destaque: DestaqueTvde }) {
       testID="tvde-hero"
       accessible
       accessibilityLabel={[destaque.rotulo, destaque.valorLido, ...destaque.chipsLidos].join(", ")}
-      style={[estiloVidro(tema), { padding: 18, alignItems: "center", gap: espaco.medio }]}
+      style={[
+        estiloVidro(tema),
+        { padding: espaco.margem, alignItems: "center", gap: espaco.medio },
+      ]}
     >
       <Text
         style={{
