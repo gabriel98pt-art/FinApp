@@ -5,7 +5,8 @@
 // um valor que não veio da lista (uma chamada direta, uma versão antiga da app).
 import { KPIS_POR_PAGINA } from "../../constants/kpis";
 import { TIPOS_VEICULO } from "../../constants/veiculoPadrao";
-import type { Currency, Theme, TipoNotificacao, TipoVeiculo } from "../../types";
+import type { Currency, Theme, TipoNotificacao, TipoVeiculo, TokenCorApp } from "../../types";
+import { razaoContraste } from "../interface/categoriaVisual";
 import { PALETA_CATEGORIA } from "../interface/coresCategoria";
 import { TIPOS_NOTIFICACAO } from "./notificacoes";
 
@@ -137,4 +138,42 @@ export function montarKpiDestaque(
   }
   mapa[pag.id] = chave;
   return { ok: true, valor: mapa };
+}
+
+// ---------------------------------------------------------------------------------------------
+// P9c: cores do aplicativo (os 5 acentos, por tema)
+// ---------------------------------------------------------------------------------------------
+
+/** Os cinco tokens editáveis e o nome de cada um. Cópia dos de `hooks/useAplicarCoresPersonalizadas`
+ *  (o hook traz o DOM, por isso não se importa); `montarDefinicoes.test.ts` lê o texto do hook e
+ *  confere que são iguais. */
+export const TOKENS_COR_APP: readonly TokenCorApp[] = ["blu", "grn", "red", "ylw", "pur"];
+export const ROTULO_TOKEN: Record<TokenCorApp, string> = {
+  blu: "Destaque",
+  grn: "Positivo",
+  red: "Negativo",
+  ylw: "Alerta",
+  pur: "Roxo",
+};
+
+/** Mínimo AA (WCAG) para texto normal: o do `SeletorCor` da web quando recebe `corDeFundo`. */
+export const CONTRASTE_MINIMO_COR_APP = 4.5;
+
+/** Uma cor do aplicativo: o tema tem de ser `dark` ou `light`, o token um dos 5 e a cor `null` (volta
+ *  ao padrão) ou uma da grelha (a mesma das categorias, sem verde: pergunta 49) com contraste de pelo
+ *  menos 4,5 contra TODOS os `fundos` do tema (os cartões `--s1` e `--s2`, onde a cor vira texto). */
+export function montarCorApp(
+  modo: unknown,
+  token: unknown,
+  cor: unknown,
+  fundos: readonly string[],
+): ResultadoDefinicao<string | null> {
+  if (modo !== "dark" && modo !== "light") return { ok: false, erro: MSG_VALOR_INVALIDO };
+  if (!TOKENS_COR_APP.some((t) => t === token)) return { ok: false, erro: MSG_VALOR_INVALIDO };
+  const r = montarCorCategoria(cor);
+  if (!r.ok || r.valor === null) return r;
+  const reprova = fundos.some(
+    (f) => razaoContraste(r.valor as string, f) < CONTRASTE_MINIMO_COR_APP,
+  );
+  return reprova ? { ok: false, erro: MSG_VALOR_INVALIDO } : r;
 }

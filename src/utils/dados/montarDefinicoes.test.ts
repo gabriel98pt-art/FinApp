@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
+import textoDoHook from "../../hooks/useAplicarCoresPersonalizadas.ts?raw";
 import { CORES_CATEGORIA, ICONES_CATEGORIA } from "../../constants/aparenciaCategoria";
 import { KPIS_POR_PAGINA } from "../../constants/kpis";
 import {
   CORES_GRELHA,
+  CONTRASTE_MINIMO_COR_APP,
   DIAS_SEMANA_NOMES,
   MOEDAS,
   MSG_VALOR_INVALIDO,
   PAGINAS_COR_BOTAO,
+  montarCorApp,
   montarCorCategoria,
   montarIcone,
   montarInicioSemana,
@@ -14,9 +17,12 @@ import {
   montarMoeda,
   montarNotificacoesAtivas,
   montarTipoVeiculo,
+  ROTULO_TOKEN,
+  TOKENS_COR_APP,
   tiposAtivos,
 } from "./montarDefinicoes";
 import { TIPOS_NOTIFICACAO } from "./notificacoes";
+import { razaoContraste } from "../interface/categoriaVisual";
 
 const recusa = { ok: false, erro: MSG_VALOR_INVALIDO };
 
@@ -213,5 +219,80 @@ describe("montarKpiDestaque", () => {
     ["planejamento", "Total dos tetos"],
   ])("recusa a página %j com a chave %j", (pagina, chave) => {
     expect(montarKpiDestaque({}, pagina, chave)).toEqual(recusa);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// P9c
+// ---------------------------------------------------------------------------------------------
+
+describe("TOKENS_COR_APP e ROTULO_TOKEN", () => {
+  // O hook da web traz o DOM e não se importa na nativa: lê-se o texto dele.
+  const hook = textoDoHook;
+
+  it("são os do hook da web, pela mesma ordem", () => {
+    const lista = /export const TOKENS_COR_APP: TokenCorApp\[\] = \[([^\]]*)\]/.exec(hook);
+    expect(lista).not.toBeNull();
+    expect([...(lista?.[1] ?? "").matchAll(/"(\w+)"/g)].map((m) => m[1])).toEqual([
+      ...TOKENS_COR_APP,
+    ]);
+  });
+  it("os nomes são os do hook da web", () => {
+    const corpo = /export const ROTULO_TOKEN[^=]*= \{([^}]*)\}/.exec(hook);
+    expect(corpo).not.toBeNull();
+    const web = Object.fromEntries(
+      [...(corpo?.[1] ?? "").matchAll(/(\w+): "([^"]+)"/g)].map((m) => [m[1], m[2]]),
+    );
+    expect(ROTULO_TOKEN).toEqual(web);
+  });
+});
+
+describe("montarCorApp", () => {
+  const escuros = ["#2a201a", "#332820"];
+  const claros = ["#fffaf5", "#f4eadf"];
+
+  it("aceita uma cor da grelha que passa o contraste contra os dois fundos", () => {
+    expect(montarCorApp("dark", "blu", "#f97316", escuros)).toEqual({ ok: true, valor: "#f97316" });
+    expect(montarCorApp("light", "pur", "#0f172a", claros)).toEqual({ ok: true, valor: "#0f172a" });
+  });
+  it("aceita cada um dos 5 tokens, nos dois temas", () => {
+    for (const t of TOKENS_COR_APP) {
+      expect(montarCorApp("dark", t, "#facc15", escuros).ok).toBe(true);
+      expect(montarCorApp("light", t, "#334155", claros).ok).toBe(true);
+    }
+  });
+  it("null e texto vazio voltam ao padrão (e não precisam de contraste)", () => {
+    expect(montarCorApp("dark", "blu", null, escuros)).toEqual({ ok: true, valor: null });
+    expect(montarCorApp("light", "red", "", claros)).toEqual({ ok: true, valor: null });
+  });
+  it.each(["sepia", "", "DARK", "system", null, undefined, 1])("recusa o tema %j", (modo) => {
+    expect(montarCorApp(modo, "blu", "#f97316", escuros)).toEqual(recusa);
+  });
+  it.each(["tvde", "", "BLU", "destaque", null, undefined, 1])("recusa o token %j", (token) => {
+    expect(montarCorApp("dark", token, "#f97316", escuros)).toEqual(recusa);
+  });
+  it.each(["#ffffff", "#22c55e", "#F97316", "#12", "#GGGGGG", "f97316", "red", 5, {}, []])(
+    "recusa a cor %j (não é da grelha)",
+    (cor) => {
+      expect(montarCorApp("dark", "blu", cor, escuros)).toEqual(recusa);
+    },
+  );
+  it("recusa a cor da grelha que reprova o contraste contra QUALQUER dos fundos", () => {
+    // #ef4444 dá 3,81 contra o fundo do cartão escuro; #f97316 dá 2,36 contra o claro.
+    expect(montarCorApp("dark", "red", "#ef4444", escuros)).toEqual(recusa);
+    expect(montarCorApp("light", "blu", "#f97316", claros)).toEqual(recusa);
+    // Passa contra o primeiro fundo e reprova contra o segundo: tem de recusar.
+    const so1 = razaoContraste("#f97316", "#2a201a");
+    expect(so1).toBeGreaterThanOrEqual(CONTRASTE_MINIMO_COR_APP);
+    expect(montarCorApp("dark", "blu", "#f97316", ["#2a201a", "#ffffff"])).toEqual(recusa);
+    expect(montarCorApp("dark", "blu", "#f97316", ["#ffffff", "#2a201a"])).toEqual(recusa);
+  });
+  it("o mínimo é o AA para texto normal, 4,5", () => {
+    expect(CONTRASTE_MINIMO_COR_APP).toBe(4.5);
+  });
+  it("na grelha, as cores que passam nos dois temas são as que a escrita aceita", () => {
+    // Fixa os números do `casosCoresApp.ts`: no escuro passam 10 cores e no claro 7.
+    expect(CORES_GRELHA.filter((c) => montarCorApp("dark", "blu", c, escuros).ok)).toHaveLength(10);
+    expect(CORES_GRELHA.filter((c) => montarCorApp("light", "blu", c, claros).ok)).toHaveLength(7);
   });
 });
