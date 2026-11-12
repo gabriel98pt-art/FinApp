@@ -36,4 +36,11 @@ describe("ChipVariacao", () => {
     expect(screen.getByText("▲ ••••")).toBeTruthy();
     expect(screen.getByLabelText("valor oculto acima da média, pior")).toBeTruthy();
   });
+
+  it("a altura é um mínimo: com letra grande o chip cresce em vez de cortar o texto", async () => {
+    await render(<ChipVariacao sentido={1} texto="€ 1.205" pior />);
+    const chip = screen.getByLabelText(/acima da média/);
+    expect(chip).toHaveStyle({ minHeight: 22 });
+    expect(chip).not.toHaveStyle({ height: 22 });
+  });
 });

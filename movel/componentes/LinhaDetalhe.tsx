@@ -2,6 +2,7 @@ import { Text, View } from "react-native";
 import { alvo, espaco, letra, peso, useTema } from "../tema";
 import { numeros } from "./base";
 import { VALOR_DISCRETO } from "./KpiCard";
+import { useLetraGrande } from "./useLetraGrande";
 
 /** Uma linha «rótulo e valor» das folhas de detalhe: o rótulo suave à esquerda, o valor à direita,
  *  alvo de 44 e um fio por cima (menos na primeira). Para o leitor de ecrã é uma só frase; um valor
@@ -19,27 +20,38 @@ export default function LinhaDetalhe({
   cor?: string;
 }) {
   const tema = useTema();
+  const letraGrande = useLetraGrande();
   return (
     <View
       accessible
       accessibilityLabel={`${rotulo}: ${valor === VALOR_DISCRETO ? "valor oculto" : valor}`}
       style={{
         minHeight: alvo,
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: espaco.bloco,
+        // Letra muito grande: o valor passa para baixo do rótulo, que assim não parte a meio da palavra.
+        flexDirection: letraGrande ? "column" : "row",
+        alignItems: letraGrande ? "flex-start" : "center",
+        justifyContent: letraGrande ? "center" : "space-between",
+        gap: letraGrande ? 2 : espaco.bloco,
+        ...(letraGrande ? { paddingVertical: espaco.medio } : {}),
         borderTopWidth: primeira ? 0 : 1,
         borderTopColor: tema.separador,
       }}
     >
-      <Text style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}>{rotulo}</Text>
+      <Text
+        style={{
+          ...(letraGrande ? {} : { flex: 1 }),
+          color: tema.textoSuave,
+          fontSize: letra.corpo,
+        }}
+      >
+        {rotulo}
+      </Text>
       <Text
         style={{
           color: cor ?? tema.texto,
           fontSize: letra.titulo,
           fontWeight: peso.medio,
-          textAlign: "right",
+          textAlign: letraGrande ? "left" : "right",
           flexShrink: 1,
           ...numeros,
         }}

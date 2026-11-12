@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { useThemeStore } from "@partilhado/stores/themeStore";
 import { claro, escuro } from "../tema";
+import { definirEscalaDeLetra, ESCALA_GRANDE, ESCALA_NORMAL } from "./escalaDeLetraDeTeste";
 import KpiCard, { corDoTom, VALOR_DISCRETO } from "./KpiCard";
 
 describe("corDoTom", () => {
@@ -69,5 +70,25 @@ describe("KpiCard", () => {
     const valor = screen.getByText("€ 123.456,78");
     expect(valor.props.adjustsFontSizeToFit).toBe(true);
     expect(valor.props.minimumFontScale).toBe(0.6);
+  });
+});
+
+describe("KpiCard com letra muito grande (P13b)", () => {
+  afterEach(() => definirEscalaDeLetra(ESCALA_NORMAL));
+
+  it("com letra normal o rótulo pode quebrar e não encolhe", async () => {
+    await render(<KpiCard rotulo="Abastecimentos" valor="€ 1,00" />);
+    const rotulo = screen.getByText("Abastecimentos");
+    expect(rotulo.props.numberOfLines).toBeUndefined();
+    expect(rotulo.props.adjustsFontSizeToFit).toBeFalsy();
+  });
+
+  it("com letra muito grande o rótulo leva uma só linha que encolhe, em vez de partir a palavra", async () => {
+    await definirEscalaDeLetra(ESCALA_GRANDE);
+    await render(<KpiCard rotulo="Abastecimentos" valor="€ 1,00" />);
+    const rotulo = screen.getByText("Abastecimentos");
+    expect(rotulo.props.numberOfLines).toBe(1);
+    expect(rotulo.props.adjustsFontSizeToFit).toBe(true);
+    expect(rotulo.props.minimumFontScale).toBe(0.6);
   });
 });

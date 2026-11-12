@@ -7,6 +7,7 @@ import {
 } from "@partilhado/utils/analise/textosAnalise";
 import { espaco, letra, raio, useTema } from "../../tema";
 import { comOpacidade } from "../base";
+import { ESCALA_MAXIMA_NUMERO } from "../useLetraGrande";
 
 const TRILHO = 100;
 
@@ -50,6 +51,8 @@ export default function BarrasSemana({
             />
           </View>
           <Text
+            // Rótulo «S3» por baixo de uma barra estreita: com letra enorme partia-se em duas linhas.
+            maxFontSizeMultiplier={ESCALA_MAXIMA_NUMERO}
             style={{
               fontSize: letra.micro,
               fontWeight: b.estado === "atual" ? "700" : "400",

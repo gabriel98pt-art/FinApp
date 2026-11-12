@@ -74,9 +74,16 @@ export default function ItemComMenu(props: Props) {
       )}
     </>
   );
-  // Com letra muito grande o valor fica por baixo do nome, que assim não parte a meio da palavra.
+  // Com letra muito grande o valor fica por baixo do nome, que assim não parte a meio da palavra, e o
+  // `extra` (o selo das fixas) por baixo de tudo, em vez de lhe roubar a largura.
+  const estiloContentor = {
+    flexDirection: letraGrande ? "column" : "row",
+    alignItems: letraGrande ? "flex-start" : "center",
+    gap: letraGrande ? 2 : 10,
+    minHeight: 54,
+  } as const;
   const estiloLinha = {
-    flex: 1,
+    ...(letraGrande ? { alignSelf: "stretch" as const } : { flex: 1 }),
     minHeight: 54,
     flexDirection: letraGrande ? "column" : "row",
     alignItems: letraGrande ? "flex-start" : "center",
@@ -93,10 +100,7 @@ export default function ItemComMenu(props: Props) {
         accessible={!tocavel}
         accessibilityLabel={tocavel ? undefined : rotulo}
         style={{
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 10,
-          minHeight: 54,
+          ...estiloContentor,
           borderTopWidth: fio ? 1 : 0,
           borderTopColor: tema.separador,
         }}
@@ -116,10 +120,7 @@ export default function ItemComMenu(props: Props) {
   return (
     <View
       style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 10,
-        minHeight: 54,
+        ...estiloContentor,
         borderTopWidth: fio ? 1 : 0,
         borderTopColor: tema.separador,
       }}

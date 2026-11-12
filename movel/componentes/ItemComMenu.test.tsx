@@ -1,6 +1,7 @@
 import { Text } from "react-native";
 import { Check } from "lucide-react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { definirEscalaDeLetra, ESCALA_GRANDE, ESCALA_NORMAL } from "./escalaDeLetraDeTeste";
 import ItemComMenu from "./ItemComMenu";
 
 describe("ItemComMenu", () => {
@@ -130,6 +131,52 @@ describe("ItemComMenu", () => {
       expect(screen.toJSON()).toMatchObject({
         props: { style: { minHeight: 54, borderTopWidth: 1 } },
       });
+    });
+  });
+});
+
+describe("ItemComMenu com letra muito grande (P13b)", () => {
+  afterEach(() => definirEscalaDeLetra(ESCALA_NORMAL));
+
+  const selo = <Text>A pagar</Text>;
+  const montar = () =>
+    render(
+      <ItemComMenu
+        nome="Seguro do automóvel trimestral completo"
+        detalhe="Veículo"
+        valor="€ 1.234,56"
+        extra={selo}
+        aoEditar={() => {}}
+        aoExcluir={() => {}}
+      />,
+    );
+  // Text do nome > View do texto > Pressable (a linha) > contentor da linha e do selo.
+  const contentor = () =>
+    screen.getByText("Seguro do automóvel trimestral completo").parent?.parent?.parent;
+
+  it("com letra normal o selo fica ao lado da linha, que ocupa o que sobra", async () => {
+    await montar();
+    expect(contentor()).toHaveStyle({ flexDirection: "row", alignItems: "center" });
+    expect(screen.getByRole("button", { name: /^Seguro/ })).toHaveStyle({ flex: 1 });
+  });
+
+  it("com letra muito grande o selo passa para baixo da linha, com todo o texto no ecrã", async () => {
+    await definirEscalaDeLetra(ESCALA_GRANDE);
+    await montar();
+    expect(contentor()).toHaveStyle({ flexDirection: "column", alignItems: "flex-start" });
+    expect(screen.getByRole("button", { name: /^Seguro/ })).toHaveStyle({ alignSelf: "stretch" });
+    expect(screen.getByRole("button", { name: /^Seguro/ })).not.toHaveStyle({ flex: 1 });
+    expect(screen.getByText("€ 1.234,56")).toBeTruthy();
+    expect(screen.getByText("A pagar")).toBeTruthy();
+  });
+
+  it("só leitura: o mesmo contentor em coluna", async () => {
+    await definirEscalaDeLetra(ESCALA_GRANDE);
+    await render(
+      <ItemComMenu somenteLeitura nome="Casa" detalhe="x" valor="€ 1,00" extra={selo} />,
+    );
+    expect(screen.toJSON()).toMatchObject({
+      props: { style: { flexDirection: "column", alignItems: "flex-start" } },
     });
   });
 });

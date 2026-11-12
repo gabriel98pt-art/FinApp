@@ -57,7 +57,16 @@ export default function KpiCard({
   const conteudo = (
     <>
       <View style={letraGrande ? { gap: 2 } : { flex: 1, gap: 2 }}>
-        <Text style={{ color: tema.texto, fontSize: letra.corpo }}>{rotulo}</Text>
+        <Text
+          // Letra muito grande: uma só linha que encolhe até 60%, em vez de partir uma palavra
+          // comprida a meio («Abastecimento / s»).
+          numberOfLines={letraGrande ? 1 : undefined}
+          adjustsFontSizeToFit={letraGrande}
+          minimumFontScale={0.6}
+          style={{ color: tema.texto, fontSize: letra.corpo }}
+        >
+          {rotulo}
+        </Text>
         {sub ? (
           <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}>
             {discreto ? VALOR_DISCRETO : sub}

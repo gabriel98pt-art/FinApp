@@ -43,6 +43,7 @@ import AnelTaxa from "../componentes/analise/AnelTaxa";
 import GraficoLinhas from "../componentes/analise/GraficoLinhas";
 import MiniBarras from "../componentes/analise/MiniBarras";
 import ChipVariacao from "../componentes/ChipVariacao";
+import { useLetraGrande } from "../componentes/useLetraGrande";
 import EstadoVazio from "../componentes/EstadoVazio";
 import IconeLinha from "../componentes/IconeLinha";
 import Pagina from "../componentes/Pagina";
@@ -75,13 +76,16 @@ function TextoComValor({
 /** Uma linha das listas dos cartões: altura mínima 54, fio fino entre linhas. */
 function Linha({ primeira, children }: { primeira: boolean; children: ReactNode }) {
   const tema = useTema();
+  const letraGrande = useLetraGrande();
   return (
     <View
       style={{
         minHeight: 54,
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 12,
+        // Letra muito grande: o que está à direita passa para baixo do nome (o nome já não se corta).
+        flexDirection: letraGrande ? "column" : "row",
+        alignItems: letraGrande ? "flex-start" : "center",
+        gap: letraGrande ? 4 : 12,
+        ...(letraGrande ? { paddingVertical: 8 } : {}),
         borderTopWidth: primeira ? 0 : 1,
         borderTopColor: tema.separador,
       }}
@@ -93,6 +97,7 @@ function Linha({ primeira, children }: { primeira: boolean; children: ReactNode 
 
 export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
   const tema = useTema();
+  const letraGrande = useLetraGrande();
   const cfg = useCfgStore((s) => s.cfg);
   const moeda = cfg.currency;
   const discreto = cfg.modoDiscreto;
@@ -170,11 +175,15 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
     ...numeros,
   } as const;
 
+  // O bloco do nome ocupa a largura que sobra ao lado do valor; em coluna (letra grande) é só o seu.
+  const blocoNome = letraGrande ? { minWidth: 0 } : { flex: 1, minWidth: 0 };
+  const linhasDoNome = letraGrande ? undefined : 1;
+
   function linhaComparacao(titulo: string, c: Comparacao, primeira: boolean) {
     return (
       <Linha key={titulo} primeira={primeira}>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text numberOfLines={1} style={nome}>
+        <View style={blocoNome}>
+          <Text numberOfLines={linhasDoNome} style={nome}>
             {titulo}
           </Text>
           <TextoComValor
@@ -183,7 +192,13 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
             style={{ ...sub, marginTop: 1 }}
           />
         </View>
-        <View style={{ alignItems: "flex-end", gap: 3, paddingVertical: 6 }}>
+        <View
+          style={{
+            alignItems: letraGrande ? "flex-start" : "flex-end",
+            gap: 3,
+            paddingVertical: 6,
+          }}
+        >
           <TextoComValor visivel={inteiro(c.atual)} lido={lidoInteiro(c.atual)} style={valor} />
           {chip(c)}
         </View>
@@ -267,8 +282,8 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
           <View style={{ marginTop: 6 }}>
             {a.categorias.map((c, i) => (
               <Linha key={c.categoria} primeira={i === 0}>
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text numberOfLines={1} style={nome}>
+                <View style={blocoNome}>
+                  <Text numberOfLines={linhasDoNome} style={nome}>
                     {c.categoria}
                   </Text>
                   <TextoComValor
@@ -278,7 +293,9 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
                   />
                 </View>
                 <MiniBarras serie={c.serie} />
-                <View style={{ width: 72, alignItems: "flex-end" }}>{chip(c)}</View>
+                <View style={letraGrande ? undefined : { width: 72, alignItems: "flex-end" }}>
+                  {chip(c)}
+                </View>
               </Linha>
             ))}
           </View>
@@ -291,8 +308,8 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
             {a.maioresGastos.map((g, i) => (
               <Linha key={g.chave} primeira={i === 0}>
                 <IconeLinha categoria={g.categoria} entrada={false} />
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text numberOfLines={1} style={nome}>
+                <View style={blocoNome}>
+                  <Text numberOfLines={linhasDoNome} style={nome}>
                     {g.titulo}
                   </Text>
                   <Text style={{ ...sub, marginTop: 1 }}>{subDoMaiorGasto(g)}</Text>

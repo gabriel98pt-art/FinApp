@@ -27,6 +27,7 @@ import { numeros } from "../../componentes/base";
 import Botao from "../../componentes/Botao";
 import CategoriaBolha from "../../componentes/CategoriaBolha";
 import { Kpis } from "../../componentes/QuadroResumo";
+import { useLetraGrande } from "../../componentes/useLetraGrande";
 import { excluirTeto } from "../../registo/acoesOrcamento";
 import { entrelinha, espaco, letra, raio, useTema } from "../../tema";
 import CartaoAnalise from "../analise/CartaoAnalise";
@@ -37,6 +38,7 @@ import TextoDinheiro from "./TextoDinheiro";
 
 export default function SecaoOrcamento() {
   const tema = useTema();
+  const letraGrande = useLetraGrande();
   const cfg = useCfgStore((s) => s.cfg);
   const moeda = cfg.currency;
   const despesas = useDespesasStore((s) => s.itens);
@@ -127,11 +129,26 @@ export default function SecaoOrcamento() {
                   onPress={() => setFolhaTeto({ aberta: true, categoria: s.categoria })}
                   style={{ gap: 7, paddingVertical: 10 }}
                 >
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                    <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  {/* Com letra muito grande o gasto e o teto passam para baixo do nome: ao lado, o
+                      nome ficava sem largura e a bolha tapava o valor. */}
+                  <View
+                    style={{
+                      flexDirection: letraGrande ? "column" : "row",
+                      alignItems: letraGrande ? "flex-start" : "center",
+                      gap: letraGrande ? 4 : 10,
+                    }}
+                  >
+                    <View
+                      style={{
+                        ...(letraGrande ? {} : { flex: 1 }),
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 8,
+                      }}
+                    >
                       <CategoriaBolha categoria={s.categoria} tamanho={24} />
                       <Text
-                        numberOfLines={1}
+                        numberOfLines={letraGrande ? undefined : 1}
                         style={{
                           flexShrink: 1,
                           color: tema.texto,
@@ -177,8 +194,8 @@ export default function SecaoOrcamento() {
                   </View>
                   <View
                     style={{
-                      flexDirection: "row",
-                      alignItems: "center",
+                      flexDirection: letraGrande ? "column" : "row",
+                      alignItems: letraGrande ? "flex-start" : "center",
                       justifyContent: "space-between",
                       gap: 8,
                     }}

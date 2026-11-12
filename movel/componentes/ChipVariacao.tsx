@@ -32,7 +32,7 @@ export default function ChipVariacao({
       accessible
       accessibilityLabel={leituraDoChip(sentido, textoLido, pior)}
       style={{
-        height: 22,
+        minHeight: 22,
         paddingHorizontal: 8,
         borderRadius: raio.capsula,
         backgroundColor: fundo,

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
 import { Receipt } from "lucide-react-native";
+import { definirEscalaDeLetra, ESCALA_GRANDE, ESCALA_NORMAL } from "./escalaDeLetraDeTeste";
 import ListaLancamentos, {
   ITENS_POR_PAGINA,
   itensVisiveis,
@@ -185,5 +186,37 @@ describe("ListaLancamentos só de leitura", () => {
     expect(screen.queryByText("Apagar")).toBeNull();
     // O total continua a ser o das linhas.
     expect(screen.getByText("Total")).toBeTruthy();
+  });
+});
+
+describe("ListaLancamentos com letra muito grande (P13b)", () => {
+  afterEach(() => definirEscalaDeLetra(ESCALA_NORMAL));
+
+  const longa = item(1, { descricao: "Salário da empresa de consultoria", valor: 250000 });
+  const linhaDe = () => screen.getByLabelText(/^Salário da empresa/);
+
+  it("com letra normal o valor fica à direita e a descrição leva no máximo duas linhas", async () => {
+    await montar({ itens: [longa], rotuloTotal: "Total novembro 2026" }).ecra;
+    expect(linhaDe()).toHaveStyle({ flexDirection: "row", alignItems: "center" });
+    expect(
+      within(linhaDe()).getByText("Salário da empresa de consultoria").props.numberOfLines,
+    ).toBe(2);
+    expect(screen.getByText("Total novembro 2026").parent).toHaveStyle({ flexDirection: "row" });
+  });
+
+  it("com letra muito grande o valor passa para baixo do texto e a descrição lê-se inteira", async () => {
+    await definirEscalaDeLetra(ESCALA_GRANDE);
+    await montar({ itens: [longa], rotuloTotal: "Total novembro 2026" }).ecra;
+    expect(linhaDe()).toHaveStyle({ flexDirection: "column", alignItems: "stretch" });
+    expect(
+      within(linhaDe()).getByText("Salário da empresa de consultoria").props.numberOfLines,
+    ).toBeUndefined();
+    // O valor continua na linha, sem ser o «+» solto de uma quebra.
+    expect(within(linhaDe()).getByText("€ 2.500,00")).toBeTruthy();
+    // O rodapé também passa a coluna: o total deixa de sair do cartão.
+    expect(screen.getByText("Total novembro 2026").parent).toHaveStyle({
+      flexDirection: "column",
+      alignItems: "flex-start",
+    });
   });
 });

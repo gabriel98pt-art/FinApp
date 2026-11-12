@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react-native";
 import { escuro } from "../tema";
+import { definirEscalaDeLetra, ESCALA_GRANDE, ESCALA_NORMAL } from "./escalaDeLetraDeTeste";
 import LinhaDetalhe from "./LinhaDetalhe";
 
 describe("LinhaDetalhe", () => {
@@ -31,5 +32,26 @@ describe("LinhaDetalhe", () => {
   it("cumpre o alvo de toque de 44", async () => {
     await render(<LinhaDetalhe rotulo="A" valor="1" />);
     expect(screen.getByLabelText("A: 1")).toHaveStyle({ minHeight: 44 });
+  });
+});
+
+describe("LinhaDetalhe com letra muito grande (P13b)", () => {
+  afterEach(() => definirEscalaDeLetra(ESCALA_NORMAL));
+
+  it("com letra normal o valor fica à direita do rótulo", async () => {
+    await render(<LinhaDetalhe rotulo="Falta pagar" valor="€ 1,00" />);
+    expect(screen.getByLabelText("Falta pagar: € 1,00")).toHaveStyle({ flexDirection: "row" });
+    expect(screen.getByText("€ 1,00")).toHaveStyle({ textAlign: "right" });
+  });
+
+  it("com letra muito grande o valor passa para baixo do rótulo, com o texto todo", async () => {
+    await definirEscalaDeLetra(ESCALA_GRANDE);
+    await render(<LinhaDetalhe rotulo="Falta pagar" valor="€ 1,00" />);
+    expect(screen.getByLabelText("Falta pagar: € 1,00")).toHaveStyle({
+      flexDirection: "column",
+      alignItems: "flex-start",
+    });
+    expect(screen.getByText("€ 1,00")).toHaveStyle({ textAlign: "left" });
+    expect(screen.getByText("Falta pagar")).toBeTruthy();
   });
 });

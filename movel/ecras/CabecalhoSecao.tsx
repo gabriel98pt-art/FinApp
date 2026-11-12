@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
+import { ESCALA_MAXIMA_CROMO, useLetraGrande } from "../componentes/useLetraGrande";
 import { espaco, letra, useTema } from "../tema";
 
 /** Título de uma secção de lista e, à direita, o que mexe nela (a ordem). Porte de
@@ -12,11 +13,14 @@ export default function CabecalhoSecao({
   children?: ReactNode;
 }) {
   const tema = useTema();
+  const letraGrande = useLetraGrande();
   return (
     <View
       style={{
-        flexDirection: "row",
-        alignItems: "center",
+        // Com letra muito grande o que mexe na secção passa para baixo do título: ao lado, o título
+        // partia-se a meio da palavra («Abastecimentos») ou o apoio saía do cartão.
+        flexDirection: letraGrande ? "column" : "row",
+        alignItems: letraGrande ? "flex-start" : "center",
         justifyContent: "space-between",
         gap: espaco.bloco,
         minHeight: 32,
@@ -24,7 +28,9 @@ export default function CabecalhoSecao({
     >
       <Text
         accessibilityRole="header"
+        maxFontSizeMultiplier={ESCALA_MAXIMA_CROMO}
         style={{
+          flexShrink: 1,
           color: tema.texto,
           fontSize: letra.cabecalho,
           fontWeight: "600",

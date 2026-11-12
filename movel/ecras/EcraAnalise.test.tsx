@@ -22,6 +22,11 @@ import {
   cfgAnalise,
   type CasoAnalise,
 } from "@partilhado/testes/casosAnalise";
+import {
+  definirEscalaDeLetra,
+  ESCALA_GRANDE,
+  ESCALA_NORMAL,
+} from "../componentes/escalaDeLetraDeTeste";
 import { fixarRelogio } from "./dadosDeTeste";
 import EcraAnalise from "./EcraAnalise";
 
@@ -107,6 +112,33 @@ describe("Análise (nativa): os textos desenhados são os da conta fixa", () => 
     expect(screen.getByRole("tab", { name: "6 meses", selected: true })).toBeTruthy();
     await fireEvent.press(screen.getByRole("tab", { name: "12 meses" }));
     expect(screen.getByRole("tab", { name: "12 meses", selected: true })).toBeTruthy();
+  });
+});
+
+describe("Análise (nativa): linhas com letra muito grande (P13b)", () => {
+  afterEach(() => definirEscalaDeLetra(ESCALA_NORMAL));
+
+  const caso =
+    CASOS_ANALISE.find((c) => c.textos.some((t) => t === "Categorias mês a mês")) ??
+    CASOS_ANALISE[0];
+  // Text do nome > View do bloco do nome > a linha (nome, gráfico e variação).
+  const linhaDe = (nome: string) => screen.getAllByText(nome)[0]?.parent?.parent;
+
+  it("com letra normal o nome e a variação ficam lado a lado e o nome leva uma só linha", async () => {
+    await desenhar(caso);
+    const nome = screen.getAllByText("Casa")[0];
+    expect(nome?.props.numberOfLines).toBe(1);
+    expect(linhaDe("Casa")).toHaveStyle({ flexDirection: "row", alignItems: "center" });
+  });
+
+  it("com letra muito grande a variação passa para baixo do nome, que já não se corta", async () => {
+    await definirEscalaDeLetra(ESCALA_GRANDE);
+    await desenhar(caso);
+    const nome = screen.getAllByText("Casa")[0];
+    expect(nome?.props.numberOfLines).toBeUndefined();
+    expect(linhaDe("Casa")).toHaveStyle({ flexDirection: "column", alignItems: "flex-start" });
+    // O texto continua todo no ecrã.
+    expect(screen.getAllByText("Casa").length).toBeGreaterThan(0);
   });
 });
 

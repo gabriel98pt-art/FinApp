@@ -12,6 +12,7 @@ import {
   type Formatar,
 } from "@partilhado/utils/analise/textosAnalise";
 import { espaco, letra, raio, useTema } from "../../tema";
+import { ESCALA_MAXIMA_NUMERO } from "../useLetraGrande";
 
 const LARGURA_ROTULO = 36;
 /** Folga do quadro em volta do desenho, em unidades do quadro: o marcador do último mês (raio 5 mais
@@ -141,6 +142,9 @@ export default function GraficoLinhas({
             <Text
               key={r.mes}
               numberOfLines={1}
+              // Rótulo de eixo, de largura fixa debaixo do gráfico: com letra enorme cortava-se
+              // («j...»). O valor lê-se pelo leitor de ecrã, por isso o teto é o dos números.
+              maxFontSizeMultiplier={ESCALA_MAXIMA_NUMERO}
               style={{
                 position: "absolute",
                 top: 0,

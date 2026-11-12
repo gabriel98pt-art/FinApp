@@ -38,6 +38,7 @@ import AvisoDados from "../../componentes/AvisoDados";
 import { estiloVidro, numeros } from "../../componentes/base";
 import EstadoVazio from "../../componentes/EstadoVazio";
 import { EsqueletoLista, EsqueletoRegiao } from "../../componentes/Esqueleto";
+import { useLetraGrande } from "../../componentes/useLetraGrande";
 import Botao from "../../componentes/Botao";
 import { Kpis } from "../../componentes/QuadroResumo";
 import { excluirFundo } from "../../registo/acoesFundos";
@@ -76,6 +77,12 @@ function Barra({ pct, verde = false }: { pct: number; verde?: boolean }) {
 
 export default function SecaoMetas() {
   const tema = useTema();
+  // Letra muito grande: o que está ao lado do nome passa para baixo dele (o nome não se corta).
+  const letraGrande = useLetraGrande();
+  const linhaAoLado = {
+    flexDirection: letraGrande ? "column" : "row",
+    alignItems: letraGrande ? "flex-start" : "center",
+  } as const;
   const cfg = useCfgStore((s) => s.cfg);
   const moeda = cfg.currency;
   const receitas = useReceitasStore((s) => s.itens);
@@ -133,7 +140,11 @@ export default function SecaoMetas() {
   const linhaValor = (rotulo: string, valor: number, cor: string, forte = false) => (
     <View
       style={[
-        { flexDirection: "row", justifyContent: "space-between", gap: espaco.bloco },
+        {
+          flexDirection: letraGrande ? "column" : "row",
+          justifyContent: "space-between",
+          gap: letraGrande ? 2 : espaco.bloco,
+        },
         forte && {
           borderTopWidth: 1,
           borderTopColor: tema.separador,
@@ -163,18 +174,11 @@ export default function SecaoMetas() {
       <Kpis pagina="metas" kpis={kpis} />
 
       <View style={[estiloVidro(tema), { padding: 16, gap: 12 }]}>
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 10,
-          }}
-        >
+        <View style={{ ...linhaAoLado, justifyContent: "space-between", gap: 10 }}>
           <Text
             accessibilityRole="header"
             style={{
-              flex: 1,
+              ...(letraGrande ? {} : { flex: 1 }),
               color: tema.texto,
               fontSize: letra.titulo,
               fontWeight: "700",
@@ -240,8 +244,8 @@ export default function SecaoMetas() {
       </View>
 
       <View style={[estiloVidro(tema), { padding: 16, gap: espaco.medio }]}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.medio }}>
-          <View style={{ flex: 1 }}>
+        <View style={{ ...linhaAoLado, gap: espaco.medio }}>
+          <View style={letraGrande ? undefined : { flex: 1 }}>
             <TextoDinheiro
               accessibilityRole="header"
               montar={(f) => tituloDosFundos(totais, fundos.length, f)}
@@ -288,9 +292,10 @@ export default function SecaoMetas() {
               >
                 <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.medio }}>
                   <Text
-                    numberOfLines={1}
+                    numberOfLines={letraGrande ? undefined : 1}
                     style={{
-                      flex: 1,
+                      flexShrink: 1,
+                      ...(letraGrande ? {} : { flex: 1 }),
                       color: tema.texto,
                       fontSize: letra.titulo,
                       fontWeight: "700",
@@ -309,7 +314,9 @@ export default function SecaoMetas() {
                   </Botao>
                 </View>
                 <Barra pct={p.pct} />
-                <View style={{ flexDirection: "row", alignItems: "baseline", gap: 2 }}>
+                <View
+                  style={{ flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", gap: 2 }}
+                >
                   <TextoDinheiro
                     montar={(fm) => fm(f.atual)}
                     style={{

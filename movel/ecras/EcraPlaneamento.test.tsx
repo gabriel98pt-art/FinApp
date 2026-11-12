@@ -31,6 +31,11 @@ import {
   type CasoOrcamento,
 } from "@partilhado/testes/casosPlaneamento";
 import { useThemeStore } from "@partilhado/stores/themeStore";
+import {
+  definirEscalaDeLetra,
+  ESCALA_GRANDE,
+  ESCALA_NORMAL,
+} from "../componentes/escalaDeLetraDeTeste";
 import { claro } from "../tema";
 import { carregarContaExemplo, fixarRelogio } from "./dadosDeTeste";
 import EcraPlaneamento from "./EcraPlaneamento";
@@ -216,6 +221,49 @@ describe("Orçamento (nativa): os textos desenhados são os da conta fixa", () =
     useParcelasStore.setState({ erro: true });
     await render(<EcraPlaneamento />);
     expect(screen.getByText("Alguns dados não sincronizaram")).toBeTruthy();
+  });
+});
+
+describe("Orçamento e Metas com letra muito grande (P13b)", () => {
+  afterEach(() => definirEscalaDeLetra(ESCALA_NORMAL));
+
+  const nomeDe = () => {
+    const caso = CASOS_ORCAMENTO.find(
+      (c) => (c as CasoOrcamento).linhas.length > 0,
+    ) as CasoOrcamento;
+    return { caso, categoria: caso.linhas[0].categoria };
+  };
+
+  it("com letra normal o nome e o gasto ficam lado a lado, o nome numa só linha", async () => {
+    const { caso, categoria } = nomeDe();
+    await desenhar("orcamento", caso);
+    const linha = within(screen.getAllByTestId("linha-orcamento")[0]);
+    const nome = linha.getByText(categoria);
+    expect(nome.props.numberOfLines).toBe(1);
+    // Text do nome > View do nome > contentor do nome e do gasto.
+    expect(nome.parent?.parent).toHaveStyle({ flexDirection: "row", alignItems: "center" });
+  });
+
+  it("com letra muito grande o gasto passa para baixo do nome, que se lê inteiro", async () => {
+    const { caso, categoria } = nomeDe();
+    await definirEscalaDeLetra(ESCALA_GRANDE);
+    await desenhar("orcamento", caso);
+    const linha = within(screen.getAllByTestId("linha-orcamento")[0]);
+    const nome = linha.getByText(categoria);
+    expect(nome.props.numberOfLines).toBeUndefined();
+    expect(nome.parent?.parent).toHaveStyle({ flexDirection: "column", alignItems: "flex-start" });
+    expect(linha.getByText(caso.linhas[0].valores)).toBeTruthy();
+  });
+
+  it("nas Metas, o nome do fundo deixa de levar uma só linha e o cartão passa a coluna", async () => {
+    const caso = CASOS_METAS.find((c) => (c as CasoMetas).fundos.length > 0) as CasoMetas;
+    await definirEscalaDeLetra(ESCALA_GRANDE);
+    await desenhar("metas", caso, caso.fundos);
+    const nome =
+      screen.getAllByTestId("fundo")[0] &&
+      within(screen.getAllByTestId("fundo")[0]).getByText(caso.fundos[0].nome);
+    expect(nome?.props.numberOfLines).toBeUndefined();
+    expect(screen.getByText(caso.cartao.titulo).parent).toHaveStyle({ flexDirection: "column" });
   });
 });
 

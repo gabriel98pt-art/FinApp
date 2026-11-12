@@ -12,6 +12,7 @@ import EstadoVazio from "./EstadoVazio";
 import { EsqueletoLista, EsqueletoRegiao } from "./Esqueleto";
 import IconeLinha from "./IconeLinha";
 import MenuAcoesItem from "./MenuAcoesItem";
+import { ESCALA_MAXIMA_CROMO, useLetraGrande } from "./useLetraGrande";
 
 /** Itens por «página». Mesmo valor da web (`DC_PGS`); aqui cada «Ver mais» acrescenta uma. */
 export const ITENS_POR_PAGINA = 15;
@@ -60,6 +61,7 @@ function LinhaLancamento({
   aoExcluir?: (id: Id) => void;
 }) {
   const tema = useTema();
+  const letraGrande = useLetraGrande();
   const [menuAberto, setMenuAberto] = useState(false);
   // O sinal e a cor são POR ITEM, não pelo `tom` da lista: um reembolso é uma despesa de valor
   // negativo, dinheiro que VOLTOU (verde e com «+»), e o módulo evita o menos duplicado.
@@ -70,18 +72,31 @@ function LinhaLancamento({
   const comMenu = aoEditar !== undefined && aoExcluir !== undefined;
   const conteudo = (
     <>
-      <IconeLinha categoria={item.categoria} entrada={entrada} />
-      <View style={{ flex: 1, gap: 1 }}>
-        <Text
-          numberOfLines={2}
-          style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "500" }}
-        >
-          {item.descricao}
-        </Text>
-        <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{detalhe}</Text>
-        {item.sub !== undefined && (
-          <Text style={{ color: tema.verde, fontSize: letra.rotulo, ...numeros }}>{item.sub}</Text>
-        )}
+      {/* Ícone e texto formam um bloco: com letra muito grande o valor passa para baixo dele, em
+          vez de lhe roubar a largura (a descrição partia-se letra a letra). */}
+      <View
+        style={{
+          ...(letraGrande ? {} : { flex: 1 }),
+          flexDirection: "row",
+          alignItems: "center",
+          gap: espaco.bloco,
+        }}
+      >
+        <IconeLinha categoria={item.categoria} entrada={entrada} />
+        <View style={{ flex: 1, gap: 1 }}>
+          <Text
+            numberOfLines={letraGrande ? undefined : 2}
+            style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "500" }}
+          >
+            {item.descricao}
+          </Text>
+          <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{detalhe}</Text>
+          {item.sub !== undefined && (
+            <Text style={{ color: tema.verde, fontSize: letra.rotulo, ...numeros }}>
+              {item.sub}
+            </Text>
+          )}
+        </View>
       </View>
       {/* Só o dinheiro que entra leva sinal e verde: a saída é o valor simples. */}
       <Text
@@ -89,6 +104,7 @@ function LinhaLancamento({
           color: entrada ? tema.verde : tema.texto,
           fontSize: letra.titulo,
           fontWeight: "600",
+          ...(letraGrande ? { alignSelf: "flex-start" } : {}),
           ...numeros,
         }}
       >
@@ -99,9 +115,10 @@ function LinhaLancamento({
   const nome = `${item.descricao}, ${detalhe}, ${valor}`;
   const estilo = {
     minHeight: 54,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: espaco.bloco,
+    flexDirection: letraGrande ? "column" : "row",
+    alignItems: letraGrande ? "stretch" : "center",
+    gap: letraGrande ? 2 : espaco.bloco,
+    paddingVertical: letraGrande ? espaco.medio : 0,
   } as const;
 
   if (!comMenu) {
@@ -187,6 +204,7 @@ export default function ListaLancamentos({
   agruparPorDia?: boolean;
 }) {
   const tema = useTema();
+  const letraGrande = useLetraGrande();
   const [paginas, setPaginas] = useState(1);
 
   // O total é sempre de TODOS os itens recebidos (o mês inteiro), nunca só dos visíveis.
@@ -225,15 +243,18 @@ export default function ListaLancamentos({
       {titulo && (
         <View
           style={{
-            flexDirection: "row",
-            alignItems: "center",
+            flexDirection: letraGrande ? "column" : "row",
+            alignItems: letraGrande ? "flex-start" : "center",
             justifyContent: "space-between",
+            gap: espaco.medio,
             minHeight: 32,
           }}
         >
           <Text
             accessibilityRole="header"
+            maxFontSizeMultiplier={ESCALA_MAXIMA_CROMO}
             style={{
+              flexShrink: 1,
               color: tema.texto,
               fontSize: letra.cabecalho,
               fontWeight: "600",
@@ -276,10 +297,10 @@ export default function ListaLancamentos({
                   <View key={g.dia} style={{ gap: 4 }}>
                     <View
                       style={{
-                        flexDirection: "row",
-                        alignItems: "center",
+                        flexDirection: letraGrande ? "column" : "row",
+                        alignItems: letraGrande ? "flex-start" : "center",
                         justifyContent: "space-between",
-                        gap: 10,
+                        gap: letraGrande ? 2 : 10,
                         minHeight: 24,
                       }}
                     >
@@ -321,16 +342,23 @@ export default function ListaLancamentos({
 
           <View
             style={{
-              flexDirection: "row",
-              alignItems: "center",
+              flexDirection: letraGrande ? "column" : "row",
+              alignItems: letraGrande ? "flex-start" : "center",
               justifyContent: "space-between",
-              gap: 10,
+              gap: letraGrande ? 2 : 10,
               paddingTop: 10,
               borderTopWidth: 1,
               borderTopColor: tema.separador,
             }}
           >
-            <Text style={{ color: tema.textoSuave, fontSize: letra.corpo, fontWeight: "600" }}>
+            <Text
+              style={{
+                flexShrink: 1,
+                color: tema.textoSuave,
+                fontSize: letra.corpo,
+                fontWeight: "600",
+              }}
+            >
               {rotuloTotal}
             </Text>
             <Text
