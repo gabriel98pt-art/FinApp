@@ -291,6 +291,29 @@ describe("EcraVeiculo: estrutura", () => {
     expect(gravarValor).not.toHaveBeenCalled();
   });
 
+  it("ligar e desligar o modo discreto com as Fixas abertas redesenha a lista ao vivo, sem a desmontar", async () => {
+    carregar({ mes: "2026-07" });
+    await render(<EcraVeiculo abaInicial="fixas" pedidoDeAba="1" />);
+    const soLinhas0 = () => rotulosDasLinhas().filter((r) => !/— (pago|pendente)$/.test(r));
+    const antes = soLinhas0();
+    expect(antes.length).toBeGreaterThan(0);
+    expect(antes.join("|")).not.toContain("valor oculto");
+    expect(screen.queryByText("••••")).toBeNull();
+
+    const cfgAtual = useCfgStore.getState().cfg;
+    await act(async () => useCfgStore.setState({ cfg: { ...cfgAtual, modoDiscreto: true } }));
+    // Cada linha passa a dizer «valor oculto» e a ver `••••`; o selo mantém o nome e o estado.
+    const soLinhas = () => rotulosDasLinhas().filter((r) => !/— (pago|pendente)$/.test(r));
+    expect(soLinhas().every((r) => r.endsWith("valor oculto"))).toBe(true);
+    expect(screen.getAllByText("••••").length).toBeGreaterThanOrEqual(antes.length);
+    expect(screen.getByRole("button", { name: "Lavagem — pendente" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Seguro auto — pago" })).toBeTruthy();
+
+    await act(async () => useCfgStore.setState({ cfg: { ...cfgAtual, modoDiscreto: false } }));
+    expect(soLinhas0()).toEqual(antes);
+    expect(screen.queryByText("••••")).toBeNull();
+  });
+
   it("as fixas em débito automático só mostram o estado: o selo não é botão", async () => {
     carregar({ mes: "2026-07" });
     await render(<EcraVeiculo abaInicial="fixas" pedidoDeAba="1" />);
