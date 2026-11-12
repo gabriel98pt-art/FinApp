@@ -9,6 +9,11 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: duas notas da revisão da P12a)
+
+- A limpeza do texto dos pagamentos do Apple Pay (acentos e caracteres invisíveis) deixou de usar uma forma que o telemóvel podia tratar de maneira diferente do que os testes provam. O resultado é o mesmo.
+- Dois testes novos: cartão com o nome repetido vai para «A rever», e um pedido com nomes esquisitos (`__proto__`, barras, cardinais) grava o comerciante só como texto.
+
 ## 12/11/2026 (app nativa: três notas da revisão da P13a)
 
 - A linha da lista de Cartões tinha o mesmo desenho escrito duas vezes (uma para letra normal e outra para letra muito grande). Ficou uma só, que muda de posição conforme a letra. O aspeto é o mesmo e há testes para os dois casos.

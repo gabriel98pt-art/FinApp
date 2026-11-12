@@ -275,6 +275,29 @@ describe("drenarFilaAtalho", () => {
     ]);
   });
 
+  test("dois cartões com o mesmo nome: «a rever», nunca se escolhe um", () => {
+    const ctx = { cfg: { ...cfgExemplo, contasCartoes: ["Visa", "VISA"] }, existentes: [] };
+    const r = drenarFilaAtalho([pedido({ cartao: " visa " })], ctx);
+    expect(r.registos).toEqual([]);
+    expect(r.aRever).toMatchObject([{ indice: 0, motivo: "Há mais de um cartão com este nome." }]);
+  });
+
+  test("__proto__ e símbolos do RTDB no comerciante: vai como valor, nunca como chave", () => {
+    const comerciante = "a/b.c#d$e[f]g";
+    const r = drenarFilaAtalho(
+      JSON.parse(
+        `[{"valor":"5","comerciante":"${comerciante}","cartao":"Visa","data":"${DATA}","__proto__":{"x":1}}]`,
+      ),
+      contexto(),
+    );
+    expect(r.aRever).toEqual([]);
+    const { id, patch } = r.registos[0];
+    expect(id).toMatch(/^[0-9a-z]+$/);
+    expect(Object.keys(patch)).toEqual([`despesasCorrentes/${id}`]);
+    expect(patch[`despesasCorrentes/${id}`]).toMatchObject({ descricao: comerciante });
+    expect(({} as Record<string, unknown>).x).toBeUndefined();
+  });
+
   test("o que não se entende vai para «a rever» e nada rebenta", () => {
     const itens = [
       pedido({ valor: "0,00 €" }),
