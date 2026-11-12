@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import type { Currency, YearMonth } from "@partilhado/types";
 import type { FatiaCategoria } from "@partilhado/utils/lancamentos/despesaPorCategoria";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
@@ -120,7 +120,8 @@ export default function OndeFoiODinheiro({
           <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{rotuloMes(mes)}</Text>
           <Segmentado rotulo="Ordenar por" opcoes={ORDENS} valor={ordem} aoMudar={setOrdem} />
           {ordenarFatias(fatias, ordem).map((f) => (
-            <Pressable
+            // `View` e não `Pressable`: a linha não faz nada ao toque, só se lê inteira.
+            <View
               key={f.categoria}
               accessible
               accessibilityLabel={`${f.categoria}, ${f.pct}%, ${discreto ? "valor oculto" : dinheiro(f.valor)}`}
@@ -146,7 +147,7 @@ export default function OndeFoiODinheiro({
               >
                 {dinheiro(f.valor)}
               </Text>
-            </Pressable>
+            </View>
           ))}
         </View>
       </BottomSheet>
