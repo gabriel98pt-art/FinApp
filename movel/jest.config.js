@@ -3,8 +3,17 @@
 // workers arrancarem.
 process.env.TZ = "Europe/Lisbon";
 
+// O transformador do jest-expo com um plugin a mais (ver `jest.import-dinamico.js`).
+const [babelJest, opcoesBabel] = require("jest-expo/jest-preset").transform["\\.[jt]sx?$"];
+
 module.exports = {
   preset: "jest-expo",
+  transform: {
+    "\\.[jt]sx?$": [
+      babelJest,
+      { ...opcoesBabel, plugins: [require.resolve("./jest.import-dinamico.js")] },
+    ],
+  },
   moduleNameMapper: {
     "^@partilhado/(.*)$": "<rootDir>/../src/$1",
     // O ponto de entrada ESM (.mjs) do lucide não corre no jest: usar o CommonJS.

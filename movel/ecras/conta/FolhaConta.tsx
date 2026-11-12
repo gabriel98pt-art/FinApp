@@ -1,9 +1,11 @@
 // «Minha conta» (P9g), porte de `pages/conta/FolhaConta.tsx`: a foto (escolher, trocar, apagar), o
-// nome (opcional), o e-mail (só leitura), «Trocar senha» e «Sair». «Apagar a conta» fica para a P9i.
-// Nenhum botão primário: são todos neutros, e vermelho só em «Apagar foto» (apaga um dado).
+// nome (opcional), o e-mail (só leitura), «Trocar senha», «Sair» e, no fim, «Apagar a conta» (P9i).
+// Nenhum botão primário: são todos neutros, e vermelho só em «Apagar foto» e «Apagar a conta»
+// (apagam dados).
 //
-// Quem a abre (`BotaoPerfil`) trata de «Sair» e «Trocar senha»: ambos fecham esta folha e só abrem
-// o que vem a seguir (o alerta, a folha da senha) quando ela sair de vez (`aoFicarFechada`).
+// Quem a abre (`BotaoPerfil`) trata de «Sair», «Trocar senha» e «Apagar a conta»: todos fecham esta
+// folha e só abrem o que vem a seguir (o alerta, as folhas) quando ela sair de vez
+// (`aoFicarFechada`).
 // O campo do nome recomeça, em cada abertura, com o nome guardado. A foto (escolher e apagar) faz
 // um pedido de cada vez; o nome tem o seu, porque grava noutro campo. A foto não cresce com a
 // letra do sistema (o círculo é fixo, ver `Avatar`); com letra muito grande a folha passa a
@@ -29,12 +31,14 @@ export default function FolhaConta({
   aoFechar,
   aoTrocarSenha,
   aoSair,
+  aoApagarConta,
   aoFicarFechada,
 }: {
   aberta: boolean;
   aoFechar: () => void;
   aoTrocarSenha: () => void;
   aoSair: () => void;
+  aoApagarConta: () => void;
   aoFicarFechada?: () => void;
 }) {
   const tema = useTema();
@@ -167,6 +171,9 @@ export default function FolhaConta({
             Sair
           </Botao>
         </View>
+        <Botao variante="perigo" aoTocar={aoApagarConta}>
+          Apagar a conta
+        </Botao>
       </Pressable>
     </BottomSheet>
   );

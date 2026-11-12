@@ -94,6 +94,9 @@ export async function alterarSenha(senhaAtual: string, senhaNova: string): Promi
  *  Remove `users/$uid` inteiro de propósito, e não só `fin_v5` — `erros_app`
  *  também é dado da pessoa e vive fora dele.
  *
+ *  A ordem completa é: reautenticar (senha errada: nada se toca), descartar a caixa de saída do
+ *  aparelho, remover os dados, apagar o login.
+ *
  *  Se os dados forem removidos mas o `deleteUser` falhar (rede a cair no meio,
  *  tipicamente), a conta fica um login vazio: entra, não tem nada lá dentro.
  *  Não há transação entre RTDB e Auth para evitar isso, então o que se faz é
@@ -109,10 +112,13 @@ export async function alterarSenha(senhaAtual: string, senhaNova: string): Promi
  *  que ninguém deslogado precisa. */
 export async function apagarConta(senha: string): Promise<void> {
   const user = await reautenticar(senha);
+  // A caixa de saída descarta-se ANTES do `remove` (só depois de a senha estar confirmada): num
+  // intervalo entre os dois, um reenvio (a ligação volta, a app volta ao primeiro plano) mandava um
+  // `update` depois do `remove` e recriava parte da conta. Os envios já pedidos ao SDK chegam antes
+  // do `remove` (grava pela ordem em que lhe pedem) e o `remove` apaga-os. Na web não há caixa.
+  descartarCaixa(user.uid);
   const { ref, remove } = await import("firebase/database");
   await remove(ref(db, `users/${user.uid}`));
-  // Nenhum registo pendente no aparelho pode recriar `users/{uid}` nem ficar para trás.
-  descartarCaixa(user.uid);
 
   try {
     await deleteUser(user);

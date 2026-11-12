@@ -1,0 +1,113 @@
+// A folha «Apagar a conta» (P9i): a nota, o campo da senha, o botão a vermelho e a senha que não
+// fica à espera. A lógica (alerta, limite de 15 s, frases) tem os seus testes em
+// `registo/apagarConta.test.ts`; aqui `apagarContaNativa` é simulada e só se vê o que a folha faz.
+import { StyleSheet } from "react-native";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { apagarContaNativa, type ResultadoApagarConta } from "../registo/apagarConta";
+import { claro, escuro } from "../tema";
+import FolhaApagarConta from "./conta/FolhaApagarConta";
+
+jest.mock("../registo/apagarConta", () => ({ apagarContaNativa: jest.fn() }));
+jest.mock("../sessao/useCaixaDeSaida", () => ({
+  useCaixaDeSaida: () => ({ uid: "A", pendentes: 3, quarentena: [] }),
+}));
+jest.mock("../componentes/BottomSheet", () => ({
+  __esModule: true,
+  default: jest.requireActual("./folhaDeTeste").default,
+}));
+
+const SENHA = "SenhaSecreta!42";
+const campo = () => screen.getByLabelText("Senha para apagar a conta");
+const apagar = () => screen.getByRole("button", { name: /^(Apagar conta|A apagar…)$/ });
+const fundo = (el: ReturnType<typeof apagar>) =>
+  (StyleSheet.flatten(el.props.style) as { backgroundColor?: string }).backgroundColor;
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  jest.mocked(apagarContaNativa).mockResolvedValue("recusado");
+});
+
+describe("FolhaApagarConta", () => {
+  it("diz o que apaga e manda exportar o backup antes (sem prometer que o backup recupera)", async () => {
+    await render(<FolhaApagarConta aberta aoFechar={() => {}} />);
+    expect(
+      screen.getByText(
+        "Apaga a conta e todos os dados guardados nela, sem volta. Se quiser ficar com uma cópia, exporte o backup antes.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText(/nem o backup recupera/)).toBeNull();
+  });
+
+  it("o campo esconde a senha, diz ao sistema o que é e tem o nome para o leitor de ecrã", async () => {
+    await render(<FolhaApagarConta aberta aoFechar={() => {}} />);
+    expect(campo().props).toMatchObject({
+      secureTextEntry: true,
+      textContentType: "password",
+      autoComplete: "current-password",
+      autoCapitalize: "none",
+    });
+    expect(screen.getByText("Senha")).toBeTruthy();
+  });
+
+  it("só tem um botão, a vermelho, e nenhum primário; não pede mais nada para escrever", async () => {
+    await render(<FolhaApagarConta aberta aoFechar={() => {}} />);
+    const botoes = screen
+      .getAllByRole("button")
+      .filter((b) => b.props.accessibilityLabel !== "Fechar Apagar a conta");
+    expect(botoes).toHaveLength(1);
+    expect([claro.botao, escuro.botao]).not.toContain(fundo(apagar()));
+    expect(screen.getAllByLabelText(/./).filter((n) => n.type === "TextInput")).toHaveLength(1);
+  });
+
+  it("toca e chama a lógica com a senha e os registos por enviar", async () => {
+    await render(<FolhaApagarConta aberta aoFechar={() => {}} />);
+    await fireEvent.changeText(campo(), SENHA);
+    await fireEvent.press(apagar());
+    await waitFor(() => expect(apagarContaNativa).toHaveBeenCalledWith(SENHA, 3));
+  });
+
+  it("em curso: «A apagar…», desligado, campo bloqueado; dois toques chamam uma vez", async () => {
+    let terminar: (r: ResultadoApagarConta) => void = () => {};
+    jest
+      .mocked(apagarContaNativa)
+      .mockImplementation(() => new Promise<ResultadoApagarConta>((r) => (terminar = r)));
+    await render(<FolhaApagarConta aberta aoFechar={() => {}} />);
+    await fireEvent.changeText(campo(), SENHA);
+    await fireEvent.press(apagar());
+    expect(screen.getByText("A apagar…")).toBeTruthy();
+    expect(apagar()).toBeDisabled();
+    expect(campo().props.editable).toBe(false);
+    await fireEvent.press(apagar());
+    expect(apagarContaNativa).toHaveBeenCalledTimes(1);
+    await act(async () => terminar("recusado"));
+    await waitFor(() => expect(apagar()).toBeEnabled());
+  });
+
+  it.each<ResultadoApagarConta>(["recusado", "semResposta", "feito"])(
+    "depois de «%s» a senha limpa-se",
+    async (resultado) => {
+      jest.mocked(apagarContaNativa).mockResolvedValue(resultado);
+      await render(<FolhaApagarConta aberta aoFechar={() => {}} />);
+      await fireEvent.changeText(campo(), SENHA);
+      await fireEvent.press(apagar());
+      await waitFor(() => expect(campo().props.value).toBe(""));
+    },
+  );
+
+  it("alerta cancelado ou senha vazia («nada»): a senha fica para tentar outra vez", async () => {
+    jest.mocked(apagarContaNativa).mockResolvedValue("nada");
+    await render(<FolhaApagarConta aberta aoFechar={() => {}} />);
+    await fireEvent.changeText(campo(), SENHA);
+    await fireEvent.press(apagar());
+    await waitFor(() => expect(apagar()).toBeEnabled());
+    expect(campo().props.value).toBe(SENHA);
+  });
+
+  it("fechar e reabrir recomeça com o campo vazio", async () => {
+    const { rerender } = await render(<FolhaApagarConta aberta aoFechar={() => {}} />);
+    await fireEvent.changeText(campo(), SENHA);
+    await rerender(<FolhaApagarConta aberta={false} aoFechar={() => {}} />);
+    await rerender(<FolhaApagarConta aberta aoFechar={() => {}} />);
+    expect(campo().props.value).toBe("");
+  });
+});

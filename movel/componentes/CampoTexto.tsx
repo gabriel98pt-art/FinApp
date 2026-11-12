@@ -23,6 +23,8 @@ export default function CampoTexto({
   | "autoCapitalize"
   // Gravar ao sair do campo (P9f, os dias da fatura): `onEndEditing` dispara ao fechar o teclado.
   | "onEndEditing"
+  // Quando o nome para o leitor de ecrã tem de dizer mais do que o rótulo à vista (P9i).
+  | "accessibilityLabel"
 >) {
   const tema = useTema();
   return (

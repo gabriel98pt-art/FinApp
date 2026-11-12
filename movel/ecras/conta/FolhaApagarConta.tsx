@@ -1,0 +1,77 @@
+// Apagar a conta (P9i), aberta DEPOIS de a «Minha conta» sair (ver `BotaoPerfil`). A senha É a
+// confirmação escrita (não se pede mais nada para escrever) e o alerta a vermelho confirma. Nenhum
+// botão primário: vermelho só para apagar. A senha limpa-se ao abrir, ao fechar e depois de
+// qualquer resposta que não seja «nada pedido» (alerta cancelado, senha vazia); nunca sai daqui
+// para a caixa, para o `erros_app`, para logs nem para o toast (ver `registo/apagarConta.ts`).
+// Sem aviso de sucesso: a sessão termina e a app volta ao ecrã de entrada.
+import { useState } from "react";
+import { Keyboard, Pressable, Text } from "react-native";
+import Botao from "../../componentes/Botao";
+import BottomSheet from "../../componentes/BottomSheet";
+import CampoTexto from "../../componentes/CampoTexto";
+import { useLetraGrande } from "../../componentes/useLetraGrande";
+import { apagarContaNativa } from "../../registo/apagarConta";
+import { useCaixaDeSaida } from "../../sessao/useCaixaDeSaida";
+import { espaco, letra, useTema } from "../../tema";
+import { usePedidoUnico } from "../tvde/usePedidoUnico";
+
+export const NOTA_APAGAR_CONTA =
+  "Apaga a conta e todos os dados guardados nela, sem volta. Se quiser ficar com uma cópia, exporte o backup antes.";
+
+export default function FolhaApagarConta({
+  aberta,
+  aoFechar,
+}: {
+  aberta: boolean;
+  aoFechar: () => void;
+}) {
+  const tema = useTema();
+  const letraGrande = useLetraGrande();
+  const { pendentes } = useCaixaDeSaida();
+  const [senha, setSenha] = useState("");
+  const { emCurso, correr } = usePedidoUnico();
+
+  // A senha não fica à espera num campo: recomeça vazia ao abrir e ao fechar ("ajustar estado
+  // durante o render").
+  const [abertaAntes, setAbertaAntes] = useState(false);
+  if (aberta !== abertaAntes) {
+    setAbertaAntes(aberta);
+    setSenha("");
+  }
+
+  async function apagar() {
+    const r = await correr(() => apagarContaNativa(senha, pendentes));
+    if (r && r !== "nada") setSenha("");
+  }
+
+  return (
+    <BottomSheet
+      aberta={aberta}
+      aoFechar={aoFechar}
+      titulo="Apagar a conta"
+      tamanho={letraGrande ? "grande" : "conteudo"}
+    >
+      <Pressable
+        accessible={false}
+        onPress={Keyboard.dismiss}
+        style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
+      >
+        <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{NOTA_APAGAR_CONTA}</Text>
+        <CampoTexto
+          rotulo="Senha"
+          accessibilityLabel="Senha para apagar a conta"
+          value={senha}
+          onChangeText={setSenha}
+          editable={!emCurso}
+          secureTextEntry
+          autoCapitalize="none"
+          autoComplete="current-password"
+          textContentType="password"
+        />
+        <Botao variante="perigo" desativado={emCurso} aoTocar={() => void apagar()}>
+          {emCurso ? "A apagar…" : "Apagar conta"}
+        </Botao>
+      </Pressable>
+    </BottomSheet>
+  );
+}

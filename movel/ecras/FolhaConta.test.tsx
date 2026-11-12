@@ -1,8 +1,9 @@
-// «Minha conta» na app nativa (P9g): foto, nome, e-mail, «Trocar senha» e «Sair». O que a pessoa vê e
-// toca, ligado a `BotaoPerfil` para provar a ordem das folhas (a «Minha conta» sai antes de abrir a
-// da senha ou a pergunta de sair). Só o ponto de escrita, a rede, a galeria e o login são simulados;
+// «Minha conta» na app nativa (P9g): foto, nome, e-mail, «Trocar senha», «Sair» e «Apagar a conta»
+// (P9i). O que a pessoa vê e toca, ligado a `BotaoPerfil` para provar a ordem das folhas (a «Minha
+// conta» sai antes de abrir a da senha, a de apagar a conta ou a pergunta de sair). Só o ponto de escrita, a rede, a galeria e o login são simulados;
 // os registos (`registarConta`, `acoesConta`) correm a sério.
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -108,10 +109,15 @@ describe("Minha conta: a vista", () => {
     expect(campo.props.value).toBe("Ana");
   });
 
-  it("«Apagar a conta» não está cá (é a P9i)", async () => {
+  it("«Apagar a conta» é o último botão, a vermelho como «Apagar foto» e diferente do «Sair»", async () => {
     carregar("Ana", JPEG);
     await abrir();
-    expect(screen.queryByText(/Apagar a conta/)).toBeNull();
+    const fundo = (nome: string) =>
+      (StyleSheet.flatten(botao(nome).props.style) as { backgroundColor?: string }).backgroundColor;
+    expect(fundo("Apagar a conta")).toBe(fundo("Apagar foto"));
+    expect(fundo("Apagar a conta")).not.toBe(fundo("Sair"));
+    const botoes = within(screen.getByLabelText("Folha Minha conta")).getAllByRole("button");
+    expect(botoes.at(-1)).toBe(botao("Apagar a conta"));
   });
 });
 
@@ -259,8 +265,18 @@ describe("Minha conta: as outras folhas", () => {
     await fireEvent.press(botao("Trocar senha"));
     expect(screen.queryByLabelText("Folha Trocar senha")).toBeTruthy();
     // Nunca duas ao mesmo tempo: a nativa pisava-se a meio da saída.
-    expect(instantaneos.slice(2)).toEqual([["Minha conta"], [], ["Trocar senha"]]);
+    expect(instantaneos.slice(3)).toEqual([["Minha conta"], [], ["Trocar senha"]]);
     expect(screen.queryByLabelText("Folha Minha conta")).toBeNull();
+  });
+
+  it("«Apagar a conta» fecha a «Minha conta» e só abre a folha de apagar depois de ela sair", async () => {
+    await abrir();
+    await fireEvent.press(botao("Apagar a conta"));
+    expect(screen.queryByLabelText("Folha Apagar a conta")).toBeTruthy();
+    expect(instantaneos.slice(3)).toEqual([["Minha conta"], [], ["Apagar a conta"]]);
+    expect(screen.queryByLabelText("Folha Minha conta")).toBeNull();
+    // Só abrir a folha não pergunta nem apaga nada.
+    expect(mockConfirmar).not.toHaveBeenCalled();
   });
 
   it("«Sair» continua igual: pergunta depois de a folha sair, e sai se confirmar", async () => {

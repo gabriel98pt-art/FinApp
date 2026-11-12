@@ -1,7 +1,8 @@
 // O perfil no canto do cabeçalho (porte de `layout/BotaoPerfil.tsx`): a foto ou as iniciais e a
-// folha «Minha conta» (`ecras/conta/FolhaConta.tsx`, P9g: foto, nome, e-mail, senha e «Sair»). Este
-// ficheiro só tem o botão, a folha, a folha da senha e o «Sair». «Sair» e «Trocar senha» fecham a
-// «Minha conta» e só abrem a pergunta ou a folha da senha quando ela sai de vez. Antes de sair avisa
+// folha «Minha conta» (`ecras/conta/FolhaConta.tsx`, P9g: foto, nome, e-mail, senha, «Sair» e, desde
+// a P9i, «Apagar a conta»). Este ficheiro só tem o botão, a folha, as folhas da senha e de apagar a
+// conta e o «Sair». «Sair», «Trocar senha» e «Apagar a conta» fecham a «Minha conta» e só abrem a
+// pergunta ou a folha quando ela sai de vez (`pendente` + `aoFicarFechada`). Antes de sair avisa
 // se há registos por enviar: ficam guardados e seguem quando voltar a entrar nesta conta.
 import { useRef, useState } from "react";
 import { Pressable } from "react-native";
@@ -10,6 +11,7 @@ import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
+import FolhaApagarConta from "../ecras/conta/FolhaApagarConta";
 import FolhaConta from "../ecras/conta/FolhaConta";
 import FolhaSenha from "../ecras/conta/FolhaSenha";
 import { alvo } from "../tema";
@@ -30,8 +32,9 @@ export default function BotaoPerfil() {
   const { pendentes } = useCaixaDeSaida();
   const [aberta, setAberta] = useState(false);
   const [senhaAberta, setSenhaAberta] = useState(false);
-  // O alerta e a folha da senha só abrem depois de a «Minha conta» sair (apresentar durante a saída
-  // falha no iOS).
+  const [apagarAberta, setApagarAberta] = useState(false);
+  // O alerta e as folhas da senha e de apagar a conta só abrem depois de a «Minha conta» sair
+  // (apresentar durante a saída falha no iOS).
   const pendente = useRef<(() => void) | null>(null);
 
   async function aoSair() {
@@ -65,6 +68,10 @@ export default function BotaoPerfil() {
           pendente.current = () => setSenhaAberta(true);
           setAberta(false);
         }}
+        aoApagarConta={() => {
+          pendente.current = () => setApagarAberta(true);
+          setAberta(false);
+        }}
         aoFicarFechada={() => {
           const seguir = pendente.current;
           pendente.current = null;
@@ -72,6 +79,7 @@ export default function BotaoPerfil() {
         }}
       />
       <FolhaSenha aberta={senhaAberta} aoFechar={() => setSenhaAberta(false)} />
+      <FolhaApagarConta aberta={apagarAberta} aoFechar={() => setApagarAberta(false)} />
     </>
   );
 }

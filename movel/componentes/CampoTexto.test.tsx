@@ -26,4 +26,18 @@ describe("CampoTexto", () => {
     await fireEvent(campo, "endEditing", { nativeEvent: { text: "5" } });
     expect(aoSair).toHaveBeenCalledTimes(1);
   });
+
+  it("o nome para o leitor de ecrã pode ser diferente do rótulo à vista", async () => {
+    await render(
+      <CampoTexto
+        rotulo="Senha"
+        accessibilityLabel="Senha para apagar a conta"
+        value=""
+        onChangeText={() => {}}
+      />,
+    );
+    expect(screen.getByText("Senha")).toBeTruthy();
+    expect(screen.getByLabelText("Senha para apagar a conta")).toBeTruthy();
+    expect(screen.queryByLabelText("Senha")).toBeNull();
+  });
 });

@@ -44,6 +44,12 @@ const deleteUser = vi.fn(async () => {
 
 vi.mock("./firebase", () => ({ auth, db: {} }));
 
+const descartarCaixa = vi.fn((uid: string): void => {
+  void uid;
+  ordemOperacoes.push("caixa");
+});
+vi.mock("./outbox", () => ({ descartarCaixa: (uid: string) => descartarCaixa(uid) }));
+
 vi.mock("firebase/database", () => ({
   ref: (_db: unknown, caminho: string) => ({ caminho }),
   remove: async (r: { caminho: string }) => {
@@ -93,6 +99,7 @@ beforeEach(() => {
 
   caminhosRemovidos = [];
   ordemOperacoes = [];
+  descartarCaixa.mockClear();
   deleteUser.mockClear();
   deleteUser.mockImplementation(async () => {
     ordemOperacoes.push("login");
@@ -184,13 +191,23 @@ describe("alterarSenha", () => {
 });
 
 describe("apagarConta", () => {
+  test("a ordem é reautenticar, caixa, dados, login", async () => {
+    reauthenticateWithCredential.mockImplementation(async () => {
+      ordemOperacoes.push("reauth");
+    });
+    await s.apagarConta("senha-certa");
+    // A caixa descarta-se antes do `remove`: um reenvio entre os dois recriava parte da conta.
+    expect(ordemOperacoes).toEqual(["reauth", "caixa", "dados", "login"]);
+    expect(descartarCaixa).toHaveBeenCalledWith("u1");
+  });
+
   test("apaga os dados ANTES do login — trocar a ordem deixaria a árvore órfã", async () => {
     await s.apagarConta("senha-certa");
 
     // As regras do RTDB só deixam escrever em users/$uid quem está
     // autenticado com esse uid. Apagar o login primeiro tornaria os dados
     // inalcançáveis para sempre — ninguém mais consegue autenticar-se ali.
-    expect(ordemOperacoes).toEqual(["dados", "login"]);
+    expect(ordemOperacoes).toEqual(["caixa", "dados", "login"]);
   });
 
   test("remove a árvore inteira do utilizador, não só o fin_v5", async () => {
@@ -208,6 +225,8 @@ describe("apagarConta", () => {
     await expect(s.apagarConta("errada")).rejects.toThrow();
     expect(caminhosRemovidos).toEqual([]);
     expect(deleteUser).not.toHaveBeenCalled();
+    // Nem a caixa de saída: com a senha errada nada se toca.
+    expect(descartarCaixa).not.toHaveBeenCalled();
   });
 
   test("dados apagados mas login por apagar não fica em silêncio", async () => {
@@ -221,6 +240,9 @@ describe("apagarConta", () => {
     // os dados já se foram e que falta terminar.
     await expect(s.apagarConta("senha-certa")).rejects.toThrow(/dados foram apagados/i);
     expect(caminhosRemovidos).toEqual(["users/u1"]);
+    // A caixa já estava descartada: repetir conclui sem nada a reenviar.
+    expect(descartarCaixa).toHaveBeenCalledTimes(1);
+    expect(ordemOperacoes).toEqual(["caixa", "dados", "login"]);
   });
 });
 
