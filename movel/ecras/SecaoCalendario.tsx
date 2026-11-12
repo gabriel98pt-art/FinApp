@@ -22,6 +22,7 @@ import BottomSheet from "../componentes/BottomSheet";
 import { estiloVidro, numeros } from "../componentes/base";
 import EstadoVazio from "../componentes/EstadoVazio";
 import { Kpis } from "../componentes/QuadroResumo";
+import { useLetraGrande } from "../componentes/useLetraGrande";
 import { espaco, letra, raio, useTema, type Tema } from "../tema";
 
 /** A cor de cada tipo de compromisso (as da web: roxo, vermelho e acento). */
@@ -38,6 +39,7 @@ const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
 export default function SecaoCalendario() {
   const tema = useTema();
+  const letraGrande = useLetraGrande();
   const cfg = useCfgStore((s) => s.cfg);
   const moeda = cfg.currency;
   const eventos = useEventosStore((s) => s.itens);
@@ -89,16 +91,17 @@ export default function SecaoCalendario() {
       style={[
         estiloVidro(tema),
         {
-          flexDirection: "row",
-          alignItems: "center",
+          // Letra muito grande: o valor passa para baixo do título, que assim não fica sem largura.
+          flexDirection: letraGrande ? "column" : "row",
+          alignItems: letraGrande ? "flex-start" : "center",
           justifyContent: "space-between",
-          gap: 10,
+          gap: letraGrande ? 2 : 10,
           paddingVertical: 12,
           paddingHorizontal: 14,
         },
       ]}
     >
-      <View style={{ flex: 1 }}>
+      <View style={letraGrande ? undefined : { flex: 1 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
           {tipo && <Ponto cor={corDoTipo(tema, tipo)} />}
           <Text

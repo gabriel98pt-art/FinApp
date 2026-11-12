@@ -100,6 +100,10 @@ function LinhaLancamento({
       </View>
       {/* Só o dinheiro que entra leva sinal e verde: a saída é o valor simples. */}
       <Text
+        // Letra muito grande: o valor fica numa só linha que encolhe, em vez de partir em «+€» e o resto.
+        numberOfLines={letraGrande ? 1 : undefined}
+        adjustsFontSizeToFit={letraGrande}
+        minimumFontScale={0.6}
         style={{
           color: entrada ? tema.verde : tema.texto,
           fontSize: letra.titulo,

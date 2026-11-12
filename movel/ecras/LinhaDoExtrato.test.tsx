@@ -1,5 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { linhaDe } from "@partilhado/testes/casosImportacaoEscrita";
+import {
+  definirEscalaDeLetra,
+  ESCALA_GRANDE,
+  ESCALA_NORMAL,
+} from "../componentes/escalaDeLetraDeTeste";
 import { escuro } from "../tema";
 import LinhaDoExtrato from "./LinhaDoExtrato";
 
@@ -98,5 +103,27 @@ describe("LinhaDoExtrato", () => {
     );
     expect(screen.getByText("Sem descrição")).toBeTruthy();
     expect(screen.getByText(/^\+/)).toBeTruthy();
+  });
+});
+
+describe("LinhaDoExtrato com letra muito grande (P13b)", () => {
+  afterEach(() => definirEscalaDeLetra(ESCALA_NORMAL));
+
+  const montar = () =>
+    render(<LinhaDoExtrato {...base} l={linha} aoMarcar={jest.fn()} aoAbrir={jest.fn()} />);
+  // Text da descrição > contentor da descrição e do valor.
+  const contentor = () => screen.getByText("Café Exemplo").parent;
+
+  it("com letra normal a descrição e o valor ficam lado a lado, a descrição em duas linhas no máximo", async () => {
+    await montar();
+    expect(contentor()).toHaveStyle({ flexDirection: "row", alignItems: "center" });
+    expect(screen.getByText("Café Exemplo").props.numberOfLines).toBe(2);
+  });
+
+  it("com letra muito grande o valor passa para baixo da descrição, que se lê inteira", async () => {
+    await definirEscalaDeLetra(ESCALA_GRANDE);
+    await montar();
+    expect(contentor()).toHaveStyle({ flexDirection: "column", alignItems: "flex-start" });
+    expect(screen.getByText("Café Exemplo").props.numberOfLines).toBeUndefined();
   });
 });

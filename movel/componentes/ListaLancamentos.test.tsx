@@ -212,7 +212,9 @@ describe("ListaLancamentos com letra muito grande (P13b)", () => {
       within(linhaDe()).getByText("Salário da empresa de consultoria").props.numberOfLines,
     ).toBeUndefined();
     // O valor continua na linha, sem ser o «+» solto de uma quebra.
-    expect(within(linhaDe()).getByText("€ 2.500,00")).toBeTruthy();
+    const valor = within(linhaDe()).getByText("€ 2.500,00");
+    expect(valor.props.numberOfLines).toBe(1);
+    expect(valor.props.adjustsFontSizeToFit).toBe(true);
     // O rodapé também passa a coluna: o total deixa de sair do cartão.
     expect(screen.getByText("Total novembro 2026").parent).toHaveStyle({
       flexDirection: "column",

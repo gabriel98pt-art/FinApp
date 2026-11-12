@@ -476,6 +476,16 @@ describe("Calendário", () => {
     expect(screen.getByLabelText(/^Dentista, 17\/07/)).toBeTruthy();
   });
 
+  it("com letra muito grande o valor de cada item passa para baixo do título (P13b)", async () => {
+    const itemDe = () => screen.getByLabelText(/^Dentista, 17\/07/);
+    await abrirCalendario();
+    expect(itemDe()).toHaveStyle({ flexDirection: "row", alignItems: "center" });
+    await definirEscalaDeLetra(ESCALA_GRANDE);
+    await abrirCalendario();
+    expect(itemDe()).toHaveStyle({ flexDirection: "column", alignItems: "flex-start" });
+    await definirEscalaDeLetra(ESCALA_NORMAL);
+  });
+
   it("sem eventos nenhuns convida a registar", async () => {
     useEventosStore.setState({ itens: [] });
     await abrirCalendario();

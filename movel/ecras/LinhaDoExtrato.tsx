@@ -10,6 +10,7 @@ import type { Currency, LinhaAnalisada } from "@partilhado/types";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { numeros } from "../componentes/base";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
+import { useLetraGrande } from "../componentes/useLetraGrande";
 import { alvo, espaco, letra, peso, raio, useTema } from "../tema";
 import { detalheDaLinha, ROTULO_ESTADO, sugestaoDaLinha } from "./textosImportacao";
 
@@ -39,6 +40,7 @@ function LinhaDoExtrato({
   aoAbrir: (id: number) => void;
 }) {
   const tema = useTema();
+  const letraGrande = useLetraGrande();
   const detalhe = detalheDaLinha(l, temContas);
   const sugestao = sugestaoDaLinha(l);
   const valor = discreto ? VALOR_DISCRETO : formatMoney(l.valor, moeda);
@@ -50,10 +52,22 @@ function LinhaDoExtrato({
 
   const corpo = (
     <View style={{ flex: 1, gap: 2, paddingVertical: espaco.medio }}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.bloco }}>
+      {/* Letra muito grande: o valor passa para baixo da descrição, que assim não fica sem largura. */}
+      <View
+        style={{
+          flexDirection: letraGrande ? "column" : "row",
+          alignItems: letraGrande ? "flex-start" : "center",
+          gap: letraGrande ? 2 : espaco.bloco,
+        }}
+      >
         <Text
-          numberOfLines={2}
-          style={{ flex: 1, color: corTexto, fontSize: letra.titulo, fontWeight: peso.leve }}
+          numberOfLines={letraGrande ? undefined : 2}
+          style={{
+            ...(letraGrande ? {} : { flex: 1 }),
+            color: corTexto,
+            fontSize: letra.titulo,
+            fontWeight: peso.leve,
+          }}
         >
           {l.descricao || "Sem descrição"}
         </Text>
