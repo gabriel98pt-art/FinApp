@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { PontoMes } from "@partilhado/utils/analise/analise";
+import { ESCALA_MAXIMA_NUMERO } from "../useLetraGrande";
 import GraficoLinhas from "./GraficoLinhas";
 
 const mes = (ym: string, receitas: number, despesas: number): PontoMes => ({
@@ -65,5 +66,12 @@ describe("GraficoLinhas", () => {
     expect(svg.vbWidth).toBe(342);
     expect(svg.vbHeight).toBe(126);
     expect(svg.minX).toBe(-8);
+  });
+
+  it("os rótulos dos meses levam o teto da escala dos números, para não se cortarem", async () => {
+    await render(<GraficoLinhas meses={meses} formatar={eur} />);
+    for (const m of ["abr", "mai", "jun"]) {
+      expect(screen.getByText(m)).toHaveProp("maxFontSizeMultiplier", ESCALA_MAXIMA_NUMERO);
+    }
   });
 });

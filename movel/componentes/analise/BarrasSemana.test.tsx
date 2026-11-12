@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react-native";
 import type { BarraSemana } from "@partilhado/utils/analise/analise";
+import { ESCALA_MAXIMA_NUMERO } from "../useLetraGrande";
 import BarrasSemana from "./BarrasSemana";
 
 const barras: BarraSemana[] = [
@@ -27,5 +28,10 @@ describe("BarrasSemana", () => {
     expect(json).toContain('"height":44');
     expect(json).toContain('"height":4,'); // sem gasto: o mínimo visível
     expect(json).toContain('"borderStyle":"dashed"');
+  });
+
+  it("o rótulo da semana leva o teto da escala dos números, para não partir em duas linhas", async () => {
+    await render(<BarrasSemana barras={barras} formatar={eur} />);
+    expect(screen.getByText("S1")).toHaveProp("maxFontSizeMultiplier", ESCALA_MAXIMA_NUMERO);
   });
 });
