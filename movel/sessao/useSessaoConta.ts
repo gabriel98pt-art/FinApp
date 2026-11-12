@@ -26,6 +26,8 @@ export function useSessaoConta(): void {
     if (!uid) return;
     prepararConta(uid);
     const repor = consumirReposicao();
+    // Nunca pôr um ouvinte em `fin_v5` ou `users/{uid}`: o `get` do backup passaria a devolver
+    // a cópia do ouvinte.
     const parar = iniciarSyncConta(uid);
     // Caixa de saída: reenvia o que ficou por enviar DESTA conta (a fila é por conta) e volta a
     // reenviar quando a app regressa ao primeiro plano. Os pacotes de outra conta ficam guardados.

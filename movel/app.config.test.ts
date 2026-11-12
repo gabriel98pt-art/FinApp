@@ -57,6 +57,18 @@ describe("app.config", () => {
     }
   });
 
+  it("partilhar o backup não pede plugin nem permissões (P9h)", () => {
+    for (const v of ["development", "production"] as const) {
+      const c = criarConfig(v, undefined);
+      // O plugin do `expo-sharing` serve só para RECEBER partilhas, que a FinApp não quer.
+      const nomes = (c.plugins ?? []).map((p) => (Array.isArray(p) ? p[0] : p));
+      expect(nomes).toEqual(["expo-router", "expo-status-bar", "expo-asset", "expo-image-picker"]);
+      // Nenhuma chave de permissão escrita à mão: a única é a da galeria, do plugin da foto.
+      expect(c.ios).not.toHaveProperty("infoPlist");
+      expect(c.android).not.toHaveProperty("permissions");
+    }
+  });
+
   describe("export por omissão (lê o ambiente)", () => {
     const antes = { ...process.env };
     afterEach(() => {

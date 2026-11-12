@@ -4,11 +4,11 @@
 // Cor do botão flutuante (Aparência), Personalização (Número em destaque) e Notificações, na ordem
 // da web. P9c: as Cores do aplicativo (Aparência, antes da cor do botão). P9e: as Categorias de
 // despesa e as Fontes de receita (Registo). P9f: Contas e cartões (Registo, entre as categorias e as
-// fontes, como na web). O resto (backup, conta) chega nas sub-fases seguintes da P9.
+// fontes, como na web). P9h: Backup (Dados, antes da Caixa de saída). O resto (conta) chega na P9i.
 import { useState } from "react";
 import { Text, View } from "react-native";
 import Constants from "expo-constants";
-import { Inbox } from "lucide-react-native";
+import { DatabaseBackup, Inbox } from "lucide-react-native";
 import { rotuloTipoVeiculo } from "@partilhado/constants/veiculoPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useThemeStore } from "@partilhado/stores/themeStore";
@@ -28,6 +28,7 @@ import {
 } from "../registo/registarDefinicoes";
 import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
 import { espaco, letra, useTema } from "../tema";
+import FolhaBackup from "./definicoes/FolhaBackup";
 import FolhaCorBotao from "./definicoes/FolhaCorBotao";
 import FolhaCategorias from "./definicoes/FolhaCategorias";
 import FolhaContasCartoes from "./definicoes/FolhaContasCartoes";
@@ -67,6 +68,7 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
   const [categoriasAberto, setCategoriasAberto] = useState(false);
   const [contasAberto, setContasAberto] = useState(false);
   const [fontesAberto, setFontesAberto] = useState(false);
+  const [backupAberto, setBackupAberto] = useState(false);
   // Um pedido de cada vez por controlo.
   const tvde = useAlteracao();
   const discreto = useAlteracao();
@@ -169,6 +171,11 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
 
       <SecaoDefinicoes titulo="Dados">
         <LinhaDefinicao
+          titulo="Backup"
+          Icone={DatabaseBackup}
+          aoTocar={() => setBackupAberto(true)}
+        />
+        <LinhaDefinicao
           titulo="Caixa de saída"
           descricao={resumoDaCaixa(pendentes, quarentena.length)}
           Icone={Inbox}
@@ -203,6 +210,7 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
         titulo="Fontes de receita"
         lista="fontesReceita"
       />
+      <FolhaBackup aberta={backupAberto} aoFechar={() => setBackupAberto(false)} />
       <FolhaVeiculo aberta={veiculoAberto} aoFechar={() => setVeiculoAberto(false)} />
       <FolhaCoresApp aberta={coresAberto} aoFechar={() => setCoresAberto(false)} />
       <FolhaCorBotao aberta={corBotaoAberto} aoFechar={() => setCorBotaoAberto(false)} />
