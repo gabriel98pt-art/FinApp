@@ -8,6 +8,10 @@ import { join } from "node:path";
 //  - Todo o `<Pressable>` tem `accessibilityRole`, e um nome: `accessibilityLabel` ou um `<Text>`
 //    lá dentro (o nome vem do texto). Um fundo que só fecha o teclado leva `accessible={false}`
 //    (não é um controlo) e não precisa de nada.
+//  - Todo o `<TextInput>` e `<CampoMoeda>` tem `accessibilityLabel` (o texto do rótulo que já se vê
+//    no ecrã; o `CampoTexto` e o `CampoValorDestaque` põem-no sozinhos com o seu `rotulo`, que é
+//    obrigatório no tipo). O `<Switch>` só existe no `LinhaInterruptor`, que o esconde do leitor e
+//    dá o nome (o título) e o papel de interruptor à linha inteira.
 //  - Todo o `<Botao soIcone>` tem `accessibilityLabel` (o tipo já o exige; aqui fica também
 //    garantido para quem passe por cima do tipo) e o `Botao` desenha o papel de botão.
 
@@ -115,6 +119,41 @@ describe("acessibilidade estática (componentes e ecrãs)", () => {
       .filter((e) => !/accessibilityLabel=/.test(e.etiqueta))
       .map(ondeEsta);
     expect(sem).toEqual([]);
+  });
+
+  it("todo o TextInput e CampoMoeda tem accessibilityLabel", () => {
+    const campos = todos.flatMap(({ f, codigo }) => [
+      ...elementos(f, codigo, "TextInput"),
+      ...elementos(f, codigo, "CampoMoeda"),
+    ]);
+    expect(campos.length).toBeGreaterThan(15);
+    const sem = campos
+      .filter((e) => !excecao(e))
+      .filter((e) => !/accessibilityLabel(ledBy)?=/.test(e.etiqueta))
+      .map(ondeEsta);
+    expect(sem).toEqual([]);
+  });
+
+  it("CampoTexto e CampoValorDestaque ligam o rotulo ao campo; o CampoTexto exige-o", () => {
+    const texto = readFileSync(join(RAIZ, "componentes", "CampoTexto.tsx"), "utf8");
+    const destaque = readFileSync(join(RAIZ, "componentes", "CampoValorDestaque.tsx"), "utf8");
+    expect(texto).toMatch(/rotulo: string/);
+    expect(texto).toMatch(/accessibilityLabel=\{rotulo\}/);
+    // O destaque tem «Quanto?» por omissão, por isso nunca fica sem nome.
+    expect(destaque).toMatch(/rotulo = "Quanto\?"/);
+    expect(destaque).toMatch(/accessibilityLabel=\{rotulo\}/);
+    const usos = todos.flatMap(({ f, codigo }) => elementos(f, codigo, "CampoTexto"));
+    expect(usos.length).toBeGreaterThan(20);
+    const sem = usos.filter((e) => !/\brotulo=/.test(e.etiqueta)).map(ondeEsta);
+    expect(sem).toEqual([]);
+  });
+
+  it("o Switch só existe no LinhaInterruptor, que o esconde e dá o nome à linha", () => {
+    const comSwitch = todos.filter(({ codigo }) => /<Switch[\s>/]/.test(codigo)).map(({ f }) => f);
+    expect(comSwitch).toEqual(["componentes/LinhaInterruptor.tsx"]);
+    const linha = readFileSync(join(RAIZ, "componentes", "LinhaInterruptor.tsx"), "utf8");
+    expect(linha).toMatch(/accessibilityRole="switch"/);
+    expect(linha).toMatch(/<View[^>]*accessible=\{false\}[^>]*>\s*<Switch/);
   });
 
   it("o Botao desenha o papel de botão", () => {
