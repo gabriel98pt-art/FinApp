@@ -33,6 +33,10 @@ Reunidas pelo advisor em 12/11/2026 a partir de `PENDENCIAS.md`. A recomendaçã
 26. **O modo discreto passa a esconder os valores do TVDE também na web?** Hoje a web mostra-os; a nativa vai escondê-los. Recomendação: sim.
 27. **As horas do TVDE com vírgula («7,5h» em vez de «7.5h»), nas duas apps?** É só texto. Recomendação: sim.
 28. **No TVDE (aba Extras), quando a conta destino guardada já foi apagada, o seletor deve dizer «Escolher conta…» em vez de mostrar a primeira conta?** Hoje mostra a primeira da lista como se fosse a escolhida, e engana. Muda a web. Recomendação: sim.
+29. **Na web, editar a despesa criada ao marcar uma fixa do Veículo como paga corta a ligação à fixa:** passa a contar duas vezes nos totais e na fatura, e desmarcar já não a tira. A nativa mantém a ligação. Corrigir a web? Recomendação: sim.
+30. **Levar «Não foi uma recarga, mover para despesas» também à lista de Abastecimentos do Veículo, nas duas apps?** Hoje só existe no extrato. Recomendação: sim, na P8d.
+31. **Apagar o `EcraEmBreve` e o teste dele, que já nenhuma rota usa?** Recomendação: sim, no fim da P8.
+32. **Na web, os km só aceitarem números escritos normalmente?** Hoje «12abc» grava 12. Recomendação: sim, junto com a pergunta 14.
 
 Aviso (não é pergunta): se tiveres uma categoria com `/ . # $ [ ]` no nome, renomeia-a em Definições, Categorias. Desde a P7c, até lá não se lhe muda teto, ícone nem cor, na web e na nativa (antes, o teto era gravado no sítio errado sem aviso). Uma conta onde isso já aconteceu pode ter `orcamentos/Casa` com um objeto dentro em vez de um número; não se verificou se o cálculo do orçamento aguenta isso.
 
