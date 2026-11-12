@@ -197,7 +197,13 @@ export default function FolhaTotal({
               Já repartido por categoria
             </Text>
             {status.length === 0 ? (
-              <Text style={{ color: tema.textoSuave, fontSize: letra.corpo, lineHeight: entrelinha.corpo }}>
+              <Text
+                style={{
+                  color: tema.textoSuave,
+                  fontSize: letra.corpo,
+                  lineHeight: entrelinha.corpo,
+                }}
+              >
                 Nenhuma categoria com teto ainda — o total fica todo por alocar.
               </Text>
             ) : (
