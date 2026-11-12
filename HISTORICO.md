@@ -9,6 +9,16 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P8c, o Veículo passa a gravar)
+
+- No Veículo da app nativa já se pode registar, editar e apagar. Nas abas Abastecimentos e Despesas o «+» abre o registo rápido (o mesmo do botão «+» da barra) e na aba Km abre uma folha própria. Tocar numa linha de abastecimento, despesa ou km abre Editar e Apagar, com as mesmas perguntas e avisos da web («Apagar este abastecimento?», «Abastecimento atualizado», «Pago em julho 2026»...).
+- Nas Fixas, o selo Pago ou A pagar passou a ser um botão: marca a fixa como paga (cria a despesa do dia de hoje, mesmo num mês passado, que é o que mexe no dinheiro que saiu) e desmarca (apaga a marca e a despesa criada). Tudo vai num só pedido. Uma fixa em débito automático continua só a mostrar o estado. Só se deixa tocar com a lista do Veículo carregada e sem erro, e o botão fica desligado enquanto grava.
+- Diferenças para a web, de propósito e a favor dos dados: editar a despesa criada por uma fixa paga mantém a ligação à fixa (na web ela perde-a, passa a contar duas vezes e desmarcar já não a apaga); os kWh, litros e km só aceitam números escritos normalmente («12abc» recusa-se, a web gravava 12); e um abastecimento elétrico edita-se sempre como elétrico, mesmo que o veículo tenha sido mudado para combustão. As frases dos vazios do Resumo e das Despesas voltam a ser as da web.
+- Provado em testes: 55 casos com a conta inventada e os pacotes escritos à mão (editar nos dois modos de custo, elétrico, combustível e híbrido, frota, cartão, sessão e nota, despesas, km, apagar, marcar e desmarcar com 0, 1 e 2 despesas criadas e com uma de outro mês que não se toca) dão exatamente o mesmo na web verdadeira, na app e na lógica; sem rede, cada ação fica guardada como um só pedido, chega uma só vez e desfaz-se num só passo. Estragando de propósito (esquecer a ligação à fixa, marcar sem criar a despesa, desmarcar só a marca) os testes falham.
+- Ainda não gravam (P8d): criar, editar e encerrar fixas e os locais de abastecimento. Não foi instalado no iPhone (limite de 3 apps da conta gratuita).
+
+---
+
 ## 12/11/2026 (app nativa: correções da revisão da P8b)
 
 - Os testes da app nativa corriam com a letra do sistema a 2 (o dobro), o que escondia o aspeto com a letra normal. Passam a correr com a letra normal e os testes da letra grande pedem-na de propósito; o quadro pequeno (KpiCard), a linha com menu e a linha das tabelas do TVDE têm teste nos dois modos.

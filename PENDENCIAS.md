@@ -9,6 +9,21 @@ Entrada mais recente no topo.
 
 ---
 
+## Veículo na app nativa, a gravar (P8c): o que fica (12/11/2026)
+
+**Vindo da P8c (editar, apagar, km e fixas pagas):**
+
+- **A web não usa `montarEdicaoVeiculo.ts`.** `pages/Veiculo.tsx` mantém as suas cópias de `salvarCarga`, `salvarDespesa` e `salvarKm`; a prova de paridade (`casosVeiculoEscrita`) garante que dão o mesmo pacote nos casos de lá. Passar a web a usá-lo é um passo à parte (menos código repetido).
+- **Defeito na web (pergunta 29, recomendação: corrigir):** editar a despesa criada ao marcar uma fixa como paga corta a ligação à fixa (`origem`, `fixaId`, `fixaMes`): passa a contar duas vezes nos totais e desmarcar já não a tira. A nativa mantém a ligação.
+- **Na web os km aceitam «12abc» e «1e2» (pergunta 32, recomendação: corrigir).** A web também deixa trocar a dimensão de um abastecimento num híbrido (só serve para o esvaziar) e, num veículo que não é híbrido, edita pelo tipo do veículo e não pelo do registo: um elétrico num veículo de combustão pede litros e não deixa guardar. A nativa edita pela dimensão do registo.
+- **Recomendação de dados (para o Gabriel, não feito):** marcar uma fixa como paga duas vezes (dois aparelhos sem rede) cria dois espelhos, que contam duas vezes no Início. Hoje nada o impede; seria uma guarda no `alternarPagoFixaVeiculo` («já existe um espelho desta fixa neste mês: só põe a marca»). Muda o pacote em casos raros e mexe no serviço partilhado com a web, por isso fica por decidir.
+- **Desmarcar sem rede** não apanha um espelho que outro aparelho ainda não enviou (limite aceite e documentado); quando chega à lista, desmarcar outra vez apanha-o.
+- **`vazioParaLeitura` ficou sem uso** (as frases da web voltaram aos vazios do Resumo e das Despesas). Apagar a função e os testes dela (`textosVeiculo.test.ts`, `casosVeiculo.test.ts`, o campo `vazioNativa` de `casosVeiculo.ts`) precisa de aprovação.
+- **Por escrever (P8d):** criar, editar e encerrar fixas, os locais de abastecimento (criar, renomear, apagar) e o «mover para despesas» na lista de Abastecimentos (pergunta 30).
+- **Por provar com toques** (Simulator.app não corre aqui): o menu das linhas, os alertas de apagar, o arrasto das folhas, o teclado e o selo das fixas com o dedo.
+
+---
+
 ## TVDE na app nativa, só leitura: o que fica (12/11/2026)
 
 **Vindo da P8b (ecrã TVDE, só leitura):**
