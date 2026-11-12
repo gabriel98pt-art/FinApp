@@ -230,6 +230,9 @@ export interface CasoVeiculo {
   nota?: string;
   linhas: LinhaEsperada[];
   vazio?: { mensagem: string; sub: string };
+  /** O que a app NATIVA diz em vez de `vazio` (só leitura: sem «as abas acima» nem «o botão
+   *  acima»). A web diz `vazio`; omissão: igual. */
+  vazioNativa?: { mensagem: string; sub?: string };
   /** Os locais de abastecimento (Abastecimentos). */
   locais?: string[];
 }
@@ -491,6 +494,7 @@ export const CASOS_VEICULO: CasoVeiculo[] = [
     kpis: KPIS_AGOSTO,
     linhas: [],
     vazio: { mensagem: "Nenhum registo do veículo em agosto 2026", sub: SUB_RESUMO_VAZIO },
+    vazioNativa: { mensagem: "Nenhum registo do veículo em agosto 2026" },
   },
   {
     nome: "conta vazia, Resumo",
@@ -500,6 +504,7 @@ export const CASOS_VEICULO: CasoVeiculo[] = [
     kpis: KPIS_VAZIOS,
     linhas: [],
     vazio: { mensagem: "Nenhum registo do veículo ainda", sub: SUB_RESUMO_VAZIO },
+    vazioNativa: { mensagem: "Nenhum registo do veículo ainda" },
   },
   {
     nome: "agosto, Abastecimentos vazio, veículo a combustão",
@@ -532,6 +537,10 @@ export const CASOS_VEICULO: CasoVeiculo[] = [
     vazio: {
       mensagem: "Nenhuma despesa do veículo em agosto 2026",
       sub: "Manutenção, seguro, portagens — registe com o botão acima.",
+    },
+    vazioNativa: {
+      mensagem: "Nenhuma despesa do veículo em agosto 2026",
+      sub: "Manutenção, seguro, portagens.",
     },
   },
   {

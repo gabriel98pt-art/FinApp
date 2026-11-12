@@ -26,6 +26,7 @@ import {
   vazioDeFixas,
   vazioDeKm,
   vazioDoResumo,
+  vazioParaLeitura,
 } from "./textosVeiculo";
 
 const euros = (c: number) => `€ ${(c / 100).toFixed(2).replace(".", ",")}`;
@@ -203,6 +204,29 @@ describe("a ordem das listas (a da web, com o desempate explícito)", () => {
       }));
       expect(porDataDesc(lista).map((x) => x.id)).toEqual(daWeb(lista).map((x) => x.id));
     }
+  });
+});
+
+describe("vazioParaLeitura (a nativa só lê)", () => {
+  test("tira «as abas acima» e «o botão acima» e deixa o resto como está", () => {
+    expect(
+      vazioParaLeitura(
+        vazioDoResumo(
+          { cargas: [], despesas: [], despesasFixas: [], quilometragem: [] },
+          "2026-07",
+        ),
+      ),
+    ).toEqual({
+      mensagem: "Nenhum registo do veículo ainda",
+    });
+    expect(vazioParaLeitura(vazioDeDespesas("2026-07"))).toEqual({
+      mensagem: "Nenhuma despesa do veículo em julho 2026",
+      sub: "Manutenção, seguro, portagens.",
+    });
+    const cargas = vazioDeAbastecimentos("2026-07", "mes", undefined);
+    expect(vazioParaLeitura(cargas)).toEqual(cargas);
+    expect(cargas.sub).toBe("Toque em + para registar.");
+    expect(vazioParaLeitura(vazioDeKm("2026-07"))).toEqual(vazioDeKm("2026-07"));
   });
 });
 

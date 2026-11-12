@@ -166,8 +166,11 @@ function conferirCaso(caso: CasoVeiculo, discreto = false) {
   }
 
   if (caso.vazio) {
-    expect(screen.getByText(caso.vazio.mensagem)).toBeTruthy();
-    expect(screen.getByText(caso.vazio.sub)).toBeTruthy();
+    // Só lê: as frases da web que mandam usar as abas ou «o botão acima» não aparecem.
+    const vazio = caso.vazioNativa ?? caso.vazio;
+    expect(screen.getByText(vazio.mensagem)).toBeTruthy();
+    if (vazio.sub) expect(screen.getByText(vazio.sub)).toBeTruthy();
+    expect(screen.queryByText(/abas acima|botão acima/)).toBeNull();
   } else {
     expect(screen.queryByText(/^Nenhum/)).toBeNull();
   }

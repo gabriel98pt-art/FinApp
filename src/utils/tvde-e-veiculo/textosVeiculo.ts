@@ -180,7 +180,22 @@ export function notaDoTipoVeiculo(tipo: TipoVeiculo): string {
 /** O que se diz quando uma lista está vazia: a frase e a linha de apoio (as da web). */
 export interface Vazio {
   mensagem: string;
-  sub: string;
+  /** A linha de apoio; a versão para leitura (`vazioParaLeitura`) pode ficar sem ela. */
+  sub?: string;
+}
+
+const SUB_RESUMO_WEB = "Use as abas acima para registar km, abastecimentos e despesas.";
+const SUB_DESPESAS_WEB = "Manutenção, seguro, portagens — registe com o botão acima.";
+
+/** O estado vazio para um ecrã SÓ DE LEITURA (a app nativa até haver escrita no Veículo): as duas
+ *  frases da web que mandam usar as abas ou «o botão acima» para registar confundem onde as abas só
+ *  leem e não há botão por cima da lista. O Resumo fica sem linha de apoio e as Despesas só com os
+ *  exemplos. «Toque em + para registar.» mantém-se (o «+» da barra de abas existe). */
+export function vazioParaLeitura(v: Vazio): Vazio {
+  if (v.sub === SUB_RESUMO_WEB) return { mensagem: v.mensagem };
+  if (v.sub === SUB_DESPESAS_WEB)
+    return { mensagem: v.mensagem, sub: "Manutenção, seguro, portagens." };
+  return v;
 }
 
 /** Resumo vazio: «ainda» quando a conta não tem nenhum abastecimento nem despesa, senão o mês. */
@@ -190,7 +205,7 @@ export function vazioDoResumo(dados: DadosVeiculo, mes: YearMonth): Vazio {
       dados.cargas.length === 0 && dados.despesas.length === 0
         ? "Nenhum registo do veículo ainda"
         : `Nenhum registo do veículo em ${rotuloMes(mes)}`,
-    sub: "Use as abas acima para registar km, abastecimentos e despesas.",
+    sub: SUB_RESUMO_WEB,
   };
 }
 
@@ -211,7 +226,7 @@ export function vazioDeAbastecimentos(
 export function vazioDeDespesas(mes: YearMonth): Vazio {
   return {
     mensagem: `Nenhuma despesa do veículo em ${rotuloMes(mes)}`,
-    sub: "Manutenção, seguro, portagens — registe com o botão acima.",
+    sub: SUB_DESPESAS_WEB,
   };
 }
 

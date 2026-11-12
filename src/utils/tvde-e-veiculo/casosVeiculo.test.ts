@@ -15,7 +15,12 @@ import {
 import { indiceDaSemana, semanasDoMes } from "../datas-e-semanas/semanas";
 import { formatMoney } from "../dinheiro/money";
 import { mesDe } from "../lancamentos/calculos";
-import { kpisDoVeiculo, linhasDoVeiculo, notaDoTipoVeiculo } from "./textosVeiculo";
+import {
+  kpisDoVeiculo,
+  linhasDoVeiculo,
+  notaDoTipoVeiculo,
+  vazioParaLeitura,
+} from "./textosVeiculo";
 
 /** O dinheiro como a web o escreve; o modo discreto troca-o por `••••`. */
 function formatadores(discreto: boolean) {
@@ -70,7 +75,11 @@ function conferir(c: CasoVeiculo, discreto = false) {
     c.linhas.map((l) => ({ nome: l.nome, detalhe: l.detalhe, valor: l.valor, selo: l.selo })),
   );
   // Só se diz «vazio» quando não há linhas.
-  if (c.vazio) expect(r.vazio).toEqual(c.vazio);
+  if (c.vazio) {
+    expect(r.vazio).toEqual(c.vazio);
+    // O que a app nativa diz (só leitura): igual, menos as duas frases da web que mandam usar botões.
+    expect(vazioParaLeitura(r.vazio)).toEqual(c.vazioNativa ?? c.vazio);
+  }
   if (c.nota) expect(notaDoTipoVeiculo(r.cfg.tipoVeiculo)).toBe(c.nota);
 }
 

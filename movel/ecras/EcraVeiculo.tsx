@@ -17,6 +17,7 @@ import {
   ABAS_VEICULO,
   kpisDoVeiculo,
   linhasDoVeiculo,
+  vazioParaLeitura,
   type AbaVeiculo,
   type VisaoCargas,
 } from "@partilhado/utils/tvde-e-veiculo/textosVeiculo";
@@ -106,7 +107,8 @@ function ConteudoVeiculo({
     semana,
     formatadores: formatadoresDoVeiculo(moeda, cfg.modoDiscreto),
   });
-  const secao = { linhas, vazio, carregado };
+  // A nativa só lê: sem as frases da web que mandam usar as abas ou «o botão acima».
+  const secao = { linhas, vazio: vazioParaLeitura(vazio), carregado };
 
   return (
     <Pagina titulo="Veículo" style={{ paddingBottom: recuo }}>
