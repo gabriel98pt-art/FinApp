@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P8d, fixas e locais do Veículo)
+
+- No Veículo da app nativa já se pode criar, editar e encerrar as despesas fixas, e registar, renomear e apagar os locais de abastecimento. Nas Fixas há um «+» e cada linha abre Editar e Apagar (apagar só encerra a fixa, o histórico de meses pagos fica); o selo Pago ou A pagar continua a ser um botão à parte. Nos Abastecimentos, cada local é uma pílula com um menu (Renomear, Apagar) e por baixo há o campo para registar um novo. Os textos e as perguntas são os da web («Apagar Lavagem?», «Apagar Hub Norte? Abastecimentos já registados não mudam.», «Agora chama-se Hub Sul»).
+- Diferenças para a web, de propósito e a favor dos dados: editar e encerrar uma fixa grava só os campos que mudam (a web grava a fixa inteira, e um aparelho com dados antigos apagava a marca de «paga» posta noutro); o dia do vencimento só aceita algarismos; criar um local recusa os caracteres que o banco não aceita (a barra estragava o caminho); encerrar uma fixa que já tinha terminado recusa em vez de a voltar a estender até hoje; e criar, apagar e renomear locais só com rede, porque a lista grava-se inteira e uma lista guardada e enviada tarde apagaria um local criado noutro aparelho. Renomear um local muda também os abastecimentos dele, num só pedido, e só avança com o veículo carregado.
+- Provado em testes: 33 casos com a conta inventada e os pacotes escritos à mão (criar e editar fixas, com nota antiga, dia, débito automático e meses pagos que nunca aparecem no pacote; encerrar; criar, apagar e renomear locais, com dois abastecimentos do local e um de outro que não se toca; recusas) dão o mesmo na web verdadeira (nas fixas editadas e encerradas compara-se a fixa que fica, porque a web reescreve-a inteira), na app e na lógica. Estragando de propósito (gravar a fixa inteira, esquecer os abastecimentos ao renomear, criar um local sem rede) os testes falham. Sem rede: cada fixa fica guardada como um só pedido e segue uma só vez; os locais recusam com «Sem ligação...» e nada fica na caixa; desfazer um renomear devolve o nome à lista e aos abastecimentos num só passo.
+- Provado no simulador (conta de teste, conta reposta igual byte a byte no fim): os pedidos com rede e sem rede chegaram como esperado e o ecrã foi visto em claro, escuro e modo discreto. Corrigido no simulador: o botão «Renomear» não era o botão grande. Fica por provar com toques (sem Simulator.app). Não foi instalado no iPhone (limite de 3 apps da conta gratuita).
+
+---
+
 ## 12/11/2026 (app nativa: fase P8c, o Veículo passa a gravar)
 
 - No Veículo da app nativa já se pode registar, editar e apagar. Nas abas Abastecimentos e Despesas o «+» abre o registo rápido (o mesmo do botão «+» da barra) e na aba Km abre uma folha própria. Tocar numa linha de abastecimento, despesa ou km abre Editar e Apagar, com as mesmas perguntas e avisos da web («Apagar este abastecimento?», «Abastecimento atualizado», «Pago em julho 2026»...).

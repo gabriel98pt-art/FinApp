@@ -9,6 +9,22 @@ Entrada mais recente no topo.
 
 ---
 
+## Fixas e locais do Veículo na app nativa, a gravar (P8d): o que fica (12/11/2026)
+
+**Vindo da P8d (criar, editar e encerrar fixas; criar, apagar e renomear locais):**
+
+- **A web não usa `montarFixaVeiculo.ts`.** `pages/Veiculo.tsx` mantém as suas cópias de `salvarFixa` e `encerrarFixa`; a prova de paridade (`casosVeiculoFixasLocais`) garante que dão a mesma conta (nas fixas editadas e encerradas, o mesmo estado final).
+- **Defeitos na web (perguntas 33 a 36, 37 nova):** criar e apagar locais sem rede (35), editar e encerrar uma fixa a reescrever a fixa inteira (36), a fixa nova sem mês de início (34), o espelho duplicado ao marcar paga em dois aparelhos (33). Nova, pergunta 37: «Apagar» uma fixa que já terminou antes de hoje volta a estendê-la até hoje e ressuscita meses «a pagar» no passado; a nativa já recusa.
+- **Recomendação de dados (para o Gabriel, não feito):** se houver uma fixa que já terminou no passado, evitar «Apagar» na web até a pergunta 37 ser decidida.
+- **A lista de locais, com rede garantida à entrada, ainda passa pela caixa ao gravar** (é o `adicionarItemLista` da web, sem mudanças): se a ligação cair no instante seguinte, o pacote fica na fila e é enviado depois, como toda a `cfg` (a última gravação ganha). Fechar isto pediria um serviço novo que escrevesse direto; fica por decidir.
+- **Desfazer um renomear de local** passa pela caixa (só as folhas que mudaram) sem pedir rede; não há botão de desfazer montado nas duas apps.
+- **`FolhaRenomear`** (genérica) usa o `useGravacaoDaFolha` do Veículo: a P9 deve subir esse hook para uma pasta comum se a usar noutro sítio.
+- **Letra muito grande e modo discreto ao vivo (já existiam, para a P13):** com `accessibility-extra-extra-large` o título «Abastecimentos» parte-se e o número grande de `CampoValorDestaque` («25,0» e «0») rompe por cima do campo seguinte; ligar o modo discreto com o ecrã aberto deixou duas linhas das Fixas com as bolinhas por cima do selo até reabrir a app.
+- **Por escrever:** o «mover para despesas» na lista de Abastecimentos (pergunta 30) e a escrita do TVDE. `vazioParaLeitura` e `EcraEmBreve` continuam sem uso (pergunta 31).
+- **Por provar com toques** (Simulator.app não corre aqui): os «+», as pílulas, o menu das linhas, os botões, os alertas de apagar, o teclado e o arrasto das folhas.
+
+---
+
 ## Veículo na app nativa, a gravar (P8c): o que fica (12/11/2026)
 
 **Vindo da P8c (editar, apagar, km e fixas pagas):**

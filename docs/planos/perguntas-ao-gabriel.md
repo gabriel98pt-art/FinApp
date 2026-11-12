@@ -41,6 +41,7 @@ Reunidas pelo advisor em 12/11/2026 a partir de `PENDENCIAS.md`. A recomendaçã
 34. **Uma fixa do veículo nova passa a começar no mês em que é criada?** Hoje a web não grava o mês de início, e a fixa aparece «a pagar» em todos os meses passados. Recomendação: sim, nas duas apps.
 35. **Na web, criar e apagar locais de abastecimento só com rede, como já acontece ao renomear?** A lista grava-se inteira: dois aparelhos sem rede fazem desaparecer o local criado no outro. Os abastecimentos não se perdem. A nativa já o fará na P8d. Recomendação: sim.
 36. **Na web, editar ou encerrar uma fixa (do veículo e geral) grava só os campos mudados?** Hoje reescreve a fixa inteira. Um aparelho com dados antigos apaga a marca de «paga» feita noutro, mas o espelho fica: a fixa volta a «a pagar» e marcar outra vez conta duas vezes. É a mesma ideia da pergunta 6. Recomendação: sim.
+37. **Na web, «Apagar» uma despesa fixa que já terminou antes de hoje deixa de a estender até hoje?** Hoje a web põe o fim no mês de hoje e os meses entre o fim antigo e hoje voltam a aparecer «a pagar». A nativa já recusa («Esta fixa já está encerrada.»). Recomendação: sim, nas duas apps.
 
 Aviso (não é pergunta): se tiveres uma categoria com `/ . # $ [ ]` no nome, renomeia-a em Definições, Categorias. Desde a P7c, até lá não se lhe muda teto, ícone nem cor, na web e na nativa (antes, o teto era gravado no sítio errado sem aviso). Uma conta onde isso já aconteceu pode ter `orcamentos/Casa` com um objeto dentro em vez de um número; não se verificou se o cálculo do orçamento aguenta isso.
 
