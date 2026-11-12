@@ -78,6 +78,7 @@ export default function FolhaCorBotao({
               variante="neutro"
               tamanho="pequeno"
               soIcone
+              style={{ alignSelf: "center" }}
               desativado={gravar.emCurso}
               accessibilityLabel={`Cor do botão em ${nome}`}
               aoTocar={() => setCorDe(nome)}

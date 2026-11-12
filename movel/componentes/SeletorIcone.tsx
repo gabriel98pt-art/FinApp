@@ -40,7 +40,7 @@ export default function SeletorIcone({
                 accessibilityState={{ selected: ativo }}
                 onPress={() => aoEscolher(id)}
                 style={{
-                  width: `${100 / 7}%`,
+                  width: "14%",
                   aspectRatio: 1,
                   minWidth: alvo,
                   minHeight: alvo,
