@@ -20,6 +20,15 @@ Reunidas pelo advisor em 12/11/2026 a partir de `PENDENCIAS.md`. A recomendaçã
 
 16. **Recusar `. # $ [ ] /` também ao CRIAR categorias, fontes e locais na web?** Hoje só se recusa ao renomear. Com uma barra no nome de uma categoria, o teto do orçamento grava-se num sítio errado e estraga o teto dessa categoria sem aviso (com um ponto, o Firebase recusa). Os nomes que já existem ficam e nada se apaga. Convém verificar na tua conta se já existe uma categoria assim. Recomendação: sim.
 
+17. **Nome do fundo sem os espaços das pontas também na web?** A nativa já os tira. Recomendação: sim.
+18. **Contribuir para um fundo que foi apagado noutro aparelho:** recusar em vez de o ressuscitar só com o valor? Hoje acontece na web e (com uma janela curta) na nativa. Recomendação: sim.
+19. **Esconder a taxa de poupança (o anel e a percentagem) no modo discreto da Análise?** Hoje só se escondem os euros. Recomendação: não, só mostra proporções.
+20. **Na web, apagar um teto do orçamento passa a perguntar antes, como na nativa?** Recomendação: sim.
+21. **A IA do Copiloto existe na versão da loja?** Recomendação: sim, desligada por omissão e com consentimento.
+22. **A IA é paga ou grátis,** e pagamos o Gemini? No escalão grátis a Google pode usar o que se envia para melhorar os produtos dela (confirmar nas condições). Recomendação: pagar o Gemini se a IA for para a loja.
+23. **A web também passa a pedir consentimento antes de enviar à IA?** Hoje envia sem perguntar. Recomendação: sim, na mesma fase.
+24. **Lançar a receita de uma semana TVDE só com rede** (como pagar faturas)? Sem rede, dois aparelhos podiam lançar a mesma semana duas vezes. Recomendação: sim.
+
 Aviso (não é pergunta): se tiveres uma categoria com `/ . # $ [ ]` no nome, renomeia-a em Definições, Categorias. Desde a P7c, até lá não se lhe muda teto, ícone nem cor, na web e na nativa (antes, o teto era gravado no sítio errado sem aviso). Uma conta onde isso já aconteceu pode ter `orcamentos/Casa` com um objeto dentro em vez de um número; não se verificou se o cálculo do orçamento aguenta isso.
 
 Também por decidir: a ligação automática TVDE Pro → FinApp e a recarga da frota movida passar a contar na fatura (recomendo manter, é o que a web faz).
