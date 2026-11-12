@@ -58,13 +58,16 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
   const edicaoAberta = useUiStore((s) => s.registroAberto && s.editandoId !== null);
   const editandoId = useUiStore((s) => s.editandoId);
   const tipoEdicao = useUiStore((s) => s.registroTipo);
+  // Um pedido de registo NOVO vindo de um ecrã (o «+» de Abastecimentos e Despesas, no Veículo) pelo
+  // `uiStore`, sem `editandoId`: a mesma folha única, no tipo pedido.
+  const criacaoAberta = useUiStore((s) => s.registroAberto && s.editandoId === null);
   // Editar o lançamento de um pagamento de parcela só muda o cartão (P5c): outra folha, como na web.
   const editaPagamentoDeParcela = useDespesasStore(
     (s) => edicaoAberta && s.itens.find((d) => d.id === editandoId)?.origem === "parc",
   );
   // O link `finapp://registo/<tipo>` abre a folha diretamente, sem passar pelo menu do «+».
   useAbrirRegistoPorLink(
-    maisAberto || menuRegistoAberto || registoAberto || edicaoAberta,
+    maisAberto || menuRegistoAberto || registoAberto || edicaoAberta || criacaoAberta,
     ({ tipo, ...sugestao }) => {
       setTipoRegisto(tipo);
       setPreenchimento(sugestao);
@@ -198,10 +201,18 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
         aoFechar={() => useUiStore.getState().fecharRegistro()}
       />
       <RegistoRapido
-        aberta={registoAberto || (edicaoAberta && !editaPagamentoDeParcela)}
-        tipo={edicaoAberta ? (tipoEdicao === "receita" ? "receita" : "despesa") : tipoRegisto}
+        aberta={registoAberto || criacaoAberta || (edicaoAberta && !editaPagamentoDeParcela)}
+        tipo={
+          edicaoAberta
+            ? tipoEdicao === "receita"
+              ? "receita"
+              : "despesa"
+            : criacaoAberta
+              ? tipoEdicao
+              : tipoRegisto
+        }
         editandoId={edicaoAberta ? editandoId : null}
-        preenchimento={edicaoAberta ? undefined : preenchimento}
+        preenchimento={edicaoAberta || criacaoAberta ? undefined : preenchimento}
         aoFechar={() => {
           setRegistoAberto(false);
           useUiStore.getState().fecharRegistro();

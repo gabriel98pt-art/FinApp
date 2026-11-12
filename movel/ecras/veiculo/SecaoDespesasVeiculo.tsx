@@ -1,24 +1,41 @@
-// Aba Despesas do Veículo: as despesas do mês (inclui o espelho de uma fixa paga, que a lista mostra
-// mas o total não conta). Só leitura.
+// Aba Despesas do Veículo: o «+» (abre o registo rápido) e as despesas do mês, com Editar e Apagar
+// (inclui o espelho de uma fixa paga, que a lista mostra mas o total não conta).
 import { View } from "react-native";
-import { Wrench } from "lucide-react-native";
+import { Plus, Wrench } from "lucide-react-native";
 import {
   TITULO_SECAO,
   type LinhaVeiculo,
   type Vazio,
 } from "@partilhado/utils/tvde-e-veiculo/textosVeiculo";
-import { espaco } from "../../tema";
+import Botao from "../../componentes/Botao";
+import { espaco, useTema } from "../../tema";
 import CabecalhoSecao from "../CabecalhoSecao";
-import ListaVeiculo from "./ListaVeiculo";
+import ListaVeiculo, { type AcoesDaLista } from "./ListaVeiculo";
 
-export default function SecaoDespesasVeiculo(props: {
+export default function SecaoDespesasVeiculo({
+  aoNovo,
+  ...props
+}: {
   linhas: LinhaVeiculo[];
   vazio: Vazio;
   carregado: boolean;
+  acoes: AcoesDaLista;
+  aoNovo: () => void;
 }) {
+  const tema = useTema();
   return (
     <View style={{ gap: espaco.bloco }}>
-      <CabecalhoSecao titulo={TITULO_SECAO.despesas} />
+      <CabecalhoSecao titulo={TITULO_SECAO.despesas}>
+        <Botao
+          variante="secundario"
+          tamanho="pequeno"
+          soIcone
+          accessibilityLabel="Registar despesa"
+          aoTocar={aoNovo}
+        >
+          <Plus size={18} color={tema.texto} />
+        </Botao>
+      </CabecalhoSecao>
       <ListaVeiculo {...props} Icone={Wrench} />
     </View>
   );

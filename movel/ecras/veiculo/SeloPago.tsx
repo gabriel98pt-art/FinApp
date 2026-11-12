@@ -1,14 +1,27 @@
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { Check, Clock } from "lucide-react-native";
-import { espaco, letra, raio, useTema } from "../../tema";
+import { alvo, espaco, letra, raio, useTema } from "../../tema";
 
-/** O selo Pago ou A pagar de uma fixa. Só mostra o estado: não é tocável (a P8 só lê). O ícone e o
- *  texto vão juntos para não depender só da cor. */
-export default function SeloPago({ paga }: { paga: boolean }) {
+/** O selo Pago ou A pagar de uma fixa. Sem `aoTocar` só mostra o estado (a fixa em débito
+ *  automático paga sozinha). Com `aoTocar` (P8c) é o botão que marca ou desmarca como paga: 44 de
+ *  alvo, o nome lido com a descrição e o estado, desligado enquanto grava. O ícone e o texto vão
+ *  juntos para não depender só da cor. */
+export default function SeloPago({
+  paga,
+  aoTocar,
+  nomeLido,
+  desativado = false,
+}: {
+  paga: boolean;
+  aoTocar?: () => void;
+  /** O nome acessível do botão: «{descrição} — pago» ou «— pendente» (o da web). */
+  nomeLido?: string;
+  desativado?: boolean;
+}) {
   const tema = useTema();
   const cor = paga ? tema.verde : tema.amarelo;
   const Icone = paga ? Check : Clock;
-  return (
+  const selo = (
     <View
       style={{
         flexDirection: "row",
@@ -25,5 +38,24 @@ export default function SeloPago({ paga }: { paga: boolean }) {
         {paga ? "Pago" : "A pagar"}
       </Text>
     </View>
+  );
+  if (!aoTocar) return selo;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={nomeLido}
+      accessibilityState={{ selected: paga, disabled: desativado }}
+      disabled={desativado}
+      onPress={aoTocar}
+      style={{
+        minHeight: alvo,
+        minWidth: alvo,
+        justifyContent: "center",
+        alignItems: "center",
+        opacity: desativado ? 0.5 : 1,
+      }}
+    >
+      {selo}
+    </Pressable>
   );
 }

@@ -1,9 +1,10 @@
-// Veículo na app nativa (P8a, só leitura). A prova principal é a mesma conta fictícia e os mesmos
+// Veículo na app nativa (P8a, leitura; P8c, escrita: a escrita tem os seus testes em
+// `EcraVeiculoEscrita.test.tsx`). A prova principal é a mesma conta fictícia e os mesmos
 // valores escritos à mão de `testes/casosVeiculo.ts` (lidos também por `pages/VeiculoParidade.test.tsx`
 // e por `utils/tvde-e-veiculo/casosVeiculo.test.ts`): os textos e os nomes acessíveis que o ecrã
 // desenha têm de ser exatamente os desses casos. Mais o que é só da nativa: o modo discreto, o
 // redirecionamento com o Veículo desligado, a aba pedida pelo extrato, o esqueleto e a prova de que
-// nada grava.
+// os locais e as fixas ainda não escrevem (P8d).
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import { update, set, runTransaction } from "firebase/database";
 import { gravarPatch, gravarValor } from "@partilhado/services/outbox";
@@ -91,11 +92,27 @@ async function desenhar(caso: CasoVeiculo, extra: Record<string, unknown> = {}) 
   }
 }
 
-/** O que o leitor de ecrã diz de uma linha: título, linha de baixo, valor e, nas fixas, o estado. */
+/** A fixa que paga sozinha (débito automático): o selo só se lê, não é botão. */
+const ehAutomatica = (l: LinhaEsperada) =>
+  CONTA_VEICULO.despesasFixas.some((f) => f.descricao === l.nome && f.autoDebit === true);
+
+/** O que o leitor de ecrã diz de uma linha: título, linha de baixo, valor e, nas fixas em débito
+ *  automático, o estado. O selo das outras fixas é um botão à parte (`nomeDoSeloEsperado`). */
 function rotuloEsperado(l: LinhaEsperada): string {
-  const selo = l.selo === undefined ? null : l.selo === "Pago" ? "pago" : "a pagar";
+  const selo =
+    l.selo === undefined || !ehAutomatica(l) ? null : l.selo === "Pago" ? "pago" : "a pagar";
   return [l.nome, l.detalhe, l.valor, selo].filter(Boolean).join(", ");
 }
+
+/** O nome do botão do selo de uma fixa que não é automática (o da web), ou nada. */
+const nomeDoSeloEsperado = (l: LinhaEsperada) =>
+  l.selo === undefined || ehAutomatica(l)
+    ? undefined
+    : `${l.nome} — ${l.selo === "Pago" ? "pago" : "pendente"}`;
+
+/** Os nomes acessíveis de uma linha pela ordem do ecrã: o bloco lido e, se houver, o botão do selo. */
+const rotulosEsperados = (l: LinhaEsperada) =>
+  [rotuloEsperado(l), nomeDoSeloEsperado(l)].filter((x): x is string => x !== undefined);
 
 /** Os nomes acessíveis de TODAS as linhas da lista (`ListaVeiculo`), pela ordem em que estão no
  *  ecrã. Não filtra pelo que se espera: uma linha a mais (a fixa que já terminou, a que ainda não
@@ -146,7 +163,7 @@ function conferirCaso(caso: CasoVeiculo, discreto = false) {
   conferirKpis(caso.kpis, discreto);
 
   // As linhas: cada uma com o título, a linha de baixo, o valor e o selo, e na ordem do caso.
-  const esperados = caso.linhas.map((l) => rotuloEsperado(l));
+  const esperados = caso.linhas.flatMap(rotulosEsperados);
   if (discreto) {
     // O leitor de ecrã nunca diz um valor em euros: só «valor oculto».
     const lidos = rotulosDasLinhas();
@@ -162,15 +179,16 @@ function conferirCaso(caso: CasoVeiculo, discreto = false) {
     expect(within(linha).getByText(l.nome)).toBeTruthy();
     expect(within(linha).getByText(l.detalhe)).toBeTruthy();
     if (l.valor !== undefined) expect(within(linha).getByText(l.valor)).toBeTruthy();
-    if (l.selo !== undefined) expect(within(linha).getByText(l.selo)).toBeTruthy();
+    if (l.selo !== undefined) {
+      const dono = nomeDoSeloEsperado(l);
+      expect(within(dono ? screen.getByLabelText(dono) : linha).getByText(l.selo)).toBeTruthy();
+    }
   }
 
   if (caso.vazio) {
-    // Só lê: as frases da web que mandam usar as abas ou «o botão acima» não aparecem.
-    const vazio = caso.vazioNativa ?? caso.vazio;
-    expect(screen.getByText(vazio.mensagem)).toBeTruthy();
-    if (vazio.sub) expect(screen.getByText(vazio.sub)).toBeTruthy();
-    expect(screen.queryByText(/abas acima|botão acima/)).toBeNull();
+    // Desde a P8c há «+» e abas que registam: as frases são as da web, inteiras.
+    expect(screen.getByText(caso.vazio.mensagem)).toBeTruthy();
+    expect(screen.getByText(caso.vazio.sub)).toBeTruthy();
   } else {
     expect(screen.queryByText(/^Nenhum/)).toBeNull();
   }
@@ -238,28 +256,52 @@ describe("EcraVeiculo: estrutura", () => {
     );
   });
 
-  it("não tem nenhum botão que escreva: nem «+», nem marcar paga, nem locais, nem Editar", async () => {
+  it("locais e fixas ainda não escrevem: só os «+» de três abas e o selo das fixas mexem", async () => {
+    const registar = {
+      resumo: [],
+      cargas: ["Registar abastecimento"],
+      despesas: ["Registar despesa"],
+      fixas: [],
+      km: ["Registar quilometragem"],
+    } as const;
     for (const aba of ["resumo", "cargas", "despesas", "fixas", "km"] as const) {
       carregar({ mes: "2026-07" });
       await render(<EcraVeiculo abaInicial={aba} pedidoDeAba={aba} />);
-      const botoes = screen.queryAllByRole("button").map((b) => b.props.accessibilityLabel);
-      // Só as setas da semana, quando há (aqui estamos na vista Mês: nenhum).
-      expect(botoes).toEqual([]);
-      expect(screen.queryByText(/Registar|Editar|Apagar|Renomear/)).toBeNull();
+      const nomes = screen
+        .queryAllByRole("button")
+        .map((b) => b.props.accessibilityLabel as string);
+      expect(nomes.filter((n) => n.startsWith("Registar"))).toEqual(registar[aba]);
+      // Os botões do selo só existem nas Fixas (duas não pagam sozinhas em julho).
+      expect(nomes.filter((n) => /— (pago|pendente)$/.test(n))).toEqual(
+        aba === "fixas" ? ["Seguro auto — pago", "Lavagem — pendente"] : [],
+      );
+      // Sem criar, editar ou encerrar fixas, nem gerir os locais (P8d).
+      expect(screen.queryByText(/Registar despesa fixa|Renomear|Encerrar/)).toBeNull();
+      expect(screen.queryByPlaceholderText(/Nome \(ex\./)).toBeNull();
     }
   });
 
-  it("tocar numa linha ou no selo não faz nada", async () => {
+  it("tocar na linha de uma fixa (fora do selo) não abre menu nem grava", async () => {
     carregar({ mes: "2026-07" });
     await render(<EcraVeiculo abaInicial="fixas" pedidoDeAba="1" />);
-    const linha = screen.getByLabelText(/^Lavagem, /);
-    await fireEvent.press(linha);
-    await fireEvent.press(within(linha).getByText("A pagar"));
+    await fireEvent.press(screen.getByLabelText(/^Lavagem, /));
     expect(screen.queryByText("Editar")).toBeNull();
+    expect(screen.queryByText("Apagar")).toBeNull();
     expect(gravarPatch).not.toHaveBeenCalled();
+    expect(gravarValor).not.toHaveBeenCalled();
   });
 
-  it("nada grava: nem pela caixa de saída nem pelo Firebase, em nenhuma aba", async () => {
+  it("as fixas em débito automático só mostram o estado: o selo não é botão", async () => {
+    carregar({ mes: "2026-07" });
+    await render(<EcraVeiculo abaInicial="fixas" pedidoDeAba="1" />);
+    expect(screen.queryByRole("button", { name: /^Leasing/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Portagem mensal/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Lavagem — pendente" })).toBeTruthy();
+    // O selo de uma fixa automática vai no bloco lido da própria linha.
+    expect(screen.getByLabelText(/^Leasing, .*, pago$/)).toBeTruthy();
+  });
+
+  it("abrir as cinco abas não grava nada", async () => {
     for (const aba of ["resumo", "cargas", "despesas", "fixas", "km"] as const) {
       carregar({ mes: "2026-07" });
       await render(<EcraVeiculo abaInicial={aba} pedidoDeAba={aba} />);

@@ -1,24 +1,42 @@
-// Aba Km do Veículo: os registos de quilometragem do mês (cada um é uma entrada do mês, não uma
-// leitura do conta-quilómetros). Só leitura; os km levam o separador de milhares do português.
+// Aba Km do Veículo: o «+» (abre a folha de km) e os registos de quilometragem do mês, com Editar e
+// Apagar (cada um é uma entrada do mês, não uma leitura do conta-quilómetros). Os km levam o
+// separador de milhares do português.
 import { View } from "react-native";
-import { Gauge } from "lucide-react-native";
+import { Gauge, Plus } from "lucide-react-native";
 import {
   TITULO_SECAO,
   type LinhaVeiculo,
   type Vazio,
 } from "@partilhado/utils/tvde-e-veiculo/textosVeiculo";
-import { espaco } from "../../tema";
+import Botao from "../../componentes/Botao";
+import { espaco, useTema } from "../../tema";
 import CabecalhoSecao from "../CabecalhoSecao";
-import ListaVeiculo from "./ListaVeiculo";
+import ListaVeiculo, { type AcoesDaLista } from "./ListaVeiculo";
 
-export default function SecaoKm(props: {
+export default function SecaoKm({
+  aoNovo,
+  ...props
+}: {
   linhas: LinhaVeiculo[];
   vazio: Vazio;
   carregado: boolean;
+  acoes: AcoesDaLista;
+  aoNovo: () => void;
 }) {
+  const tema = useTema();
   return (
     <View style={{ gap: espaco.bloco }}>
-      <CabecalhoSecao titulo={TITULO_SECAO.km} />
+      <CabecalhoSecao titulo={TITULO_SECAO.km}>
+        <Botao
+          variante="secundario"
+          tamanho="pequeno"
+          soIcone
+          accessibilityLabel="Registar quilometragem"
+          aoTocar={aoNovo}
+        >
+          <Plus size={18} color={tema.texto} />
+        </Botao>
+      </CabecalhoSecao>
       <ListaVeiculo {...props} Icone={Gauge} />
     </View>
   );

@@ -14,6 +14,8 @@ type PropsComuns = {
   extra?: ReactNode;
   /** Fio fino por cima: para todos os itens menos o 1.º. */
   fio?: boolean;
+  /** O que o leitor de ecrã diz da linha, quando o nome e o valor não chegam (o detalhe também). */
+  rotuloLido?: string;
 };
 
 /** Ou a linha só se lê (sem handlers), ou abre o menu e os DOIS handlers são obrigatórios: assim
@@ -22,14 +24,15 @@ type Props = PropsComuns &
   (
     | {
         somenteLeitura: true;
-        /** O que o leitor de ecrã diz (a linha inteira, selo incluído). */
-        rotuloLido?: string;
+        /** O `extra` é um botão (marcar como paga): fica fora do bloco lido da linha, que então
+         *  não o inclui, para o leitor de ecrã o poder focar e tocar. */
+        extraTocavel?: boolean;
         aoEditar?: never;
         aoExcluir?: never;
       }
     | {
         somenteLeitura?: false;
-        rotuloLido?: never;
+        extraTocavel?: never;
         aoEditar: () => void;
         aoExcluir: () => void;
       }
@@ -40,9 +43,10 @@ type Props = PropsComuns &
  *  da área tocável: é para o selo Pago ou Pendente das fixas, um controlo já dedicado.
  *  Sem irmãos seletores como no CSS, o fio entre itens pede-se com `fio` (todos menos o 1.º).
  *
- *  `somenteLeitura` (P8a, o ecrã Veículo antes de ter escrita): a linha só se lê. Não é tocável,
- *  não abre menu nenhum e o leitor de ecrã diz `rotuloLido` (a linha inteira, com o selo `extra`
- *  incluído) ou, sem ele, o nome e o valor. */
+ *  `somenteLeitura` (P8a): a linha só se lê. Não é tocável, não abre menu nenhum e o leitor de
+ *  ecrã diz `rotuloLido` (a linha inteira, com o selo `extra` incluído) ou, sem ele, o nome e o
+ *  valor. Com `extraTocavel` (P8c, as fixas do Veículo) o `extra` é um botão e fica fora do bloco
+ *  lido. `rotuloLido` também vale na linha com menu (o nome acessível do botão da linha). */
 export default function ItemComMenu(props: Props) {
   const { nome, detalhe, valor, extra, fio = false } = props;
   const tema = useTema();
@@ -77,11 +81,14 @@ export default function ItemComMenu(props: Props) {
     gap: letraGrande ? 2 : 10,
   } as const;
 
+  const rotulo = props.rotuloLido ?? (valor !== undefined ? `${nome}, ${valor}` : nome);
+
   if (props.somenteLeitura) {
+    const tocavel = props.extraTocavel === true;
     return (
       <View
-        accessible
-        accessibilityLabel={props.rotuloLido ?? (valor !== undefined ? `${nome}, ${valor}` : nome)}
+        accessible={!tocavel}
+        accessibilityLabel={tocavel ? undefined : rotulo}
         style={{
           flexDirection: "row",
           alignItems: "center",
@@ -91,7 +98,13 @@ export default function ItemComMenu(props: Props) {
           borderTopColor: tema.separador,
         }}
       >
-        <View style={estiloLinha}>{texto}</View>
+        <View
+          accessible={tocavel}
+          accessibilityLabel={tocavel ? rotulo : undefined}
+          style={estiloLinha}
+        >
+          {texto}
+        </View>
         {extra}
       </View>
     );
@@ -110,7 +123,7 @@ export default function ItemComMenu(props: Props) {
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={valor !== undefined ? `${nome}, ${valor}` : nome}
+        accessibilityLabel={rotulo}
         accessibilityHint="Abre as ações"
         onPress={() => setMenuAberto(true)}
         style={estiloLinha}

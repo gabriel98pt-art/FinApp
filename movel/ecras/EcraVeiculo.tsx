@@ -1,15 +1,19 @@
-// Veículo (P8a, SÓ LEITURA): porte de `pages/Veiculo.tsx` para o mês do cabeçalho. Quatro quadros
-// (Gasto do mês, Abastecimentos, Despesas, Km no mês), as 5 abas (Resumo, Abastecimentos,
-// Despesas, Fixas, Km) e, nos Abastecimentos, Mês ou Semana. Não há nenhum botão que escreva (nem o
-// «+», nem marcar paga, nem locais, nem mover): registar um abastecimento ou uma despesa continua a
-// ser pelo «+» da barra de abas (P4f). Os números e os textos vêm de `textosVeiculo` (lógica pura,
-// provada contra a web em `testes/casosVeiculo.ts`); aqui só se desenha. Com `cfg.showVeiculo`
-// desligado vai para o Início, como a web (`RotaVeiculo`).
-import { useState } from "react";
+// Veículo (P8a e P8c): porte de `pages/Veiculo.tsx` para o mês do cabeçalho. Quatro quadros (Gasto do
+// mês, Abastecimentos, Despesas, Km no mês), as 5 abas (Resumo, Abastecimentos, Despesas, Fixas, Km)
+// e, nos Abastecimentos, Mês ou Semana. Desde a P8c GRAVA: o «+» de Abastecimentos e Despesas abre o
+// registo rápido (pelo `uiStore`, como a web) e o de Km a folha de km; cada abastecimento, despesa e
+// km abre Editar e Apagar; e o selo de uma fixa marca e desmarca como paga. Ainda NÃO escrevem (P8d):
+// criar, editar e encerrar fixas, os locais de abastecimento. Os números e os textos vêm de
+// `textosVeiculo` (lógica pura, provada contra a web em `testes/casosVeiculo.ts`); a escrita, de
+// `registo/registarVeiculo.ts`. Com `cfg.showVeiculo` desligado vai para o Início, como a web
+// (`RotaVeiculo`).
+import { useRef, useState } from "react";
 import { Redirect } from "expo-router";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
+import { useUiStore } from "@partilhado/stores/uiStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
+import type { Id } from "@partilhado/types";
 import { indiceDaSemana, semanasDoMes } from "@partilhado/utils/datas-e-semanas/semanas";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { hojeIso, mesAtual } from "@partilhado/utils/lancamentos/calculos";
@@ -17,7 +21,7 @@ import {
   ABAS_VEICULO,
   kpisDoVeiculo,
   linhasDoVeiculo,
-  vazioParaLeitura,
+  type LinhaVeiculo,
   type AbaVeiculo,
   type VisaoCargas,
 } from "@partilhado/utils/tvde-e-veiculo/textosVeiculo";
@@ -25,6 +29,15 @@ import AvisoDados from "../componentes/AvisoDados";
 import Pagina from "../componentes/Pagina";
 import { Kpis } from "../componentes/QuadroResumo";
 import Segmentado from "../componentes/Segmentado";
+import {
+  alternarPagoComAviso,
+  excluirCarga,
+  excluirDespesaVeiculo,
+  excluirKm,
+} from "../registo/acoesVeiculo";
+import FolhaAbastecimento from "./veiculo/FolhaAbastecimento";
+import FolhaDespesaVeiculo from "./veiculo/FolhaDespesaVeiculo";
+import FolhaKm from "./veiculo/FolhaKm";
 import SecaoAbastecimentos from "./veiculo/SecaoAbastecimentos";
 import SecaoDespesasVeiculo from "./veiculo/SecaoDespesasVeiculo";
 import SecaoFixasVeiculo from "./veiculo/SecaoFixasVeiculo";
@@ -107,8 +120,43 @@ function ConteudoVeiculo({
     semana,
     formatadores: formatadoresDoVeiculo(moeda, cfg.modoDiscreto),
   });
-  // A nativa só lê: sem as frases da web que mandam usar as abas ou «o botão acima».
-  const secao = { linhas, vazio: vazioParaLeitura(vazio), carregado };
+
+  // A folha aberta: editar um abastecimento, uma despesa ou um km, ou registar um km (`id` nulo).
+  // Uma folha de cada vez; o menu da linha já saiu quando a ação corre.
+  const [folha, setFolha] = useState<{ tipo: "carga" | "despesa" | "km"; id: Id | null } | null>(
+    null,
+  );
+  const fecharFolha = () => setFolha(null);
+  // Marcar ou desmarcar uma fixa: um pedido de cada vez (dois espelhos contariam duas vezes). A ref
+  // fecha a porta já no primeiro toque; o estado desliga o selo.
+  const alternando = useRef(false);
+  const [alternarEmCurso, setAlternarEmCurso] = useState(false);
+  const acoes = {
+    aoEditar: (l: LinhaVeiculo) => {
+      if (l.tipo === "carga" || l.tipo === "despesa" || l.tipo === "km")
+        setFolha({ tipo: l.tipo, id: l.id });
+    },
+    aoApagar: (l: LinhaVeiculo) => {
+      if (l.tipo === "carga") void excluirCarga(l.id);
+      else if (l.tipo === "despesa") void excluirDespesaVeiculo(l.id);
+      else if (l.tipo === "km") void excluirKm(l.id);
+    },
+    aoAlternarPago: (l: LinhaVeiculo) => {
+      if (alternando.current) return;
+      alternando.current = true;
+      setAlternarEmCurso(true);
+      void alternarPagoComAviso(l.id, mes).finally(() => {
+        alternando.current = false;
+        setAlternarEmCurso(false);
+      });
+    },
+    // Com a lista por carregar ou com erro pode estar incompleta: não se marca nem se desmarca.
+    podeAlternar: carregado && !erro,
+    alternarEmCurso,
+  };
+  const secao = { linhas, vazio, carregado, acoes };
+  const novoRegisto = (tipo: "carga" | "despesaVeiculo") =>
+    useUiStore.getState().abrirRegistro(tipo);
 
   return (
     <Pagina titulo="Veículo" style={{ paddingBottom: recuo }}>
@@ -128,11 +176,32 @@ function ConteudoVeiculo({
           semanaIdx={Math.min(semanaIdx, semanas.length - 1)}
           aoMudarSemana={setSemanaIdx}
           locais={cfg.locaisCarregamento}
+          aoNovo={() => novoRegisto("carga")}
         />
       )}
-      {aba === "despesas" && <SecaoDespesasVeiculo {...secao} />}
+      {aba === "despesas" && (
+        <SecaoDespesasVeiculo {...secao} aoNovo={() => novoRegisto("despesaVeiculo")} />
+      )}
       {aba === "fixas" && <SecaoFixasVeiculo {...secao} />}
-      {aba === "km" && <SecaoKm {...secao} />}
+      {aba === "km" && <SecaoKm {...secao} aoNovo={() => setFolha({ tipo: "km", id: null })} />}
+      <FolhaAbastecimento
+        aberta={folha?.tipo === "carga"}
+        editandoId={folha?.tipo === "carga" ? folha.id : null}
+        aoFechar={fecharFolha}
+        aoPedirApagar={(id) => void excluirCarga(id)}
+      />
+      <FolhaDespesaVeiculo
+        aberta={folha?.tipo === "despesa"}
+        editandoId={folha?.tipo === "despesa" ? folha.id : null}
+        aoFechar={fecharFolha}
+        aoPedirApagar={(id) => void excluirDespesaVeiculo(id)}
+      />
+      <FolhaKm
+        aberta={folha?.tipo === "km"}
+        editandoId={folha?.tipo === "km" ? folha.id : null}
+        aoFechar={fecharFolha}
+        aoPedirApagar={(id) => void excluirKm(id)}
+      />
     </Pagina>
   );
 }
