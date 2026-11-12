@@ -25,7 +25,8 @@ jest.mock("./BottomSheet", () => {
   return {
     __esModule: true,
     default: (p: { aberta: boolean; children: unknown; aoFicarFechada?: () => void }) => {
-      aoFicarFechada = p.aoFicarFechada;
+      // Só a «Minha conta» tem `aoFicarFechada` (a folha da senha também usa a BottomSheet).
+      if (p.aoFicarFechada) aoFicarFechada = p.aoFicarFechada;
       return p.aberta ? <View>{p.children as never}</View> : null;
     },
   };
@@ -55,11 +56,11 @@ describe("BotaoPerfil", () => {
     expect(screen.getByLabelText("Perfil de Ana")).toHaveStyle({ width: 44, height: 44 });
   });
 
-  it("a folha mostra o nome e o e-mail", async () => {
+  it("a folha mostra o nome (no campo, para o mudar) e o e-mail", async () => {
     await render(<BotaoPerfil />);
     await fireEvent.press(screen.getByLabelText("Perfil de Ana"));
     expect(screen.getByText("ana@exemplo.pt")).toBeTruthy();
-    expect(screen.getByText("Ana")).toBeTruthy();
+    expect(screen.getByDisplayValue("Ana")).toBeTruthy();
   });
 
   it("sair pergunta primeiro, só depois de a folha fechar, e sai se confirmar", async () => {

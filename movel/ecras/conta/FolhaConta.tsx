@@ -1,0 +1,152 @@
+// «Minha conta» (P9g), porte de `pages/conta/FolhaConta.tsx`: a foto (escolher, trocar, apagar), o
+// nome (opcional), o e-mail (só leitura), «Trocar senha» e «Sair». «Apagar a conta» fica para a P9i.
+// Nenhum botão primário: são todos neutros, e vermelho só em «Apagar foto» (apaga um dado).
+//
+// Quem a abre (`BotaoPerfil`) trata de «Sair» e «Trocar senha»: ambos fecham esta folha e só
+// abrem o que vem a seguir (o alerta, a folha da senha) quando ela sair de vez (`aoFicarFechada`).
+// O campo do nome recomeça, em cada abertura, com o nome guardado. Cada controlo faz um pedido de
+// cada vez. A foto não cresce com a letra do sistema (o círculo é fixo, ver `Avatar`); a folha passa
+// a `grande` (rola) com letra muito grande.
+import { useState } from "react";
+import { Keyboard, Pressable, Text, View } from "react-native";
+import { useAuthStore } from "@partilhado/stores/authStore";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { NOME_MAX, nomeLimpo } from "@partilhado/utils/dados/perfil";
+import Avatar from "../../componentes/Avatar";
+import Botao from "../../componentes/Botao";
+import BottomSheet from "../../componentes/BottomSheet";
+import CampoTexto from "../../componentes/CampoTexto";
+import { useLetraGrande } from "../../componentes/useLetraGrande";
+import { dizer, uidAtual } from "../../registo/acoesVeiculo";
+import { apagarFotoComAviso, escolherEGuardarFoto } from "../../registo/acoesConta";
+import { guardarNome } from "../../registo/registarConta";
+import { espaco, letra, useTema } from "../../tema";
+import { usePedidoUnico } from "../tvde/usePedidoUnico";
+
+export default function FolhaConta({
+  aberta,
+  aoFechar,
+  aoTrocarSenha,
+  aoSair,
+  aoFicarFechada,
+}: {
+  aberta: boolean;
+  aoFechar: () => void;
+  aoTrocarSenha: () => void;
+  aoSair: () => void;
+  aoFicarFechada?: () => void;
+}) {
+  const tema = useTema();
+  const letraGrande = useLetraGrande();
+  const email = useAuthStore((s) => s.sessao?.email);
+  const nomeGuardado = useCfgStore((s) => s.cfg.nome);
+  const foto = useCfgStore((s) => s.cfg.foto);
+  const [nome, setNome] = useState(nomeGuardado);
+  const escolher = usePedidoUnico();
+  const apagar = usePedidoUnico();
+  const guardar = usePedidoUnico();
+
+  // Cada abertura recomeça com o nome que está guardado ("ajustar estado durante o render").
+  const [abertaAntes, setAbertaAntes] = useState(false);
+  if (aberta !== abertaAntes) {
+    setAbertaAntes(aberta);
+    if (aberta) setNome(nomeGuardado);
+  }
+
+  async function guardarOMeuNome() {
+    const uid = uidAtual();
+    if (!uid) return;
+    const r = await guardar.correr(() => guardarNome(uid, nome));
+    if (!r) return;
+    dizer(r);
+    // O campo fica com o nome já limpo (como a web); numa recusa o texto fica para corrigir.
+    if (r.estado === "pedido" || r.estado === "guardado") setNome(nomeLimpo(nome));
+  }
+
+  const nomeAlterado = nomeLimpo(nome) !== nomeGuardado;
+  const direcao = letraGrande ? "column" : "row";
+
+  return (
+    <BottomSheet
+      aberta={aberta}
+      aoFechar={aoFechar}
+      titulo="Minha conta"
+      tamanho={letraGrande ? "grande" : "conteudo"}
+      aoFicarFechada={aoFicarFechada}
+    >
+      <Pressable
+        accessible={false}
+        onPress={Keyboard.dismiss}
+        style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
+      >
+        <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.margem }}>
+          <Avatar foto={foto} nome={nomeGuardado} email={email} tamanho={72} />
+          <View style={{ flexShrink: 1, gap: espaco.medio, alignItems: "flex-start" }}>
+            <Botao
+              variante="neutro"
+              tamanho="pequeno"
+              desativado={escolher.emCurso}
+              aoTocar={() => void escolher.correr(escolherEGuardarFoto)}
+            >
+              {escolher.emCurso ? "A processar…" : foto ? "Trocar foto" : "Escolher foto"}
+            </Botao>
+            {foto ? (
+              <Botao
+                variante="perigo"
+                tamanho="pequeno"
+                desativado={apagar.emCurso}
+                aoTocar={() => void apagar.correr(apagarFotoComAviso)}
+              >
+                Apagar foto
+              </Botao>
+            ) : null}
+          </View>
+        </View>
+
+        <View
+          style={{
+            flexDirection: direcao,
+            alignItems: letraGrande ? "stretch" : "flex-end",
+            gap: espaco.medio,
+          }}
+        >
+          <View style={{ flex: letraGrande ? undefined : 1 }}>
+            <CampoTexto
+              rotulo="Nome (opcional)"
+              placeholder="Como quer ser chamado"
+              value={nome}
+              onChangeText={setNome}
+              maxLength={NOME_MAX}
+              autoComplete="name"
+              editable={!guardar.emCurso}
+            />
+          </View>
+          <Botao
+            variante="neutro"
+            tamanho="pequeno"
+            desativado={guardar.emCurso || !nomeAlterado}
+            aoTocar={() => void guardarOMeuNome()}
+          >
+            Guardar
+          </Botao>
+        </View>
+
+        <View style={{ gap: espaco.rotulo }}>
+          <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>E-mail</Text>
+          <Text selectable style={{ color: tema.texto, fontSize: letra.titulo }}>
+            {email ?? "—"}
+          </Text>
+        </View>
+
+        <View style={{ flexDirection: direcao, gap: espaco.medio }}>
+          <Botao variante="neutro" aoTocar={aoTrocarSenha}>
+            Trocar senha
+          </Botao>
+          <Botao variante="neutro" aoTocar={aoSair}>
+            Sair
+          </Botao>
+        </View>
+      </Pressable>
+    </BottomSheet>
+  );
+}

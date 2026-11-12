@@ -10,7 +10,17 @@ export default function CampoTexto({
   ...props
 }: { rotulo: string; rotuloOculto?: boolean } & Pick<
   TextInputProps,
-  "value" | "onChangeText" | "editable" | "maxLength" | "keyboardType" | "placeholder"
+  | "value"
+  | "onChangeText"
+  | "editable"
+  | "maxLength"
+  | "keyboardType"
+  | "placeholder"
+  // Nome e senhas (P9g): o sistema sugere e preenche pelo `autoComplete` e `textContentType`.
+  | "autoComplete"
+  | "textContentType"
+  | "secureTextEntry"
+  | "autoCapitalize"
 >) {
   const tema = useTema();
   return (
