@@ -17,6 +17,8 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 - O extrato deixa de oferecer «Ver em Veículo» quando o Veículo está desligado nas definições (levava ao Início). Nos ecrãs só de leitura, o Resumo vazio deixou de dizer «Use as abas acima para registar…» e as Despesas vazias de dizer «registe com o botão acima».
 - Arrumação: a linha com menu (`ItemComMenu`) ou é só de leitura, sem ações, ou tem Editar e Apagar obrigatórios; e dois textos soltos passaram a usar o tamanho de linha do tema.
 
+---
+
 ## 12/11/2026 (app nativa: fase P8a, Veículo só leitura; correções da revisão da P7e)
 
 - A aba Veículo da app nativa deixa de dizer «Em breve». Mostra, para o mês do cabeçalho, os 4 quadros (gasto do mês, abastecimentos, despesas e km), as 5 abas (Resumo, Abastecimentos, Despesas, Fixas e Km), Mês ou Semana nos abastecimentos, a nota do tipo de veículo, os locais de abastecimento e as fixas com o selo Pago ou A pagar. Só lê: não há botões que gravem (registar continua pelo «+» da barra). As frases dos ecrãs vazios são as da web.
