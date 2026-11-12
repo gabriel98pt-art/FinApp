@@ -21,6 +21,8 @@ export default function CampoTexto({
   | "textContentType"
   | "secureTextEntry"
   | "autoCapitalize"
+  // Gravar ao sair do campo (P9f, os dias da fatura): `onEndEditing` dispara ao fechar o teclado.
+  | "onEndEditing"
 >) {
   const tema = useTema();
   return (
