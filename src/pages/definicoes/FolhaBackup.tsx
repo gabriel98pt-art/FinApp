@@ -10,6 +10,7 @@ import {
 } from "../../services/backupService";
 import { mostrarToast } from "../../stores/toastStore";
 import { mensagemDeErroDados } from "../../utils/dados/erroDados";
+import { descreverResumo } from "../../utils/dados/resumoBackup";
 import styles from "../Definicoes.module.css";
 
 /** Estado da restauração dentro da folha. O arquivo é lido e validado LOGO
@@ -29,24 +30,6 @@ function lerComoTexto(ficheiro: File): Promise<string> {
     leitor.onerror = () => reject(leitor.error ?? new Error("Falha ao ler o ficheiro."));
     leitor.readAsText(ficheiro);
   });
-}
-
-function plural(n: number, um: string, varios: string) {
-  return `${n} ${n === 1 ? um : varios}`;
-}
-
-/** "Backup de 12 de agosto de 2026, 10:00. 7 lançamentos, 2 contas, …" */
-function descreverResumo(resumo: ResumoBackup): { titulo: string; detalhe: string } {
-  const titulo = resumo.exportadoEm
-    ? `Backup de ${new Date(resumo.exportadoEm).toLocaleString("pt-BR", {
-        dateStyle: "long",
-        timeStyle: "short",
-      })}`
-    : "Backup sem data de exportação";
-  const partes = [plural(resumo.totalLancamentos, "lançamento", "lançamentos")];
-  if (resumo.contas !== null) partes.push(plural(resumo.contas, "conta", "contas"));
-  if (resumo.categorias !== null) partes.push(plural(resumo.categorias, "categoria", "categorias"));
-  return { titulo, detalhe: partes.join(" · ") };
 }
 
 /** Exportar/importar o backup completo da conta (JSON de `fin_v5` inteiro),
