@@ -39,7 +39,10 @@ export default function ListaVeiculo({
     );
   }
   return (
-    <View style={[estiloVidro(tema), { paddingHorizontal: espaco.lista, paddingVertical: 2 }]}>
+    <View
+      testID="lista-veiculo"
+      style={[estiloVidro(tema), { paddingHorizontal: espaco.lista, paddingVertical: 2 }]}
+    >
       {linhas.map((l, i) => (
         <ItemComMenu
           key={l.id}

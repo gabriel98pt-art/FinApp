@@ -97,20 +97,30 @@ function rotuloEsperado(l: LinhaEsperada): string {
   return [l.nome, l.detalhe, l.valor, selo].filter(Boolean).join(", ");
 }
 
-/** Os nomes acessíveis de todas as linhas da lista, pela ordem em que estão no ecrã. */
-function rotulosDasLinhas(esperados: Set<string>): string[] {
-  const achados: string[] = [];
-  const andar = (no: unknown) => {
-    if (!no || typeof no !== "object") return;
-    const n = no as {
-      props?: { accessibilityLabel?: string };
-      children?: unknown[] | null;
-    };
-    const rotulo = n.props?.accessibilityLabel;
-    if (rotulo !== undefined && esperados.has(rotulo)) achados.push(rotulo);
-    n.children?.forEach(andar);
+/** Os nomes acessíveis de TODAS as linhas da lista (`ListaVeiculo`), pela ordem em que estão no
+ *  ecrã. Não filtra pelo que se espera: uma linha a mais (a fixa que já terminou, a que ainda não
+ *  começou) tem de aparecer aqui para o teste a apanhar. Sem lista (estado vazio), nenhuma. */
+function rotulosDasLinhas(): string[] {
+  type No = {
+    props?: { accessibilityLabel?: string; testID?: string };
+    children?: unknown[] | null;
   };
-  andar(screen.toJSON());
+  const achados: string[] = [];
+  const linhas = (no: unknown) => {
+    const n = no as No | string | null;
+    if (!n || typeof n !== "object") return;
+    const rotulo = n.props?.accessibilityLabel;
+    // Uma linha é um bloco com nome acessível: o que está por dentro já faz parte dela.
+    if (rotulo !== undefined) return void achados.push(rotulo);
+    n.children?.forEach(linhas);
+  };
+  const procurar = (no: unknown): void => {
+    const n = no as No | string | null;
+    if (!n || typeof n !== "object") return;
+    if (n.props?.testID === "lista-veiculo") return n.children?.forEach(linhas);
+    n.children?.forEach(procurar);
+  };
+  procurar(screen.toJSON());
   return achados;
 }
 
@@ -139,13 +149,11 @@ function conferirCaso(caso: CasoVeiculo, discreto = false) {
   const esperados = caso.linhas.map((l) => rotuloEsperado(l));
   if (discreto) {
     // O leitor de ecrã nunca diz um valor em euros: só «valor oculto».
-    const lidos = rotulosDasLinhas(
-      new Set(esperados.map((e) => e.replace(/••••/g, "valor oculto"))),
-    );
-    expect(lidos).toHaveLength(caso.linhas.length);
+    const lidos = rotulosDasLinhas();
+    expect(lidos).toEqual(esperados.map((e) => e.replace(/••••/g, "valor oculto")));
     for (const l of lidos) expect(l).not.toContain("€");
   } else {
-    expect(rotulosDasLinhas(new Set(esperados))).toEqual(esperados);
+    expect(rotulosDasLinhas()).toEqual(esperados);
   }
   for (const l of caso.linhas) {
     const linha = screen.getByLabelText(
