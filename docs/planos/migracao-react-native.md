@@ -71,6 +71,7 @@ Esforço: P pequeno, M médio, G grande. Cada fase passa pelo revisor, pelas 4 v
   - Depende de: P5.
 - **P7 Planeamento e Análise com Copiloto (G).** Planejamento, metas, orçamento, os gráficos da Análise em SVG, o Copiloto local e o Copiloto com IA (endereço completo da Vercel; a função não verifica a origem do pedido [V: `api/copiloto-ia.ts`]).
   - **P7a** Análise SÓ LEITURA: anel da taxa, receitas vs despesas, o mês vs a média, gasto por semana, categorias e maiores gastos, em SVG com o `react-native-svg` (sem biblioteca de gráficos). **FEITA (12/11/2026), ver `docs/movel.md`.**
+  - **P7b** Planeamento: abas Orçamento e Metas SÓ LEITURA (os 4 KPIs de cada uma, tetos por categoria, meta, fundos e o resumo de 12 meses). **FEITA (12/11/2026), ver `docs/movel.md`.** Falta a P7c (escrever tetos, total, fundos e contribuir) e o Copiloto.
   - Feito quando: os indicadores conferem com a web; a IA responde no iPhone; sem rede aparece uma mensagem clara.
   - Depende de: P3.
 - **P8 TVDE e Veículo (G).** `Veiculo.tsx` (1312 linhas) e `Tvde.tsx` (771), partidos em ecrãs e folhas.

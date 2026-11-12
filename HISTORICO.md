@@ -9,6 +9,18 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P7b, Orçamento e Metas só leitura; correções da P7a)
+
+- As abas Orçamento e Metas do Planeamento da app nativa deixaram de ser «Em breve» e o Planeamento passa a abrir no Orçamento, como a web. Só de leitura: não há botões para definir tetos, registar fundos ou contribuir (isso é a próxima fase).
+- Orçamento: os quatro números do plano (total, o que resta, percentagem usada, valor por dia), o aviso quando os tetos passam do total e a lista por categoria com a barra (vermelha só se estourou) e o selo «Estourou» ou «Perto do limite».
+- Metas: os quatro números da poupança, o cartão do mês com o selo (Atingido, Não atingido, Ainda não começou, Na meta, Fora da meta), os fundos com a barra, o que falta e quanto é preciso por mês, e o resumo dos últimos 12 meses em grelha. Se algum dado não sincronizou, aparece o aviso.
+- No modo discreto todos os valores em euros aparecem como «••••» e o leitor de ecrã diz «valor oculto»; as percentagens, as barras e os selos continuam visíveis. A web desfoca menos coisas: a diferença ficou anotada nas pendências.
+- As contas e os textos são os mesmos da web: as peças que a web fazia dentro da página passaram para um ficheiro partilhado com testes, sem mexer na web.
+- Correções da P7a: a importação lê logo no início se o envio ainda está na fila (fecha uma corrida rara ao limpar a revisão sozinha); o gráfico de linhas da Análise ganhou folga para o ponto do último mês não ser cortado; e ficou escrito que as barras do gasto por semana ficam visíveis no modo discreto (a web desfoca-as).
+- Provado em testes (dezassete casos com conta inventada e números escritos à mão, iguais na lógica, na web e na app) e no simulador com a conta de teste, em claro e em escuro e com o modo discreto: mais de 20 números do ecrã iguais aos do código partilhado. Os dados de teste foram apagados e a conta ficou igual ao início. Não foi instalado no iPhone (limite de 3 apps da conta gratuita).
+
+---
+
 ## 12/11/2026 (app nativa: fase P7a, Análise só leitura)
 
 - A aba Análise da app nativa deixou de ser «Em breve»: mostra, para o mês do cabeçalho, o anel da taxa de poupança, receitas contra despesas (gráfico de linhas, a partir de 2 meses), o mês contra a sua média, o gasto por semana, as categorias mês a mês e os maiores gastos, com a escolha de 3, 6 ou 12 meses. É só de leitura: nada grava.

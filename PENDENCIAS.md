@@ -9,6 +9,20 @@ Entrada mais recente no topo.
 
 ---
 
+## Planeamento na app nativa: o que fica (12/11/2026)
+
+**Vindo da P7b (Orçamento e Metas só leitura):**
+
+- **A web não usa `textosPlaneamento`.** `utils/planeamento/textosPlaneamento.ts` copia o que `pages/Planejamento.tsx`, `components/OrcamentoCard.tsx` e `components/ResumoAnual.tsx` fazem dentro do JSX (resumo do orçamento e valor por dia, o aviso do total, o selo e a barra de cada categoria, o selo da meta, a projeção dos fundos, as células e o rodapé do resumo, o título dos fundos). A web mantém as suas cópias; passar a usar estas é um passo à parte (menos código repetido). Os casos de `testes/casosPlaneamento.ts` provam que os dois dão o mesmo.
+- **Modo discreto: diferença para a web (decisão do advisor, mais privada).** A web desfoca só as linhas do orçamento (gasto / teto), as células do resumo e o rodapé; os KPIs, o cartão da meta, os fundos, o aviso do total e a projeção ficam nítidos. A nativa mostra `••••` (e o leitor de ecrã diz «valor oculto») em todos os euros, e deixa à vista as percentagens, as barras, os selos e as datas. Se o Gabriel preferir a paridade exata, é preciso desfocar menos na nativa (`SecaoMetas.tsx`, `SecaoOrcamento.tsx` e `semEuros` nos KPIs) ou desfocar mais na web.
+- **Detalhes dos KPIs no modo discreto:** o detalhe de um KPI em euros («30 dias no mês», «planeado por mês», «passou do plano») esconde-se com o valor, como nas outras páginas da nativa. Um KPI sem euros (percentagem, «—», «Definir») mostra-se inteiro.
+- **«Em falta» sem negrito:** na web o valor de «Em falta: X» e o do rodapé do resumo vão a negrito; na nativa o «Em falta» é uma linha só, na cor suave. Só estética.
+- **Meses futuros no resumo:** a aba Metas nunca os mostra (a janela termina no mês de hoje); só o Início da web, com a janela ancorada no mês do seletor. O componente da nativa já aceita `ate` e está provado nos testes.
+- **Só leitura até à P7c:** definir ou editar um teto, o total mensal, registar um fundo, contribuir e apagar. O toque nas linhas do orçamento e no KPI «Definir» liga-se lá. `contribuirFundo` fica fora da fila (pede rede, `runTransaction`).
+- **Por provar com toques** (Simulator.app não corre aqui): rolagem pelo gesto e letra grande do sistema. iPhone: não instalado (conta gratuita, no máximo 3 apps).
+
+---
+
 ## Análise na app nativa: o que fica (12/11/2026)
 
 **Vindo da P7a (Análise só leitura):**
