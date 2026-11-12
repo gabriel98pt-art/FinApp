@@ -47,7 +47,11 @@ export default function AnelProgresso({
           transform="rotate(-90 20 20)"
         />
       </Svg>
-      <Text style={{ color: tema.texto, fontSize: letra.micro, fontWeight: "700", ...numeros }}>
+      {/* O anel tem tamanho fixo: o número dentro não cresce com a letra do sistema. */}
+      <Text
+        allowFontScaling={false}
+        style={{ color: tema.texto, fontSize: letra.micro, fontWeight: "700", ...numeros }}
+      >
         {pagas}/{total}
       </Text>
     </View>

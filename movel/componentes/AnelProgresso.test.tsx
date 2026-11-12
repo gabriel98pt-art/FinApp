@@ -41,6 +41,13 @@ describe("AnelProgresso", () => {
     expect(screen.getByText("2/6", { includeHiddenElements: true })).toBeTruthy();
   });
 
+  it("o número não cresce com a letra do sistema (o círculo é fixo)", async () => {
+    await render(<AnelProgresso pagas={2} total={6} quitada={false} />);
+    expect(screen.getByText("2/6", { includeHiddenElements: true }).props.allowFontScaling).toBe(
+      false,
+    );
+  });
+
   it("o traço cobre a fração paga da circunferência", async () => {
     await render(<AnelProgresso pagas={1} total={4} quitada={false} />);
     const [cheio, vazio] = traco();

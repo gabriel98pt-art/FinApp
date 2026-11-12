@@ -26,6 +26,11 @@ describe("AnelTaxa", () => {
     expect(traco).toBeCloseTo(Math.PI * 16, 5);
   });
 
+  it("o número não cresce com a letra do sistema (o anel é fixo)", async () => {
+    await render(<AnelTaxa pct={50} />);
+    expect(screen.getByText("50%").props.allowFontScaling).toBe(false);
+  });
+
   it("taxa negativa: só o trilho e o menos de verdade", async () => {
     await render(<AnelTaxa pct={-15} />);
     expect(screen.getByText("−15%")).toBeTruthy();

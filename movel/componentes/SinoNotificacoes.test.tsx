@@ -95,6 +95,14 @@ describe("SinoNotificacoes", () => {
     expect(irPara).toHaveBeenCalledWith("despesas");
   });
 
+  it("o número do selo não cresce com a letra do sistema (o selo é fixo)", async () => {
+    dados([seguro]);
+    await render(<SinoNotificacoes irPara={jest.fn()} />);
+    expect(screen.getByText("1", { includeHiddenElements: true }).props.allowFontScaling).toBe(
+      false,
+    );
+  });
+
   it("cada tipo leva a um ecrã que existe", () => {
     expect(POR_TIPO.parcela.rota).toBe("cartoes");
     expect(POR_TIPO.fatura.rota).toBe("cartoes");

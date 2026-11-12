@@ -50,7 +50,9 @@ export default function AnelTaxa({ pct }: { pct: number | null }) {
           />
         )}
       </Svg>
+      {/* O anel tem tamanho fixo: o número dentro não cresce com a letra do sistema. */}
       <Text
+        allowFontScaling={false}
         style={{
           color: tema.sobreDegrade,
           fontSize: texto.length > 3 ? letra.titulo : letra.destaque,

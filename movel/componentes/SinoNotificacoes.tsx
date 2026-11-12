@@ -70,7 +70,9 @@ export default function SinoNotificacoes({ irPara }: { irPara: (rota: string) =>
                 justifyContent: "center",
               }}
             >
+              {/* O selo tem tamanho fixo (14): o número dentro não cresce com a letra do sistema. */}
               <Text
+                allowFontScaling={false}
                 style={{ color: tema.fundo, fontSize: letra.micro, fontWeight: "800", ...numeros }}
               >
                 {n}
