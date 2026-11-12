@@ -501,7 +501,7 @@ describe("duas operações seguidas sem rede entram por ordem e nunca se mistura
     expect(noServidor("veiculo/cargas/cE1")).toBeUndefined();
   });
 
-  it("marcar e desmarcar a mesma fixa sem rede chega por ordem e acaba por pagar", async () => {
+  it("marcar e desmarcar a mesma fixa sem rede chega por ordem e acaba sem marca nem espelho", async () => {
     banco.rede = false;
     void registar.alternarPagoFixa("A", "fxA", "2026-07");
     await assentar();

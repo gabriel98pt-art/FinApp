@@ -4,7 +4,7 @@
 //  - na web de verdade (`pages/VeiculoEscritaParidade.test.tsx`: monta a página `Veiculo`, serviços
 //    a sério e só o ponto de escrita simulado);
 //  - na app nativa (`movel/ecras/EcraVeiculoEscrita.test.tsx`, jest, também com os serviços a sério);
-//  - na lógica (`utils/tvde-e-veiculo/casosVeiculoEscrita.test.ts`): as funções puras de
+//  - na lógica (`services/veiculoEscrita.test.ts`): as funções puras de
 //    `montarEdicaoVeiculo.ts` mais os serviços do veículo.
 //
 // Cada pacote esperado está escrito À MÃO, caminho a caminho, em CÊNTIMOS: nunca se obtém chamando as
