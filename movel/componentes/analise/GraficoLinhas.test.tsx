@@ -54,12 +54,16 @@ describe("GraficoLinhas", () => {
     expect(marcadores.map((m) => m.cx)).toEqual([326, 326]);
   });
 
-  it("escala à largura medida, sem esticar (a altura segue a proporção 326 × 110)", async () => {
+  it("escala à largura medida, sem esticar (a altura segue a proporção 326 × 110) e deixa folga para o marcador do último mês", async () => {
     await render(<GraficoLinhas meses={meses} formatar={eur} />);
     const medida = screen.getByLabelText(/^Receitas e despesas de/);
     await fireEvent(medida, "layout", { nativeEvent: { layout: { width: 163, height: 0 } } });
     const [svg] = nos("RNSVGSvgView");
-    expect(svg.bbWidth).toBe(163);
-    expect(svg.bbHeight).toBe(55);
+    // 163 × 55 de desenho mais a folga de 8 unidades do quadro (4 pt) em cada lado.
+    expect(svg.bbWidth).toBe(171);
+    expect(svg.bbHeight).toBe(63);
+    expect(svg.vbWidth).toBe(342);
+    expect(svg.vbHeight).toBe(126);
+    expect(svg.minX).toBe(-8);
   });
 });

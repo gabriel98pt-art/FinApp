@@ -14,6 +14,11 @@ import {
 import { espaco, letra, raio, useTema } from "../../tema";
 
 const LARGURA_ROTULO = 36;
+/** Folga do quadro em volta do desenho, em unidades do quadro: o marcador do último mês (raio 5 mais
+ *  o contorno) fica a meio da borda direita e o Svg nativo corta o que sai do seu retângulo (a web
+ *  usa `overflow: visible`). Compensa-se com margens negativas, por isso o espaço ocupado e a
+ *  posição dos rótulos não mudam. */
+const MARGEM_QUADRO = 8;
 
 /** Receitas e despesas mês a mês (porte de `GraficoLinhas`): duas linhas com área, eixos mínimos
  *  (três linhas de grelha e o nome dos meses). Pede 2 meses ou mais. O desenho usa o mesmo quadro
@@ -31,7 +36,9 @@ export default function GraficoLinhas({
   const id = useId().replace(/:/g, "");
   // Antes da primeira medida usa-se a largura do quadro; `onLayout` acerta-a logo a seguir.
   const [largura, setLargura] = useState(LARGURA_LINHAS);
-  const altura = (largura * ALTURA_LINHAS) / LARGURA_LINHAS;
+  const escala = largura / LARGURA_LINHAS;
+  const altura = ALTURA_LINHAS * escala;
+  const folga = MARGEM_QUADRO * escala;
 
   const receitas = meses.map((m) => m.receitas);
   const despesas = meses.map((m) => m.despesas);
@@ -72,7 +79,12 @@ export default function GraficoLinhas({
         }}
         style={{ marginTop: espaco.bloco }}
       >
-        <Svg width={largura} height={altura} viewBox={`0 0 ${LARGURA_LINHAS} ${ALTURA_LINHAS}`}>
+        <Svg
+          width={largura + 2 * folga}
+          height={altura + 2 * folga}
+          viewBox={`${-MARGEM_QUADRO} ${-MARGEM_QUADRO} ${LARGURA_LINHAS + 2 * MARGEM_QUADRO} ${ALTURA_LINHAS + 2 * MARGEM_QUADRO}`}
+          style={{ margin: -folga }}
+        >
           <Defs>
             {series.map(({ cor, grad }) => (
               <LinearGradient key={grad} id={grad} x1="0" y1="0" x2="0" y2="1">
