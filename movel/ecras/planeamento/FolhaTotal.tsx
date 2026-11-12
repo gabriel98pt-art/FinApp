@@ -26,7 +26,7 @@ import CategoriaBolha from "../../componentes/CategoriaBolha";
 import { numeros } from "../../componentes/base";
 import { MSG_SEM_SESSAO } from "../../registo/registarLancamento";
 import { guardarTotal } from "../../registo/registarOrcamento";
-import { alvo, espaco, letra, raio, useTema } from "../../tema";
+import { alvo, entrelinha, espaco, letra, raio, useTema } from "../../tema";
 import { formatadoresDaAnalise } from "../analise/formatadores";
 import AvisoGuardado from "./AvisoGuardado";
 
@@ -197,7 +197,7 @@ export default function FolhaTotal({
               Já repartido por categoria
             </Text>
             {status.length === 0 ? (
-              <Text style={{ color: tema.textoSuave, fontSize: letra.corpo, lineHeight: 21 }}>
+              <Text style={{ color: tema.textoSuave, fontSize: letra.corpo, lineHeight: entrelinha.corpo }}>
                 Nenhuma categoria com teto ainda — o total fica todo por alocar.
               </Text>
             ) : (

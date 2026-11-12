@@ -28,7 +28,7 @@ import Botao from "../../componentes/Botao";
 import CategoriaBolha from "../../componentes/CategoriaBolha";
 import { Kpis } from "../../componentes/QuadroResumo";
 import { excluirTeto } from "../../registo/acoesOrcamento";
-import { espaco, letra, raio, useTema } from "../../tema";
+import { entrelinha, espaco, letra, raio, useTema } from "../../tema";
 import CartaoAnalise from "../analise/CartaoAnalise";
 import { formatadoresDaAnalise } from "../analise/formatadores";
 import FolhaTeto from "./FolhaTeto";
@@ -104,7 +104,7 @@ export default function SecaoOrcamento() {
             style={{
               color: tema.textoSuave,
               fontSize: letra.corpo,
-              lineHeight: 21,
+              lineHeight: entrelinha.corpo,
               paddingVertical: espaco.medio,
             }}
           >
