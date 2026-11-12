@@ -3,6 +3,12 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
+// Os testes correm sempre em Lisboa, com horário de verão. O CI (ubuntu) corre em UTC, onde um dia
+// nunca tem 23 ou 25 horas: sem isto, tirar um `Math.round` a uma conta de dias entre datas (como a
+// da semana do TVDE) passava no CI e só falhava no telemóvel. Fixa-se aqui, antes de os workers
+// arrancarem, e não só no workflow, para valer igual no portátil e no CI.
+process.env.TZ = "Europe/Lisbon";
+
 // https://vite.dev/config/
 export default defineConfig({
   test: {

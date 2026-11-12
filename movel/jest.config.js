@@ -1,3 +1,8 @@
+// Os testes correm sempre em Lisboa, com horário de verão (ver `vite.config.ts` na raiz): em UTC um dia
+// nunca tem 23 ou 25 horas e uma conta de dias sem `Math.round` passaria no CI. Fixa-se antes de os
+// workers arrancarem.
+process.env.TZ = "Europe/Lisbon";
+
 module.exports = {
   preset: "jest-expo",
   moduleNameMapper: {
