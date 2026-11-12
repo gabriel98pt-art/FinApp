@@ -16,6 +16,8 @@ const JPEG = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ";
 
 const mockPacotes: Record<string, unknown>[] = [];
 const mockRede = { erro: null as Error | null };
+// Segura a gravação até o teste a largar (para ver a folha enquanto o pedido está em curso).
+const mockSegurar = { espera: null as Promise<void> | null };
 jest.mock("@partilhado/services/outbox", () => ({
   exigirRede: jest.fn(async () => {
     if (mockRede.erro) throw mockRede.erro;
@@ -24,7 +26,7 @@ jest.mock("@partilhado/services/outbox", () => ({
     mockPacotes.push(
       Object.fromEntries(Object.entries(patch).map(([k, v]) => [sub ? `${sub}/${k}` : k, v])),
     );
-    return Promise.resolve();
+    return mockSegurar.espera ?? Promise.resolve();
   }),
   estaLigado: () => true,
 }));
@@ -72,6 +74,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockPacotes.length = 0;
   mockRede.erro = null;
+  mockSegurar.espera = null;
   mockConfirmar.mockImplementation(async () => true);
   esquecerFolhas();
   useAuthStore.setState({ status: "autenticado", sessao: { uid: "A", email: "ana@exemplo.pt" } });
@@ -206,6 +209,35 @@ describe("Minha conta: a foto", () => {
     expect(escolherEReduzirFoto).toHaveBeenCalledTimes(1);
     await act(async () => terminar(null));
     expect(botao("Escolher foto")).toBeEnabled();
+  });
+
+  it("enquanto a foto nova reduz, «Apagar foto» está desligado (não anula o apagar)", async () => {
+    carregar("Ana", JPEG);
+    let terminar: (u: string | null) => void = () => {};
+    jest
+      .mocked(escolherEReduzirFoto)
+      .mockImplementation(() => new Promise<string | null>((r) => (terminar = r)));
+    await abrir();
+    await fireEvent.press(botao("Trocar foto"));
+    expect(botao("Apagar foto")).toBeDisabled();
+    await fireEvent.press(botao("Apagar foto"));
+    expect(mockPacotes).toHaveLength(0);
+    await act(async () => terminar(null));
+    expect(botao("Apagar foto")).toBeEnabled();
+  });
+
+  it("enquanto a foto se apaga, a escolha da foto está desligada", async () => {
+    carregar("Ana", JPEG);
+    let largar: () => void = () => {};
+    mockSegurar.espera = new Promise<void>((r) => (largar = r));
+    await abrir();
+    await fireEvent.press(botao("Apagar foto"));
+    await waitFor(() => expect(mockPacotes).toEqual([{ "cfg/foto": "" }]));
+    expect(botao("A processar…")).toBeDisabled();
+    await fireEvent.press(botao("A processar…"));
+    expect(escolherEReduzirFoto).not.toHaveBeenCalled();
+    await act(async () => largar());
+    await waitFor(() => expect(botao("Trocar foto")).toBeEnabled());
   });
 
   it('apagar: sem pergunta, sem rede, grava `foto: ""`', async () => {

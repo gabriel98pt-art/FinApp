@@ -4,8 +4,8 @@
 //
 // Quem a abre (`BotaoPerfil`) trata de «Sair» e «Trocar senha»: ambos fecham esta folha e só
 // abrem o que vem a seguir (o alerta, a folha da senha) quando ela sair de vez (`aoFicarFechada`).
-// O campo do nome recomeça, em cada abertura, com o nome guardado. Cada controlo faz um pedido de
-// cada vez. A foto não cresce com a letra do sistema (o círculo é fixo, ver `Avatar`); a folha passa
+// O campo do nome recomeça, em cada abertura, com o nome guardado. A foto (escolher e apagar) faz um pedido de
+// cada vez; o nome tem o seu, porque grava noutro campo. A foto não cresce com a letra do sistema (o círculo é fixo, ver `Avatar`); a folha passa
 // a `grande` (rola) com letra muito grande.
 import { useState } from "react";
 import { Keyboard, Pressable, Text, View } from "react-native";
@@ -42,8 +42,8 @@ export default function FolhaConta({
   const nomeGuardado = useCfgStore((s) => s.cfg.nome);
   const foto = useCfgStore((s) => s.cfg.foto);
   const [nome, setNome] = useState(nomeGuardado);
-  const escolher = usePedidoUnico();
-  const apagar = usePedidoUnico();
+  // Escolher e apagar mexem na mesma `cfg/foto`: uma trava só, para a foto nova não anular o apagar.
+  const fotoEmCurso = usePedidoUnico();
   const guardar = usePedidoUnico();
 
   // Cada abertura recomeça com o nome que está guardado ("ajustar estado durante o render").
@@ -85,17 +85,17 @@ export default function FolhaConta({
             <Botao
               variante="neutro"
               tamanho="pequeno"
-              desativado={escolher.emCurso}
-              aoTocar={() => void escolher.correr(escolherEGuardarFoto)}
+              desativado={fotoEmCurso.emCurso}
+              aoTocar={() => void fotoEmCurso.correr(escolherEGuardarFoto)}
             >
-              {escolher.emCurso ? "A processar…" : foto ? "Trocar foto" : "Escolher foto"}
+              {fotoEmCurso.emCurso ? "A processar…" : foto ? "Trocar foto" : "Escolher foto"}
             </Botao>
             {foto ? (
               <Botao
                 variante="perigo"
                 tamanho="pequeno"
-                desativado={apagar.emCurso}
-                aoTocar={() => void apagar.correr(apagarFotoComAviso)}
+                desativado={fotoEmCurso.emCurso}
+                aoTocar={() => void fotoEmCurso.correr(apagarFotoComAviso)}
               >
                 Apagar foto
               </Botao>
