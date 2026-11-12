@@ -4,8 +4,12 @@ import { join } from "node:path";
 
 // Teste estático do design na nativa (ao jeito do `acessibilidadeEstatica.test.ts`): lê o código
 // de `componentes/` e `ecras/`, fora dos testes, e fecha duas portas de `DESIGN.md`:
-//  (a) nenhuma cor solta (`#abc`, `rgb(`, `rgba(`): as cores vêm do tema (`tema.ts`);
-//  (b) nenhum `fontSize` fora da escala `letra.*` (um número, uma constante ou uma conta).
+//  (a) nenhuma cor solta (`#abc`, `rgb(`, `rgba(`, `hsl(`, ou um nome como `"red"` dentro de uma
+//      propriedade `...Color`): as cores vêm do tema (`tema.ts`); `"transparent"` não é cor desenhada;
+//  (b) nenhum `fontSize` fora da escala `letra.*` (um número, uma constante ou uma conta), escrito
+//      na mesma linha, na seguinte ou abreviado (`{ fontSize }`, que esconde de onde vem o valor).
+// Limite conhecido: o valor de uma propriedade lê-se até à primeira vírgula, por isso um nome de cor
+// depois de uma vírgula dentro de uma chamada não se apanha.
 // Os cantos ficam de fora de propósito: os `borderRadius` numéricos são círculos (metade do lado) e
 // um teste para eles seria mais regra do que proveito. Se aparecer um caso novo, ir ao tema; só
 // entra aqui, com o porquê, o que o tema não pode dar.
@@ -57,11 +61,46 @@ const semComentarios = (codigo: string) =>
 
 const todos = PASTAS.flatMap(ficheiros).map((f) => ({
   f,
-  linhas: semComentarios(readFileSync(join(RAIZ, f), "utf8")).split("\n"),
+  codigo: semComentarios(readFileSync(join(RAIZ, f), "utf8")),
 }));
 
-const COR_SOLTA = /#[0-9a-fA-F]{3,8}\b|\brgba?\(/;
+const COR_SOLTA = /#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl)a?\(/;
+const NOMES_DE_COR =
+  "aqua|black|blue|brown|coral|crimson|cyan|fuchsia|gold|gray|grey|green|indigo|lime|magenta|maroon|navy|olive|orange|pink|purple|red|salmon|silver|teal|tomato|violet|white|yellow";
+/** Uma propriedade de cor (`color`, `backgroundColor`, `borderTopColor`, `tintColor`...) cujo valor
+ *  traz um nome de cor entre aspas. Lê o valor até à vírgula, ao `}` ou ao fim da linha com `/>`. */
+const PROPRIEDADE_DE_COR = /\b\w*[cC]olor\s*[:=]\s*\{?([^,}]*)/g;
+const NOME_DE_COR = new RegExp(`["'\`](?:${NOMES_DE_COR})["'\`]`, "i");
 const LETRA_DA_ESCALA = /^(letra\.\w+|[^?]+ \? letra\.\w+ : letra\.\w+)$/;
+const FONTSIZE_COM_VALOR = /fontSize\s*:\s*([^,}]+)/g;
+const FONTSIZE_ABREVIADO = /(?<![\w.])fontSize\s*(?=[,}])/g;
+
+/** O número da linha (a partir de 1) onde começa o índice `i` do código. */
+const linhaDe = (codigo: string, i: number) => codigo.slice(0, i).split("\n").length;
+
+/** Cores soltas de um código: `[linha, texto]`. */
+function coresSoltas(codigo: string): [number, string][] {
+  const achadas: [number, string][] = [];
+  codigo.split("\n").forEach((l, i) => {
+    if (COR_SOLTA.test(l)) achadas.push([i + 1, l.trim()]);
+  });
+  for (const m of codigo.matchAll(PROPRIEDADE_DE_COR))
+    if (NOME_DE_COR.test(m[1] ?? "")) achadas.push([linhaDe(codigo, m.index), m[0].trim()]);
+  return achadas;
+}
+
+/** `fontSize` de um código fora da escala: `[linha, descrição]`, valor na mesma linha ou na seguinte. */
+function letrasForaDaEscala(codigo: string, valoresAceites: string[] = []): [number, string][] {
+  const fora: [number, string][] = [];
+  for (const m of codigo.matchAll(FONTSIZE_COM_VALOR)) {
+    const v = (m[1] ?? "").replace(/\s+/g, " ").trim();
+    if (!LETRA_DA_ESCALA.test(v) && !valoresAceites.includes(v.replace(/\s/g, "")))
+      fora.push([linhaDe(codigo, m.index), `fontSize ${v}`]);
+  }
+  for (const m of codigo.matchAll(FONTSIZE_ABREVIADO))
+    fora.push([linhaDe(codigo, m.index), "fontSize abreviado (a origem do valor não se vê)"]);
+  return fora;
+}
 
 describe("design estático (componentes e ecrãs)", () => {
   it("encontra o código (o teste não está a olhar para o vazio)", () => {
@@ -69,35 +108,27 @@ describe("design estático (componentes e ecrãs)", () => {
   });
 
   it("nenhuma cor solta: as cores vêm do tema", () => {
-    const soltas = todos.flatMap(({ f, linhas }) =>
-      linhas.flatMap((l, i) => {
-        if (!COR_SOLTA.test(l)) return [];
-        const ok = EXCECOES_DE_COR[f];
-        return ok && l.includes(ok.texto) ? [] : [`${f}:${i + 1}: ${l.trim()}`];
-      }),
+    const soltas = todos.flatMap(({ f, codigo }) =>
+      coresSoltas(codigo)
+        .filter(([, l]) => !(EXCECOES_DE_COR[f] && l.includes(EXCECOES_DE_COR[f].texto)))
+        .map(([n, l]) => `${f}:${n}: ${l}`),
     );
     expect(soltas).toEqual([]);
   });
 
   it("todo o fontSize vem de letra.* (ou de uma exceção escrita)", () => {
-    const fora = todos.flatMap(({ f, linhas }) =>
-      linhas.flatMap((l, i) =>
-        [...l.matchAll(/fontSize:\s*([^,}]+)/g)]
-          .map((m) => (m[1] ?? "").trim())
-          .filter((v) => !LETRA_DA_ESCALA.test(v))
-          .filter((v) => !EXCECOES_DE_LETRA[f]?.valores.includes(v.replace(/\s/g, "")))
-          .map((v) => `${f}:${i + 1}: fontSize ${v}`),
-      ),
+    const fora = todos.flatMap(({ f, codigo }) =>
+      letrasForaDaEscala(codigo, EXCECOES_DE_LETRA[f]?.valores).map(([n, d]) => `${f}:${n}: ${d}`),
     );
     expect(fora).toEqual([]);
   });
 
   it("as exceções ainda existem (nenhuma ficou a mais)", () => {
-    const codigo = (f: string) => todos.find((t) => t.f === f)?.linhas.join("\n") ?? "";
+    const codigo = (f: string) => todos.find((t) => t.f === f)?.codigo ?? "";
     for (const [f, e] of Object.entries(EXCECOES_DE_COR)) expect(codigo(f)).toContain(e.texto);
     for (const [f, e] of Object.entries(EXCECOES_DE_LETRA))
       for (const v of e.valores) {
-        const achou = [...codigo(f).matchAll(/fontSize:\s*([^,}]+)/g)].some(
+        const achou = [...codigo(f).matchAll(FONTSIZE_COM_VALOR)].some(
           (m) => (m[1] ?? "").replace(/\s/g, "") === v,
         );
         expect(achou).toBe(true);
@@ -108,10 +139,32 @@ describe("design estático (componentes e ecrãs)", () => {
     expect(COR_SOLTA.test('color: "#ef4444"')).toBe(true);
     expect(COR_SOLTA.test("color: rgb(1, 2, 3)")).toBe(true);
     expect(COR_SOLTA.test("fundo: rgba(0,0,0,.5)")).toBe(true);
+    expect(COR_SOLTA.test("fundo: hsl(10 50% 50%)")).toBe(true);
     expect(COR_SOLTA.test("color: tema.texto")).toBe(false);
     expect(LETRA_DA_ESCALA.test("letra.corpo")).toBe(true);
     expect(LETRA_DA_ESCALA.test("compacto ? letra.rotulo : letra.corpo")).toBe(true);
     expect(LETRA_DA_ESCALA.test("14")).toBe(false);
     expect(LETRA_DA_ESCALA.test("tamanho * 0.4")).toBe(false);
+  });
+
+  it("apanha a cor escrita por nome, só dentro de uma propriedade de cor", () => {
+    expect(coresSoltas('<Icone color="red" />')).toHaveLength(1);
+    expect(coresSoltas('estilo = { backgroundColor: "white" }')).toHaveLength(1);
+    expect(coresSoltas('{ borderColor: ativo ? tema.destaque : "black" }')).toHaveLength(1);
+    expect(coresSoltas('{ tintColor:\n  "Red" }')).toHaveLength(1);
+    // Não é cor: uma etiqueta com o mesmo nome, o «transparent» e as cores do tema.
+    expect(coresSoltas('const rotulo = "red"; <Texto>{"white"}</Texto>')).toHaveLength(0);
+    expect(coresSoltas('{ backgroundColor: "transparent", color: tema.texto }')).toHaveLength(0);
+  });
+
+  it("apanha o fontSize com o valor na linha seguinte e o abreviado", () => {
+    expect(letrasForaDaEscala("{ fontSize:\n  14 }")).toEqual([[1, "fontSize 14"]]);
+    expect(letrasForaDaEscala("{ a: 1,\n fontSize:\n  letra.corpo }")).toEqual([]);
+    expect(letrasForaDaEscala("{ fontSize: c\n ? letra.corpo\n : letra.rotulo }")).toEqual([]);
+    expect(letrasForaDaEscala("const e = { fontSize };")).toHaveLength(1);
+    expect(letrasForaDaEscala("const e = { fontSize, cor };")).toHaveLength(1);
+    expect(letrasForaDaEscala("const e = { fontSize: 13 };", ["13"])).toEqual([]);
+    // O que não é abreviado: uma propriedade de outro objeto e o acesso a um membro.
+    expect(letrasForaDaEscala("const e = { tamanho, x: letra.fontSize };")).toEqual([]);
   });
 });
