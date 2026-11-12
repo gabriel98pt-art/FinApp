@@ -9,6 +9,16 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P7a, Análise só leitura)
+
+- A aba Análise da app nativa deixou de ser «Em breve»: mostra, para o mês do cabeçalho, o anel da taxa de poupança, receitas contra despesas (gráfico de linhas, a partir de 2 meses), o mês contra a sua média, o gasto por semana, as categorias mês a mês e os maiores gastos, com a escolha de 3, 6 ou 12 meses. É só de leitura: nada grava.
+- Os gráficos são desenhados à mão com o SVG que a app já tinha (sem biblioteca nova) e cada um diz o seu resumo ao leitor de ecrã, como na web. Se algum dado não sincronizou, aparece o aviso «Alguns dados não sincronizaram».
+- No modo discreto os valores aparecem como «••••» e o leitor de ecrã diz «valor oculto» (a web desfoca). As percentagens e as formas dos gráficos continuam visíveis.
+- As contas e os textos são os mesmos da web: as peças que a web fazia dentro da página passaram para um ficheiro partilhado com testes, sem mexer na web.
+- Provado em testes (oito casos com conta inventada e números escritos à mão, iguais na lógica, na web e na app) e no simulador com a conta de teste, em claro e em escuro: mais de 10 números do ecrã iguais aos do código partilhado. Os dados de teste foram apagados e a conta ficou igual ao início. Não foi instalado no iPhone (limite de 3 apps da conta gratuita).
+
+---
+
 ## 12/11/2026 (app nativa: correções da revisão da P6d)
 
 - Uma importação guardada à espera de rede já não se limpa sozinha passados 2 minutos: antes, com a fila por enviar, a lista e a faixa podiam desaparecer enquanto o envio ainda não tinha chegado. Só limpa depois de chegar.

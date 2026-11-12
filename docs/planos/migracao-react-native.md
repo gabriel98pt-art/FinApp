@@ -70,6 +70,7 @@ Esforço: P pequeno, M médio, G grande. Cada fase passa pelo revisor, pelas 4 v
   - Feito quando: os mesmos extratos (ActivoBank conta e cartão, Wise, Revolut, CSV) dão as mesmas linhas que na web; um PDF de 13 páginas abre no iPhone sem a app fechar.
   - Depende de: P5.
 - **P7 Planeamento e Análise com Copiloto (G).** Planejamento, metas, orçamento, os gráficos da Análise em SVG, o Copiloto local e o Copiloto com IA (endereço completo da Vercel; a função não verifica a origem do pedido [V: `api/copiloto-ia.ts`]).
+  - **P7a** Análise SÓ LEITURA: anel da taxa, receitas vs despesas, o mês vs a média, gasto por semana, categorias e maiores gastos, em SVG com o `react-native-svg` (sem biblioteca de gráficos). **FEITA (12/11/2026), ver `docs/movel.md`.**
   - Feito quando: os indicadores conferem com a web; a IA responde no iPhone; sem rede aparece uma mensagem clara.
   - Depende de: P3.
 - **P8 TVDE e Veículo (G).** `Veiculo.tsx` (1312 linhas) e `Tvde.tsx` (771), partidos em ecrãs e folhas.

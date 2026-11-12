@@ -9,6 +9,19 @@ Entrada mais recente no topo.
 
 ---
 
+## Análise na app nativa: o que fica (12/11/2026)
+
+**Vindo da P7a (Análise só leitura):**
+
+- **A web não usa `textosAnalise`.** `utils/analise/textosAnalise.ts` copia o que `pages/Analise.tsx` e `components/analise/Graficos.tsx` fazem dentro do JSX (`rotuloPct`, `diaCurto`, o texto do chip, a frase da taxa, os resumos dos gráficos, os rótulos do eixo, as alturas das barras). A web mantém as suas cópias; passar a usar estas é um passo à parte (menos código repetido). Os casos de `testes/casosAnalise.ts` provam que os dois dão o mesmo.
+- **Modo discreto: diferença para a web.** A web desfoca os valores; a nativa mostra `••••` e o leitor de ecrã diz «valor oculto» (também nos resumos dos gráficos e nos chips em euros). As percentagens (anel, chips) e as formas dos gráficos continuam à vista, porque só mostram proporções. Se o Gabriel preferir esconder também as percentagens, é uma troca pequena em `EcraAnalise.tsx`.
+- **Despesas na cor de destaque, não azul:** na web o `--blu` é a terracota; a nativa usa `tema.destaque` e receitas a verde. Não foi criado nenhum token.
+- **Dois contratos herdados da web, ao ver o ecrã:** «Média dos 1 mês: N%» (o plural só muda no «mês» e o «1» fica) quando há um só mês; e uma semana sem gasto desenha-se com um mínimo de 4 pontos, como na web.
+- **Análise de um mês futuro com 12 meses** mostra zeros (as fixas só contam até hoje), igual à web.
+- **Por provar com toques** (Simulator.app não corre aqui): tocar no seletor de período, rolar pelo gesto, letra grande do sistema. iPhone: não instalado (conta gratuita, no máximo 3 apps).
+
+---
+
 ## Pagamentos de fatura, estado do envio e desfazer na app nativa: o que fica (12/11/2026)
 
 **Vindo da P6d (importar pagamentos de fatura, encadeamento, «Desfazer importação»):**
