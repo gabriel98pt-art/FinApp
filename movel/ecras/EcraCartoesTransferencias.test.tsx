@@ -523,6 +523,28 @@ describe("o detalhe do extrato: Editar, Apagar, Ver em Despesas, Ver em Veículo
     await sair("Portagem A28");
     expect(irPara).toHaveBeenCalledWith("veiculo", { aba: "despesas", pedido: expect.any(String) });
   });
+
+  it("com o Veículo desligado nas definições não há «Ver em Veículo» (levaria ao Início), mas o resto fica", async () => {
+    const conta = contaDoCasoTransferencias();
+    conta.cfg = { ...conta.cfg, showVeiculo: false };
+    conta.veiculo.despesas.push({
+      id: "dvT",
+      data: "2026-06-10",
+      valor: 1200,
+      categoria: "Veículo",
+      descricao: "Portagem A28",
+    });
+    await abrirDetalhe(conta, /^Portagem A28, /, "2026-06");
+    expect(folha("Portagem A28").queryByRole("button", { name: "Ver em Veículo" })).toBeNull();
+    await sair("Portagem A28");
+    await fireEvent.press(screen.getByLabelText(/^Casa, Carga Elétrica/));
+    const carga = folha("Casa");
+    expect(carga.queryByRole("button", { name: "Ver em Veículo" })).toBeNull();
+    // Mover a carga para despesas continua a existir.
+    expect(
+      carga.getByRole("button", { name: "Não foi uma recarga — mover para despesas" }),
+    ).toBeTruthy();
+  });
 });
 
 // ---------------------------------------------------------------------------------------------

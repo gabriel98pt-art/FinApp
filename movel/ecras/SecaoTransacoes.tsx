@@ -548,8 +548,10 @@ export default function SecaoTransacoes({
                 Ver em Despesas
               </Botao>
             )}
+            {/* Com o Veículo desligado nas definições a rota redireciona para o Início: não se oferece. */}
             {(detalhe.origem === "carga" || detalhe.origem === "despesaVeiculo") &&
-              aoVerVeiculo && (
+              aoVerVeiculo &&
+              cfg.showVeiculo && (
                 <Botao
                   variante="neutro"
                   aoTocar={() =>
