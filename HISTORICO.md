@@ -12,6 +12,7 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 ## 12/11/2026 (app nativa: notas da revisão da loja)
 
 - A declaração de privacidade da app nativa ficou mais completa: além dos seis tipos de dados, passa a declarar «outros dados de diagnóstico» (o registo de erros técnicos que fica na conta) e as razões pelas quais a app lê o espaço livre do disco e a data dos ficheiros que escolhe. Os testes passam a vigiar tudo isto. Só chega ao projeto do iPhone no próximo `prebuild`; nada foi publicado.
+- A política de privacidade, a ficha da loja e a nota para a revisão dizem agora o que o registo de erros realmente guarda (mensagem, rasto técnico, ecrã e hora, ligado à conta) e deixaram de prometer que não leva nome nem e-mail, porque nada o garante.
 
 ---
 

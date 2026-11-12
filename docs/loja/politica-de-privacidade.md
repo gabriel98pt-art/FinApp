@@ -15,7 +15,7 @@ Só o que escreve ou escolhe na app, ligado à sua conta:
 - **Finanças:** receitas, despesas e transferências (valor, data, descrição, categoria), contas e cartões, faturas e parcelas, despesas fixas, orçamento e metas, fundos.
 - **Veículo e TVDE:** abastecimentos, despesas e quilómetros do veículo, semanas de TVDE e respetivos valores.
 - **Preferências:** tema, cores, módulos ligados, modo discreto, moeda e início da semana.
-- **Erros técnicos:** quando a app falha, guarda na sua conta uma mensagem curta do erro e a hora, no máximo 30 registos e durante 14 dias. Não leva nome nem e-mail.
+- **Erros técnicos:** quando a app falha, guarda na sua conta um registo com a mensagem do erro, a pilha técnica (o rasto que diz em que parte do código falhou), o ecrã em que estava e a hora, no máximo 30 registos e durante 14 dias. Está ligado à sua conta e só ela o lê. Nada é filtrado automaticamente, por isso a mensagem pode, em casos raros, conter um texto que estava no ecrã no momento da falha. Não é enviado a nenhum serviço de análise e apaga-se com a conta.
 
 A FinApp **não** usa a localização, a câmara, o microfone, os contactos nem a lista de fotos inteira: só abre a galeria quando escolhe a foto de perfil, e só vê a foto que escolher. Não tem publicidade, não tem análise de utilização e **não faz rastreio**.
 

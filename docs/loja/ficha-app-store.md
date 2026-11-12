@@ -61,7 +61,7 @@ Criptografia: só a do sistema (HTTPS). O `app.config.ts` já declara `ITSAppUse
 
 ## Questionário de privacidade do App Store Connect
 
-Iguais ao manifesto de privacidade do `movel/app.config.ts` (`MANIFESTO_DE_PRIVACIDADE`). **Rastreio: Não.**
+Os sete tipos são iguais ao manifesto de privacidade do `movel/app.config.ts` (`MANIFESTO_DE_PRIVACIDADE`). **Rastreio: Não.**
 
 | Tipo de dado (Apple)         | Recolhido | Ligado à identidade | Rastreio | Finalidade           |
 | ---------------------------- | --------- | ------------------- | -------- | -------------------- |
@@ -71,10 +71,11 @@ Iguais ao manifesto de privacidade do `movel/app.config.ts` (`MANIFESTO_DE_PRIVA
 | Outra informação financeira  | Sim       | Sim                 | Não      | Funcionamento da app |
 | Fotos ou vídeos              | Sim       | Sim                 | Não      | Funcionamento da app |
 | Outro conteúdo do utilizador | Sim       | Sim                 | Não      | Funcionamento da app |
+| Outros dados de diagnóstico  | Sim       | Sim                 | Não      | Funcionamento da app |
 
-Tudo o resto (localização, contactos, histórico de navegação, compras, identificadores de publicidade, dados de utilização, diagnóstico): **não recolhido**.
+Tudo o resto (localização, contactos, histórico de navegação, compras, identificadores de publicidade, dados de utilização, relatórios de falhas e desempenho): **não recolhido**. Os «outros dados de diagnóstico» são só o registo `erros_app` (mensagem, pilha técnica, ecrã e hora do erro), que fica na conta do próprio utilizador.
 
-A confirmar antes de submeter: o registo de erros técnicos (`erros_app`) fica na conta do próprio utilizador, com a mensagem do erro e a hora, e o programador não o recebe nem o usa. Se se decidir que conta como «dados de diagnóstico», é preciso acrescentá-lo ao manifesto e a esta tabela (e à política).
+Sete tipos, como no manifesto. O registo de erros técnicos (`erros_app`) conta como «outros dados de diagnóstico»: guarda mensagem, pilha e ecrã, ligados à conta, e nada se filtra, por isso não se promete que não leva dados pessoais.
 
 ## Capturas de ecrã e ícone
 
