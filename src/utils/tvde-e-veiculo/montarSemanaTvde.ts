@@ -8,6 +8,7 @@ import type {
   YearMonth,
 } from "../../types";
 import { FORMATO_QUANTIDADE, MAX_CARACTERES_QUANTIDADE } from "./montarVeiculo";
+import { calcularSemana } from "./tvde";
 
 // Registar, editar e apagar o que o TVDE guarda (P8e), em funções puras para a app nativa: a
 // semana, a Segurança Social por mês e as despesas do TVDE. É a lógica de `FormSemana` e dos
@@ -77,6 +78,40 @@ export function semanaPodeApagar(
   if (dados.semanas[String(n)] === undefined) return MSG_SEMANA_JA_NAO_EXISTE;
   if (dados.lancamentos[String(n)]) return MSG_SEMANA_LANCADA;
   return null;
+}
+
+export const MSG_SEMANA_JA_REGISTADA = "Semana já registada nas finanças.";
+export const MSG_SEMANA_INEXISTENTE = "Semana inexistente.";
+export const MSG_SEM_CONTA_DESTINO =
+  "Configure a conta destino da receita (aba Extras) antes de registar.";
+export const MSG_CONTA_DESTINO_JA_NAO_EXISTE =
+  "A conta destino já não existe. Escolha outra na aba Extras.";
+export const MSG_SEM_RECEITA = "Esta semana não tem receita para registar.";
+
+export type ResultadoReceita = { ok: true; valor: Cents } | { ok: false; erro: string };
+
+/** Pode registar-se a receita da semana `n` nas finanças, e de quanto? O valor é o da web
+ *  (`lancarReceitaSemana`): `Math.round(calcularSemana(...).receita)`, a RECEITA e não o lucro.
+ *  Recusa, por esta ordem: já registada, semana inexistente, sem conta destino, conta destino que
+ *  já não está em `contasCartoes` (a receita ficaria numa conta que não existe) e valor que, depois
+ *  de arredondado, é 0 ou negativo (a web lança-o na mesma, e um valor negativo tira dinheiro aos
+ *  totais: pergunta 41). `Math.round` tal e qual: -0,5 dá -0 (recusa, a web grava 0), -1,5 dá -1 e
+ *  100,5 dá 101. Olha para a conta como está NESTE instante; quem chama confirma depois. */
+export function receitaParaLancar(
+  dados: Pick<DadosTvde, "semanas" | "lancamentos" | "cfg">,
+  contasCartoes: readonly string[],
+  n: number,
+): ResultadoReceita {
+  if (dados.lancamentos[String(n)]) return { ok: false, erro: MSG_SEMANA_JA_REGISTADA };
+  const semana = dados.semanas[String(n)];
+  if (!semana) return { ok: false, erro: MSG_SEMANA_INEXISTENTE };
+  const conta = dados.cfg.contaReceita;
+  if (!conta) return { ok: false, erro: MSG_SEM_CONTA_DESTINO };
+  if (!contasCartoes.includes(conta)) return { ok: false, erro: MSG_CONTA_DESTINO_JA_NAO_EXISTE };
+  const valor = Math.round(calcularSemana(semana, dados.cfg.pctFrota).receita);
+  // `!(valor > 0)` também apanha o -0 e um NaN de dados estragados.
+  if (!(valor > 0)) return { ok: false, erro: MSG_SEM_RECEITA };
+  return { ok: true, valor };
 }
 
 /** Decimal para o campo: vírgula, como se escreve em português. */

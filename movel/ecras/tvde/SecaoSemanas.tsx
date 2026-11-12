@@ -1,11 +1,14 @@
 // Aba Semanas do TVDE: as semanas da mais recente para a mais antiga, 15 de cada vez («Ver mais»
 // em vez das páginas da web, como nas Transações). Desde a P8e: o «+» («Registar semana») abre a
-// folha da semana seguinte à última registada, e cada linha abre Editar e Apagar. SEM «Registar
-// receita» nem «Desfazer lançamento» (são da P8f). O «+» fica desligado enquanto o TVDE não
-// sincronizou: a semana seguinte sairia de uma lista incompleta.
+// folha da semana seguinte à última registada, e cada linha abre Editar e Apagar. Desde a P8f o menu
+// da linha tem, entre os dois, «Registar receita» (semana ainda sem lançamento) ou «Desfazer
+// lançamento» (semana já registada nas finanças), como na web. Um só pedido de cada vez no ecrã; se o
+// servidor não responder em 15 s, fica ocupado até a resposta chegar (repetir lançaria duas vezes).
+// O «+» fica desligado enquanto o TVDE não sincronizou: a semana seguinte sairia de uma lista
+// incompleta.
 import { useState } from "react";
 import { Text, View } from "react-native";
-import { CarTaxiFront, Plus } from "lucide-react-native";
+import { Check, CarTaxiFront, Plus, RotateCcw } from "lucide-react-native";
 import {
   NOTA_EUR,
   linhasDasSemanas,
@@ -20,11 +23,19 @@ import EstadoVazio from "../../componentes/EstadoVazio";
 import { EsqueletoLista } from "../../componentes/Esqueleto";
 import ItemComMenu from "../../componentes/ItemComMenu";
 import { ITENS_POR_PAGINA } from "../../componentes/ListaLancamentos";
-import { excluirSemana } from "../../registo/acoesTvde";
+import { mostrarToast } from "@partilhado/stores/toastStore";
+import {
+  desfazerLancamento,
+  excluirSemana,
+  lancarReceitaComPergunta,
+} from "../../registo/acoesTvde";
+import type { ResultadoFatura } from "../../registo/registarFaturas";
+import { MSG_RECEITA_EM_CURSO } from "../../registo/registarTvde";
 import { espaco, letra, useTema } from "../../tema";
 import CabecalhoSecao from "../CabecalhoSecao";
 import FolhaSemana from "./FolhaSemana";
 import SeloTeste from "./SeloTeste";
+import { usePedidoUnico } from "./usePedidoUnico";
 
 export default function SecaoSemanas({
   dados,
@@ -44,6 +55,18 @@ export default function SecaoSemanas({
   // A folha: aberta ou não, e a semana que abriu (fixa-se ao abrir, dentro da folha).
   const [folha, setFolha] = useState({ aberta: false, n: 0 });
   const abrirFolha = (n: number) => setFolha({ aberta: true, n });
+  const { correr } = usePedidoUnico();
+
+  /** Registar ou desfazer o lançamento: um pedido de cada vez. Sem resposta do servidor continua
+   *  ocupado até `fim`; um toque a mais nesse tempo diz que há um pedido em curso. */
+  async function pedir(pedido: () => Promise<ResultadoFatura | null>) {
+    const aceite = await correr(async () => {
+      const r = await pedido();
+      if (r?.estado === "semResposta") await r.fim;
+      return true;
+    });
+    if (aceite === undefined) mostrarToast(MSG_RECEITA_EM_CURSO);
+  }
   const { linhas, total, vazio } = linhasDasSemanas({ dados, hoje, formatadores, visiveis });
 
   let lista;
@@ -54,21 +77,37 @@ export default function SecaoSemanas({
           testID="tvde-semanas"
           style={[estiloVidro(tema), { paddingHorizontal: espaco.lista, paddingVertical: 2 }]}
         >
-          {linhas.map((l, i) => (
-            <ItemComMenu
-              key={l.n}
-              fio={i > 0}
-              nome={l.nome}
-              detalhe={l.detalhe}
-              valor={l.valor}
-              rotuloLido={[l.nome, l.teste ? "teste" : null, l.detalheLido, l.valorLido]
-                .filter(Boolean)
-                .join(", ")}
-              extra={l.teste ? <SeloTeste /> : undefined}
-              aoEditar={() => abrirFolha(l.n)}
-              aoExcluir={() => void excluirSemana(l.n)}
-            />
-          ))}
+          {linhas.map((l, i) => {
+            const lancada = Boolean(dados.lancamentos[String(l.n)]);
+            return (
+              <ItemComMenu
+                key={l.n}
+                fio={i > 0}
+                nome={l.nome}
+                detalhe={l.detalhe}
+                valor={l.valor}
+                rotuloLido={[l.nome, l.teste ? "teste" : null, l.detalheLido, l.valorLido]
+                  .filter(Boolean)
+                  .join(", ")}
+                extra={l.teste ? <SeloTeste /> : undefined}
+                aoEditar={() => abrirFolha(l.n)}
+                acaoExtra={
+                  lancada
+                    ? {
+                        rotulo: "Desfazer lançamento",
+                        Icone: RotateCcw,
+                        aoTocar: () => void pedir(() => desfazerLancamento(l.n)),
+                      }
+                    : {
+                        rotulo: "Registar receita",
+                        Icone: Check,
+                        aoTocar: () => void pedir(() => lancarReceitaComPergunta(l.n)),
+                      }
+                }
+                aoExcluir={() => void excluirSemana(l.n)}
+              />
+            );
+          })}
         </View>
         {linhas.length < total && (
           <Botao

@@ -33,6 +33,8 @@ import { espaco, letra, useTema } from "../../tema";
 import AvisoGuardado from "../planeamento/AvisoGuardado";
 import CampoEuros from "./CampoEuros";
 
+export const NOTA_RECEITA_REGISTADA = "A receita já registada não muda: desfaça e registe de novo.";
+
 const camposVazios = (): CamposSemana => ({
   valores: { fat: null, port: null, alu: null, recF: null, extra: null, gorj: null, recP: null },
   horas: "",
@@ -93,6 +95,8 @@ export default function FolhaSemana({
     }
   }
 
+  // Editar uma semana já registada nas finanças não muda a receita registada (pergunta 38).
+  const lancada = modo === "editar" && Boolean(dados.lancamentos[String(semanaAtual)]);
   const sujo = JSON.stringify(campos) !== JSON.stringify(inicial);
   const mudar = (parte: Partial<CamposSemana>) => setCampos((c) => ({ ...c, ...parte }));
 
@@ -186,6 +190,11 @@ export default function FolhaSemana({
             />
           ))}
           {tresCampos}
+          {lancada ? (
+            <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, textAlign: "center" }}>
+              {NOTA_RECEITA_REGISTADA}
+            </Text>
+          ) : null}
           {erro !== null ? (
             <Text
               accessibilityRole="alert"

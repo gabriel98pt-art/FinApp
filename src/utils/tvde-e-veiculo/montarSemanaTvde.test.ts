@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { SemanaTvde } from "../../types";
+import { TVDE_CFG_PADRAO } from "../../constants/tvdePadrao";
+import type { DadosTvde, SemanaTvde } from "../../types";
 import {
   CAMPOS_DINHEIRO_SEMANA,
   semanaPodeApagar,
@@ -8,6 +9,7 @@ import {
   montarSegMes,
   montarSemana,
   proximaSemanaFalta,
+  receitaParaLancar,
   valoresIniciaisDaSemana,
   type CamposSemana,
 } from "./montarSemanaTvde";
@@ -288,5 +290,85 @@ describe("semanaPodeGuardar e semanaPodeApagar (a conta como está agora)", () =
     expect(semanaPodeApagar(dados, 16)).toBeNull();
     expect(semanaPodeApagar(dados, 17)).toBe("Desfaça o lançamento antes de apagar a semana.");
     expect(semanaPodeApagar(dados, 20)).toBe("Esta semana já não existe.");
+  });
+});
+
+describe("receitaParaLancar", () => {
+  const CONTAS = ["conta-azul", "conta-verde"];
+  // pct 50 e sem mais custos: a receita é metade da faturação; o aluguel tira o resto.
+  const sem = (fat: number, alu = 0, pct = 50): SemanaTvde => ({
+    ...SEMANA,
+    fat,
+    port: 0,
+    alu,
+    recF: 0,
+    pct,
+  });
+  const dados = (
+    semana: SemanaTvde | undefined,
+    parte: Partial<DadosTvde> = {},
+    conta: string = "conta-azul",
+  ): Pick<DadosTvde, "semanas" | "lancamentos" | "cfg"> => ({
+    semanas: semana ? { "5": semana } : {},
+    lancamentos: {},
+    cfg: { ...TVDE_CFG_PADRAO, contaReceita: conta },
+    ...parte,
+  });
+
+  it("devolve a RECEITA arredondada (não o lucro): 480,00 com 12,5 % e 260,00 de aluguel", () => {
+    // 48000 - 6000 (12,5 %) - 1500 portagens - 26000 aluguel = 14500; o lucro leva ainda o extra
+    expect(receitaParaLancar(dados(SEMANA), CONTAS, 5)).toEqual({ ok: true, valor: 14500 });
+  });
+
+  it("arredonda como `Math.round`: ,5 sobe, ,4 desce", () => {
+    expect(receitaParaLancar(dados(sem(201)), CONTAS, 5)).toEqual({ ok: true, valor: 101 }); // 100,5
+    expect(receitaParaLancar(dados(sem(10001, 0, 60)), CONTAS, 5)).toEqual({
+      ok: true,
+      valor: 4000, // 4000,4
+    });
+  });
+
+  it("valor 0 ou negativo depois de arredondar recusa, com a mesma frase", () => {
+    const frase = "Esta semana não tem receita para registar.";
+    for (const [fat, alu] of [
+      [0, 0], // 0
+      [1, 1], // -0,5: Math.round dá -0
+      [1, 2], // -1,5: dá -1
+      [1, 13], // -12,5: dá -12
+      [1, 0], // 0,5: sobe para 1 (não recusa)
+    ] as const) {
+      const r = receitaParaLancar(dados(sem(fat, alu)), CONTAS, 5);
+      if (fat === 1 && alu === 0) expect(r).toEqual({ ok: true, valor: 1 });
+      else expect(r).toEqual({ ok: false, erro: frase });
+    }
+  });
+
+  it("recusa, por esta ordem: já registada, inexistente, sem conta, conta fora da lista", () => {
+    const jaLancada = dados(sem(0), { lancamentos: { "5": "recA" } });
+    expect(receitaParaLancar(jaLancada, CONTAS, 5)).toEqual({
+      ok: false,
+      erro: "Semana já registada nas finanças.",
+    });
+    // Já registada manda mesmo sem semana, sem conta e sem receita.
+    expect(
+      receitaParaLancar(dados(undefined, { lancamentos: { "5": "recA" } }, ""), [], 5),
+    ).toEqual({ ok: false, erro: "Semana já registada nas finanças." });
+    expect(receitaParaLancar(dados(undefined, {}, ""), CONTAS, 5)).toEqual({
+      ok: false,
+      erro: "Semana inexistente.",
+    });
+    expect(receitaParaLancar(dados(sem(0), {}, ""), CONTAS, 5)).toEqual({
+      ok: false,
+      erro: "Configure a conta destino da receita (aba Extras) antes de registar.",
+    });
+    expect(receitaParaLancar(dados(sem(0), {}, "conta-velha"), CONTAS, 5)).toEqual({
+      ok: false,
+      erro: "A conta destino já não existe. Escolha outra na aba Extras.",
+    });
+  });
+
+  it("dados estragados (infinito, que dá NaN) não passam por receita positiva", () => {
+    const r = receitaParaLancar(dados({ ...SEMANA, fat: Infinity }), CONTAS, 5);
+    expect(r).toEqual({ ok: false, erro: "Esta semana não tem receita para registar." });
   });
 });

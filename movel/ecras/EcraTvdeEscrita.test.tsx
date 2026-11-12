@@ -6,8 +6,8 @@
 // simulados: os serviços do TVDE, o limite de espera e a lógica pura partilhada correm a sério. Mais o
 // que é só da nativa: as folhas, a sugestão de recarga (e o modo discreto), o veículo por carregar,
 // a semana que outro aparelho registou ou apagou entretanto, a lista por sincronizar, o toque
-// duplo, a recusa do servidor, o «guardado no telemóvel» e que NADA aqui regista a receita
-// nas finanças (P8f).
+// duplo, a recusa do servidor e o «guardado no telemóvel». Registar e desfazer a receita nas
+// finanças (P8f) têm os seus testes em `EcraTvdeLancamento.test.tsx`.
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -685,12 +685,13 @@ describe("os Extras", () => {
   });
 });
 
-describe("a receita nas finanças continua fora (P8f)", () => {
-  it("nenhum ecrã oferece registar ou desfazer o lançamento da receita", async () => {
+describe("a receita nas finanças só se oferece no menu da linha (P8f)", () => {
+  it("a semana registada (17) oferece Desfazer lançamento e a 16 oferece Registar receita; a folha de editar não oferece nenhuma", async () => {
     carregar();
     await render(<EcraTvde />);
     await fireEvent.press(screen.getByLabelText(/^Semana 17 · /));
-    expect(screen.queryByText(/Registar receita|Desfazer lançamento/)).toBeNull();
+    expect(screen.getByText("Desfazer lançamento")).toBeTruthy();
+    expect(screen.queryByText("Registar receita")).toBeNull();
     await fireEvent.press(folha(TITULO(17)).getByRole("button", { name: "Editar" }));
     expect(screen.queryByText(/Registar receita|Desfazer lançamento/)).toBeNull();
   });

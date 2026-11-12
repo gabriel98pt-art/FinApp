@@ -365,7 +365,7 @@ describe("EcraTvde: estrutura", () => {
     expect(screen.getByRole("tab", { selected: true })).toHaveProp("accessibilityLabel", "Semanas");
   });
 
-  it("não tem «Registar receita» nem «Desfazer lançamento» em nenhuma aba (são da P8f)", async () => {
+  it("«Registar receita» e «Desfazer lançamento» só existem dentro do menu de uma semana, nunca à vista em nenhuma aba", async () => {
     for (const aba of ["semanas", "meses", "periodos", "extras"] as const) {
       carregar({ dados: CONTA_TVDE, cfgConta: { contasCartoes: ["a", "b"] } });
       await render(<EcraTvde />);
@@ -387,14 +387,15 @@ describe("EcraTvde: estrutura", () => {
     }
   });
 
-  it("Semanas tem o «+» (Registar semana) e cada linha abre Editar e Apagar, sem registar receita", async () => {
+  it("Semanas tem o «+» (Registar semana) e cada linha abre Editar, Registar receita e Apagar", async () => {
     carregar({ dados: CONTA_TVDE });
     await render(<EcraTvde />);
     expect(screen.getByRole("button", { name: "Registar semana" })).toBeTruthy();
     await fireEvent.press(screen.getByLabelText(/^Semana 20 · /));
     expect(screen.getByRole("button", { name: "Editar" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Apagar" })).toBeTruthy();
-    expect(screen.queryByText("Registar receita")).toBeNull();
+    expect(screen.getByRole("button", { name: "Registar receita" })).toBeTruthy();
+    expect(screen.queryByText("Desfazer lançamento")).toBeNull();
     // Só abrir o menu não grava.
     expect(gravarPatch).not.toHaveBeenCalled();
     expect(gravarValor).not.toHaveBeenCalled();
@@ -427,7 +428,7 @@ describe("EcraTvde: estrutura", () => {
     expect(runTransaction).not.toHaveBeenCalled();
   });
 
-  it("nada em movel/ regista nem desfaz a receita nas finanças (P8f) e o serviço do TVDE só entra por registo/registarTvde.ts", () => {
+  it("só registo/registarTvde.ts usa lancarReceitaSemana e desfazerLancamentoSemana, e é o único a importar o serviço do TVDE", () => {
     const ignorados = new Set([
       "node_modules",
       "build",
@@ -446,11 +447,14 @@ describe("EcraTvde: estrutura", () => {
     const todos = ficheiros(path.resolve(__dirname, ".."));
     const comReceita = todos.filter((f) => {
       const codigo = fs.readFileSync(f, "utf8");
-      // Os comentários podem dizer o nome das funções que NÃO se usam.
+      // Os comentários podem dizer o nome das funções.
       const semComentarios = codigo.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
       return /lancarReceitaSemana|desfazerLancamentoSemana/.test(semComentarios);
     });
-    expect(comReceita).toEqual([]);
+    // Registar e desfazer a receita são escrita direta e só com rede (P8f): um só sítio decide isso.
+    expect(comReceita.map((f) => path.relative(path.resolve(__dirname, ".."), f))).toEqual([
+      path.join("registo", "registarTvde.ts"),
+    ]);
     const comServico = todos.filter((f) =>
       fs.readFileSync(f, "utf8").includes("services/tvdeService"),
     );

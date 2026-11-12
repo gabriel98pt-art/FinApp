@@ -3,7 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import { Pencil, Trash2 } from "lucide-react-native";
 import { letra, espaco, useTema } from "../tema";
 import { numeros } from "./base";
-import MenuAcoesItem from "./MenuAcoesItem";
+import MenuAcoesItem, { type AcaoItem } from "./MenuAcoesItem";
 import { useLetraGrande } from "./useLetraGrande";
 
 type PropsComuns = {
@@ -29,12 +29,15 @@ type Props = PropsComuns &
         extraTocavel?: boolean;
         aoEditar?: never;
         aoExcluir?: never;
+        acaoExtra?: never;
       }
     | {
         somenteLeitura?: false;
         extraTocavel?: never;
         aoEditar: () => void;
         aoExcluir: () => void;
+        /** Uma ação a mais no menu, ENTRE Editar e Apagar (ex.: «Registar receita» do TVDE). */
+        acaoExtra?: AcaoItem;
       }
   );
 
@@ -137,6 +140,7 @@ export default function ItemComMenu(props: Props) {
         titulo={nome}
         acoes={[
           { rotulo: "Editar", Icone: Pencil, aoTocar: props.aoEditar },
+          ...(props.acaoExtra ? [props.acaoExtra] : []),
           { rotulo: "Apagar", Icone: Trash2, aoTocar: props.aoExcluir, tom: "perigo" },
         ]}
       />

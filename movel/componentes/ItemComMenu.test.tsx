@@ -1,11 +1,15 @@
 import { Text } from "react-native";
+import { Check } from "lucide-react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import ItemComMenu from "./ItemComMenu";
 
 describe("ItemComMenu", () => {
   const montar = (
     extra?: Partial<
-      Pick<React.ComponentProps<typeof ItemComMenu>, "valor" | "detalhe" | "extra" | "fio">
+      Pick<
+        React.ComponentProps<typeof ItemComMenu>,
+        "valor" | "detalhe" | "extra" | "fio" | "acaoExtra"
+      >
     >,
   ) => {
     const aoEditar = jest.fn();
@@ -41,6 +45,23 @@ describe("ItemComMenu", () => {
     await fireEvent.press(screen.getByRole("button", { name: /Renda/ }));
     expect(screen.getByRole("button", { name: "Editar" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Apagar" })).toBeTruthy();
+  });
+
+  it("uma ação extra entra no menu ENTRE Editar e Apagar", async () => {
+    const aoTocar = jest.fn();
+    await montar({
+      acaoExtra: { rotulo: "Registar receita", Icone: Check, aoTocar },
+    }).ecra;
+    await fireEvent.press(screen.getByRole("button", { name: /Renda/ }));
+    // A ordem no menu: a posição de cada rótulo na árvore.
+    const arvore = JSON.stringify(screen.toJSON());
+    const [editar, extra, apagar] = ["Editar", "Registar receita", "Apagar"].map((t) =>
+      arvore.indexOf(`"${t}"`),
+    );
+    expect(editar).toBeGreaterThan(-1);
+    expect(extra).toBeGreaterThan(editar);
+    expect(apagar).toBeGreaterThan(extra);
+    expect(aoTocar).not.toHaveBeenCalled();
   });
 
   it("a linha tem pelo menos 44 de altura e aceita um detalhe com ícone", async () => {

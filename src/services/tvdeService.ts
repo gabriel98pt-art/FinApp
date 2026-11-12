@@ -2,10 +2,10 @@
 // (seção 4.4): nada daqui entra nos totais gerais do app, exceto a receita
 // LANÇADA explicitamente pelo usuário (rastreada em `lancamentos`).
 
-import { onValue, push, ref } from "firebase/database";
+import { onValue, push, ref, update } from "firebase/database";
 import { db } from "./firebase";
 import { semIndefinidos } from "./lancamentosService";
-import { gravarPatch, gravarValor } from "./outbox";
+import { exigirRede, gravarPatch, gravarValor } from "./outbox";
 import { snapshotHistorico } from "../stores/historicoStore";
 import { TVDE_CFG_PADRAO, TVDE_VAZIO } from "../constants/tvdePadrao";
 import type {
@@ -108,10 +108,18 @@ export async function removerDespesaTvde(uid: string, id: Id) {
  *  para nunca lançar a mesma semana duas vezes. Multi-path atômico: receita +
  *  marca nascem juntas.
  *
+ *  FORA da caixa de saída da app nativa (`exigirRede` + `update` direto na raiz, como
+ *  `faturaService`): um pacote guardado e reenviado tarde, depois de a receita ter sido lançada
+ *  noutro aparelho, lançaria a mesma semana duas vezes; e um desfazer reenviado tarde apagaria a
+ *  marca de um lançamento novo. Sem rede recusa com um aviso claro. Na web `exigirRede` não faz
+ *  nada e o `update` é o mesmo que `gravarPatch` já fazia.
+ *
  *  É `receita` (faturação menos frota/portagens/aluguer/recarga) e não `lucro`:
  *  o lucro já desconta a Segurança Social e soma gorjetas, coisas que não são
  *  receita e que, lançadas aqui, davam um valor a menos nas finanças. */
 export async function lancarReceitaSemana(uid: string, n: number, dados: DadosTvde) {
+  // Primeiro a rede, depois o ponto de desfazer: uma recusa não pode deixar um ponto sem escrita.
+  await exigirRede(uid);
   if (dados.lancamentos[String(n)]) throw new Error("Semana já registada nas finanças.");
   const semana = dados.semanas[String(n)];
   if (!semana) throw new Error("Semana inexistente.");
@@ -131,16 +139,18 @@ export async function lancarReceitaSemana(uid: string, n: number, dados: DadosTv
     fonte: dados.cfg.fonteReceita || "TVDE",
     conta: dados.cfg.contaReceita,
   };
-  await gravarPatch(uid, {
+  await update(ref(db, `users/${uid}/fin_v5`), {
     [`receitas/${receitaId}`]: semIndefinidos(receita),
     [`tvde/lancamentos/${n}`]: receitaId,
   });
 }
 
-/** Desfaz o lançamento: remove a receita das finanças E a marca — juntos. */
+/** Desfaz o lançamento: remove a receita das finanças E a marca — juntos. Só com rede e escrita
+ *  direta, pelo mesmo motivo de `lancarReceitaSemana`. */
 export async function desfazerLancamentoSemana(uid: string, n: number, receitaId: Id) {
+  await exigirRede(uid);
   snapshotHistorico();
-  await gravarPatch(uid, {
+  await update(ref(db, `users/${uid}/fin_v5`), {
     [`receitas/${receitaId}`]: null,
     [`tvde/lancamentos/${n}`]: null,
   });

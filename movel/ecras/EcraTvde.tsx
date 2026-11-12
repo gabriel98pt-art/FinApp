@@ -1,8 +1,9 @@
 // TVDE (P8b leitura, P8e a gravar): porte de `pages/Tvde.tsx`. O destaque da semana (a de hoje ou a
 // mais recente registada), os 4 quadros e as abas Semanas, Meses, Períodos e Extras. Desde a P8e
 // grava semanas (registar, editar, apagar), a Segurança Social por mês, as despesas do TVDE, a conta
-// destino e a fonte; NÃO regista nem desfaz a receita nas finanças (P8f): o ecrã não importa
-// `lancarReceitaSemana` nem `desfazerLancamentoSemana`. Os números e os textos vêm de `textosTvde`
+// destino e a fonte; desde a P8f o menu de cada semana também regista a receita nas finanças e
+// desfaz o lançamento (só com rede, ver `registo/registarTvde.ts`: o ecrã nunca importa
+// `lancarReceitaSemana` nem `desfazerLancamentoSemana`). Os números e os textos vêm de `textosTvde`
 // (lógica pura, provada contra a web em `testes/casosTvde.ts`); aqui só se desenha. O TVDE é SEMPRE
 // em euros, seja qual for a moeda da conta. Com `cfg.showTvde` desligado vai para o Início, como a
 // web (`RotaTvde`).
