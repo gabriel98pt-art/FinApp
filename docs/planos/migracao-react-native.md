@@ -87,6 +87,7 @@ Esforço: P pequeno, M médio, G grande. Cada fase passa pelo revisor, pelas 4 v
   - Feito quando: fluido no iPhone e correto com movimento reduzido.
   - Depende de: P5 a P9.
 - **P11 Widgets em SwiftUI (M).** Resumo do mês e o que está por pagar (`utils/dados/notificacoes.ts`), com App Group e `@bacons/apple-targets`. A app grava o resumo no App Group através de um módulo Expo próprio (reaproveitar o da TVDE Pro, se já existir).
+  - **P11a** o resumo do widget em TypeScript puro (`src/utils/dados/resumoWidget.ts`, sem números no modo discreto). **LÓGICA FEITA (12/11/2026), ver `docs/movel.md`; falta a P11b (SwiftUI, App Group, módulo), que pede o simulador e a conta paga para o aparelho.**
   - Feito quando: o widget mostra o mesmo que o Início e atualiza depois de um registo.
   - Depende de: P2 (e de P3 para comparar).
 - **P12 App Intent «Registar pagamento» do Apple Pay (G, zona frágil).** Isolado em iOS.

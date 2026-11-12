@@ -9,6 +9,16 @@ Entrada mais recente no topo.
 
 ---
 
+## P11a: resumo do widget (12/11/2026)
+
+Lógica feita e provada por testes (vitest). Nada de Swift nem de iPhone. **Fica para a P11b e para o Gabriel:**
+
+- **O widget em si** (SwiftUI, App Group, módulo `grupo-app`): P11b, só no simulador. No aparelho, o App Group pede a conta Apple Developer paga validada (as equipas pessoais não o têm).
+- **Decisões tomadas na tua ausência (pergunta 62):** o que conta como «por pagar», e que o Modo discreto também tira os dias de atraso.
+- **Ver no iPhone, quando houver widget:** que o saldo, as receitas e as despesas do widget são iguais às do Início, e que no Modo discreto o ecrã bloqueado só mostra nomes.
+
+---
+
 ## P13a: acessibilidade e ecrãs pequenos (12/11/2026)
 
 Código feito e provado no simulador (iPhone 17 e iPhone SE 3.ª geração, letra `accessibility-extra-extra-extra-large` e letra normal). **Só se prova com dedo e VoiceOver reais no iPhone:**

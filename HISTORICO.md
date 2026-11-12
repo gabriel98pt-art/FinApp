@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P11a, o resumo do widget)
+
+- Preparada a conta que o widget do ecrã principal vai mostrar: o saldo, as receitas e as despesas do mês e as até 3 contas por pagar mais atrasadas. Usa as mesmas contas do Início e do sino, por isso nunca diz outra coisa. Ainda não há widget: isto é só a parte de números; o desenho (SwiftUI) é a fase seguinte.
+- No Modo discreto o resumo não leva valor nenhum (nem dias de atraso), só os nomes das contas, porque o ecrã bloqueado mostra widgets.
+- Nada foi instalado no iPhone (só código e testes).
+
 ## 12/11/2026 (app nativa: fase P13a, acessibilidade e ecrãs pequenos)
 
 - Para quem usa o leitor de ecrã (VoiceOver), as cores e os ícones das grelhas passam a ter nome em português («terracota», «mealheiro») em vez do código da cor e do nome em inglês. A web fica igual por agora.
