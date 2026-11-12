@@ -16,6 +16,9 @@ import type { Currency, DespesaCorrente, LinhaAnalisada, Receita } from "@partil
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import {
   AVISO_EXISTENTE_LIGADO,
+  AVISO_ESPELHO_DE_FIXA,
+  AVISO_FIXA_POR_PAGAR,
+  origemDoRegisto,
   podeApagarExistente,
 } from "@partilhado/utils/importacao/confirmacaoImportacao";
 import { numeros } from "../componentes/base";
@@ -78,6 +81,8 @@ export default function FolhaDuplicatas({
           const fixa = ex.origem === "despesaFixa";
           const marcada = marcadasParaApagar.has(l.id);
           const ligado = !podeApagarExistente(ex, despesas, receitas);
+          // O espelho de uma fixa paga tem um aviso à parte: apagá-lo deixa a fixa «paga» sem lançamento.
+          const espelhoDeFixa = origemDoRegisto(ex, despesas, receitas) === "fixa";
           const descricaoDoExistente =
             discreto && ex.origem === "carga"
               ? `Carga elétrica em ${ex.descricao}`
@@ -145,9 +150,11 @@ export default function FolhaDuplicatas({
                   >
                     <Text style={{ color: tema.texto, fontSize: letra.corpo }}>
                       {ligado
-                        ? AVISO_EXISTENTE_LIGADO
+                        ? espelhoDeFixa
+                          ? AVISO_ESPELHO_DE_FIXA
+                          : AVISO_EXISTENTE_LIGADO
                         : fixa
-                          ? "Isto desmarca como pago o mês da despesa fixa que já está registado. Não dá para desfazer só por aqui."
+                          ? AVISO_FIXA_POR_PAGAR
                           : "Isto apaga o lançamento que já está registado. Não dá para desfazer só por aqui."}
                     </Text>
                     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: espaco.medio }}>

@@ -70,6 +70,32 @@ export function existentesAApagar(
 export const AVISO_EXISTENTE_LIGADO =
   "Este registo está ligado a uma parcela, fatura ou despesa fixa. Apagá-lo pode deixar essa parcela, fatura ou despesa marcada como paga. Apagar mesmo assim?";
 
+/** Dito à pessoa quando o existente é o lançamento-espelho de uma despesa fixa paga (`origem`
+ *  `fixa`): apagá-lo deixa a fixa marcada como paga, sem lançamento. */
+export const AVISO_ESPELHO_DE_FIXA =
+  "Este registo é o lançamento de uma despesa fixa paga. Apagá-lo deixa a despesa fixa marcada como paga, sem lançamento. Apagar mesmo assim?";
+
+/** Dito à pessoa quando o existente é o mês pago de uma despesa fixa: desmarcá-lo deixa a fixa por
+ *  pagar ao lado da despesa nova, e o planeamento pode contá-la duas vezes. */
+export const AVISO_FIXA_POR_PAGAR =
+  "Isto desmarca como pago o mês da despesa fixa que já está registado. A despesa fixa fica por pagar ao lado da despesa nova e pode contar duas vezes no planeamento. Não dá para desfazer só por aqui.";
+
+/** O campo `origem` do registo (despesa ou receita) a que o existente aponta; os outros domínios e
+ *  um id que já não existe não têm. */
+export function origemDoRegisto(
+  ex: ExistenteParaDedup,
+  despesas: DespesaCorrente[],
+  receitas: Receita[],
+): string | undefined {
+  const registo =
+    ex.origem === "despesa"
+      ? despesas.find((d) => d.id === ex.id)
+      : ex.origem === "receita"
+        ? receitas.find((r) => r.id === ex.id)
+        : undefined;
+  return registo?.origem;
+}
+
 /** Um registo existente que nasceu de uma parcela, de uma fatura, de uma despesa fixa, de um ajuste
  *  de reconciliação ou de um reembolso (`origem`) está ligado a esse outro registo. A web deixa
  *  apagá-lo sem avisar; a nativa pede uma confirmação explícita (não bloqueia). `true` = pode apagar
@@ -79,13 +105,7 @@ export function podeApagarExistente(
   despesas: DespesaCorrente[],
   receitas: Receita[],
 ): boolean {
-  const registo =
-    ex.origem === "despesa"
-      ? despesas.find((d) => d.id === ex.id)
-      : ex.origem === "receita"
-        ? receitas.find((r) => r.id === ex.id)
-        : undefined;
-  return registo?.origem === undefined;
+  return origemDoRegisto(ex, despesas, receitas) === undefined;
 }
 
 export type CodigoErroImportacao = "pagamento_fatura" | "incompleta" | "caminho";

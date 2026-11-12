@@ -973,6 +973,104 @@ export const CASOS_ESCRITA: CasoEscrita[] = [
       ],
     },
   },
+  {
+    // A transferência e a carga vêm ANTES na lista, mas os ids saem na ordem da web: primeiro os
+    // lançamentos (pela ordem das linhas: a receita ID_1, a despesa ID_2), depois a carga (ID_3) e
+    // por fim a transferência (ID_4). Trocar esta ordem troca os ids e este caso falha.
+    nome: "lançamentos, carga e transferência juntos (ordem dos ids)",
+    linhas: [
+      linhaDe({
+        id: 0,
+        descricao: "Transferência Exemplo",
+        valor: -10000,
+        destino: "transferencia_cartao",
+        contaOrigem: CONTA_D,
+        contaDestino: VISA,
+      }),
+      linhaDe({
+        id: 1,
+        descricao: "IONITY A1 CARREGAMENTO",
+        valor: -1800,
+        destino: "carga",
+        localCarga: LOCAL,
+        kwhCarga: "36,5",
+      }),
+      linhaDe({
+        id: 2,
+        descricao: "Prémio Exemplo",
+        valor: 5000,
+        data: "2026-07-13",
+        categoriaEscolhida: "Salário",
+        contaEscolhida: CONTA_D,
+      }),
+      linhaDe({
+        id: 3,
+        descricao: "Café Exemplo",
+        valor: -350,
+        categoriaEscolhida: "Alimentação",
+        contaEscolhida: CONTA_D,
+      }),
+    ],
+    total: 4,
+    deFora: 0,
+    pacote: {
+      [`receitas/${idN(1)}`]: {
+        descricao: "Prémio Exemplo",
+        valor: 5000,
+        data: "2026-07-13",
+        fonte: "Salário",
+        conta: CONTA_D,
+      },
+      [`despesasCorrentes/${idN(2)}`]: {
+        descricao: "Café Exemplo",
+        valor: 350,
+        data: D,
+        categoria: "Alimentação",
+        contaCartao: CONTA_D,
+      },
+      [`veiculo/cargas/${idN(3)}`]: { data: D, kwh: 36.5, custo: 1800, precoKwh: 49, local: LOCAL },
+      [`transferencias/${idN(4)}`]: {
+        data: D,
+        de: CONTA_D,
+        para: VISA,
+        valor: 10000,
+        descricao: "Transferência Exemplo",
+      },
+    },
+    efeito: {
+      novasReceitas: [
+        {
+          id: idN(1),
+          descricao: "Prémio Exemplo",
+          valor: 5000,
+          data: "2026-07-13",
+          fonte: "Salário",
+          conta: CONTA_D,
+        },
+      ],
+      novasDespesas: [
+        {
+          id: idN(2),
+          descricao: "Café Exemplo",
+          valor: 350,
+          data: D,
+          categoria: "Alimentação",
+          contaCartao: CONTA_D,
+        },
+      ],
+      novasCargas: [{ id: idN(3), data: D, kwh: 36.5, custo: 1800, precoKwh: 49, local: LOCAL }],
+      novasTransferencias: [
+        {
+          id: idN(4),
+          data: D,
+          de: CONTA_D,
+          para: VISA,
+          valor: 10000,
+          descricao: "Transferência Exemplo",
+        },
+      ],
+    },
+  },
 ];
 
 // ---------------------------------------------------------------------------------------------

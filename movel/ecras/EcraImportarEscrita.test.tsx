@@ -10,6 +10,7 @@ import { registrarErro } from "@partilhado/services/erroService";
 import { gravarPatch, lerFila, lerQuarentena } from "@partilhado/services/outbox";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { useHistoricoStore } from "@partilhado/stores/historicoStore";
 import {
   useDespesasFixasStore,
   useDespesasStore,
@@ -24,8 +25,10 @@ import {
   CASOS_ESCRITA,
   CASO_EXISTENTE_LIGADO,
   LINHA_PAGAMENTO_FATURA,
+  CONTA_D,
   cfgImportacao,
   contaDeImportacao,
+  duplicataDe,
   idN,
   linhaDe,
   linhasEnormes,
@@ -103,6 +106,7 @@ beforeEach(() => {
   (lerQuarentena as jest.Mock).mockReturnValue([]);
   mockN = 0;
   esquecerFolhas();
+  useHistoricoStore.getState().parar();
   patch.mockReset();
   patch.mockResolvedValue(undefined);
   useAuthStore.setState({ status: "autenticado", sessao: { uid: "A", email: null } });
@@ -296,6 +300,46 @@ describe("EcraImportar (nativa): se a gravação falha", () => {
     expect(registrarErro).toHaveBeenCalledTimes(1);
   });
 
+  it("um caminho que seria antepassado de outro é recusado sem gravar nem selar", async () => {
+    // Apagar «tX1» e «tX1/x» no mesmo pacote: o RTDB rejeitaria o `update` inteiro.
+    const existente = (id: string) => ({
+      id,
+      data: "2026-07-10",
+      valor: -10000,
+      descricao: "Reforço cartão",
+      origem: "transferencia" as const,
+    });
+    const linhas = ["tX1", "tX1/x"].map((id, i) =>
+      duplicataDe(existente(id), {
+        id: i,
+        descricao: `Reforço ${i}`,
+        valor: -10000,
+        categoriaEscolhida: "Alimentação",
+        contaEscolhida: CONTA_D,
+      }),
+    );
+    prepararConta({ linhas });
+    await render(<EcraImportar />);
+    await fireEvent.press(botao("Importar 2"));
+    const dups = await screen.findByLabelText("Folha Isto já parece existir");
+    for (let i = 0; i < 2; i++) {
+      await fireEvent.press(
+        within(dups).getAllByRole("button", { name: "Apagar o existente…" })[0],
+      );
+      await fireEvent.press(within(dups).getByRole("button", { name: /^Sim, / }));
+    }
+    await fireEvent.press(within(dups).getByRole("button", { name: "Importar mesmo assim" }));
+    const confirmacao = await screen.findByLabelText("Folha Rever antes de importar");
+    await fireEvent.press(within(confirmacao).getByRole("button", { name: "Importar 2" }));
+    expect(
+      await within(confirmacao).findByText(
+        "Não foi possível montar a importação: dois registos apontam para o mesmo sítio.",
+      ),
+    ).toBeTruthy();
+    expect(patch).not.toHaveBeenCalled();
+    expect(useImportacaoStore.getState().idsDaConfirmacao).toBeNull();
+  });
+
   /** Do «Importar N» ao botão da confirmação, com o pedido a falhar como o teste mandar. */
   async function importarComFalha() {
     const c = CASO_COMPLETO;
@@ -309,6 +353,7 @@ describe("EcraImportar (nativa): se a gravação falha", () => {
 
   it("o servidor recusa dentro do limite: avisa o caminho da Caixa de saída e o rascunho fica selado", async () => {
     patch.mockRejectedValue(Object.assign(new Error("TOO_BIG"), { code: "toobig" }));
+    useHistoricoStore.getState().iniciar("A");
     const { c, confirmacao } = await importarComFalha();
     expect(await within(confirmacao).findByText(MSG_RECUSADO)).toBeTruthy();
     expect(MSG_RECUSADO).toContain("Caixa de saída");
@@ -325,6 +370,8 @@ describe("EcraImportar (nativa): se a gravação falha", () => {
     expect(JSON.stringify(patch.mock.calls[1][1])).toBe(JSON.stringify(patch.mock.calls[0][1]));
     expect(useImportacaoStore.getState().idsDaConfirmacao).toEqual(idsAntes);
     expect(mockN).toBe(pedidos);
+    // Um só ponto de desfazer para a importação, por muitas vezes que se repita o «Importar».
+    expect(useHistoricoStore.getState().pilha.pilha).toHaveLength(1);
   });
 
   it("uma falha passageira deixa o pacote na caixa de saída: segue como importado, sem repetir", async () => {

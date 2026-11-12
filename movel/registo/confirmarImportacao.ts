@@ -121,10 +121,14 @@ export async function confirmarImportacaoNativa(
     return { estado: "invalido", erro: MSG_SELO_INCOERENTE };
   }
 
-  if (!selado) importacao.selarConfirmacao(novos, apagarFinal);
+  if (!selado) importacao.selarConfirmacao(novos, apagarFinal, Object.keys(pacote));
+  // Um só ponto de desfazer por importação: repetir o «Importar» de um rascunho selado não tira outro.
+  if (!useImportacaoStore.getState().snapshotTirado) {
+    snapshotHistorico();
+    useImportacaoStore.getState().marcarSnapshotTirado();
+  }
   // A cópia do rascunho é adiada: sem isto, fechar a app agora perdia os ids.
   flushPersistencia();
-  snapshotHistorico();
 
   let escrita: Promise<void>;
   try {

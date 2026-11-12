@@ -38,13 +38,30 @@ interface ImportacaoState {
    *  duplicatas), para o mesmo pacote sair igual depois de fechar a app. Anda sempre com
    *  `idsDaConfirmacao`. */
   apagarDaConfirmacao: ExistenteParaDedup[] | null;
+  /** Só a app nativa (P6d): as chaves do pacote da confirmação (relativas a `fin_v5`). O «Desfazer
+   *  importação» só desfaz se a diferença para o ponto de desfazer estiver toda dentro delas: outra
+   *  alteração entretanto (noutro aparelho) recusa-o. Anda com `idsDaConfirmacao`; campo opcional,
+   *  sem subir a `version`. */
+  caminhosDaConfirmacao: string[] | null;
+  /** Só a app nativa (P6d): o ponto de desfazer desta importação já foi tirado. Repetir o «Importar»
+   *  de um rascunho selado não tira outro (seriam dois passos de desfazer para uma importação). */
+  snapshotTirado: boolean;
   setTexto: (texto: string) => void;
   setLinhas: (valor: AtualizadorLinhas) => void;
   setImportadoEm: (valor: number | null) => void;
-  /** Sela o rascunho com os ids da confirmação e os existentes a apagar (só a nativa). */
-  selarConfirmacao: (ids: string[], apagar: ExistenteParaDedup[]) => void;
+  /** Sela o rascunho com os ids da confirmação, os existentes a apagar e as chaves do pacote (só a
+   *  nativa). */
+  selarConfirmacao: (
+    ids: string[],
+    apagar: ExistenteParaDedup[],
+    caminhos?: string[] | null,
+  ) => void;
+  /** Regista que o ponto de desfazer desta importação já foi tirado. */
+  marcarSnapshotTirado: () => void;
   /** Tira o selo (a gravação não chegou a sair). */
   tirarSelo: () => void;
+  /** A importação foi desfeita: o selo sai e a revisão volta a ser editável, tudo num só `set`. */
+  desfeita: () => void;
   /** Marca a confirmação: quando, quantos entraram e onde estava a pilha de
    *  undo. Os três andam sempre juntos. */
   marcarImportado: (totalImportado: number, indiceAoImportar: number) => void;
@@ -53,6 +70,14 @@ interface ImportacaoState {
    *  para sempre — persistido, sobrevivia até a um refresh da página. */
   resetar: () => void;
 }
+
+/** O rascunho sem selo: nenhuma confirmação pedida. */
+const SEM_SELO = {
+  idsDaConfirmacao: null,
+  apagarDaConfirmacao: null,
+  caminhosDaConfirmacao: null,
+  snapshotTirado: false,
+} as const;
 
 /** Rascunho da importação de extrato (seção "Importar"), persistido no
  *  aparelho — nada aqui é dado gravado, é só o que o usuário ainda não
@@ -69,19 +94,22 @@ export const useImportacaoStore = create<ImportacaoState>()(
       indiceAoImportar: null,
       idsDaConfirmacao: null,
       apagarDaConfirmacao: null,
+      caminhosDaConfirmacao: null,
+      snapshotTirado: false,
       setTexto: (texto) => set({ texto }),
       // Uma análise nova (um array) ou limpar (`null`) deita fora o selo; editar linhas (uma função
       // sobre as atuais) não lhe toca.
       setLinhas: (valor) =>
         set((s) => ({
           linhas: typeof valor === "function" ? valor(s.linhas) : valor,
-          ...(typeof valor === "function"
-            ? {}
-            : { idsDaConfirmacao: null, apagarDaConfirmacao: null }),
+          ...(typeof valor === "function" ? {} : SEM_SELO),
         })),
-      selarConfirmacao: (idsDaConfirmacao, apagarDaConfirmacao) =>
-        set({ idsDaConfirmacao, apagarDaConfirmacao }),
-      tirarSelo: () => set({ idsDaConfirmacao: null, apagarDaConfirmacao: null }),
+      selarConfirmacao: (idsDaConfirmacao, apagarDaConfirmacao, caminhos = null) =>
+        set({ idsDaConfirmacao, apagarDaConfirmacao, caminhosDaConfirmacao: caminhos }),
+      marcarSnapshotTirado: () => set({ snapshotTirado: true }),
+      tirarSelo: () => set(SEM_SELO),
+      desfeita: () =>
+        set({ ...SEM_SELO, importadoEm: null, totalImportado: null, indiceAoImportar: null }),
       setImportadoEm: (importadoEm) =>
         set(
           importadoEm === null
@@ -97,8 +125,7 @@ export const useImportacaoStore = create<ImportacaoState>()(
           importadoEm: null,
           totalImportado: null,
           indiceAoImportar: null,
-          idsDaConfirmacao: null,
-          apagarDaConfirmacao: null,
+          ...SEM_SELO,
         }),
     }),
     { name: "finapp-importacao-rascunho", version: 1, storage: persistenciaAdiada },

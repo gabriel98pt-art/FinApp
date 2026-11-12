@@ -35,7 +35,14 @@ const suspeitas = [
   duplicataDe(EX_FIXA, { id: 2, descricao: "INTERNET", valor: -3500 }),
 ];
 
-async function montar(extra: { marcadas?: number[]; discreto?: boolean; enviando?: boolean } = {}) {
+async function montar(
+  extra: {
+    marcadas?: number[];
+    discreto?: boolean;
+    enviando?: boolean;
+    suspeitas?: typeof suspeitas;
+  } = {},
+) {
   const p = {
     aoFechar: jest.fn(),
     aoFicarFechada: jest.fn(),
@@ -45,7 +52,7 @@ async function montar(extra: { marcadas?: number[]; discreto?: boolean; enviando
   await render(
     <FolhaDuplicatas
       aberta
-      suspeitas={suspeitas}
+      suspeitas={extra.suspeitas ?? suspeitas}
       marcadasParaApagar={new Set(extra.marcadas ?? [])}
       moeda="EUR"
       discreto={extra.discreto ?? false}
@@ -108,11 +115,27 @@ describe("FolhaDuplicatas", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Desmarcar o mês pago…" }));
     expect(
       screen.getByText(
-        "Isto desmarca como pago o mês da despesa fixa que já está registado. Não dá para desfazer só por aqui.",
+        "Isto desmarca como pago o mês da despesa fixa que já está registado. A despesa fixa fica por pagar ao lado da despesa nova e pode contar duas vezes no planeamento. Não dá para desfazer só por aqui.",
       ),
     ).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "Sim, desmarcar o mês" }));
     expect(p.aoMarcarParaApagar).toHaveBeenCalledWith(2, true);
+  });
+
+  it("o lançamento de uma despesa fixa paga (origem fixa) tem o seu próprio aviso", async () => {
+    // dF7 é o espelho da fixa fx1 em julho: apagá-lo deixa a fixa «paga» sem lançamento.
+    const espelho: ExistenteParaDedup = { ...EX_DESPESA, id: "dF7", descricao: "Internet Exemplo" };
+    const p = await montar({
+      suspeitas: [duplicataDe(espelho, { id: 5, descricao: "INTERNET", valor: -3500 })],
+    });
+    await fireEvent.press(screen.getByRole("button", { name: "Apagar o existente…" }));
+    expect(
+      screen.getByText(
+        "Este registo é o lançamento de uma despesa fixa paga. Apagá-lo deixa a despesa fixa marcada como paga, sem lançamento. Apagar mesmo assim?",
+      ),
+    ).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Apagar mesmo assim" }));
+    expect(p.aoMarcarParaApagar).toHaveBeenCalledWith(5, true);
   });
 
   it("já marcado: diz o que vai acontecer e dá para manter o existente", async () => {

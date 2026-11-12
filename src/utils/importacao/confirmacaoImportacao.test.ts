@@ -26,12 +26,21 @@ import {
   existentesAApagar,
   incompletas,
   montarPacoteImportacao,
+  origemDoRegisto,
   podeApagarExistente,
   suspeitasDe,
   type DominioNovoId,
 } from "./confirmacaoImportacao";
 
 vi.mock("../../services/firebase", () => ({ db: {}, auth: {} }));
+
+/** Nenhum valor do pacote, a qualquer profundidade, é `undefined` (o RTDB recusava o `update` inteiro).
+ *  `JSON.stringify` não serve: omite as chaves `undefined` em silêncio. */
+function semUndefined(valor: unknown): boolean {
+  if (valor === undefined) return false;
+  if (valor === null || typeof valor !== "object") return true;
+  return Object.values(valor).every(semUndefined);
+}
 
 /** Um `novoId` que conta desde 1 e regista o domínio de cada pedido. */
 function contador() {
@@ -75,8 +84,8 @@ describe("confirmação: o pacote único de cada caso é o escrito à mão", () 
       expect(r.total).toBe(c.total);
       // Um id por registo novo, pela ordem em que aparecem no pacote.
       expect(pedidos).toHaveLength(c.total);
-      // O pacote não tem `undefined` (o RTDB rejeitava-o).
-      expect(JSON.stringify(r.pacote)).not.toContain("undefined");
+      // O pacote não tem `undefined` (o RTDB rejeitava-o), nem sequer numa chave que o JSON omite.
+      expect(semUndefined(r.pacote)).toBe(true);
       // E aplicado à conta de partida dá o estado final escrito à mão.
       expect(aplicarPacoteImportacao(conta, r.pacote)).toEqual(estadoEsperado(c.efeito));
       // Linhas de fora: as que não entram.
@@ -264,6 +273,17 @@ describe("podeApagarExistente: um registo ligado a parcela, fatura ou fixa pede 
     }
     expect(podeApagarExistente(exDe("despesa", "nenhum"), conta.despesas, conta.receitas)).toBe(
       true,
+    );
+  });
+
+  it("origemDoRegisto: o espelho de uma fixa diz fixa; uma despesa simples e os outros domínios não dizem nada", () => {
+    expect(origemDoRegisto(exDe("despesa", "dF7"), conta.despesas, conta.receitas)).toBe("fixa");
+    expect(origemDoRegisto(exDe("despesa", DP1.id), conta.despesas, conta.receitas)).toBe("parc");
+    expect(origemDoRegisto(exDe("despesa", DX1.id), conta.despesas, conta.receitas)).toBe(
+      undefined,
+    );
+    expect(origemDoRegisto(exDe("transferencia", "tX1"), conta.despesas, conta.receitas)).toBe(
+      undefined,
     );
   });
 
