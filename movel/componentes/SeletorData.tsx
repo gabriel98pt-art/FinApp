@@ -69,9 +69,12 @@ export default function SeletorData({
         // A pílula desenha 36 dentro do contorno de 44.
         hitSlop={{ top: 4, bottom: 4 }}
         style={{
-          // O atalho com o ícone e «Escolher data» é o mais comprido: no iPhone SE (estreito) cortava-se
-          // em «Escolher…» com a letra normal; ganha mais largura que «Hoje» e «Ontem».
-          flex: letraGrande ? undefined : icone ? 1.7 : 1,
+          // Cada atalho tem a largura do seu texto e reparte o que sobra por igual (uma proporção fixa
+          // cortava «Ontem» ou «Escolher data» no iPhone SE com letra de 1,3 a 1,4). Se não couber
+          // tudo, só «Escolher data» encolhe: «Hoje» e «Ontem» nunca se cortam.
+          ...(letraGrande
+            ? null
+            : { flexGrow: 1, flexBasis: "auto", flexShrink: icone ? 1 : 0, minWidth: 0 }),
           minHeight: alvo - 8,
           flexDirection: "row",
           alignItems: "center",

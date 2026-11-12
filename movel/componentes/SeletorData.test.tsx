@@ -37,6 +37,18 @@ describe("SeletorData", () => {
     await definirEscalaDeLetra(ESCALA_NORMAL);
   });
 
+  it("com letra normal os atalhos têm a largura do texto e só «Escolher data» encolhe", async () => {
+    await render(<SeletorData valor="2026-07-15" aoMudar={() => {}} />);
+    const estilo = (nome: string) => screen.getByRole("button", { name: nome });
+    for (const nome of ["Hoje", "Ontem", "Escolher data"]) {
+      expect(estilo(nome)).toHaveStyle({ flexGrow: 1, flexBasis: "auto" });
+      expect(estilo(nome)).not.toHaveStyle({ flex: 1 });
+    }
+    expect(estilo("Hoje")).toHaveStyle({ flexShrink: 0 });
+    expect(estilo("Ontem")).toHaveStyle({ flexShrink: 0 });
+    expect(estilo("Escolher data")).toHaveStyle({ flexShrink: 1, minWidth: 0 });
+  });
+
   it("Hoje e Ontem escolhem a data num toque", async () => {
     const aoMudar = jest.fn();
     await render(<SeletorData valor="2026-07-01" aoMudar={aoMudar} />);
