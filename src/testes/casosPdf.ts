@@ -184,7 +184,7 @@ export const CASOS_PDF: CasoPdf[] = [
         ...movimentoCartao(
           660,
           "2026/06/30 2026/07/01",
-          "COMPRA 6897 CONTINENTE BOM DIA PORTO",
+          "COMPRA 6897 MERCADO EXEMPLO PORTO",
           "15.78",
         ),
         ...movimentoCartao(
@@ -198,7 +198,7 @@ export const CASOS_PDF: CasoPdf[] = [
     ],
     // A data guardada é a segunda (quando o valor mexe na fatura); débito negativo, crédito positivo.
     esperado: [
-      { data: "2026-07-01", descricao: "COMPRA 6897 CONTINENTE BOM DIA PORTO", valor: -1578 }, // débito 15,78 €
+      { data: "2026-07-01", descricao: "COMPRA 6897 MERCADO EXEMPLO PORTO", valor: -1578 }, // débito 15,78 €
       { data: "2026-07-15", descricao: "PAGAMENTO CARTAO DE CREDITO", valor: 22041 }, // crédito 220,41 €
     ],
   },
@@ -239,12 +239,12 @@ export const CASOS_PDF: CasoPdf[] = [
         item("Revolut", 39.7, 780),
         item("Extrato personalizado", 124.5, 760),
         ...cabecalhoRevolut(693.4),
-        ...movimentoRevolut(662.1, "01/07/2026", "Continente", "-12,40€", "175,06€"),
+        ...movimentoRevolut(662.1, "01/07/2026", "Mercado Exemplo", "-12,40€", "175,06€"),
         ...movimentoRevolut(631, "03/07/2026", "Salario Exemplo", "1.200,00€", "1.375,06€"),
       ],
     ],
     esperado: [
-      { data: "2026-07-01", descricao: "Continente", valor: -1240 }, // -12,40 €
+      { data: "2026-07-01", descricao: "Mercado Exemplo", valor: -1240 }, // -12,40 €
       { data: "2026-07-03", descricao: "Salario Exemplo", valor: 120000 }, // +1200,00 €
     ],
   },
@@ -261,6 +261,21 @@ export const CASOS_PDF: CasoPdf[] = [
     esperado: [
       { data: "2026-07-10", descricao: "Mercado Exemplo", valor: -4590 }, // -45,90 €
       { data: "2026-07-12", descricao: "Salario Exemplo", valor: 185000 }, // +1850,00 €
+    ],
+  },
+  {
+    // Três páginas DISTINTAS: se a ordem das páginas se trocasse, as linhas saíam por outra ordem.
+    nome: "texto livre em três páginas (a ordem das páginas conta)",
+    ficheiro: "texto-livre-3-paginas.pdf",
+    paginas: [
+      paginaDeLinhas([["Banco Exemplo - Extrato"], ["01/07/2026", "Primeira Pagina", "-1,00"]]),
+      paginaDeLinhas([["02/07/2026", "Segunda Pagina", "-2,00"]]),
+      paginaDeLinhas([["03/07/2026", "Terceira Pagina", "-3,00"]]),
+    ],
+    esperado: [
+      { data: "2026-07-01", descricao: "Primeira Pagina", valor: -100 }, // -1,00 €
+      { data: "2026-07-02", descricao: "Segunda Pagina", valor: -200 }, // -2,00 €
+      { data: "2026-07-03", descricao: "Terceira Pagina", valor: -300 }, // -3,00 €
     ],
   },
   {

@@ -22,6 +22,7 @@ Entrada mais recente no topo.
 - **Itens a mais** e **processo morto** dão a mesma frase («Este PDF é pesado demais para o telemóvel.»); se o Gabriel quiser frases diferentes, é uma linha em `textosImportacao.ts`.
 - **Mais de 2000 linhas num PDF** (um extrato de 40 páginas com 60 movimentos cada) dá «O extrato tem linhas demais (máximo 2000).», como os CSV. Se extratos reais legítimos passarem disto, o limite sobe (é um número em `LIMITES_IMPORTACAO`).
 - **Segurança da WebView, a rever com o PDF real:** a página não tem rede (CSP `default-src 'none'`) e só deixa carregar `about:blank`; um PDF é entrada não confiável, mas o pdf.js corre sem `eval` e sem fontes.
+- **`EcraCartoesEscrita.test.tsx` falhou uma vez sob carga** (não se reproduziu: 3 corridas seguidas e uma com outro jest ao lado passaram). Causa provável: `waitFor` com 1 s de limite num computador carregado; `jest.setup-testes.js` passou o limite a 4 s. Se voltar a falhar, ver o log antes de mexer.
 - **O limpar das `erros_app` da conta de TESTE** (feito no arranque): apagados 5 registos claramente da ponte de teste (um `Unable to open URL...` do Atalho temporário da P4g, um `JSON Parse error` e três `The file ... couldn't be opened` da ponte da P6a); ficaram 3 (um erro da web de 03/11, um `undefined is not a function` de 11/11 e o `Importação (ficheiro): Error` do defeito do `File.exists`), por dúvida. Os registos de teste da P6b também se apagaram.
 
 ---
