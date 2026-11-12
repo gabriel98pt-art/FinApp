@@ -28,7 +28,21 @@ export function criarConfig(variante: Variante, equipaApple: string | undefined)
       ...(equipaApple ? { appleTeamId: equipaApple } : {}),
     },
     android: { package: id },
-    plugins: ["expo-router", "expo-status-bar", "expo-asset"],
+    plugins: [
+      "expo-router",
+      "expo-status-bar",
+      "expo-asset",
+      // Só a galeria, para a foto de perfil. Câmara e microfone ficam de fora (nem entram no
+      // Info.plist, e no Android o plugin bloqueia as permissões).
+      [
+        "expo-image-picker",
+        {
+          photosPermission: "A FinApp usa as suas fotos só para escolher a foto de perfil.",
+          cameraPermission: false,
+          microphonePermission: false,
+        },
+      ],
+    ],
     platforms: ["ios", "android"],
     // Lido no ecrã de prova para mostrar os botões de teste só na variante dev (não usar __DEV__).
     extra: { variante },

@@ -49,7 +49,8 @@ export async function comprimirAteCaber(
   return null;
 }
 
-const QUALIDADES = [0.85, 0.75, 0.65, 0.55, 0.45, 0.35, 0.25];
+/** Exportada para a app nativa usar as mesmas qualidades (a web não muda). */
+export const QUALIDADES = [0.85, 0.75, 0.65, 0.55, 0.45, 0.35, 0.25];
 
 function paraDataUrl(canvas: HTMLCanvasElement, tipo: string, q: number): string {
   return canvas.toDataURL(tipo, q);

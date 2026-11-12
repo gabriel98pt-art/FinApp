@@ -41,6 +41,22 @@ describe("app.config", () => {
     expect(criarConfig("development", "EQUIPA123").ios?.appleTeamId).toBe("EQUIPA123");
   });
 
+  it("o seletor de fotos só pede a galeria, sem câmara nem microfone", () => {
+    for (const v of ["development", "production"] as const) {
+      const plugin = criarConfig(v, undefined).plugins?.find(
+        (p) => Array.isArray(p) && p[0] === "expo-image-picker",
+      );
+      expect(plugin).toEqual([
+        "expo-image-picker",
+        {
+          photosPermission: "A FinApp usa as suas fotos só para escolher a foto de perfil.",
+          cameraPermission: false,
+          microphonePermission: false,
+        },
+      ]);
+    }
+  });
+
   describe("export por omissão (lê o ambiente)", () => {
     const antes = { ...process.env };
     afterEach(() => {
