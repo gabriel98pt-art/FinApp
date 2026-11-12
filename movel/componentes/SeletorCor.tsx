@@ -1,7 +1,7 @@
 import { Pressable, View } from "react-native";
 import { Check } from "lucide-react-native";
-import { CORES_GRELHA } from "@partilhado/utils/dados/montarDefinicoes";
-import { corDoIconeSobre } from "@partilhado/utils/interface/categoriaVisual";
+import { CONTRASTE_MINIMO_COR_APP, CORES_GRELHA } from "@partilhado/utils/dados/montarDefinicoes";
+import { corDoIconeSobre, razaoContraste } from "@partilhado/utils/interface/categoriaVisual";
 import { useTema } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
@@ -15,7 +15,9 @@ const ANEL = 44;
  *  colunas (`CORES_GRELHA`, a `CORES_CATEGORIA` da web) e o botão «Cor automática», que devolve
  *  `null`. A cor ativa leva uma marca com a cor do contraste (`corDoIconeSobre`) e um anel.
  *  `coresEmUso` marca com um pontinho as cores de OUTRAS categorias e avisa no nome acessível, sem
- *  impedir a escolha. Quem chama fecha a folha e grava. */
+ *  impedir a escolha. `corDeFundo` (só as Cores do aplicativo, onde a cor vira texto) desliga as
+ *  cores com contraste abaixo de 4,5 contra algum desses fundos, sem as tirar da grelha, e o leitor
+ *  de ecrã lê «contraste insuficiente». Quem chama fecha a folha e grava. */
 export default function SeletorCor({
   aberta,
   aoFechar,
@@ -23,6 +25,7 @@ export default function SeletorCor({
   valor,
   aoEscolher,
   coresEmUso,
+  corDeFundo,
 }: {
   aberta: boolean;
   aoFechar: () => void;
@@ -31,6 +34,7 @@ export default function SeletorCor({
   valor: string;
   aoEscolher: (cor: string | null) => void;
   coresEmUso?: string[];
+  corDeFundo?: string[];
 }) {
   const tema = useTema();
   const letraGrande = useLetraGrande();
@@ -49,12 +53,25 @@ export default function SeletorCor({
           {CORES_GRELHA.map((c) => {
             const ativa = c === valor;
             const emUso = !ativa && !!coresEmUso?.includes(c);
+            const reprovada =
+              !!corDeFundo &&
+              corDeFundo.some((f) => razaoContraste(c, f) < CONTRASTE_MINIMO_COR_APP);
             return (
               <Pressable
                 key={c}
                 accessibilityRole="button"
-                accessibilityLabel={emUso ? `Cor ${c}, já usada por outra categoria` : `Cor ${c}`}
-                accessibilityState={{ selected: ativa }}
+                accessibilityLabel={
+                  reprovada
+                    ? `Cor ${c}, contraste insuficiente`
+                    : emUso
+                      ? `Cor ${c}, já usada por outra categoria`
+                      : `Cor ${c}`
+                }
+                accessibilityState={
+                  reprovada ? { selected: ativa, disabled: true } : { selected: ativa }
+                }
+                // `undefined` e não `false`: o Pressable acrescentaria `disabled: false` ao estado.
+                disabled={reprovada || undefined}
                 onPress={() => aoEscolher(c)}
                 style={{
                   width: `${100 / 6}%`,
@@ -80,6 +97,8 @@ export default function SeletorCor({
                       height: COR,
                       borderRadius: COR / 2,
                       backgroundColor: c,
+                      // Como a web: a cor que reprova o contraste fica apagada.
+                      opacity: reprovada ? 0.3 : 1,
                       alignItems: "center",
                       justifyContent: "center",
                     }}

@@ -2,8 +2,13 @@
 // Manter os valores iguais aos do CSS. O fundo em mesh (gradientes radiais) fica
 // para a P1: aqui só a cor-base `fundo`.
 
+import { useMemo } from "react";
 import { useColorScheme } from "react-native";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useThemeStore } from "@partilhado/stores/themeStore";
+import type { TokenCorApp } from "@partilhado/types";
+import { TOKENS_COR_APP } from "@partilhado/utils/dados/montarDefinicoes";
+import { hexParaRgb } from "@partilhado/utils/interface/categoriaVisual";
 
 /** Sombra no formato do RN (o `blur` do CSS passa a raio = blur / 2; sem spread). */
 export interface Sombra {
@@ -237,10 +242,78 @@ export const mola = {
   salto: { stiffness: 322, damping: 28.7, mass: 1 },
 } as const;
 
-/** A escolha manual (themeStore) manda; "system" segue o aparelho (claro por omissão). */
-export function useTema(): Tema {
+/** Que campo do tema cada um dos 5 acentos de `cfg.coresApp` troca (`--blu` é o `destaque`). */
+export const CAMPO_DO_TOKEN = {
+  blu: "destaque",
+  grn: "verde",
+  red: "vermelho",
+  ylw: "amarelo",
+  pur: "roxo",
+} as const satisfies Record<TokenCorApp, keyof Tema>;
+
+const hex2 = (n: number) => n.toString(16).padStart(2, "0");
+
+/** O que está guardado em `cfg.coresApp` para um tema, JÁ VALIDADO: o valor vem da base de dados
+ *  (entrada não confiável), por isso só conta um objeto, só os 5 tokens e só um texto que passe o
+ *  `hexParaRgb`, normalizado para `#rrggbb` minúsculo (o `comOpacidade` só aceita esse formato).
+ *  Qualquer outra coisa (número, «vermelho», «#12», «#GGGGGG», lista, `null`) é como não haver
+ *  escolha. A web passa o texto original; aqui normaliza-se, e a cor vista é a mesma. */
+export function coresEscolhidas(
+  coresApp: unknown,
+  modo: "dark" | "light",
+): Partial<Record<TokenCorApp, string>> {
+  const todos = typeof coresApp === "object" && coresApp !== null ? coresApp : null;
+  const doModo = (todos as Record<string, unknown> | null)?.[modo];
+  if (typeof doModo !== "object" || doModo === null || Array.isArray(doModo)) return {};
+  const escolhidas: Partial<Record<TokenCorApp, string>> = {};
+  for (const token of TOKENS_COR_APP) {
+    const bruto = (doModo as Record<string, unknown>)[token];
+    const rgb = typeof bruto === "string" ? hexParaRgb(bruto) : null;
+    if (rgb) escolhidas[token] = `#${rgb.map(hex2).join("")}`;
+  }
+  return escolhidas;
+}
+
+/** O tema com os acentos que a pessoa escolheu em Definições › Cores do aplicativo (`cfg.coresApp`),
+ *  como a web faz com `--blu`, `--grn`, `--red`, `--ylw` e `--pur`. O resto do tema não muda (o
+ *  `--on-blu`, os gradientes e os `--soft-*` são fixos também na web). `destaqueTexto` (`--blu-txt`)
+ *  deriva do destaque: no claro é 65 % dele sobre preto (o `color-mix` do CSS, cada canal × 0,65
+ *  arredondado); no escuro é o próprio destaque. Sem nenhuma cor válida devolve o MESMO `base`. */
+export function temaComCores(base: Tema, modo: "dark" | "light", coresApp: unknown): Tema {
+  const escolhidas = coresEscolhidas(coresApp, modo);
+  if (TOKENS_COR_APP.every((t) => escolhidas[t] === undefined)) return base;
+  const tema: Tema = { ...base };
+  for (const token of TOKENS_COR_APP) {
+    const cor = escolhidas[token];
+    if (cor !== undefined) tema[CAMPO_DO_TOKEN[token]] = cor;
+  }
+  const destaque = escolhidas.blu;
+  if (destaque !== undefined) {
+    const rgb = hexParaRgb(destaque) as [number, number, number];
+    // `* 65 / 100` e não `* 0.65`: a conta inteira não tem ruído de vírgula flutuante.
+    tema.destaqueTexto =
+      modo === "dark" ? destaque : `#${rgb.map((c) => hex2(Math.round((c * 65) / 100))).join("")}`;
+  }
+  return tema;
+}
+
+/** Que tema está em uso: a escolha manual (themeStore) manda; "system" segue o aparelho (claro por
+ *  omissão). Para quem precisa de saber o modo (o desfoque, o painel das cores). */
+export function useModoTema(): "dark" | "light" {
   const escolha = useThemeStore((s) => s.theme);
   const aparelho = useColorScheme();
   const escuroAtivo = escolha === "system" ? aparelho === "dark" : escolha === "dark";
-  return escuroAtivo ? escuro : claro;
+  return escuroAtivo ? "dark" : "light";
+}
+
+/** O tema base do modo, SEM as cores da conta (os fundos, onde se mede o contraste de uma cor). */
+export const temaBase = (modo: "dark" | "light"): Tema => (modo === "dark" ? escuro : claro);
+
+/** O tema de agora: o modo e as cores da conta (`cfg.coresApp`). Quem precisa de uma cor do tema
+ *  chama isto; nada compara o tema com `claro` ou `escuro` (com cores da conta já não são o mesmo
+ *  objeto): para saber o modo, `useModoTema`. */
+export function useTema(): Tema {
+  const modo = useModoTema();
+  const coresApp = useCfgStore((s) => s.cfg.coresApp);
+  return useMemo(() => temaComCores(temaBase(modo), modo, coresApp), [modo, coresApp]);
 }

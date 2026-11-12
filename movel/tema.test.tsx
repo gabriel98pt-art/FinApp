@@ -1,7 +1,26 @@
-import { renderHook } from "@testing-library/react-native";
+import { act, renderHook } from "@testing-library/react-native";
 import { useColorScheme } from "react-native";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useThemeStore } from "@partilhado/stores/themeStore";
-import { claro, escuro, useTema } from "./tema";
+import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
+import {
+  CASOS_LEITURA_CORES_APP,
+  PADRAO_CLARO,
+  PADRAO_ESCURO,
+  type AcentosEsperados,
+} from "@partilhado/testes/casosCoresApp";
+import { ROTULO_TOKEN, TOKENS_COR_APP } from "@partilhado/utils/dados/montarDefinicoes";
+import { comOpacidade } from "./componentes/base";
+import {
+  CAMPO_DO_TOKEN,
+  claro,
+  coresEscolhidas,
+  escuro,
+  temaComCores,
+  useModoTema,
+  useTema,
+  type Tema,
+} from "./tema";
 
 jest.mock("react-native/Libraries/Utilities/useColorScheme", () => ({ default: jest.fn() }));
 
@@ -40,5 +59,147 @@ describe("useTema", () => {
         shadowRadius: 15,
       });
     }
+  });
+});
+
+const CAMPOS: (keyof AcentosEsperados)[] = [
+  "destaque",
+  "destaqueTexto",
+  "verde",
+  "vermelho",
+  "amarelo",
+  "roxo",
+];
+const acentos = (t: Tema): AcentosEsperados =>
+  Object.fromEntries(CAMPOS.map((c) => [c, t[c]])) as unknown as AcentosEsperados;
+
+describe("os padrões da prova de paridade são os do tema", () => {
+  it("PADRAO_ESCURO e PADRAO_CLARO, escritos à mão, são os de `escuro` e `claro`", () => {
+    expect(acentos(escuro)).toEqual(PADRAO_ESCURO);
+    expect(acentos(claro)).toEqual(PADRAO_CLARO);
+  });
+  it("cada token da web troca um campo do tema, e o das cores do aplicativo é um deles", () => {
+    expect(CAMPO_DO_TOKEN).toEqual({
+      blu: "destaque",
+      grn: "verde",
+      red: "vermelho",
+      ylw: "amarelo",
+      pur: "roxo",
+    });
+    expect(Object.keys(CAMPO_DO_TOKEN)).toEqual([...TOKENS_COR_APP]);
+    expect(Object.keys(ROTULO_TOKEN)).toEqual([...TOKENS_COR_APP]);
+  });
+});
+
+describe("temaComCores: lê o `coresApp` da base de dados e dá o tema esperado, campo a campo", () => {
+  it.each(CASOS_LEITURA_CORES_APP.map((c) => [c.nome, c] as const))("%s", (_nome, c) => {
+    const base = c.modo === "dark" ? escuro : claro;
+    const tema = temaComCores(base, c.modo, c.bruto);
+    expect(acentos(tema)).toEqual(c.esperado);
+    if (c.mesmoBase) expect(tema).toBe(base);
+    // O resto do tema não muda (como na web): o `--on-blu`, os gradientes e os `--soft-*`.
+    for (const k of Object.keys(base) as (keyof Tema)[]) {
+      if (!CAMPOS.includes(k as keyof AcentosEsperados)) expect(tema[k]).toBe(base[k]);
+    }
+    // Todas as cores que sobram servem ao `comOpacidade` (`#rrggbb`).
+    for (const campo of CAMPOS) expect(tema[campo]).toMatch(/^#[0-9a-f]{6}$/);
+  });
+
+  it("nunca muda o tema base que recebe", () => {
+    const antes = JSON.stringify(escuro);
+    temaComCores(escuro, "dark", { dark: { blu: "#f97316" } });
+    expect(JSON.stringify(escuro)).toBe(antes);
+  });
+
+  it("um «#12» não dá uma cor: o `comOpacidade` com a do tema seria lixo", () => {
+    expect(temaComCores(escuro, "dark", { dark: { blu: "#12" } }).destaque).toBe("#f0844f");
+  });
+
+  it("a cor normalizada serve ao `comOpacidade` (a web passa o texto original)", () => {
+    const t = temaComCores(escuro, "dark", { dark: { blu: "#ABC" } });
+    expect(comOpacidade(t.destaque, 0.5)).toBe("rgba(170, 187, 204, 0.5)");
+  });
+
+  it("o destaque de texto no claro é cada canal × 0,65 arredondado (empates para cima)", () => {
+    const d = (cor: string) => temaComCores(claro, "light", { light: { blu: cor } }).destaqueTexto;
+    expect(d("#e8703a")).toBe("#974926");
+    expect(d("#92400e")).toBe("#5f2a09");
+    expect(d("#aabbcc")).toBe("#6f7a85");
+    expect(d("#0a0a0a")).toBe("#070707");
+    expect(d("#000000")).toBe("#000000");
+    expect(d("#ffffff")).toBe("#a6a6a6");
+  });
+
+  it("um valor sem `#` ou com espaços à volta passa o `hexParaRgb` e entra normalizado", () => {
+    // Diferença conhecida para a web (que escreve o texto tal e qual): só acontece com um valor
+    // posto à mão na base de dados, porque o painel só grava cores da grelha.
+    expect(coresEscolhidas({ dark: { blu: "f97316", grn: " #14B8A6 " } }, "dark")).toEqual({
+      blu: "#f97316",
+      grn: "#14b8a6",
+    });
+  });
+});
+
+describe("useTema e useModoTema com as cores da conta", () => {
+  afterEach(async () => {
+    // Os hooks ainda estão montados: repor as stores dentro de `act`.
+    await act(async () => {
+      useThemeStore.setState({ theme: "system" });
+      useCfgStore.setState({ cfg: CONFIG_PADRAO });
+    });
+  });
+  /** Desenha o hook, lê o valor e desmonta (para mudar as stores a seguir sem desenhos pendentes). */
+  async function ler<T>(hook: () => T): Promise<T> {
+    const { result, unmount } = await renderHook(hook);
+    const valor = result.current;
+    await unmount();
+    return valor;
+  }
+  const comCores = (coresApp: unknown) =>
+    useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, coresApp } as typeof CONFIG_PADRAO });
+
+  it("sem cores é o MESMO objeto de sempre (claro ou escuro)", async () => {
+    mockEsquema.mockReturnValue(null);
+    useThemeStore.setState({ theme: "dark" });
+    expect(await ler(() => useTema())).toBe(escuro);
+    useThemeStore.setState({ theme: "light" });
+    expect(await ler(() => useTema())).toBe(claro);
+  });
+
+  it("com cores do escuro, o escuro muda e o claro fica intocado", async () => {
+    comCores({ dark: { blu: "#f97316" } });
+    useThemeStore.setState({ theme: "dark" });
+    expect((await ler(() => useTema())).destaque).toBe("#f97316");
+    useThemeStore.setState({ theme: "light" });
+    expect(await ler(() => useTema())).toBe(claro);
+  });
+
+  it("o tema muda logo quando a store muda e volta ao padrão quando as cores saem", async () => {
+    useThemeStore.setState({ theme: "dark" });
+    const { result } = await renderHook(() => useTema());
+    expect(result.current).toBe(escuro);
+    await act(async () => comCores({ dark: { verde: "x", grn: "#14b8a6" } }));
+    expect(result.current.verde).toBe("#14b8a6");
+    await act(async () => comCores(undefined));
+    expect(result.current).toBe(escuro);
+  });
+
+  it("não cria um tema novo a cada desenho", async () => {
+    comCores({ dark: { blu: "#f97316" } });
+    useThemeStore.setState({ theme: "dark" });
+    const { result, rerender } = await renderHook(() => useTema());
+    const antes = result.current;
+    await rerender({});
+    expect(result.current).toBe(antes);
+  });
+
+  it("useModoTema diz o modo, com as cores da conta ou sem elas", async () => {
+    mockEsquema.mockReturnValue("dark");
+    useThemeStore.setState({ theme: "system" });
+    expect(await ler(() => useModoTema())).toBe("dark");
+    comCores({ dark: { blu: "#f97316" } });
+    expect(await ler(() => useModoTema())).toBe("dark");
+    useThemeStore.setState({ theme: "light" });
+    expect(await ler(() => useModoTema())).toBe("light");
   });
 });

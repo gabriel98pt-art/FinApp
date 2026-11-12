@@ -240,9 +240,8 @@ describe("o ecrã", () => {
     expect(screen.getByRole("button", { name: "Cor do botão flutuante" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Número em destaque" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Notificações" })).toBeTruthy();
-    // O Copiloto e as Cores do aplicativo são de fases à parte.
+    // O Copiloto é de uma fase à parte (as Cores do aplicativo são da P9c: `EcraCoresApp.test.tsx`).
     expect(screen.queryByText(/Copiloto/)).toBeNull();
-    expect(screen.queryByText(/Cores do aplicativo/)).toBeNull();
   });
 
   it("a folha da cor do botão traz o texto da web e as três páginas, cada uma com o seu botão", async () => {

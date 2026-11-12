@@ -2,8 +2,8 @@
 // desenvolvimento) e, na variante development, as ferramentas de prova. P9a: Geral (Módulo TVDE,
 // Modo discreto, Veículo), Aparência (Tema) e Registo (Moeda da conta, Início da semana). P9b: a
 // Cor do botão flutuante (Aparência), Personalização (Número em destaque) e Notificações, na ordem
-// da web. O resto (cores do aplicativo, categorias, contas, backup, conta) chega nas sub-fases
-// seguintes da P9.
+// da web. P9c: as Cores do aplicativo (Aparência, antes da cor do botão). O resto (categorias,
+// contas, backup, conta) chega nas sub-fases seguintes da P9.
 import { useState } from "react";
 import { Text, View } from "react-native";
 import Constants from "expo-constants";
@@ -28,6 +28,7 @@ import {
 import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
 import { espaco, letra, useTema } from "../tema";
 import FolhaCorBotao from "./definicoes/FolhaCorBotao";
+import FolhaCoresApp from "./definicoes/FolhaCoresApp";
 import FolhaKpiDestaque from "./definicoes/FolhaKpiDestaque";
 import FolhaNotificacoes from "./definicoes/FolhaNotificacoes";
 import FolhaVeiculo from "./definicoes/FolhaVeiculo";
@@ -53,6 +54,7 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
   const temaEscolhido = useThemeStore((s) => s.theme);
   const definirTema = useThemeStore((s) => s.definirTema);
   const [veiculoAberto, setVeiculoAberto] = useState(false);
+  const [coresAberto, setCoresAberto] = useState(false);
   const [corBotaoAberto, setCorBotaoAberto] = useState(false);
   const [destaqueAberto, setDestaqueAberto] = useState(false);
   const [notificacoesAberto, setNotificacoesAberto] = useState(false);
@@ -98,6 +100,7 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
             />
           }
         />
+        <LinhaDefinicao titulo="Cores do aplicativo" aoTocar={() => setCoresAberto(true)} />
         <LinhaDefinicao titulo="Cor do botão flutuante" aoTocar={() => setCorBotaoAberto(true)} />
       </SecaoDefinicoes>
 
@@ -164,6 +167,7 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
       )}
 
       <FolhaVeiculo aberta={veiculoAberto} aoFechar={() => setVeiculoAberto(false)} />
+      <FolhaCoresApp aberta={coresAberto} aoFechar={() => setCoresAberto(false)} />
       <FolhaCorBotao aberta={corBotaoAberto} aoFechar={() => setCorBotaoAberto(false)} />
       <FolhaKpiDestaque aberta={destaqueAberto} aoFechar={() => setDestaqueAberto(false)} />
       <FolhaNotificacoes

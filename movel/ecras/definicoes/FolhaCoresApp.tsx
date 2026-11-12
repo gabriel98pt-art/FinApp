@@ -1,0 +1,188 @@
+// A folha «Editar cores» (P9c), porte de `components/PainelCoresApp.tsx`: os 5 acentos do app
+// (destaque, positivo, negativo, alerta e roxo), POR TEMA, guardados em `cfg.coresApp`. A amostra
+// e o resto do app mudam logo, porque `useTema` lê a mesma `cfg.coresApp` (a store local, sem esperar
+// pelo servidor). Edita-se o tema que está em uso; para acertar o outro, troca-se de tema.
+import { useState } from "react";
+import { Text, View } from "react-native";
+import { Palette } from "lucide-react-native";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import type { TokenCorApp } from "@partilhado/types";
+import { ROTULO_TOKEN, TOKENS_COR_APP } from "@partilhado/utils/dados/montarDefinicoes";
+import Botao from "../../componentes/Botao";
+import BottomSheet from "../../componentes/BottomSheet";
+import SeletorCor from "../../componentes/SeletorCor";
+import { useLetraGrande } from "../../componentes/useLetraGrande";
+import { comOpacidade } from "../../componentes/base";
+import { escolherCorApp } from "../../registo/registarPersonalizacao";
+import {
+  CAMPO_DO_TOKEN,
+  alvo,
+  coresEscolhidas,
+  espaco,
+  letra,
+  peso,
+  raio,
+  temaBase,
+  useModoTema,
+  useTema,
+} from "../../tema";
+import { useAlteracao } from "./useAlteracao";
+
+export default function FolhaCoresApp({
+  aberta,
+  aoFechar,
+}: {
+  aberta: boolean;
+  aoFechar: () => void;
+}) {
+  const tema = useTema();
+  const modo = useModoTema();
+  const letraGrande = useLetraGrande();
+  const coresApp = useCfgStore((s) => s.cfg.coresApp);
+  const gravar = useAlteracao();
+  const [editando, setEditando] = useState<TokenCorApp | null>(null);
+  const escolhidas = coresEscolhidas(coresApp, modo);
+  // As cores aparecem como texto sobre os dois fundos de cartão: é contra eles que se mede.
+  const fundos = [temaBase(modo).superficie, temaBase(modo).superficie2];
+
+  /** Fechar a folha fecha também a grelha de cores que ela abre. */
+  function fechar() {
+    setEditando(null);
+    aoFechar();
+  }
+
+  function escolher(cor: string | null) {
+    if (!editando) return;
+    const token = editando;
+    setEditando(null);
+    void gravar.alterar((uid) => escolherCorApp(uid, modo, token, cor));
+  }
+
+  return (
+    <BottomSheet
+      aberta={aberta}
+      aoFechar={fechar}
+      titulo="Editar cores"
+      tamanho={letraGrande ? "grande" : "conteudo"}
+    >
+      <View style={{ gap: espaco.bloco, paddingBottom: espaco.margem }}>
+        {/* Amostra só ilustrativa: lê o tema, por isso muda sozinha ao escolher. */}
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            flexDirection: "row",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: espaco.medio,
+            paddingVertical: 14,
+            paddingHorizontal: espaco.bloco,
+            borderRadius: raio.cartao,
+            backgroundColor: tema.superficie2,
+          }}
+        >
+          <Text
+            style={{
+              backgroundColor: tema.destaque,
+              color: tema.sobreDestaque,
+              borderRadius: raio.capsula,
+              overflow: "hidden",
+              paddingVertical: 5,
+              paddingHorizontal: espaco.bloco,
+              fontSize: letra.corpo,
+              fontWeight: peso.forte,
+            }}
+          >
+            Selecionado
+          </Text>
+          <Text style={{ color: tema.verde, fontSize: letra.corpo, fontWeight: peso.forte }}>
+            + € 120,00
+          </Text>
+          <Text style={{ color: tema.vermelho, fontSize: letra.corpo, fontWeight: peso.forte }}>
+            − € 80,00
+          </Text>
+          <Text
+            style={{
+              color: tema.amarelo,
+              borderWidth: 1,
+              borderColor: comOpacidade(tema.amarelo, 0.4),
+              borderRadius: raio.capsula,
+              overflow: "hidden",
+              paddingVertical: 4,
+              paddingHorizontal: espaco.selo,
+              fontSize: letra.rotulo,
+              fontWeight: peso.forte,
+            }}
+          >
+            Atenção
+          </Text>
+          <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: tema.roxo }} />
+        </View>
+
+        <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
+          Vale para o tema {modo === "dark" ? "escuro" : "claro"}. Para acertar o outro, troque de
+          tema e abra este painel de novo.
+        </Text>
+
+        <View>
+          {TOKENS_COR_APP.map((token) => (
+            <View
+              key={token}
+              style={{
+                minHeight: alvo,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: espaco.bloco,
+              }}
+            >
+              <View
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                style={{
+                  width: 30,
+                  height: 30,
+                  borderRadius: 15,
+                  backgroundColor: tema[CAMPO_DO_TOKEN[token]],
+                  borderWidth: 1,
+                  borderColor: tema.contorno,
+                }}
+              />
+              <Text
+                style={{ flex: 1, color: tema.texto, fontSize: letra.corpo, fontWeight: "600" }}
+              >
+                {ROTULO_TOKEN[token]}
+              </Text>
+              {escolhidas[token] !== undefined && (
+                <Text
+                  style={{ color: tema.textoSuave, fontSize: letra.rotulo, fontWeight: peso.forte }}
+                >
+                  personalizada
+                </Text>
+              )}
+              <Botao
+                variante="neutro"
+                tamanho="pequeno"
+                soIcone
+                style={{ alignSelf: "center" }}
+                desativado={gravar.emCurso}
+                accessibilityLabel={`Cor de ${ROTULO_TOKEN[token]}`}
+                aoTocar={() => setEditando(token)}
+              >
+                <Palette size={16} color={tema.texto} />
+              </Botao>
+            </View>
+          ))}
+        </View>
+      </View>
+
+      <SeletorCor
+        aberta={editando !== null}
+        aoFechar={() => setEditando(null)}
+        titulo={editando ? `Cor de ${ROTULO_TOKEN[editando]}` : "Cor"}
+        valor={editando ? (escolhidas[editando] ?? "") : ""}
+        aoEscolher={escolher}
+        corDeFundo={fundos}
+      />
+    </BottomSheet>
+  );
+}

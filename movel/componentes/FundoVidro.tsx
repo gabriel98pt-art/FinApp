@@ -6,7 +6,7 @@
 import { useEffect, useState } from "react";
 import { AccessibilityInfo, Platform, StyleSheet, View } from "react-native";
 import { BlurView } from "expo-blur";
-import { escuro, useTema } from "../tema";
+import { useModoTema } from "../tema";
 
 /** A pessoa pediu «Reduzir transparência» no iOS (e a mudança em direto). No Android não há. */
 export function useReduzirTransparencia(): boolean {
@@ -41,7 +41,7 @@ export default function FundoVidro({
   corVidro: string;
   corSolida: string;
 }) {
-  const tema = useTema();
+  const modo = useModoTema();
   const ativo = useVidroAtivo();
   if (!ativo) {
     return (
@@ -59,7 +59,7 @@ export default function FundoVidro({
         pointerEvents="none"
         // 20px de desfoque da web.
         intensity={60}
-        tint={tema === escuro ? "dark" : "light"}
+        tint={modo}
         style={StyleSheet.absoluteFill}
       />
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: corVidro }]} />

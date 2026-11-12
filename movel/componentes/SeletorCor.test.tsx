@@ -85,4 +85,48 @@ describe("SeletorCor", () => {
     const plano = Array.isArray(estilo) ? Object.assign({}, ...estilo) : estilo;
     expect(plano.minHeight).toBeGreaterThanOrEqual(44);
   });
+
+  describe("com `corDeFundo` (as Cores do aplicativo)", () => {
+    const escuros = ["#2a201a", "#332820"];
+
+    it("desliga as cores que reprovam o contraste contra algum dos fundos e avisa no nome", async () => {
+      const { aoEscolher } = await abrir({ corDeFundo: escuros });
+      // #ef4444 dá 3,81 contra o fundo do cartão escuro; #f97316 dá 5,11.
+      const reprovada = screen.getByRole("button", { name: "Cor #ef4444, contraste insuficiente" });
+      expect(reprovada.props.accessibilityState).toMatchObject({ disabled: true });
+      await fireEvent.press(reprovada);
+      expect(aoEscolher).not.toHaveBeenCalled();
+      const boa = screen.getByRole("button", { name: "Cor #f97316" });
+      expect(boa.props.accessibilityState).not.toMatchObject({ disabled: true });
+      await fireEvent.press(boa);
+      expect(aoEscolher).toHaveBeenCalledWith("#f97316");
+    });
+
+    it("não tira nenhuma cor da grelha: as 27 continuam lá, 10 delas escolhíveis no escuro", async () => {
+      await abrir({ corDeFundo: escuros });
+      const todas = screen.getAllByRole("button", { name: /^Cor #/ });
+      expect(todas).toHaveLength(CORES_GRELHA.length);
+      expect(todas.filter((b) => b.props.accessibilityState.disabled !== true)).toHaveLength(10);
+    });
+
+    it("reprova se falhar contra UM dos fundos, mesmo que passe no outro", async () => {
+      // #f97316 passa contra o escuro e falha contra o branco.
+      await abrir({ corDeFundo: ["#2a201a", "#ffffff"] });
+      expect(
+        screen.getByRole("button", { name: "Cor #f97316, contraste insuficiente" }),
+      ).toBeTruthy();
+    });
+
+    it("«Cor automática» escolhe-se sempre", async () => {
+      const { aoEscolher } = await abrir({ corDeFundo: escuros });
+      await fireEvent.press(screen.getByRole("button", { name: "Cor automática" }));
+      expect(aoEscolher).toHaveBeenCalledWith(null);
+    });
+
+    it("sem `corDeFundo` nenhuma cor é desligada (as categorias, como sempre)", async () => {
+      await abrir();
+      for (const b of screen.getAllByRole("button", { name: /^Cor #/ }))
+        expect(b.props.accessibilityState.disabled).toBeUndefined();
+    });
+  });
 });

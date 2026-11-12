@@ -1,5 +1,7 @@
 import { act, render, screen } from "@testing-library/react-native";
 import { AccessibilityInfo, Platform, StyleSheet, View } from "react-native";
+import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useThemeStore } from "@partilhado/stores/themeStore";
 import { claro, escuro } from "../tema";
 import FundoVidro, { useVidroAtivo } from "./FundoVidro";
@@ -42,6 +44,16 @@ describe("FundoVidro", () => {
     await montar();
     expect(screen.getByTestId("fundo-desfocado")).toHaveProp("tint", "dark");
     expect(escuro).not.toBe(claro);
+  });
+
+  it("com cores do aplicativo o tema já não é `escuro`, mas o desfoque continua a seguir o modo", async () => {
+    useThemeStore.setState({ theme: "dark" });
+    useCfgStore.setState({
+      cfg: { ...CONFIG_PADRAO, coresApp: { dark: { blu: "#f97316" } } },
+    });
+    await montar();
+    expect(screen.getByTestId("fundo-desfocado")).toHaveProp("tint", "dark");
+    await act(async () => useCfgStore.setState({ cfg: CONFIG_PADRAO }));
   });
 
   it("com transparência reduzida o fundo fica sólido e não há desfoque", async () => {
