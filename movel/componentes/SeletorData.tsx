@@ -14,6 +14,7 @@ import {
 } from "@partilhado/utils/lancamentos/calculos";
 import { alvo, espaco, letra, raio, useTema } from "../tema";
 import BottomSheet from "./BottomSheet";
+import { useLetraGrande } from "./useLetraGrande";
 
 /** Uma de 7 colunas. Um pouco abaixo de 100/7 %: com o valor exato, o arredondamento faz a
  *  7.ª célula não caber e a linha parte-se em 6. */
@@ -43,6 +44,7 @@ export default function SeletorData({
   rotulo?: string;
 }) {
   const tema = useTema();
+  const letraGrande = useLetraGrande();
   const diaInicioSemana = useCfgStore((s) => s.cfg.diaInicioSemana);
   const hoje = hojeIso();
   const ontem = somarDias(hoje, -1);
@@ -67,7 +69,9 @@ export default function SeletorData({
         // A pílula desenha 36 dentro do contorno de 44.
         hitSlop={{ top: 4, bottom: 4 }}
         style={{
-          flex: 1,
+          // O atalho com o ícone e «Escolher data» é o mais comprido: no iPhone SE (estreito) cortava-se
+          // em «Escolher…» com a letra normal; ganha mais largura que «Hoje» e «Ontem».
+          flex: letraGrande ? undefined : icone ? 1.7 : 1,
           minHeight: alvo - 8,
           flexDirection: "row",
           alignItems: "center",
@@ -80,7 +84,7 @@ export default function SeletorData({
       >
         {icone && <CalendarDays size={18} color={ativo ? tema.sobreBotao : tema.textoSuave} />}
         <Text
-          numberOfLines={1}
+          numberOfLines={letraGrande ? undefined : 1}
           style={{
             color: ativo ? tema.sobreBotao : tema.textoSuave,
             fontSize: letra.corpo,
@@ -98,7 +102,8 @@ export default function SeletorData({
       <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{rotulo}</Text>
       <View
         style={{
-          flexDirection: "row",
+          // Com letra muito grande os três atalhos ficam em coluna, com o texto inteiro.
+          flexDirection: letraGrande ? "column" : "row",
           gap: 6,
           padding: 4,
           borderRadius: raio.capsula,

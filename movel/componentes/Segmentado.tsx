@@ -1,5 +1,6 @@
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { alvo, raio, useTema } from "../tema";
+import { useLetraGrande } from "./useLetraGrande";
 import { vibrarSelecao } from "./vibrar";
 
 /** A aba desenha 30 de altura; o resto do alvo de 44 é folga de toque, para cima e para baixo. */
@@ -38,6 +39,9 @@ export default function Segmentado<T extends string>({
 }) {
   const tema = useTema();
   const abas = estilo === "abas";
+  // Letra muito grande: as opções não cabem lado a lado com o texto inteiro; ficam em coluna e a
+  // pílula cresce com o texto (nas pílulas, que já quebram de linha, só cresce).
+  const letraGrande = useLetraGrande();
 
   const itens = opcoes.map((o) => {
     const ativa = o.valor === valor;
@@ -55,9 +59,9 @@ export default function Segmentado<T extends string>({
         // O desenho tem 30 de altura; `hitSlop` completa os 44 de alvo.
         hitSlop={{ top: FOLGA_DO_ALVO, bottom: FOLGA_DO_ALVO }}
         style={{
-          flex: abas && !rolavel ? 1 : undefined,
+          flex: abas && !rolavel && !letraGrande ? 1 : undefined,
           // Rolável: com letra grande a aba cresce com o texto em vez de o cortar.
-          height: rolavel ? undefined : ALTURA_ABA,
+          height: rolavel || letraGrande ? undefined : ALTURA_ABA,
           minHeight: ALTURA_ABA,
           paddingHorizontal: 12,
           borderRadius: raio.capsula,
@@ -70,7 +74,7 @@ export default function Segmentado<T extends string>({
         }}
       >
         <Text
-          numberOfLines={1}
+          numberOfLines={letraGrande ? undefined : 1}
           style={{
             fontSize: 13,
             fontWeight: ativa ? "600" : "500",
@@ -88,7 +92,7 @@ export default function Segmentado<T extends string>({
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={rotulo}
-        style={{ flexDirection: "row", gap: 6, alignItems: "center" }}
+        style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, alignItems: "center" }}
       >
         {itens}
       </View>
@@ -99,7 +103,7 @@ export default function Segmentado<T extends string>({
       accessibilityRole="tablist"
       accessibilityLabel={rotulo}
       style={{
-        flexDirection: "row",
+        flexDirection: letraGrande && !rolavel ? "column" : "row",
         gap: 2,
         padding: 3,
         borderRadius: raio.capsula,

@@ -7,6 +7,7 @@ import { chaveEmDestaque } from "@partilhado/utils/planeamento/kpis";
 import { espaco, letra, raio, useTema } from "../tema";
 import { estiloVidro, numeros } from "./base";
 import KpiCard, { corDoTom, VALOR_DISCRETO, type PropsKpi } from "./KpiCard";
+import { ESCALA_MAXIMA_NUMERO } from "./useLetraGrande";
 
 // Os tamanhos do número grande são os de `QuadroResumo.module.css` (fora da escala de 6 de
 // propósito): símbolo e centavos a 26, a parte inteira a 48 e, em ecrãs estreitos, a 12% da
@@ -14,9 +15,6 @@ import KpiCard, { corDoTom, VALOR_DISCRETO, type PropsKpi } from "./KpiCard";
 const SIMBOLO = 26;
 const INTEIRO_MAXIMO = 48;
 const INTEIRO_MINIMO = 36;
-/** O número grande já é grande: com letra de acessibilidade (até 3x) não cabia na linha (só se via
- *  o fim do número). Cresce no máximo 20% com a letra do sistema. */
-const ESCALA_MAXIMA_NUMERO = 1.2;
 
 /** A moldura do quadro de resumo (porte de `src/components/QuadroResumo.tsx`): um cartão de
  *  vidro com o rótulo e, por baixo, o que vier (`ValorGrande`, `NotaDoQuadro`...). Com `destaque`

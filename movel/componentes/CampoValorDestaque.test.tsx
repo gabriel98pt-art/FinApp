@@ -4,6 +4,7 @@ import type { Cents } from "@partilhado/types";
 import { useThemeStore } from "@partilhado/stores/themeStore";
 import { claro } from "../tema";
 import CampoValorDestaque from "./CampoValorDestaque";
+import { ESCALA_MAXIMA_NUMERO } from "./useLetraGrande";
 
 function Controlado(props: { inicial?: Cents | null; rotulo?: string; tom?: "receita" }) {
   const [valor, setValor] = useState<Cents | null>(props.inicial ?? null);
@@ -19,6 +20,14 @@ describe("CampoValorDestaque", () => {
     await render(<Controlado />);
     expect(screen.getByText("Quanto?")).toBeTruthy();
     expect(screen.getByLabelText("Quanto?")).toBeTruthy();
+  });
+
+  it("o número (campo e espelho) não passa do teto de escala: no iPhone SE não se parte por linhas", async () => {
+    await render(<Controlado inicial={123456} />);
+    expect(screen.getByLabelText("Quanto?").props.maxFontSizeMultiplier).toBe(ESCALA_MAXIMA_NUMERO);
+    expect(
+      screen.getByText("1.234,56", { includeHiddenElements: true }).props.maxFontSizeMultiplier,
+    ).toBe(ESCALA_MAXIMA_NUMERO);
   });
 
   it("aceita outro rótulo", async () => {

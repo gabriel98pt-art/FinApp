@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { definirEscalaDeLetra, ESCALA_GRANDE, ESCALA_NORMAL } from "./escalaDeLetraDeTeste";
 import SeletorData, { rotuloCurto, rotuloDiaCompleto } from "./SeletorData";
 
 // Quarta, 15 de julho de 2026.
@@ -26,6 +27,14 @@ describe("SeletorData", () => {
   afterEach(async () => {
     await cleanup();
     jest.useRealTimers();
+  });
+
+  it("com letra muito grande os atalhos ficam em coluna, com o texto inteiro", async () => {
+    await definirEscalaDeLetra(ESCALA_GRANDE);
+    await render(<SeletorData valor="2026-07-01" aoMudar={() => {}} />);
+    expect(screen.getByText("Hoje").props.numberOfLines).toBeUndefined();
+    expect(screen.getByText("Hoje").parent?.parent).toHaveStyle({ flexDirection: "column" });
+    await definirEscalaDeLetra(ESCALA_NORMAL);
   });
 
   it("Hoje e Ontem escolhem a data num toque", async () => {

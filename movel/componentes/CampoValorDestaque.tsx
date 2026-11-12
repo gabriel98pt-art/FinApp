@@ -5,6 +5,7 @@ import { formatCents } from "@partilhado/utils/dinheiro/money";
 import { espaco, letra, raio, useTema } from "../tema";
 import { numeros } from "./base";
 import CampoMoeda from "./CampoMoeda";
+import { ESCALA_MAXIMA_NUMERO } from "./useLetraGrande";
 
 const numeroGrande: TextStyle = {
   fontSize: letra.numero,
@@ -46,6 +47,7 @@ export default function CampoValorDestaque({
       <View style={estilos.conjunto}>
         <View style={estilos.medida}>
           <Text
+            maxFontSizeMultiplier={ESCALA_MAXIMA_NUMERO}
             style={[numeroGrande, estilos.espelho]}
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
@@ -58,6 +60,7 @@ export default function CampoValorDestaque({
             aoMudar={aoMudar}
             disabled={disabled}
             zeroVisivel
+            escalaMaxima={ESCALA_MAXIMA_NUMERO}
             accessibilityLabel={rotulo}
             estilo={[numeroGrande, estilos.entrada, { color: cor }]}
           />

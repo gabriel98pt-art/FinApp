@@ -17,6 +17,7 @@ export default function CampoMoeda({
   aoSairDoCampo,
   zeroVisivel,
   estilo,
+  escalaMaxima,
   ref,
   accessibilityLabel,
   testID,
@@ -31,6 +32,8 @@ export default function CampoMoeda({
   /** Mostra sempre «0,00» em vez do placeholder; `null` continua a ser vazio. */
   zeroVisivel?: boolean;
   estilo?: StyleProp<TextStyle>;
+  /** Teto da escala de letra do sistema (para o número grande de `CampoValorDestaque`). */
+  escalaMaxima?: number;
   ref?: Ref<ComponentRef<typeof TextInput>>;
   accessibilityLabel?: string;
   testID?: string;
@@ -57,6 +60,7 @@ export default function CampoMoeda({
       placeholder={placeholder}
       placeholderTextColor={tema.textoSuave}
       editable={!disabled}
+      maxFontSizeMultiplier={escalaMaxima}
       onBlur={aoSairDoCampo}
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: !!disabled }}

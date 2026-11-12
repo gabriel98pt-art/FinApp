@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ScrollView, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { espaco, letra, useTema } from "../tema";
 import { LIMITE_ROLADO, useTopoStore } from "./topoEstado";
+import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 
 /** Esqueleto de todo o ecrã (porte de `src/components/Pagina.tsx`): título em letra grande,
  *  um controlo da página por baixo (o seletor de período) e o conteúdo, tudo numa coluna que
@@ -44,6 +45,7 @@ export default function Pagina({
       <View style={{ gap: espaco.bloco }}>
         <Text
           accessibilityRole="header"
+          maxFontSizeMultiplier={ESCALA_MAXIMA_CROMO}
           // Escondido só à vista: fora do ecrã, o leitor de ecrã continua a anunciá-lo.
           style={
             tituloVisivel

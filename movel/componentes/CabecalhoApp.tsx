@@ -11,6 +11,7 @@ import { alvo, espaco, letra, useTema } from "../tema";
 import BotaoPerfil from "./BotaoPerfil";
 import SeletorMes from "./SeletorMes";
 import SinoNotificacoes from "./SinoNotificacoes";
+import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 
 /** Altura do cabeçalho abaixo da zona segura (`--cabecalho-alt`: 44). */
 export const ALTURA_CABECALHO = 44;
@@ -51,7 +52,11 @@ export default function CabecalhoApp({
             style={{ minHeight: alvo, flexDirection: "row", alignItems: "center", marginLeft: -8 }}
           >
             <ChevronLeft size={22} color={tema.destaqueTexto} />
-            <Text style={{ color: tema.destaqueTexto, fontSize: letra.titulo, fontWeight: "500" }}>
+            <Text
+              // O cabeçalho tem altura fixa: a letra não cresce sem limite (senão o «Voltar» corta).
+              maxFontSizeMultiplier={ESCALA_MAXIMA_CROMO}
+              style={{ color: tema.destaqueTexto, fontSize: letra.titulo, fontWeight: "500" }}
+            >
               Voltar
             </Text>
           </Pressable>

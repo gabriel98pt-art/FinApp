@@ -3,6 +3,7 @@ import * as Haptics from "expo-haptics";
 import { useThemeStore } from "@partilhado/stores/themeStore";
 import { semanasDoMes } from "@partilhado/utils/datas-e-semanas/semanas";
 import { claro } from "../tema";
+import { definirEscalaDeLetra, ESCALA_GRANDE, ESCALA_NORMAL } from "./escalaDeLetraDeTeste";
 import Segmentado from "./Segmentado";
 import SeletorVisao, { SeletorSemana } from "./SeletorVisao";
 
@@ -14,6 +15,28 @@ const opcoes = [
 ] as const;
 
 describe("Segmentado", () => {
+  afterEach(() => definirEscalaDeLetra(ESCALA_NORMAL));
+
+  it("com letra muito grande as abas ficam em coluna e o texto não se corta nem se reduz a «…»", async () => {
+    await definirEscalaDeLetra(ESCALA_GRANDE);
+    await render(<Segmentado rotulo="Despesas" opcoes={opcoes} valor="a" aoMudar={() => {}} />);
+    expect(screen.getByLabelText("Despesas")).toHaveStyle({ flexDirection: "column" });
+    expect(screen.getByText("Correntes").props.numberOfLines).toBeUndefined();
+  });
+
+  it("com letra normal as abas ficam lado a lado, numa linha só", async () => {
+    await render(<Segmentado rotulo="Despesas" opcoes={opcoes} valor="a" aoMudar={() => {}} />);
+    expect(screen.getByLabelText("Despesas")).toHaveStyle({ flexDirection: "row" });
+    expect(screen.getByText("Correntes").props.numberOfLines).toBe(1);
+  });
+
+  it("pílulas: quebram de linha em vez de saírem do ecrã", async () => {
+    await render(
+      <Segmentado rotulo="Tipo" opcoes={opcoes} valor="a" aoMudar={() => {}} estilo="pilulas" />,
+    );
+    expect(screen.getByLabelText("Tipo")).toHaveStyle({ flexWrap: "wrap" });
+  });
+
   it("abas: marca a ativa e troca ao tocar", async () => {
     const aoMudar = jest.fn();
     await render(<Segmentado rotulo="Despesas" opcoes={opcoes} valor="a" aoMudar={aoMudar} />);

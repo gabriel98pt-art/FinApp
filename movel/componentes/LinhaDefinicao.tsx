@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { ChevronRight, type LucideIcon } from "lucide-react-native";
 import { altura, espaco, letra, raio, useTema } from "../tema";
+import { useLetraGrande } from "./useLetraGrande";
 
 /** A linha de uma lista de Definições (porte de `SettingsRow`). Dois modos:
  *  - com `aoTocar`: linha tocável que leva a outro sítio (uma folha, outro ecrã), com o `valor`
@@ -28,6 +29,10 @@ export default function LinhaDefinicao({
   desativado?: boolean;
 }) {
   const tema = useTema();
+  const letraGrande = useLetraGrande();
+  // Com letra muito grande o valor não cabe ao lado do título sem o partir a meio da palavra: passa
+  // para baixo dele, alinhado à esquerda.
+  const valorEmBaixo = letraGrande && !!valor;
   const miolo = (
     <>
       {Icone ? (
@@ -51,8 +56,13 @@ export default function LinhaDefinicao({
         {descricao ? (
           <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{descricao}</Text>
         ) : null}
+        {valorEmBaixo ? (
+          <Text style={{ color: tema.textoSuave, fontSize: letra.corpo, fontWeight: "600" }}>
+            {valor}
+          </Text>
+        ) : null}
       </View>
-      {valor ? (
+      {valor && !valorEmBaixo ? (
         // Sem `numberOfLines`: com letra grande o valor («Híbrido») parte-se em duas linhas em vez
         // de ser cortado; o teto de largura deixa sempre espaço ao título.
         <Text

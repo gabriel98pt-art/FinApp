@@ -49,6 +49,7 @@ import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import Pagina from "../componentes/Pagina";
 import { alvo, altura, espaco, letra, peso, raio, useTema, type Tema } from "../tema";
 import Segmentado from "../componentes/Segmentado";
+import { useLetraGrande } from "../componentes/useLetraGrande";
 import { irPara } from "../navegacao/irPara";
 import { excluirTransferencia } from "../registo/acoesCartoes";
 import { MSG_SEM_SESSAO } from "../registo/registarLancamento";
@@ -129,6 +130,7 @@ function LinhaDaLista({
   aoAbrir: () => void;
 }) {
   const tema = useTema();
+  const letraGrande = useLetraGrande();
   const credito = linha.tipo === "credit";
   const sub = credito
     ? `Fatura${linha.diaFecho ? ` · fecha dia ${linha.diaFecho}` : ""}${linha.diaVencimento ? ` · vence dia ${linha.diaVencimento}` : ""}`
@@ -164,32 +166,76 @@ function LinhaDaLista({
       >
         <Icone size={16} color={tema.textoSuave} />
       </View>
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text
-          numberOfLines={1}
-          style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio }}
-        >
-          {linha.nome}
-        </Text>
-        <Text numberOfLines={1} style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
-          {sub}
-        </Text>
-      </View>
-      <View style={{ alignItems: "flex-end", gap: 2 }}>
-        <Text
-          numberOfLines={1}
-          style={{
-            // O vermelho é só do saldo negativo de uma conta de débito.
-            color: !credito && linha.saldoAtual < 0 ? tema.vermelho : tema.texto,
-            fontSize: letra.titulo,
-            fontWeight: peso.medio,
-            ...numeros,
-          }}
-        >
-          {valor}
-        </Text>
-        {credito && <Text style={{ color: tema.textoSuave, fontSize: letra.micro }}>{estado}</Text>}
-      </View>
+      {/* Com letra muito grande o nome e o valor não cabem lado a lado: o valor passa para baixo. */}
+      {letraGrande ? (
+        <View style={{ flex: 1, gap: espaco.medio }}>
+          <View style={{ flex: letraGrande ? undefined : 1, gap: 2 }}>
+            <Text
+              numberOfLines={letraGrande ? undefined : 1}
+              style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio }}
+            >
+              {linha.nome}
+            </Text>
+            <Text
+              numberOfLines={letraGrande ? undefined : 1}
+              style={{ color: tema.textoSuave, fontSize: letra.rotulo }}
+            >
+              {sub}
+            </Text>
+          </View>
+          <View style={{ alignItems: letraGrande ? "flex-start" : "flex-end", gap: 2 }}>
+            <Text
+              numberOfLines={letraGrande ? undefined : 1}
+              style={{
+                // O vermelho é só do saldo negativo de uma conta de débito.
+                color: !credito && linha.saldoAtual < 0 ? tema.vermelho : tema.texto,
+                fontSize: letra.titulo,
+                fontWeight: peso.medio,
+                ...numeros,
+              }}
+            >
+              {valor}
+            </Text>
+            {credito && (
+              <Text style={{ color: tema.textoSuave, fontSize: letra.micro }}>{estado}</Text>
+            )}
+          </View>
+        </View>
+      ) : (
+        <>
+          <View style={{ flex: letraGrande ? undefined : 1, gap: 2 }}>
+            <Text
+              numberOfLines={letraGrande ? undefined : 1}
+              style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio }}
+            >
+              {linha.nome}
+            </Text>
+            <Text
+              numberOfLines={letraGrande ? undefined : 1}
+              style={{ color: tema.textoSuave, fontSize: letra.rotulo }}
+            >
+              {sub}
+            </Text>
+          </View>
+          <View style={{ alignItems: letraGrande ? "flex-start" : "flex-end", gap: 2 }}>
+            <Text
+              numberOfLines={letraGrande ? undefined : 1}
+              style={{
+                // O vermelho é só do saldo negativo de uma conta de débito.
+                color: !credito && linha.saldoAtual < 0 ? tema.vermelho : tema.texto,
+                fontSize: letra.titulo,
+                fontWeight: peso.medio,
+                ...numeros,
+              }}
+            >
+              {valor}
+            </Text>
+            {credito && (
+              <Text style={{ color: tema.textoSuave, fontSize: letra.micro }}>{estado}</Text>
+            )}
+          </View>
+        </>
+      )}
     </Pressable>
   );
 }

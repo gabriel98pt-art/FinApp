@@ -1,9 +1,25 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Text } from "react-native";
 import { Inbox } from "lucide-react-native";
+import { definirEscalaDeLetra, ESCALA_GRANDE, ESCALA_NORMAL } from "./escalaDeLetraDeTeste";
 import LinhaDefinicao from "./LinhaDefinicao";
 
 describe("LinhaDefinicao", () => {
+  afterEach(() => definirEscalaDeLetra(ESCALA_NORMAL));
+
+  it("com letra muito grande o valor passa para baixo do título, à esquerda, sem teto de largura", async () => {
+    await definirEscalaDeLetra(ESCALA_GRANDE);
+    await render(<LinhaDefinicao titulo="Veículo" valor="Elétrico" aoTocar={() => {}} />);
+    const valor = screen.getByText("Elétrico");
+    expect(valor).not.toHaveStyle({ textAlign: "right" });
+    expect(valor).not.toHaveStyle({ maxWidth: "50%" });
+  });
+
+  it("com letra normal o valor fica à direita do título", async () => {
+    await render(<LinhaDefinicao titulo="Veículo" valor="Elétrico" aoTocar={() => {}} />);
+    expect(screen.getByText("Elétrico")).toHaveStyle({ textAlign: "right" });
+  });
+
   it("tocável: um botão com «título, valor», que toca e mostra o valor", async () => {
     const aoTocar = jest.fn();
     await render(<LinhaDefinicao titulo="Veículo" valor="Elétrico" aoTocar={aoTocar} />);

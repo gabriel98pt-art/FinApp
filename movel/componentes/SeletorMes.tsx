@@ -12,6 +12,7 @@ import {
 } from "@partilhado/utils/lancamentos/calculos";
 import { alvo, espaco, letra, raio, useTema } from "../tema";
 import BottomSheet from "./BottomSheet";
+import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 import { vibrarSelecao } from "./vibrar";
 
 /** Seletor de mês (porte de `src/components/SeletorMes.tsx`): setas para o mês anterior e o
@@ -71,6 +72,8 @@ export default function SeletorMes({
       >
         <Text
           numberOfLines={1}
+          // No cabeçalho (altura fixa, ao lado do perfil e do sino) a letra não cresce sem limite.
+          maxFontSizeMultiplier={compacto ? ESCALA_MAXIMA_CROMO : undefined}
           style={{
             minWidth: compacto ? 0 : 122,
             textAlign: "center",
