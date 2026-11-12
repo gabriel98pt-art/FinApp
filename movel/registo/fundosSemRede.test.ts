@@ -9,6 +9,7 @@
 //    por enviar;
 //  - com rede, contribuir soma no servidor (duas vezes seguidas somam as duas), nunca pela caixa;
 //  - as contas A e B não se misturam.
+import type * as ErroServico from "@partilhado/services/erroService";
 import type * as Outbox from "@partilhado/services/outbox";
 import type * as FundosStore from "@partilhado/stores/fundosStore";
 import type * as Hist from "@partilhado/stores/historicoStore";
@@ -101,6 +102,8 @@ const banco = mockBanco;
 let outbox: typeof Outbox;
 let fundos: typeof Fundos;
 let historico: typeof Hist;
+// O mock de `erroService` renasce a cada `reabrir` (resetModules): lê-se a instância desta abertura.
+let erroServico: typeof ErroServico;
 let fundosStore: typeof FundosStore;
 
 const lista = <T>(itens: T[]) => ({ itens, carregado: true, erro: false });
@@ -111,6 +114,7 @@ function reabrir() {
   jest.resetModules();
   /* eslint-disable @typescript-eslint/no-require-imports */
   outbox = require("@partilhado/services/outbox");
+  erroServico = require("@partilhado/services/erroService");
   fundos = require("./registarFundos");
   historico = require("@partilhado/stores/historicoStore");
   fundosStore = require("@partilhado/stores/fundosStore");
@@ -280,6 +284,9 @@ describe("contribuir sem rede: recusa, caixa a 0, nada no servidor, nenhum ponto
     banco.rede = false;
     outbox.iniciarReenvio("A");
     await fundos.contribuirParaFundo("A", "F1", 2500);
+    // Uma recusa por falta de rede é um aviso, não uma falha da app: nada vai para `erros_app`.
+    expect(erroServico.registrarErro).not.toHaveBeenCalled();
+    expect(banco.chamadas).toHaveLength(0);
     // Passou: o botão não fica preso. A rede volta e o pedido seguinte soma.
     banco.rede = true;
     outbox.iniciarReenvio("A");

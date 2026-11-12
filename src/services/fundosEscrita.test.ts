@@ -18,13 +18,17 @@ import { montarContribuicao, montarFundo } from "../utils/planeamento/montarFund
 
 let servidor = servidorDaConta();
 let chaves = 0;
+/** As funções de transação que o serviço entregou ao SDK (para as reexecutar, como ele faz). */
+const atualizadores: ((atual: number | null) => number)[] = [];
 vi.mock("./firebase", () => ({ db: {}, auth: {} }));
 vi.mock("firebase/database", () => ({
   onValue: vi.fn(),
   ref: (_db: unknown, caminho: string) => ({ caminho }),
   push: () => ({ key: `ID_${++chaves}` }),
-  runTransaction: (r: { caminho: string }, f: (v: number | null) => number) =>
-    servidor.runTransaction(r.caminho, f),
+  runTransaction: (r: { caminho: string }, f: (v: number | null) => number) => {
+    atualizadores.push(f);
+    return servidor.runTransaction(r.caminho, f);
+  },
 }));
 const pacotes: Record<string, unknown>[] = [];
 const snapshot = vi.fn();
@@ -42,6 +46,7 @@ const UID = "u1";
 
 beforeEach(() => {
   pacotes.length = 0;
+  atualizadores.length = 0;
   chaves = 0;
   servidor = servidorDaConta();
   snapshot.mockClear();
@@ -122,5 +127,17 @@ describe("a soma é do servidor: duas contribuições seguidas não se pisam", (
   test("um fundo ainda sem valor no servidor soma a partir de zero", async () => {
     await contribuirFundo(UID, { id: "F9", nome: "Novo", alvo: 100, atual: 0 }, 700);
     expect(servidor.valores["fundos/F9/atual"]).toBe(700);
+  });
+
+  test("o SDK pode reexecutar a função da transação: a mesma entrada dá sempre o mesmo resultado", async () => {
+    // Num conflito de escrita o SDK volta a chamar a função com o valor mais recente. Se ela guardasse
+    // estado (por exemplo um total que cresce a cada chamada), a segunda chamada somaria a mais.
+    await contribuirFundo(UID, contaDoCasoFundos().fundos[0], 2500);
+    expect(atualizadores).toHaveLength(1);
+    const [soma] = atualizadores;
+    expect([soma(10000), soma(10000)]).toEqual([12500, 12500]);
+    expect([soma(null), soma(null)]).toEqual([2500, 2500]);
+    // Intercalar entradas diferentes também não deixa rasto.
+    expect([soma(7), soma(10000), soma(7)]).toEqual([2507, 12500, 2507]);
   });
 });
