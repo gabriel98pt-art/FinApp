@@ -3,6 +3,7 @@ import { lerFicheiroEscolhido } from "./lerFicheiro";
 const mockFicheiros = new Map<string, { bytes: Uint8Array; tamanho: number }>();
 const mockEventos: string[] = [];
 let mockFalhaAoApagar = false;
+let mockFalhaBase64 = false;
 jest.mock("expo-file-system", () => ({
   File: class {
     uri: string;
@@ -20,6 +21,13 @@ jest.mock("expo-file-system", () => ({
         readBytesSync: (n: number) => f?.bytes.slice(0, n),
         close: () => mockEventos.push("fechar"),
       };
+    }
+    async base64() {
+      mockEventos.push("base64");
+      if (mockFalhaBase64) throw new Error("sem memória");
+      const f = mockFicheiros.get(this.uri);
+      if (!f) throw new Error("não existe");
+      return Buffer.from(f.bytes).toString("base64");
     }
     async bytes() {
       mockEventos.push("ler");
@@ -45,6 +53,7 @@ beforeEach(() => {
   mockFicheiros.clear();
   mockEventos.length = 0;
   mockFalhaAoApagar = false;
+  mockFalhaBase64 = false;
 });
 
 describe("lerFicheiroEscolhido", () => {
@@ -65,10 +74,33 @@ describe("lerFicheiroEscolhido", () => {
     expect(mockEventos.at(-1)).toBe("apagar");
   });
 
-  it("um PDF reconhece-se pelos primeiros bytes e não se lê inteiro", async () => {
+  it("um PDF reconhece-se pelos primeiros bytes e devolve-se em base64 (sem ler como texto)", async () => {
     const f = { ...poe("e.pdf", ascii("%PDF-1.7 resto")), mimeType: "application/pdf" };
-    expect(await lerFicheiroEscolhido(f)).toEqual({ tipo: "pdf" });
-    expect(mockEventos).not.toContain("ler");
+    expect(await lerFicheiroEscolhido(f)).toEqual({
+      tipo: "pdf",
+      base64: Buffer.from("%PDF-1.7 resto").toString("base64"),
+    });
+    expect(mockEventos).toEqual(["tamanho", "abrir", "fechar", "base64", "apagar"]);
+  });
+
+  it("um PDF acima de 10 MB não se lê (o tamanho vê-se antes) e a cópia apaga-se", async () => {
+    const f = {
+      ...poe("g.pdf", ascii("%PDF-1.7"), 10 * 1024 * 1024 + 1),
+      mimeType: "application/pdf",
+    };
+    expect(await lerFicheiroEscolhido(f)).toEqual({
+      tipo: "erro",
+      erro: "O PDF é grande demais (máximo 10 MB).",
+    });
+    expect(mockEventos).not.toContain("base64");
+    expect(mockEventos.at(-1)).toBe("apagar");
+  });
+
+  it("se ler o PDF falha, lança e apaga a cópia na mesma", async () => {
+    mockFalhaBase64 = true;
+    const f = { ...poe("e.pdf", ascii("%PDF-1.7 resto")), mimeType: "application/pdf" };
+    await expect(lerFicheiroEscolhido(f)).rejects.toThrow("sem memória");
+    expect(mockEventos.at(-1)).toBe("apagar");
   });
 
   it("um ficheiro vazio é texto vazio (a análise diz que não há linhas)", async () => {

@@ -23,7 +23,7 @@ const variante = (v: string) => {
 };
 const mockLer = jest.fn();
 jest.mock("../pdf/useLeitorPdf", () => ({
-  useLeitorPdf: () => ({ vista: null, ler: mockLer, erro: null }),
+  useLeitorPdf: () => ({ vista: null, ler: mockLer, cancelar: jest.fn() }),
 }));
 jest.mock("../pdf/recursos", () => ({ base64DoExtratoTeste: async () => "JVBER" }));
 

@@ -141,7 +141,6 @@ export function EcraProva() {
             Ler PDF de teste
           </Botao>
           {erroPdf ? <Text style={{ color: tema.vermelho }}>{erroPdf}</Text> : null}
-          {leitor.erro ? <Text style={{ color: tema.vermelho }}>{leitor.erro}</Text> : null}
           {linhas ? (
             <>
               <Text style={{ color: tema.texto }}>{linhas.length} linhas</Text>

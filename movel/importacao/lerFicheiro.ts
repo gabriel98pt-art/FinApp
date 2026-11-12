@@ -13,7 +13,10 @@ export interface FicheiroEscolhido {
 }
 
 export type LeituraFicheiro =
-  { tipo: "texto"; texto: string } | { tipo: "pdf" } | { tipo: "erro"; erro: string };
+  | { tipo: "texto"; texto: string }
+  /** Um PDF dentro do limite, em base64, para a WebView do pdf.js (ver `pdf/useLeitorPdf.tsx`). */
+  | { tipo: "pdf"; base64: string }
+  | { tipo: "erro"; erro: string };
 
 /** Os primeiros bytes (chegam 5 para reconhecer um PDF), sem ler o ficheiro todo. */
 function primeirosBytes(ficheiro: File, tamanho: number): Uint8Array {
@@ -40,8 +43,8 @@ export async function lerFicheiroEscolhido(escolhido: FicheiroEscolhido): Promis
       primeirosBytes: primeirosBytes(ficheiro, tamanho),
     });
     if (typeof tipo === "object") return { tipo: "erro", erro: tipo.erro };
-    // O PDF só se lê na P6b: aqui basta saber que é um PDF válido e cabe no limite.
-    if (tipo === "pdf") return { tipo: "pdf" };
+    // Só um PDF válido e dentro do limite de tamanho chega a ser lido (10 MB, ~13 MB em base64).
+    if (tipo === "pdf") return { tipo: "pdf", base64: await ficheiro.base64() };
     return { tipo: "texto", texto: decodificarTexto(await ficheiro.bytes()) };
   } finally {
     try {
