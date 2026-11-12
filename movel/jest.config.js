@@ -23,5 +23,6 @@ module.exports = {
     "/node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|react-native-mmkv|react-native-nitro-modules|nitro-core)",
   ],
   setupFiles: ["<rootDir>/jest.setup.js"],
-  testPathIgnorePatterns: ["/node_modules/", "/ios/", "/android/"],
+  testPathIgnorePatterns: ["/node_modules/", "/ios/", "/android/", "/build/"],
+  modulePathIgnorePatterns: ["<rootDir>/build/"],
 };

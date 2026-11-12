@@ -7,7 +7,7 @@ import tseslint from "typescript-eslint";
 import prettier from "eslint-config-prettier";
 
 export default tseslint.config(
-  { ignores: ["node_modules", "ios", "android", ".expo", "coverage", "*.config.js"] },
+  { ignores: ["node_modules", "ios", "android", "build", ".expo", "coverage", "*.config.js"] },
   {
     files: ["**/*.{ts,tsx}"],
     extends: [

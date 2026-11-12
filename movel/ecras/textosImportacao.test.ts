@@ -11,7 +11,14 @@ import {
   veiculoExemplo,
 } from "@partilhado/testes/contaExemplo";
 import type { LinhaAnalisada } from "@partilhado/types";
-import { detalheDaLinha, ROTULO_ESTADO, sugestaoDaLinha } from "./textosImportacao";
+import type { CodigoErroLeitor } from "../pdf/erroLeitor";
+import {
+  detalheDaLinha,
+  mensagemDeErroPdf,
+  MSG_FALHA_PDF,
+  ROTULO_ESTADO,
+  sugestaoDaLinha,
+} from "./textosImportacao";
 
 const r = analisarExtrato(parseExtratoCsv(CASO_ANALISE.texto), {
   cfg: cfgExemplo,
@@ -63,5 +70,35 @@ it("os quatro estados têm rótulo", () => {
     duplicata: "Duplicata",
     novo: "Novo",
     pronto: "Pronto",
+  });
+});
+
+describe("mensagemDeErroPdf", () => {
+  const todos: CodigoErroLeitor[] = [
+    "invalido",
+    "paginas",
+    "itens",
+    "tempo",
+    "processo",
+    "arranque",
+    "cancelado",
+    "ocupado",
+  ];
+
+  it("cada motivo tem a sua frase (cancelar não diz nada)", () => {
+    expect(mensagemDeErroPdf("invalido")).toBe("Não foi possível processar este PDF.");
+    expect(mensagemDeErroPdf("arranque")).toBe(
+      "O leitor de PDF não arrancou. Feche e volte a abrir a app.",
+    );
+    expect(mensagemDeErroPdf("paginas")).toBe("O PDF tem páginas demais (máximo 60).");
+    expect(mensagemDeErroPdf("tempo")).toBe("O PDF demorou demais a ler. Tente de novo.");
+    expect(mensagemDeErroPdf("processo")).toBe("Este PDF é pesado demais para o telemóvel.");
+    expect(mensagemDeErroPdf("itens")).toBe("Este PDF é pesado demais para o telemóvel.");
+    expect(mensagemDeErroPdf("cancelado")).toBe("");
+    expect(mensagemDeErroPdf("ocupado")).toBe(MSG_FALHA_PDF);
+  });
+
+  it("nenhuma frase tem aspas «»", () => {
+    for (const c of todos) expect(mensagemDeErroPdf(c)).not.toMatch(/[«»]/);
   });
 });

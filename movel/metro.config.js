@@ -21,6 +21,8 @@ const bloqueados = config.resolver.blockList;
 config.resolver.blockList = [
   ...(Array.isArray(bloqueados) ? bloqueados : bloqueados ? [bloqueados] : []),
   new RegExp(`^${modulosDaRaiz}/.*`),
+  // `build/`: as compilações do Xcode (milhares de ficheiros, fora do git) e os PDFs de teste.
+  new RegExp(`^${path.resolve(raiz, "build").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/.*`),
 ];
 config.resolver.nodeModulesPaths = [path.resolve(raiz, "node_modules")];
 

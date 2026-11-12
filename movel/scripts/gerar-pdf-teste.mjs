@@ -46,6 +46,13 @@ function paginaDeMovimentos(n, deslocamento = 0) {
   return itens;
 }
 
+/** Uma página com `n` itens curtos numa grelha (o pdf.js não devolve texto fora da folha). */
+function paginaDeCelulas(n) {
+  return Array.from({ length: n }, (_, i) =>
+    item("a", 20 + (i % 40) * 13.5, 820 - Math.floor(i / 40) * 12),
+  );
+}
+
 /** Os PDFs de paridade e de limites, por nome de ficheiro. */
 export function pdfsDeParidade() {
   const saida = new Map();
@@ -63,7 +70,7 @@ export function pdfsDeParidade() {
   // 60 páginas com 2600 itens cada = 156000 itens: acima do limite de 150000.
   saida.set(
     "itens-demais.pdf",
-    construirPdf(Array.from({ length: 60 }, (_, p) => paginaDeMovimentos(866, p * 866))),
+    construirPdf(Array.from({ length: 60 }, () => paginaDeCelulas(2600))),
   );
   return saida;
 }
