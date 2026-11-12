@@ -3,6 +3,7 @@ import { getDocumentAsync } from "expo-document-picker";
 import { registrarErro } from "@partilhado/services/erroService";
 import { gravarPatch, gravarValor } from "@partilhado/services/outbox";
 import { useAuthStore } from "@partilhado/stores/authStore";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import { useImportacaoStore } from "@partilhado/stores/importacaoStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
@@ -17,7 +18,7 @@ import {
 } from "@partilhado/testes/casosImportacao";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import { carregarContaExemplo, fixarRelogio } from "./dadosDeTeste";
-import EcraImportar from "./EcraImportar";
+import EcraImportar, { MSG_DOMINIO_COM_ERRO } from "./EcraImportar";
 
 // ---- O ficheiro e o seletor são simulados: o jest não tem o sistema de ficheiros nem o iOS ------
 // `mockFicheiros` guarda o que cada «cópia da cache» tem: os bytes e o tamanho que o sistema diria
@@ -185,6 +186,49 @@ describe("EcraImportar: a análise contra a conta de exemplo", () => {
     expect(screen.getByText("20/07 · Lazer")).toBeTruthy();
     expect(screen.getByText("22/07 · Sem categoria")).toBeTruthy();
     expect(screen.getByText(/280,00/)).toBeTruthy();
+  });
+});
+
+describe("EcraImportar: modo discreto", () => {
+  it("os valores não se veem nem se leem (••••, «valor oculto»)", async () => {
+    useCfgStore.setState({ cfg: { ...useCfgStore.getState().cfg, modoDiscreto: true } });
+    escolhe("extrato.csv", ascii(CASO_ANALISE.texto));
+    await render(<EcraImportar />);
+    await escolherFicheiro();
+    await screen.findByText("3 linhas analisadas");
+    expect(screen.getAllByText("••••").length).toBeGreaterThanOrEqual(3);
+    expect(screen.queryByText(/280,00/)).toBeNull();
+    for (const esperada of CASO_ANALISE.linhas) {
+      const rotulo = screen.getByLabelText(new RegExp(`^${esperada.descricao},`)).props
+        .accessibilityLabel as string;
+      expect(rotulo).toContain("valor oculto");
+      expect(rotulo).not.toMatch(/\d,\d\d/);
+    }
+  });
+
+  it("sem modo discreto os valores aparecem", async () => {
+    escolhe("extrato.csv", ascii(CASO_ANALISE.texto));
+    await render(<EcraImportar />);
+    await escolherFicheiro();
+    await screen.findByText("3 linhas analisadas");
+    expect(screen.queryByText("••••")).toBeNull();
+  });
+});
+
+describe("EcraImportar: domínio da conta com erro", () => {
+  it("avisa que as duplicatas podem estar incompletas, sem bloquear", async () => {
+    useDespesasStore.setState({ erro: true });
+    escolhe("extrato.csv", ascii(CASO_ANALISE.texto));
+    await render(<EcraImportar />);
+    expect(screen.getByText(MSG_DOMINIO_COM_ERRO)).toBeTruthy();
+    await escolherFicheiro();
+    expect(await screen.findByText("3 linhas analisadas")).toBeTruthy();
+    expect(screen.getByText(MSG_DOMINIO_COM_ERRO)).toBeTruthy();
+  });
+
+  it("sem erro em nenhum domínio não há aviso", async () => {
+    await render(<EcraImportar />);
+    expect(screen.queryByText(MSG_DOMINIO_COM_ERRO)).toBeNull();
   });
 });
 

@@ -9,6 +9,16 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: correções da revisão da P6a)
+
+- Um extrato com um bloco enorme de bytes estragados (milhares de uma vez) já não fecha a leitura: o texto é lido aos poucos em qualquer caso. Também ficou igual ao do sistema um ficheiro UTF-16 com um byte a mais no fim logo a seguir a uma letra «alta» solta (dava dois símbolos de substituição, agora um). A comparação com o decodificador do Node passou de 3000 para 20000 casos de UTF-8 e 20000 de UTF-16 (a frase «3000 casos» estava nas notas).
+- Na importação da app nativa, o modo discreto passa a esconder os valores das linhas (e o leitor de ecrã diz «valor oculto»). A web não esconde nesta lista; é uma escolha pela privacidade no iPhone.
+- Se algum dado da conta não carregou, o ecrã avisa «Alguns dados da conta não carregaram. As duplicatas podem estar incompletas.» e continua a analisar.
+- Um caso novo de paridade (UTF-16 big endian com BOM). A BOM de UTF-8 não consegue mudar nenhum resultado (o leitor de CSV apara as linhas), por isso fica coberta só pelo teste da função.
+- As alturas da caixa de colar e o peso de letra da linha passaram para o tema. Nas notas técnicas fica dito que o prebuild apaga `ios/`.
+
+---
+
 ## 11/11/2026 (app nativa: fase P6a, importar extrato só para ler)
 
 - Em Cartões da app nativa há agora o botão «Importar» por baixo do título. Abre o ecrã «Importar extrato», com «Escolher ficheiro» (CSV ou TXT do banco) e uma caixa «Colar extrato» com «Analisar». Depois de analisar vê-se «N linhas analisadas», quantas são para rever, duplicatas, novas e prontas, e a lista de cada linha com data, descrição, valor, a categoria sugerida e o estado (15 de cada vez, com «Ver mais»). «Limpar» pergunta antes de apagar o rascunho.

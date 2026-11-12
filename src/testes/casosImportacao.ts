@@ -37,6 +37,13 @@ const utf16le = (t: string) => [
   ...[...t].flatMap((c) => [c.charCodeAt(0) & 0xff, c.charCodeAt(0) >> 8]),
 ];
 
+/** UTF-16 big endian com BOM. */
+const utf16be = (t: string) => [
+  0xfe,
+  0xff,
+  ...[...t].flatMap((c) => [c.charCodeAt(0) >> 8, c.charCodeAt(0) & 0xff]),
+];
+
 export const MSG_NENHUMA_LINHA_CASOS = "Nenhuma linha reconhecida — confira o formato do extrato.";
 
 export const CASOS_IMPORTACAO: CasoImportacao[] = [
@@ -112,6 +119,14 @@ export const CASOS_IMPORTACAO: CasoImportacao[] = [
     nome: "UTF-16 com BOM",
     bytes: utf16le("Data;Descrição;Valor\n10/07/2026;Café Exemplo;-2,00\n"),
     esperado: [{ data: "2026-07-10", descricao: "Café Exemplo", valor: -200 }], // -2,00 €
+  },
+  {
+    // Sem reconhecer a BOM FE FF os bytes lêem-se como UTF-8 e o ficheiro não dá nenhuma linha. A
+    // BOM de UTF-8 não se prova aqui: o parser aparou-a sempre (`trim`), por isso nenhum extrato
+    // muda de resultado por ela; a remoção prova-se em `ficheiroImportacao.test.ts`.
+    nome: "UTF-16 big endian com BOM",
+    bytes: utf16be("Data;Descrição;Valor\n11/07/2026;Pão Exemplo;-0,75\n"),
+    esperado: [{ data: "2026-07-11", descricao: "Pão Exemplo", valor: -75 }], // -0,75 €
   },
   {
     // Um byte Latin-1 (0xE9) sozinho não é UTF-8 válido: vira U+FFFD, como no browser. A cabeça

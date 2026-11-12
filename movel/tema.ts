@@ -180,10 +180,15 @@ export const altura = {
   linhaCompacta: 32,
   /** Cabeçalho de um dia no extrato (só de leitura: o total do dia). */
   cabecalhoDia: 24,
+  /** Caixa de texto para colar um extrato: mínima e máxima (depois rola). */
+  areaTexto: 140,
+  areaTextoMax: 260,
 } as const;
 
 /** Pesos de letra usados fora dos títulos (a web usa 600, 700 e 800). */
 export const peso = {
+  /** Texto de linha de lista (nome de um lançamento). */
+  leve: "500",
   medio: "600",
   forte: "700",
   extra: "800",

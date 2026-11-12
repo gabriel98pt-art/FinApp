@@ -88,6 +88,9 @@ function utf8(bytes: Uint8Array, de: number): string {
   };
   let i = de;
   while (i < bytes.length) {
+    // `fromCharCode(...)` tem limite de argumentos: despeja aos poucos, a cada volta (um bloco
+    // grande de bytes inválidos nunca chega ao ramo do carácter válido).
+    if (pendente.length >= 4096) despejar();
     const b = bytes[i];
     let codigo: number;
     let falta = 0;
@@ -137,8 +140,6 @@ function utf8(bytes: Uint8Array, de: number): string {
     } else {
       pendente.push(codigo);
     }
-    // `fromCharCode(...)` tem limite de argumentos: despeja aos poucos.
-    if (pendente.length >= 4096) despejar();
   }
   despejar();
   return partes.join("");
@@ -153,7 +154,12 @@ function utf16(bytes: Uint8Array, de: number, littleEndian: boolean): string {
   for (; i + 1 < bytes.length; i += 2) {
     unidades.push(littleEndian ? bytes[i] | (bytes[i + 1] << 8) : (bytes[i] << 8) | bytes[i + 1]);
   }
-  if (i < bytes.length) unidades.push(0xfffd);
+  // Byte a mais no fim: um U+FFFD, mas se a última unidade é uma alta solta ela já vira U+FFFD
+  // (abaixo) e o padrão dá um só, não dois.
+  if (i < bytes.length) {
+    const ultima = unidades[unidades.length - 1];
+    if (ultima === undefined || ultima < 0xd800 || ultima > 0xdbff) unidades.push(0xfffd);
+  }
   // Troca unidades soltas (meio par) por U+FFFD, como o padrão.
   for (let k = 0; k < unidades.length; k++) {
     const u = unidades[k];

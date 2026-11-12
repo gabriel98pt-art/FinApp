@@ -96,7 +96,7 @@ describe("decodificarTexto", () => {
     const proximo = () => (semente = (semente * 1103515245 + 12345) & 0x7fffffff);
     const interessantes = [0x00, 0x41, 0x7f, 0x80, 0xbf, 0xc0, 0xc1, 0xc2, 0xdf, 0xe0, 0xe1, 0xed];
     interessantes.push(0xef, 0xf0, 0xf1, 0xf4, 0xf5, 0xff, 0x9f, 0xa0, 0x8f, 0x90);
-    for (let n = 0; n < 3000; n++) {
+    for (let n = 0; n < 20000; n++) {
       const comp = proximo() % 12;
       const b = new Uint8Array(comp);
       for (let i = 0; i < comp; i++) {
@@ -124,6 +124,44 @@ describe("decodificarTexto", () => {
       const esperado = new TextDecoder(c[0] === 0xff ? "utf-16le" : "utf-16be").decode(b);
       expect(decodificarTexto(b), c.join(",")).toBe(esperado);
     }
+  });
+
+  test("UTF-16 ao acaso igual ao TextDecoder (inclui byte a mais e alta solta no fim)", () => {
+    let semente = 987;
+    const proximo = () => (semente = (semente * 1103515245 + 12345) & 0x7fffffff);
+    // Os bits baixos deste gerador alternam: usam-se os altos.
+    const alea = (n: number) => (proximo() >> 8) % n;
+    const unidades = [0x0041, 0x20ac, 0xd83d, 0xdc00, 0xdbff, 0xdfff, 0x0000, 0xfffd];
+    for (let n = 0; n < 20000; n++) {
+      const le = alea(2) === 0;
+      const b = [le ? 0xff : 0xfe, le ? 0xfe : 0xff];
+      const total = alea(6);
+      for (let k = 0; k < total; k++) {
+        const u = alea(3) ? unidades[alea(unidades.length)] : alea(0x10000);
+        b.push(...(le ? [u & 0xff, u >> 8] : [u >> 8, u & 0xff]));
+      }
+      if (alea(2)) b.push(alea(256));
+      const bytes = Uint8Array.from(b);
+      expect(decodificarTexto(bytes), b.join(",")).toBe(
+        // A BOM sai do texto: o TextDecoder compara-se com os bytes depois dela.
+        new TextDecoder(le ? "utf-16le" : "utf-16be").decode(bytes.slice(2)),
+      );
+    }
+  });
+
+  test("um bloco grande de bytes inválidos devolve só U+FFFD, sem rebentar", () => {
+    const tamanho = 2 * 1024 * 1024;
+    const ff = new Uint8Array(tamanho).fill(0xff);
+    ff[0] = 0x41;
+    expect(decodificarTexto(ff)).toBe("A" + "\uFFFD".repeat(tamanho - 1));
+    // Sequências truncadas (E2 82 sem o terceiro byte) repetidas: um U+FFFD por sequência.
+    const truncadas = new Uint8Array(tamanho);
+    for (let i = 0; i < tamanho; i += 2) {
+      truncadas[i] = 0xe2;
+      truncadas[i + 1] = 0x82;
+    }
+    const esperado = new TextDecoder("utf-8", { ignoreBOM: true }).decode(truncadas);
+    expect(decodificarTexto(truncadas)).toBe(esperado);
   });
 
   test("textos longos (acima do limite de argumentos de fromCharCode)", () => {
