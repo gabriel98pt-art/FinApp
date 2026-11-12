@@ -31,7 +31,9 @@ export function useAplicarCoresPersonalizadas() {
     const doTema = coresApp?.[tema];
     for (const token of TOKENS_COR_APP) {
       const cor = doTema?.[token];
-      const rgb = cor ? hexParaRgb(cor) : null;
+      // O valor vem da base de dados: só um texto chega ao `hexParaRgb` (um número ou uma lista
+      // lançariam aqui, fora do ErrorBoundary, e deixavam o ecrã em branco).
+      const rgb = typeof cor === "string" && cor ? hexParaRgb(cor) : null;
       // Hex inválido cai no mesmo caminho do "sem escolha": volta ao padrão,
       // em vez de escrever lixo na variável.
       if (cor && rgb) {

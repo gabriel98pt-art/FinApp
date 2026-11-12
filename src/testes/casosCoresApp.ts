@@ -266,10 +266,6 @@ export interface CasoLeituraCoresApp {
   personalizados: TokenCorApp[];
   /** O tema esperado é o `base` (o mesmo objeto): nenhuma cor valeu. */
   mesmoBase?: true;
-  /** A web REBENTA com este valor (`hexParaRgb` chama `.trim()` num valor que não é texto, em
-   *  `useAplicarCoresPersonalizadas`); a nativa mostra o padrão. A web não se mexe nesta fase
-   *  (`PENDENCIAS.md`): o teste da web confere o erro, e quem a corrigir tira a marca. */
-  naWebRebenta?: true;
 }
 
 export const CASOS_LEITURA_CORES_APP: CasoLeituraCoresApp[] = [
@@ -422,7 +418,6 @@ export const CASOS_LEITURA_CORES_APP: CasoLeituraCoresApp[] = [
     esperado: PADRAO_ESCURO,
     personalizados: [],
     mesmoBase: true,
-    naWebRebenta: true,
   },
   {
     nome: "Uma lista no lugar da cor não vale",
@@ -431,7 +426,6 @@ export const CASOS_LEITURA_CORES_APP: CasoLeituraCoresApp[] = [
     esperado: PADRAO_ESCURO,
     personalizados: [],
     mesmoBase: true,
-    naWebRebenta: true,
   },
   {
     nome: "null no lugar da cor não vale",
@@ -448,7 +442,6 @@ export const CASOS_LEITURA_CORES_APP: CasoLeituraCoresApp[] = [
     esperado: PADRAO_ESCURO,
     personalizados: [],
     mesmoBase: true,
-    naWebRebenta: true,
   },
   {
     nome: "O conjunto de um tema que é uma lista não vale",

@@ -11,9 +11,10 @@ Entrada mais recente no topo.
 
 ## Cores do aplicativo na app nativa (P9c): o que fica (12/11/2026)
 
-- **A web rebenta com uma cor guardada que não é texto (pergunta 51):** `useAplicarCoresPersonalizadas` chama `hexParaRgb(cor)` e este faz `.trim()`; um número, uma lista ou um objeto em `coresApp/{tema}/{token}` (só por mão na base de dados) lança no `useEffect` e a app web cai. A nativa valida na leitura e mostra o padrão. Três casos `naWebRebenta` de `src/testes/casosCoresApp.ts` fixam isto; a correção é uma linha na web (`typeof cor === "string"`), por isso fica para decisão do Gabriel.
+- **A web rebentava com uma cor guardada que não é texto (pergunta 51): corrigida na web em 12/11/2026, só o caso do crash.** Agora um número, uma lista ou um objeto em `coresApp/{tema}/{token}` é ignorado e fica a cor de origem (uma linha em `useAplicarCoresPersonalizadas`, com teste). A web continua a não normalizar o texto da cor (ver a nota seguinte).
 - **Texto sem `#` ou com espaços** («f97316», « #14B8A6 ») passa o `hexParaRgb` e a nativa lê-o normalizado; a web escreve-o tal e qual no CSS (inválido, a cor cai). Só acontece com um valor posto à mão.
 - **`color-mix` no WebKit:** os valores do destaque de texto do claro (cada canal × 0,65, empates para cima) conferem com o Chrome (256 cinzentos e 20 000 cores, 0 diferenças), mas o WebKit do iPhone não se conseguiu testar nesta máquina (o Playwright instalado não arranca). Se o WebKit arredondar um empate de outra forma, a web e a nativa diferem num canal de um valor (não se vê).
+- **Nota do revisor sobre o `Math.round` do `destaqueTexto`:** o empate exato (.5) só acontece em canais múltiplos de 10 ímpares (o canal × 0,65 acaba em .5). Se o WebKit arredondar esses empates para baixo, a diferença é de 1/255 num canal de texto, invisível. Por conferir no iPhone.
 - **O botão primário, a aba ativa e o cartão terracota do Início não mudam com as cores** (igual à web: `--btn-bg`, `--aba-ativa-bg` e o degradê são fixos). Um destaque personalizado fica então visível no «+», nos links, nas barras e nos ícones, mas o cartão grande continua terracota (decisão de desenho da web, pergunta 46 vizinha).
 - **Cor e ícone, e agora as cores do aplicativo, deixam ponto de desfazer** (pergunta 47, já aberta).
 - **Por provar com toques** (Simulator.app não corre aqui): as linhas, as cores, o arrasto das folhas.

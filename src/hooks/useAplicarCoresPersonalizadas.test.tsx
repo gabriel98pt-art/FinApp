@@ -48,13 +48,6 @@ afterEach(() => {
 
 describe("paridade da leitura das Cores do aplicativo com a app nativa", () => {
   test.each(CASOS_LEITURA_CORES_APP.map((c) => [c.nome, c] as const))("%s", (_nome, c) => {
-    if (c.naWebRebenta) {
-      // `hexParaRgb` chama `.trim()` num valor que não é texto: a web rebenta (a nativa não). Não se
-      // mexe na web nesta fase; quando for corrigida, este caso deixa de rebentar e tira-se a marca.
-      vi.spyOn(console, "error").mockImplementation(() => {});
-      expect(() => aplicar(c.modo, c.bruto)).toThrow();
-      return;
-    }
     aplicar(c.modo, c.bruto);
     const estilo = document.documentElement.style;
     for (const token of TOKENS_COR_APP) {
@@ -76,6 +69,24 @@ describe("paridade da leitura das Cores do aplicativo com a app nativa", () => {
         expect(estilo.getPropertyValue(`--${token}`)).toBe("");
         expect(estilo.getPropertyValue(`--${token}-rgb`)).toBe("");
       }
+    }
+  });
+});
+
+describe("um valor que não é texto na conta", () => {
+  test("é ignorado sem lançar e as cores válidas continuam a ser aplicadas", () => {
+    // Um número, uma lista e um objeto no lugar da cor (a base de dados não os impede).
+    expect(() =>
+      aplicar("dark", {
+        dark: { blu: 255, grn: ["#14b8a6"], red: { cor: "#f87171" }, ylw: "#facc15", pur: null },
+      }),
+    ).not.toThrow();
+    const estilo = document.documentElement.style;
+    expect(estilo.getPropertyValue("--ylw")).toBe("#facc15");
+    expect(estilo.getPropertyValue("--ylw-rgb")).toBe("250, 204, 21");
+    for (const token of ["blu", "grn", "red", "pur"]) {
+      expect(estilo.getPropertyValue(`--${token}`)).toBe("");
+      expect(estilo.getPropertyValue(`--${token}-rgb`)).toBe("");
     }
   });
 });

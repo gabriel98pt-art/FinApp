@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (correções da revisão da P9c)
+
+- Na web, as cores do aplicativo deixam de poder deixar o ecrã em branco: se a base de dados tiver um número, uma lista ou um objeto no lugar de uma cor, a app ignora esse valor e usa a cor de origem, e as outras cores continuam a aplicar-se. Antes, um valor assim fazia a app web cair e voltar a cair ao recarregar. Só foi corrigido este caso; o resto da web ficou igual.
+- Um teste da app nativa não apanhava a recusa de um tema que não é escuro nem claro (a cor usada reprovava o contraste de qualquer maneira). Agora usa uma cor que passa, e ficou provado que o teste falha quando se tira a verificação.
+- Nota nas pendências: o arredondamento do texto de destaque no claro só pode diferir em 1/255 num canal, se o WebKit arredondar de outra forma; por conferir no iPhone.
+
 ## 12/11/2026 (app nativa: fase P9c, cores do aplicativo)
 
 - As Definições da app nativa ganharam «Cores do aplicativo» (em Aparência, antes da cor do botão flutuante). Abre a folha «Editar cores», igual à da web: uma amostra (pílula, valor positivo e negativo, alerta e roxo), a nota «Vale para o tema escuro/claro», e as cinco cores (Destaque, Positivo, Negativo, Alerta e Roxo) cada uma com «personalizada» quando há escolha. Cada tema (claro e escuro) tem as suas cores. As cores que ficam ilegíveis sobre o fundo (contraste baixo) aparecem apagadas e não se podem escolher; «Cor automática» volta à de origem.
