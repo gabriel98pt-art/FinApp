@@ -16,7 +16,9 @@ import {
   bytesDoCaso,
   extratoComLinhas,
 } from "@partilhado/testes/casosImportacao";
+import { CASOS_PDF } from "@partilhado/testes/casosPdf";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
+import { ErroLeitorPdf } from "../pdf/erroLeitor";
 import { carregarContaExemplo, fixarRelogio } from "./dadosDeTeste";
 import EcraImportar, { MSG_DOMINIO_COM_ERRO } from "./EcraImportar";
 
@@ -40,6 +42,11 @@ jest.mock("expo-file-system", () => ({
       const f = mockFicheiros.get(this.uri);
       return { readBytesSync: (n: number) => f?.bytes.slice(0, n), close: () => {} };
     }
+    async base64() {
+      mockLeituras.push(`${this.uri}#base64`);
+      if (mockFalhaNaLeitura) throw new Error("falha em /cache/Extrato_Nome_Pessoal.pdf");
+      return Buffer.from(mockFicheiros.get(this.uri)?.bytes ?? []).toString("base64");
+    }
     async bytes() {
       mockLeituras.push(this.uri);
       if (mockFalhaNaLeitura) throw new Error("falha em /cache/Extrato_Nome_Pessoal.csv");
@@ -51,6 +58,12 @@ jest.mock("expo-file-system", () => ({
   },
 }));
 jest.mock("expo-document-picker", () => ({ getDocumentAsync: jest.fn() }));
+// O leitor de PDF (WebView) é simulado: devolve as páginas que o teste quiser.
+const mockLer = jest.fn();
+const mockCancelar = jest.fn();
+jest.mock("../pdf/useLeitorPdf", () => ({
+  useLeitorPdf: () => ({ vista: null, ler: mockLer, cancelar: mockCancelar }),
+}));
 
 // Prova de que importar só lê: nenhuma gravação passa pela caixa de saída nem pelo servidor.
 jest.mock("@partilhado/services/outbox", () => ({
@@ -80,6 +93,7 @@ beforeEach(() => {
   mockApagados.length = 0;
   mockLeituras.length = 0;
   mockFalhaNaLeitura = false;
+  mockLer.mockReset();
   carregarContaExemplo();
   useAuthStore.setState({ status: "autenticado", sessao: { uid: "A", email: null } });
   useImportacaoStore.getState().resetar();
@@ -239,13 +253,22 @@ describe("EcraImportar: o que só a app nativa faz", () => {
         mime: c.ficheiro.mime,
         tamanho: c.ficheiro.tamanho,
       });
+      mockLer.mockResolvedValue([]);
       await render(<EcraImportar />);
       await escolherFicheiro();
-      await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith(c.mensagem));
+      if (c.vaiAoLeitor) {
+        // Um PDF válido e dentro do limite vai à WebView, em base64; nenhum aviso de tipo ou tamanho.
+        await waitFor(() => expect(mockLer).toHaveBeenCalledTimes(1));
+        expect(mockLer.mock.calls[0][0]).toBe(Buffer.from(c.ficheiro.inicio).toString("base64"));
+        await waitFor(() => expect(mockApagados).toEqual([uri]));
+      } else {
+        await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith(c.mensagem));
+        expect(mockLer).not.toHaveBeenCalled();
+        // Nunca se lê o ficheiro inteiro (o tamanho vê-se antes) e a cópia apaga-se.
+        expect(mockLeituras).toEqual([]);
+        expect(mockApagados).toEqual([uri]);
+      }
       expect(linhasDoRascunho()).toBeNull();
-      // Nunca se lê o ficheiro inteiro (o tamanho vê-se antes) e a cópia apaga-se.
-      expect(mockLeituras).toEqual([]);
-      expect(mockApagados).toEqual([uri]);
     });
   }
 
@@ -389,6 +412,246 @@ describe("EcraImportar: só lê", () => {
     await fireEvent.press(screen.getByRole("button", { name: /^Ver mais/ }));
     await fireEvent.press(screen.getByRole("button", { name: "Limpar" }));
     await waitFor(() => expect(linhasDoRascunho()).toBeNull());
+    expect(gravarPatch).not.toHaveBeenCalled();
+    expect(gravarValor).not.toHaveBeenCalled();
+    expect(mockUpdate).not.toHaveBeenCalled();
+  });
+});
+
+// ---- PDF (P6b): o leitor da WebView é simulado e devolve as páginas escritas à mão ------------
+const PDF_BYTES = ascii("%PDF-1.7\n1 0 obj\n");
+const escolhePdf = (nome = "Extrato_Nome_Pessoal.pdf") =>
+  escolhe(nome, PDF_BYTES, { mime: "application/pdf" });
+
+describe("EcraImportar: PDF fictício dá as linhas escritas à mão", () => {
+  for (const c of CASOS_PDF) {
+    it(c.nome, async () => {
+      const uri = escolhePdf();
+      mockLer.mockResolvedValue(c.paginas);
+      await render(<EcraImportar />);
+      await escolherFicheiro();
+      if (c.esperado.length === 0) {
+        await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith(MSG_NENHUMA_LINHA_CASOS));
+        expect(linhasDoRascunho()).toBeNull();
+      } else {
+        await waitFor(() => expect(linhasDoRascunho()).not.toBeNull());
+        expect(
+          linhasDoRascunho()?.map(({ data, descricao, valor }) => ({ data, descricao, valor })),
+        ).toEqual(c.esperado);
+        expect(
+          screen.getByText(
+            c.esperado.length === 1
+              ? "1 linha analisada"
+              : `${c.esperado.length} linhas analisadas`,
+          ),
+        ).toBeTruthy();
+      }
+      // O leitor recebeu o PDF inteiro em base64; a cópia da cache apaga-se sempre.
+      expect(mockLer.mock.calls[0][0]).toBe(Buffer.from(PDF_BYTES).toString("base64"));
+      expect(mockApagados).toEqual([uri]);
+    });
+  }
+
+  it("o resultado do PDF vai para a mesma lista e o mesmo rascunho do CSV (ver mais, limpar)", async () => {
+    escolhePdf();
+    mockLer.mockResolvedValue(CASOS_PDF[1].paginas);
+    confirmar.mockResolvedValue(true);
+    await render(<EcraImportar />);
+    await escolherFicheiro();
+    await screen.findByText("2 linhas analisadas");
+    expect(screen.getByText(/^01\/07 · /)).toBeTruthy();
+    expect(useImportacaoStore.getState().linhas).toHaveLength(2);
+    await fireEvent.press(screen.getByRole("button", { name: "Limpar" }));
+    await waitFor(() => expect(linhasDoRascunho()).toBeNull());
+  });
+
+  it("modo discreto também esconde os valores de um PDF", async () => {
+    useCfgStore.setState({ cfg: { ...useCfgStore.getState().cfg, modoDiscreto: true } });
+    escolhePdf();
+    mockLer.mockResolvedValue(CASOS_PDF[1].paginas);
+    await render(<EcraImportar />);
+    await escolherFicheiro();
+    await screen.findByText("2 linhas analisadas");
+    expect(screen.getAllByText(/••••/)).toHaveLength(2);
+  });
+});
+
+describe("EcraImportar: leitura do PDF em curso", () => {
+  /** Uma leitura que só termina quando o teste quiser, a avisar o progresso que o teste mandar. */
+  function leituraManual() {
+    let progresso: (p: { pagina: number; total: number }) => void = () => {};
+    let fim: (paginas: unknown) => void = () => {};
+    let falha: (e: Error) => void = () => {};
+    mockLer.mockImplementation(
+      (_base64: string, aoProgresso: typeof progresso) =>
+        new Promise((resolver, recusar) => {
+          progresso = aoProgresso;
+          fim = resolver;
+          falha = recusar;
+        }),
+    );
+    return {
+      progresso: (p: { pagina: number; total: number }) => act(() => progresso(p)),
+      fim: (paginas: unknown) => act(async () => fim(paginas)),
+      falha: (e: Error) => act(async () => falha(e)),
+    };
+  }
+
+  it("mostra «A ler o PDF…», depois a página, com «Cancelar» e o primário desativado", async () => {
+    escolhePdf();
+    const leitura = leituraManual();
+    await render(<EcraImportar />);
+    await escolherFicheiro();
+    expect(await screen.findByText("A ler o PDF…")).toBeTruthy();
+    // O primário continua a ser «Escolher ficheiro», mas desativado; a caixa de colar sai.
+    const escolher = screen.getByRole("button", { name: "Escolher ficheiro" });
+    expect(escolher.props.accessibilityState.disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: "Analisar" })).toBeNull();
+    expect(screen.queryByLabelText("Texto do extrato")).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Escolher ficheiro" })).toHaveLength(1);
+
+    await leitura.progresso({ pagina: 3, total: 13 });
+    expect(screen.getByText("A ler o PDF · página 3 de 13")).toBeTruthy();
+
+    await leitura.fim(CASOS_PDF[3].paginas);
+    await screen.findByText("2 linhas analisadas");
+    expect(screen.queryByText(/A ler o PDF/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cancelar" })).toBeNull();
+  });
+
+  it("«Cancelar» cancela o leitor e a recusa «cancelado» não avisa nem regista", async () => {
+    escolhePdf();
+    const leitura = leituraManual();
+    await render(<EcraImportar />);
+    await escolherFicheiro();
+    await screen.findByText("A ler o PDF…");
+    await fireEvent.press(screen.getByRole("button", { name: "Cancelar" }));
+    expect(mockCancelar).toHaveBeenCalledTimes(1);
+    await leitura.falha(new ErroLeitorPdf("cancelado"));
+    await waitFor(() => expect(screen.queryByText(/A ler o PDF/)).toBeNull());
+    expect(mostrarToast).not.toHaveBeenCalled();
+    expect(registrarErro).not.toHaveBeenCalled();
+    expect(linhasDoRascunho()).toBeNull();
+    // O ecrã volta ao início, pronto para outro ficheiro.
+    expect(
+      screen.getByRole("button", { name: "Escolher ficheiro" }).props.accessibilityState.disabled,
+    ).toBeFalsy();
+  });
+
+  it("sair do ecrã (ativo falso) cancela a leitura", async () => {
+    escolhePdf();
+    leituraManual();
+    const { rerender } = await render(<EcraImportar ativo />);
+    await escolherFicheiro();
+    await screen.findByText("A ler o PDF…");
+    expect(mockCancelar).not.toHaveBeenCalled();
+    await rerender(<EcraImportar ativo={false} />);
+    expect(mockCancelar).toHaveBeenCalled();
+  });
+
+  it("com a conta ainda a carregar, nem arranca o leitor", async () => {
+    useDespesasStore.setState({ itens: [], carregado: false, erro: false });
+    escolhePdf();
+    await render(<EcraImportar />);
+    await escolherFicheiro();
+    await waitFor(() =>
+      expect(mostrarToast).toHaveBeenCalledWith(
+        "Os dados da conta ainda estão a carregar. Tente de novo daqui a pouco.",
+      ),
+    );
+    expect(mockLer).not.toHaveBeenCalled();
+  });
+});
+
+describe("EcraImportar: falhas do PDF", () => {
+  const CASOS_ERRO: [string, ErroLeitorPdf, string][] = [
+    [
+      "ficheiro mau",
+      new ErroLeitorPdf("invalido", "InvalidPDFException: texto do extrato"),
+      "Não foi possível processar este PDF.",
+    ],
+    [
+      "leitor que não arranca",
+      new ErroLeitorPdf("arranque"),
+      "O leitor de PDF não arrancou. Feche e volte a abrir a app.",
+    ],
+    ["61 páginas", new ErroLeitorPdf("paginas"), "O PDF tem páginas demais (máximo 60)."],
+    ["tempo esgotado", new ErroLeitorPdf("tempo"), "O PDF demorou demais a ler. Tente de novo."],
+    ["processo morto", new ErroLeitorPdf("processo"), "Este PDF é pesado demais para o telemóvel."],
+    ["itens a mais", new ErroLeitorPdf("itens"), "Este PDF é pesado demais para o telemóvel."],
+  ];
+
+  for (const [nome, erro, mensagem] of CASOS_ERRO) {
+    it(`${nome}: «${mensagem}», regista só o nome do erro e apaga a cópia`, async () => {
+      const uri = escolhePdf();
+      mockLer.mockRejectedValue(erro);
+      await render(<EcraImportar />);
+      await escolherFicheiro();
+      await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith(mensagem));
+      expect(mockApagados).toEqual([uri]);
+      expect(linhasDoRascunho()).toBeNull();
+      expect(registrarErro).toHaveBeenCalledTimes(1);
+      const registado = JSON.stringify((registrarErro as jest.Mock).mock.calls[0]);
+      expect(registado).toContain(`Importação (pdf): ErroLeitorPdf_${erro.codigo}`);
+      // Nunca o texto do PDF, o nome do ficheiro nem o texto da página.
+      expect(registado).not.toContain("texto do extrato");
+      expect(registado).not.toContain("InvalidPDF");
+      expect(registado).not.toContain("Nome_Pessoal");
+      // O ecrã volta ao início.
+      expect(screen.queryByText(/A ler o PDF/)).toBeNull();
+    });
+  }
+
+  it("um PDF com «%PDF-» e lixo dá a frase da web", async () => {
+    escolhe("lixo.pdf", ascii("%PDF-\u0001\u0002\u0003 lixo"), { mime: "application/pdf" });
+    mockLer.mockRejectedValue(new ErroLeitorPdf("invalido"));
+    await render(<EcraImportar />);
+    await escolherFicheiro();
+    await waitFor(() =>
+      expect(mostrarToast).toHaveBeenCalledWith("Não foi possível processar este PDF."),
+    );
+  });
+
+  it("um erro que não é do leitor regista só o nome e diz a frase genérica", async () => {
+    escolhePdf();
+    mockLer.mockRejectedValue(new TypeError("conteúdo do extrato: IBAN PT50"));
+    await render(<EcraImportar />);
+    await escolherFicheiro();
+    await waitFor(() =>
+      expect(mostrarToast).toHaveBeenCalledWith("Não foi possível processar este PDF."),
+    );
+    const registado = JSON.stringify((registrarErro as jest.Mock).mock.calls[0]);
+    expect(registado).toContain("Importação (pdf): TypeError");
+    expect(registado).not.toContain("IBAN");
+  });
+
+  it("falhar a ler o ficheiro PDF dá a frase do PDF (não a do CSV)", async () => {
+    escolhePdf();
+    mockFalhaNaLeitura = true;
+    await render(<EcraImportar />);
+    await escolherFicheiro();
+    await waitFor(() =>
+      expect(mostrarToast).toHaveBeenCalledWith("Não foi possível processar este PDF."),
+    );
+    expect(mockLer).not.toHaveBeenCalled();
+    const registado = JSON.stringify((registrarErro as jest.Mock).mock.calls[0]);
+    expect(registado).not.toContain("Nome_Pessoal");
+  });
+});
+
+describe("EcraImportar: o PDF só lê", () => {
+  it("escolher, ler, analisar, cancelar e limpar nunca gravam", async () => {
+    escolhePdf();
+    mockLer.mockResolvedValue(CASOS_PDF[0].paginas);
+    confirmar.mockResolvedValue(true);
+    await render(<EcraImportar />);
+    await escolherFicheiro();
+    await screen.findByText("3 linhas analisadas");
+    await fireEvent.press(screen.getByRole("button", { name: "Limpar" }));
+    await waitFor(() => expect(linhasDoRascunho()).toBeNull());
+    mockLer.mockRejectedValue(new ErroLeitorPdf("tempo"));
+    await escolherFicheiro();
+    await waitFor(() => expect(mostrarToast).toHaveBeenCalled());
     expect(gravarPatch).not.toHaveBeenCalled();
     expect(gravarValor).not.toHaveBeenCalled();
     expect(mockUpdate).not.toHaveBeenCalled();

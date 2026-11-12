@@ -313,13 +313,15 @@ export const CASO_ANALISE: {
 
 // ---- O que só a app nativa faz -------------------------------------------------------------------
 // A web aceita qualquer tamanho e qualquer tipo; a nativa tem limites (texto 2 MB, PDF 10 MB, 2000
-// linhas) e ainda não lê PDF (P6b). As mensagens são as que a pessoa vê.
+// linhas) e lê PDF numa WebView (P6b). As mensagens são as que a pessoa vê.
 export interface CasoSoNativa {
   nome: string;
   /** O ficheiro que o seletor devolve. */
   ficheiro: { nome: string; mime?: string; tamanho: number; inicio: string };
-  /** O aviso que aparece; nada fica no rascunho. */
-  mensagem: string;
+  /** O aviso que aparece; nada fica no rascunho. Sem aviso: o PDF chega ao leitor (P6b). */
+  mensagem?: string;
+  /** Um PDF válido e dentro do limite vai à WebView do pdf.js: o ficheiro lê-se em base64. */
+  vaiAoLeitor?: true;
 }
 
 const MB = 1024 * 1024;
@@ -331,9 +333,9 @@ export const CASOS_SO_NATIVA: CasoSoNativa[] = [
     mensagem: "O ficheiro é grande demais (máximo 2 MB).",
   },
   {
-    nome: "PDF válido (a leitura chega na P6b)",
+    nome: "PDF válido (chega ao leitor)",
     ficheiro: { nome: "extrato.pdf", mime: "application/pdf", tamanho: 5000, inicio: "%PDF-1.7" },
-    mensagem: "A leitura de PDF chega numa próxima versão.",
+    vaiAoLeitor: true,
   },
   {
     nome: "PDF com 10 MB certos ainda cabe",
@@ -343,7 +345,7 @@ export const CASOS_SO_NATIVA: CasoSoNativa[] = [
       tamanho: 10 * MB,
       inicio: "%PDF-1.7",
     },
-    mensagem: "A leitura de PDF chega numa próxima versão.",
+    vaiAoLeitor: true,
   },
   {
     nome: "PDF acima de 10 MB",
