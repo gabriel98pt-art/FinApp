@@ -12,10 +12,12 @@ import {
   CONTRASTE_MINIMO_COR_APP,
   DIAS_SEMANA_NOMES,
   MOEDAS,
+  MSG_DIA_FATURA,
   MSG_VALOR_INVALIDO,
   PAGINAS_COR_BOTAO,
   montarCorApp,
   montarCorCategoria,
+  montarDiaFatura,
   montarIcone,
   montarInicioSemana,
   montarKpiDestaque,
@@ -325,5 +327,32 @@ describe("montarCorApp", () => {
     // Fixa os números do `casosCoresApp.ts`: no escuro passam 10 cores e no claro 7.
     expect(CORES_GRELHA.filter((c) => montarCorApp("dark", "blu", c, escuros).ok)).toHaveLength(10);
     expect(CORES_GRELHA.filter((c) => montarCorApp("light", "blu", c, claros).ok)).toHaveLength(7);
+  });
+});
+
+describe("montarDiaFatura (P9f)", () => {
+  it.each([
+    ["1", 1],
+    ["15", 15],
+    ["31", 31],
+    [" 7 ", 7],
+    ["05", 5],
+  ])("aceita «%s»", (texto, dia) => {
+    expect(montarDiaFatura(texto)).toEqual({ ok: true, valor: dia });
+  });
+
+  it.each(["", "   "])("vazio («%s») apaga o dia", (texto) => {
+    expect(montarDiaFatura(texto)).toEqual({ ok: true, valor: null });
+  });
+
+  it.each(["0", "00", "32", "45", "100", "9999999", "abc", "1,5", "1.5", "-3", "+3", "1 5", "١٥"])(
+    "recusa «%s» (a web apagava o dia sem dizer nada)",
+    (texto) => {
+      expect(montarDiaFatura(texto)).toEqual({ ok: false, erro: MSG_DIA_FATURA });
+    },
+  );
+
+  it("a frase da recusa", () => {
+    expect(MSG_DIA_FATURA).toBe("Escolha um dia de 1 a 31.");
   });
 });

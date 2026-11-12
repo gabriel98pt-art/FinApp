@@ -186,3 +186,20 @@ export function montarCorApp(
   );
   return reprova ? { ok: false, erro: MSG_VALOR_INVALIDO } : r;
 }
+
+// ---------------------------------------------------------------------------------------------
+// P9f
+// ---------------------------------------------------------------------------------------------
+
+export const MSG_DIA_FATURA = "Escolha um dia de 1 a 31.";
+
+/** O dia de fecho ou de vencimento da fatura, escrito num campo: vazio apaga o dia (`null`), «1» a
+ *  «31» vale, o resto recusa-se (0, 32, «abc», «1,5», «-3»). Diferença de propósito para a web
+ *  (`definirDiaFatura`): lá tudo o que não é 1-31 apaga o dia em silêncio, e um «45» escrito sem
+ *  querer tira o dia que lá estava. A web NÃO usa esta função. */
+export function montarDiaFatura(texto: string): ResultadoDefinicao<number | null> {
+  const limpo = texto.trim();
+  if (limpo === "") return { ok: true, valor: null };
+  const dia = /^\d{1,3}$/.test(limpo) ? Number(limpo) : NaN;
+  return dia >= 1 && dia <= 31 ? { ok: true, valor: dia } : { ok: false, erro: MSG_DIA_FATURA };
+}
