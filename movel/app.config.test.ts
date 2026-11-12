@@ -69,6 +69,38 @@ describe("app.config", () => {
     }
   });
 
+  it("declara só a criptografia do sistema (HTTPS) nas duas variantes", () => {
+    for (const v of ["development", "production"] as const) {
+      expect(criarConfig(v, undefined).ios?.config?.usesNonExemptEncryption).toBe(false);
+    }
+  });
+
+  it("o manifesto de privacidade declara os dados da conta, ligados e sem rastreio", () => {
+    for (const v of ["development", "production"] as const) {
+      const m = criarConfig(v, undefined).ios?.privacyManifests;
+      expect(m?.NSPrivacyTracking).toBe(false);
+      expect(m?.NSPrivacyTrackingDomains).toEqual([]);
+      const tipos = m?.NSPrivacyCollectedDataTypes ?? [];
+      expect(tipos.map((t) => t.NSPrivacyCollectedDataType).sort()).toEqual([
+        "NSPrivacyCollectedDataTypeEmailAddress",
+        "NSPrivacyCollectedDataTypeName",
+        "NSPrivacyCollectedDataTypeOtherFinancialInfo",
+        "NSPrivacyCollectedDataTypeOtherUserContent",
+        "NSPrivacyCollectedDataTypePhotosorVideos",
+        "NSPrivacyCollectedDataTypeUserID",
+      ]);
+      for (const t of tipos) {
+        expect(t.NSPrivacyCollectedDataTypeLinked).toBe(true);
+        expect(t.NSPrivacyCollectedDataTypeTracking).toBe(false);
+        expect(t.NSPrivacyCollectedDataTypePurposes).toEqual([
+          "NSPrivacyCollectedDataTypePurposeAppFunctionality",
+        ]);
+      }
+      // As razões de API são do Expo, que as junta: escrevê-las aqui podia desfazê-las.
+      expect(m).not.toHaveProperty("NSPrivacyAccessedAPITypes");
+    }
+  });
+
   describe("export por omissão (lê o ambiente)", () => {
     const antes = { ...process.env };
     afterEach(() => {

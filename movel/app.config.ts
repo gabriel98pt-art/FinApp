@@ -9,6 +9,29 @@ export function lerVariante(valor: string | undefined): Variante {
   return valor === "production" ? "production" : "development";
 }
 
+// Declaração de privacidade da App Store (PrivacyInfo.xcprivacy). Tudo o que a conta guarda no
+// Firebase, ligado ao utilizador, só para a app funcionar; sem rastreio. As razões de API que o
+// Expo já gera (UserDefaults, FileTimestamp, SystemBootTime) não se repetem aqui: o Expo junta, não apaga.
+const PROPOSITO_FUNCIONAMENTO = "NSPrivacyCollectedDataTypePurposeAppFunctionality";
+const recolhido = (tipo: string) => ({
+  NSPrivacyCollectedDataType: tipo,
+  NSPrivacyCollectedDataTypeLinked: true,
+  NSPrivacyCollectedDataTypeTracking: false,
+  NSPrivacyCollectedDataTypePurposes: [PROPOSITO_FUNCIONAMENTO],
+});
+export const MANIFESTO_DE_PRIVACIDADE = {
+  NSPrivacyTracking: false,
+  NSPrivacyTrackingDomains: [],
+  NSPrivacyCollectedDataTypes: [
+    recolhido("NSPrivacyCollectedDataTypeEmailAddress"),
+    recolhido("NSPrivacyCollectedDataTypeName"),
+    recolhido("NSPrivacyCollectedDataTypeUserID"),
+    recolhido("NSPrivacyCollectedDataTypeOtherFinancialInfo"),
+    recolhido("NSPrivacyCollectedDataTypePhotosorVideos"),
+    recolhido("NSPrivacyCollectedDataTypeOtherUserContent"),
+  ],
+};
+
 export function criarConfig(variante: Variante, equipaApple: string | undefined): ExpoConfig {
   const dev = variante === "development";
   const id = dev ? `${ID_PRODUCAO}.dev` : ID_PRODUCAO;
@@ -24,6 +47,9 @@ export function criarConfig(variante: Variante, equipaApple: string | undefined)
     ios: {
       bundleIdentifier: id,
       supportsTablet: false,
+      // Só a criptografia do sistema (HTTPS): ITSAppUsesNonExemptEncryption = false no Info.plist.
+      config: { usesNonExemptEncryption: false },
+      privacyManifests: MANIFESTO_DE_PRIVACIDADE,
       // A equipa de assinatura nunca vai para o repositório.
       ...(equipaApple ? { appleTeamId: equipaApple } : {}),
     },
