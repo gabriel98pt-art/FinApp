@@ -15,6 +15,7 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 - A política de privacidade, a ficha da loja e a nota para a revisão dizem agora o que o registo de erros realmente guarda (mensagem, rasto técnico, ecrã e hora, ligado à conta) e deixaram de prometer que não leva nome nem e-mail, porque nada o garante.
 - Textos da loja em português de Portugal: «Os seus dados, só seus», «compras a prestações», «pôr de lado» e «Só o próprio utilizador». Os limites (subtítulo 25 de 30, palavras-chave 92 de 100) continuam respeitados.
 - A regra contra `console.log` no código da app passou a ser vigiada também pelo verificador de código (`npm run lint` da app nativa), que apanha as formas disfarçadas que o teste antigo deixava passar. O teste antigo ficou como segunda rede, já sem esses buracos.
+- Nas notas para ti: a pergunta 68 (conta de demonstração) diz agora porque é necessária (uma app só com login pode ser recusada pela revisão), e a conferência da rede local no arquivo da P14 ficou com o comando exato.
 
 ---
 
