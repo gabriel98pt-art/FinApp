@@ -6,8 +6,14 @@
 export const LIMITES_IMPORTACAO = {
   /** CSV e TXT: 2 MB. */
   bytesTexto: 2 * 1024 * 1024,
-  /** PDF: 10 MB (a leitura chega na P6b). */
+  /** PDF: 10 MB. */
   bytesPdf: 10 * 1024 * 1024,
+  /** PDF: páginas (acima disto recusa-se antes de ler qualquer uma). */
+  paginasPdf: 60,
+  /** PDF: itens de texto no documento inteiro (acima disto a leitura para). */
+  itensPdf: 150000,
+  /** PDF: tempo máximo de leitura, em ms. */
+  msPdf: 90000,
   /** Linhas de extrato reconhecidas numa só importação. */
   linhas: 2000,
 } as const;

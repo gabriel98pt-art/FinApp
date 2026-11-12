@@ -6,10 +6,13 @@ const ascii = (s: string) => new Uint8Array([...s].map((c) => c.charCodeAt(0)));
 const PDF = ascii("%PDF-1.7\n");
 
 describe("LIMITES_IMPORTACAO", () => {
-  test("texto 2 MB, PDF 10 MB, 2000 linhas", () => {
+  test("texto 2 MB, PDF 10 MB, 60 páginas, 150000 itens, 90 s, 2000 linhas", () => {
     expect(LIMITES_IMPORTACAO).toEqual({
       bytesTexto: 2 * 1024 * 1024,
       bytesPdf: 10 * 1024 * 1024,
+      paginasPdf: 60,
+      itensPdf: 150000,
+      msPdf: 90000,
       linhas: 2000,
     });
   });

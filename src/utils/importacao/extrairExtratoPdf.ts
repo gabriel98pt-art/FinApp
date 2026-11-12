@@ -603,6 +603,51 @@ function reconstruirTexto(paginas: ItemTexto[][]): string {
     .join("\n");
 }
 
+/** Escolhe o leitor do banco e devolve as linhas cruas a partir do texto de cada página. É o ÚNICO
+ *  sítio onde se decide o banco: a web (`extrairExtratoPdf`, depois de ler com o pdf.js) e a app
+ *  nativa (que lê na WebView e recebe as páginas) passam por aqui. Pura. */
+export function linhasDoPdf(paginas: ItemTexto[][]): LinhaExtrato[] {
+  // Amostra do início para reconhecer o formato, como no original.
+  const amostra = paginas
+    .slice(0, 3)
+    .map((itens) =>
+      itens
+        .slice(0, 60)
+        .map((i) => i.str)
+        .join(" "),
+    )
+    .join(" ");
+
+  // A fatura de cartão tem de ser testada ANTES do ActivoBank genérico: o
+  // nome do banco aparece no rodapé dela também, e sem isto caía no extrair
+  // da conta à ordem e devolvia lista vazia. Procura-se no documento todo, e
+  // não só na amostra do início — o "DETALHE DOS MOVIMENTOS" só aparece
+  // depois das páginas de resumo.
+  const textoTudo = paginas.map((itens) => itens.map((i) => i.str).join(" ")).join(" ");
+  if (RE_CARTAO_SECAO.test(textoTudo) && RE_CARTAO_TITULO.test(textoTudo))
+    return extrairActivoBankCartao(paginas);
+
+  if (RE_ACTIVOBANK.test(amostra)) return extrairActivoBank(paginas);
+
+  // Antes da Wise, e exigindo as duas marcas: "Revolut" sozinho podia
+  // aparecer na descrição de um movimento noutro banco.
+  //
+  // Sem recurso ao genérico de propósito: esta tabela tem quatro números
+  // depois do valor (saldo e três de imposto/comissão) e o genérico, que
+  // espera um só, cola-os todos à descrição. Uma lista vazia mostra "nenhuma
+  // linha reconhecida"; sujar o histórico do usuário em silêncio é pior.
+  if (RE_REVOLUT.test(amostra) && RE_REVOLUT_TITULO.test(amostra)) return extrairRevolut(paginas);
+
+  if (RE_WISE.test(amostra)) {
+    // Se o cabeçalho é da Wise mas a tabela não é a esperada, o genérico
+    // ainda fica com a sua hipótese em vez de devolver nada.
+    const wise = extrairWise(paginas);
+    if (wise.length) return wise;
+  }
+
+  return parseExtratoTextoLivre(reconstruirTexto(paginas));
+}
+
 /** Lê um extrato em PDF e devolve as linhas cruas, prontas para `analisarLinha`.
  *  `buffer` é o ArrayBuffer do ficheiro.
  *
@@ -656,45 +701,7 @@ export async function extrairExtratoPdf(buffer: ArrayBuffer): Promise<LinhaExtra
       pagina.cleanup();
     }
 
-    // Amostra do início para reconhecer o formato, como no original.
-    const amostra = paginas
-      .slice(0, 3)
-      .map((itens) =>
-        itens
-          .slice(0, 60)
-          .map((i) => i.str)
-          .join(" "),
-      )
-      .join(" ");
-
-    // A fatura de cartão tem de ser testada ANTES do ActivoBank genérico: o
-    // nome do banco aparece no rodapé dela também, e sem isto caía no extrair
-    // da conta à ordem e devolvia lista vazia. Procura-se no documento todo, e
-    // não só na amostra do início — o "DETALHE DOS MOVIMENTOS" só aparece
-    // depois das páginas de resumo.
-    const textoTudo = paginas.map((itens) => itens.map((i) => i.str).join(" ")).join(" ");
-    if (RE_CARTAO_SECAO.test(textoTudo) && RE_CARTAO_TITULO.test(textoTudo))
-      return extrairActivoBankCartao(paginas);
-
-    if (RE_ACTIVOBANK.test(amostra)) return extrairActivoBank(paginas);
-
-    // Antes da Wise, e exigindo as duas marcas: "Revolut" sozinho podia
-    // aparecer na descrição de um movimento noutro banco.
-    //
-    // Sem recurso ao genérico de propósito: esta tabela tem quatro números
-    // depois do valor (saldo e três de imposto/comissão) e o genérico, que
-    // espera um só, cola-os todos à descrição. Uma lista vazia mostra "nenhuma
-    // linha reconhecida"; sujar o histórico do usuário em silêncio é pior.
-    if (RE_REVOLUT.test(amostra) && RE_REVOLUT_TITULO.test(amostra)) return extrairRevolut(paginas);
-
-    if (RE_WISE.test(amostra)) {
-      // Se o cabeçalho é da Wise mas a tabela não é a esperada, o genérico
-      // ainda fica com a sua hipótese em vez de devolver nada.
-      const wise = extrairWise(paginas);
-      if (wise.length) return wise;
-    }
-
-    return parseExtratoTextoLivre(reconstruirTexto(paginas));
+    return linhasDoPdf(paginas);
   } finally {
     // Fecha o documento e o worker — com o `finally`, também quando uma página
     // rebenta a meio ou o formato não é reconhecido. Nesta versão quem destrói

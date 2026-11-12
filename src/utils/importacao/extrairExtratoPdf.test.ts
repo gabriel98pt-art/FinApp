@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { CASOS_PDF } from "../../testes/casosPdf";
 import {
   extrairActivoBank,
   extrairActivoBankCartao,
   extrairRevolut,
   extrairWise,
+  linhasDoPdf,
   type ItemTexto,
 } from "./extrairExtratoPdf";
 
@@ -875,5 +877,36 @@ describe("extrairExtratoPdf: despacho entre formatos", () => {
     await expect(mod.extrairExtratoPdf(new ArrayBuffer(8))).rejects.toBeInstanceOf(
       mod.LeitorPdfIndisponivel,
     );
+  });
+});
+
+// ---------------------------------------------------------------------------
+// `linhasDoPdf`: o único sítio onde se escolhe o banco, chamado pela web (depois do pdf.js) e pela
+// app nativa (que lê na WebView). Páginas escritas à mão, sem simular o pdf.js: as mesmas dos casos
+// de paridade (`testes/casosPdf.ts`), com as linhas esperadas escritas à mão.
+// ---------------------------------------------------------------------------
+
+describe("linhasDoPdf", () => {
+  for (const c of CASOS_PDF) {
+    test(c.nome, () => {
+      expect(linhasDoPdf(c.paginas)).toEqual(c.esperado);
+    });
+  }
+
+  test("a fatura de cartão ganha ao ActivoBank genérico (o nome do banco vem no rodapé)", () => {
+    const cartao = CASOS_PDF.find((c) => c.ficheiro === "activobank-cartao.pdf")!;
+    const comRodape = [[...cartao.paginas[0], item("ActivoBank", 56.7, 40)]];
+    expect(linhasDoPdf(comRodape)).toEqual(cartao.esperado);
+  });
+
+  test("Revolut exige as DUAS marcas: só o nome numa descrição não chega", () => {
+    const revolut = CASOS_PDF.find((c) => c.ficheiro === "revolut.pdf")!;
+    const semTitulo = [revolut.paginas[0].filter((i) => i.str !== "Extrato personalizado")];
+    expect(linhasDoPdf(semTitulo)).not.toEqual(revolut.esperado);
+  });
+
+  test("sem páginas devolve vazio", () => {
+    expect(linhasDoPdf([])).toEqual([]);
+    expect(linhasDoPdf([[]])).toEqual([]);
   });
 });
