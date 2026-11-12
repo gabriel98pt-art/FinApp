@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { persistenciaAdiada } from "./persistenciaAdiada";
-import type { LinhaAnalisada } from "../types";
+import type { ExistenteParaDedup, LinhaAnalisada } from "../types";
 
 type AtualizadorLinhas =
   LinhaAnalisada[] | null | ((atual: LinhaAnalisada[] | null) => LinhaAnalisada[] | null);
@@ -28,9 +28,23 @@ interface ImportacaoState {
    *  opcional na persistência: um rascunho antigo sem ele cai no `null` do
    *  estado inicial, por isso não precisou de subir a `version`. */
   indiceAoImportar: number | null;
+  /** Só a app nativa (P6c): os ids que a confirmação pediu (`push().key`), pela ordem em que foram
+   *  pedidos. Com eles guardados o rascunho está «selado»: as linhas ficam só de leitura e um novo
+   *  «Importar» volta a montar EXATAMENTE o mesmo pacote (os mesmos ids), por isso repetir nunca
+   *  duplica. A web não os usa e fica sempre `null`. Campo novo e opcional na persistência (como
+   *  `indiceAoImportar`): não subiu a `version`. */
+  idsDaConfirmacao: string[] | null;
+  /** Os registos já existentes que a confirmação selada manda apagar (a escolha da folha de
+   *  duplicatas), para o mesmo pacote sair igual depois de fechar a app. Anda sempre com
+   *  `idsDaConfirmacao`. */
+  apagarDaConfirmacao: ExistenteParaDedup[] | null;
   setTexto: (texto: string) => void;
   setLinhas: (valor: AtualizadorLinhas) => void;
   setImportadoEm: (valor: number | null) => void;
+  /** Sela o rascunho com os ids da confirmação e os existentes a apagar (só a nativa). */
+  selarConfirmacao: (ids: string[], apagar: ExistenteParaDedup[]) => void;
+  /** Tira o selo (a gravação não chegou a sair). */
+  tirarSelo: () => void;
   /** Marca a confirmação: quando, quantos entraram e onde estava a pilha de
    *  undo. Os três andam sempre juntos. */
   marcarImportado: (totalImportado: number, indiceAoImportar: number) => void;
@@ -53,11 +67,21 @@ export const useImportacaoStore = create<ImportacaoState>()(
       importadoEm: null,
       totalImportado: null,
       indiceAoImportar: null,
+      idsDaConfirmacao: null,
+      apagarDaConfirmacao: null,
       setTexto: (texto) => set({ texto }),
+      // Uma análise nova (um array) ou limpar (`null`) deita fora o selo; editar linhas (uma função
+      // sobre as atuais) não lhe toca.
       setLinhas: (valor) =>
         set((s) => ({
           linhas: typeof valor === "function" ? valor(s.linhas) : valor,
+          ...(typeof valor === "function"
+            ? {}
+            : { idsDaConfirmacao: null, apagarDaConfirmacao: null }),
         })),
+      selarConfirmacao: (idsDaConfirmacao, apagarDaConfirmacao) =>
+        set({ idsDaConfirmacao, apagarDaConfirmacao }),
+      tirarSelo: () => set({ idsDaConfirmacao: null, apagarDaConfirmacao: null }),
       setImportadoEm: (importadoEm) =>
         set(
           importadoEm === null
@@ -73,6 +97,8 @@ export const useImportacaoStore = create<ImportacaoState>()(
           importadoEm: null,
           totalImportado: null,
           indiceAoImportar: null,
+          idsDaConfirmacao: null,
+          apagarDaConfirmacao: null,
         }),
     }),
     { name: "finapp-importacao-rascunho", version: 1, storage: persistenciaAdiada },
