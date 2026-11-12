@@ -99,7 +99,7 @@ describe("valores que a interface nunca deixa escrever", () => {
 });
 
 describe("o guarda do serviço: o nome da categoria vira parte do caminho", () => {
-  const frase = "O nome da categoria tem . # $ [ ] ou barra; mude-o em Definições, Categorias.";
+  const frase = "O nome tem . # $ [ ] ou barra; mude-o em Definições.";
 
   test.each(CATEGORIAS_PROIBIDAS.map((n) => [n] as const))(
     "%s: recusa mesmo sem passar pela lógica, e nada grava",

@@ -92,8 +92,7 @@ function trocarCampo<T extends { id: Id }>(
  *  falharia com um erro do Firebase que não diz nada ao usuário. */
 export const PROIBIDOS = /[.#$[\]/]/;
 
-export const MSG_NOME_COMO_CHAVE =
-  "O nome da categoria tem . # $ [ ] ou barra; mude-o em Definições, Categorias.";
+export const MSG_NOME_COMO_CHAVE = "O nome tem . # $ [ ] ou barra; mude-o em Definições.";
 
 /** Guarda de quem usa o nome de uma categoria (ou fonte) como parte do caminho no banco
  *  (`orcamentos/{categoria}`, ícone, cor). Ao CRIAR categorias o nome ainda não é validado, por isso

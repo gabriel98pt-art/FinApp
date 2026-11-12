@@ -1,7 +1,7 @@
 // Aba Metas (P7b, SÓ LEITURA): porte da aba da web (`pages/Planejamento.tsx`). A meta de poupança do
 // mês, os fundos e o resumo dos últimos 12 meses. Os números vêm de `calcularMetaMensal`,
 // `taxaPoupanca`, `totalFundos` e `poupancaMeses` e os textos de `textosPlaneamento` (nada de cálculo
-// novo aqui). Registar fundo, contribuir e apagar chegam na P7c: aqui não há nenhum botão.
+// novo aqui). Registar fundo, contribuir e apagar chegam na P7d: aqui não há nenhum botão.
 import { createElement, useMemo } from "react";
 import { Text, View } from "react-native";
 import { Check, Target, XCircle } from "lucide-react-native";

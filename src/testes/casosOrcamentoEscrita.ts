@@ -128,7 +128,7 @@ export interface CasoOrcamento {
   semMensagemNaWeb?: true;
 }
 
-const FRASE_NOME = "O nome da categoria tem . # $ [ ] ou barra; mude-o em Definições, Categorias.";
+const FRASE_NOME = "O nome tem . # $ [ ] ou barra; mude-o em Definições.";
 
 export const CASOS_ORCAMENTO_ESCRITA: CasoOrcamento[] = [
   // -------------------------------------------------------------------------------------------

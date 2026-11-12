@@ -249,7 +249,7 @@ describe("o pedido pelo caminho verdadeiro da nativa", () => {
       await orcamento.guardarTeto("A", { categoria: "Casa/Jardim", valor: 100, modo: "criar" }),
     ).toEqual({
       estado: "invalido",
-      erro: "O nome da categoria tem . # $ [ ] ou barra; mude-o em Definições, Categorias.",
+      erro: "O nome tem . # $ [ ] ou barra; mude-o em Definições.",
     });
     expect(filaDoDisco()).toEqual([]);
     expect(banco.chamadas).toHaveLength(0);

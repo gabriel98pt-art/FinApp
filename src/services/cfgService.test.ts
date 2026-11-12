@@ -666,8 +666,8 @@ describe("gravar valor vs apagar chave", () => {
     // O nome entra no caminho (`orcamentos/{categoria}`): com «/» o teto de «Casa» ficava estragado
     // sem aviso (um objeto dentro de «Casa»); com «.» o Firebase recusava.
     for (const nome of ["Casa/Jardim", "A.B", "A#B", "A$B", "A[B", "A]B"]) {
-      await expect(s.definirOrcamento(UID, nome, 5000)).rejects.toThrow("O nome da categoria tem");
-      await expect(s.definirOrcamento(UID, nome, null)).rejects.toThrow("O nome da categoria tem");
+      await expect(s.definirOrcamento(UID, nome, 5000)).rejects.toThrow("O nome tem");
+      await expect(s.definirOrcamento(UID, nome, null)).rejects.toThrow("O nome tem");
       await expect(s.definirIconeCategoria(UID, nome, "utensils")).rejects.toThrow("tem . # $");
       await expect(s.definirCorCategoria(UID, nome, "#ff0000")).rejects.toThrow("tem . # $");
     }
