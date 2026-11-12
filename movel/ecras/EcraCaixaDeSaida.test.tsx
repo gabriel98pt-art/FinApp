@@ -51,8 +51,31 @@ describe("EcraCaixaDeSaida", () => {
   it("vazia: diz que está tudo enviado", async () => {
     await render(<EcraCaixaDeSaida />);
     expect(screen.getByText("Tudo enviado")).toBeTruthy();
+    expect(screen.getByText("Não há registos à espera nem recusados.")).toBeTruthy();
     expect(screen.queryByText("Por enviar")).toBeNull();
     expect(screen.queryByText("Recusados pelo servidor")).toBeNull();
+  });
+
+  it("vazia, mas só com cópias ilegíveis: o título fica e a legenda diz que há dados para exportar", async () => {
+    mockCaixa.copias = [{}];
+    await render(<EcraCaixaDeSaida />);
+    expect(screen.getByText("Tudo enviado")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Nada à espera. Ficaram dados que não se conseguiram ler; pode exportá-los.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText("Não há registos à espera nem recusados.")).toBeNull();
+  });
+
+  it("com recusados e cópias, não aparece «Tudo enviado»", async () => {
+    mockCaixa.copias = [{}];
+    mockCaixa.quarentena = [
+      entrada("q1", { "despesasCorrentes/k1": { descricao: "Café", valor: 250 } }),
+    ];
+    await render(<EcraCaixaDeSaida />);
+    expect(screen.queryByText("Tudo enviado")).toBeNull();
+    expect(screen.getByText("Recusados pelo servidor")).toBeTruthy();
   });
 
   it("mostra quantos registos faltam enviar e deixa tentar de novo", async () => {

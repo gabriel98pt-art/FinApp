@@ -126,7 +126,11 @@ export function EcraCaixaDeSaida({ recuo = 0 }: { recuo?: number }) {
         <EstadoVazio
           Icone={CircleCheck}
           mensagem="Tudo enviado"
-          sub="Não há registos à espera nem recusados."
+          sub={
+            copias > 0
+              ? "Nada à espera. Ficaram dados que não se conseguiram ler; pode exportá-los."
+              : "Não há registos à espera nem recusados."
+          }
         />
       ) : null}
 
