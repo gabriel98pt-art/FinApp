@@ -20,4 +20,6 @@ Reunidas pelo advisor em 12/11/2026 a partir de `PENDENCIAS.md`. A recomendaçã
 
 16. **Recusar `. # $ [ ] /` também ao CRIAR categorias, fontes e locais na web?** Hoje só se recusa ao renomear. Com uma barra no nome de uma categoria, o teto do orçamento grava-se num sítio errado e estraga o teto dessa categoria sem aviso (com um ponto, o Firebase recusa). Os nomes que já existem ficam e nada se apaga. Convém verificar na tua conta se já existe uma categoria assim. Recomendação: sim.
 
+Aviso (não é pergunta): se tiveres uma categoria com `/ . # $ [ ]` no nome, renomeia-a em Definições, Categorias. Desde a P7c, até lá não se lhe muda teto, ícone nem cor, na web e na nativa (antes, o teto era gravado no sítio errado sem aviso). Uma conta onde isso já aconteceu pode ter `orcamentos/Casa` com um objeto dentro em vez de um número; não se verificou se o cálculo do orçamento aguenta isso.
+
 Também por decidir: a ligação automática TVDE Pro → FinApp e a recarga da frota movida passar a contar na fatura (recomendo manter, é o que a web faz).
