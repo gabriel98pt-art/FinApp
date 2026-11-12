@@ -9,6 +9,17 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P7d, fundos: registar, contribuir e apagar; correções da P7c)
+
+- Na aba Metas do Planeamento da app nativa, os fundos já gravam: o «+» ao lado do título «Fundos» regista um fundo (valor a juntar, nome e prazo opcional), cada fundo tem «Contribuir» e um botão de apagar que pergunta primeiro «Apagar o fundo …?». Os textos e a ordem dos campos são os da web. Não há editar o fundo, retirar dinheiro nem desfazer (a web também não tem).
+- Registar e apagar funcionam sem rede, como o resto: ficam guardados no telemóvel e seguem sozinhos, uma só vez. Contribuir NÃO: soma ao valor que está no servidor e repetir uma soma guardada somaria duas vezes, por isso só se pode contribuir com rede (sem ligação a app diz «Sem ligação. Esta ação precisa de rede.»). Antes de somar, a app confirma que o fundo ainda existe. Se o servidor demorar mais de 15 segundos, a app diz para conferir o fundo antes de contribuir outra vez, e todos os botões «Contribuir» ficam desligados até chegar a resposta: um só pedido por toque.
+- No modo discreto o aviso depois de contribuir não diz o valor. Uma diferença para a web: a nativa guarda o nome do fundo sem os espaços das pontas (a web guarda-o como foi escrito); ficou nas pendências como pergunta ao Gabriel, com outra sobre contribuir para um fundo apagado noutro aparelho (acontece também na web).
+- Correções da P7c: o número de casos estava errado (são 24, com 14 operações e 10 recusas, mais 5 valores que o teclado não deixa escrever); o histórico dizia «provado no simulador» sem dizer que foi por uma ponte que chama as funções do ecrã (os toques reais ficam por provar); e a frase de recusa de um nome com . # $ [ ] ou barra passou a ser neutra («O nome tem . # $ [ ] ou barra; mude-o em Definições.») porque serve também para fontes de receita.
+- Provado em testes (dezasseis casos com conta inventada e valores escritos à mão, iguais na lógica, na web e na app, incluindo duas contribuições seguidas que somam certo e o duplo toque que soma uma só vez; mais os casos sem rede) e no simulador com a conta de teste, por uma ponte que chama as funções do ecrã: criar dois fundos, contribuir três vezes (125,01 no servidor), recusas, sem rede (contribuir recusou, criar ficou guardado e chegou uma só vez ao reabrir), apagar. Vistos em claro, em escuro e no modo discreto. Os dados de teste foram apagados e a conta ficou igual ao início. Os toques reais ficam por provar.
+- Não foi instalado no iPhone (limite de 3 apps da conta gratuita).
+
+---
+
 ## 12/11/2026 (app nativa: fase P7c, definir e apagar tetos e o total do Orçamento)
 
 - No Planeamento da app nativa, a aba Orçamento já grava: o «+» ao lado de «Orçamento por categoria» define um teto novo, tocar numa linha edita ou apaga esse teto, e tocar no primeiro número («Total dos tetos») define ou apaga o total mensal. Os textos e a ordem dos campos são os da web; a folha de editar mostra a lista «Gastos que contam para este teto» e a do total mostra quanto já está repartido pelas categorias.

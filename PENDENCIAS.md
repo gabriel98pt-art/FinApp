@@ -9,6 +9,23 @@ Entrada mais recente no topo.
 
 ---
 
+## Fundos na app nativa, a gravar: o que fica (12/11/2026)
+
+**Vindo da P7d (registar, apagar e contribuir):**
+
+- **PERGUNTA 17 (do Gabriel, por decidir): o nome do fundo e os espaços das pontas.** A nativa grava o nome SEM os espaços das pontas (« Reserva » fica «Reserva»); a web grava-o como foi escrito (`salvarFundo` só testa `nome.trim()` vazio). É a única diferença de dados entre as duas apps, marcada no caso `diferencaWeb` de `testes/casosFundosEscrita.ts`. Recomendação: a web passar a usar `montarFundo` (ou só o `trim`), porque um nome com espaços à volta só atrapalha a lista; não foi feito (muda a web).
+- **PERGUNTA 18 (do Gabriel, por decidir): contribuir ressuscita um fundo apagado noutro aparelho.** `contribuirFundo` soma em `fundos/{id}/atual`; se o fundo foi apagado noutro aparelho depois de a lista ser lida, a soma cria um fundo só com `atual` e sem nome (também na web). A nativa confirma que o fundo existe depois de ter rede e antes de somar, o que deixa só a janela da transação. Recomendação: a transação passar a correr sobre o fundo inteiro (`fundos/{id}`) e abortar se ele for `null`; muda `fundosService.ts` (e a web), por isso não foi feito.
+- **A web não usa `montarFundo`.** `utils/planeamento/montarFundo.ts` copia a validação que `Planejamento.tsx` faz dentro de `salvarFundo` e `submeterContribuicao` (e é mais estrita: fração, NaN e data que não existe). Passar a web a usá-la é um passo à parte.
+- **Contribuir só com rede, para sempre (e a fila vazia).** Soma sobre o valor do servidor: reenviar uma soma guardada somaria duas vezes. Sem ligação recusa («Sem ligação. Esta ação precisa de rede.»); com QUALQUER registo por enviar (não só do fundo) recusa com «Ainda há registos por enviar...». `contribuirFundo` volta a chamar `exigirRede` depois do da nativa; o segundo é imediato.
+- **Um só pedido de contribuição de cada vez, em todos os fundos,** também enquanto o servidor não responde (15 s): os «Contribuir» ficam desligados até chegar a resposta. Se o servidor nunca responder, ficam desligados até a app ser fechada e aberta.
+- **Desfazer:** sem botão nas duas apps. O ponto de desfazer tira-se depois da rede e antes da soma; desfazer repõe o valor antigo e perde uma contribuição feita entretanto noutro aparelho (limite aceite).
+- **Modo discreto:** o aviso da contribuição não diz o valor («Contribuição registada em {nome}»); a web mostra-o. O campo da folha mostra sempre o que se escreve.
+- **Prazo:** o seletor oferece Hoje, Ontem e o calendário (o `SeletorData` não mudou), por isso um prazo no passado é possível; a web (campo de data) também o aceita. Fundo com prazo passado mostra «Em falta» sem projeção.
+- **Sem editar o fundo nem retirar dinheiro** (a web também não tem): se o Gabriel quiser, é trabalho novo nas duas apps.
+- **Por provar com toques** (Simulator.app não corre aqui): os toques nos botões, o teclado, o alerta de apagar, o seletor de prazo e o arrasto das folhas. A prova no simulador chamou as funções do ecrã por uma ponte. iPhone: não instalado (conta gratuita, no máximo 3 apps).
+
+---
+
 ## Orçamento na app nativa, a gravar: o que fica (12/11/2026)
 
 **Vindo da P7c (tetos por categoria e total mensal):**
@@ -33,7 +50,7 @@ Entrada mais recente no topo.
 - **Detalhes dos KPIs no modo discreto:** o detalhe de um KPI em euros («30 dias no mês», «planeado por mês», «passou do plano») esconde-se com o valor, como nas outras páginas da nativa. Um KPI sem euros (percentagem, «—», «Definir») mostra-se inteiro.
 - **«Em falta» sem negrito:** na web o valor de «Em falta: X» e o do rodapé do resumo vão a negrito; na nativa o «Em falta» é uma linha só, na cor suave. Só estética.
 - **Meses futuros no resumo:** a aba Metas nunca os mostra (a janela termina no mês de hoje); só o Início da web, com a janela ancorada no mês do seletor. O componente da nativa já aceita `ate` e está provado nos testes.
-- **Tetos e total ligados na P7c;** registar um fundo, contribuir e apagar ficam para a P7d. `contribuirFundo` fica fora da fila (pede rede, `runTransaction`).
+- **Tetos e total ligados na P7c e fundos na P7d** (registar, contribuir e apagar). `contribuirFundo` fica fora da fila (pede rede, `runTransaction`).
 - **Por provar com toques** (Simulator.app não corre aqui): rolagem pelo gesto e letra grande do sistema. iPhone: não instalado (conta gratuita, no máximo 3 apps).
 
 ---
