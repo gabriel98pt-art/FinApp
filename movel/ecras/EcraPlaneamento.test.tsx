@@ -1,4 +1,4 @@
-// Planeamento na app nativa. As abas Orçamento e Metas (P7b, SÓ LEITURA) provam-se com a MESMA conta
+// Planeamento na app nativa. As abas Orçamento e Metas (P7b, leitura) provam-se com a MESMA conta
 // fictícia e os mesmos valores escritos à mão de `testes/casosPlaneamento.ts` (lidos também por
 // `pages/PlanejamentoParidade.test.tsx` e `utils/planeamento/casosPlaneamento.test.ts`): os textos e
 // os nomes acessíveis que o ecrã desenha têm de ser exatamente os desses casos. Mais o que é só da
@@ -189,16 +189,26 @@ describe("Orçamento (nativa): os textos desenhados são os da conta fixa", () =
     });
   }
 
-  it("sem nenhum botão: nem «+», nem editar; os tetos definem-se na P7c", async () => {
+  // Desde a P7c: o «+», cada linha e o KPI do total abrem as folhas (a escrita tem os seus testes em
+  // `EcraOrcamentoEscrita.test.tsx`); ver só o ecrã continua a não gravar nada.
+  it("o «+» abre a folha «Definir teto»", async () => {
     await desenhar("orcamento", CASOS_ORCAMENTO[1]);
-    expect(screen.queryAllByRole("button")).toHaveLength(0);
-    expect(screen.queryByLabelText("Definir teto")).toBeNull();
+    await fireEvent.press(screen.getByLabelText("Definir teto"));
+    expect(
+      within(screen.getByTestId("folha")).getByRole("header", { name: "Definir teto" }),
+    ).toBeTruthy();
   });
 
-  it("o KPI «Definir» não tem toque (liga-se na P7c) e mantém o texto por paridade", async () => {
+  it("o KPI «Definir» mantém o texto por paridade e abre a folha do total", async () => {
     await desenhar("orcamento", CASOS_ORCAMENTO[0]);
-    expect(screen.getByLabelText("Definir")).toBeTruthy();
-    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    await fireEvent.press(screen.getByLabelText("Total dos tetos: Definir"));
+    expect(within(screen.getByTestId("folha")).getByText("Total planeado por mês")).toBeTruthy();
+  });
+
+  it("tocar numa linha abre a folha «Teto — categoria»", async () => {
+    await desenhar("orcamento", CASOS_ORCAMENTO[1]);
+    await fireEvent.press(screen.getAllByTestId("linha-orcamento")[0]);
+    expect(within(screen.getByTestId("folha")).getByText(/^Teto — /)).toBeTruthy();
   });
 
   it("se despesas ou parcelas não sincronizaram, avisa", async () => {

@@ -1,10 +1,12 @@
-// Aba Orçamento (P7b, SÓ LEITURA): porte da aba da web (`pages/Planejamento.tsx` e
+// Aba Orçamento (P7b leitura, P7c escrita): porte da aba da web (`pages/Planejamento.tsx` e
 // `components/OrcamentoCard.tsx`). Os quatro cartões do plano do mês, o aviso de quando os tetos
 // passam do total e o gasto contra o teto de cada categoria. Os números vêm de `statusOrcamentoMes`
-// e os textos de `textosPlaneamento` (nada de cálculo novo aqui). Definir ou editar um teto, o total
-// mensal e o toque nas linhas chegam na P7c: por agora as linhas e o KPI «Definir» não têm toque.
-import { useMemo } from "react";
-import { Text, View } from "react-native";
+// e os textos de `textosPlaneamento` (nada de cálculo novo aqui). Desde a P7c: o KPI «Total dos
+// tetos» abre a folha do total, o «+» ao lado do título abre a de definir um teto e tocar numa
+// linha abre a de editar (como a web). Quem grava são as folhas (`FolhaTeto`, `FolhaTotal`).
+import { useMemo, useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { Plus } from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
@@ -22,11 +24,15 @@ import {
 } from "@partilhado/utils/planeamento/textosPlaneamento";
 import AvisoDados from "../../componentes/AvisoDados";
 import { numeros } from "../../componentes/base";
+import Botao from "../../componentes/Botao";
 import CategoriaBolha from "../../componentes/CategoriaBolha";
 import { Kpis } from "../../componentes/QuadroResumo";
+import { excluirTeto } from "../../registo/acoesOrcamento";
 import { espaco, letra, raio, useTema } from "../../tema";
 import CartaoAnalise from "../analise/CartaoAnalise";
 import { formatadoresDaAnalise } from "../analise/formatadores";
+import FolhaTeto from "./FolhaTeto";
+import FolhaTotal from "./FolhaTotal";
 import TextoDinheiro from "./TextoDinheiro";
 
 export default function SecaoOrcamento() {
@@ -46,8 +52,17 @@ export default function SecaoOrcamento() {
     [despesas, parcelas, cfg.orcamentos, mes],
   );
   const resumo = resumoDoOrcamento(status, cfg.orcamentoTotalMensal, mes);
-  const kpis = kpisDoOrcamento(resumo, (c) => formatMoney(c, moeda));
+  // O primeiro KPI abre a folha do total, com «Definir» ou com o valor (como a web).
+  const kpis = kpisDoOrcamento(resumo, (c) => formatMoney(c, moeda)).map((k) =>
+    k.chave === "Total" ? { ...k, aoClicar: () => setFolhaTotal(true) } : k,
+  );
   const { exato, lidoExato } = formatadoresDaAnalise(moeda, cfg.modoDiscreto);
+  // Uma folha de cada vez; a do teto fixa a categoria ao abrir (`null` define um teto novo).
+  const [folhaTeto, setFolhaTeto] = useState<{ aberta: boolean; categoria: string | null }>({
+    aberta: false,
+    categoria: null,
+  });
+  const [folhaTotal, setFolhaTotal] = useState(false);
 
   return (
     <>
@@ -69,7 +84,21 @@ export default function SecaoOrcamento() {
         )}
       </View>
 
-      <CartaoAnalise titulo="Orçamento por categoria">
+      <CartaoAnalise
+        titulo="Orçamento por categoria"
+        acao={
+          // Só o «+», ao lado do título que já diz do que se trata.
+          <Botao
+            variante="secundario"
+            tamanho="pequeno"
+            soIcone
+            accessibilityLabel="Definir teto"
+            aoTocar={() => setFolhaTeto({ aberta: true, categoria: null })}
+          >
+            <Plus size={18} color={tema.texto} />
+          </Botao>
+        }
+      >
         {status.length === 0 ? (
           <Text
             style={{
@@ -90,11 +119,12 @@ export default function SecaoOrcamento() {
                   ? { fundo: tema.suaveVermelho, cor: tema.vermelho }
                   : { fundo: tema.suaveAmarelo, cor: tema.amarelo };
               return (
-                <View
+                <Pressable
                   key={s.categoria}
                   testID="linha-orcamento"
-                  accessible
+                  accessibilityRole="button"
                   accessibilityLabel={leituraDaLinhaOrcamento(s.categoria, s, lidoExato)}
+                  onPress={() => setFolhaTeto({ aberta: true, categoria: s.categoria })}
                   style={{ gap: 7, paddingVertical: 10 }}
                 >
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -171,12 +201,20 @@ export default function SecaoOrcamento() {
                       </View>
                     )}
                   </View>
-                </View>
+                </Pressable>
               );
             })}
           </View>
         )}
       </CartaoAnalise>
+
+      <FolhaTeto
+        aberta={folhaTeto.aberta}
+        categoriaFixa={folhaTeto.categoria}
+        aoFechar={() => setFolhaTeto((f) => ({ ...f, aberta: false }))}
+        aoPedirApagar={(categoria) => void excluirTeto(categoria)}
+      />
+      <FolhaTotal aberta={folhaTotal} aoFechar={() => setFolhaTotal(false)} />
     </>
   );
 }

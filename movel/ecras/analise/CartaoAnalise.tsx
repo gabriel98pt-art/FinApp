@@ -10,11 +10,14 @@ export default function CartaoAnalise({
   titulo,
   apoio,
   apoioLido,
+  acao,
   children,
 }: {
   titulo: string;
   apoio?: string | null;
   apoioLido?: string;
+  /** O que mexe no cartão, ao lado do título (o «+» do Orçamento). */
+  acao?: ReactNode;
   children: ReactNode;
 }) {
   const tema = useTema();
@@ -29,6 +32,7 @@ export default function CartaoAnalise({
             {apoio}
           </Text>
         ) : null}
+        {acao}
       </CabecalhoSecao>
       {children}
     </View>
