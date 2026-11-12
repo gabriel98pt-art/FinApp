@@ -41,13 +41,23 @@ const DATA_HORA =
 
 /** Minúsculas, sem acentos e com os espaços arrumados: para comparar nomes, nunca para mostrar. */
 function normalizarTexto(s: string): string {
-  return s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
+  return s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
-/** Texto de uma fila que não é de confiança: sem caracteres de controlo e com os espaços arrumados. */
+/** Texto de uma fila que não é de confiança: sem caracteres de controlo e com os espaços arrumados.
+ *  Filtro por código (C0 e C1) em vez de `\p{Cc}`/regex: as classes Unicode do Hermes não têm prova
+ *  no jest (V8) e `no-control-regex` não deixa pôr os controlos numa classe. */
 function limparTexto(s: string): string {
-  return s
-    .replace(/\p{Cc}/gu, " ")
+  return Array.from(s, (c) => {
+    const n = c.charCodeAt(0);
+    return n <= 0x1f || (n >= 0x7f && n <= 0x9f) ? " " : c;
+  })
+    .join("")
     .replace(/\s+/g, " ")
     .trim();
 }
