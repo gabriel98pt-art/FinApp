@@ -114,7 +114,14 @@ export default function FolhaCopiloto({
         {erroDados ? <AvisoDados mensagem="Alguns dados não sincronizaram" /> : null}
         <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{SUB_COPILOTO}</Text>
 
-        <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.medio }}>
+        <View
+          style={{
+            flexDirection: "row",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: espaco.medio,
+          }}
+        >
           <TextInput
             accessibilityLabel="Pergunta ao Copiloto"
             value={texto}
@@ -125,7 +132,9 @@ export default function FolhaCopiloto({
             placeholder={EXEMPLO_COPILOTO}
             placeholderTextColor={tema.textoSuave}
             style={{
-              flex: 1,
+              // Com letra grande o botão passa para a linha de baixo, em vez de esmagar o campo.
+              flexGrow: 1,
+              flexBasis: 180,
               minHeight: alvoToque,
               borderWidth: 1,
               borderRadius: raio.pequeno,
@@ -151,14 +160,15 @@ export default function FolhaCopiloto({
             <Pressable
               key={s}
               accessibilityRole="button"
-              // O desenho tem 32 de altura; `hitSlop` completa os 44 de alvo.
+              // O desenho tem 32 de altura (cresce com a letra grande); `hitSlop` completa os 44 de alvo.
               hitSlop={{ top: 6, bottom: 6 }}
               onPress={() => {
                 setTexto(s);
                 perguntar(s);
               }}
               style={({ pressed }) => ({
-                height: 32,
+                minHeight: 32,
+                paddingVertical: espaco.pequeno,
                 paddingHorizontal: espaco.bloco,
                 borderRadius: raio.capsula,
                 justifyContent: "center",
