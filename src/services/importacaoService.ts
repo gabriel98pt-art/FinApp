@@ -2,7 +2,7 @@
 // update() atômico. Nada é gravado sem essa chamada explícita — a tela de
 // Importar só manipula estado local até o usuário confirmar.
 
-import { push, ref } from "firebase/database";
+import { push, ref, update } from "firebase/database";
 import { db } from "./firebase";
 import { exigirRede, filaDuravelAtiva, gravarPatch } from "./outbox";
 import {
@@ -210,6 +210,14 @@ export const novoIdDeImportacao = (
   uid: string,
   dominio: "receitas" | "despesasCorrentes" | "veiculo/cargas" | "transferencias",
 ): string => push(ref(db, `users/${uid}/fin_v5/${dominio}`)).key!;
+
+/** A escrita direta de um pacote de importação com pagamentos de fatura: UM `update` na raiz da
+ *  conta, nunca pela caixa de saída (a app nativa). A lista `cfg/faturasPagas/{cartão}/{mês}` grava-se
+ *  inteira e um pacote guardado e reenviado tarde apagaria um pagamento feito noutro aparelho. A
+ *  escrita é atómica: aceite entra tudo, recusada não entra nada. */
+export function gravarPacoteDireto(uid: string, pacote: Record<string, unknown>): Promise<void> {
+  return update(ref(db, `users/${uid}/fin_v5`), pacote);
+}
 
 /** Como pedir as várias gravações de uma importação.
  *  - Web e Capacitor (sem caixa de saída): uma de cada vez, esperando por cada, como sempre foi.

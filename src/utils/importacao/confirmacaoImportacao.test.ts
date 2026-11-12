@@ -142,7 +142,7 @@ describe("confirmação: o que se recusa (e então não se pede nenhum id)", () 
     return { pedidos, erro: erro as ErroImportacao };
   }
 
-  it("um pagamento de fatura marcado para importar (ainda não se importa na app)", () => {
+  it("um pagamento de fatura marcado para importar, sem o contexto das faturas", () => {
     const { pedidos, erro } = recusa(
       [
         linhaDe({ id: 1, descricao: "OK", valor: -100, contaEscolhida: CONTA_D }),
@@ -152,7 +152,7 @@ describe("confirmação: o que se recusa (e então não se pede nenhum id)", () 
     );
     expect(pedidos).toEqual([]);
     expect(erro.message).toBe(
-      "Pagamentos de fatura ainda não se importam na app: desmarque a linha e registe o pagamento em Cartões.",
+      "Não foi possível importar o pagamento de fatura: faltam os dados das faturas. Tente de novo daqui a pouco.",
     );
   });
 

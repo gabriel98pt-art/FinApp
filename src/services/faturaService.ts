@@ -24,26 +24,14 @@ import type {
 } from "../types";
 import { hojeIso } from "../utils/lancamentos/calculos";
 import { cicloDaFatura } from "../utils/cartoes-e-parcelas/fatura";
-import { mesesDaParcela, valorDaParcela } from "../utils/cartoes-e-parcelas/parcelas";
+import {
+  montarPagamentoFatura,
+  type ContextoPagamentoFatura,
+} from "../utils/cartoes-e-parcelas/pagamentosFatura";
 
 const raiz = (uid: string) => `users/${uid}/fin_v5`;
 
-export interface ContextoPagamento {
-  cartao: string;
-  mes: YearMonth;
-  /** Valor deste pagamento (parcial ou total). */
-  valor: Cents;
-  /** Conta/cartão de débito de onde saiu o dinheiro. */
-  de: string;
-  /** Pagamentos já existentes (da FaturaCalculada). */
-  pagamentosAtuais: PagamentoFatura[];
-  /** Devido atual — para saber se este pagamento quita a fatura. */
-  devido: Cents;
-  /** Todas as parcelas da conta — para quitar as autoDebit do ciclo. */
-  parcelas: Parcela[];
-  /** Lançamentos já gravados: dão os espelhos de pagamentos parciais anteriores,
-   *  para o que falta contar na quitação não ser contado duas vezes. */
-  despesas?: DespesaCorrente[];
+export interface ContextoPagamento extends Omit<ContextoPagamentoFatura, "data"> {
   /** Dia em que o pagamento foi mesmo feito. Omitido = hoje, como sempre foi —
    *  quem regista no próprio dia não precisa de mexer nisto. Serve para acertar
    *  pagamentos passados: sem isto, todos ficavam com a data em que foram
@@ -64,85 +52,10 @@ export async function pagarFatura(uid: string, ctx: ContextoPagamento) {
   snapshotHistorico();
   // A data do pagamento. As parcelas que a quitação da fatura arrasta ficam com
   // a mesma: saíram no mesmo movimento de dinheiro.
-  const dataPagamento = ctx.data ?? hojeIso();
-  const ciclo = cicloDaFatura(ctx.mes);
-  const atualizacoes: Record<string, unknown> = {};
-
-  const dcId = push(ref(db, `${raiz(uid)}/despesasCorrentes`)).key!;
-  const lancamentoPagamento: Omit<DespesaCorrente, "id"> = {
-    descricao: `Cartão de Crédito ${ctx.cartao}`,
-    valor: ctx.valor,
-    data: dataPagamento,
-    categoria: "Cartão de Crédito",
-    contaCartao: ctx.de,
-    origem: "fat",
-    nota: `Ref. ${ctx.mes}`,
-    fatCartao: ctx.cartao,
-    fatMes: ctx.mes,
-  };
-  atualizacoes[`despesasCorrentes/${dcId}`] = semIndefinidos(lancamentoPagamento);
-
-  // Um pagamento antigo sem `from` chega com `de: undefined` e o Firebase recusaria o pacote
-  // inteiro: `semIndefinidos` tira a chave.
-  const pagamentos = [
-    ...ctx.pagamentosAtuais.map((p) => semIndefinidos(p)),
-    semIndefinidos<PagamentoFatura>({
-      id: dcId,
-      data: dataPagamento,
-      valor: ctx.valor,
-      de: ctx.de,
-    }),
-  ];
-  atualizacoes[`cfg/faturasPagas/${ctx.cartao}/${ctx.mes}`] = { pagamentos };
-
-  const restanteApos =
-    ctx.devido - (ctx.pagamentosAtuais.reduce((s, p) => s + p.valor, 0) + ctx.valor);
-  const quita = restanteApos <= 0;
-  // As parcelas em débito automático deste ciclo que ainda não foram resolvidas
-  // pela fatura. O dinheiro delas só aparecia nos totais quando a fatura era
-  // quitada; um pagamento parcial já tirou dinheiro da conta e ficava invisível.
-  const emAberto = ctx.parcelas.filter(
-    (p) =>
-      p.cartao === ctx.cartao &&
-      p.autoDebit &&
-      mesesDaParcela(p).includes(ciclo) &&
-      !p.pagoPorMes[ciclo],
+  const { atualizacoes } = montarPagamentoFatura(
+    { ...ctx, data: ctx.data ?? hojeIso() },
+    () => push(ref(db, `${raiz(uid)}/despesasCorrentes`)).key!,
   );
-  const jaContado = (p: Parcela) =>
-    (ctx.despesas ?? [])
-      .filter(
-        (d) => d.origem === "parc" && d.parcelaId === p.id && d.parcelaMes === ciclo && d.fatPagId,
-      )
-      .reduce((s, d) => s + d.valor, 0);
-  for (const p of emAberto) {
-    const total = valorDaParcela(p, ciclo);
-    const falta = Math.max(0, total - jaContado(p));
-    // Parcial: a parte proporcional ao que se pagou da fatura; quitação: o resto.
-    const valor = quita
-      ? falta
-      : ctx.devido > 0
-        ? Math.min(falta, Math.round((total * ctx.valor) / ctx.devido))
-        : 0;
-    const idx = mesesDaParcela(p).indexOf(ciclo) + 1;
-    if (quita) atualizacoes[`parcelas/${p.id}/pagoPorMes/${ciclo}`] = "fatura";
-    if (valor <= 0) continue;
-    const lancamentoParcela: Omit<DespesaCorrente, "id"> = {
-      descricao: p.descricao,
-      valor,
-      data: dataPagamento,
-      categoria: p.categoria ?? "Parcelas",
-      origem: "parc",
-      nota: quita
-        ? `${idx}ª de ${p.numParcelas} — via fatura`
-        : `${idx}ª de ${p.numParcelas} — pagamento parcial da fatura`,
-      parcelaId: p.id,
-      parcelaMes: ciclo,
-      ...(quita ? {} : { fatPagId: dcId }),
-    };
-    const parcDcId = push(ref(db, `${raiz(uid)}/despesasCorrentes`)).key!;
-    atualizacoes[`despesasCorrentes/${parcDcId}`] = semIndefinidos(lancamentoParcela);
-  }
-
   await update(ref(db, raiz(uid)), atualizacoes);
 }
 

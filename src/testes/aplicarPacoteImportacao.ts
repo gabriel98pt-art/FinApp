@@ -1,10 +1,21 @@
 // Aplica escritas da importação (`caminho: valor`, `null` apaga) a uma cópia da conta, como o RTDB o
-// faria, para os testes verem o ESTADO FINAL. Toca nas cinco árvores que a importação escreve:
+// faria, para os testes verem o ESTADO FINAL. Toca nas árvores que a importação escreve:
 // `receitas`, `despesasCorrentes`, `transferencias`, `veiculo/cargas` e `despesasFixas` (esta
-// também por folha, `despesasFixas/{id}/pagoPorMes/{mês}`). Qualquer outro caminho é um erro do
-// teste. Um valor escrito num nó substitui o nó inteiro; `null` apaga-o.
+// também por folha, `despesasFixas/{id}/pagoPorMes/{mês}`) e, nos pagamentos de fatura (P6d),
+// `parcelas` e `cfg/faturasPagas`. Qualquer outro caminho é um erro do teste. Um valor escrito num nó substitui o nó inteiro; `null` apaga-o.
 
-import type { Abastecimento, DespesaCorrente, DespesaFixa, Receita, Transferencia } from "../types";
+import type {
+  Abastecimento,
+  DespesaCorrente,
+  DespesaFixa,
+  PagamentoFatura,
+  Parcela,
+  Receita,
+  Transferencia,
+} from "../types";
+
+/** `cfg/faturasPagas` no formato novo: a lista de pagamentos de cada cartão e mês. */
+export type FaturasPagasNovas = Record<string, Record<string, { pagamentos: PagamentoFatura[] }>>;
 
 export interface ContaImportacao {
   receitas: Receita[];
@@ -12,11 +23,20 @@ export interface ContaImportacao {
   fixas: DespesaFixa[];
   transferencias: Transferencia[];
   cargas: Abastecimento[];
+  /** Só nos casos de pagamentos de fatura. */
+  parcelas?: Parcela[];
+  faturasPagas?: FaturasPagasNovas;
 }
 
 type Obj = Record<string, unknown>;
 
-const RAIZES = ["receitas", "despesasCorrentes", "transferencias", "despesasFixas"] as const;
+const RAIZES = [
+  "receitas",
+  "despesasCorrentes",
+  "transferencias",
+  "despesasFixas",
+  "parcelas",
+] as const;
 
 const mapa = <T extends { id: string }>(itens: T[]): Obj =>
   Object.fromEntries(itens.map((i) => [i.id, structuredClone(i)]));
@@ -45,11 +65,14 @@ export function aplicarEscritas(
     transferencias: mapa(conta.transferencias),
     despesasFixas: mapa(conta.fixas),
     veiculo: { cargas: mapa(conta.cargas) },
+    parcelas: mapa(conta.parcelas ?? []),
+    cfg: { faturasPagas: structuredClone(conta.faturasPagas ?? {}) },
   };
   for (const [caminho, valor] of escritas) {
     const partes = caminho.split("/");
     const eCargas = partes[0] === "veiculo" && partes[1] === "cargas" && partes.length >= 3;
-    if (!eCargas && !(RAIZES as readonly string[]).includes(partes[0])) {
+    const eFaturas = partes[0] === "cfg" && partes[1] === "faturasPagas" && partes.length >= 4;
+    if (!eCargas && !eFaturas && !(RAIZES as readonly string[]).includes(partes[0])) {
       throw new Error(`Caminho que o teste não conhece: ${caminho}`);
     }
     escrever(arvore, partes, valor);
@@ -67,6 +90,10 @@ export function aplicarEscritas(
       pagoPorMes: f.pagoPorMes ?? {},
     })),
     cargas: lista<Abastecimento>((arvore.veiculo as Obj).cargas),
+    ...(conta.parcelas ? { parcelas: lista<Parcela>(arvore.parcelas) } : {}),
+    ...(conta.faturasPagas
+      ? { faturasPagas: (arvore.cfg as { faturasPagas: FaturasPagasNovas }).faturasPagas }
+      : {}),
   };
 }
 
