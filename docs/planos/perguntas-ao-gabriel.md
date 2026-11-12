@@ -32,6 +32,7 @@ Reunidas pelo advisor em 12/11/2026 a partir de `PENDENCIAS.md`. A recomendaçã
 25. **Dois registos do Veículo no mesmo dia aparecem sempre pela ordem em que foram gravados, nas duas apps?** Hoje a ordem pode mudar entre o iPhone e o computador, porque o comparador da web devolve -1 também nas datas iguais. A correção mais segura é `a.data < b.data ? 1 : a.data > b.data ? -1 : 0` (a ordenação do JavaScript é estável). Muda a web. Recomendação: sim.
 26. **O modo discreto passa a esconder os valores do TVDE também na web?** Hoje a web mostra-os; a nativa vai escondê-los. Recomendação: sim.
 27. **As horas do TVDE com vírgula («7,5h» em vez de «7.5h»), nas duas apps?** É só texto. Recomendação: sim.
+28. **No TVDE (aba Extras), quando a conta destino guardada já foi apagada, o seletor deve dizer «Escolher conta…» em vez de mostrar a primeira conta?** Hoje mostra a primeira da lista como se fosse a escolhida, e engana. Muda a web. Recomendação: sim.
 
 Aviso (não é pergunta): se tiveres uma categoria com `/ . # $ [ ]` no nome, renomeia-a em Definições, Categorias. Desde a P7c, até lá não se lhe muda teto, ícone nem cor, na web e na nativa (antes, o teto era gravado no sítio errado sem aviso). Uma conta onde isso já aconteceu pode ter `orcamentos/Casa` com um objeto dentro em vez de um número; não se verificou se o cálculo do orçamento aguenta isso.
 

@@ -9,6 +9,17 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P8b, TVDE só leitura)
+
+- A aba TVDE da app nativa deixa de dizer «Em breve». Mostra o destaque da semana (a de hoje ou a mais recente registada, com horas, euros por hora, viagens e euros por viagem), os 4 quadros (lucro sem testes, média por semana, média por hora e líquido) e as abas Semanas, Meses, Períodos e Extras. Só lê: não há nenhum botão que grave (nem registar semana, nem editar, nem registar receita, nem os seletores e formulários dos Extras). Com o TVDE desligado nas definições o ecrã volta ao Início.
+- As contas são as da web, sem mexer na fórmula da folha de cálculo: os valores têm frações de cêntimo, somam-se com as frações e só se arredondam ao mostrar (por isso dois lucros de € 9,61 somam € 19,23 e um lucro de menos 12,5 cêntimos aparece como «−€ 0,12»). O TVDE é sempre em euros, mesmo que a conta esteja noutra moeda.
+- Diferenças para a web, de propósito: «Ver mais» em vez de páginas nas semanas; no modo discreto todos os euros viram bolinhas (a web mostra tudo); Meses e Períodos mostram o nome com os valores por baixo e o principal à direita, porque quatro colunas não cabem no telemóvel; a conta destino aparece como nome (ou «—»), e a web, quando a conta guardada foi apagada, mostra a primeira conta da lista por engano (anotado como defeito e pergunta 28).
+- Provado em testes (24 casos com contas inventadas e valores escritos à mão, iguais na lógica, na web e na app, mais 4 do modo discreto só da app; incluem as frações de cêntimo, a semana de hoje em falta com semana no passado e no futuro, a semana de teste, o mês de pagamento, a segunda-feira 19/10 junto à mudança de hora e 32 semanas) e, ao mexer de propósito nas contas (gorjetas no lucro, arredondar antes de somar, contar a semana de teste, tirar o arredondamento dos dias), os testes falham. No simulador com registos de teste, os números do ecrã eram iguais aos do cálculo partilhado sobre a mesma conta, em claro, escuro, modo discreto e letra grande; no fim a conta de teste ficou igual à cópia.
+- A letra muito grande (acessibilidade) mostrou defeitos em peças comuns: o rótulo de um quadro e o nome de uma semana partiam-se a meio da palavra, e o número grande do quadro só mostrava o fim. Agora, com letra muito grande, o valor passa para baixo do nome e o número grande cresce no máximo 20%.
+- Não foi instalado no iPhone (limite de 3 apps da conta gratuita).
+
+---
+
 ## 12/11/2026 (app nativa: correções da revisão da P8a)
 
 - O teste do Veículo na app nativa passou a contar TODAS as linhas da lista (antes só contava as que esperava, e uma fixa a mais passava sem ninguém ver). Confirmado de propósito: tirando o filtro das fixas por mês, 4 testes falham.

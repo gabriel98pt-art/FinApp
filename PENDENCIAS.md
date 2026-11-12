@@ -9,6 +9,21 @@ Entrada mais recente no topo.
 
 ---
 
+## TVDE na app nativa, só leitura: o que fica (12/11/2026)
+
+**Vindo da P8b (ecrã TVDE, só leitura):**
+
+- **A web não usa `textosTvde.ts`.** `pages/Tvde.tsx` mantém as suas cópias (`eur`, o destaque, os quadros, as linhas, as tabelas e os Extras). Passar a web a usá-lo é um passo à parte (menos código repetido); a prova de paridade (`casosTvde`) garante que os dois dão o mesmo enquanto não se faz.
+- **Defeito na web (recomendação: corrigir):** na aba Extras, com uma conta destino guardada que já não existe na lista (apagada em Definições), o seletor mostra a PRIMEIRA conta da lista, como se fosse a escolhida, e a receita da semana iria para a conta que está de facto guardada (a apagada). A nativa diz «—». Proposta: a web mostrar a opção «Escolher conta…» também nesse caso (`value` vazio quando a conta não está nas opções). Muda a web; é do Gabriel.
+- **Perguntas já feitas:** 26 (modo discreto também na web) e 27 (horas com vírgula).
+- **Notas dos Extras** com frases de escrita («Registar no mês em que o valor saiu da conta…») que na leitura soam a instrução; ficam por paridade até à escrita do TVDE.
+- **Valor da linha de semana** neutro (na web é verde): `ItemComMenu` não tem cor do valor; se o Gabriel quiser, acrescenta-se (muda um componente comum).
+- **Letra muito grande:** o `useLetraGrande` (escala ≥ 1,5) foi aplicado ao `KpiCard`, ao `ItemComMenu` e às linhas do TVDE. Outras listas da nativa com nome e valor lado a lado fora destes componentes não foram revistas com `accessibility-extra-extra-large` (o cabeçalho «Novembro 20…» também fica cortado nesse tamanho): fica para a P13 (polimento).
+- **Por escrever:** registar semana, editar, apagar, registar receita nas finanças e desfazer, conta destino, fonte, Seg. Social e despesas do TVDE (a pergunta 24 diz que registar a receita só com rede). `EcraEmBreve` já não é usado por nenhuma rota.
+- **Por provar com toques:** rolar a fila de abas e o «Ver mais» com o dedo.
+
+---
+
 ## Veículo na app nativa, só leitura: o que fica (12/11/2026)
 
 **Vindo da P8a (ecrã Veículo, só leitura):**
@@ -18,7 +33,7 @@ Entrada mais recente no topo.
 - **A nota «mude em Definições › Veículo»** aponta para uma definição que na nativa só chega na P9; até lá o Gabriel muda o tipo na web.
 - **Frases dos vazios.** A nativa tirou «Use as abas acima para registar…» (Resumo) e «registe com o botão acima» (Despesas), que na leitura só confundem (`vazioParaLeitura`; a web não mudou). «Toque em + para registar.» (Abastecimentos) e «mude em Definições › Veículo» mantêm-se até à escrita do Veículo e à P9. Quando a nativa ganhar a escrita do Veículo, repor ou refazer as duas frases.
 - **O selo Pago ou A pagar** repete o desenho que `EcraDespesas` tem dentro do ficheiro (agora com ícone em vez de «✓» e «◷»); unificar os dois é um passo à parte.
-- **Por escrever (escrita do Veículo, depois da P8b TVDE):** o «+» de cada aba, editar e apagar, marcar a fixa como paga, criar e renomear locais, km. O «mover para despesas» continua só no extrato.
+- **Por escrever (escrita do Veículo):** o «+» de cada aba, editar e apagar, marcar a fixa como paga, criar e renomear locais, km. O «mover para despesas» continua só no extrato.
 - **Por provar com toques:** rolar a fila de abas, as setas da semana e o «Ver em Veículo» do extrato com o dedo.
 
 ---
