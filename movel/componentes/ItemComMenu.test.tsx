@@ -3,7 +3,11 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import ItemComMenu from "./ItemComMenu";
 
 describe("ItemComMenu", () => {
-  const montar = (extra?: Partial<React.ComponentProps<typeof ItemComMenu>>) => {
+  const montar = (
+    extra?: Partial<
+      Pick<React.ComponentProps<typeof ItemComMenu>, "valor" | "detalhe" | "extra" | "fio">
+    >,
+  ) => {
     const aoEditar = jest.fn();
     const aoExcluir = jest.fn();
     const ecra = render(
@@ -58,6 +62,18 @@ describe("ItemComMenu", () => {
     await montar().ecra;
     expect(screen.toJSON()).toMatchObject({ props: { style: { borderTopWidth: 0 } } });
   });
+  it("nos tipos, ou os dois handlers ou somenteLeitura sem nenhum (o typecheck prova)", () => {
+    const semExcluir = (
+      // @ts-expect-error falta aoExcluir
+      <ItemComMenu nome="x" detalhe="y" aoEditar={() => undefined} />
+    );
+    const leituraComHandler = (
+      // @ts-expect-error uma linha só de leitura não tem handlers
+      <ItemComMenu somenteLeitura nome="x" detalhe="y" aoEditar={() => undefined} />
+    );
+    expect([semExcluir, leituraComHandler]).toHaveLength(2);
+  });
+
   describe("somenteLeitura (P8a)", () => {
     it("não é tocável, não abre menu e não deixa Editar nem Apagar", async () => {
       await render(

@@ -5,6 +5,35 @@ import { letra, espaco, useTema } from "../tema";
 import { numeros } from "./base";
 import MenuAcoesItem from "./MenuAcoesItem";
 
+type PropsComuns = {
+  nome: string;
+  /** Quase sempre texto, mas aceita um ícone embutido (o do débito automático em «dia N»). */
+  detalhe: ReactNode;
+  valor?: string;
+  extra?: ReactNode;
+  /** Fio fino por cima: para todos os itens menos o 1.º. */
+  fio?: boolean;
+};
+
+/** Ou a linha só se lê (sem handlers), ou abre o menu e os DOIS handlers são obrigatórios: assim
+ *  nenhum ecrã com menu fica sem Editar ou sem Apagar por esquecimento. */
+type Props = PropsComuns &
+  (
+    | {
+        somenteLeitura: true;
+        /** O que o leitor de ecrã diz (a linha inteira, selo incluído). */
+        rotuloLido?: string;
+        aoEditar?: never;
+        aoExcluir?: never;
+      }
+    | {
+        somenteLeitura?: false;
+        rotuloLido?: never;
+        aoEditar: () => void;
+        aoExcluir: () => void;
+      }
+  );
+
 /** Item de lista com o menu único de ações (porte de `src/components/ItemComMenu.tsx`): a linha
  *  inteira abre Editar e Apagar numa folha, em vez de ir direto ao formulário. `extra` fica FORA
  *  da área tocável: é para o selo Pago ou Pendente das fixas, um controlo já dedicado.
@@ -13,21 +42,7 @@ import MenuAcoesItem from "./MenuAcoesItem";
  *  `somenteLeitura` (P8a, o ecrã Veículo antes de ter escrita): a linha só se lê. Não é tocável,
  *  não abre menu nenhum e o leitor de ecrã diz `rotuloLido` (a linha inteira, com o selo `extra`
  *  incluído) ou, sem ele, o nome e o valor. */
-export default function ItemComMenu(props: {
-  nome: string;
-  /** Quase sempre texto, mas aceita um ícone embutido (o do débito automático em «dia N»). */
-  detalhe: ReactNode;
-  valor?: string;
-  /** Obrigatórios, a menos que a linha seja `somenteLeitura`. */
-  aoEditar?: () => void;
-  aoExcluir?: () => void;
-  extra?: ReactNode;
-  /** Fio fino por cima: para todos os itens menos o 1.º. */
-  fio?: boolean;
-  somenteLeitura?: boolean;
-  /** O que o leitor de ecrã diz de uma linha só de leitura (a linha inteira, selo incluído). */
-  rotuloLido?: string;
-}) {
+export default function ItemComMenu(props: Props) {
   const { nome, detalhe, valor, extra, fio = false } = props;
   const tema = useTema();
   const [menuAberto, setMenuAberto] = useState(false);
@@ -105,8 +120,8 @@ export default function ItemComMenu(props: {
         aoFechar={() => setMenuAberto(false)}
         titulo={nome}
         acoes={[
-          { rotulo: "Editar", Icone: Pencil, aoTocar: () => props.aoEditar?.() },
-          { rotulo: "Apagar", Icone: Trash2, aoTocar: () => props.aoExcluir?.(), tom: "perigo" },
+          { rotulo: "Editar", Icone: Pencil, aoTocar: props.aoEditar },
+          { rotulo: "Apagar", Icone: Trash2, aoTocar: props.aoExcluir, tom: "perigo" },
         ]}
       />
     </View>
