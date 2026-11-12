@@ -215,7 +215,9 @@ export function Kpis({ kpis, pagina }: { kpis: PropsKpi[]; pagina?: string }) {
   const destaqueChave = chaveEmDestaque(pagina, kpis.map(chaveDe), cfg);
   const destaque = kpis.find((k) => chaveDe(k) === destaqueChave) ?? kpis[0];
   const outros = kpis.filter((k) => k !== destaque);
-  const discreto = cfg.modoDiscreto;
+  // Um KPI que não é dinheiro (`semEuros`) mostra-se mesmo no modo discreto.
+  const discretoGeral = cfg.modoDiscreto;
+  const discreto = discretoGeral && !destaque.semEuros;
   const grande = (
     <ValorGrande
       texto={destaque.valor}
@@ -243,7 +245,7 @@ export function Kpis({ kpis, pagina }: { kpis: PropsKpi[]; pagina?: string }) {
       {outros.length > 0 && (
         <View style={{ marginTop: espaco.margem }}>
           {outros.map((k) => (
-            <KpiCard key={chaveDe(k)} {...k} discreto={discreto} />
+            <KpiCard key={chaveDe(k)} {...k} discreto={discretoGeral} />
           ))}
         </View>
       )}

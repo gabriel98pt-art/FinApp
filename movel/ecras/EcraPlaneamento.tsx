@@ -1,11 +1,12 @@
-// Planeamento (P3): as três abas da web (Orçamento, Metas e Calendário). Só o Calendário é desta
-// fase; o Orçamento e as Metas chegam com a P7 e dizem-no. Abre no Calendário, que é o que existe.
+// Planeamento: as três abas da web (Orçamento, Metas e Calendário). Desde a P7b o Orçamento e as
+// Metas mostram-se (SÓ LEITURA: definir tetos, registar fundos e contribuir chegam na P7c). Abre no
+// Orçamento, como a web. O Calendário é a aba da P3.
 import { useState } from "react";
-import EstadoVazio from "../componentes/EstadoVazio";
 import Pagina from "../componentes/Pagina";
 import Segmentado from "../componentes/Segmentado";
-import { Hourglass } from "lucide-react-native";
 import SecaoCalendario from "./SecaoCalendario";
+import SecaoMetas from "./planeamento/SecaoMetas";
+import SecaoOrcamento from "./planeamento/SecaoOrcamento";
 
 type Aba = "orcamento" | "metas" | "calendario";
 const ABAS = [
@@ -15,18 +16,16 @@ const ABAS = [
 ] as const;
 
 export default function EcraPlaneamento({ recuo = 0 }: { recuo?: number }) {
-  const [aba, setAba] = useState<Aba>("calendario");
+  const [aba, setAba] = useState<Aba>("orcamento");
   return (
     <Pagina titulo="Planeamento" style={{ paddingBottom: recuo }}>
       <Segmentado rotulo="Planeamento" opcoes={ABAS} valor={aba} aoMudar={setAba} />
-      {aba === "calendario" ? (
-        <SecaoCalendario />
+      {aba === "orcamento" ? (
+        <SecaoOrcamento />
+      ) : aba === "metas" ? (
+        <SecaoMetas />
       ) : (
-        <EstadoVazio
-          Icone={Hourglass}
-          mensagem="Em breve"
-          sub={`${aba === "orcamento" ? "O orçamento" : "As metas"} chega numa próxima fase da app nativa. Por agora use a versão web ou a app anterior.`}
-        />
+        <SecaoCalendario />
       )}
     </Pagina>
   );

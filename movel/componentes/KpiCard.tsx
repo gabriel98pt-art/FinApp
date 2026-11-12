@@ -16,6 +16,8 @@ export interface PropsKpi {
   tom?: TomKpi;
   /** Modo discreto: o valor não se vê; o rótulo continua legível. */
   discreto?: boolean;
+  /** O valor não é dinheiro (uma percentagem, «—», «Definir»): o modo discreto não o esconde. */
+  semEuros?: boolean;
   /** Torna o KPI um botão, com o mesmo desenho. */
   aoClicar?: () => void;
 }
@@ -43,10 +45,12 @@ export default function KpiCard({
   valor,
   sub,
   tom = "neutro",
-  discreto = false,
+  discreto: discretoPedido = false,
+  semEuros = false,
   aoClicar,
 }: PropsKpi) {
   const tema = useTema();
+  const discreto = discretoPedido && !semEuros;
   const mostrado = discreto ? VALOR_DISCRETO : valor;
   const conteudo = (
     <>

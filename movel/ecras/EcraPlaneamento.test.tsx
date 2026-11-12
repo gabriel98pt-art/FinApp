@@ -1,8 +1,54 @@
+// Planeamento na app nativa. As abas Orçamento e Metas (P7b, SÓ LEITURA) provam-se com a MESMA conta
+// fictícia e os mesmos valores escritos à mão de `testes/casosPlaneamento.ts` (lidos também por
+// `pages/PlanejamentoParidade.test.tsx` e `utils/planeamento/casosPlaneamento.test.ts`): os textos e
+// os nomes acessíveis que o ecrã desenha têm de ser exatamente os desses casos. Mais o que é só da
+// nativa: o modo discreto, o aviso de dados, os estados dos fundos e a prova de que nada grava.
+// O Calendário (P3) tem os seus testes no fim.
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
+import { update, set, runTransaction } from "firebase/database";
+import { gravarPatch, gravarValor } from "@partilhado/services/outbox";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useEventosStore } from "@partilhado/stores/eventosStore";
+import { useFundosStore } from "@partilhado/stores/fundosStore";
+import {
+  useDespesasFixasStore,
+  useDespesasStore,
+  useReceitasStore,
+  useTransferenciasStore,
+} from "@partilhado/stores/lancamentosStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
+import { useParcelasStore } from "@partilhado/stores/parcelasStore";
+import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
+import type { Fundo } from "@partilhado/types";
+import {
+  CASOS_DISCRETO,
+  CASOS_METAS,
+  CASOS_ORCAMENTO,
+  CASOS_RESUMO,
+  CONTA_PLANEAMENTO as conta,
+  cfgPlaneamento,
+  type CasoMetas,
+  type CasoOrcamento,
+} from "@partilhado/testes/casosPlaneamento";
+import { useThemeStore } from "@partilhado/stores/themeStore";
+import { claro } from "../tema";
 import { carregarContaExemplo, fixarRelogio } from "./dadosDeTeste";
 import EcraPlaneamento from "./EcraPlaneamento";
+import ResumoAnual from "./planeamento/ResumoAnual";
+
+// Prova de que o ecrã só lê: nenhuma gravação passa pelo ponto de entrada da caixa de saída nem
+// pelas escritas diretas do Firebase.
+jest.mock("@partilhado/services/outbox", () => ({
+  ...jest.requireActual("@partilhado/services/outbox"),
+  gravarPatch: jest.fn(),
+  gravarValor: jest.fn(),
+}));
+jest.mock("firebase/database", () => ({
+  ...jest.requireActual("firebase/database"),
+  update: jest.fn(),
+  set: jest.fn(),
+  runTransaction: jest.fn(),
+}));
 
 jest.mock("../componentes/BottomSheet", () => {
   const { View, Text } = jest.requireActual("react-native");
@@ -28,10 +74,58 @@ jest.mock("../componentes/BottomSheet", () => {
 
 beforeAll(fixarRelogio);
 afterAll(() => jest.useRealTimers());
-beforeEach(() => carregarContaExemplo());
+beforeEach(() => {
+  jest.clearAllMocks();
+  useThemeStore.setState({ theme: "light" });
+  carregarContaExemplo();
+  useFundosStore.setState({ itens: [], carregado: true, erro: false });
+});
+
+const lista = <T,>(itens: T[]) => ({ itens, carregado: true, erro: false });
+
+/** Carrega a conta fictícia e a configuração do caso. */
+function carregar(
+  caso: { mes: string; cfg: Record<string, unknown> },
+  fundos: Fundo[] = [],
+  extra: Record<string, unknown> = {},
+) {
+  useCfgStore.setState({ cfg: { ...cfgPlaneamento, ...caso.cfg, ...extra }, carregado: true });
+  useReceitasStore.setState(lista(conta.receitas));
+  useDespesasStore.setState(lista(conta.despesas));
+  useDespesasFixasStore.setState(lista(conta.fixas));
+  useParcelasStore.setState(lista(conta.parcelas));
+  useTransferenciasStore.setState(lista([]));
+  useVeiculoStore.setState({ dados: conta.veiculo, carregado: true, erro: false });
+  useFundosStore.setState(lista(fundos));
+  useMesVisivelStore.setState({ mes: caso.mes });
+}
+
+async function desenhar(
+  aba: "orcamento" | "metas",
+  caso: { mes: string; cfg: Record<string, unknown> },
+  fundos: Fundo[] = [],
+  extra = {},
+) {
+  carregar(caso, fundos, extra);
+  await render(<EcraPlaneamento />);
+  if (aba === "metas") await fireEvent.press(screen.getByRole("tab", { name: "Metas" }));
+}
+
+/** O que o ecrã diz dos KPIs: o primeiro vem em destaque (número grande), os outros em linha. */
+function conferirKpis(kpis: { rotulo: string; valor: string; sub?: string }[]) {
+  kpis.forEach((k, i) => {
+    if (i === 0) {
+      expect(screen.getByText(k.rotulo)).toBeTruthy();
+      expect(screen.getByLabelText(k.valor)).toBeTruthy();
+    } else {
+      expect(screen.getByLabelText(`${k.rotulo}: ${k.valor}`)).toBeTruthy();
+    }
+    if (k.sub) expect(screen.getByText(k.sub)).toBeTruthy();
+  });
+}
 
 describe("EcraPlaneamento", () => {
-  it("tem as três abas da web e abre no Calendário, que é o que existe nesta fase", async () => {
+  it("tem as três abas da web e abre no Orçamento, como a web", async () => {
     await render(<EcraPlaneamento />);
     expect(screen.getAllByRole("tab").map((t) => t.props.accessibilityLabel)).toEqual([
       "Orçamento",
@@ -40,24 +134,250 @@ describe("EcraPlaneamento", () => {
     ]);
     expect(screen.getByRole("tab", { selected: true })).toHaveProp(
       "accessibilityLabel",
-      "Calendário",
+      "Orçamento",
     );
-    expect(screen.getByText("Próximos 7 dias")).toBeTruthy();
+    expect(screen.getByText("Orçamento por categoria")).toBeTruthy();
+    expect(screen.queryByText("Próximos 7 dias")).toBeNull();
   });
 
-  it("Orçamento e Metas dizem que chegam numa próxima fase, sem inventar nada", async () => {
+  it("Orçamento e Metas já não dizem «Em breve»; o Calendário continua à mão", async () => {
     await render(<EcraPlaneamento />);
-    await fireEvent.press(screen.getByLabelText("Orçamento"));
-    expect(screen.getByText("Em breve")).toBeTruthy();
-    expect(screen.queryByText("Próximos 7 dias")).toBeNull();
+    expect(screen.queryByText("Em breve")).toBeNull();
     await fireEvent.press(screen.getByLabelText("Metas"));
-    expect(screen.getByText(/As metas chega/)).toBeTruthy();
+    expect(screen.queryByText("Em breve")).toBeNull();
+    expect(screen.getByText("Últimos 12 meses")).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Calendário"));
+    expect(screen.getByText("Próximos 7 dias")).toBeTruthy();
   });
 });
 
+describe("Orçamento (nativa): os textos desenhados são os da conta fixa", () => {
+  for (const caso of CASOS_ORCAMENTO as CasoOrcamento[]) {
+    it(caso.nome, async () => {
+      await desenhar("orcamento", caso);
+      conferirKpis(caso.kpis);
+
+      if (caso.aviso) {
+        expect(screen.getByText(caso.aviso)).toBeTruthy();
+        expect(screen.getByRole("alert")).toBeTruthy();
+      } else {
+        expect(screen.queryByText(/Passou do total/)).toBeNull();
+      }
+
+      const linhas = screen.queryAllByTestId("linha-orcamento");
+      expect(linhas).toHaveLength(caso.linhas.length);
+      caso.linhas.forEach((esperada, i) => {
+        const linha = linhas[i];
+        const dentro = within(linha);
+        expect(linha).toHaveProp("accessibilityLabel", esperada.leitura);
+        expect(dentro.getByText(esperada.categoria)).toBeTruthy();
+        expect(dentro.getByText(esperada.valores)).toBeTruthy();
+        expect(dentro.getByText(esperada.pct)).toBeTruthy();
+        if (esperada.selo) expect(dentro.getByText(esperada.selo)).toBeTruthy();
+        else {
+          expect(dentro.queryByText("Estourou")).toBeNull();
+          expect(dentro.queryByText("Perto do limite")).toBeNull();
+        }
+        // A barra: tanto quanto a percentagem (no máximo toda) e vermelha só se estourou.
+        expect(dentro.getByTestId("barra-orcamento")).toHaveStyle({
+          width: `${esperada.larguraBarra}%`,
+          backgroundColor: esperada.estourou ? claro.vermelho : claro.destaque,
+        });
+      });
+      if (caso.vazio) expect(screen.getByText(caso.vazio)).toBeTruthy();
+      else expect(screen.queryByText(/Defina um teto mensal/)).toBeNull();
+    });
+  }
+
+  it("sem nenhum botão: nem «+», nem editar; os tetos definem-se na P7c", async () => {
+    await desenhar("orcamento", CASOS_ORCAMENTO[1]);
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    expect(screen.queryByLabelText("Definir teto")).toBeNull();
+  });
+
+  it("o KPI «Definir» não tem toque (liga-se na P7c) e mantém o texto por paridade", async () => {
+    await desenhar("orcamento", CASOS_ORCAMENTO[0]);
+    expect(screen.getByLabelText("Definir")).toBeTruthy();
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+  });
+
+  it("se despesas ou parcelas não sincronizaram, avisa", async () => {
+    carregar(CASOS_ORCAMENTO[1]);
+    useParcelasStore.setState({ erro: true });
+    await render(<EcraPlaneamento />);
+    expect(screen.getByText("Alguns dados não sincronizaram")).toBeTruthy();
+  });
+});
+
+describe("Metas (nativa): os textos desenhados são os da conta fixa", () => {
+  for (const caso of CASOS_METAS as CasoMetas[]) {
+    it(caso.nome, async () => {
+      await desenhar("metas", caso, caso.fundos);
+      conferirKpis(caso.kpis);
+
+      // O cartão da meta.
+      const c = caso.cartao;
+      expect(screen.getByText(c.titulo)).toBeTruthy();
+      expect(screen.getByText(c.selo)).toBeTruthy();
+      expect(screen.getByLabelText(c.selo)).toBeTruthy();
+      expect(screen.queryByTestId("icone-atingido") !== null).toBe(c.icone === "atingido");
+      expect(screen.queryByTestId("icone-nao-atingido") !== null).toBe(c.icone === "nao-atingido");
+      // O saldo aparece pelo menos duas vezes: em grande e na linha «Saldo».
+      expect(screen.getAllByText(c.saldo).length).toBeGreaterThanOrEqual(2);
+      expect(screen.getByText(c.sub)).toBeTruthy();
+      expect(screen.getAllByText(c.receitas).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(c.despesas).length).toBeGreaterThan(0);
+      const cor = c.ok ? claro.verde : claro.vermelho;
+      expect(screen.getByTestId("saldo-meta")).toHaveStyle({ color: cor });
+      expect(screen.getByTestId("saldo-meta")).toHaveTextContent(c.saldo);
+      expect(screen.getAllByTestId("barra-progresso")[0]).toHaveStyle({
+        width: `${caso.numeros.pct}%`,
+        backgroundColor: caso.numeros.atingiu ? claro.verde : claro.destaque,
+      });
+
+      // Os fundos.
+      expect(screen.getByText(caso.fundosTitulo)).toBeTruthy();
+      const cartoes = screen.queryAllByTestId("fundo");
+      expect(cartoes).toHaveLength(caso.fundosLinhas.length);
+      caso.fundosLinhas.forEach((esperado, i) => {
+        const dentro = within(cartoes[i]);
+        expect(dentro.getByText(esperado.nome)).toBeTruthy();
+        expect(dentro.getByText(esperado.atual)).toBeTruthy();
+        expect(dentro.getByText(esperado.alvo)).toBeTruthy();
+        expect(dentro.getByText(esperado.pct)).toBeTruthy();
+        expect(dentro.getByTestId("barra-progresso")).toHaveStyle({
+          width: `${esperado.pctNumero}%`,
+          backgroundColor: claro.destaque,
+        });
+        if (esperado.emFalta) expect(dentro.getByText(esperado.emFalta)).toBeTruthy();
+        else expect(dentro.queryByText(/^Em falta/)).toBeNull();
+        expect(dentro.queryByText("Meta atingida!") !== null).toBe(esperado.atingido);
+        if (esperado.projecao) expect(dentro.getByText(esperado.projecao)).toBeTruthy();
+        else expect(dentro.queryByText(/necessários$/)).toBeNull();
+      });
+      if (caso.fundosVazio) expect(screen.getByText("Ainda não há fundos")).toBeTruthy();
+      else expect(screen.queryByText("Ainda não há fundos")).toBeNull();
+      // Só leitura: sem «Toque em +», nem registar, contribuir ou apagar.
+      expect(screen.queryByText(/Toque em/)).toBeNull();
+      expect(screen.queryAllByRole("button")).toHaveLength(0);
+
+      // O resumo de 12 meses.
+      expect(screen.getByText("Últimos 12 meses")).toBeTruthy();
+      const celulas = screen.getAllByTestId("celula-resumo");
+      expect(
+        celulas.map((x) =>
+          [within(x).getAllByText(/./)[0], within(x).getAllByText(/./)[1]].map(
+            (t) => t.props.children,
+          ),
+        ),
+      ).toEqual(caso.resumo.celulas);
+      for (const linha of caso.resumo.rodape) expect(screen.getByText(linha)).toBeTruthy();
+    });
+  }
+
+  it("a carregar: o esqueleto, sem «Ainda não há fundos»", async () => {
+    carregar(CASOS_METAS[0]);
+    useFundosStore.setState({ itens: [], carregado: false, erro: false });
+    await render(<EcraPlaneamento />);
+    await fireEvent.press(screen.getByRole("tab", { name: "Metas" }));
+    expect(screen.getByLabelText("A carregar fundos…")).toBeTruthy();
+    expect(screen.queryByText("Ainda não há fundos")).toBeNull();
+  });
+
+  it("fundos com erro de sincronização e sem nada: avisa em vez de dizer que não há fundos", async () => {
+    carregar(CASOS_METAS[0]);
+    useFundosStore.setState({ itens: [], carregado: true, erro: true });
+    await render(<EcraPlaneamento />);
+    await fireEvent.press(screen.getByRole("tab", { name: "Metas" }));
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(screen.queryByText("Ainda não há fundos")).toBeNull();
+  });
+
+  it("fundos com erro mas com lista: mostra a lista e o aviso", async () => {
+    carregar(CASOS_METAS[6], CASOS_METAS[6].fundos);
+    useFundosStore.setState({ erro: true });
+    await render(<EcraPlaneamento />);
+    await fireEvent.press(screen.getByRole("tab", { name: "Metas" }));
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(screen.getAllByTestId("fundo")).toHaveLength(6);
+  });
+
+  it("receitas, despesas, fixas ou veículo com erro: o aviso «Alguns dados não sincronizaram»", async () => {
+    carregar(CASOS_METAS[0]);
+    useDespesasFixasStore.setState({ erro: true });
+    await render(<EcraPlaneamento />);
+    await fireEvent.press(screen.getByRole("tab", { name: "Metas" }));
+    expect(screen.getByText("Alguns dados não sincronizaram")).toBeTruthy();
+  });
+});
+
+describe("Resumo dos meses (nativa): as células e o rodapé são os da conta fixa", () => {
+  for (const caso of CASOS_RESUMO) {
+    it(caso.nome, async () => {
+      carregar({ mes: "2026-07", cfg: {} });
+      await render(<ResumoAnual meses={caso.meses} ate={caso.ate} titulo="Resumo" />);
+      const celulas = screen.getAllByTestId("celula-resumo");
+      expect(
+        celulas.map((x) =>
+          within(x)
+            .getAllByText(/./)
+            .map((t) => t.props.children),
+        ),
+      ).toEqual(caso.celulas);
+      for (const linha of caso.rodape) expect(screen.getByText(linha)).toBeTruthy();
+      // O saldo do rodapé é vermelho só quando é negativo.
+      const saldo = within(screen.getByText(caso.rodape[2])).getByText(/€/);
+      expect(saldo).toHaveStyle({ color: caso.saldoNegativo ? claro.vermelho : claro.verde });
+    });
+  }
+
+  it("os meses que ainda não chegaram ficam esbatidos e dizem-no ao leitor de ecrã", async () => {
+    carregar({ mes: "2026-07", cfg: {} });
+    await render(<ResumoAnual meses={6} ate="2026-09" />);
+    const celulas = screen.getAllByTestId("celula-resumo");
+    expect(celulas[4]).toHaveProp("accessibilityLabel", "Ago: ainda não chegou");
+    expect(celulas[4]).toHaveStyle({ opacity: 0.45 });
+    expect(celulas[1]).toHaveProp("accessibilityLabel", "Mai: +1.500,00");
+  });
+});
+
+describe("Modo discreto (nativa): euros ocultos; percentagens, barras e selos à vista", () => {
+  for (const d of CASOS_DISCRETO) {
+    it(d.nome, async () => {
+      const caso = [...CASOS_ORCAMENTO, ...CASOS_METAS].find((c) => c.nome === d.base)!;
+      await desenhar(caso.aba, caso, "fundos" in caso ? caso.fundos : [], { modoDiscreto: true });
+      // Cada lista tem de dar [] (o que falta ou o que sobra), para o erro dizer o texto.
+      const n = (t: string) => screen.queryAllByText(t).length;
+      expect(d.visiveis.filter((t) => n(t) === 0)).toEqual([]);
+      expect(d.ausentes.filter((t) => n(t) > 0)).toEqual([]);
+      expect(d.ocultos.filter((t) => n(t) === 0)).toEqual([]);
+      expect(d.leituras.filter((l) => screen.queryAllByLabelText(l).length === 0)).toEqual([]);
+    });
+  }
+});
+
+describe("Só leitura", () => {
+  it("abrir as duas abas e o resumo não grava nada", async () => {
+    await desenhar("orcamento", CASOS_ORCAMENTO[1]);
+    await fireEvent.press(screen.getByRole("tab", { name: "Metas" }));
+    await fireEvent.press(screen.getByRole("tab", { name: "Calendário" }));
+    await fireEvent.press(screen.getByRole("tab", { name: "Orçamento" }));
+    expect(gravarPatch).not.toHaveBeenCalled();
+    expect(gravarValor).not.toHaveBeenCalled();
+    expect(update).not.toHaveBeenCalled();
+    expect(set).not.toHaveBeenCalled();
+    expect(runTransaction).not.toHaveBeenCalled();
+  });
+});
+
+async function abrirCalendario() {
+  await render(<EcraPlaneamento />);
+  await fireEvent.press(screen.getByRole("tab", { name: "Calendário" }));
+}
+
 describe("Calendário", () => {
   it("a grelha tem os dias do mês (e os vizinhos), com hoje assinalado", async () => {
-    await render(<EcraPlaneamento />);
+    await abrirCalendario();
     // Julho de 2026 começa a uma quarta; com a semana a começar à segunda há 5 semanas de 7 dias.
     expect(screen.getAllByLabelText(/^Dia \d+/)).toHaveLength(35);
     expect(screen.getAllByLabelText(/de outro mês/).length).toBeGreaterThan(0);
@@ -65,7 +385,7 @@ describe("Calendário", () => {
   });
 
   it("tocar num dia abre o que lá há, sem botões para registar ou apagar", async () => {
-    await render(<EcraPlaneamento />);
+    await abrirCalendario();
     expect(screen.queryByTestId("folha")).toBeNull();
     await fireEvent.press(screen.getByLabelText(/^Dia 17/));
     const folha = within(screen.getByTestId("folha"));
@@ -76,13 +396,13 @@ describe("Calendário", () => {
   });
 
   it("um dia sem nada diz que não há eventos", async () => {
-    await render(<EcraPlaneamento />);
+    await abrirCalendario();
     await fireEvent.press(screen.getByLabelText(/^Dia 1$/));
     expect(screen.getByText("Nenhum evento neste dia.")).toBeTruthy();
   });
 
   it("mudar de mês fecha o detalhe do dia", async () => {
-    await render(<EcraPlaneamento />);
+    await abrirCalendario();
     await fireEvent.press(screen.getByLabelText(/^Dia 17/));
     expect(screen.getByTestId("folha")).toBeTruthy();
     await act(async () => useMesVisivelStore.setState({ mes: "2026-08" }));
@@ -90,19 +410,19 @@ describe("Calendário", () => {
   });
 
   it("lista os próximos 7 dias com a data e o valor", async () => {
-    await render(<EcraPlaneamento />);
+    await abrirCalendario();
     expect(screen.getByLabelText(/^Dentista, 17\/07/)).toBeTruthy();
   });
 
   it("sem eventos nenhuns convida a registar", async () => {
     useEventosStore.setState({ itens: [] });
-    await render(<EcraPlaneamento />);
+    await abrirCalendario();
     expect(screen.getByText("Ainda não há eventos")).toBeTruthy();
   });
 
   it("com a sincronização caída avisa que o calendário pode estar incompleto", async () => {
     useEventosStore.setState({ erro: true });
-    await render(<EcraPlaneamento />);
+    await abrirCalendario();
     expect(screen.getByText(/O calendário pode estar incompleto/)).toBeTruthy();
     expect(screen.queryByText("Ainda não há eventos")).toBeNull();
   });

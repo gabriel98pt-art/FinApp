@@ -322,6 +322,8 @@ describe("paridade: Despesas", () => {
 describe("paridade: Calendário", () => {
   it("os dois quadros, os dias marcados e os próximos 7 dias", async () => {
     await render(<EcraPlaneamento />);
+    // Desde a P7b o Planeamento abre no Orçamento, como a web.
+    await fireEvent.press(screen.getByRole("tab", { name: "Calendário" }));
     const doMesVenc = vencimentosDaWeb(mes);
     const eventosJulho = eventosExemplo.filter((e) => e.data.startsWith(mes));
     const comValor = eventosJulho.filter((e) => e.valor !== undefined);

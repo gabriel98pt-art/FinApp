@@ -84,6 +84,34 @@ describe("Kpis", () => {
     expect(screen.getByText("Maior fonte")).toBeTruthy();
   });
 
+  it("modo discreto: um KPI semEuros em destaque continua à vista, e o dinheiro em linha não", async () => {
+    useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, modoDiscreto: true } });
+    await render(
+      <Kpis
+        kpis={[
+          { rotulo: "% usado", valor: "145%", semEuros: true },
+          { rotulo: "Restam", valor: "€ 5,00" },
+        ]}
+      />,
+    );
+    expect(screen.getByLabelText("145%")).toBeTruthy();
+    expect(screen.getByLabelText("Restam: valor oculto")).toBeTruthy();
+  });
+
+  it("modo discreto: um KPI semEuros em linha continua à vista, e o dinheiro em destaque não", async () => {
+    useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, modoDiscreto: true } });
+    await render(
+      <Kpis
+        kpis={[
+          { rotulo: "Restam", valor: "€ 5,00" },
+          { rotulo: "% usado", valor: "145%", semEuros: true },
+        ]}
+      />,
+    );
+    expect(screen.getByLabelText("Valor oculto")).toBeTruthy();
+    expect(screen.getByLabelText("% usado: 145%")).toBeTruthy();
+  });
+
   it("o destaque pode ser um botão", async () => {
     const aoClicar = jest.fn();
     await render(<Kpis kpis={[{ ...kpis[0], aoClicar }]} />);

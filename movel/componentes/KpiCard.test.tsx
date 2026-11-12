@@ -40,6 +40,14 @@ describe("KpiCard", () => {
     expect(screen.getByLabelText("Saldo: valor oculto")).toBeTruthy();
   });
 
+  it("semEuros: no modo discreto o valor (uma percentagem) e o detalhe continuam à vista", async () => {
+    await render(<KpiCard rotulo="% usado" sub="do plano" valor="145%" discreto semEuros />);
+    expect(screen.getByText("145%")).toBeTruthy();
+    expect(screen.getByText("do plano")).toBeTruthy();
+    expect(screen.queryByText(VALOR_DISCRETO)).toBeNull();
+    expect(screen.getByLabelText("% usado: 145%")).toBeTruthy();
+  });
+
   it("com aoClicar é um botão com pelo menos 44 de altura; sem ele não é", async () => {
     const aoClicar = jest.fn();
     await render(<KpiCard rotulo="Fatura" valor="€ 1,00" aoClicar={aoClicar} />);
