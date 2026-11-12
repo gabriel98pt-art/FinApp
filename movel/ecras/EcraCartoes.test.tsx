@@ -24,6 +24,11 @@ import { gravarPatch, gravarValor } from "@partilhado/services/outbox";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { irPara } from "../navegacao/irPara";
 import { escuro } from "../tema";
+import {
+  definirEscalaDeLetra,
+  ESCALA_GRANDE,
+  ESCALA_NORMAL,
+} from "../componentes/escalaDeLetraDeTeste";
 import { fixarRelogio } from "./dadosDeTeste";
 import EcraCartoes from "./EcraCartoes";
 
@@ -367,5 +372,36 @@ describe("EcraCartoes: estados do ecrã", () => {
     expect(irPara).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByRole("button", { name: "Importar" }));
     expect(irPara).toHaveBeenCalledWith("importar");
+  });
+});
+
+describe("EcraCartoes: a linha da lista com letra muito grande (P13a)", () => {
+  afterEach(() => definirEscalaDeLetra(ESCALA_NORMAL));
+
+  const conta = CASOS_CARTOES.find((c) => c.mes === "2026-07")!.contas.find(
+    (c) => c.nome === "Conta D",
+  )!;
+  const linhaDe = () => screen.getByLabelText(/^Conta D, /);
+  // Text do nome > View do nome > contentor do nome e do valor.
+  const contentor = () => within(linhaDe()).getByText(conta.nome).parent?.parent;
+  const paiDoValor = () => within(linhaDe()).getByText(eur(conta.valor)).parent;
+
+  it("com letra normal o nome e o valor ficam lado a lado, numa só linha cada", async () => {
+    await render(<EcraCartoes />);
+    expect(contentor()).toHaveStyle({ flexDirection: "row", alignItems: "center" });
+    expect(within(linhaDe()).getByText(conta.nome).props.numberOfLines).toBe(1);
+    expect(within(linhaDe()).getByText(conta.sub).props.numberOfLines).toBe(1);
+    expect(within(linhaDe()).getByText(eur(conta.valor)).props.numberOfLines).toBe(1);
+    expect(paiDoValor()).toHaveStyle({ alignItems: "flex-end" });
+  });
+
+  it("com letra muito grande o valor passa para baixo do nome, com o texto inteiro", async () => {
+    await definirEscalaDeLetra(ESCALA_GRANDE);
+    await render(<EcraCartoes />);
+    expect(contentor()).not.toHaveStyle({ flexDirection: "row" });
+    expect(within(linhaDe()).getByText(conta.nome).props.numberOfLines).toBeUndefined();
+    expect(within(linhaDe()).getByText(conta.sub).props.numberOfLines).toBeUndefined();
+    expect(within(linhaDe()).getByText(eur(conta.valor)).props.numberOfLines).toBeUndefined();
+    expect(paiDoValor()).toHaveStyle({ alignItems: "flex-start" });
   });
 });

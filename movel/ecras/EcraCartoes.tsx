@@ -166,76 +166,47 @@ function LinhaDaLista({
       >
         <Icone size={16} color={tema.textoSuave} />
       </View>
-      {/* Com letra muito grande o nome e o valor não cabem lado a lado: o valor passa para baixo. */}
-      {letraGrande ? (
-        <View style={{ flex: 1, gap: espaco.medio }}>
-          <View style={{ flex: letraGrande ? undefined : 1, gap: 2 }}>
-            <Text
-              numberOfLines={letraGrande ? undefined : 1}
-              style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio }}
-            >
-              {linha.nome}
-            </Text>
-            <Text
-              numberOfLines={letraGrande ? undefined : 1}
-              style={{ color: tema.textoSuave, fontSize: letra.rotulo }}
-            >
-              {sub}
-            </Text>
-          </View>
-          <View style={{ alignItems: letraGrande ? "flex-start" : "flex-end", gap: 2 }}>
-            <Text
-              numberOfLines={letraGrande ? undefined : 1}
-              style={{
-                // O vermelho é só do saldo negativo de uma conta de débito.
-                color: !credito && linha.saldoAtual < 0 ? tema.vermelho : tema.texto,
-                fontSize: letra.titulo,
-                fontWeight: peso.medio,
-                ...numeros,
-              }}
-            >
-              {valor}
-            </Text>
-            {credito && (
-              <Text style={{ color: tema.textoSuave, fontSize: letra.micro }}>{estado}</Text>
-            )}
-          </View>
+      {/* Com letra muito grande o nome e o valor não cabem lado a lado: o valor passa para baixo.
+          É a mesma árvore nos dois casos; só muda o estilo do contentor. */}
+      <View
+        style={
+          letraGrande
+            ? { flex: 1, gap: espaco.medio }
+            : { flex: 1, flexDirection: "row", alignItems: "center", gap: espaco.bloco }
+        }
+      >
+        <View style={{ flex: letraGrande ? undefined : 1, gap: 2 }}>
+          <Text
+            numberOfLines={letraGrande ? undefined : 1}
+            style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio }}
+          >
+            {linha.nome}
+          </Text>
+          <Text
+            numberOfLines={letraGrande ? undefined : 1}
+            style={{ color: tema.textoSuave, fontSize: letra.rotulo }}
+          >
+            {sub}
+          </Text>
         </View>
-      ) : (
-        <>
-          <View style={{ flex: letraGrande ? undefined : 1, gap: 2 }}>
-            <Text
-              numberOfLines={letraGrande ? undefined : 1}
-              style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio }}
-            >
-              {linha.nome}
-            </Text>
-            <Text
-              numberOfLines={letraGrande ? undefined : 1}
-              style={{ color: tema.textoSuave, fontSize: letra.rotulo }}
-            >
-              {sub}
-            </Text>
-          </View>
-          <View style={{ alignItems: letraGrande ? "flex-start" : "flex-end", gap: 2 }}>
-            <Text
-              numberOfLines={letraGrande ? undefined : 1}
-              style={{
-                // O vermelho é só do saldo negativo de uma conta de débito.
-                color: !credito && linha.saldoAtual < 0 ? tema.vermelho : tema.texto,
-                fontSize: letra.titulo,
-                fontWeight: peso.medio,
-                ...numeros,
-              }}
-            >
-              {valor}
-            </Text>
-            {credito && (
-              <Text style={{ color: tema.textoSuave, fontSize: letra.micro }}>{estado}</Text>
-            )}
-          </View>
-        </>
-      )}
+        <View style={{ alignItems: letraGrande ? "flex-start" : "flex-end", gap: 2 }}>
+          <Text
+            numberOfLines={letraGrande ? undefined : 1}
+            style={{
+              // O vermelho é só do saldo negativo de uma conta de débito.
+              color: !credito && linha.saldoAtual < 0 ? tema.vermelho : tema.texto,
+              fontSize: letra.titulo,
+              fontWeight: peso.medio,
+              ...numeros,
+            }}
+          >
+            {valor}
+          </Text>
+          {credito && (
+            <Text style={{ color: tema.textoSuave, fontSize: letra.micro }}>{estado}</Text>
+          )}
+        </View>
+      </View>
     </Pressable>
   );
 }
