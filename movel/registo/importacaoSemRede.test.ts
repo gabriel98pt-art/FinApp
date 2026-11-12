@@ -316,18 +316,18 @@ describe("fechar a app a meio", () => {
     impo.useImportacaoStore.setState({ importadoEm: null });
     const ids = rascunho().idsDaConfirmacao!;
     expect(ids).toEqual([idN(1), idN(2)]);
-    expect(confirmar.importacaoJaEnviada("A", ids)).toBe(true);
+    // Na fila: «à espera» (segue quando houver rede).
+    expect(confirmar.importacaoJaEnviada("A", ids)).toBe("espera");
     expect(outbox.contarPendentes("A")).toBe(1);
     // Os ids de outra importação não batem.
-    expect(confirmar.importacaoJaEnviada("A", ["outro"])).toBe(false);
+    expect(confirmar.importacaoJaEnviada("A", ["outro"])).toBeNull();
   }, 15000);
 
   it("já nas stores (o servidor confirmou e a conta sincronizou) também conta como enviada", () => {
-    expect(confirmar.importacaoJaEnviada("A", ["dX1"])).toBe(true);
-    expect(confirmar.importacaoJaEnviada("A", ["rX1"])).toBe(true);
-    expect(confirmar.importacaoJaEnviada("A", ["tX1"])).toBe(true);
-    expect(confirmar.importacaoJaEnviada("A", ["cX1"])).toBe(true);
-    expect(confirmar.importacaoJaEnviada("A", ["nenhum"])).toBe(false);
+    for (const id of ["dX1", "rX1", "tX1", "cX1"]) {
+      expect(confirmar.importacaoJaEnviada("A", [id])).toBe("chegou");
+    }
+    expect(confirmar.importacaoJaEnviada("A", ["nenhum"])).toBeNull();
   });
 });
 
@@ -378,7 +378,28 @@ describe("o servidor recusa", () => {
     expect(JSON.stringify(banco.servidor)).toBe(antes);
     expect(rascunho().idsDaConfirmacao).toEqual([idN(1), idN(2)]);
     expect(rascunho().importadoEm).toBeNull();
+    // O estado do envio vê a quarentena primeiro: «recusada», nunca «importada».
+    expect(confirmar.importacaoJaEnviada("A", rascunho().idsDaConfirmacao!)).toBe("recusada");
   });
+
+  it("recusada DEPOIS dos 2 s (já aceite na fila): a quarentena passa a ver-se como «recusada» e o aviso muda", async () => {
+    // Sem rede o pacote fica na fila e a importação conta como pedida («espera»).
+    banco.rede = false;
+    prepararRascunho();
+    const r = await confirmar.confirmarImportacaoNativa("A", CASO.linhas, []);
+    expect(r.estado).toBe("pedido");
+    const ids = rascunho().idsDaConfirmacao!;
+    expect(confirmar.importacaoJaEnviada("A", ids)).toBe("espera");
+    // Mais tarde (a app fechou e reabriu), com rede, o servidor recusa o pacote: vai para a
+    // quarentena.
+    banco.rede = true;
+    banco.recusa = "toobig";
+    reabrir();
+    await outbox.reenviarPendentes("A").catch(() => {});
+    await assentar();
+    expect(quarentenaDoDisco()).toHaveLength(1);
+    expect(confirmar.importacaoJaEnviada("A", ids)).toBe("recusada");
+  }, 15000);
 });
 
 describe("as contas A e B não se misturam", () => {
@@ -419,7 +440,7 @@ describe("as contas A e B não se misturam", () => {
 });
 
 describe("o que se recusa antes de gravar", () => {
-  it("um pagamento de fatura marcado: nada se sela nem se grava", async () => {
+  it("um pagamento de fatura sem as faturas sincronizadas: nada se sela nem se grava", async () => {
     const linhas = [
       ...CASO.linhas,
       {
@@ -431,10 +452,13 @@ describe("o que se recusa antes de gravar", () => {
       },
     ];
     prepararRascunho({ ...CASO, linhas });
+    // Há rede, mas as parcelas ainda não chegaram da conta (domínio por carregar).
+    outbox.iniciarReenvio("A");
+    banco.ligacao?.({ val: () => true });
     const r = await confirmar.confirmarImportacaoNativa("A", linhas, []);
     expect(r).toEqual({
       estado: "invalido",
-      erro: "Pagamentos de fatura ainda não se importam na app: desmarque a linha e registe o pagamento em Cartões.",
+      erro: "Alguns valores não sincronizaram. Tente de novo daqui a pouco.",
     });
     expect(rascunho().idsDaConfirmacao).toBeNull();
     expect(banco.chamadas).toHaveLength(0);

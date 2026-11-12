@@ -86,7 +86,7 @@ export type ResultadoFatura =
 
 /** A conta, lida das stores NESTE instante; `null` se falta carregar um domínio ou algum não
  *  sincronizou (os números podiam estar curtos). */
-function lerConta() {
+export function lerConta() {
   const cfg = useCfgStore.getState();
   const despesas = useDespesasStore.getState();
   const fixas = useDespesasFixasStore.getState();
@@ -120,6 +120,66 @@ export function registarFalha(uid: string, e: unknown) {
   });
 }
 
+export type ContaLida = NonNullable<ReturnType<typeof lerConta>>;
+
+/** O que a pessoa via de cada fatura (a lista de pagamentos e o valor devido) é o que a conta tem
+ *  agora? `devidoAgora` diz como se calcula o devido (o automático na importação, o da fatura
+ *  inteira, com o valor acertado à mão, nas operações da folha do cartão). Serve a todas as
+ *  escritas diretas: a lista grava-se inteira, por isso gravá-la a partir de uma lista velha apagaria
+ *  um pagamento feito entretanto noutro aparelho. */
+export function conferirFaturas(
+  conta: ContaLida,
+  vistas: readonly Pick<FaturaVista, "cartao" | "mes" | "devido" | "pagamentos">[],
+  devidoAgora: (cartao: string, mes: YearMonth) => Cents,
+): boolean {
+  return vistas.every(
+    (v) =>
+      devidoAgora(v.cartao, v.mes) === v.devido &&
+      mesmosPagamentos(
+        pagamentosDaFatura(conta.cfg.faturasPagas?.[v.cartao]?.[v.mes]),
+        v.pagamentos,
+      ),
+  );
+}
+
+/** Espera pela resposta do servidor a UMA escrita direta, com o limite de 15 s. Dentro do limite: o
+ *  resultado é o do servidor. Passado o limite: `semResposta`, a escrita continua e `fim` diz (sem
+ *  nunca rejeitar) se foi aceite; o aviso de sucesso ou a frase de erro tardios dizem-se aqui. */
+export function esperarResposta(
+  uid: string,
+  escrita: Promise<void>,
+  mensagemErro: string,
+  ok: string,
+  dizer: (mensagem: string) => void,
+): Promise<ResultadoFatura> {
+  let tempoAcabou = false;
+  let temporizador: ReturnType<typeof setTimeout> | undefined;
+  return new Promise<ResultadoFatura>((resolver) => {
+    // `fim` não rejeita: trata o erro tardio (já sem folha à espera) com registo e aviso.
+    const fim = escrita.then(
+      () => {
+        clearTimeout(temporizador);
+        // Resposta tardia: ninguém espera por `resolver`, por isso o sucesso diz-se aqui.
+        dizer(ok);
+        if (!tempoAcabou) resolver({ estado: "feito" });
+        return true;
+      },
+      (e: unknown) => {
+        clearTimeout(temporizador);
+        registarFalha(uid, e);
+        const erro = mensagemDeErroDados(e, mensagemErro);
+        if (tempoAcabou) mostrarToast(erro);
+        else resolver({ estado: "recusado", erro });
+        return false;
+      },
+    );
+    temporizador = setTimeout(() => {
+      tempoAcabou = true;
+      resolver({ estado: "semResposta", fim });
+    }, limiteDaResposta.ms);
+  });
+}
+
 /** O esqueleto das três operações diretas: rede, depois a conta de agora, depois a prova de que a
  *  fatura é a vista, depois UMA escrita (com o limite de 15 s). */
 async function direto(
@@ -145,43 +205,17 @@ async function direto(
   const conta = lerConta();
   if (conta === null) return { estado: "recusado", erro: MSG_SEM_SINCRONIZAR };
   const agora = calcularFatura(vista.cartao, vista.mes, conta.dados, conta.cfg);
-  const pagamentosAgora = pagamentosDaFatura(conta.cfg.faturasPagas?.[vista.cartao]?.[vista.mes]);
-  if (agora.devido !== vista.devido || !mesmosPagamentos(pagamentosAgora, vista.pagamentos)) {
+  if (!conferirFaturas(conta, [vista], () => agora.devido)) {
     return { estado: "recusado", erro: MSG_FATURA_MUDOU };
   }
 
   const escrita = escrever({
-    pagamentos: pagamentosAgora,
+    pagamentos: pagamentosDaFatura(conta.cfg.faturasPagas?.[vista.cartao]?.[vista.mes]),
     devido: agora.devido,
     parcelas: conta.parcelas,
     despesas: conta.despesas,
   });
-  let tempoAcabou = false;
-  let temporizador: ReturnType<typeof setTimeout> | undefined;
-  return new Promise<ResultadoFatura>((resolver) => {
-    // `fim` não rejeita: trata o erro tardio (já sem folha à espera) com registo e aviso.
-    const fim = escrita.then(
-      () => {
-        clearTimeout(temporizador);
-        // Resposta tardia: ninguém espera por `resolver`, por isso o sucesso diz-se aqui.
-        dizer(ok(agora.restante));
-        if (!tempoAcabou) resolver({ estado: "feito" });
-        return true;
-      },
-      (e: unknown) => {
-        clearTimeout(temporizador);
-        registarFalha(uid, e);
-        const erro = mensagemDeErroDados(e, mensagemErro);
-        if (tempoAcabou) mostrarToast(erro);
-        else resolver({ estado: "recusado", erro });
-        return false;
-      },
-    );
-    temporizador = setTimeout(() => {
-      tempoAcabou = true;
-      resolver({ estado: "semResposta", fim });
-    }, limiteDaResposta.ms);
-  });
+  return esperarResposta(uid, escrita, mensagemErro, ok(agora.restante), dizer);
 }
 
 /** Valor e origem do dinheiro; a frase é a da web. */

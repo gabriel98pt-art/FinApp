@@ -5,10 +5,20 @@
 // da conta tem erro, o aviso aparece antes do botão. Um só primário: «Importar N».
 import { Text, View } from "react-native";
 import { ROTULO_DECISAO } from "@partilhado/pages/importar/rotulos";
-import type { DecisaoLinha, ExistenteParaDedup, LinhaAnalisada } from "@partilhado/types";
+import type {
+  ConfigConta,
+  DecisaoLinha,
+  ExistenteParaDedup,
+  LinhaAnalisada,
+} from "@partilhado/types";
+import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
+import { formatMoney } from "@partilhado/utils/dinheiro/money";
+import type { PagamentoPrevisto } from "@partilhado/utils/importacao/confirmacaoImportacao";
+import { rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import Botao from "../componentes/Botao";
 import BottomSheet from "../componentes/BottomSheet";
 import { numeros } from "../componentes/base";
+import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import { espaco, letra, useTema } from "../tema";
 import { ICONE_DECISAO } from "./iconesImportacao";
 import { MSG_DOMINIO_COM_ERRO } from "./textosImportacao";
@@ -25,6 +35,9 @@ export default function FolhaConfirmacaoImportacao({
   linhas,
   existentesAApagar,
   dominioComErro,
+  pagamentos = [],
+  cfg,
+  discreto = false,
   enviando,
   erro,
   aoFechar,
@@ -34,6 +47,10 @@ export default function FolhaConfirmacaoImportacao({
   linhas: LinhaAnalisada[];
   existentesAApagar: ExistenteParaDedup[];
   dominioComErro: boolean;
+  /** Os pagamentos de fatura que entram, com o que cada um deixa por pagar. */
+  pagamentos?: PagamentoPrevisto[];
+  cfg?: ConfigConta;
+  discreto?: boolean;
   enviando: boolean;
   /** Porque a última tentativa não saiu (a folha fica aberta para repetir ou voltar). */
   erro: string | null;
@@ -52,6 +69,8 @@ export default function FolhaConfirmacaoImportacao({
   // conta-se uma vez.
   const apagar = new Set(existentesAApagar.map((e) => `${e.origem}:${e.id}:${e.mes ?? ""}`)).size;
   const temFixas = existentesAApagar.some((e) => e.origem === "despesaFixa");
+  const dinheiro = (v: number) =>
+    discreto ? VALOR_DISCRETO : formatMoney(v, cfg?.currency ?? "EUR");
 
   return (
     <BottomSheet aberta={aberta} aoFechar={aoFechar} titulo="Rever antes de importar">
@@ -89,6 +108,43 @@ export default function FolhaConfirmacaoImportacao({
             </Text>
           ) : null}
         </View>
+        {pagamentos.length > 0 ? (
+          <View style={{ gap: espaco.medio }}>
+            <Text
+              accessibilityRole="header"
+              style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: "600" }}
+            >
+              {pagamentos.length === 1 ? "Pagamento de fatura" : "Pagamentos de fatura"}
+            </Text>
+            {pagamentos.map((p) => {
+              const cartao = cfg ? nomeAtualDoMetodo(cfg, p.cartao) : p.cartao;
+              const resto =
+                p.porPagarDepois === 0
+                  ? "Fica paga"
+                  : `Fica por pagar ${dinheiro(p.porPagarDepois)}`;
+              return (
+                <View
+                  key={p.linhaId}
+                  accessible
+                  accessibilityLabel={`${cartao}, ${rotuloMes(p.mes)}: ${dinheiro(p.valor)}. ${resto}`}
+                  style={{ gap: 2 }}
+                >
+                  <View style={{ flexDirection: "row", gap: espaco.medio }}>
+                    <Text style={{ flex: 1, color: tema.texto, fontSize: letra.corpo }}>
+                      {`${cartao} · ${rotuloMes(p.mes)}`}
+                    </Text>
+                    <Text style={{ color: tema.texto, fontSize: letra.corpo, ...numeros }}>
+                      {dinheiro(p.valor)}
+                    </Text>
+                  </View>
+                  <Text style={{ color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
+                    {resto}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+        ) : null}
         {dominioComErro ? (
           <Text accessibilityRole="alert" style={{ color: tema.amarelo, fontSize: letra.corpo }}>
             {MSG_DOMINIO_COM_ERRO}

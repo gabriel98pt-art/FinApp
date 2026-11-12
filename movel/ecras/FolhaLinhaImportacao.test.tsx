@@ -115,13 +115,9 @@ describe("FolhaLinhaImportacao", () => {
     expect(screen.getByText("A conta que recebeu tem de ser diferente da de origem.")).toBeTruthy();
   });
 
-  it("pagamento de fatura: a frase que trava e os campos da fatura continuam à vista", async () => {
+  it("pagamento de fatura: já não há frase que trava e os campos da fatura estão à vista", async () => {
     const { aoMudar } = await montar(LINHA_PAGAMENTO_FATURA);
-    expect(
-      screen.getByText(
-        "Pagamentos de fatura ainda não se importam na app: desmarque a linha e registe o pagamento em Cartões.",
-      ),
-    ).toBeTruthy();
+    expect(screen.queryByText(/ainda não se importam/)).toBeNull();
     expect(screen.getByRole("button", { name: "Cartão da fatura, Visa A" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Mês da fatura, julho 2026" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Conta que pagou, Conta D" })).toBeTruthy();

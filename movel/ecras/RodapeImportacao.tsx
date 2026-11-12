@@ -12,6 +12,7 @@ export default function RodapeImportacao({
   deFora,
   porCompletar,
   enviando,
+  bloqueada = false,
   base,
   aoImportar,
   aoMedir,
@@ -21,6 +22,8 @@ export default function RodapeImportacao({
   /** Linhas marcadas a que falta um dado obrigatório (ou que ainda não se importam). */
   porCompletar: number;
   enviando: boolean;
+  /** O envio já feito foi recusado ou não se sabe se chegou: repetir daqui não é o caminho. */
+  bloqueada?: boolean;
   /** Distância ao fundo do ecrã (por cima da barra de abas). */
   base: number;
   aoImportar: () => void;
@@ -59,7 +62,7 @@ export default function RodapeImportacao({
       <Botao
         variante="primario"
         tamanho="grande"
-        desativado={enviando || totalImportar === 0 || bloqueado}
+        desativado={enviando || totalImportar === 0 || bloqueado || bloqueada}
         aoTocar={aoImportar}
       >
         {enviando ? "Aguarde…" : `Importar ${totalImportar}`}

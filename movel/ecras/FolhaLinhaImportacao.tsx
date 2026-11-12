@@ -34,7 +34,8 @@ import Seletor from "../componentes/Seletor";
 import { alvo, espaco, letra, raio, useTema } from "../tema";
 import { ICONE_DECISAO } from "./iconesImportacao";
 import type { OpcoesImportacao } from "./opcoesImportacao";
-import { pendenciasNativas, type PendenciaNativa } from "./textosImportacao";
+import { pendenciasNativas } from "./textosImportacao";
+import type { Pendencia } from "@partilhado/pages/importar/agrupamento";
 
 const AVISO_CONTAS = "Nenhuma conta guardada — as contas vêm de Definições.";
 const dataLonga = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
@@ -47,7 +48,7 @@ function Campo({
   children,
 }: {
   rotulo: string;
-  pendencia?: PendenciaNativa;
+  pendencia?: Pendencia;
   children: ReactNode;
 }) {
   const tema = useTema();
@@ -116,8 +117,8 @@ export default function FolhaLinhaImportacao({
     if (!linha) return null;
     const l: LinhaAnalisada = linha;
     const pendencias = pendenciasNativas(l, cfg.contasCartoes.length > 0);
-    const de = (campo: PendenciaNativa["campo"]) => pendencias.find((p) => p.campo === campo);
-    const erroDe = (campo: PendenciaNativa["campo"]) => ({
+    const de = (campo: Pendencia["campo"]) => pendencias.find((p) => p.campo === campo);
+    const erroDe = (campo: Pendencia["campo"]) => ({
       invalido: Boolean(de(campo)?.bloqueia),
     });
     const atualizar = (m: Partial<LinhaAnalisada>) => aoMudar(l.id, m);
@@ -222,7 +223,7 @@ export default function FolhaLinhaImportacao({
           />
         </Campo>
 
-        <Campo rotulo="Tipo" pendencia={de("tipo")}>
+        <Campo rotulo="Tipo">
           <Seletor
             variante="inline"
             rotulo="Tipo"
@@ -230,7 +231,6 @@ export default function FolhaLinhaImportacao({
             opcoes={tiposPossiveis(l.valor)}
             rotuloOpcao={(t) => rotuloTipoLinha(t as TipoLinha)}
             aoMudar={(t) => mudarTipo(t as TipoLinha)}
-            {...erroDe("tipo")}
           />
         </Campo>
 

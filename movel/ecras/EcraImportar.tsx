@@ -4,7 +4,8 @@
 // escondida (`pdf/`) e passa por `linhasDoPdf`, a mesma função da web. O rascunho (texto e linhas
 // analisadas) é o `useImportacaoStore`, o mesmo da web: sobrevive a sair do ecrã e esvazia-se ao
 // trocar de conta. Nunca se regista o conteúdo do extrato (nem o nome do ficheiro): só o tipo do
-// erro. Pagamentos de fatura e desfazer a importação são da P6d.
+// erro. P6d: pagamentos de fatura (só com rede, uma escrita direta), o estado do envio (recusada,
+// à espera, chegou) que a faixa de sucesso acompanha pela caixa de saída, e «Desfazer importação».
 //
 // Duas folhas nativas nunca ao mesmo tempo: «Importar» abre a das duplicatas (se houver) e só
 // quando ela acaba de sair é que abre a confirmação. A lista só reagrupa as linhas mexidas quando
@@ -17,6 +18,7 @@ import { plural, type StatusLinha } from "@partilhado/pages/importar/agrupamento
 import type { FiltroImportacao } from "@partilhado/pages/importar/rotulos";
 import { registrarErro } from "@partilhado/services/erroService";
 import { localAtual } from "@partilhado/services/localAtual";
+import { aoMudarFila } from "@partilhado/services/outbox";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useHistoricoStore } from "@partilhado/stores/historicoStore";
@@ -31,13 +33,19 @@ import { useParcelasStore } from "@partilhado/stores/parcelasStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import type { LinhaAnalisada, LinhaExtrato } from "@partilhado/types";
-import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import {
   analisarExtrato,
   MSG_NENHUMA_LINHA,
   type ResultadoAnalise,
 } from "@partilhado/utils/importacao/analisarExtrato";
-import { existentesAApagar, suspeitasDe } from "@partilhado/utils/importacao/confirmacaoImportacao";
+import {
+  existentesAApagar,
+  previsaoDosPagamentos,
+  suspeitasDe,
+  vistasDasFaturas,
+  type PagamentoPrevisto,
+  type VistaDeFatura,
+} from "@partilhado/utils/importacao/confirmacaoImportacao";
 import { linhasDoPdf } from "@partilhado/utils/importacao/extrairExtratoPdf";
 import { LIMITES_IMPORTACAO } from "@partilhado/utils/importacao/ficheiroImportacao";
 import { aplicarContaATodas } from "@partilhado/utils/importacao/importacao";
@@ -51,8 +59,24 @@ import Pagina from "../componentes/Pagina";
 import { lerFicheiroEscolhido } from "../importacao/lerFicheiro";
 import { ErroLeitorPdf } from "../pdf/erroLeitor";
 import { useLeitorPdf, type ProgressoPdf } from "../pdf/useLeitorPdf";
-import { confirmarImportacaoNativa, importacaoJaEnviada } from "../registo/confirmarImportacao";
+import {
+  MSG_ENVIO_INCERTO,
+  MSG_ENVIO_NA_FILA,
+  MSG_ENVIO_RECUSADO,
+  MSG_ERRO_IMPORTAR,
+  confirmarImportacaoNativa,
+  faturasDaConta,
+  importacaoJaEnviada,
+  type EstadoEnvio,
+} from "../registo/confirmarImportacao";
+import {
+  MSG_DESFAZER_COM_PAGAMENTOS,
+  desfazerImportacaoNativa,
+  importacaoNoTopoDaPilha,
+} from "../registo/desfazerImportacao";
+import { MSG_SEM_SINCRONIZAR, lerConta } from "../registo/registarFaturas";
 import { MSG_SEM_SESSAO } from "../registo/registarLancamento";
+import { useHistorico } from "../sessao/useHistorico";
 import { altura, espaco, letra, raio, useTema } from "../tema";
 import AcoesEmMassa from "./AcoesEmMassa";
 import CabecalhoSecao from "./CabecalhoSecao";
@@ -108,9 +132,13 @@ export default function EcraImportar({
   const idsDaConfirmacao = useImportacaoStore((s) => s.idsDaConfirmacao);
   const apagarDaConfirmacao = useImportacaoStore((s) => s.apagarDaConfirmacao);
   const marcarImportado = useImportacaoStore((s) => s.marcarImportado);
+  const indiceAoImportar = useImportacaoStore((s) => s.indiceAoImportar);
+  const pilha = useHistoricoStore((s) => s.pilha);
   const despesas = useDespesasStore((s) => s.itens);
   const receitas = useReceitasStore((s) => s.itens);
+  const transferencias = useTransferenciasStore((s) => s.itens);
   const cargasVeiculo = useVeiculoStore((s) => s.dados.cargas);
+  const historico = useHistorico();
   const [lendo, setLendo] = useState(false);
   /** A leitura do PDF em curso (`null`: nenhuma). Sem página: ainda a arrancar. */
   const [pdf, setPdf] = useState<Partial<ProgressoPdf> | null>(null);
@@ -135,7 +163,12 @@ export default function EcraImportar({
   const [enviando, setEnviando] = useState(false);
   const emCurso = useRef(false);
   const [erroEnvio, setErroEnvio] = useState<string | null>(null);
-  const [guardadoNoTelemovel, setGuardadoNoTelemovel] = useState(false);
+  /** Em que estado está o envio da importação selada (ver `importacaoJaEnviada`). */
+  const [envioLido, setEnvio] = useState<EstadoEnvio>(null);
+  /** Os pagamentos de fatura como a folha de confirmação os mostra, e as faturas como estavam
+   *  quando ela abriu (só em memória): a escrita confere-as antes de gravar. */
+  const [previsoes, setPrevisoes] = useState<PagamentoPrevisto[]>([]);
+  const vistas = useRef<VistaDeFatura[]>([]);
   const [alturaRodape, setAlturaRodape] = useState(0);
   const selado = idsDaConfirmacao !== null;
   // Um domínio com erro conta como carregado no sync, mas vem vazio ou velho: as duplicatas
@@ -289,7 +322,8 @@ export default function EcraImportar({
     setMarcadasParaApagar(new Set());
     setConfirmacaoAberta(false);
     setErroEnvio(null);
-    setGuardadoNoTelemovel(false);
+    setPrevisoes([]);
+    vistas.current = [];
   }
 
   async function limpar() {
@@ -318,18 +352,40 @@ export default function EcraImportar({
     return () => clearTimeout(id);
   }, [importadoEm, setLinhas, setTexto, setImportadoEm]);
 
-  // Um rascunho selado que se reabre (a app fechou depois de pedir a importação): se algum dos ids
-  // já está na fila de saída, na quarentena ou nas stores, a importação já saiu.
+  // Em que estado está o envio de um rascunho selado. A faixa acompanha a caixa de saída enquanto
+  // está à vista: `aoMudarFila` avisa quando a fila muda e quando uma entrada vai para a quarentena;
+  // as stores avisam quando os registos chegam.
+  useEffect(() => {
+    if (!uid || !idsDaConfirmacao) return undefined;
+    const ler = () => setEnvio(importacaoJaEnviada(uid, idsDaConfirmacao));
+    ler();
+    return aoMudarFila(uid, ler);
+  }, [uid, idsDaConfirmacao, despesas, receitas, transferencias, cargasVeiculo]);
+
+  // Sem selo não há envio a acompanhar.
+  const envio = idsDaConfirmacao ? envioLido : null;
+
+  // Um rascunho selado que se reabre (a app fechou depois de pedir a importação): se a importação
+  // está na fila de saída ou já chegou, passa a «importado». Na quarentena NÃO: o servidor recusou
+  // e o selo fica. Com pagamentos de fatura nada se reenvia: ou os ids já estão na conta ou a
+  // pessoa confere em Cartões.
   useEffect(() => {
     const { idsDaConfirmacao: ids, importadoEm: em, linhas: ls } = useImportacaoStore.getState();
     if (!uid || !ids || em !== null || !ls) return;
-    if (importacaoJaEnviada(uid, ids)) {
+    const estado = importacaoJaEnviada(uid, ids);
+    if (estado === "espera" || estado === "chegou") {
       marcarImportado(
         ls.filter((l) => l.acao === "import").length,
         useHistoricoStore.getState().pilha.indice,
       );
     }
   }, [uid, marcarImportado]);
+
+  // O servidor recusou depois de o ecrã já ter dito «importados» (a recusa chegou depois dos 2 s):
+  // deixa de estar importado, o selo fica e nada se limpa sozinho.
+  useEffect(() => {
+    if (envio === "recusada" && importadoEm !== null) setImportadoEm(null);
+  }, [envio, importadoEm, setImportadoEm]);
 
   // Sair do ecrã cancela a leitura do PDF (a aba continua montada por baixo).
   const cancelarLeitura = leitor.cancelar;
@@ -415,6 +471,27 @@ export default function EcraImportar({
     });
   }
 
+  /** Abre a folha de confirmação. Havendo pagamentos de fatura, guarda (só em memória) as faturas
+   *  como estão agora: a escrita confere-as antes de gravar, e a folha mostra o que cada pagamento
+   *  deixa por pagar. Sem as faturas sincronizadas não abre. */
+  function abrirConfirmacao() {
+    if (linhas && linhas.some((l) => l.acao === "import" && l.destino === "pagamento_fatura")) {
+      const conta = lerConta();
+      if (conta === null) {
+        mostrarToast(MSG_SEM_SINCRONIZAR);
+        return;
+      }
+      const faturas = faturasDaConta(conta);
+      vistas.current = vistasDasFaturas(linhas, faturas);
+      setPrevisoes(previsaoDosPagamentos(linhas, faturas));
+    } else {
+      vistas.current = [];
+      setPrevisoes([]);
+    }
+    setErroEnvio(null);
+    setConfirmacaoAberta(true);
+  }
+
   /** O botão do rodapé («Importar N»). Havendo linhas que se parecem com algo já registado, passam
    *  primeiro pela folha de duplicatas e só depois pela confirmação. Com o rascunho selado as
    *  duplicatas já foram vistas: vai direto à confirmação. */
@@ -422,6 +499,12 @@ export default function EcraImportar({
     if (!linhas || enviando) return;
     if (!uid) {
       mostrarToast(MSG_SEM_SESSAO);
+      return;
+    }
+    // Com o servidor a ter recusado, repetir daqui só juntava outra cópia à quarentena: tenta-se de
+    // novo pela Caixa de saída. Com pagamentos nunca se reenvia um rascunho selado.
+    if (envio === "recusada" || incerta) {
+      mostrarToast(envio === "recusada" ? MSG_ENVIO_RECUSADO : MSG_ENVIO_INCERTO);
       return;
     }
     const aImportar = linhas.filter((l) => l.acao === "import");
@@ -441,8 +524,7 @@ export default function EcraImportar({
       setFolhaDuplicatas(true);
       return;
     }
-    setErroEnvio(null);
-    setConfirmacaoAberta(true);
+    abrirConfirmacao();
   }
 
   /** «Importar mesmo assim»: fecha a folha das duplicatas e, quando ela acaba de sair, abre a
@@ -455,8 +537,7 @@ export default function EcraImportar({
   function aoFicarFechadaDuplicatas() {
     if (!abrirConfirmacaoDepois.current) return;
     abrirConfirmacaoDepois.current = false;
-    setErroEnvio(null);
-    setConfirmacaoAberta(true);
+    abrirConfirmacao();
   }
 
   /** O botão final da confirmação: grava. Um só pedido por toque. */
@@ -470,14 +551,22 @@ export default function EcraImportar({
         uid,
         linhas,
         existentesAApagar(linhas, marcadasParaApagar),
-        (mensagem) => {
-          mostrarToast(mensagem);
-          if (mensagem === MSG_PENDENTE) setGuardadoNoTelemovel(true);
-        },
+        mostrarToast,
+        vistas.current,
       );
       if (r.estado === "pedido" || r.estado === "guardado") {
         setConfirmacaoAberta(false);
         setMarcadasParaApagar(new Set());
+      } else if (r.estado === "semResposta") {
+        // Sem resposta do servidor: o botão fica desligado até a escrita terminar.
+        setErroEnvio(r.erro);
+        if (await r.fim) {
+          setConfirmacaoAberta(false);
+          setMarcadasParaApagar(new Set());
+          setErroEnvio(null);
+        } else {
+          setErroEnvio(MSG_ERRO_IMPORTAR);
+        }
       } else {
         setErroEnvio(r.erro);
       }
@@ -487,7 +576,28 @@ export default function EcraImportar({
     }
   }
 
-  const aMostrarSucesso = importadoEm !== null;
+  // Recusada pelo servidor: nunca se mostra como importada, nem limpa sozinha, nem se desfaz.
+  const aMostrarSucesso = importadoEm !== null && envio !== "recusada";
+  const comPagamentos = Boolean(
+    linhas?.some((l) => l.acao === "import" && l.destino === "pagamento_fatura"),
+  );
+  // Reaberto selado com pagamentos e os ids fora da conta: não sabemos se chegou. Nunca se reenvia.
+  const incerta = selado && comPagamentos && !aMostrarSucesso && !enviando;
+  // Desfazer: as condições da web (a importação é o último passo da pilha) e o envio à espera ou
+  // chegado. Com pagamentos explica-se onde se desfaz; na quarentena não há nada a desfazer.
+  const podeDesfazer =
+    aMostrarSucesso &&
+    !comPagamentos &&
+    (envio === "espera" || envio === "chegou") &&
+    importacaoNoTopoDaPilha(importadoEm, indiceAoImportar, pilha);
+
+  async function desfazerImportacao() {
+    if (!uid) return;
+    const r = await desfazerImportacaoNativa(uid, historico.desfazer, comPagamentos);
+    // Desfeita: as linhas voltam a ser editáveis, com as marcações de antes.
+    if (r.estado === "feito") recomecarRevisao();
+  }
+
   const aRever = linhas !== null && linhas.length > 0 && !aMostrarSucesso;
   // O rodapé flutua por cima do conteúdo, acima da barra de abas.
   const baseRodape = Math.max(espaco.medio, recuo - espaco.margem + espaco.medio);
@@ -579,7 +689,7 @@ export default function EcraImportar({
         ) : linhas.length === 0 ? (
           <EstadoVazio Icone={FileText} mensagem={MSG_NENHUMA_LINHA} />
         ) : aMostrarSucesso ? (
-          // Não é um toast: fica no lugar da lista até limpar sozinho. Sem «Desfazer» (é a P6d).
+          // Não é um toast: fica no lugar da lista até limpar sozinho.
           <View
             accessibilityRole="summary"
             style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}
@@ -597,8 +707,31 @@ export default function EcraImportar({
                 )}
               </Text>
             </View>
-            {guardadoNoTelemovel ? (
-              <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{MSG_PENDENTE}</Text>
+            {envio === "espera" ? (
+              <Text
+                accessibilityLiveRegion="polite"
+                style={{ color: tema.textoSuave, fontSize: letra.corpo }}
+              >
+                {MSG_ENVIO_NA_FILA}
+              </Text>
+            ) : null}
+            {comPagamentos ? (
+              <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                {MSG_DESFAZER_COM_PAGAMENTOS}
+              </Text>
+            ) : null}
+            {podeDesfazer ? (
+              <View style={{ alignItems: "flex-start" }}>
+                <Botao
+                  variante="secundario"
+                  tamanho="normal"
+                  desativado={historico.ocupado}
+                  carregando={historico.ocupado}
+                  aoTocar={() => void desfazerImportacao()}
+                >
+                  Desfazer importação
+                </Botao>
+              </View>
             ) : null}
             <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
               Esta lista limpa sozinha em alguns minutos, ou
@@ -625,7 +758,21 @@ export default function EcraImportar({
                 Limpar
               </Botao>
             </CabecalhoSecao>
-            {selado ? (
+            {envio === "recusada" ? (
+              <Text
+                accessibilityRole="alert"
+                style={{ color: tema.amarelo, fontSize: letra.corpo }}
+              >
+                {MSG_ENVIO_RECUSADO}
+              </Text>
+            ) : incerta ? (
+              <Text
+                accessibilityRole="alert"
+                style={{ color: tema.amarelo, fontSize: letra.corpo }}
+              >
+                {MSG_ENVIO_INCERTO}
+              </Text>
+            ) : selado ? (
               <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                 Esta importação já foi pedida: as linhas só se leem. Toque em Importar para a enviar
                 de novo; o resultado é o mesmo.
@@ -667,6 +814,7 @@ export default function EcraImportar({
             deFora={linhas.length - totalImportar}
             porCompletar={porCompletar}
             enviando={enviando}
+            bloqueada={envio === "recusada" || incerta}
             base={baseRodape}
             aoImportar={pedirImportacao}
             aoMedir={setAlturaRodape}
@@ -702,6 +850,9 @@ export default function EcraImportar({
               selado ? (apagarDaConfirmacao ?? []) : existentesAApagar(linhas, marcadasParaApagar)
             }
             dominioComErro={algumErro}
+            pagamentos={previsoes}
+            cfg={cfg}
+            discreto={cfg.modoDiscreto}
             enviando={enviando}
             erro={erroEnvio}
             aoFechar={() => setConfirmacaoAberta(false)}

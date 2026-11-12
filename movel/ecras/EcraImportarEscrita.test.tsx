@@ -168,15 +168,15 @@ describe("EcraImportar (nativa): a confirmação grava o pacote do caso escrito 
 });
 
 describe("EcraImportar (nativa): só na nativa", () => {
-  it("um pagamento de fatura marcado trava: a linha fica em Atenção, o botão desliga e nada grava", async () => {
+  it("um pagamento de fatura completo já não trava; um sem cartão trava, e desmarcá-lo liberta o botão", async () => {
     prepararConta({
       linhas: [
         linhaDe({ id: 1, descricao: "Pão Exemplo", valor: -150, contaEscolhida: "Conta D" }),
-        LINHA_PAGAMENTO_FATURA,
+        { ...LINHA_PAGAMENTO_FATURA, fatCartaoEscolhido: "" },
       ],
     });
     await render(<EcraImportar />);
-    expect(screen.getByText("Atenção · Pagamento de fatura")).toBeTruthy();
+    expect(screen.getByText("Atenção · Falta cartão")).toBeTruthy();
     expect(
       screen.getByText("2 marcados para importar · 0 de fora · 1 linha por completar"),
     ).toBeTruthy();
@@ -185,15 +185,10 @@ describe("EcraImportar (nativa): só na nativa", () => {
     await fireEvent.press(importar);
     expect(patch).not.toHaveBeenCalled();
 
-    // Na folha da linha a frase está por baixo do «Tipo» e os campos da fatura continuam à vista.
+    // Na folha da linha os campos da fatura estão à vista, sem a frase de que não se importa.
     await fireEvent.press(screen.getByLabelText(/^PAGAMENTO CARTAO EXEMPLO,/));
     const editar = await screen.findByLabelText("Folha Editar linha");
-    expect(
-      within(editar).getByText(
-        "Pagamentos de fatura ainda não se importam na app: desmarque a linha e registe o pagamento em Cartões.",
-      ),
-    ).toBeTruthy();
-    expect(within(editar).getByLabelText("Cartão da fatura, Visa A")).toBeTruthy();
+    expect(within(editar).queryByText(/ainda não se importam/)).toBeNull();
     expect(within(editar).getByLabelText("Conta que pagou, Conta D")).toBeTruthy();
     await fireEvent.press(within(editar).getByRole("button", { name: "Fechar Editar linha" }));
 
@@ -454,14 +449,23 @@ describe("EcraImportar (nativa): o rascunho selado", () => {
     expect(patch).not.toHaveBeenCalled();
   });
 
-  it("…ou na quarentena (o servidor recusou antes de a app fechar)", async () => {
+  it("…na quarentena (o servidor recusou antes de a app fechar): NÃO é importado, o selo fica e diz onde ver", async () => {
     const c = CASO_COMPLETO;
     selar(c, ["IDA", "IDB"]);
     (lerQuarentena as jest.Mock).mockReturnValue([
       { id: "e1", criadoEm: 1, patch: { "despesasCorrentes/IDA": {}, "receitas/IDB": {} } },
     ]);
     await render(<EcraImportar />);
-    expect(await screen.findByText("2 lançamentos importados")).toBeTruthy();
+    expect(
+      await screen.findByText(
+        "O servidor recusou esta importação. Veja Mais, Definições, Caixa de saída.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText("2 lançamentos importados")).toBeNull();
+    expect(useImportacaoStore.getState().importadoEm).toBeNull();
+    expect(useImportacaoStore.getState().idsDaConfirmacao).toEqual(["IDA", "IDB"]);
+    // Repetir daqui não é o caminho: o botão está desligado (tenta-se pela Caixa de saída).
+    expect(botao("Importar 2").props.accessibilityState.disabled).toBe(true);
     expect(patch).not.toHaveBeenCalled();
   });
 
