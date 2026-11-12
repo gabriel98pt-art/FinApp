@@ -9,6 +9,21 @@ Entrada mais recente no topo.
 
 ---
 
+## Pagamentos de fatura, estado do envio e desfazer na app nativa: o que fica (12/11/2026)
+
+**Vindo da P6d (importar pagamentos de fatura, encadeamento, «Desfazer importação»):**
+
+- **DECIDIR (recomendação: sim): passar a web ao encadeamento.** A importação da web parte os pagamentos da MESMA fatura todos da lista que o ecrã vê: o segundo grava a lista só com ele (o primeiro desaparece da lista, mas o lançamento dele existe) e decide se quita sem o primeiro (dois pagamentos que juntos quitam deixam a fatura por pagar e a parcela em débito direto por marcar). `confirmarImportacao` ficou igual; os testes `it.fails` (`services/importacaoPagamentosDuplos.test.ts` e `services/importacaoPagamentos.test.ts`) falham no dia em que alguém o corrigir. A correção é a web usar `montarPacoteImportacao` com o contexto das faturas. Só com a permissão do Gabriel.
+- **Valor da fatura na importação:** a web calcula o valor devido SEM o valor acertado à mão (`importacaoService.ts`, `calcularFaturaAutomatica`), enquanto em Cartões a fatura conta com ele (`calcularFatura`). A nativa copia a web (devido automático e constante). Se uma fatura tem valor acertado à mão, «quita?» e a proporção da prestação na importação usam o automático. Decisão do Gabriel se quer o mesmo critério nos dois sítios.
+- **Frescura (limite herdado da P5d):** a conferência das faturas antes de importar lê as stores (a cópia do ouvinte), não o servidor; com dois aparelhos a pagar a mesma fatura em segundos, pode passar. Mesma defesa possível (`runTransaction` no nó da lista) e mesmo preço.
+- **Reabrir um rascunho com pagamentos:** «importado» se os ids estão nas stores, mas as stores guardam-se no telemóvel (MMKV) e podem ter uma cópia otimista que o servidor nunca recebeu. A frase manda conferir em Cartões; não há como saber sem o servidor.
+- **«Importar» desligado com a importação recusada:** repetir daqui só juntava outra cópia à quarentena; tenta-se de novo pela Caixa de saída («Tentar de novo»). Se o Gabriel preferir poder repetir daqui, é tirar `bloqueada` do rodapé e a regra em `pedirImportacao`. Uma recusa que vem do servidor deixa a quarentena com a entrada até ser descartada: a faixa continua a dizer «recusada» mesmo que uma repetição tenha chegado.
+- **Desfazer só na sessão:** o ponto de desfazer vive na memória; depois de fechar a app não há «Desfazer importação» (como na web). Não se montou o botão Desfazer geral (decisão do Gabriel, ver a P4c).
+- **O ponto de desfazer de pagamentos não existe aqui:** com pagamentos diz-se onde se desfaz (Cartões). O BLOQUEIO do desfazer de faturas (P5d, abaixo) continua.
+- **Por provar com toques** (Simulator.app não corre aqui): botões, folhas, escuro. iPhone: não instalado (conta gratuita, no máximo 3 apps).
+
+---
+
 ## Confirmar a importação na app nativa: o que fica (12/11/2026)
 
 **Vindo da P6c (editar linhas, tratar duplicatas e confirmar; grava num só pacote pela caixa de saída):**
@@ -19,8 +34,8 @@ Entrada mais recente no topo.
 - **Opções da folha da linha repetidas:** `movel/ecras/opcoesImportacao.ts` repete as 3 listas (categorias, fontes e cartões de crédito) que `useImportacao` calcula inline.
 - **Um existente apanhado pelos dois lados** (uma transferência vale pelos dois sinais) conta uma vez na confirmação da nativa; a web diz «2 lançamentos existentes serão apagados» para o mesmo registo.
 - **Rascunho selado com campos novos** (`idsDaConfirmacao`, `apagarDaConfirmacao`): opcionais, sem subir a `version`; a web nunca os preenche. O selo guarda também os registos a apagar (o advisor só pedia os ids): sem eles «Importar» depois de fechar a app não geraria o mesmo pacote.
-- **Reabrir depois de uma recusa:** um id na quarentena também passa o rascunho a «importado» (regra pedida pelo advisor); o pacote não se perde (está na Caixa de saída), mas o ecrã não diz que foi recusado. Se o Gabriel preferir, é um caso a distinguir em `importacaoJaEnviada`.
-- **Pagamentos de fatura e desfazer a importação:** P6d. Um pagamento de fatura marcado trava a confirmação. Sem «Desfazer» e sem a frase do menu Mais.
+- **Reabrir depois de uma recusa:** corrigido na P6d (`importacaoJaEnviada` distingue «recusada»).
+- **Pagamentos de fatura e desfazer a importação:** feitos na P6d (ver acima). Continua sem a frase do menu Mais.
 - **Filtro por estado** (pendência da P6a): feito.
 - **Por provar com toques** (o Simulator.app não corre aqui): caixas, gestos das folhas, teclado, escuro. iPhone: não instalado (conta gratuita, no máximo 3 apps).
 - **Folhas empilhadas:** a folha da linha com um seletor dentro são 2 níveis (o máximo); os alertas do iOS não contam como folhas.

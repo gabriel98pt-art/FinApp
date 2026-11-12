@@ -9,6 +9,17 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P6d, pagamentos de fatura e desfazer a importação)
+
+- Corrigido um defeito da fase anterior: uma importação que o servidor recusou aparecia como «N lançamentos importados». Agora a app distingue «recusada», «à espera de rede» e «chegou». Se for recusada, não fica como importada, não se limpa sozinha e o ecrã diz para ver Mais, Definições, Caixa de saída; se estiver à espera, diz «Guardado no telemóvel, segue quando houver rede.».
+- Os pagamentos de fatura já se importam na app, mas só com rede e numa só escrita: ou entra tudo ou não entra nada. Sem rede a app recusa e não deixa nada a meio. Antes de gravar confere que as faturas são as que a folha «Rever antes de importar» mostrava, e essa folha agora diz, para cada pagamento, o cartão, o mês, o valor e o que fica por pagar.
+- Dois pagamentos da mesma fatura no mesmo extrato ficam certos na app (a lista fica com os dois e a prestação do cartão conta uma vez). A web continua com o defeito antigo e fica anotado nas pendências, com a recomendação de o corrigir.
+- Novo botão «Desfazer importação» na faixa de sucesso: desfaz um passo, só enquanto a faixa está à vista, e recusa se outro aparelho mexeu na conta entretanto. Com pagamentos de fatura diz onde desfazer (Cartões).
+- Correções da revisão anterior: um só passo de desfazer por importação, avisos próprios na folha de duplicatas para despesas fixas, e mais provas (ordem dos números dos registos, nada indefinido no pacote, caminhos que se sobrepõem).
+- Provado em testes (os 24 casos de faturas continuam iguais; seis casos novos de pagamentos escritos à mão, iguais na lógica, na web e na app; sem rede, recusas, contas A e B, desfazer) e no simulador com a conta de teste e extratos inventados: dois pagamentos chegaram num só evento, sem rede recusou, desfazer devolveu a conta, e uma recusa real do servidor não apareceu como importada. A conta de teste ficou igual ao início. Falta o iPhone e os toques.
+
+---
+
 ## 12/11/2026 (app nativa: fase P6c, editar e confirmar a importação)
 
 - Na app nativa, o ecrã Importar passa a gravar. Depois de ler o extrato, os quatro contadores filtram a lista; há «Aceitar auto-classificadas», «Marcar tudo p/ importar», «Marcar tudo p/ pular» e a «Conta de todas…»; as linhas vêm em três grupos (Atenção, Duplicatas, Prontos). Cada linha tem a sua caixa de marcar e, ao tocar no resto, abre «Editar linha» com todos os campos da web. Em baixo fica sempre «N marcados para importar · M de fora» e o botão «Importar N».
