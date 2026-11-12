@@ -35,8 +35,12 @@ Reunidas pelo advisor em 12/11/2026 a partir de `PENDENCIAS.md`. A recomendaçã
 28. **No TVDE (aba Extras), quando a conta destino guardada já foi apagada, o seletor deve dizer «Escolher conta…» em vez de mostrar a primeira conta?** Hoje mostra a primeira da lista como se fosse a escolhida, e engana. Muda a web. Recomendação: sim.
 29. **Na web, editar a despesa criada ao marcar uma fixa do Veículo como paga corta a ligação à fixa:** passa a contar duas vezes nos totais e na fatura, e desmarcar já não a tira. A nativa mantém a ligação. Corrigir a web? Recomendação: sim.
 30. **Levar «Não foi uma recarga, mover para despesas» também à lista de Abastecimentos do Veículo, nas duas apps?** Hoje só existe no extrato. Recomendação: sim, na P8d.
-31. **Apagar o `EcraEmBreve` e o teste dele, que já nenhuma rota usa?** Recomendação: sim, no fim da P8.
+31. **Apagar o `EcraEmBreve` e o teste dele, que já nenhuma rota usa, e também `vazioParaLeitura`, o campo `vazioNativa` e os testes deles?** Recomendação: sim, no fim da P8.
 32. **Na web, os km só aceitarem números escritos normalmente?** Hoje «12abc» grava 12. Recomendação: sim, junto com a pergunta 14.
+33. **Marcar uma fixa como paga em dois aparelhos sem rede deixa de criar dois espelhos?** Hoje cria dois, e o Início conta o valor duas vezes. Correção: o espelho passa a ter um nome fixo (fixa + mês), nas duas apps, para as fixas do veículo e as gerais. Os espelhos antigos ficam como estão. Recomendação: sim.
+34. **Uma fixa do veículo nova passa a começar no mês em que é criada?** Hoje a web não grava o mês de início, e a fixa aparece «a pagar» em todos os meses passados. Recomendação: sim, nas duas apps.
+35. **Na web, criar e apagar locais de abastecimento só com rede, como já acontece ao renomear?** A lista grava-se inteira: dois aparelhos sem rede fazem desaparecer o local criado no outro. Os abastecimentos não se perdem. A nativa já o fará na P8d. Recomendação: sim.
+36. **Na web, editar ou encerrar uma fixa (do veículo e geral) grava só os campos mudados?** Hoje reescreve a fixa inteira. Um aparelho com dados antigos apaga a marca de «paga» feita noutro, mas o espelho fica: a fixa volta a «a pagar» e marcar outra vez conta duas vezes. É a mesma ideia da pergunta 6. Recomendação: sim.
 
 Aviso (não é pergunta): se tiveres uma categoria com `/ . # $ [ ]` no nome, renomeia-a em Definições, Categorias. Desde a P7c, até lá não se lhe muda teto, ícone nem cor, na web e na nativa (antes, o teto era gravado no sítio errado sem aviso). Uma conta onde isso já aconteceu pode ter `orcamentos/Casa` com um objeto dentro em vez de um número; não se verificou se o cálculo do orçamento aguenta isso.
 
