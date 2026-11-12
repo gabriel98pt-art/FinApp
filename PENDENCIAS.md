@@ -17,6 +17,8 @@ Entrada mais recente no topo.
 - **Letra muito grande nas Definições** (para a P13): o título «Definições» parte-se a meio da palavra, o sino do cabeçalho fica coberto e as linhas ocupam duas linhas. A folha do Veículo já rola nesse caso (corrigido na P9a).
 - **O redesenho ao vivo do Modo discreto** (defeito conhecido das Fixas do Veículo, P8d) não foi revisto: na P9a viu-se bem no Início e no Resumo do Veículo ao ligar e desligar com o ecrã aberto. Para a P13.
 - **Por provar com toques** (Simulator.app não corre aqui): os interruptores, os seletores e o arrasto da folha do Veículo.
+- **Nome enganador (para a P13, não se refatorou):** `movel/ecras/definicoes/useAlteracao.ts` importa `dizer` e `uidAtual` de `registo/acoesVeiculo`, que servem todo o registo nativo e não só o Veículo. Mover para um módulo neutro (por exemplo `registo/sessaoEAvisos.ts`) é refactor.
+- **Valor longo na linha de Definições** (corrigido na revisão da P9a): `LinhaDefinicao` cortava o valor («Híbrido») com letra grande por causa de `numberOfLines={1}`; agora o valor parte-se em duas linhas.
 
 ---
 

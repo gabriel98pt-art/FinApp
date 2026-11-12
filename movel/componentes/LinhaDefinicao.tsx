@@ -50,13 +50,16 @@ export default function LinhaDefinicao({
         ) : null}
       </View>
       {valor ? (
+        // Sem `numberOfLines`: com letra grande o valor («Híbrido») parte-se em duas linhas em vez
+        // de ser cortado; o teto de largura deixa sempre espaço ao título.
         <Text
-          numberOfLines={1}
           style={{
             color: tema.textoSuave,
             fontSize: letra.corpo,
             fontWeight: "600",
-            maxWidth: "45%",
+            flexShrink: 1,
+            maxWidth: "50%",
+            textAlign: "right",
           }}
         >
           {valor}

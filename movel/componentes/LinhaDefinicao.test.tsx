@@ -38,6 +38,17 @@ describe("LinhaDefinicao", () => {
     expect(estilo.minHeight).toBeGreaterThanOrEqual(44);
   });
 
+  it("o valor nunca é cortado: sem limite de linhas, parte-se em vez de reticências", async () => {
+    await render(<LinhaDefinicao titulo="Veículo" valor="Híbrido" aoTocar={() => {}} />);
+    const valor = screen.getByText("Híbrido");
+    expect(valor.props.numberOfLines).toBeUndefined();
+    const estilo = Array.isArray(valor.props.style)
+      ? Object.assign({}, ...valor.props.style)
+      : valor.props.style;
+    expect(estilo.flexShrink).toBe(1);
+    expect(estilo.textAlign).toBe("right");
+  });
+
   it("com um controlo não é um botão: mostra o controlo à direita e o título", async () => {
     await render(<LinhaDefinicao titulo="Tema" controlo={<Text>escolha</Text>} />);
     expect(screen.getByText("Tema")).toBeTruthy();

@@ -1,4 +1,6 @@
 import type { ResultadoRegisto } from "../../registo/registarLancamento";
+// Para a P13: `dizer` e `uidAtual` vivem em `acoesVeiculo` por história, mas servem a todo o registo
+// nativo; o nome do ficheiro engana. Mover para um módulo neutro é refactor, não se faz agora.
 import { dizer, uidAtual } from "../../registo/acoesVeiculo";
 import { usePedidoUnico } from "../tvde/usePedidoUnico";
 

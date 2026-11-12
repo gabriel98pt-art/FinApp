@@ -3,6 +3,10 @@
 // nativa, que leem os MESMOS casos de `testes/casosDefinicoesGerais.ts`). Os interruptores gravam o
 // contrário do valor lido na configuração; as escolhas passam por `montarDefinicoes` (a lógica
 // pura) e só então vão ao serviço. O pacote esperado está escrito à mão em cada caso.
+//
+// Limite desta perna, a «lógica»: a função `aplicar` repete aqui dentro o `!cfg.x` dos
+// interruptores e a validação, por isso só prova `cfgService` (`atualizarConfig`) e
+// `montarDefinicoes`. NÃO prova o código nativo (o registo e o ecrã): essa prova é a da nativa.
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { canonico } from "../testes/casosParcelasEscrita";

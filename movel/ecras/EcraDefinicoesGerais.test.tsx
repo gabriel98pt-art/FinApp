@@ -97,6 +97,19 @@ jest.mock("../componentes/BottomSheet", () => {
   };
 });
 
+// Guarda o `aoAlternar` mais recente que o ecrã deu a cada interruptor (a linha de verdade desenha).
+const mockUltimosToques: Record<string, () => void> = {};
+jest.mock("../componentes/LinhaInterruptor", () => {
+  const real = jest.requireActual("../componentes/LinhaInterruptor");
+  return {
+    __esModule: true,
+    default: (props: { titulo: string; aoAlternar: () => void }) => {
+      mockUltimosToques[props.titulo] = props.aoAlternar;
+      return <real.default {...props} />;
+    },
+  };
+});
+
 function carregar(ajuste: Parameters<typeof contaDoCasoDefinicoes>[0] = {}, extra = {}) {
   useCfgStore.setState({
     cfg: { ...contaDoCasoDefinicoes(ajuste), ...extra },
@@ -119,6 +132,14 @@ const rotuloMoeda = (v: string) => MOEDAS.find((m) => m.valor === v)?.rotulo ?? 
 const rotuloTipo = (v: string) => TIPOS_VEICULO.find((t) => t.valor === v)?.rotulo ?? v;
 const rotuloTema = { light: "Claro", dark: "Escuro", system: "Sistema" } as const;
 const veiculo = () => screen.getByRole("button", { name: /^Veículo, / });
+
+/** A função `aoAlternar` que o ecrã deu ao interruptor NESTE instante; guardá-la e chamá-la depois
+ *  de a store mudar é o toque de um redesenho atrasado (a função do ecrã de antes da mudança). */
+function aoAlternarDe(titulo: string): () => void {
+  const aoAlternar = mockUltimosToques[titulo];
+  if (!aoAlternar) throw new Error(`Sem interruptor «${titulo}».`);
+  return aoAlternar;
+}
 
 /** Faz no ecrã o que a pessoa faz. */
 async function fazer(c: CasoDefinicoes) {
@@ -253,6 +274,43 @@ describe("o ecrã", () => {
     await waitFor(() => expect(mockPacotes).toEqual([{ "cfg/showTvde": false }]));
   });
 
+  // Os interruptores NÃO podem gravar o que o ecrã viu: gravam o contrário do que a store tem no
+  // instante do toque. O toque de um redesenho atrasado (a função de antes da mudança) é o que
+  // distingue o ecrã da store: com a mutação «o interruptor lê o valor do ecrã» este falha.
+  it.each([
+    ["Módulo TVDE", "showTvde", "cfg/showTvde", false],
+    ["Modo discreto", "modoDiscreto", "cfg/modoDiscreto", false],
+  ] as const)(
+    "%s: um toque com o redesenho atrasado grava o contrário da STORE, não do ecrã",
+    async (nome, campo, chave, inicial) => {
+      carregar({ [campo]: inicial });
+      await render(<EcraDefinicoes />);
+      const aoTocarAntigo = aoAlternarDe(nome);
+      // Outro aparelho mudou-o entretanto; o ecrã redesenha-se com o valor novo...
+      await act(async () => {
+        useCfgStore.setState({ cfg: { ...useCfgStore.getState().cfg, [campo]: !inicial } });
+      });
+      expect(screen.getByRole("switch", { name: nome }).props.accessibilityState).toMatchObject({
+        checked: !inicial,
+      });
+      // ...mas o toque que chega é o da função de ANTES (ainda com o valor velho).
+      await act(async () => aoTocarAntigo());
+      await waitFor(() => expect(mockPacotes).toEqual([{ [chave]: inicial }]));
+    },
+  );
+
+  it("Módulo Veículo: um toque com o redesenho atrasado grava o contrário da STORE", async () => {
+    carregar({ showVeiculo: true });
+    await render(<EcraDefinicoes />);
+    await fireEvent.press(veiculo());
+    const aoTocarAntigo = aoAlternarDe("Módulo Veículo");
+    await act(async () => {
+      useCfgStore.setState({ cfg: { ...useCfgStore.getState().cfg, showVeiculo: false } });
+    });
+    await act(async () => aoTocarAntigo());
+    await waitFor(() => expect(mockPacotes).toEqual([{ "cfg/showVeiculo": true }]));
+  });
+
   it("a folha do Veículo mostra o tipo desligado com o módulo desligado (o tamanho não muda)", async () => {
     carregar({ showVeiculo: false });
     await render(<EcraDefinicoes />);
@@ -290,6 +348,31 @@ describe("o ecrã", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Caixa de saída, Tudo enviado" }));
     expect(jest.requireMock("../navegacao/irPara").irPara).toHaveBeenCalledWith("caixa");
   });
+});
+
+describe("os interruptores do registo leem a store NO INSTANTE da chamada, sem ecrã", () => {
+  it.each([
+    ["Módulo TVDE", alternarModuloTvde, "showTvde", "cfg/showTvde"],
+    ["Modo discreto", alternarModoDiscreto, "modoDiscreto", "cfg/modoDiscreto"],
+    ["Módulo Veículo", alternarModuloVeiculo, "showVeiculo", "cfg/showVeiculo"],
+  ] as const)(
+    "%s grava o contrário do que a store tem, cada vez",
+    async (_nome, alternar, campo, chave) => {
+      carregar();
+      const atual = (): boolean => useCfgStore.getState().cfg[campo];
+      const antes = atual();
+      await alternar("A");
+      expect(mockPacotes.at(-1)).toEqual({ [chave]: !antes });
+      // A store muda por outro lado (outro aparelho): a chamada seguinte já parte do valor novo.
+      useCfgStore.setState({ cfg: { ...useCfgStore.getState().cfg, [campo]: antes } });
+      await alternar("A");
+      expect(mockPacotes.at(-1)).toEqual({ [chave]: !antes });
+      useCfgStore.setState({ cfg: { ...useCfgStore.getState().cfg, [campo]: !antes } });
+      await alternar("A");
+      expect(mockPacotes.at(-1)).toEqual({ [chave]: antes });
+      expect(mockPacotes).toHaveLength(3);
+    },
+  );
 });
 
 describe("recusas", () => {

@@ -1,8 +1,8 @@
 // Gravar na nativa as definições gerais (P9a): Módulo TVDE, Modo discreto, Módulo Veículo, Tipo de
 // veículo, Moeda da conta e Início da semana. Cada uma é UM valor absoluto em `cfg/{chave}` pelo
 // `atualizarConfig` da web, sem mudanças, e vai pelo mesmo caminho do registo (`gravar`: caixa de
-// saída e limite de 2 s), com UM ponto de desfazer (o `snapshotHistorico` do serviço). Reenviar é
-// idempotente. Nunca se grava a `cfg` inteira.
+// saída e limite de 2 s), SEM ponto de desfazer (o `atualizarConfig` não chama o
+// `snapshotHistorico`, como na web). Reenviar é idempotente. Nunca se grava a `cfg` inteira.
 //
 // A configuração lê-se da store NESTE instante, não a do ecrã: por carregar ou com erro recusa-se
 // («Alguns valores não sincronizaram...»; gravar sobre o que não se viu pisaria a conta). Os
