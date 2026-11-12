@@ -7,6 +7,8 @@ import { registrarErro } from "@partilhado/services/erroService";
 import { exportarBackup, validarArquivoBackup } from "@partilhado/services/backupService";
 import { MSG_FILA_PENDENTE } from "@partilhado/services/outbox";
 import { useAuthStore } from "@partilhado/stores/authStore";
+import { useImportacaoStore } from "@partilhado/stores/importacaoStore";
+import { CASOS_ESCRITA } from "@partilhado/testes/casosImportacaoEscrita";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { MSG_SEM_REDE } from "@partilhado/utils/dados/erroDados";
 import * as Sharing from "expo-sharing";
@@ -24,6 +26,7 @@ import {
   MSG_SEM_RESPOSTA_EXPORTAR,
   MSG_SEM_RESPOSTA_REPOR,
   MSG_SEM_RESPOSTA_RESTAURAR,
+  comAvisoDeQuarentena,
   PERGUNTA_REPOR,
   PERGUNTA_RESTAURAR,
   reporDadosDeAntes,
@@ -167,12 +170,13 @@ jest.mock("firebase/database", () => ({
   },
 }));
 
-const mockRede = { erro: null as Error | null };
+const mockRede = { erro: null as Error | null, quarentena: [] as unknown[] };
 jest.mock("@partilhado/services/outbox", () => ({
   ...jest.requireActual("@partilhado/services/outbox"),
   exigirRede: jest.fn(async () => {
     if (mockRede.erro) throw mockRede.erro;
   }),
+  lerQuarentena: jest.fn(() => mockRede.quarentena),
 }));
 jest.mock("../substitutos/plataformaOutbox.native", () => ({
   armazem: () => ({}),
@@ -244,6 +248,7 @@ beforeEach(() => {
   mockBanco.libertar = [];
   mockBanco.rejeitarGets = [];
   mockRede.erro = null;
+  mockRede.quarentena = [];
   limiteDaResposta.ms = 15_000;
   jest.mocked(confirmarAcao).mockImplementation(async () => true);
   useAuthStore.setState({ status: "autenticado", sessao: { uid: UID, email: null } });
@@ -616,5 +621,99 @@ describe("repor os dados de antes", () => {
     await new Promise((r) => setTimeout(r, 10));
     // Libertada a trava, repor volta a andar.
     expect(await reporDadosDeAntes(UID)).toBe(true);
+  });
+});
+
+// O rascunho da importação guarda duplicatas calculadas contra a conta ANTIGA, contas escolhidas e,
+// se selado, ids que o backup pode não ter: depois de substituir a conta recomeça (o texto fica).
+describe("o rascunho da importação depois de substituir a conta", () => {
+  const TEXTO = "data;descrição;valor\n2026-07-14;Café;-2,50";
+  /** Um rascunho selado e marcado como importado, com texto colado. */
+  const rascunhoSelado = () => {
+    const r = useImportacaoStore.getState();
+    r.resetar();
+    r.setTexto(TEXTO);
+    r.setLinhas(CASOS_ESCRITA[1].linhas);
+    r.selarConfirmacao(["IDA"], [], ["despesasCorrentes/IDA"]);
+    r.marcarImportado(1, 0);
+  };
+  const tudoLimpo = () => {
+    const r = useImportacaoStore.getState();
+    expect(r.linhas).toBeNull();
+    expect(r.idsDaConfirmacao).toBeNull();
+    expect(r.apagarDaConfirmacao).toBeNull();
+    expect(r.caminhosDaConfirmacao).toBeNull();
+    expect(r.importadoEm).toBeNull();
+    expect(r.totalImportado).toBeNull();
+    expect(r.indiceAoImportar).toBeNull();
+    expect(r.texto).toBe(TEXTO);
+  };
+  beforeEach(() => rascunhoSelado());
+  afterAll(() => useImportacaoStore.getState().resetar());
+
+  it("restaurar: sem linhas nem selo, o texto fica", async () => {
+    expect(await restaurar(UID, BACKUP)).toBe(true);
+    tudoLimpo();
+  });
+
+  it("repor: o mesmo", async () => {
+    await restaurar(UID, BACKUP);
+    rascunhoSelado();
+    expect(await reporDadosDeAntes(UID)).toBe(true);
+    tudoLimpo();
+  });
+
+  it("a resposta que chega tarde limpa-o também, e só quando chega", async () => {
+    limiteDaResposta.ms = COM_LIMITE_CURTO;
+    mockBanco.setPendente = FIN;
+    expect(await restaurar(UID, BACKUP)).toBe(false);
+    expect(useImportacaoStore.getState().linhas).not.toBeNull();
+    mockBanco.setPendente = null;
+    mockBanco.libertar.forEach((l) => l());
+    await new Promise((r) => setTimeout(r, 10));
+    tudoLimpo();
+  });
+
+  it.each([
+    ["cancelar o alerta", () => jest.mocked(confirmarAcao).mockImplementation(async () => false)],
+    ["sem rede", () => (mockRede.erro = new Error(MSG_SEM_REDE))],
+    ["o servidor recusar", () => (mockBanco.setFalha = FIN)],
+    ["a cópia de segurança falhar", () => (mockBanco.setFalha = SEGURANCA)],
+  ])("%s: o rascunho fica como estava", async (_n, preparar) => {
+    preparar();
+    expect(await restaurar(UID, BACKUP)).toBe(false);
+    const r = useImportacaoStore.getState();
+    expect(r.linhas).toEqual(CASOS_ESCRITA[1].linhas);
+    expect(r.idsDaConfirmacao).toEqual(["IDA"]);
+    expect(r.importadoEm).not.toBeNull();
+    expect(r.texto).toBe(TEXTO);
+  });
+});
+
+describe("registos recusados de antes na Caixa de saída", () => {
+  const LINHA = (n: string) =>
+    `\nHá ${n} na Caixa de saída, de antes: descarte-os depois de restaurar.`;
+
+  it("a frase com 0, 1 e 3", () => {
+    expect(comAvisoDeQuarentena("P", 0)).toBe("P");
+    expect(comAvisoDeQuarentena("P", 1)).toBe(`P${LINHA("1 registo recusado")}`);
+    expect(comAvisoDeQuarentena("P", 3)).toBe(`P${LINHA("3 registos recusados")}`);
+  });
+
+  it("a pergunta de restaurar e a de repor levam a linha; sem recusados ficam iguais", async () => {
+    await restaurar(UID, BACKUP);
+    expect(confirmarAcao).toHaveBeenLastCalledWith(PERGUNTA_RESTAURAR, expect.anything());
+    mockRede.quarentena = [{}, {}, {}];
+    await restaurar(UID, BACKUP);
+    expect(confirmarAcao).toHaveBeenLastCalledWith(
+      `${PERGUNTA_RESTAURAR}${LINHA("3 registos recusados")}`,
+      { verbo: "Restaurar", perigo: true },
+    );
+    mockRede.quarentena = [{}];
+    await reporDadosDeAntes(UID);
+    expect(confirmarAcao).toHaveBeenLastCalledWith(
+      `${PERGUNTA_REPOR}${LINHA("1 registo recusado")}`,
+      { verbo: "Repor", perigo: true },
+    );
   });
 });

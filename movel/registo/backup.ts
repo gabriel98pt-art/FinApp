@@ -10,7 +10,9 @@
 //    `set` misturava duas contas); o serviço pede `exigirRede` e grava a cópia de segurança ANTES do
 //    `set` (se ela falhar, nada muda);
 //  - depois de restaurar ou repor, a pilha do desfazer recomeça: sem isso «Desfazer» calculava a
-//    diferença entre a conta nova e o estado antigo e metia na caixa um pacote que desfazia metade.
+//    diferença entre a conta nova e o estado antigo e metia na caixa um pacote que desfazia metade;
+//  - o rascunho da importação também recomeça (as linhas voltam ao início, o texto colado fica):
+//    guarda duplicatas calculadas contra a conta ANTIGA e contas e ids que o backup pode não ter.
 //
 // O `get` da raiz (`fin_v5`) vai ao SERVIDOR, tanto ao exportar como na cópia de segurança: o SDK só
 // devolve a cópia guardada quando há um ouvinte no próprio caminho ou acima (conferido em
@@ -25,6 +27,7 @@
 import { Directory, File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { registrarErro } from "@partilhado/services/erroService";
+import { lerQuarentena } from "@partilhado/services/outbox";
 import {
   exportarBackup,
   importarBackup,
@@ -34,10 +37,12 @@ import {
 } from "@partilhado/services/backupService";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useHistoricoStore } from "@partilhado/stores/historicoStore";
+import { useImportacaoStore } from "@partilhado/stores/importacaoStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { esperarAte } from "@partilhado/utils/dados/esperarAte";
 import { hojeIso } from "@partilhado/utils/lancamentos/calculos";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
+import { flushPersistencia } from "../substitutos/persistenciaAdiada.native";
 import { esperarResposta, limiteDaResposta } from "./registarFaturas";
 import { semRede } from "./registarVeiculo";
 
@@ -211,6 +216,27 @@ export async function lerBackupEscolhido(escolhido: { uri: string }): Promise<Et
 // Restaurar e repor
 // ------------------------------------------------------------------------------------------
 
+/** Os registos recusados que já estavam na Caixa de saída são da conta de ANTES: «Tentar de novo»
+ *  depois de restaurar gravá-los-ia por cima da conta restaurada. Por agora só se avisa (pergunta 59
+ *  do Gabriel: bloquear o «Tentar de novo»). */
+export function comAvisoDeQuarentena(pergunta: string, recusados: number): string {
+  if (recusados === 0) return pergunta;
+  const registos = recusados === 1 ? "1 registo recusado" : `${recusados} registos recusados`;
+  return `${pergunta}\nHá ${registos} na Caixa de saída, de antes: descarte-os depois de restaurar.`;
+}
+
+/** A conta foi substituída: a pilha do desfazer recomeça e o rascunho da importação volta ao início
+ *  (sem linhas nem selo; o texto colado fica e basta «Analisar» outra vez). Sem isto, confirmar o
+ *  rascunho antigo importava sem ver as duplicatas da conta nova e com contas que podem já não
+ *  existir. O `flush` põe-no logo no disco: a app pode fechar a seguir. */
+function contaSubstituida(uid: string) {
+  useHistoricoStore.getState().iniciar(uid);
+  const rascunho = useImportacaoStore.getState();
+  rascunho.setLinhas(null);
+  rascunho.setImportadoEm(null);
+  flushPersistencia();
+}
+
 /** O esqueleto das duas operações que substituem a conta: a pergunta, a rede, UMA escrita direta com
  *  o limite de 15 s e, se foi aceite, a pilha do desfazer a recomeçar. Devolve `true` só se a
  *  conta ficou substituída agora. */
@@ -222,7 +248,8 @@ function substituirConta(
   mensagens: { erro: string; ok: string; semResposta: string },
 ): Promise<boolean> {
   return umPedidoDeBackup(false, async (adiar) => {
-    if (!(await confirmarAcao(pergunta, { verbo, perigo: true }))) return false;
+    const aviso = comAvisoDeQuarentena(pergunta, lerQuarentena(uid).length);
+    if (!(await confirmarAcao(aviso, { verbo, perigo: true }))) return false;
     const recusa = await semRede(uid);
     if (recusa) {
       if (recusa.estado === "recusado") mostrarToast(recusa.erro);
@@ -233,7 +260,7 @@ function substituirConta(
       // A trava só sai quando a resposta chegar; se chegar, a pilha do desfazer recomeça também.
       adiar(r.fim);
       void r.fim.then((aceite) => {
-        if (aceite) useHistoricoStore.getState().iniciar(uid);
+        if (aceite) contaSubstituida(uid);
       });
       mostrarToast(mensagens.semResposta);
       return false;
@@ -242,7 +269,7 @@ function substituirConta(
       mostrarToast(r.erro);
       return false;
     }
-    useHistoricoStore.getState().iniciar(uid);
+    contaSubstituida(uid);
     return true;
   });
 }

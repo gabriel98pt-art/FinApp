@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (correções da revisão da P9h)
+
+- Depois de restaurar um backup ou repor os dados de antes, a importação de extrato recomeça: as linhas já analisadas (que tinham as duplicatas e as contas da conta anterior) saem, o texto colado fica e basta tocar em «Analisar» outra vez. Antes, confirmar esse rascunho podia importar lançamentos a dobrar ou com contas que já não existem.
+- **Na web (a app congelada) corrigi o mesmo defeito, e um pior:** importar um extrato e restaurar um backup nos 2 minutos seguintes deixava o «Desfazer» da importação ativo, e desfazer gravava os dados de antes da importação da conta antiga por cima da conta restaurada. Agora, restaurar recomeça o «Desfazer» e limpa a revisão. Nenhuma funcionalidade mudou; é só uma linha de proteção dos dados, com teste.
+- A pergunta de restaurar e a de repor, na nativa, avisam quando há registos recusados de antes na Caixa de saída («Há 3 registos recusados na Caixa de saída, de antes: descarte-os depois de restaurar»), porque «Tentar de novo» gravá-los-ia por cima da conta restaurada. Pergunta 59 para o Gabriel: bloquear esse botão.
+- Mais um teste das Contas e cartões: depois de um dia recusado («40»), fechar a folha não volta a enviar o texto.
+
+---
+
 ## 12/11/2026 (app nativa: fase P9h, Backup)
 
 - Em Definições › Dados da app nativa há agora «Backup», antes da Caixa de saída. «Exportar dados» guarda todos os dados da conta num ficheiro e abre a folha de partilha do telemóvel (para Arquivos, e-mail, etc.); o ficheiro temporário apaga-se logo a seguir. «Escolher ficheiro» abre um backup, mostra um resumo (data, lançamentos, contas, categorias) e só depois deixa restaurar.

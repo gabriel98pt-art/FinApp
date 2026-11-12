@@ -8,6 +8,8 @@ import {
   validarArquivoBackup,
   type ResumoBackup,
 } from "../../services/backupService";
+import { useHistoricoStore } from "../../stores/historicoStore";
+import { useImportacaoStore } from "../../stores/importacaoStore";
 import { mostrarToast } from "../../stores/toastStore";
 import { mensagemDeErroDados } from "../../utils/dados/erroDados";
 import { descreverResumo } from "../../utils/dados/resumoBackup";
@@ -102,6 +104,11 @@ export default function FolhaBackup({
     setImportando(true);
     try {
       await importarBackup(uid, etapa.json);
+      // A conta mudou: o «Desfazer» antigo gravaria a conta anterior por cima da restaurada, e o
+      // rascunho da importação (duplicatas e contas da conta anterior) recomeça. O texto fica.
+      useHistoricoStore.getState().iniciar(uid);
+      useImportacaoStore.getState().setLinhas(null);
+      useImportacaoStore.getState().setImportadoEm(null);
       mostrarToast("Backup restaurado");
       setEtapa({ tipo: "ocioso" });
     } catch (err) {

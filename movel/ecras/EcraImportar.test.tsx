@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
 import { getDocumentAsync } from "expo-document-picker";
 import { registrarErro } from "@partilhado/services/erroService";
 import { gravarPatch, gravarValor } from "@partilhado/services/outbox";
@@ -392,6 +392,26 @@ describe("EcraImportar: o rascunho e «Limpar»", () => {
     await waitFor(() => expect(linhasDoRascunho()).toBeNull());
     expect(useImportacaoStore.getState().texto).toBe("");
     expect(screen.getByRole("button", { name: "Escolher ficheiro" })).toBeTruthy();
+  });
+
+  it("o rascunho limpo de fora (restaurar a conta) faz a revisão recomeçar também", async () => {
+    escolhe("extrato.csv", ascii(CASO_ANALISE.texto));
+    await render(<EcraImportar />);
+    await escolherFicheiro();
+    await screen.findByText("3 linhas analisadas");
+    const filtros = () =>
+      within(screen.getByLabelText("Filtrar linhas por estado")).getAllByRole("button");
+    const aberto = filtros().find((f) => !f.props.accessibilityState.disabled);
+    await fireEvent.press(aberto!);
+    expect(filtros().some((f) => f.props.accessibilityState.selected)).toBe(true);
+
+    // Como `contaSubstituida` em `registo/backup.ts`: as linhas saem e o texto fica.
+    const linhas = linhasDoRascunho()!;
+    await act(async () => useImportacaoStore.getState().setLinhas(null));
+    expect(screen.getByRole("button", { name: "Escolher ficheiro" })).toBeTruthy();
+    // As mesmas linhas de volta (sem passar por «Analisar»): o filtro escolhido já não está.
+    await act(async () => useImportacaoStore.getState().setLinhas(linhas));
+    expect(filtros().some((f) => f.props.accessibilityState.selected)).toBe(false);
   });
 
   it("15 linhas de cada vez, com «Ver mais»", async () => {

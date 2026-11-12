@@ -426,6 +426,17 @@ describe("os dias da fatura", () => {
     await waitFor(() => expect(campoFecho("Nubank").props.value).toBe(""));
   });
 
+  it("depois de uma recusa («40»), fechar a folha não volta a enviar o texto", async () => {
+    await abrir();
+    await sairDoCampo(campoFecho("Nubank"), "40");
+    await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("Escolha um dia de 1 a 31."));
+    jest.mocked(mostrarToast).mockClear();
+    await fireEvent.press(screen.getByLabelText("Fechar Contas e cartões"));
+    await act(async () => {});
+    expect(mostrarToast).not.toHaveBeenCalled();
+    expect(mockPacotes).toHaveLength(0);
+  });
+
   it("sair do campo sem mudar nada não pede rede nem avisa", async () => {
     mockRede.erro = new Error(MSG_SEM_REDE);
     await abrir();

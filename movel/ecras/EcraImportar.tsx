@@ -330,6 +330,13 @@ export default function EcraImportar({
     vistas.current = [];
   }
 
+  // O rascunho foi limpo de fora (restaurar ou repor a conta, ver `registo/backup.ts`): a revisão
+  // recomeça também, senão ficavam o filtro, os congelados e as folhas da conta antiga.
+  const semLinhas = linhas === null;
+  useEffect(() => {
+    if (semLinhas) recomecarRevisao();
+  }, [semLinhas]);
+
   async function limpar() {
     // Com a importação já pedida, limpar o rascunho não a desfaz.
     const aviso = selado ? "\nSe a importação já foi enviada, limpar não a desfaz." : "";

@@ -15,6 +15,8 @@
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { useHistoricoStore } from "../../stores/historicoStore";
+import { useImportacaoStore } from "../../stores/importacaoStore";
 import FolhaBackup from "./FolhaBackup";
 
 const exportarBackup = vi.fn(async () => "{}");
@@ -208,5 +210,51 @@ describe("FolhaBackup — validar antes de confirmar", () => {
 
     await vi.waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("Backup restaurado"));
     expect(await screen.findByText(/Arraste o ficheiro de backup aqui/)).toBeTruthy();
+  });
+});
+
+describe("FolhaBackup: depois de restaurar", () => {
+  const abrirEConfirmar = async () => {
+    render(<FolhaBackup uid="u1" aberta aoFechar={() => {}} />);
+    colar(new File(['{"versao":1,"dados":{}}'], "backup.json", { type: "application/json" }));
+    await confirmarRestauracao();
+    await vi.waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("Backup restaurado"));
+  };
+
+  test("a pilha do desfazer recomeça: o «Desfazer» da importação antiga não grava por cima", async () => {
+    useHistoricoStore.getState().iniciar("u1");
+    useHistoricoStore.getState().snapshot();
+    expect(useHistoricoStore.getState().pilha.pilha).toHaveLength(1);
+    await abrirEConfirmar();
+    expect(useHistoricoStore.getState().pilha.pilha).toHaveLength(0);
+  });
+
+  test("o rascunho da importação volta ao início e o texto colado fica", async () => {
+    const r = useImportacaoStore.getState();
+    r.resetar();
+    r.setTexto("data;valor");
+    r.setLinhas([]);
+    r.marcarImportado(1, 0);
+    await abrirEConfirmar();
+    const depois = useImportacaoStore.getState();
+    expect(depois.linhas).toBeNull();
+    expect(depois.importadoEm).toBeNull();
+    expect(depois.indiceAoImportar).toBeNull();
+    expect(depois.texto).toBe("data;valor");
+  });
+
+  test("se a restauração falhar, nada disto muda", async () => {
+    importarBackup.mockRejectedValueOnce(new Error("sem ligação"));
+    useHistoricoStore.getState().iniciar("u1");
+    useHistoricoStore.getState().snapshot();
+    const r = useImportacaoStore.getState();
+    r.resetar();
+    r.setLinhas([]);
+    render(<FolhaBackup uid="u1" aberta aoFechar={() => {}} />);
+    colar(new File(['{"versao":1,"dados":{}}'], "backup.json", { type: "application/json" }));
+    await confirmarRestauracao();
+    await vi.waitFor(() => expect(mostrarToast).toHaveBeenCalled());
+    expect(useHistoricoStore.getState().pilha.pilha).toHaveLength(1);
+    expect(useImportacaoStore.getState().linhas).toEqual([]);
   });
 });
