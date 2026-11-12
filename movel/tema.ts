@@ -170,7 +170,17 @@ export const espaco = {
   lista: 14,
   /** Margem lateral de um selo (Pago, A pagar...). */
   selo: 10,
+  /** Margem de cima e de baixo do balão de uma resposta do Copiloto. */
+  balao: 10,
 } as const;
+
+/** Entrelinha do texto corrido: 1,5 vezes o corpo de 14 (as respostas do Copiloto, que quebram em
+ *  várias linhas e levam negrito no meio). */
+export const entrelinha = { corpo: 21 } as const;
+
+/** Larguras de referência. `campoComBotao`: o campo de texto com um botão ao lado ocupa pelo menos
+ *  isto; com letra grande o botão passa para a linha de baixo em vez de o esmagar. */
+export const largura = { campoComBotao: 180 } as const;
 
 /** Alturas mínimas de linha (a de toque nunca fica abaixo de `alvo`; a compacta é só de leitura). */
 export const altura = {
@@ -178,6 +188,8 @@ export const altura = {
   linhaLista: 56,
   /** Linha só de leitura (um pagamento dentro da folha de uma fatura). */
   linhaCompacta: 32,
+  /** Pílula de sugestão: cresce com a letra grande (o alvo de 44 completa-se com `hitSlop`). */
+  pilula: 32,
   /** Cabeçalho de um dia no extrato (só de leitura: o total do dia). */
   cabecalhoDia: 24,
   /** Caixa de texto para colar um extrato: mínima e máxima (depois rola). */

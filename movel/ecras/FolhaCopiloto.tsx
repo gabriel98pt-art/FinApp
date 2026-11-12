@@ -18,7 +18,17 @@ import AvisoDados from "../componentes/AvisoDados";
 import Botao from "../componentes/Botao";
 import BottomSheet from "../componentes/BottomSheet";
 import { useContribuicaoEmCurso } from "../registo/registarFundos";
-import { alvo as alvoToque, espaco, letra, peso, raio, useTema } from "../tema";
+import {
+  altura,
+  alvo as alvoToque,
+  entrelinha,
+  espaco,
+  largura,
+  letra,
+  peso,
+  raio,
+  useTema,
+} from "../tema";
 import { MAX_PERGUNTA, type ConversaCopiloto, type Troca } from "./useConversaCopiloto";
 
 export const SUB_COPILOTO = "Pergunte sobre seus dados — as contas são feitas aqui, sempre.";
@@ -46,14 +56,14 @@ function Resposta({
           backgroundColor: tema.superficie2,
           borderRadius: raio.pequeno,
           paddingHorizontal: espaco.bloco,
-          paddingVertical: 10,
+          paddingVertical: espaco.balao,
           gap: espaco.medio,
         }}
       >
         <Text
           testID={`resposta-${troca.id}`}
           accessibilityLabel={textoSimples(troca.segmentos)}
-          style={{ color: tema.texto, fontSize: letra.corpo, lineHeight: 21 }}
+          style={{ color: tema.texto, fontSize: letra.corpo, lineHeight: entrelinha.corpo }}
         >
           {troca.segmentos.map((s, i) => (
             <Text key={i} style={s.negrito ? { fontWeight: peso.forte } : undefined}>
@@ -134,7 +144,7 @@ export default function FolhaCopiloto({
             style={{
               // Com letra grande o botão passa para a linha de baixo, em vez de esmagar o campo.
               flexGrow: 1,
-              flexBasis: 180,
+              flexBasis: largura.campoComBotao,
               minHeight: alvoToque,
               borderWidth: 1,
               borderRadius: raio.pequeno,
@@ -167,7 +177,7 @@ export default function FolhaCopiloto({
                 perguntar(s);
               }}
               style={({ pressed }) => ({
-                minHeight: 32,
+                minHeight: altura.pilula,
                 paddingVertical: espaco.pequeno,
                 paddingHorizontal: espaco.bloco,
                 borderRadius: raio.capsula,

@@ -282,6 +282,22 @@ describe("FolhaCopiloto: o campo, as sugestões e a conversa", () => {
     await act(async () => useAuthStore.setState({ status: "deslogado", sessao: null }));
     expect(respostas()).toHaveLength(0);
   });
+
+  it("A, depois B, depois A sem perguntar nada pelo meio: a conversa de A não ressuscita", async () => {
+    // O Início pode não se desmontar ao sair da conta: a conversa não pode ficar à espera do uid.
+    await render(<Folha />);
+    await perguntar("qual meu saldo?");
+    expect(respostas()).toHaveLength(1);
+    await act(async () => useAuthStore.setState({ status: "deslogado", sessao: null }));
+    await act(async () =>
+      useAuthStore.setState({ status: "autenticado", sessao: { uid: "B", email: null } }),
+    );
+    expect(respostas()).toHaveLength(0);
+    await act(async () =>
+      useAuthStore.setState({ status: "autenticado", sessao: { uid: "A", email: null } }),
+    );
+    expect(respostas()).toHaveLength(0);
+  });
 });
 
 describe("FolhaCopiloto: erro a responder", () => {

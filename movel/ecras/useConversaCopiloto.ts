@@ -78,6 +78,9 @@ export function useConversaCopiloto(): ConversaCopiloto {
   // `feitas` conta as perguntas já feitas: roda o fraseado (a variante, como a web) e dá o id da
   // troca. Guarda o uid a que pertence: sair da conta (ou entrar noutra) apaga a conversa.
   const [estado, setEstado] = useState<Estado>({ uid, trocas: [], feitas: 0 });
+  // Ajustar durante o render: assim que o uid muda a conversa antiga apaga-se. Sem isto, A, B e A
+  // outra vez (sem nenhuma pergunta pelo meio, com o Início ainda montado) ressuscitava a de A.
+  if (estado.uid !== uid) setEstado({ uid, trocas: [], feitas: 0 });
   const conversa = estado.uid === uid ? estado : { uid, trocas: [], feitas: 0 };
   const [aSeparar, setASeparar] = useState(false);
   const separando = useRef(false);
