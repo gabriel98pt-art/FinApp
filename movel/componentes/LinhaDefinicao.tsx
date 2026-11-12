@@ -8,7 +8,8 @@ import { altura, espaco, letra, raio, useTema } from "../tema";
  *    atual à direita e a seta; o nome acessível é «título, valor» (ou «título, descrição»);
  *  - com `controlo`: linha só de apresentação com um controlo à direita (um `Seletor` inline).
  *  `Icone` e `descricao` (uma segunda linha por baixo do título) são opcionais. O alvo nunca
- *  fica abaixo de 44 e a linha cresce com a letra grande. */
+ *  fica abaixo de 44 e a linha cresce com a letra grande. `desativado`: a linha continua à vista,
+ *  apagada e sem tocar (uma opção de um módulo desligado). */
 export default function LinhaDefinicao({
   titulo,
   valor,
@@ -16,6 +17,7 @@ export default function LinhaDefinicao({
   Icone,
   aoTocar,
   controlo,
+  desativado = false,
 }: {
   titulo: string;
   valor?: string;
@@ -23,6 +25,7 @@ export default function LinhaDefinicao({
   Icone?: LucideIcon;
   aoTocar?: () => void;
   controlo?: ReactNode;
+  desativado?: boolean;
 }) {
   const tema = useTema();
   const miolo = (
@@ -83,8 +86,10 @@ export default function LinhaDefinicao({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={resto ? `${titulo}, ${resto}` : titulo}
+      accessibilityState={{ disabled: desativado }}
+      disabled={desativado}
       onPress={aoTocar}
-      style={({ pressed }) => ({ ...estilo, opacity: pressed ? 0.6 : 1 })}
+      style={({ pressed }) => ({ ...estilo, opacity: desativado ? 0.5 : pressed ? 0.6 : 1 })}
     >
       {miolo}
     </Pressable>

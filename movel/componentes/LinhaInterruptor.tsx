@@ -1,5 +1,6 @@
 import { Pressable, Switch, Text, View } from "react-native";
-import { altura, espaco, letra, useTema } from "../tema";
+import type { LucideIcon } from "lucide-react-native";
+import { altura, espaco, letra, raio, useTema } from "../tema";
 
 /** Linha de Definições com um interruptor (porte de `SettingsSwitchRow`). Usa o `Switch` do React
  *  Native, que serve iOS e Android. A linha toda é o alvo de toque (≥ 44, como na web, em que o
@@ -8,17 +9,20 @@ import { altura, espaco, letra, useTema } from "../tema";
  *
  *  `aoAlternar` NÃO recebe o valor novo: quem chama grava o contrário do que a CONFIGURAÇÃO tem
  *  nesse instante, não do que o ecrã mostra (ver `registo/registarDefinicoes.ts`). `desativado`
- *  enquanto um pedido corre: um segundo toque não pede outra vez. */
+ *  enquanto um pedido corre: um segundo toque não pede outra vez. `Icone` (opcional) vai à frente,
+ *  como na linha de definição. */
 export default function LinhaInterruptor({
   titulo,
   ligado,
   aoAlternar,
   desativado = false,
+  Icone,
 }: {
   titulo: string;
   ligado: boolean;
   aoAlternar: () => void;
   desativado?: boolean;
+  Icone?: LucideIcon;
 }) {
   const tema = useTema();
   return (
@@ -37,6 +41,22 @@ export default function LinhaInterruptor({
         opacity: desativado ? 0.5 : 1,
       }}
     >
+      {Icone ? (
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            width: 32,
+            height: 32,
+            borderRadius: raio.pequeno,
+            backgroundColor: tema.superficie2,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Icone size={17} strokeWidth={1.75} color={tema.textoSuave} />
+        </View>
+      ) : null}
       <Text style={{ flex: 1, color: tema.texto, fontSize: letra.titulo, fontWeight: "500" }}>
         {titulo}
       </Text>

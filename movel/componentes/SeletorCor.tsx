@@ -1,0 +1,120 @@
+import { Pressable, View } from "react-native";
+import { Check } from "lucide-react-native";
+import { CORES_GRELHA } from "@partilhado/utils/dados/montarDefinicoes";
+import { corDoIconeSobre } from "@partilhado/utils/interface/categoriaVisual";
+import { useTema } from "../tema";
+import Botao from "./Botao";
+import BottomSheet from "./BottomSheet";
+import { useLetraGrande } from "./useLetraGrande";
+
+/** Diâmetro da cor e do anel que marca a ativa; a célula (1/6 da largura) tem sempre mais de 44. */
+const COR = 34;
+const ANEL = 44;
+
+/** Grelha de cores numa folha (porte de `src/components/SeletorCor.tsx`): a mesma grelha de 6
+ *  colunas (`CORES_GRELHA`, a `CORES_CATEGORIA` da web) e o botão «Cor automática», que devolve
+ *  `null`. A cor ativa leva uma marca com a cor do contraste (`corDoIconeSobre`) e um anel.
+ *  `coresEmUso` marca com um pontinho as cores de OUTRAS categorias e avisa no nome acessível, sem
+ *  impedir a escolha. Quem chama fecha a folha e grava. */
+export default function SeletorCor({
+  aberta,
+  aoFechar,
+  titulo,
+  valor,
+  aoEscolher,
+  coresEmUso,
+}: {
+  aberta: boolean;
+  aoFechar: () => void;
+  titulo: string;
+  /** A cor escolhida hoje, ou "" quando não há. */
+  valor: string;
+  aoEscolher: (cor: string | null) => void;
+  coresEmUso?: string[];
+}) {
+  const tema = useTema();
+  const letraGrande = useLetraGrande();
+  return (
+    <BottomSheet
+      aberta={aberta}
+      aoFechar={aoFechar}
+      titulo={titulo}
+      tamanho={letraGrande ? "grande" : "conteudo"}
+    >
+      <View style={{ gap: 12, paddingBottom: 16 }}>
+        <Botao variante="fantasma" tamanho="pequeno" aoTocar={() => aoEscolher(null)}>
+          Cor automática
+        </Botao>
+        <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+          {CORES_GRELHA.map((c) => {
+            const ativa = c === valor;
+            const emUso = !ativa && !!coresEmUso?.includes(c);
+            return (
+              <Pressable
+                key={c}
+                accessibilityRole="button"
+                accessibilityLabel={emUso ? `Cor ${c}, já usada por outra categoria` : `Cor ${c}`}
+                accessibilityState={{ selected: ativa }}
+                onPress={() => aoEscolher(c)}
+                style={{
+                  width: `${100 / 6}%`,
+                  minHeight: ANEL + 8,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <View
+                  style={{
+                    width: ANEL,
+                    height: ANEL,
+                    borderRadius: ANEL / 2,
+                    borderWidth: 2,
+                    borderColor: ativa ? tema.texto : "transparent",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <View
+                    style={{
+                      width: COR,
+                      height: COR,
+                      borderRadius: COR / 2,
+                      backgroundColor: c,
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {ativa && (
+                      <Check
+                        testID="cor-marca"
+                        size={16}
+                        strokeWidth={3}
+                        color={corDoIconeSobre(c)}
+                      />
+                    )}
+                  </View>
+                  {emUso && (
+                    <View
+                      testID="cor-em-uso"
+                      style={{
+                        position: "absolute",
+                        bottom: 1,
+                        right: 1,
+                        width: 10,
+                        height: 10,
+                        borderRadius: 5,
+                        backgroundColor: tema.texto,
+                        borderWidth: 1.5,
+                        borderColor: tema.fundo,
+                      }}
+                    />
+                  )}
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+    </BottomSheet>
+  );
+}

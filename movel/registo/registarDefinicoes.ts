@@ -25,15 +25,15 @@ import { gravar, type ResultadoRegisto } from "./registarLancamento";
 
 export const MSG_ERRO_ALTERAR = "Não foi possível alterar.";
 
-type Avisar = ((mensagem: string) => void) | undefined;
+export type Avisar = ((mensagem: string) => void) | undefined;
 
 /** A configuração como está agora, ou `null` se ainda não carregou ou não sincronizou. */
-function cfgAgora(): ConfigConta | null {
+export function cfgAgora(): ConfigConta | null {
   const { cfg, carregado, erro } = useCfgStore.getState();
   return carregado && !erro ? cfg : null;
 }
 
-const semSincronizar = (): Promise<ResultadoRegisto> =>
+export const semSincronizar = (): Promise<ResultadoRegisto> =>
   Promise.resolve({ estado: "invalido", erro: MSG_SEM_SINCRONIZAR });
 
 function alterar(

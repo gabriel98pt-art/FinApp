@@ -1,7 +1,9 @@
 // Definições. P3: a porta da Caixa de saída (a quarentena tem de se ver FORA do modo de
 // desenvolvimento) e, na variante development, as ferramentas de prova. P9a: Geral (Módulo TVDE,
-// Modo discreto, Veículo), Aparência (Tema) e Registo (Moeda da conta, Início da semana). O resto
-// (cores, categorias, contas, backup, conta) chega nas sub-fases seguintes da P9.
+// Modo discreto, Veículo), Aparência (Tema) e Registo (Moeda da conta, Início da semana). P9b: a
+// Cor do botão flutuante (Aparência), Personalização (Número em destaque) e Notificações, na ordem
+// da web. O resto (cores do aplicativo, categorias, contas, backup, conta) chega nas sub-fases
+// seguintes da P9.
 import { useState } from "react";
 import { Text, View } from "react-native";
 import Constants from "expo-constants";
@@ -25,6 +27,9 @@ import {
 } from "../registo/registarDefinicoes";
 import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
 import { espaco, letra, useTema } from "../tema";
+import FolhaCorBotao from "./definicoes/FolhaCorBotao";
+import FolhaKpiDestaque from "./definicoes/FolhaKpiDestaque";
+import FolhaNotificacoes from "./definicoes/FolhaNotificacoes";
 import FolhaVeiculo from "./definicoes/FolhaVeiculo";
 import SecaoDefinicoes from "./definicoes/SecaoDefinicoes";
 import { useAlteracao } from "./definicoes/useAlteracao";
@@ -48,6 +53,9 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
   const temaEscolhido = useThemeStore((s) => s.theme);
   const definirTema = useThemeStore((s) => s.definirTema);
   const [veiculoAberto, setVeiculoAberto] = useState(false);
+  const [corBotaoAberto, setCorBotaoAberto] = useState(false);
+  const [destaqueAberto, setDestaqueAberto] = useState(false);
+  const [notificacoesAberto, setNotificacoesAberto] = useState(false);
   // Um pedido de cada vez por controlo.
   const tvde = useAlteracao();
   const discreto = useAlteracao();
@@ -90,6 +98,7 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
             />
           }
         />
+        <LinhaDefinicao titulo="Cor do botão flutuante" aoTocar={() => setCorBotaoAberto(true)} />
       </SecaoDefinicoes>
 
       <SecaoDefinicoes titulo="Registo">
@@ -123,6 +132,14 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
         />
       </SecaoDefinicoes>
 
+      <SecaoDefinicoes titulo="Personalização">
+        <LinhaDefinicao titulo="Número em destaque" aoTocar={() => setDestaqueAberto(true)} />
+      </SecaoDefinicoes>
+
+      <SecaoDefinicoes titulo="Notificações">
+        <LinhaDefinicao titulo="Notificações" aoTocar={() => setNotificacoesAberto(true)} />
+      </SecaoDefinicoes>
+
       <SecaoDefinicoes titulo="Dados">
         <LinhaDefinicao
           titulo="Caixa de saída"
@@ -147,6 +164,12 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
       )}
 
       <FolhaVeiculo aberta={veiculoAberto} aoFechar={() => setVeiculoAberto(false)} />
+      <FolhaCorBotao aberta={corBotaoAberto} aoFechar={() => setCorBotaoAberto(false)} />
+      <FolhaKpiDestaque aberta={destaqueAberto} aoFechar={() => setDestaqueAberto(false)} />
+      <FolhaNotificacoes
+        aberta={notificacoesAberto}
+        aoFechar={() => setNotificacoesAberto(false)}
+      />
     </Pagina>
   );
 }

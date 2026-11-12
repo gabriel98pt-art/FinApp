@@ -1,0 +1,73 @@
+import { createElement } from "react";
+import { Pressable, View } from "react-native";
+import { alvo, raio, useTema } from "../tema";
+import Botao from "./Botao";
+import BottomSheet from "./BottomSheet";
+import { ICONES_CATEGORIA } from "./iconesCategoria";
+
+/** Grelha de ícones numa folha (porte de `src/components/SeletorIcone.tsx`): os ícones de
+ *  `ICONES_CATEGORIA` (os mesmos ids da web) e o botão «Sem ícone», que devolve `null`. Rola, porque
+ *  são muitos. O nome acessível de cada um é o id, como na web. Quem chama fecha a folha e grava. */
+export default function SeletorIcone({
+  aberta,
+  aoFechar,
+  titulo,
+  valor,
+  aoEscolher,
+}: {
+  aberta: boolean;
+  aoFechar: () => void;
+  titulo: string;
+  /** Id do ícone escolhido hoje, ou "" quando não há nenhum. */
+  valor: string;
+  aoEscolher: (icone: string | null) => void;
+}) {
+  const tema = useTema();
+  return (
+    <BottomSheet aberta={aberta} aoFechar={aoFechar} titulo={titulo} tamanho="grande">
+      <View style={{ gap: 12, paddingBottom: 16 }}>
+        <Botao variante="fantasma" tamanho="pequeno" aoTocar={() => aoEscolher(null)}>
+          Sem ícone
+        </Botao>
+        <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+          {ICONES_CATEGORIA.map(({ id, Icone }) => {
+            const ativo = id === valor;
+            return (
+              <Pressable
+                key={id}
+                accessibilityRole="button"
+                accessibilityLabel={id}
+                accessibilityState={{ selected: ativo }}
+                onPress={() => aoEscolher(id)}
+                style={{
+                  width: `${100 / 7}%`,
+                  aspectRatio: 1,
+                  minWidth: alvo,
+                  minHeight: alvo,
+                  padding: 3,
+                }}
+              >
+                <View
+                  style={{
+                    flex: 1,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: raio.pequeno,
+                    borderWidth: 1,
+                    borderColor: ativo ? tema.destaque : "transparent",
+                    backgroundColor: ativo ? tema.superficie3 : tema.superficie2,
+                  }}
+                >
+                  {createElement(Icone, {
+                    size: 20,
+                    color: ativo ? tema.destaqueTexto : tema.texto,
+                  })}
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+    </BottomSheet>
+  );
+}

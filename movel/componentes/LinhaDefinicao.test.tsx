@@ -49,6 +49,17 @@ describe("LinhaDefinicao", () => {
     expect(estilo.textAlign).toBe("right");
   });
 
+  it("desativada: continua à vista, diz que está desativada e não toca", async () => {
+    const aoTocar = jest.fn();
+    await render(
+      <LinhaDefinicao titulo="Cor do Veículo" valor="Padrão" desativado aoTocar={aoTocar} />,
+    );
+    const linha = screen.getByRole("button", { name: "Cor do Veículo, Padrão" });
+    expect(linha.props.accessibilityState).toMatchObject({ disabled: true });
+    await fireEvent.press(linha);
+    expect(aoTocar).not.toHaveBeenCalled();
+  });
+
   it("com um controlo não é um botão: mostra o controlo à direita e o título", async () => {
     await render(<LinhaDefinicao titulo="Tema" controlo={<Text>escolha</Text>} />);
     expect(screen.getByText("Tema")).toBeTruthy();

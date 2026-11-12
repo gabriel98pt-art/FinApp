@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { CreditCard } from "lucide-react-native";
 import LinhaInterruptor from "./LinhaInterruptor";
 
 describe("LinhaInterruptor", () => {
@@ -34,5 +35,18 @@ describe("LinhaInterruptor", () => {
   it("o alvo tem pelo menos 44 de altura", async () => {
     await render(<LinhaInterruptor titulo="Módulo TVDE" ligado={false} aoAlternar={() => {}} />);
     expect(screen.getByRole("switch", { name: "Módulo TVDE" })).toHaveStyle({ minHeight: 56 });
+  });
+
+  it("com ícone, o nome continua a ser só o título e o ícone não é um segundo alvo", async () => {
+    await render(
+      <LinhaInterruptor
+        titulo="Faturas vencidas"
+        ligado
+        Icone={CreditCard}
+        aoAlternar={() => {}}
+      />,
+    );
+    expect(screen.getAllByRole("switch")).toHaveLength(1);
+    expect(screen.getByRole("switch", { name: "Faturas vencidas" })).toBeTruthy();
   });
 });
