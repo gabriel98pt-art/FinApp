@@ -11,7 +11,8 @@ export function lerVariante(valor: string | undefined): Variante {
 
 // Declaração de privacidade da App Store (PrivacyInfo.xcprivacy). Tudo o que a conta guarda no
 // Firebase, ligado ao utilizador, só para a app funcionar; sem rastreio. As razões de API que o
-// Expo já gera (UserDefaults, FileTimestamp, SystemBootTime) não se repetem aqui: o Expo junta, não apaga.
+// Expo já gera (UserDefaults CA92.1, FileTimestamp C617.1, SystemBootTime 35F9.1) não se repetem
+// aqui: o `mergePrivacyInfo` do Expo junta, não apaga. Só se acrescenta o que falta.
 const PROPOSITO_FUNCIONAMENTO = "NSPrivacyCollectedDataTypePurposeAppFunctionality";
 const recolhido = (tipo: string) => ({
   NSPrivacyCollectedDataType: tipo,
@@ -22,6 +23,19 @@ const recolhido = (tipo: string) => ({
 export const MANIFESTO_DE_PRIVACIDADE = {
   NSPrivacyTracking: false,
   NSPrivacyTrackingDomains: [],
+  // Razões de API de que o Expo não sabe: DiskSpace (E174.1 e 85F4.1, como o manifesto do próprio
+  // `expo-file-system`) e, em FileTimestamp, 3B52.1, porque o `expo-document-picker` lê a data de
+  // modificação dos ficheiros que o utilizador escolhe (a C617.1 já vem do Expo).
+  NSPrivacyAccessedAPITypes: [
+    {
+      NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryDiskSpace",
+      NSPrivacyAccessedAPITypeReasons: ["E174.1", "85F4.1"],
+    },
+    {
+      NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryFileTimestamp",
+      NSPrivacyAccessedAPITypeReasons: ["3B52.1"],
+    },
+  ],
   NSPrivacyCollectedDataTypes: [
     recolhido("NSPrivacyCollectedDataTypeEmailAddress"),
     recolhido("NSPrivacyCollectedDataTypeName"),
@@ -29,6 +43,8 @@ export const MANIFESTO_DE_PRIVACIDADE = {
     recolhido("NSPrivacyCollectedDataTypeOtherFinancialInfo"),
     recolhido("NSPrivacyCollectedDataTypePhotosorVideos"),
     recolhido("NSPrivacyCollectedDataTypeOtherUserContent"),
+    // `erros_app`: mensagem, pilha e rota do erro, na conta do utilizador (`erroService`).
+    recolhido("NSPrivacyCollectedDataTypeOtherDiagnosticData"),
   ],
 };
 

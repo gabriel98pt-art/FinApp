@@ -84,6 +84,7 @@ describe("app.config", () => {
       expect(tipos.map((t) => t.NSPrivacyCollectedDataType).sort()).toEqual([
         "NSPrivacyCollectedDataTypeEmailAddress",
         "NSPrivacyCollectedDataTypeName",
+        "NSPrivacyCollectedDataTypeOtherDiagnosticData",
         "NSPrivacyCollectedDataTypeOtherFinancialInfo",
         "NSPrivacyCollectedDataTypeOtherUserContent",
         "NSPrivacyCollectedDataTypePhotosorVideos",
@@ -96,8 +97,18 @@ describe("app.config", () => {
           "NSPrivacyCollectedDataTypePurposeAppFunctionality",
         ]);
       }
-      // As razões de API são do Expo, que as junta: escrevê-las aqui podia desfazê-las.
-      expect(m).not.toHaveProperty("NSPrivacyAccessedAPITypes");
+      // Só se declara o que o Expo não gera (UserDefaults, SystemBootTime e a C617.1 de FileTimestamp
+      // vêm dele; o `mergePrivacyInfo` junta as razões sem apagar).
+      expect(m?.NSPrivacyAccessedAPITypes).toEqual([
+        {
+          NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryDiskSpace",
+          NSPrivacyAccessedAPITypeReasons: ["E174.1", "85F4.1"],
+        },
+        {
+          NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryFileTimestamp",
+          NSPrivacyAccessedAPITypeReasons: ["3B52.1"],
+        },
+      ]);
     }
   });
 

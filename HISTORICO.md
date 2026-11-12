@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: notas da revisão da loja)
+
+- A declaração de privacidade da app nativa ficou mais completa: além dos seis tipos de dados, passa a declarar «outros dados de diagnóstico» (o registo de erros técnicos que fica na conta) e as razões pelas quais a app lê o espaço livre do disco e a data dos ficheiros que escolhe. Os testes passam a vigiar tudo isto. Só chega ao projeto do iPhone no próximo `prebuild`; nada foi publicado.
+
+---
+
 ## 12/11/2026 (app nativa: polimento com letra muito grande, 2.ª parte)
 
 - Com a letra do iPhone no máximo, vários ecrãs ainda cortavam coisas: títulos como «Abastecimentos» partiam-se a meio, as despesas fixas do veículo ficavam sem espaço para o nome por causa do selo «Pago», as listas de receitas e despesas partiam a descrição letra a letra, o total do mês saía do cartão, o Orçamento tapava o gasto com a bolinha da categoria e a Análise cortava nomes e setas de variação. Agora, a partir de uma certa letra, o valor ou o selo passa para baixo do nome (como já acontecia nos Cartões e nas Definições) e os títulos têm um teto de crescimento. Com letra normal nada mudou. Visto no simulador do iPhone 17 e do iPhone SE; as folhas e algumas abas não se viram (só se alcançam com toques) e ficam para o iPhone.
