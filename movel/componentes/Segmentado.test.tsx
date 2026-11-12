@@ -42,7 +42,7 @@ describe("Segmentado", () => {
     expect(JSON.stringify(screen.toJSON())).toContain('"horizontal":true');
     expect(screen.getByRole("tab", { selected: true })).toHaveStyle({
       flex: undefined,
-      height: 30,
+      minHeight: 30,
     });
     expect(screen.getAllByRole("tab")).toHaveLength(2);
     await fireEvent.press(screen.getByLabelText("Abastecimentos"));

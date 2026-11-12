@@ -7,7 +7,7 @@
 //
 // Tudo está escrito À MÃO, com a conta em comentário, e nunca se obtém chamando as funções sob
 // teste. Valores em cêntimos; «hoje» é 15/07/2026 (quarta-feira). Os km do português têm o espaço
-// de milhares sem quebra (U+00A0): `13 579,5`.
+// de milhares sem quebra (U+00A0): `13\u00a0579,5`.
 //
 // A conta (fictícia). Veículo híbrido, locais Mobi.E Porto, Galp Matosinhos e Casa.
 //  Abastecimentos

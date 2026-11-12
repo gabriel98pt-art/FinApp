@@ -47,7 +47,9 @@ export default function Segmentado<T extends string>({
         hitSlop={{ top: 7, bottom: 7 }}
         style={{
           flex: abas && !rolavel ? 1 : undefined,
-          height: 30,
+          // Rolável: com letra grande a aba cresce com o texto em vez de o cortar.
+          height: rolavel ? undefined : 30,
+          minHeight: 30,
           paddingHorizontal: 12,
           borderRadius: raio.capsula,
           alignItems: "center",
