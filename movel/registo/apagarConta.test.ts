@@ -59,15 +59,15 @@ describe("a pergunta", () => {
     expect(perguntaDeApagarConta(0)).toBe(BASE);
   });
 
-  it("com 1 registo por enviar diz-o no singular", () => {
+  it("com 1 registo por enviar ou recusado diz-o no singular", () => {
     expect(perguntaDeApagarConta(1)).toBe(
-      `${BASE}\nHá 1 registo por enviar neste telemóvel, que também se perdem.`,
+      `${BASE}\nHá 1 registo por enviar ou recusado neste telemóvel, que também se perdem.`,
     );
   });
 
   it("com 3 diz-o no plural", () => {
     expect(perguntaDeApagarConta(3)).toBe(
-      `${BASE}\nHá 3 registos por enviar neste telemóvel, que também se perdem.`,
+      `${BASE}\nHá 3 registos por enviar ou recusados neste telemóvel, que também se perdem.`,
     );
   });
 

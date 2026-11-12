@@ -48,11 +48,19 @@ const descartarCaixa = vi.fn((uid: string): void => {
   void uid;
   ordemOperacoes.push("caixa");
 });
-vi.mock("./outbox", () => ({ descartarCaixa: (uid: string) => descartarCaixa(uid) }));
+const libertarEscritas = vi.fn((uid: string): void => void uid);
+vi.mock("./outbox", () => ({
+  descartarCaixa: (uid: string) => descartarCaixa(uid),
+  libertarEscritas: (uid: string) => libertarEscritas(uid),
+}));
+
+/** Quando preenchido, o `remove` do RTDB falha com este erro. */
+let falhaRemove: Error | null = null;
 
 vi.mock("firebase/database", () => ({
   ref: (_db: unknown, caminho: string) => ({ caminho }),
   remove: async (r: { caminho: string }) => {
+    if (falhaRemove) throw falhaRemove;
     caminhosRemovidos.push(r.caminho);
     ordemOperacoes.push("dados");
   },
@@ -100,6 +108,8 @@ beforeEach(() => {
   caminhosRemovidos = [];
   ordemOperacoes = [];
   descartarCaixa.mockClear();
+  libertarEscritas.mockClear();
+  falhaRemove = null;
   deleteUser.mockClear();
   deleteUser.mockImplementation(async () => {
     ordemOperacoes.push("login");
@@ -227,6 +237,15 @@ describe("apagarConta", () => {
     expect(deleteUser).not.toHaveBeenCalled();
     // Nem a caixa de saída: com a senha errada nada se toca.
     expect(descartarCaixa).not.toHaveBeenCalled();
+    // E nunca bloqueia as gravações: o bloqueio só nasce no `descartarCaixa`.
+    expect(libertarEscritas).not.toHaveBeenCalled();
+  });
+
+  test("o remove falhar liberta as gravações e relança: os dados ficaram", async () => {
+    falhaRemove = new Error("sem permissão");
+    await expect(s.apagarConta("senha-certa")).rejects.toThrow("sem permissão");
+    expect(libertarEscritas).toHaveBeenCalledWith("u1");
+    expect(deleteUser).not.toHaveBeenCalled();
   });
 
   test("dados apagados mas login por apagar não fica em silêncio", async () => {
@@ -243,6 +262,8 @@ describe("apagarConta", () => {
     // A caixa já estava descartada: repetir conclui sem nada a reenviar.
     expect(descartarCaixa).toHaveBeenCalledTimes(1);
     expect(ordemOperacoes).toEqual(["caixa", "dados", "login"]);
+    // Os dados já saíram: libertar deixaria gravar numa conta sem dono. Repetir conclui.
+    expect(libertarEscritas).not.toHaveBeenCalled();
   });
 });
 

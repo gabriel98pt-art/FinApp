@@ -19,6 +19,7 @@
 import { act, renderHook } from "@testing-library/react-native";
 import { FirebaseError } from "firebase/app";
 import { registrarErro } from "@partilhado/services/erroService";
+import { MSG_CONTA_A_APAGAR } from "@partilhado/services/outbox";
 import type * as Outbox from "@partilhado/services/outbox";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useDespesasStore, useReceitasStore } from "@partilhado/stores/lancamentosStore";
@@ -275,6 +276,8 @@ let avisos: jest.SpyInstance[] = [];
 
 beforeEach(async () => {
   jest.clearAllMocks();
+  // O bloqueio de escritas é memória do módulo e sobrevive entre testes: cada um recomeça livre.
+  outbox.libertarEscritas("A");
   for (const d of mockDiscos.values()) d.clear();
   mockEventos.length = 0;
   mockAuth.user = { ...A };
@@ -325,7 +328,12 @@ describe("a ordem e a caixa", () => {
   it("com a fila cheia o apagar segue e a ordem é reautenticar, caixa, dados, login", async () => {
     encherCaixas();
     expect(outbox.contarPendentes("A")).toBe(3);
-    expect(await apagarContaNativa(SENHA, outbox.contarPendentes("A"))).toBe("feito");
+    expect(
+      await apagarContaNativa(
+        SENHA,
+        outbox.contarPendentes("A") + outbox.lerQuarentena("A").length,
+      ),
+    ).toBe("feito");
     expect(mockEventos).toEqual(["reauth", "caixa", "remove users/A", "deleteUser"]);
     // Quando o `remove` chegou ao servidor, a fila e a quarentena já estavam vazias no disco.
     expect(mockBanco.vistoNoRemove).toEqual({ fila: 0, quarentena: 0 });
@@ -335,7 +343,7 @@ describe("a ordem e a caixa", () => {
     expect(mockAuth.senhasRecebidas).toEqual([SENHA]);
     // O alerta disse quantos registos se perdem.
     expect(jest.mocked(confirmarAcao).mock.calls[0][0]).toContain(
-      "Há 3 registos por enviar neste telemóvel, que também se perdem.",
+      "Há 4 registos por enviar ou recusados neste telemóvel, que também se perdem.",
     );
     expect(mostrarToast).not.toHaveBeenCalled();
   });
@@ -445,6 +453,22 @@ describe("quando falha a meio", () => {
     mockBanco.removeModo = "ok";
     mockAuth.user = { ...A };
     expect(await apagarContaNativa(SENHA, 0)).toBe("feito");
+  });
+
+  it("sem resposta, um registo NOVO é recusado e nada aparece na árvore depois do `remove`", async () => {
+    limiteDaResposta.ms = COM_LIMITE_CURTO;
+    mockBanco.removeModo = "pendente";
+    expect(await apagarContaNativa(SENHA, 0)).toBe("semResposta");
+    // A espera fechou e a pessoa pode ir registar: o registo não entra na caixa nem vai ao banco.
+    await expect(
+      outbox.gravarPatch("A", { "despesasCorrentes/novo": { valor: 9 } }),
+    ).rejects.toThrow(MSG_CONTA_A_APAGAR);
+    await expect(outbox.gravarValor("A", "cfg/nome", "x")).rejects.toThrow(MSG_CONTA_A_APAGAR);
+    expect(fila()).toEqual([]);
+    mockBanco.largarRemove.forEach((l) => l());
+    await esperar();
+    expect(mockEventos.filter((e) => e.startsWith("update"))).toEqual([]);
+    expect(noBanco("users/A")).toBeUndefined();
   });
 
   it("uma falha tardia mostra a frase, não regista e solta a trava", async () => {

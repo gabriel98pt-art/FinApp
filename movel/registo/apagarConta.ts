@@ -25,13 +25,17 @@ export const MSG_APAGAR_EM_CURSO = "Já está a apagar a conta. Aguarde.";
 export const MSG_SEM_RESPOSTA_APAGAR =
   "Sem resposta do servidor. A conta pode ser apagada quando a ligação voltar. Abra de novo e repita para concluir.";
 
-/** A pergunta do alerta. Com registos por enviar, diz que também se perdem (como `perguntaDeSair`). */
-export function perguntaDeApagarConta(pendentes: number): string {
+/** A pergunta do alerta. `registos` = por enviar + recusados (a quarentena também se apaga): diz
+ *  que se perdem (como `perguntaDeSair`). */
+export function perguntaDeApagarConta(registos: number): string {
   const base =
     "Apagar a conta?\nIsto apaga para sempre todos os seus dados: lançamentos, contas e cartões, pagamentos de fatura, parcelas, metas, fundos, TVDE, veículo e configurações. Não há como desfazer.";
-  if (pendentes === 0) return base;
-  const registos = pendentes === 1 ? "1 registo por enviar" : `${pendentes} registos por enviar`;
-  return `${base}\nHá ${registos} neste telemóvel, que também se perdem.`;
+  if (registos === 0) return base;
+  const frase =
+    registos === 1
+      ? "1 registo por enviar ou recusado"
+      : `${registos} registos por enviar ou recusados`;
+  return `${base}\nHá ${frase} neste telemóvel, que também se perdem.`;
 }
 
 /** `feito`: a conta foi apagada (a sessão termina sozinha). `recusado`: falhou a tempo e a frase já
@@ -44,7 +48,7 @@ let emCurso = false;
 /** Apaga a conta (a pergunta, a senha e o limite de espera). Nunca lança. */
 export async function apagarContaNativa(
   senha: string,
-  pendentes: number,
+  registos: number,
 ): Promise<ResultadoApagarConta> {
   if (senha === "") {
     mostrarToast(MSG_SENHA_VAZIA);
@@ -60,7 +64,7 @@ export async function apagarContaNativa(
   };
   try {
     if (
-      !(await confirmarAcao(perguntaDeApagarConta(pendentes), {
+      !(await confirmarAcao(perguntaDeApagarConta(registos), {
         verbo: "Apagar conta",
         perigo: true,
       }))

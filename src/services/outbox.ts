@@ -71,6 +71,21 @@ const MSG_SEM_ARMAZEM_QUARENTENA =
 const MSG_SEM_ARMAZEM_DESCARTE =
   "Não foi possível guardar a alteração no telemóvel. O registo continua na caixa de saída.";
 const MSG_PATCH_INVALIDO = "Dados inválidos: não foi possível guardar.";
+export const MSG_CONTA_A_APAGAR = "A conta está a ser apagada. Nada mais é gravado.";
+
+/** Contas a apagar neste processo (só memória). Depois de `descartarCaixa` e até o `deleteUser`
+ *  responder, um registo novo entraria na caixa e o seu `update` seria pedido DEPOIS do `remove`:
+ *  o servidor recriava parte de `users/{uid}` e, sem login, ficava órfã. Reabrir a app limpa o
+ *  conjunto, que é o certo: se a conta já foi apagada não há nada a gravar, e se não, volta a gravar. */
+const contasAApagar = new Set<string>();
+const recusarSeAApagar = (uid: string) => {
+  if (contasAApagar.has(uid)) throw new Error(MSG_CONTA_A_APAGAR);
+};
+
+/** Volta a deixar gravar a conta (o `remove` falhou: os dados ficaram). */
+export function libertarEscritas(uid: string) {
+  contasAApagar.delete(uid);
+}
 
 /** Entradas com um envio em curso nesta sessão, com a promessa desse envio: o reenvio não as
  *  repete (o envio original já está na fila do SDK). */
@@ -260,6 +275,7 @@ export async function recolocarDaQuarentena(uid: string, id: string): Promise<bo
 /** Apagar a conta: some a fila e a quarentena do uid (dados financeiros não ficam no aparelho e
  *  nenhum pendente recria `users/{uid}`). */
 export function descartarCaixa(uid: string) {
+  contasAApagar.add(uid);
   guardar(uid, chaveDe(uid), []);
   guardar(uid, chaveQuarentena(uid), []);
   armazem()?.removeItem(chaveCopias(uid));
@@ -337,6 +353,7 @@ function ehJsonValido(v: unknown): boolean {
  *  `sub` é o ramo da conta a que as chaves do pacote são relativas (ex.: `cfg`, `tvde/cfg`); sem
  *  ele são relativas a `fin_v5`. A caixa guarda sempre as chaves já completas. */
 export function gravarPatch(uid: string, patch: Patch, sub = ""): Promise<void> {
+  if (contasAApagar.has(uid)) return Promise.reject(new Error(MSG_CONTA_A_APAGAR));
   if (!armazem()) return update(ref(db, sub ? `${raizConta(uid)}/${sub}` : raizConta(uid)), patch);
 
   const limpo = semIndefinidos(patch);
@@ -360,6 +377,7 @@ export function gravarPatch(uid: string, patch: Patch, sub = ""): Promise<void> 
 /** Grava (ou, com `null`, apaga) UM valor num caminho relativo a `fin_v5`. Na nativa é um pacote
  *  como qualquer outro; na web mantém o `set`/`remove` que os serviços sempre usaram. */
 export function gravarValor(uid: string, caminho: string, valor: unknown): Promise<void> {
+  if (contasAApagar.has(uid)) return Promise.reject(new Error(MSG_CONTA_A_APAGAR));
   if (armazem()) return gravarPatch(uid, { [caminho]: valor });
   const r = ref(db, `${raizConta(uid)}/${caminho}`);
   return valor === null ? remove(r) : set(r, valor);
@@ -367,7 +385,7 @@ export function gravarValor(uid: string, caminho: string, valor: unknown): Promi
 
 /** Reenvia, por ordem, o que ficou na caixa do uid (ver `aEnviar`). Só com a sessão do dono. */
 export async function reenviarPendentes(uid: string): Promise<void> {
-  if (!sessaoDoDono(uid)) return;
+  if (contasAApagar.has(uid) || !sessaoDoDono(uid)) return;
   await Promise.allSettled(despachar(uid, aEnviar(lerFila(uid))).values());
 }
 
@@ -426,6 +444,7 @@ function aguardar(pronto: () => boolean, subscrever: (cb: () => void) => () => v
  *  mais tarde. Pedem rede e a fila vazia (um fundo criado sem rede ainda não existe no servidor);
  *  sem isso recusam com uma mensagem clara em vez de ficarem presas. Na web é um não-fazer-nada. */
 export async function exigirRede(uid: string): Promise<void> {
+  recusarSeAApagar(uid);
   if (!armazem()) return;
   const comLigacao = await aguardar(
     () => ligado === true,

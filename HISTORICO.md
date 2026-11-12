@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: passo 0 da P10, apagar a conta fecha as gravações)
+
+- Depois de confirmada a senha para apagar a conta, a app deixa de gravar qualquer registo novo naquela conta até a app reabrir (antes havia uma janela, até 15 segundos sem resposta do servidor, em que um registo novo podia recriar parte dos dados já apagados). Se apagar os dados falhar, a app volta a gravar; se só o login falhar, não, e repetir conclui.
+- O alerta de apagar a conta conta agora também os registos recusados pelo servidor («Há 3 registos por enviar ou recusados neste telemóvel, que também se perdem»). Na web, o único efeito é este bloqueio, durante o apagar.
+
+---
+
 ## 12/11/2026 (app nativa: fase P9i, Apagar a conta)
 
 - Na «Minha conta» da app nativa há agora, no fim, o botão vermelho «Apagar a conta». Abre uma folha que explica que apaga a conta e todos os dados, sem volta, e manda exportar o backup antes se se quiser ficar com uma cópia; pede a senha (a senha é a confirmação) e um alerta a vermelho confirma. Se houver registos por enviar neste telemóvel, o alerta diz quantos e que também se perdem.

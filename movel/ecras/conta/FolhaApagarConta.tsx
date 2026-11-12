@@ -27,7 +27,7 @@ export default function FolhaApagarConta({
 }) {
   const tema = useTema();
   const letraGrande = useLetraGrande();
-  const { pendentes } = useCaixaDeSaida();
+  const { pendentes, quarentena } = useCaixaDeSaida();
   const [senha, setSenha] = useState("");
   const { emCurso, correr } = usePedidoUnico();
 
@@ -40,7 +40,7 @@ export default function FolhaApagarConta({
   }
 
   async function apagar() {
-    const r = await correr(() => apagarContaNativa(senha, pendentes));
+    const r = await correr(() => apagarContaNativa(senha, pendentes + quarentena.length));
     if (r && r !== "nada") setSenha("");
   }
 

@@ -14,7 +14,7 @@ import {
 } from "firebase/auth";
 import { FirebaseError } from "firebase/app";
 import { auth, db } from "./firebase";
-import { descartarCaixa } from "./outbox";
+import { descartarCaixa, libertarEscritas } from "./outbox";
 
 export interface Sessao {
   uid: string;
@@ -117,8 +117,15 @@ export async function apagarConta(senha: string): Promise<void> {
   // `update` depois do `remove` e recriava parte da conta. Os envios já pedidos ao SDK chegam antes
   // do `remove` (grava pela ordem em que lhe pedem) e o `remove` apaga-os. Na web não há caixa.
   descartarCaixa(user.uid);
-  const { ref, remove } = await import("firebase/database");
-  await remove(ref(db, `users/${user.uid}`));
+  try {
+    const { ref, remove } = await import("firebase/database");
+    await remove(ref(db, `users/${user.uid}`));
+  } catch (err) {
+    // Os dados ficaram: a app volta a gravar. (Se o `deleteUser` falhar, NÃO se liberta: os dados
+    // já saíram e uma gravação nova ficaria órfã; repetir conclui.)
+    libertarEscritas(user.uid);
+    throw err;
+  }
 
   try {
     await deleteUser(user);

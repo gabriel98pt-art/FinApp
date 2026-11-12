@@ -8,8 +8,9 @@ import { claro, escuro } from "../tema";
 import FolhaApagarConta from "./conta/FolhaApagarConta";
 
 jest.mock("../registo/apagarConta", () => ({ apagarContaNativa: jest.fn() }));
+const mockCaixa = { pendentes: 3, quarentena: [] as { id: string }[] };
 jest.mock("../sessao/useCaixaDeSaida", () => ({
-  useCaixaDeSaida: () => ({ uid: "A", pendentes: 3, quarentena: [] }),
+  useCaixaDeSaida: () => ({ uid: "A", ...mockCaixa }),
 }));
 jest.mock("../componentes/BottomSheet", () => ({
   __esModule: true,
@@ -24,6 +25,8 @@ const fundo = (el: ReturnType<typeof apagar>) =>
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockCaixa.pendentes = 3;
+  mockCaixa.quarentena = [];
   jest.mocked(apagarContaNativa).mockResolvedValue("recusado");
 });
 
@@ -60,6 +63,15 @@ describe("FolhaApagarConta", () => {
   });
 
   it("toca e chama a lógica com a senha e os registos por enviar", async () => {
+    await render(<FolhaApagarConta aberta aoFechar={() => {}} />);
+    await fireEvent.changeText(campo(), SENHA);
+    await fireEvent.press(apagar());
+    await waitFor(() => expect(apagarContaNativa).toHaveBeenCalledWith(SENHA, 3));
+  });
+
+  it("conta também os recusados: 2 por enviar e 1 recusado dizem 3", async () => {
+    mockCaixa.pendentes = 2;
+    mockCaixa.quarentena = [{ id: "q1" }];
     await render(<FolhaApagarConta aberta aoFechar={() => {}} />);
     await fireEvent.changeText(campo(), SENHA);
     await fireEvent.press(apagar());

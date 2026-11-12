@@ -5,6 +5,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import {
   MSG_FILA_PENDENTE,
+  MSG_CONTA_A_APAGAR,
   LIMITE_FILA_MS,
   LIMITE_LIGACAO_MS,
   LIMITE_RECONEXAO_MS,
@@ -581,6 +582,58 @@ describe("troca de conta", () => {
     expect(o.lerFila("A")).toEqual([]);
     expect(o.lerQuarentena("A")).toEqual([]);
     expect(o.lerFila("B")).toHaveLength(1);
+  });
+});
+
+describe("apagar a conta: depois de descartarCaixa nada mais é gravado", () => {
+  test("gravarPatch, gravarValor e exigirRede recusam com a frase e a fila não cresce", async () => {
+    o.descartarCaixa("u1");
+    await expect(o.gravarPatch("u1", { "receitas/r1": { valor: 1 } })).rejects.toThrow(
+      MSG_CONTA_A_APAGAR,
+    );
+    await expect(o.gravarValor("u1", "receitas/r2", { valor: 1 })).rejects.toThrow(
+      MSG_CONTA_A_APAGAR,
+    );
+    await expect(o.exigirRede("u1")).rejects.toThrow(MSG_CONTA_A_APAGAR);
+    expect(o.lerFila("u1")).toEqual([]);
+    expect(chamadas).toHaveLength(0);
+  });
+
+  test("reenviarPendentes não faz nada", async () => {
+    o.descartarCaixa("u1");
+    disco.set("finapp_outbox_u1", JSON.stringify([{ id: "x", criadoEm: 1, patch: { "a/b": 1 } }]));
+    await o.reenviarPendentes("u1");
+    expect(chamadas).toHaveLength(0);
+  });
+
+  test("também recusa na web (sem caixa)", async () => {
+    comCaixa = false;
+    o.descartarCaixa("u1");
+    await expect(o.gravarPatch("u1", { a: 1 })).rejects.toThrow(MSG_CONTA_A_APAGAR);
+    await expect(o.gravarValor("u1", "a", 1)).rejects.toThrow(MSG_CONTA_A_APAGAR);
+    await expect(o.exigirRede("u1")).rejects.toThrow(MSG_CONTA_A_APAGAR);
+    expect(sdk).toEqual([]);
+  });
+
+  test("libertarEscritas volta a deixar gravar", async () => {
+    o.descartarCaixa("u1");
+    o.libertarEscritas("u1");
+    await o.gravarPatch("u1", { "receitas/r1": { valor: 1 } });
+    expect(chamadas).toHaveLength(1);
+  });
+
+  test("outra conta não é afetada", async () => {
+    o.descartarCaixa("u1");
+    sessao = "u2";
+    await o.gravarPatch("u2", { "receitas/r1": { valor: 1 } });
+    expect(chamadas.map((c) => c.caminho)).toEqual(["users/u2/fin_v5"]);
+  });
+
+  test("reabrir a app limpa o bloqueio (memória só)", async () => {
+    o.descartarCaixa("u1");
+    await reabrirApp();
+    await o.gravarPatch("u1", { "receitas/r1": { valor: 1 } });
+    expect(chamadas).toHaveLength(1);
   });
 });
 
