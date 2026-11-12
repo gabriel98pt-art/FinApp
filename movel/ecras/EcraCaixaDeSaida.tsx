@@ -2,15 +2,19 @@
 // quantos registos faltam enviar e o que o servidor recusou (quarentena), com «Tentar de novo» e
 // «Descartar». É daqui que `MSG_RECUSADO` manda o utilizador. Nada se apaga em silêncio: descartar
 // pede confirmação, e é a única forma de uma entrada recusada sair da quarentena sem ser enviada.
-import { Text, View } from "react-native";
+// «Exportar» (P9d) partilha a quarentena e as cópias brutas como texto, pelo `Share` do sistema.
+import { Share, Text, View } from "react-native";
 import { CircleCheck } from "lucide-react-native";
 import {
   descartarDaQuarentena,
+  lerCopiasBrutas,
+  lerQuarentena,
   reconectarAgora,
   recolocarDaQuarentena,
   type EntradaOutbox,
 } from "@partilhado/services/outbox";
 import { registrarErro } from "@partilhado/services/erroService";
+import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import Botao from "../componentes/Botao";
@@ -18,7 +22,9 @@ import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import { estiloVidro, numeros } from "../componentes/base";
 import EstadoVazio from "../componentes/EstadoVazio";
 import Pagina from "../componentes/Pagina";
+import { usePedidoUnico } from "./tvde/usePedidoUnico";
 import { descreverEntrada } from "../sessao/descreverEntrada";
+import { montarExportacaoCaixa } from "../sessao/exportarCaixa";
 import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
 import { espaco, letra, useTema } from "../tema";
 
@@ -39,10 +45,26 @@ function registarFalha(uid: string, err: unknown) {
   });
 }
 
+/** A falha de exportar nunca leva a mensagem do erro: o que se partilha tem valores e descrições da
+ *  conta, e `erros_app` não é sítio para eles. Fica só o tipo do erro. */
+function registarFalhaExportar(uid: string, err: unknown) {
+  mostrarToast("Não foi possível exportar.");
+  void registrarErro(uid, {
+    mensagem: `Caixa de saída: exportar falhou (${err instanceof Error ? err.name : typeof err})`,
+    url: "caixa-de-saida",
+    timestamp: Date.now(),
+  });
+}
+
+const AVISO_EXPORTAR =
+  "Exportar a caixa de saída?\nO texto inclui os valores e descrições destes registos. Partilhe só com quem vai ajudar a recuperá-los.";
+
 export function EcraCaixaDeSaida({ recuo = 0 }: { recuo?: number }) {
   const tema = useTema();
   const moeda = useCfgStore((s) => s.cfg.currency);
-  const { uid, pendentes, quarentena } = useCaixaDeSaida();
+  const email = useAuthStore((s) => s.sessao?.email ?? null);
+  const { uid, pendentes, quarentena, copias } = useCaixaDeSaida();
+  const { emCurso: aExportar, correr } = usePedidoUnico();
   const vazia = pendentes === 0 && quarentena.length === 0;
 
   const falhou = (err: unknown) => registarFalha(uid, err);
@@ -69,6 +91,29 @@ export function EcraCaixaDeSaida({ recuo = 0 }: { recuo?: number }) {
       { verbo: "Descartar", perigo: true },
     );
     if (ok) descartarDaQuarentena(uid, e.id);
+  }
+
+  /** Pergunta, lê a caixa NESTE instante (só a quarentena e as cópias brutas; a fila por enviar não
+   *  sai) e entrega o texto ao `Share`. Fechar a folha de partilha sem enviar não é erro. Não muda
+   *  nada na caixa. */
+  function exportar() {
+    return correr(async () => {
+      try {
+        const ok = await confirmarAcao(AVISO_EXPORTAR, { verbo: "Exportar", perigo: false });
+        if (!ok) return;
+        const message = montarExportacaoCaixa({
+          quarentena: lerQuarentena(uid),
+          copias: lerCopiasBrutas(uid),
+          uid,
+          email,
+          moeda,
+          agora: Date.now(),
+        });
+        await Share.share({ message });
+      } catch (err) {
+        registarFalhaExportar(uid, err);
+      }
+    });
   }
 
   return (
@@ -155,6 +200,12 @@ export function EcraCaixaDeSaida({ recuo = 0 }: { recuo?: number }) {
           })}
         </View>
       )}
+
+      {quarentena.length > 0 || copias > 0 ? (
+        <Botao variante="neutro" carregando={aExportar} aoTocar={() => void exportar()}>
+          Exportar
+        </Botao>
+      ) : null}
     </Pagina>
   );
 }

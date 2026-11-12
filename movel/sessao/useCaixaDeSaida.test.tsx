@@ -5,11 +5,17 @@ import { useCaixaDeSaida } from "./useCaixaDeSaida";
 const mockCaixa = {
   fila: [] as { id: string }[],
   quarentena: [] as { id: string }[],
+  copias: [] as unknown[],
+  lidasCopias: 0,
   avisos: new Set<() => void>(),
 };
 jest.mock("@partilhado/services/outbox", () => ({
   lerFila: (uid: string) => (uid === "A" ? mockCaixa.fila : []),
   lerQuarentena: (uid: string) => (uid === "A" ? mockCaixa.quarentena : []),
+  lerCopiasBrutas: (uid: string) => {
+    mockCaixa.lidasCopias++;
+    return uid === "A" ? mockCaixa.copias : [];
+  },
   aoMudarFila: (_uid: string, cb: () => void) => {
     mockCaixa.avisos.add(cb);
     return () => mockCaixa.avisos.delete(cb);
@@ -19,6 +25,8 @@ jest.mock("@partilhado/services/outbox", () => ({
 beforeEach(() => {
   mockCaixa.fila = [];
   mockCaixa.quarentena = [];
+  mockCaixa.copias = [];
+  mockCaixa.lidasCopias = 0;
   mockCaixa.avisos.clear();
   useAuthStore.setState({ status: "autenticado", sessao: { uid: "A", email: null } });
 });
@@ -33,6 +41,18 @@ describe("useCaixaDeSaida", () => {
     expect(result.current.quarentena).toEqual([{ id: "q" }]);
   });
 
+  it("conta as cópias brutas e só as relê quando a fila avisa que mudou", async () => {
+    mockCaixa.copias = [{}, {}];
+    const { result, rerender } = await renderHook(() => useCaixaDeSaida());
+    expect(result.current.copias).toBe(2);
+    await rerender({});
+    expect(mockCaixa.lidasCopias).toBe(1);
+    mockCaixa.copias = [{}];
+    await act(async () => mockCaixa.avisos.forEach((cb) => cb()));
+    expect(result.current.copias).toBe(1);
+    expect(mockCaixa.lidasCopias).toBe(2);
+  });
+
   it("atualiza quando a fila avisa que mudou", async () => {
     const { result } = await renderHook(() => useCaixaDeSaida());
     expect(result.current.pendentes).toBe(0);
@@ -45,7 +65,7 @@ describe("useCaixaDeSaida", () => {
     mockCaixa.fila = [{ id: "1" }];
     useAuthStore.setState({ status: "deslogado", sessao: null });
     const { result } = await renderHook(() => useCaixaDeSaida());
-    expect(result.current).toEqual({ uid: "", pendentes: 0, quarentena: [] });
+    expect(result.current).toEqual({ uid: "", pendentes: 0, quarentena: [], copias: 0 });
     expect(mockCaixa.avisos.size).toBe(0);
   });
 
