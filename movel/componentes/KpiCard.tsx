@@ -2,6 +2,7 @@ import { Pressable, Text, View } from "react-native";
 import type { TomKpi } from "@partilhado/utils/planeamento/kpis";
 import { alvo, espaco, letra, useTema, type Tema } from "../tema";
 import { numeros } from "./base";
+import { useLetraGrande } from "./useLetraGrande";
 
 export type { TomKpi };
 
@@ -50,11 +51,12 @@ export default function KpiCard({
   aoClicar,
 }: PropsKpi) {
   const tema = useTema();
+  const letraGrande = useLetraGrande();
   const discreto = discretoPedido && !semEuros;
   const mostrado = discreto ? VALOR_DISCRETO : valor;
   const conteudo = (
     <>
-      <View style={{ flex: 1, gap: 2 }}>
+      <View style={letraGrande ? { gap: 2 } : { flex: 1, gap: 2 }}>
         <Text style={{ color: tema.texto, fontSize: letra.corpo }}>{rotulo}</Text>
         {sub ? (
           <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}>
@@ -77,8 +79,9 @@ export default function KpiCard({
   );
   const estilo = {
     minHeight: alvo,
-    flexDirection: "row",
-    alignItems: "center",
+    // Com letra muito grande o valor fica por baixo do rótulo, que assim não parte a meio.
+    flexDirection: letraGrande ? "column" : "row",
+    alignItems: letraGrande ? "flex-start" : "center",
     justifyContent: "space-between",
     gap: espaco.bloco,
     paddingVertical: espaco.medio,

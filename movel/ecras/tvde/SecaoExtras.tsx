@@ -10,6 +10,7 @@ import {
   type ItemExtra,
 } from "@partilhado/utils/tvde-e-veiculo/textosTvde";
 import { estiloVidro, numeros } from "../../componentes/base";
+import { useLetraGrande } from "../../componentes/useLetraGrande";
 import { espaco, letra, peso, useTema } from "../../tema";
 
 function Bloco({
@@ -44,19 +45,23 @@ function Bloco({
 /** Uma linha «nome ... valor» (a escolha atual, um mês de Seg. Social, uma despesa). */
 function LinhaExtra({ nome, valor, lido }: { nome: string; valor: string; lido: string }) {
   const tema = useTema();
+  const letraGrande = useLetraGrande();
   return (
     <View
       accessible
       accessibilityLabel={`${nome}, ${lido}`}
       style={{
-        flexDirection: "row",
-        alignItems: "center",
+        // Com letra muito grande o valor fica por baixo do nome.
+        flexDirection: letraGrande ? "column" : "row",
+        alignItems: letraGrande ? "flex-start" : "center",
         justifyContent: "space-between",
         gap: espaco.bloco,
         minHeight: 36,
       }}
     >
-      <Text style={{ flex: 1, color: tema.texto, fontSize: letra.corpo }}>{nome}</Text>
+      <Text style={{ flex: letraGrande ? undefined : 1, color: tema.texto, fontSize: letra.corpo }}>
+        {nome}
+      </Text>
       <Text
         style={{
           color: tema.texto,

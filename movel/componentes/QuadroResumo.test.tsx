@@ -20,6 +20,13 @@ describe("ValorGrande", () => {
     expect(screen.getByText(",50")).toBeTruthy();
   });
 
+  it("com letra de acessibilidade o número cresce no máximo 20% (senão não cabia na linha)", async () => {
+    await render(<ValorGrande texto="€ 2.291,20" />);
+    for (const parte of ["€", "2.291", ",20"]) {
+      expect(screen.getByText(parte)).toHaveProp("maxFontSizeMultiplier", 1.2);
+    }
+  });
+
   it("um valor que não é número mostra-se inteiro", async () => {
     await render(<ValorGrande texto="Alimentação" />);
     expect(screen.getByText("Alimentação")).toBeTruthy();

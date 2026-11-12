@@ -82,11 +82,7 @@ export interface DestaqueTvde {
   chipsLidos: string[];
 }
 
-export function destaqueDoTvde(
-  dados: DadosTvde,
-  hoje: Date,
-  f: Formatadores,
-): DestaqueTvde | null {
+export function destaqueDoTvde(dados: DadosTvde, hoje: Date, f: Formatadores): DestaqueTvde | null {
   const { cfg, semanas } = dados;
   const numeros = numerosDasSemanas(semanas);
   const semanaAtualN = semanaDeHoje(cfg.inicioSemana1, hoje);

@@ -5,10 +5,12 @@
 import { Text, View } from "react-native";
 import type { LinhaTabela } from "@partilhado/utils/tvde-e-veiculo/textosTvde";
 import { numeros } from "../../componentes/base";
+import { useLetraGrande } from "../../componentes/useLetraGrande";
 import { espaco, letra, peso, raio, useTema } from "../../tema";
 
 export default function LinhaTabelaTvde({ linha, fio }: { linha: LinhaTabela; fio: boolean }) {
   const tema = useTema();
+  const letraGrande = useLetraGrande();
   const principal = linha.colunas[linha.colunas.length - 1];
   const outras = linha.colunas.slice(0, -1);
   return (
@@ -19,8 +21,9 @@ export default function LinhaTabelaTvde({ linha, fio }: { linha: LinhaTabela; fi
       )}
       accessibilityState={{ selected: linha.destacada }}
       style={{
-        flexDirection: "row",
-        alignItems: "center",
+        // Com letra muito grande o valor principal fica por baixo do nome e dos outros valores.
+        flexDirection: letraGrande ? "column" : "row",
+        alignItems: letraGrande ? "stretch" : "center",
         gap: espaco.bloco,
         minHeight: 54,
         paddingVertical: espaco.medio,
@@ -32,7 +35,7 @@ export default function LinhaTabelaTvde({ linha, fio }: { linha: LinhaTabela; fi
         backgroundColor: linha.destacada ? tema.superficie2 : "transparent",
       }}
     >
-      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+      <View style={letraGrande ? { gap: 2 } : { flex: 1, minWidth: 0, gap: 2 }}>
         <Text
           style={{
             color: tema.texto,
@@ -54,7 +57,7 @@ export default function LinhaTabelaTvde({ linha, fio }: { linha: LinhaTabela; fi
           ))}
         </View>
       </View>
-      <View style={{ alignItems: "flex-end", flexShrink: 0 }}>
+      <View style={{ alignItems: letraGrande ? "flex-start" : "flex-end", flexShrink: 0 }}>
         <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{principal.rotulo}</Text>
         <Text
           style={{

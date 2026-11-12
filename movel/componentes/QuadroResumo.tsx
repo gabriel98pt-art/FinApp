@@ -14,6 +14,9 @@ import KpiCard, { corDoTom, VALOR_DISCRETO, type PropsKpi } from "./KpiCard";
 const SIMBOLO = 26;
 const INTEIRO_MAXIMO = 48;
 const INTEIRO_MINIMO = 36;
+/** O número grande já é grande: com letra de acessibilidade (até 3x) não cabia na linha (só se via
+ *  o fim do número). Cresce no máximo 20% com a letra do sistema. */
+const ESCALA_MAXIMA_NUMERO = 1.2;
 
 /** A moldura do quadro de resumo (porte de `src/components/QuadroResumo.tsx`): um cartão de
  *  vidro com o rótulo e, por baixo, o que vier (`ValorGrande`, `NotaDoQuadro`...). Com `destaque`
@@ -106,6 +109,7 @@ export function ValorGrande({
   if (discreto) {
     return (
       <Text
+        maxFontSizeMultiplier={ESCALA_MAXIMA_NUMERO}
         accessible
         accessibilityRole="image"
         accessibilityLabel="Valor oculto"
@@ -126,6 +130,7 @@ export function ValorGrande({
         <>
           {p.prefixo !== "" && (
             <Text
+              maxFontSizeMultiplier={ESCALA_MAXIMA_NUMERO}
               style={{
                 color: corFinal,
                 fontSize: SIMBOLO,
@@ -138,6 +143,7 @@ export function ValorGrande({
             </Text>
           )}
           <Text
+            maxFontSizeMultiplier={ESCALA_MAXIMA_NUMERO}
             style={{
               color: corFinal,
               fontSize: inteiro,
@@ -150,6 +156,7 @@ export function ValorGrande({
           </Text>
           {p.centavos !== "" && (
             <Text
+              maxFontSizeMultiplier={ESCALA_MAXIMA_NUMERO}
               style={{
                 color: corFinal,
                 opacity: 0.7,
@@ -170,6 +177,7 @@ export function ValorGrande({
       ) : (
         // O valor que não é número (o nome de uma categoria): mais pequeno e com reticências.
         <Text
+          maxFontSizeMultiplier={ESCALA_MAXIMA_NUMERO}
           numberOfLines={1}
           style={{ flexShrink: 1, color: corFinal, fontSize: letra.valorTexto, fontWeight: "600" }}
         >

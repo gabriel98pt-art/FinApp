@@ -4,6 +4,7 @@ import { Pencil, Trash2 } from "lucide-react-native";
 import { letra, espaco, useTema } from "../tema";
 import { numeros } from "./base";
 import MenuAcoesItem from "./MenuAcoesItem";
+import { useLetraGrande } from "./useLetraGrande";
 
 type PropsComuns = {
   nome: string;
@@ -45,10 +46,11 @@ type Props = PropsComuns &
 export default function ItemComMenu(props: Props) {
   const { nome, detalhe, valor, extra, fio = false } = props;
   const tema = useTema();
+  const letraGrande = useLetraGrande();
   const [menuAberto, setMenuAberto] = useState(false);
   const texto = (
     <>
-      <View style={{ flex: 1, gap: 1 }}>
+      <View style={letraGrande ? { gap: 1 } : { flex: 1, gap: 1 }}>
         <Text style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "500" }}>{nome}</Text>
         {typeof detalhe === "string" ? (
           <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{detalhe}</Text>
@@ -65,13 +67,14 @@ export default function ItemComMenu(props: Props) {
       )}
     </>
   );
+  // Com letra muito grande o valor fica por baixo do nome, que assim não parte a meio da palavra.
   const estiloLinha = {
     flex: 1,
     minHeight: 54,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 10,
+    flexDirection: letraGrande ? "column" : "row",
+    alignItems: letraGrande ? "flex-start" : "center",
+    justifyContent: letraGrande ? "center" : "space-between",
+    gap: letraGrande ? 2 : 10,
   } as const;
 
   if (props.somenteLeitura) {
