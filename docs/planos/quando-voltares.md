@@ -23,7 +23,7 @@ Escrito a 12/11/2026. Lê de cima para baixo. Uma coisa de cada vez.
 
 Por ordem de importância. O número entre parênteses é a pergunta em `perguntas-ao-gabriel.md`.
 
-1. **Instalar a app no iPhone (1).** A conta grátis só deixa 3 apps. Se a conta paga chegar esta semana, espera. Se não, apaga a TVDE Pro Dev por uns dias. **Recomendo: não esperar mais de uma semana.**
+1. **Instalar a app no iPhone (1).** A conta grátis só deixa 3 apps. **A TVDE Pro Dev não se apaga (vai ser lançada primeiro).** O caminho é esperar pela conta paga da Apple. **Recomendo: esperar por ela.**
 2. **Corrigir os defeitos da web que mexem nos teus dados reais (2, 33, 36, 6, 16).** Exemplos: pagamentos de fatura duplicados ao importar; despesa fixa contada duas vezes. **Recomendo: sim, numa fase só, provada primeiro na conta de teste.**
 3. **O que é pago e o que é grátis (15).** Decide antes da IA do Copiloto e da loja. **Recomendo: decidir só a ideia geral agora; os detalhes depois do TestFlight.**
 4. **A IA do Copiloto na loja (21, 22, 23, 74).** **Recomendo: sim, desligada até a pessoa aceitar, e pagar o Gemini** (no plano grátis a Google pode usar o que se envia).

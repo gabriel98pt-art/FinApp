@@ -2,7 +2,7 @@
 
 Reunidas pelo advisor em 12/11/2026 a partir de `PENDENCIAS.md`. A recomendação vem primeiro em cada pergunta. Nada disto foi decidido por ti: a nativa segue o comportamento da web até responderes.
 
-1. **Instalar no iPhone (limite de 3 apps da conta gratuita).** Esperar pela conta paga se chegar esta semana; senão, apagar a TVDE Pro Dev por uns tempos. É preciso também para testar o PDF real de 13 páginas. Recomendação: sim.
+1. **Instalar no iPhone (limite de 3 apps da conta gratuita).** **Respondida em parte (12/11/2026): a TVDE Pro Dev NÃO se apaga, porque vai ser lançada primeiro.** Resta esperar pela conta paga (ou pela vaga da TVDE Dev depois do lançamento). É preciso também para testar o PDF real de 13 páginas. Recomendação: esperar pela conta paga.
 2. **A importação da web passa a usar a função nova** (a mesma que a nativa usa)? Corrige dois defeitos antigos: dois pagamentos da mesma fatura no mesmo extrato e a despesa fixa apanhada em dois meses. Recomendação: sim.
 3. **Bloquear, nas duas apps, apagar um registo ligado a uma parcela, fatura ou despesa fixa?** Hoje a nativa pede confirmação explícita; a web deixa apagar. Recomendação: sim.
 4. **Antes de pagar uma fatura, confirmar no servidor que a lista não mudou** (uma leitura a mais por pagamento)? Recomendação: sim.
