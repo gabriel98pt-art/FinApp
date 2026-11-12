@@ -9,6 +9,19 @@ Entrada mais recente no topo.
 
 ---
 
+## P12a: registo do Apple Pay, lógica (12/11/2026)
+
+Lógica feita e provada por testes (vitest). Nada de Swift nem de iPhone. **Fica para a P12b e para o Gabriel:**
+
+- **A intenção, a fila no App Group e a lista «A rever» no ecrã:** P12b. No aparelho pede a conta Apple Developer paga validada. Depois: criar a automação «Transação» da Wallet uma vez e fazer um pagamento real.
+- **O Swift tem de escrever a data em hora LOCAL com a hora e os minutos** (`AAAA-MM-DDThh:mm`); a lógica recusa a data sem hora e a hora em UTC (`Z`) e manda-as para «A rever».
+- **O cartão do pedido tem de ter o nome exato do cartão na FinApp** (sem maiúsculas nem acentos). Ver se a Wallet dá um nome fácil de igualar ou se a intenção pede o cartão à parte (pergunta 63).
+- **Limite conhecido:** duas execuções da automação que cruzem a fronteira de um minuto têm chaves diferentes; a segunda vai para «A rever» em vez de duplicar. Aceitável; reavaliar com pagamentos reais.
+- **Camada 3** (a importação do extrato marcar a linha já registada pelo Apple Pay como duplicada): ligar na P12b; a lógica de `verificarDuplicata` já a cobre se a despesa existir.
+- **Sugestão de categoria:** de fora, por decisão do plano (o Gabriel escolhe). Se um dia entrar, é opcional.
+
+---
+
 ## P11a: resumo do widget (12/11/2026)
 
 Lógica feita e provada por testes (vitest). Nada de Swift nem de iPhone. **Fica para a P11b e para o Gabriel:**

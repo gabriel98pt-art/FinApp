@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P12a, a lógica do registo pelo Apple Pay)
+
+- Preparada a parte de números do registo automático de um pagamento do Apple Pay: ler o valor («12,50 €», «€12.50», «1 234,56»), recusar zero, negativos, lixo e valores noutra moeda, e montar a despesa no cartão e na fatura certos. Ainda não há atalho nem Wallet: a intenção em Swift é a fase seguinte.
+- Contra duplicados: a mesma compra repetida no mesmo minuto conta uma vez (mesmo que a automação corra duas vezes ou a app feche a meio), e um pagamento que parece repetido não se perde, fica numa lista «A rever». Quando o cartão não se conhece ou o pedido não se entende, também fica para rever.
+- A despesa fica igual a qualquer outra, sem marca de Apple Pay; a categoria é a que o Gabriel escolher (por agora «Outros»).
+- Nada foi instalado no iPhone (só código e testes).
+
 ## 12/11/2026 (app nativa: fase P11a, o resumo do widget)
 
 - Preparada a conta que o widget do ecrã principal vai mostrar: o saldo, as receitas e as despesas do mês e as até 3 contas por pagar mais atrasadas. Usa as mesmas contas do Início e do sino, por isso nunca diz outra coisa. Ainda não há widget: isto é só a parte de números; o desenho (SwiftUI) é a fase seguinte.
