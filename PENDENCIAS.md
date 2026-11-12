@@ -9,6 +9,17 @@ Entrada mais recente no topo.
 
 ---
 
+## Definições gerais na app nativa (P9a): o que fica (12/11/2026)
+
+- **As preferências não deixam ponto de desfazer, como na web.** O `atualizarConfig` não chama `snapshotHistorico`, e a nativa não o acrescenta (a P9a previa «um ponto por mudança», o que exigiria mudar o serviço partilhado). Recomendação: manter assim (desfazer um interruptor misturado com o desfazer de lançamentos surpreenderia). Efeito já existente na web e na nativa: o estado guardado para um desfazer inclui as preferências do momento; quando se montarem os botões de Desfazer (pergunta 10), desfazer um lançamento antigo pode reverter também um interruptor mexido depois, porque o desfazer devolve o estado todo. Decisão do Gabriel.
+- **A web não usa `utils/dados/montarDefinicoes.ts`** (`Definicoes.tsx` mantém as suas cópias de `MOEDAS`, `DIAS_SEMANA_NOMES` e `OPCOES_TEMA`); passar a web a usá-lo é um passo à parte (menos código repetido).
+- **Tipo de veículo com o módulo desligado:** a web esconde-o, a nativa mostra-o desligado (a folha não muda de altura). Alinhar a web ao contrário seria mudar a web; a nativa pode passar a esconder se se provar que a folha nativa aguenta a mudança de altura.
+- **Letra muito grande nas Definições** (para a P13): o título «Definições» parte-se a meio da palavra, o sino do cabeçalho fica coberto e as linhas ocupam duas linhas. A folha do Veículo já rola nesse caso (corrigido na P9a).
+- **O redesenho ao vivo do Modo discreto** (defeito conhecido das Fixas do Veículo, P8d) não foi revisto: na P9a viu-se bem no Início e no Resumo do Veículo ao ligar e desligar com o ecrã aberto. Para a P13.
+- **Por provar com toques** (Simulator.app não corre aqui): os interruptores, os seletores e o arrasto da folha do Veículo.
+
+---
+
 ## TVDE na app nativa: receita nas finanças (P8f): o que fica (12/11/2026)
 
 - **BLOQUEIO para montar o botão Desfazer na nativa, ao lado do das faturas: um ponto de desfazer cujo patch toque `tvde/lancamentos` ainda vai pela caixa.** O `restaurarEstado` (`historicoService.ts`, ~111) manda esse patch por `gravarPatch`: enviado tarde, apaga a marca de um lançamento novo, e um Refazer tardio relança a semana (receita duplicada). O critério é o patch tocar `tvde/lancamentos`, NÃO tocar `receitas` (tratar `receitas` como escrita direta obrigaria rede em qualquer desfazer de receita, sem necessidade). Remédio: tratar esse ramo como já se trata `cfg/faturasPagas` (pedir rede e escrever direto). Hoje não há botão de Desfazer na nativa (pergunta 10).
@@ -102,8 +113,8 @@ Entrada mais recente no topo.
 
 - **A web não usa `textosVeiculo.ts`.** `pages/Veiculo.tsx` mantém as suas cópias de `rotuloQuantidade`, `nomeDespesa`, `detalheDespesa`, a linha do abastecimento, os km do mês, o total visível e as frases dos vazios. Passar a web a usá-lo é um passo à parte (menos código repetido); a prova de paridade (`casosVeiculo`) garante que os dois dão o mesmo enquanto não se faz.
 - **Ordem de registos do mesmo dia.** O comparador da web (`a.data < b.data ? 1 : -1`) devolve -1 também quando as datas são iguais, por isso a web mostra dois registos do mesmo dia pela ordem INVERSA da entrada, e não pela ordem em que foram gravados. Medido: V8 e JavaScriptCore (`jsc`) dão a mesma ordem em 400 listas aleatórias (0 divergências); o Hermes não foi testado. A nativa reproduz essa ordem de forma explícita (`porDataDesc` desempata por `b.i - a.i`, com teste contra o `sort` da web); a web NÃO mudou. A pergunta 25 ao Gabriel mantém-se: se ele quiser a ordem em que foram gravados, muda-se a web e a nativa de uma vez (`a.data < b.data ? 1 : a.data > b.data ? -1 : 0`).
-- **A nota «mude em Definições › Veículo»** aponta para uma definição que na nativa só chega na P9; até lá o Gabriel muda o tipo na web.
-- **Frases dos vazios.** A nativa tirou «Use as abas acima para registar…» (Resumo) e «registe com o botão acima» (Despesas), que na leitura só confundem (`vazioParaLeitura`; a web não mudou). «Toque em + para registar.» (Abastecimentos) e «mude em Definições › Veículo» mantêm-se até à escrita do Veículo e à P9. Quando a nativa ganhar a escrita do Veículo, repor ou refazer as duas frases.
+- **A nota «mude em Definições › Veículo»** (RESOLVIDO na P9a): a definição já existe na nativa (Definições › Geral › Veículo).
+- **Frases dos vazios.** A nativa tirou «Use as abas acima para registar…» (Resumo) e «registe com o botão acima» (Despesas), que na leitura só confundem (`vazioParaLeitura`; a web não mudou). «Toque em + para registar.» (Abastecimentos) e «mude em Definições › Veículo» mantêm-se (a segunda é verdade desde a P9a). Quando a nativa ganhar a escrita do Veículo, repor ou refazer as duas frases.
 - **O selo Pago ou A pagar** repete o desenho que `EcraDespesas` tem dentro do ficheiro (agora com ícone em vez de «✓» e «◷»); unificar os dois é um passo à parte.
 - **Por escrever (escrita do Veículo):** o «+» de cada aba, editar e apagar, marcar a fixa como paga, criar e renomear locais, km. O «mover para despesas» continua só no extrato.
 - **Por provar com toques:** rolar a fila de abas, as setas da semana e o «Ver em Veículo» do extrato com o dedo.
