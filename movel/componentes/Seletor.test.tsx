@@ -63,6 +63,24 @@ describe("Seletor", () => {
     expect(aoMudar).toHaveBeenCalledWith("");
   });
 
+  it("semEscolha diz o que falta sem acrescentar uma opção que limpe a escolha", async () => {
+    const aoMudar = jest.fn();
+    await render(
+      <Seletor
+        rotulo="Conta"
+        valor=""
+        opcoes={OPCOES}
+        aoMudar={aoMudar}
+        semEscolha="Escolher conta…"
+      />,
+    );
+    expect(screen.getByText("Escolher conta…")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Conta, Escolher conta…" }));
+    // Só as duas opções: nenhuma linha extra que devolva "".
+    expect(screen.getAllByRole("button", { name: /^(credit|debit)$/ })).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "Escolher conta…" })).toBeNull();
+  });
+
   it("sem opções mostra o aviso", async () => {
     await render(
       <Seletor rotulo="Cartão" valor="" opcoes={[]} aoMudar={() => {}} aviso="Nenhum cartão." />,

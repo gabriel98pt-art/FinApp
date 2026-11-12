@@ -18,6 +18,7 @@ export default function Seletor({
   aoMudar,
   rotuloOpcao,
   rotuloVazio,
+  semEscolha,
   renderIcone,
   aviso,
   desativado = false,
@@ -35,6 +36,9 @@ export default function Seletor({
   rotuloVazio?: string;
   /** Desenho à esquerda de cada opção (o círculo da categoria, por exemplo). */
   renderIcone?: (valor: string, tamanho: number) => ReactNode;
+  /** O que o gatilho diz enquanto não há escolha, SEM acrescentar à lista uma opção que a limpe
+   *  (o «Escolher conta…» do TVDE: a web não deixa voltar a não escolher). `rotuloVazio` manda. */
+  semEscolha?: string;
   /** Texto mostrado na folha quando não há nenhuma opção. */
   aviso?: string;
   desativado?: boolean;
@@ -49,6 +53,7 @@ export default function Seletor({
   const [aberta, setAberta] = useState(false);
   const texto = (v: string) => (rotuloOpcao ? rotuloOpcao(v) : v);
   const inline = variante === "inline";
+  const textoVazio = rotuloVazio ?? semEscolha;
 
   function escolher(v: string) {
     aoMudar(v);
@@ -101,7 +106,7 @@ export default function Seletor({
         accessibilityRole="button"
         // O rótulo diz de que campo é; sozinho o gatilho anunciaria só o valor.
         accessibilityLabel={
-          valor ? `${rotulo}, ${texto(valor)}` : `${rotulo}, ${rotuloVazio ?? "Escolher"}`
+          valor ? `${rotulo}, ${texto(valor)}` : `${rotulo}, ${textoVazio ?? "Escolher"}`
         }
         accessibilityState={{ disabled: desativado, expanded: aberta }}
         accessibilityHint={invalido ? "Escolha uma opção" : undefined}
@@ -149,7 +154,7 @@ export default function Seletor({
               fontWeight: "600",
             }}
           >
-            {rotuloVazio ?? "Escolher…"}
+            {textoVazio ?? "Escolher…"}
           </Text>
         )}
         <ChevronDown size={16} color={tema.textoSuave} />

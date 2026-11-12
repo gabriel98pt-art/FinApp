@@ -1,9 +1,9 @@
-// TVDE na app nativa (P8b, só leitura). A prova principal é a mesma conta fictícia e os mesmos
-// valores escritos à mão de `testes/casosTvde.ts` (lidos também por `pages/TvdeParidade.test.tsx` e
+// TVDE na app nativa (P8b, leitura; a escrita da P8e está em `EcraTvdeEscrita.test.tsx`). A prova
+// principal é a mesma conta fictícia e os mesmos valores escritos à mão de `testes/casosTvde.ts` (lidos também por `pages/TvdeParidade.test.tsx` e
 // por `utils/tvde-e-veiculo/casosTvde.test.ts`): os textos e os nomes acessíveis que o ecrã desenha
 // têm de ser exatamente os desses casos. Mais o que é só da nativa: o modo discreto (todos os euros
 // em ••••), o «Ver mais» em vez das páginas, o redirecionamento com o TVDE desligado, o esqueleto e
-// a prova de que nada grava.
+// a prova de que ABRIR as abas, os menus e as folhas não grava nada (nem a receita das finanças).
 import fs from "node:fs";
 import path from "node:path";
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
@@ -30,8 +30,8 @@ import {
 import { fixarRelogio } from "./dadosDeTeste";
 import EcraTvde from "./EcraTvde";
 
-// Prova de que o ecrã só lê: nenhuma gravação passa pelo ponto de entrada da caixa de saída nem
-// pelas escritas diretas do Firebase.
+// Prova de que ler, abrir abas e abrir menus não grava: nenhuma gravação passa pelo ponto de entrada
+// da caixa de saída nem pelas escritas diretas do Firebase.
 jest.mock("@partilhado/services/outbox", () => ({
   ...jest.requireActual("@partilhado/services/outbox"),
   gravarPatch: jest.fn(),
@@ -202,10 +202,11 @@ function conferirSemanas(caso: CasoTvde, discreto: boolean) {
     expect(within(linha).getByText(l.nome)).toBeTruthy();
     expect(within(linha).getByText(l.detalhe)).toBeTruthy();
     expect(within(linha).getByText(l.valor)).toBeTruthy();
-    // O selo «teste» só nas semanas de teste.
-    expect(within(linha).queryByText("teste", { includeHiddenElements: true }) !== null).toBe(
-      l.teste === true,
-    );
+    // O selo «teste» só nas semanas de teste. Desde a P8e a linha é um botão (abre Editar e Apagar) e
+    // o selo fica ao lado, na mesma linha, fora da área tocável.
+    expect(
+      within(linha.parent!).queryByText("teste", { includeHiddenElements: true }) !== null,
+    ).toBe(l.teste === true);
   }
   if (caso.semanasVazio) {
     expect(screen.getByText(caso.semanasVazio.mensagem)).toBeTruthy();
@@ -243,15 +244,22 @@ function conferirExtras(extras: NonNullable<CasoTvde["extras"]>, discreto: boole
   TEXTOS_TVDE.titulosExtras.forEach((t) => expect(screen.getByText(t)).toBeTruthy());
   TEXTOS_TVDE.notasExtras.forEach((t) => expect(screen.getByText(t)).toBeTruthy());
   const { conta, fonte, segSocial, despesas } = extras;
+  // Desde a P8e a conta destino e a fonte são seletores (na web também): o nome acessível do gatilho
+  // é «{campo}, {escolha}». Sem conta escolhida, ou com a guardada já apagada, o gatilho diz
+  // «Escolher conta…» (a leitura da P8b dizia «—»).
   if ("aviso" in conta) {
     expect(screen.getByText(conta.aviso)).toBeTruthy();
-    expect(screen.queryByLabelText(/^Conta destino da receita: /)).toBeNull();
+    expect(screen.queryByLabelText(/^Conta destino da receita, /)).toBeNull();
   } else {
-    expect(screen.getByLabelText(`Conta destino da receita: ${conta.valor}`)).toBeTruthy();
+    const escolha = conta.valor === "—" ? "Escolher conta…" : conta.valor;
+    expect(screen.getByLabelText(`Conta destino da receita, ${escolha}`)).toBeTruthy();
   }
-  expect(screen.getByLabelText(`Fonte da receita: ${fonte}`)).toBeTruthy();
-  expect(rotulosDe("tvde-seg")).toEqual(segSocial.map(([n, v]) => lido(`${n}, ${v}`, discreto)));
-  expect(rotulosDe("tvde-despesas")).toEqual(
+  expect(screen.getByLabelText(`Fonte da receita, ${fonte}`)).toBeTruthy();
+  expect(rotulosDe("tvde-seg-lista")).toEqual(
+    segSocial.map(([n, v]) => lido(`${n}, ${v}`, discreto)),
+  );
+  // Cada despesa tem o botão de apagar ao lado da linha (o nome começa por «Apagar»).
+  expect(rotulosDe("tvde-despesas-lista").filter((r) => !r.startsWith("Apagar "))).toEqual(
     despesas.map(([n, v]) => lido(`${n}, ${v}`, discreto)),
   );
   for (const [n, v] of [...segSocial, ...despesas]) {
@@ -357,28 +365,51 @@ describe("EcraTvde: estrutura", () => {
     expect(screen.getByRole("tab", { selected: true })).toHaveProp("accessibilityLabel", "Semanas");
   });
 
-  it("não tem nenhum botão que escreva: nem «+», nem menu da linha, nem registar receita, nem seletores", async () => {
+  it("não tem «Registar receita» nem «Desfazer lançamento» em nenhuma aba (são da P8f)", async () => {
     for (const aba of ["semanas", "meses", "periodos", "extras"] as const) {
       carregar({ dados: CONTA_TVDE, cfgConta: { contasCartoes: ["a", "b"] } });
       await render(<EcraTvde />);
       await fireEvent.press(screen.getByRole("tab", { name: ABAS[aba] }));
-      expect(screen.queryAllByRole("button")).toEqual([]);
-      expect(screen.queryAllByRole("combobox")).toEqual([]);
-      expect(screen.queryAllByRole("adjustable")).toEqual([]);
+      expect(screen.queryByText(/Registar receita|Desfazer lançamento/)).toBeNull();
       expect(
-        screen.queryByText(/Registar receita|Registar semana|Editar|Apagar|Guardar/),
+        screen.queryByRole("button", { name: /Registar receita|Desfazer lançamento/ }),
       ).toBeNull();
+    }
+  });
+
+  it("as abas Meses e Períodos continuam sem nenhum controlo", async () => {
+    for (const aba of ["meses", "periodos"] as const) {
+      carregar({ dados: CONTA_TVDE });
+      await render(<EcraTvde />);
+      await fireEvent.press(screen.getByRole("tab", { name: ABAS[aba] }));
+      expect(screen.queryAllByRole("button")).toEqual([]);
       expect(screen.queryByPlaceholderText(/./)).toBeNull();
     }
   });
 
-  it("tocar numa linha de semana não abre nada", async () => {
+  it("Semanas tem o «+» (Registar semana) e cada linha abre Editar e Apagar, sem registar receita", async () => {
     carregar({ dados: CONTA_TVDE });
     await render(<EcraTvde />);
-    const linha = screen.getByLabelText(/^Semana 20 · /);
-    await fireEvent.press(linha);
+    expect(screen.getByRole("button", { name: "Registar semana" })).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText(/^Semana 20 · /));
+    expect(screen.getByRole("button", { name: "Editar" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Apagar" })).toBeTruthy();
     expect(screen.queryByText("Registar receita")).toBeNull();
-    expect(screen.queryByText("Editar")).toBeNull();
+    // Só abrir o menu não grava.
+    expect(gravarPatch).not.toHaveBeenCalled();
+    expect(gravarValor).not.toHaveBeenCalled();
+  });
+
+  it("Extras tem os dois seletores, os dois formulários e apagar em cada despesa", async () => {
+    carregar({ dados: CONTA_TVDE, cfgConta: { contasCartoes: ["conta-azul"] } });
+    await render(<EcraTvde />);
+    await fireEvent.press(screen.getByRole("tab", { name: "Extras" }));
+    expect(screen.getByRole("button", { name: /^Conta destino da receita, / })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Fonte da receita, / })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Guardar" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Registar" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Apagar Lavagem" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Apagar Pneus" })).toBeTruthy();
     expect(gravarPatch).not.toHaveBeenCalled();
   });
 
@@ -396,7 +427,7 @@ describe("EcraTvde: estrutura", () => {
     expect(runTransaction).not.toHaveBeenCalled();
   });
 
-  it("nada em movel/ importa o serviço do TVDE (e por isso nenhuma função de escrita)", () => {
+  it("nada em movel/ regista nem desfaz a receita nas finanças (P8f) e o serviço do TVDE só entra por registo/registarTvde.ts", () => {
     const ignorados = new Set([
       "node_modules",
       "build",
@@ -412,21 +443,20 @@ describe("EcraTvde: estrutura", () => {
         if (e.isDirectory()) return ignorados.has(e.name) ? [] : ficheiros(caminho);
         return /\.(ts|tsx)$/.test(e.name) && !/\.test\.tsx?$/.test(e.name) ? [caminho] : [];
       });
-    const escritas = [
-      "salvarSemana",
-      "salvarConfigTvde",
-      "removerSemana",
-      "definirSegMes",
-      "criarDespesaTvde",
-      "removerDespesaTvde",
-      "lancarReceitaSemana",
-      "desfazerLancamentoSemana",
-    ];
-    const achados = ficheiros(path.resolve(__dirname, "..")).filter((f) => {
+    const todos = ficheiros(path.resolve(__dirname, ".."));
+    const comReceita = todos.filter((f) => {
       const codigo = fs.readFileSync(f, "utf8");
-      return codigo.includes("services/tvdeService") || escritas.some((e) => codigo.includes(e));
+      // Os comentários podem dizer o nome das funções que NÃO se usam.
+      const semComentarios = codigo.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+      return /lancarReceitaSemana|desfazerLancamentoSemana/.test(semComentarios);
     });
-    expect(achados).toEqual([]);
+    expect(comReceita).toEqual([]);
+    const comServico = todos.filter((f) =>
+      fs.readFileSync(f, "utf8").includes("services/tvdeService"),
+    );
+    expect(comServico.map((f) => path.relative(path.resolve(__dirname, ".."), f))).toEqual([
+      path.join("registo", "registarTvde.ts"),
+    ]);
   });
 
   it("as semanas só mostram 15 de cada vez, e o ecrã não paginou: «Ver mais» é o padrão da nativa", async () => {

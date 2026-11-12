@@ -26,12 +26,12 @@ import {
 } from "./registarVeiculo";
 
 /** Diz à pessoa o que o resultado pede que ela saiba; o sucesso já foi avisado. */
-function dizer(r: ResultadoRegisto) {
+export function dizer(r: ResultadoRegisto) {
   if (r.estado === "invalido" || r.estado === "recusado") mostrarToast(r.erro);
   else if (r.estado === "guardado") mostrarToast(MSG_PENDENTE);
 }
 
-function uidAtual(): string | null {
+export function uidAtual(): string | null {
   const uid = useAuthStore.getState().sessao?.uid;
   if (!uid) mostrarToast(MSG_SEM_SESSAO);
   return uid ?? null;

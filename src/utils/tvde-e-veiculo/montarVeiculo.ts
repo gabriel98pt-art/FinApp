@@ -52,8 +52,13 @@ export function palpiteDeQuantidade(
   return preco === undefined ? undefined : litrosPeloCusto(custo, preco);
 }
 
-/** Tamanho máximo do texto de kWh ou litros (a nativa já limitava o campo a 10 caracteres). */
-const MAX_CARACTERES_QUANTIDADE = 10;
+/** Tamanho máximo do texto de kWh ou litros (a nativa já limitava o campo a 10 caracteres). Também
+ *  é o limite das horas, viagens e % frota do TVDE (`montarSemanaTvde.ts`). */
+export const MAX_CARACTERES_QUANTIDADE = 10;
+
+/** Um número escrito normalmente, com ponto ou vírgula decimal: sem sinal, sem expoente, sem
+ *  separador de milhares, sem lixo à direita. Partilhada com o TVDE (aí o 0 também vale). */
+export const FORMATO_QUANTIDADE = /^(\d+([.,]\d*)?|[.,]\d+)$/;
 
 /** Lê o campo de kWh ou de litros: número positivo, com ponto ou vírgula decimal. A web usa
  *  `parseFloat`, que aceita lixo à direita («12abc» dá 12) e notação científica («1e2» dá 100); aqui
@@ -62,7 +67,7 @@ export function lerQuantidade(texto: string): number | null {
   const t = texto.trim();
   // O campo não corta o que se cola (cortar em silêncio gravaria outro número): recusa-se aqui.
   if (t.length > MAX_CARACTERES_QUANTIDADE) return null;
-  if (!/^(\d+([.,]\d*)?|[.,]\d+)$/.test(t)) return null;
+  if (!FORMATO_QUANTIDADE.test(t)) return null;
   const n = parseFloat(t.replace(",", "."));
   return Number.isFinite(n) && n > 0 ? n : null;
 }
