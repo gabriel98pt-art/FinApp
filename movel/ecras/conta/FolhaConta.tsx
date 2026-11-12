@@ -20,7 +20,7 @@ import { useLetraGrande } from "../../componentes/useLetraGrande";
 import { dizer, uidAtual } from "../../registo/acoesVeiculo";
 import { apagarFotoComAviso, escolherEGuardarFoto } from "../../registo/acoesConta";
 import { guardarNome } from "../../registo/registarConta";
-import { espaco, letra, useTema } from "../../tema";
+import { alvo, espaco, letra, useTema } from "../../tema";
 import { usePedidoUnico } from "../tvde/usePedidoUnico";
 
 export default function FolhaConta({
@@ -121,14 +121,17 @@ export default function FolhaConta({
               editable={!guardar.emCurso}
             />
           </View>
-          <Botao
-            variante="neutro"
-            tamanho="pequeno"
-            desativado={guardar.emCurso || !nomeAlterado}
-            aoTocar={() => void guardarOMeuNome()}
-          >
-            Guardar
-          </Botao>
+          {/* O botão tem `alignSelf: flex-start`: a caixa de 44 centra-o na altura do campo. */}
+          <View style={{ minHeight: alvo, justifyContent: "center" }}>
+            <Botao
+              variante="neutro"
+              tamanho="pequeno"
+              desativado={guardar.emCurso || !nomeAlterado}
+              aoTocar={() => void guardarOMeuNome()}
+            >
+              Guardar
+            </Botao>
+          </View>
         </View>
 
         <View style={{ gap: espaco.rotulo }}>
