@@ -9,6 +9,18 @@ Entrada mais recente no topo.
 
 ---
 
+## Cores do aplicativo na app nativa (P9c): o que fica (12/11/2026)
+
+- **A web rebenta com uma cor guardada que não é texto (pergunta 51):** `useAplicarCoresPersonalizadas` chama `hexParaRgb(cor)` e este faz `.trim()`; um número, uma lista ou um objeto em `coresApp/{tema}/{token}` (só por mão na base de dados) lança no `useEffect` e a app web cai. A nativa valida na leitura e mostra o padrão. Três casos `naWebRebenta` de `src/testes/casosCoresApp.ts` fixam isto; a correção é uma linha na web (`typeof cor === "string"`), por isso fica para decisão do Gabriel.
+- **Texto sem `#` ou com espaços** («f97316», « #14B8A6 ») passa o `hexParaRgb` e a nativa lê-o normalizado; a web escreve-o tal e qual no CSS (inválido, a cor cai). Só acontece com um valor posto à mão.
+- **`color-mix` no WebKit:** os valores do destaque de texto do claro (cada canal × 0,65, empates para cima) conferem com o Chrome (256 cinzentos e 20 000 cores, 0 diferenças), mas o WebKit do iPhone não se conseguiu testar nesta máquina (o Playwright instalado não arranca). Se o WebKit arredondar um empate de outra forma, a web e a nativa diferem num canal de um valor (não se vê).
+- **O botão primário, a aba ativa e o cartão terracota do Início não mudam com as cores** (igual à web: `--btn-bg`, `--aba-ativa-bg` e o degradê são fixos). Um destaque personalizado fica então visível no «+», nos links, nas barras e nos ícones, mas o cartão grande continua terracota (decisão de desenho da web, pergunta 46 vizinha).
+- **Cor e ícone, e agora as cores do aplicativo, deixam ponto de desfazer** (pergunta 47, já aberta).
+- **Por provar com toques** (Simulator.app não corre aqui): as linhas, as cores, o arrasto das folhas.
+- **Para a P13:** com letra muito grande a folha «Editar cores» rola mas o selo do sino do cabeçalho fica sobre o sino (já existia nas Definições).
+
+---
+
 ## Personalização na app nativa (P9b): o que fica (12/11/2026)
 
 - **Desligar os quatro tipos de notificação não se guarda (pergunta 50):** a lista vazia desaparece do RTDB e volta a valer «as quatro». Igual na web; a nativa copia-a e deixou o caso nos testes de paridade (`notificacoesAtivas: []`). Decisão do Gabriel.

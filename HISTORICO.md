@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P9c, cores do aplicativo)
+
+- As Definições da app nativa ganharam «Cores do aplicativo» (em Aparência, antes da cor do botão flutuante). Abre a folha «Editar cores», igual à da web: uma amostra (pílula, valor positivo e negativo, alerta e roxo), a nota «Vale para o tema escuro/claro», e as cinco cores (Destaque, Positivo, Negativo, Alerta e Roxo) cada uma com «personalizada» quando há escolha. Cada tema (claro e escuro) tem as suas cores. As cores que ficam ilegíveis sobre o fundo (contraste baixo) aparecem apagadas e não se podem escolher; «Cor automática» volta à de origem.
+- O app inteiro passa a usar essas cores logo que se escolhem (o «+» da barra, os links, os valores positivos e negativos, os avisos, os botões secundários), sem esperar pelo servidor. O botão principal, a aba ativa e o cartão grande do Início não mudam, como na web. O desfoque da barra continuava a comparar o tema por identidade e deixaria de acertar com cores personalizadas: agora pergunta só se é claro ou escuro.
+- O que vem da conta nunca rebenta a app: se uma cor estiver estragada («#12», um número, uma palavra), a app mostra a de origem. A cor guardada é sempre uma das da grelha com contraste mínimo 4,5; quando é escolhida, grava-se só essa cor, de forma segura mesmo sem rede (chega uma só vez), com um ponto de desfazer como na web.
+- Provado em testes (22 casos de escrita e 25 de leitura com conta inventada e valores escritos à mão, iguais na web, na lógica e na app, mais o que o ecrã desenha em cada componente e os casos sem rede), com seis mutações que falharam como devia, os valores do claro conferidos contra o Chrome, e no simulador com a conta de teste: o «+», o «Ver todos» e o avatar mudaram de cor, o claro ficou igual, a conta com valores estragados mostrou o padrão (também com letra grande) e, sem rede, o tema mudou logo e os dois valores chegaram uma só vez. A conta de teste ficou igual byte a byte. Descoberta (não corrigida, fica por decidir): a versão web rebenta se uma cor guardada for um número ou uma lista; a nativa não.
+
 ## 12/11/2026 (app nativa: fase P9b, personalização)
 
 - As Definições da app nativa ganharam a «Cor do botão flutuante» (Aparência), o «Número em destaque» (Personalização) e as «Notificações», e a folha do Veículo ganhou a «Cor do Veículo» e o «Ícone das despesas». Tudo grava na conta, com os textos da web; o ícone só se vê nesta folha por agora; a web já o mostra. Com o módulo Veículo desligado, a cor e o ícone ficam à vista e apagados (a web esconde-os).
