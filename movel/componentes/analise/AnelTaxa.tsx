@@ -1,0 +1,65 @@
+import { Text, View } from "react-native";
+import Svg, { Circle } from "react-native-svg";
+import {
+  leituraDoAnel,
+  preenchimentoDoAnel,
+  textoDoAnel,
+} from "@partilhado/utils/analise/textosAnalise";
+import { letra, useTema } from "../../tema";
+import { comOpacidade, numeros } from "../base";
+
+const TAMANHO = 84;
+const RAIO = 16;
+const CIRCUNFERENCIA = 2 * Math.PI * RAIO;
+
+/** O anel da taxa de poupança (porte de `AnelTaxa` em `components/analise/Graficos.tsx`), para o
+ *  cartão terracota: `pct` de 0 a 100, ou `null` («—») sem receitas. Uma taxa negativa deixa o
+ *  anel vazio (só o trilho); o número diz o resto. O número é texto nativo por cima do desenho. */
+export default function AnelTaxa({ pct }: { pct: number | null }) {
+  const tema = useTema();
+  const cheio = preenchimentoDoAnel(pct);
+  const texto = textoDoAnel(pct);
+  return (
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={leituraDoAnel(pct)}
+      style={{ width: TAMANHO, height: TAMANHO, alignItems: "center", justifyContent: "center" }}
+    >
+      <Svg width={TAMANHO} height={TAMANHO} viewBox="0 0 42 42" style={{ position: "absolute" }}>
+        <Circle
+          cx={21}
+          cy={21}
+          r={RAIO}
+          fill="none"
+          stroke={comOpacidade(tema.sobreDegrade, 0.28)}
+          strokeWidth={5}
+        />
+        {cheio > 0 && (
+          <Circle
+            cx={21}
+            cy={21}
+            r={RAIO}
+            fill="none"
+            stroke={tema.sobreDegrade}
+            strokeWidth={5}
+            strokeLinecap="round"
+            strokeDasharray={`${(cheio / 100) * CIRCUNFERENCIA} ${CIRCUNFERENCIA}`}
+            // Começa em cima, como o da web.
+            transform="rotate(-90 21 21)"
+          />
+        )}
+      </Svg>
+      <Text
+        style={{
+          color: tema.sobreDegrade,
+          fontSize: texto.length > 3 ? letra.titulo : letra.destaque,
+          fontWeight: "600",
+          ...numeros,
+        }}
+      >
+        {texto}
+      </Text>
+    </View>
+  );
+}

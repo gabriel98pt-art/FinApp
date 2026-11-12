@@ -1,0 +1,153 @@
+import { useId, useState } from "react";
+import { Text, View } from "react-native";
+import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from "react-native-svg";
+import type { PontoMes } from "@partilhado/utils/analise/analise";
+import { caminhoSuave, pontosDaSerie, tetoDaEscala } from "@partilhado/utils/analise/graficos";
+import {
+  ALTURA_LINHAS,
+  LARGURA_LINHAS,
+  fechoDaArea,
+  resumoDoGraficoDeLinhas,
+  rotulosDoEixo,
+  type Formatar,
+} from "@partilhado/utils/analise/textosAnalise";
+import { espaco, letra, raio, useTema } from "../../tema";
+
+const LARGURA_ROTULO = 36;
+
+/** Receitas e despesas mês a mês (porte de `GraficoLinhas`): duas linhas com área, eixos mínimos
+ *  (três linhas de grelha e o nome dos meses). Pede 2 meses ou mais. O desenho usa o mesmo quadro
+ *  326 × 110 da web e escala por igual à largura do cartão (sem esticar nem ovalar). Os valores vão
+ *  no resumo em texto (`formatar`: como o leitor de ecrã deve dizer cada valor) e nos números dos
+ *  cartões ao lado. Receitas a verde, despesas na cor de destaque (o `--blu` da web é a terracota). */
+export default function GraficoLinhas({
+  meses,
+  formatar,
+}: {
+  meses: PontoMes[];
+  formatar: Formatar;
+}) {
+  const tema = useTema();
+  const id = useId().replace(/:/g, "");
+  // Antes da primeira medida usa-se a largura do quadro; `onLayout` acerta-a logo a seguir.
+  const [largura, setLargura] = useState(LARGURA_LINHAS);
+  const altura = (largura * ALTURA_LINHAS) / LARGURA_LINHAS;
+
+  const receitas = meses.map((m) => m.receitas);
+  const despesas = meses.map((m) => m.despesas);
+  const teto = tetoDaEscala(receitas, despesas);
+  const pR = pontosDaSerie(receitas, teto, LARGURA_LINHAS, ALTURA_LINHAS);
+  const pD = pontosDaSerie(despesas, teto, LARGURA_LINHAS, ALTURA_LINHAS);
+  const linhaR = caminhoSuave(pR);
+  const linhaD = caminhoSuave(pD);
+
+  const series = [
+    { cor: tema.verde, grad: `${id}r`, pontos: pR, linha: linhaR },
+    { cor: tema.destaque, grad: `${id}d`, pontos: pD, linha: linhaD },
+  ];
+
+  return (
+    <View>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 14, marginTop: espaco.medio }}>
+        {[
+          ["Receitas", tema.verde],
+          ["Despesas", tema.destaque],
+        ].map(([nome, cor]) => (
+          <View key={nome} style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+            <View
+              accessibilityElementsHidden
+              style={{ width: 12, height: 3, borderRadius: raio.interno, backgroundColor: cor }}
+            />
+            <Text style={{ fontSize: letra.rotulo, color: tema.textoSuave }}>{nome}</Text>
+          </View>
+        ))}
+      </View>
+      <View
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={resumoDoGraficoDeLinhas(meses, formatar)}
+        onLayout={(e) => {
+          const w = Math.round(e.nativeEvent.layout.width);
+          if (w > 0) setLargura((atual) => (atual === w ? atual : w));
+        }}
+        style={{ marginTop: espaco.bloco }}
+      >
+        <Svg width={largura} height={altura} viewBox={`0 0 ${LARGURA_LINHAS} ${ALTURA_LINHAS}`}>
+          <Defs>
+            {series.map(({ cor, grad }) => (
+              <LinearGradient key={grad} id={grad} x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor={cor} stopOpacity={0.22} />
+                <Stop offset="1" stopColor={cor} stopOpacity={0} />
+              </LinearGradient>
+            ))}
+          </Defs>
+          {[0.2, 0.55, 0.9].map((f) => (
+            <Line
+              key={f}
+              x1={0}
+              x2={LARGURA_LINHAS}
+              y1={ALTURA_LINHAS * f}
+              y2={ALTURA_LINHAS * f}
+              stroke={tema.separador}
+              strokeWidth={1}
+            />
+          ))}
+          {series.map(({ grad, pontos, linha }) => (
+            <Path
+              key={`a${grad}`}
+              d={`${linha} ${fechoDaArea(pontos, ALTURA_LINHAS)}`}
+              fill={`url(#${grad})`}
+            />
+          ))}
+          {series.map(({ cor, grad, linha }) => (
+            <Path
+              key={`l${grad}`}
+              d={linha}
+              fill="none"
+              stroke={cor}
+              strokeWidth={2.4}
+              strokeLinecap="round"
+            />
+          ))}
+          {series.map(({ cor, grad, pontos }) => {
+            const ultimo = pontos[pontos.length - 1];
+            return (
+              <Circle
+                key={`m${grad}`}
+                cx={ultimo.x}
+                cy={ultimo.y}
+                r={5}
+                fill={cor}
+                stroke={tema.superficie}
+                strokeWidth={2}
+              />
+            );
+          })}
+        </Svg>
+        <View style={{ height: 16, marginTop: 6 }}>
+          {rotulosDoEixo(meses).map((r) => (
+            <Text
+              key={r.mes}
+              numberOfLines={1}
+              style={{
+                position: "absolute",
+                top: 0,
+                width: LARGURA_ROTULO,
+                // O primeiro encosta à esquerda, o último à direita e os do meio ficam centrados.
+                ...(r.posicao === 0
+                  ? { left: 0, textAlign: "left" }
+                  : r.posicao === 1
+                    ? { right: 0, textAlign: "right" }
+                    : { left: r.posicao * largura - LARGURA_ROTULO / 2, textAlign: "center" }),
+                fontSize: letra.micro,
+                color: tema.textoSuave,
+              }}
+            >
+              {r.rotulo}
+            </Text>
+          ))}
+        </View>
+      </View>
+    </View>
+  );
+}

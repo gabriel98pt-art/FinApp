@@ -1,0 +1,321 @@
+// Análise (P7a, SÓ LEITURA): porte de `pages/Analise.tsx`. Para o mês do cabeçalho: o anel da taxa de
+// poupança, receitas vs despesas, o mês contra a sua média, o gasto por semana, as categorias mês a
+// mês e os maiores gastos. Os números vêm todos de `analisarMes` e os textos de `textosAnalise`
+// (nada de cálculo novo aqui); o período (3, 6 ou 12 meses) é estado do ecrã, como na web. Nada grava.
+// No modo discreto os valores mostram `••••` (a web desfoca) e o leitor de ecrã diz «valor oculto»;
+// as formas dos gráficos desenham-se na mesma, porque só mostram proporções.
+import { useMemo, useState, type ReactNode } from "react";
+import { Text, View, type TextStyle } from "react-native";
+import { ChartColumn } from "lucide-react-native";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import {
+  useDespesasFixasStore,
+  useDespesasStore,
+  useReceitasStore,
+  useTransferenciasStore,
+} from "@partilhado/stores/lancamentosStore";
+import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
+import { useParcelasStore } from "@partilhado/stores/parcelasStore";
+import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
+import {
+  analisarMes,
+  PERIODOS_ANALISE,
+  type Comparacao,
+  type PeriodoAnalise,
+  type Variacao,
+} from "@partilhado/utils/analise/analise";
+import {
+  apoioDasCategorias,
+  apoioDasLinhas,
+  apoioDasSemanas,
+  fraseDaTaxa,
+  notaDaMediaDaTaxa,
+  subDaComparacao,
+  subDoMaiorGasto,
+  textoDoChip,
+  tituloVsMedia,
+} from "@partilhado/utils/analise/textosAnalise";
+import { hojeIso, mesAtual } from "@partilhado/utils/lancamentos/calculos";
+import AvisoDados from "../componentes/AvisoDados";
+import { numeros } from "../componentes/base";
+import BarrasSemana from "../componentes/analise/BarrasSemana";
+import AnelTaxa from "../componentes/analise/AnelTaxa";
+import GraficoLinhas from "../componentes/analise/GraficoLinhas";
+import MiniBarras from "../componentes/analise/MiniBarras";
+import ChipVariacao from "../componentes/ChipVariacao";
+import EstadoVazio from "../componentes/EstadoVazio";
+import IconeLinha from "../componentes/IconeLinha";
+import Pagina from "../componentes/Pagina";
+import QuadroResumo from "../componentes/QuadroResumo";
+import Segmentado from "../componentes/Segmentado";
+import { espaco, letra, useTema } from "../tema";
+import CartaoAnalise from "./analise/CartaoAnalise";
+import { formatadoresDaAnalise } from "./analise/formatadores";
+
+const OPCOES_PERIODO = PERIODOS_ANALISE.map((p) => ({ valor: String(p), rotulo: `${p} meses` }));
+
+/** Um texto com um valor dentro: no modo discreto o ecrã mostra as bolinhas e o leitor de ecrã diz a
+ *  versão `lido` («valor oculto»). */
+function TextoComValor({
+  visivel,
+  lido,
+  style,
+}: {
+  visivel: string;
+  lido: string;
+  style: TextStyle;
+}) {
+  return (
+    <Text accessibilityLabel={lido !== visivel ? lido : undefined} style={style}>
+      {visivel}
+    </Text>
+  );
+}
+
+/** Uma linha das listas dos cartões: altura mínima 54, fio fino entre linhas. */
+function Linha({ primeira, children }: { primeira: boolean; children: ReactNode }) {
+  const tema = useTema();
+  return (
+    <View
+      style={{
+        minHeight: 54,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        borderTopWidth: primeira ? 0 : 1,
+        borderTopColor: tema.separador,
+      }}
+    >
+      {children}
+    </View>
+  );
+}
+
+export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
+  const tema = useTema();
+  const cfg = useCfgStore((s) => s.cfg);
+  const moeda = cfg.currency;
+  const discreto = cfg.modoDiscreto;
+  const mes = useMesVisivelStore((s) => s.mes);
+  const receitas = useReceitasStore((s) => s.itens);
+  const despesasCorrentes = useDespesasStore((s) => s.itens);
+  const despesasFixas = useDespesasFixasStore((s) => s.itens);
+  const transferencias = useTransferenciasStore((s) => s.itens);
+  const parcelas = useParcelasStore((s) => s.itens);
+  const veiculo = useVeiculoStore((s) => s.dados);
+  // Como em Despesas e Receitas, a vista (aqui o período) é estado do ecrã.
+  const [periodo, setPeriodo] = useState<PeriodoAnalise>(6);
+
+  // Um total incompleto lê-se como um total certo: o Início avisa quando um domínio não sincronizou
+  // e esta página soma os mesmos cinco.
+  const erroDados = [
+    useReceitasStore((s) => s.erro),
+    useDespesasStore((s) => s.erro),
+    useDespesasFixasStore((s) => s.erro),
+    useParcelasStore((s) => s.erro),
+    useVeiculoStore((s) => s.erro),
+  ].some(Boolean);
+
+  const a = useMemo(
+    () =>
+      analisarMes(
+        { receitas, despesasCorrentes, despesasFixas, parcelas, transferencias, veiculo },
+        { diaInicioSemana: cfg.diaInicioSemana },
+        mes,
+        mesAtual(),
+        hojeIso(),
+        periodo,
+      ),
+    [
+      receitas,
+      despesasCorrentes,
+      despesasFixas,
+      parcelas,
+      transferencias,
+      veiculo,
+      cfg.diaInicioSemana,
+      mes,
+      periodo,
+    ],
+  );
+
+  const { inteiro, exato, lidoInteiro, lidoExato } = formatadoresDaAnalise(moeda, discreto);
+
+  const seletor = (
+    <Segmentado
+      opcoes={OPCOES_PERIODO}
+      valor={String(periodo)}
+      aoMudar={(v) => setPeriodo(Number(v) as PeriodoAnalise)}
+      rotulo="Período da análise"
+    />
+  );
+
+  // A variação em ▲/▼: percentagem, ou a diferença em euros quando a base é pequena ou o sinal
+  // mudou (ver `Variacao`). Em euros, o modo discreto esconde o valor.
+  const chip = (v: Variacao) => (
+    <ChipVariacao
+      sentido={v.sentido}
+      texto={textoDoChip(v, inteiro)}
+      textoLido={textoDoChip(v, lidoInteiro)}
+      pior={v.pior}
+    />
+  );
+
+  const nome = { fontSize: letra.titulo, fontWeight: "500", color: tema.texto } as const;
+  const sub = { fontSize: letra.rotulo, color: tema.textoSuave, ...numeros } as const;
+  const valor = {
+    fontSize: letra.titulo,
+    fontWeight: "600",
+    color: tema.texto,
+    ...numeros,
+  } as const;
+
+  function linhaComparacao(titulo: string, c: Comparacao, primeira: boolean) {
+    return (
+      <Linha key={titulo} primeira={primeira}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text numberOfLines={1} style={nome}>
+            {titulo}
+          </Text>
+          <TextoComValor
+            visivel={subDaComparacao(c, inteiro)}
+            lido={subDaComparacao(c, lidoInteiro)}
+            style={{ ...sub, marginTop: 1 }}
+          />
+        </View>
+        <View style={{ alignItems: "flex-end", gap: 3, paddingVertical: 6 }}>
+          <TextoComValor visivel={inteiro(c.atual)} lido={lidoInteiro(c.atual)} style={valor} />
+          {chip(c)}
+        </View>
+      </Linha>
+    );
+  }
+
+  const aviso = erroDados ? <AvisoDados mensagem="Alguns dados não sincronizaram" /> : null;
+
+  if (a.vazio) {
+    return (
+      <Pagina titulo="Análise" acao={seletor} style={{ paddingBottom: recuo }}>
+        {aviso}
+        <EstadoVazio
+          Icone={ChartColumn}
+          mensagem="Ainda não há dados para analisar"
+          sub="Registe receitas e despesas e a Análise compara cada mês com os anteriores."
+        />
+      </Pagina>
+    );
+  }
+
+  const nMeses = a.meses.length;
+  const t = a.taxa;
+  const apoioSemanas = apoioDasSemanas(a.semanas.media, inteiro);
+  const textoSobreDestaque = { color: tema.sobreDegrade } as const;
+
+  return (
+    <Pagina titulo="Análise" acao={seletor} style={{ paddingBottom: recuo }}>
+      {aviso}
+      <QuadroResumo rotulo="Taxa de poupança" destaque>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 16, marginTop: 12 }}>
+          <AnelTaxa pct={t.atual} />
+          <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+            <TextoComValor
+              visivel={fraseDaTaxa(t, inteiro)}
+              lido={fraseDaTaxa(t, lidoInteiro)}
+              style={{
+                ...textoSobreDestaque,
+                fontSize: letra.titulo,
+                fontWeight: "600",
+                ...numeros,
+              }}
+            />
+            {t.media !== null && (
+              <Text style={{ ...textoSobreDestaque, fontSize: letra.rotulo }}>
+                {notaDaMediaDaTaxa(t.media, nMeses)}
+              </Text>
+            )}
+          </View>
+        </View>
+      </QuadroResumo>
+
+      {nMeses >= 2 && (
+        <CartaoAnalise titulo="Receitas vs despesas" apoio={apoioDasLinhas(nMeses)}>
+          <GraficoLinhas meses={a.meses} formatar={lidoInteiro} />
+        </CartaoAnalise>
+      )}
+
+      {a.mesesNaMedia > 0 && (
+        <CartaoAnalise titulo={tituloVsMedia(mes)}>
+          <View style={{ marginTop: 6 }}>
+            {linhaComparacao("Despesas", a.vsMedia.despesas, true)}
+            {linhaComparacao("Receitas", a.vsMedia.receitas, false)}
+            {linhaComparacao("Sobra", a.vsMedia.sobra, false)}
+          </View>
+        </CartaoAnalise>
+      )}
+
+      <CartaoAnalise
+        titulo="Gasto por semana"
+        apoio={apoioSemanas}
+        apoioLido={apoioDasSemanas(a.semanas.media, lidoInteiro) ?? undefined}
+      >
+        <BarrasSemana barras={a.semanas.barras} formatar={lidoInteiro} />
+        <View style={{ height: espaco.medio }} />
+      </CartaoAnalise>
+
+      {a.categorias.length > 0 && (
+        <CartaoAnalise titulo="Categorias mês a mês" apoio={apoioDasCategorias(nMeses)}>
+          <View style={{ marginTop: 6 }}>
+            {a.categorias.map((c, i) => (
+              <Linha key={c.categoria} primeira={i === 0}>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text numberOfLines={1} style={nome}>
+                    {c.categoria}
+                  </Text>
+                  <TextoComValor
+                    visivel={exato(c.atual)}
+                    lido={lidoExato(c.atual)}
+                    style={{ ...sub, marginTop: 1 }}
+                  />
+                </View>
+                <MiniBarras serie={c.serie} />
+                <View style={{ width: 72, alignItems: "flex-end" }}>{chip(c)}</View>
+              </Linha>
+            ))}
+          </View>
+        </CartaoAnalise>
+      )}
+
+      {a.maioresGastos.length > 0 && (
+        <CartaoAnalise titulo="Maiores gastos do mês">
+          <View style={{ marginTop: 6 }}>
+            {a.maioresGastos.map((g, i) => (
+              <Linha key={g.chave} primeira={i === 0}>
+                <IconeLinha categoria={g.categoria} entrada={false} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text numberOfLines={1} style={nome}>
+                    {g.titulo}
+                  </Text>
+                  <Text style={{ ...sub, marginTop: 1 }}>{subDoMaiorGasto(g)}</Text>
+                </View>
+                <TextoComValor visivel={exato(g.valor)} lido={lidoExato(g.valor)} style={valor} />
+              </Linha>
+            ))}
+          </View>
+        </CartaoAnalise>
+      )}
+
+      {nMeses < 2 && (
+        <Text
+          style={{
+            fontSize: letra.corpo,
+            color: tema.textoSuave,
+            textAlign: "center",
+            paddingHorizontal: espaco.medio,
+          }}
+        >
+          Com mais um mês de histórico aparecem aqui o gráfico e as comparações com a sua média.
+        </Text>
+      )}
+    </Pagina>
+  );
+}

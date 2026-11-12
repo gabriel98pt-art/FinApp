@@ -2,8 +2,8 @@ import { Hourglass } from "lucide-react-native";
 import EstadoVazio from "../componentes/EstadoVazio";
 import Pagina from "../componentes/Pagina";
 
-/** Um ecrã de uma fase futura: o título e um aviso claro, sem inventar nada. Análise, Veículo
- *  e TVDE entram nas fases P7 e P8 (Cartões já entrou na P5a). */
+/** Um ecrã de uma fase futura: o título e um aviso claro, sem inventar nada. Veículo
+ *  e TVDE entram na fase P8 (Cartões já entrou na P5a e a Análise na P7a). */
 export default function EcraEmBreve({ titulo, recuo = 0 }: { titulo: string; recuo?: number }) {
   return (
     <Pagina titulo={titulo} style={{ paddingBottom: recuo }}>
