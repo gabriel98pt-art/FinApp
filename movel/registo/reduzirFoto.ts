@@ -43,6 +43,41 @@ function falhaAoLer(uid: string, e: unknown): ErroDeFoto {
   return new ErroDeFoto(MSG_IMAGEM_ILEGIVEL);
 }
 
+/** Recorta o quadrado do meio de uma imagem já escolhida, reduz para `LADO_FOTO` e escolhe a melhor
+ *  qualidade JPEG que cabe. Lança `ErroDeFoto` com a frase para mostrar. Separada do seletor para o
+ *  seletor (que só uma pessoa a tocar consegue usar) e a redução se poderem provar à parte. */
+export async function reduzirImagemEscolhida(
+  uid: string,
+  imagem: Pick<ImagePicker.ImagePickerAsset, "uri" | "width" | "height" | "fileSize">,
+): Promise<string> {
+  if (typeof imagem.fileSize === "number" && imagem.fileSize > ORIGEM_MAX_BYTES) {
+    throw new ErroDeFoto(MSG_IMAGEM_GRANDE);
+  }
+  let url: string | null;
+  try {
+    const { sx, sy, lado } = recorteQuadrado(imagem.width, imagem.height);
+    // Inteiros: o recorte nativo não aceita meios pixéis (a web desenha com fração).
+    const reduzida = await ImageManipulator.manipulate(imagem.uri)
+      .crop({ originX: Math.floor(sx), originY: Math.floor(sy), width: lado, height: lado })
+      .resize({ width: LADO_FOTO, height: LADO_FOTO })
+      .renderAsync();
+    url = await comprimirAteCaber(
+      async (compress) => {
+        const r = await reduzida.saveAsync({ format: SaveFormat.JPEG, compress, base64: true });
+        if (!r.base64) throw new Error("sem base64");
+        // Sem quebras de linha, que `fotoValida` não aceita (alguns sistemas partem o base64).
+        return `data:image/jpeg;base64,${r.base64.replace(/\s/g, "")}`;
+      },
+      QUALIDADES,
+      FOTO_MAX_BYTES,
+    );
+  } catch (e) {
+    throw falhaAoLer(uid, e);
+  }
+  if (!url || !fotoValida(url)) throw new ErroDeFoto(MSG_IMAGEM_PESADA);
+  return url;
+}
+
 /** Abre a galeria, recorta e reduz. Devolve o data URL JPEG pronto a guardar, ou `null` se a pessoa
  *  cancelou (sem aviso). Lança `ErroDeFoto` com a frase para mostrar. */
 export async function escolherEReduzirFoto(uid: string): Promise<string | null> {
@@ -59,32 +94,5 @@ export async function escolherEReduzirFoto(uid: string): Promise<string | null> 
   } catch (e) {
     throw falhaAoLer(uid, e);
   }
-  if (!asset) return null;
-  if (typeof asset.fileSize === "number" && asset.fileSize > ORIGEM_MAX_BYTES) {
-    throw new ErroDeFoto(MSG_IMAGEM_GRANDE);
-  }
-
-  let url: string | null;
-  try {
-    const { sx, sy, lado } = recorteQuadrado(asset.width, asset.height);
-    // Inteiros: o recorte nativo não aceita meios pixéis (a web desenha com fração).
-    const imagem = await ImageManipulator.manipulate(asset.uri)
-      .crop({ originX: Math.floor(sx), originY: Math.floor(sy), width: lado, height: lado })
-      .resize({ width: LADO_FOTO, height: LADO_FOTO })
-      .renderAsync();
-    url = await comprimirAteCaber(
-      async (compress) => {
-        const r = await imagem.saveAsync({ format: SaveFormat.JPEG, compress, base64: true });
-        if (!r.base64) throw new Error("sem base64");
-        // Sem quebras de linha, que `fotoValida` não aceita (alguns sistemas partem o base64).
-        return `data:image/jpeg;base64,${r.base64.replace(/\s/g, "")}`;
-      },
-      QUALIDADES,
-      FOTO_MAX_BYTES,
-    );
-  } catch (e) {
-    throw falhaAoLer(uid, e);
-  }
-  if (!url || !fotoValida(url)) throw new ErroDeFoto(MSG_IMAGEM_PESADA);
-  return url;
+  return asset ? reduzirImagemEscolhida(uid, asset) : null;
 }
