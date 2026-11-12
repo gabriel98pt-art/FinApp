@@ -2,7 +2,7 @@ Escrito a partir da leitura do código. Se divergir do código, vale o código: 
 
 # Componentes (`src/components/`)
 
-A app nativa tem os seus próprios componentes base em `movel/componentes/`, descritos em [movel.md](movel.md). Este ficheiro é só da web.
+A app nativa tem os seus próprios componentes base em `movel/componentes/`, descritos em [movel.md](movel.md) (por exemplo, o `SeletorCor` nativo, com `cores?` e `corDeFundo`, está em «Personalização» e «Categorias de despesa e fontes de receita»). Este ficheiro é só da web.
 
 Cada componente tem `.module.css` e, em geral, `.test.tsx`. Todos exportam `default` (os extras estão indicados). Convenção de nomes das props: `aberta`, `aoFechar`, `aoMudar`, `aoEditar`, `aoExcluir`, `nivel`, `rotulo`. `nivel` é a posição na pilha de folhas (0 = a primeira; folhas abertas por cima de outra usam 1 ou mais).
 
