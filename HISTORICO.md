@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P8f, registar a receita da semana TVDE nas finanças)
+
+- No menu de cada semana do TVDE passou a haver «Registar receita» (se a semana ainda não foi lançada) ou «Desfazer lançamento» (se já foi), entre Editar e Apagar, como na web. Registar pergunta «Registar € 191,20 como receita nas finanças?» com a semana e as datas; desfazer não pergunta. A receita e a marca de «lançada» gravam-se juntas, numa só escrita.
+- Só se regista ou desfaz com rede. Sem rede a app diz-o e não grava nada: assim duas pessoas ou dois aparelhos nunca lançam a mesma semana duas vezes, nem um desfazer atrasado apaga um lançamento novo. Se o servidor demorar mais de 15 segundos, a app avisa e não deixa fazer outro pedido até haver resposta.
+- Uma semana cuja receita arredonda a 0 ou menos não se regista («Esta semana não tem receita para registar.»). A web ainda a lança; fica para o Gabriel decidir se se alinha (pergunta 41).
+- Editar uma semana já registada nas finanças não muda a receita registada, e a folha agora diz-o: «A receita já registada não muda: desfaça e registe de novo.».
+- Na web quase nada mudou: o registo e o desfazer passaram a pedir a rede antes de gravar (na web não faz nada), e gravam do mesmo modo de sempre.
+- Provado com conta inventada e valores escritos à mão, iguais na lógica, na web e na app (frações de cêntimo incluídas, e a receita 0, -0,5, -1,5 e -12,5), com os casos sem rede, e no simulador com a conta de teste (com rede e sem rede, em claro e em escuro). A conta de teste ficou igual ao início.
+
 ## 12/11/2026 (app nativa: correções da revisão da P8e)
 
 - Apagar uma semana do TVDE com os dados ainda por carregar (ou com erro) deixou de dizer «Esta semana já não existe.»: diz que falta sincronizar, como o resto do ecrã.
