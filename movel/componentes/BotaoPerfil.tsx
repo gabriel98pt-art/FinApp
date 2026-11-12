@@ -1,6 +1,7 @@
 // O perfil no canto do cabeçalho (porte de `layout/BotaoPerfil.tsx` e da parte de leitura de
 // `pages/conta/FolhaConta.tsx`): a foto ou as iniciais e uma folha «Minha conta» com o nome, o
-// e-mail e «Sair». Mudar foto, nome ou senha e apagar a conta ficam para as Definições (P9).
+// e-mail e «Sair». Mudar foto, nome ou senha e apagar a conta ficam para uma sub-fase seguinte da
+// P9 (a P9a só trouxe as definições gerais: módulos, modo discreto, tema, moeda e início da semana).
 // Antes de sair avisa se há registos por enviar: ficam guardados e seguem quando voltar a entrar
 // nesta conta.
 import { useRef, useState } from "react";

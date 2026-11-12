@@ -1,7 +1,7 @@
 // O cabeçalho da app (porte de `layout/Header.tsx`): o perfil à esquerda (ou «Voltar» nas
 // sub-páginas), o seletor de mês ao centro nos ecrãs que navegam por mês, e o sino à direita. O
-// olho do modo discreto só chega quando houver gravação (P9): o modo discreto da conta já se
-// respeita nos valores.
+// olho do modo discreto ainda não está montado aqui: o modo discreto liga-se e desliga-se em
+// Definições › Geral (P9a, grava a configuração) e já se respeita nos valores.
 import { Pressable, Text, View } from "react-native";
 import { ChevronLeft } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

@@ -1,0 +1,54 @@
+import { Pressable, Switch, Text, View } from "react-native";
+import { altura, espaco, letra, useTema } from "../tema";
+
+/** Linha de Definições com um interruptor (porte de `SettingsSwitchRow`). Usa o `Switch` do React
+ *  Native, que serve iOS e Android. A linha toda é o alvo de toque (≥ 44, como na web, em que o
+ *  toque em qualquer ponto alterna) e chega ao leitor de ecrã como UM interruptor com o título e o
+ *  estado; o `Switch` é só o desenho.
+ *
+ *  `aoAlternar` NÃO recebe o valor novo: quem chama grava o contrário do que a CONFIGURAÇÃO tem
+ *  nesse instante, não do que o ecrã mostra (ver `registo/registarDefinicoes.ts`). `desativado`
+ *  enquanto um pedido corre: um segundo toque não pede outra vez. */
+export default function LinhaInterruptor({
+  titulo,
+  ligado,
+  aoAlternar,
+  desativado = false,
+}: {
+  titulo: string;
+  ligado: boolean;
+  aoAlternar: () => void;
+  desativado?: boolean;
+}) {
+  const tema = useTema();
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={titulo}
+      accessibilityState={{ checked: ligado, disabled: desativado }}
+      disabled={desativado}
+      onPress={() => aoAlternar()}
+      style={{
+        minHeight: altura.linhaLista,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: espaco.bloco,
+        paddingVertical: espaco.medio,
+        opacity: desativado ? 0.5 : 1,
+      }}
+    >
+      <Text style={{ flex: 1, color: tema.texto, fontSize: letra.titulo, fontWeight: "500" }}>
+        {titulo}
+      </Text>
+      {/* O toque é da linha; o Switch só desenha (não é um segundo alvo para o leitor de ecrã). */}
+      <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants">
+        <Switch
+          value={ligado}
+          disabled={desativado}
+          trackColor={{ false: tema.superficie3, true: tema.destaque }}
+          ios_backgroundColor={tema.superficie3}
+        />
+      </View>
+    </Pressable>
+  );
+}

@@ -1,0 +1,38 @@
+import { fireEvent, render, screen } from "@testing-library/react-native";
+import LinhaInterruptor from "./LinhaInterruptor";
+
+describe("LinhaInterruptor", () => {
+  it("é UM interruptor para o leitor de ecrã, com o título e o estado", async () => {
+    await render(<LinhaInterruptor titulo="Módulo TVDE" ligado aoAlternar={() => {}} />);
+    const linha = screen.getByRole("switch", { name: "Módulo TVDE" });
+    expect(linha.props.accessibilityState).toMatchObject({ checked: true, disabled: false });
+    // Só a linha é interruptor: o Switch do sistema é desenho.
+    expect(screen.getAllByRole("switch")).toHaveLength(1);
+  });
+
+  it("tocar na linha alterna, sem dizer o valor novo (quem chama lê a configuração)", async () => {
+    const aoAlternar = jest.fn();
+    await render(
+      <LinhaInterruptor titulo="Modo discreto" ligado={false} aoAlternar={aoAlternar} />,
+    );
+    await fireEvent.press(screen.getByRole("switch", { name: "Modo discreto" }));
+    expect(aoAlternar).toHaveBeenCalledTimes(1);
+    expect(aoAlternar).toHaveBeenCalledWith();
+  });
+
+  it("desativado: não alterna e diz que está desativado", async () => {
+    const aoAlternar = jest.fn();
+    await render(
+      <LinhaInterruptor titulo="Módulo TVDE" ligado={false} desativado aoAlternar={aoAlternar} />,
+    );
+    const linha = screen.getByRole("switch", { name: "Módulo TVDE" });
+    expect(linha.props.accessibilityState).toMatchObject({ disabled: true });
+    await fireEvent.press(linha);
+    expect(aoAlternar).not.toHaveBeenCalled();
+  });
+
+  it("o alvo tem pelo menos 44 de altura", async () => {
+    await render(<LinhaInterruptor titulo="Módulo TVDE" ligado={false} aoAlternar={() => {}} />);
+    expect(screen.getByRole("switch", { name: "Módulo TVDE" })).toHaveStyle({ minHeight: 56 });
+  });
+});

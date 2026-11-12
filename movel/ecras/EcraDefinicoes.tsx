@@ -1,15 +1,33 @@
-// Definições (P3): por agora só a porta da Caixa de saída (a quarentena tem de se ver FORA do modo
-// de desenvolvimento) e, na variante development, as ferramentas de prova. O resto das Definições
-// (backup, aparência, contas e cartões...) chega com a P9.
-import { Pressable, Text, View } from "react-native";
+// Definições. P3: a porta da Caixa de saída (a quarentena tem de se ver FORA do modo de
+// desenvolvimento) e, na variante development, as ferramentas de prova. P9a: Geral (Módulo TVDE,
+// Modo discreto, Veículo), Aparência (Tema) e Registo (Moeda da conta, Início da semana). O resto
+// (cores, categorias, contas, backup, conta) chega nas sub-fases seguintes da P9.
+import { useState } from "react";
+import { Text, View } from "react-native";
 import Constants from "expo-constants";
-import { ChevronRight, Inbox } from "lucide-react-native";
+import { Inbox } from "lucide-react-native";
+import { rotuloTipoVeiculo } from "@partilhado/constants/veiculoPadrao";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { useThemeStore } from "@partilhado/stores/themeStore";
+import type { Theme } from "@partilhado/types";
+import { DIAS_SEMANA_NOMES, MOEDAS, OPCOES_TEMA } from "@partilhado/utils/dados/montarDefinicoes";
 import Botao from "../componentes/Botao";
-import { estiloVidro } from "../componentes/base";
+import LinhaDefinicao from "../componentes/LinhaDefinicao";
+import LinhaInterruptor from "../componentes/LinhaInterruptor";
 import Pagina from "../componentes/Pagina";
+import Seletor from "../componentes/Seletor";
 import { irPara } from "../navegacao/irPara";
+import {
+  alternarModoDiscreto,
+  alternarModuloTvde,
+  mudarInicioSemana,
+  mudarMoeda,
+} from "../registo/registarDefinicoes";
 import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
-import { espaco, letra, raio, useTema } from "../tema";
+import { espaco, letra, useTema } from "../tema";
+import FolhaVeiculo from "./definicoes/FolhaVeiculo";
+import SecaoDefinicoes from "./definicoes/SecaoDefinicoes";
+import { useAlteracao } from "./definicoes/useAlteracao";
 
 /** A frase de estado da caixa de saída, no resumo da linha das Definições. */
 export function resumoDaCaixa(pendentes: number, recusados: number): string {
@@ -20,48 +38,99 @@ export function resumoDaCaixa(pendentes: number, recusados: number): string {
   return partes.join(" · ");
 }
 
+const OPCOES_INICIO_SEMANA = DIAS_SEMANA_NOMES.map((_, i) => String(i));
+
 export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
   const tema = useTema();
   const { pendentes, quarentena } = useCaixaDeSaida();
+  const cfg = useCfgStore((s) => s.cfg);
+  // O tema é só do aparelho: não grava nada na conta.
+  const temaEscolhido = useThemeStore((s) => s.theme);
+  const definirTema = useThemeStore((s) => s.definirTema);
+  const [veiculoAberto, setVeiculoAberto] = useState(false);
+  // Um pedido de cada vez por controlo.
+  const tvde = useAlteracao();
+  const discreto = useAlteracao();
+  const moeda = useAlteracao();
+  const semana = useAlteracao();
   const emDesenvolvimento = Constants.expoConfig?.extra?.variante === "development";
   return (
     <Pagina titulo="Definições" style={{ paddingBottom: recuo }}>
-      <View style={[estiloVidro(tema), { paddingHorizontal: espaco.margem }]}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Caixa de saída, ${resumoDaCaixa(pendentes, quarentena.length)}`}
-          onPress={() => irPara("caixa")}
-          style={({ pressed }) => ({
-            minHeight: 54,
-            flexDirection: "row",
-            alignItems: "center",
-            gap: espaco.bloco,
-            opacity: pressed ? 0.6 : 1,
-          })}
-        >
-          <View
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: raio.pequeno,
-              backgroundColor: tema.superficie2,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Inbox size={17} strokeWidth={1.75} color={tema.textoSuave} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "500" }}>
-              Caixa de saída
-            </Text>
-            <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
-              {resumoDaCaixa(pendentes, quarentena.length)}
-            </Text>
-          </View>
-          <ChevronRight size={15} strokeWidth={2} color={tema.textoSuave} />
-        </Pressable>
-      </View>
+      <SecaoDefinicoes titulo="Geral">
+        <LinhaInterruptor
+          titulo="Módulo TVDE"
+          ligado={cfg.showTvde}
+          desativado={tvde.emCurso}
+          aoAlternar={() => void tvde.alterar((uid) => alternarModuloTvde(uid))}
+        />
+        <LinhaInterruptor
+          titulo="Modo discreto"
+          ligado={cfg.modoDiscreto}
+          desativado={discreto.emCurso}
+          aoAlternar={() => void discreto.alterar((uid) => alternarModoDiscreto(uid))}
+        />
+        <LinhaDefinicao
+          titulo="Veículo"
+          valor={rotuloTipoVeiculo(cfg.tipoVeiculo)}
+          aoTocar={() => setVeiculoAberto(true)}
+        />
+      </SecaoDefinicoes>
+
+      <SecaoDefinicoes titulo="Aparência">
+        <LinhaDefinicao
+          titulo="Tema"
+          controlo={
+            <Seletor
+              variante="inline"
+              rotulo="Tema"
+              valor={temaEscolhido}
+              opcoes={OPCOES_TEMA.map((t) => t.valor)}
+              rotuloOpcao={(v) => OPCOES_TEMA.find((t) => t.valor === v)?.rotulo ?? v}
+              aoMudar={(v) => definirTema(v as Theme)}
+            />
+          }
+        />
+      </SecaoDefinicoes>
+
+      <SecaoDefinicoes titulo="Registo">
+        <LinhaDefinicao
+          titulo="Moeda da conta"
+          controlo={
+            <Seletor
+              variante="inline"
+              rotulo="Moeda da conta"
+              valor={cfg.currency}
+              opcoes={MOEDAS.map((m) => m.valor)}
+              rotuloOpcao={(v) => MOEDAS.find((m) => m.valor === v)?.rotulo ?? v}
+              aoMudar={(v) => void moeda.alterar((uid) => mudarMoeda(uid, v))}
+              desativado={moeda.emCurso}
+            />
+          }
+        />
+        <LinhaDefinicao
+          titulo="Início da semana"
+          controlo={
+            <Seletor
+              variante="inline"
+              rotulo="Início da semana"
+              valor={String(cfg.diaInicioSemana)}
+              opcoes={OPCOES_INICIO_SEMANA}
+              rotuloOpcao={(v) => DIAS_SEMANA_NOMES[Number(v)] ?? v}
+              aoMudar={(v) => void semana.alterar((uid) => mudarInicioSemana(uid, v))}
+              desativado={semana.emCurso}
+            />
+          }
+        />
+      </SecaoDefinicoes>
+
+      <SecaoDefinicoes titulo="Dados">
+        <LinhaDefinicao
+          titulo="Caixa de saída"
+          descricao={resumoDaCaixa(pendentes, quarentena.length)}
+          Icone={Inbox}
+          aoTocar={() => irPara("caixa")}
+        />
+      </SecaoDefinicoes>
 
       {emDesenvolvimento && (
         <View style={{ gap: espaco.medio }}>
@@ -76,6 +145,8 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
           </Botao>
         </View>
       )}
+
+      <FolhaVeiculo aberta={veiculoAberto} aoFechar={() => setVeiculoAberto(false)} />
     </Pagina>
   );
 }

@@ -1,0 +1,47 @@
+import { fireEvent, render, screen } from "@testing-library/react-native";
+import { Text } from "react-native";
+import { Inbox } from "lucide-react-native";
+import LinhaDefinicao from "./LinhaDefinicao";
+
+describe("LinhaDefinicao", () => {
+  it("tocável: um botão com «título, valor», que toca e mostra o valor", async () => {
+    const aoTocar = jest.fn();
+    await render(<LinhaDefinicao titulo="Veículo" valor="Elétrico" aoTocar={aoTocar} />);
+    const linha = screen.getByRole("button", { name: "Veículo, Elétrico" });
+    expect(screen.getByText("Elétrico")).toBeTruthy();
+    await fireEvent.press(linha);
+    expect(aoTocar).toHaveBeenCalledTimes(1);
+  });
+
+  it("a descrição vai para o nome acessível quando não há valor", async () => {
+    await render(
+      <LinhaDefinicao
+        titulo="Caixa de saída"
+        descricao="Tudo enviado"
+        Icone={Inbox}
+        aoTocar={() => {}}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Caixa de saída, Tudo enviado" })).toBeTruthy();
+    expect(screen.getByText("Tudo enviado")).toBeTruthy();
+  });
+
+  it("sem valor nem descrição o nome é só o título", async () => {
+    await render(<LinhaDefinicao titulo="Backup" aoTocar={() => {}} />);
+    expect(screen.getByRole("button", { name: "Backup" })).toBeTruthy();
+  });
+
+  it("tem pelo menos 44 de altura", async () => {
+    await render(<LinhaDefinicao titulo="Backup" aoTocar={() => {}} />);
+    const altura = screen.getByRole("button", { name: "Backup" }).props.style;
+    const estilo = Array.isArray(altura) ? Object.assign({}, ...altura) : altura;
+    expect(estilo.minHeight).toBeGreaterThanOrEqual(44);
+  });
+
+  it("com um controlo não é um botão: mostra o controlo à direita e o título", async () => {
+    await render(<LinhaDefinicao titulo="Tema" controlo={<Text>escolha</Text>} />);
+    expect(screen.getByText("Tema")).toBeTruthy();
+    expect(screen.getByText("escolha")).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+});

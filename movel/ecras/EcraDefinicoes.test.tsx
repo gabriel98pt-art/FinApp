@@ -61,6 +61,6 @@ describe("EcraDefinicoes", () => {
 
   it("a linha da caixa tem pelo menos 44 de altura", async () => {
     await render(<EcraDefinicoes />);
-    expect(screen.getByLabelText(/^Caixa de saída/)).toHaveStyle({ minHeight: 54 });
+    expect(screen.getByLabelText(/^Caixa de saída/)).toHaveStyle({ minHeight: 56 });
   });
 });

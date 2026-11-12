@@ -1,0 +1,440 @@
+// A escrita das Definições gerais na app nativa (P9a): Módulo TVDE, Modo discreto, Veículo (módulo e
+// tipo), Moeda da conta, Início da semana e Tema. Os casos são os de
+// `testes/casosDefinicoesGerais.ts` (conta fictícia, pacote e aviso escritos à mão): o pacote que o
+// ecrã grava e o aviso que a pessoa vê têm de ser IGUAIS, byte a byte, aos da web
+// (`pages/DefinicoesGeraisParidade.test.tsx`) e aos que os serviços dão sozinhos
+// (`services/definicoesGerais.test.ts`). Só o ponto de escrita e o servidor são simulados: o serviço
+// de configuração, o limite de espera e a lógica pura partilhada correm a sério.
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
+import { useAuthStore } from "@partilhado/stores/authStore";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { mostrarToast } from "@partilhado/stores/toastStore";
+import { useThemeStore } from "@partilhado/stores/themeStore";
+import { canonico } from "@partilhado/testes/casosParcelasEscrita";
+import {
+  CASOS_DEFINICOES_GERAIS,
+  contaDoCasoDefinicoes,
+  TEMA_INICIAL,
+  VALORES_NUNCA_OFERECIDOS,
+  type CasoDefinicoes,
+} from "@partilhado/testes/casosDefinicoesGerais";
+import { TIPOS_VEICULO } from "@partilhado/constants/veiculoPadrao";
+import { DIAS_SEMANA_NOMES, MOEDAS } from "@partilhado/utils/dados/montarDefinicoes";
+import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
+import {
+  alternarModoDiscreto,
+  alternarModuloTvde,
+  alternarModuloVeiculo,
+  mudarInicioSemana,
+  mudarMoeda,
+  mudarTipoVeiculo,
+} from "../registo/registarDefinicoes";
+import {
+  definirEscalaDeLetra,
+  ESCALA_GRANDE,
+  ESCALA_NORMAL,
+} from "../componentes/escalaDeLetraDeTeste";
+import EcraDefinicoes from "./EcraDefinicoes";
+
+const mockPacotes: Record<string, unknown>[] = [];
+const mockEscrita = { resposta: (): Promise<void> => Promise.resolve(), ligado: true };
+jest.mock("@partilhado/services/outbox", () => ({
+  exigirRede: jest.fn(async () => {}),
+  gravarValor: jest.fn((_uid: string, caminho: string, valor: unknown) => {
+    mockPacotes.push({ [caminho]: valor });
+    return mockEscrita.resposta();
+  }),
+  gravarPatch: jest.fn((_uid: string, patch: Record<string, unknown>, sub = "") => {
+    mockPacotes.push(
+      Object.fromEntries(Object.entries(patch).map(([k, v]) => [sub ? `${sub}/${k}` : k, v])),
+    );
+    return mockEscrita.resposta();
+  }),
+  estaLigado: () => mockEscrita.ligado,
+}));
+// A caixa de saída está ligada (como na nativa): sem isto o limite de espera nem corria.
+jest.mock("../substitutos/plataformaOutbox.native", () => ({
+  armazem: () => ({}),
+  aoRetomar: () => () => {},
+}));
+jest.mock("@partilhado/services/firebase", () => ({
+  db: {},
+  auth: { currentUser: { uid: "A" } },
+}));
+jest.mock("@partilhado/services/authService", () => ({ observarSessao: () => () => {} }));
+jest.mock("firebase/database", () => ({ onValue: jest.fn(), ref: () => ({}), update: jest.fn() }));
+const mockSnapshot = jest.fn();
+jest.mock("@partilhado/stores/historicoStore", () => ({
+  snapshotHistorico: () => mockSnapshot(),
+}));
+const mockRegistarErro = jest.fn(async () => {});
+jest.mock("@partilhado/services/erroService", () => ({
+  registrarErro: (...a: unknown[]) => mockRegistarErro(...(a as [])),
+}));
+jest.mock("@partilhado/stores/toastStore", () => ({ mostrarToast: jest.fn() }));
+jest.mock("../sessao/useCaixaDeSaida", () => ({
+  useCaixaDeSaida: () => ({ uid: "A", pendentes: 0, quarentena: [] }),
+}));
+jest.mock("../navegacao/irPara", () => ({ irPara: jest.fn() }));
+jest.mock("expo-constants", () => ({ __esModule: true, default: { expoConfig: { extra: {} } } }));
+
+// A folha nativa é do sistema; aqui mostra-se o conteúdo quando está aberta, com um `testID` para
+// achar o que está dentro de cada uma.
+const mockTamanhos: Record<string, string | undefined> = {};
+jest.mock("../componentes/BottomSheet", () => {
+  const { View, Text } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: (props: { aberta: boolean; titulo: string; children: unknown; tamanho?: string }) => {
+      mockTamanhos[props.titulo] = props.tamanho;
+      return props.aberta ? (
+        <View testID={`folha:${props.titulo}`}>
+          <Text accessibilityRole="header">{props.titulo}</Text>
+          {props.children as never}
+        </View>
+      ) : null;
+    },
+  };
+});
+
+function carregar(ajuste: Parameters<typeof contaDoCasoDefinicoes>[0] = {}, extra = {}) {
+  useCfgStore.setState({
+    cfg: { ...contaDoCasoDefinicoes(ajuste), ...extra },
+    carregado: true,
+    erro: false,
+  });
+  useAuthStore.setState({ status: "autenticado", sessao: { uid: "A", email: null } });
+}
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockPacotes.length = 0;
+  mockEscrita.resposta = () => Promise.resolve();
+  mockEscrita.ligado = true;
+  useThemeStore.setState({ theme: TEMA_INICIAL });
+});
+
+const folha = (titulo: string) => within(screen.getByTestId(`folha:${titulo}`));
+const rotuloMoeda = (v: string) => MOEDAS.find((m) => m.valor === v)?.rotulo ?? v;
+const rotuloTipo = (v: string) => TIPOS_VEICULO.find((t) => t.valor === v)?.rotulo ?? v;
+const rotuloTema = { light: "Claro", dark: "Escuro", system: "Sistema" } as const;
+const veiculo = () => screen.getByRole("button", { name: /^Veículo, / });
+
+/** Faz no ecrã o que a pessoa faz. */
+async function fazer(c: CasoDefinicoes) {
+  carregar(c.ajuste);
+  await render(<EcraDefinicoes />);
+  const op = c.operacao;
+  // Um valor que o Seletor nunca oferece: o ecrã não o consegue pedir (vai-se direto ao registo).
+  if (c.forcado) return;
+
+  switch (op.tipo) {
+    case "tvde":
+      await fireEvent.press(screen.getByRole("switch", { name: "Módulo TVDE" }));
+      return;
+    case "discreto":
+      await fireEvent.press(screen.getByRole("switch", { name: "Modo discreto" }));
+      return;
+    case "moduloVeiculo":
+      await fireEvent.press(veiculo());
+      await fireEvent.press(folha("Veículo").getByRole("switch", { name: "Módulo Veículo" }));
+      return;
+    case "tipoVeiculo":
+      await fireEvent.press(veiculo());
+      await fireEvent.press(folha("Veículo").getByRole("button", { name: /^Tipo de veículo, / }));
+      await fireEvent.press(
+        folha("Tipo de veículo").getByRole("button", { name: rotuloTipo(op.valor) }),
+      );
+      return;
+    case "moeda":
+      await fireEvent.press(screen.getByRole("button", { name: /^Moeda da conta, / }));
+      await fireEvent.press(
+        folha("Moeda da conta").getByRole("button", { name: rotuloMoeda(op.valor) }),
+      );
+      return;
+    case "inicioSemana":
+      await fireEvent.press(screen.getByRole("button", { name: /^Início da semana, / }));
+      await fireEvent.press(
+        folha("Início da semana").getByRole("button", {
+          name: DIAS_SEMANA_NOMES[Number(op.valor)],
+        }),
+      );
+      return;
+    case "tema":
+      await fireEvent.press(screen.getByRole("button", { name: /^Tema, / }));
+      await fireEvent.press(folha("Tema").getByRole("button", { name: rotuloTema[op.valor] }));
+      return;
+  }
+}
+
+/** Chama o registo com um valor que o ecrã não consegue pedir. */
+function pedirForcado(c: CasoDefinicoes) {
+  const op = c.operacao;
+  if (op.tipo === "moeda") return mudarMoeda("A", op.valor);
+  if (op.tipo === "inicioSemana") return mudarInicioSemana("A", op.valor);
+  if (op.tipo === "tipoVeiculo") return mudarTipoVeiculo("A", op.valor);
+  throw new Error(`Caso forçado sem registo: ${c.nome}`);
+}
+
+describe("EcraDefinicoes: a escrita dá os pacotes e os avisos da web, byte a byte, em cada caso", () => {
+  it.each(CASOS_DEFINICOES_GERAIS.map((c) => [c.nome, c] as const))("%s", async (_nome, c) => {
+    await fazer(c);
+    if ("recusado" in c.esperado) {
+      const r = await pedirForcado(c);
+      expect(r).toEqual({ estado: "invalido", erro: c.esperado.recusado });
+      expect(mockPacotes).toEqual([]);
+      expect(mockSnapshot).not.toHaveBeenCalled();
+      return;
+    }
+    if ("semPacote" in c.esperado) {
+      expect(mockPacotes).toEqual([]);
+      expect(mockSnapshot).not.toHaveBeenCalled();
+      expect(mostrarToast).not.toHaveBeenCalled();
+      // O tema muda no aparelho, não na conta.
+      if (c.esperado.tema) expect(useThemeStore.getState().theme).toBe(c.esperado.tema);
+      return;
+    }
+    const { pacote, aviso } = c.esperado;
+    await waitFor(() => expect(mockPacotes.length).toBe(1));
+    expect(mockPacotes.map(canonico)).toEqual([canonico(pacote)]);
+    // UM valor absoluto. Como na web, `atualizarConfig` não faz ponto de desfazer: as preferências
+    // não entram no histórico.
+    expect(Object.keys(mockPacotes[0])).toHaveLength(1);
+    expect(mockSnapshot).not.toHaveBeenCalled();
+    if (aviso === null) expect(mostrarToast).not.toHaveBeenCalled();
+    else await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith(aviso));
+  });
+});
+
+describe("o ecrã", () => {
+  it("tem as secções Geral, Aparência, Registo e Dados, sem linhas «Em breve»", async () => {
+    carregar();
+    await render(<EcraDefinicoes />);
+    for (const t of ["Geral", "Aparência", "Registo", "Dados"]) {
+      expect(screen.getByRole("header", { name: t })).toBeTruthy();
+    }
+    expect(screen.queryByText(/Em breve/i)).toBeNull();
+    expect(screen.getByRole("switch", { name: "Módulo TVDE" })).toBeTruthy();
+    expect(screen.getByRole("switch", { name: "Modo discreto" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Veículo, Elétrico" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Tema, Escuro" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Moeda da conta, Euro (€)" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Início da semana, Segunda-feira" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Caixa de saída, Tudo enviado" })).toBeTruthy();
+  });
+
+  it("os interruptores dizem o estado e têm alvo de pelo menos 44", async () => {
+    carregar({ showTvde: true });
+    await render(<EcraDefinicoes />);
+    const tvde = screen.getByRole("switch", { name: "Módulo TVDE" });
+    expect(tvde.props.accessibilityState).toMatchObject({ checked: true });
+    expect(tvde).toHaveStyle({ minHeight: 56 });
+    expect(
+      screen.getByRole("switch", { name: "Modo discreto" }).props.accessibilityState,
+    ).toMatchObject({ checked: false });
+  });
+
+  it("mostra o valor que a conta tem (domingo, dólar, híbrido)", async () => {
+    carregar({ diaInicioSemana: 0, currency: "USD", tipoVeiculo: "hibrido" });
+    await render(<EcraDefinicoes />);
+    expect(screen.getByRole("button", { name: "Início da semana, Domingo" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Moeda da conta, Dólar ($)" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Veículo, Híbrido" })).toBeTruthy();
+  });
+
+  it("o interruptor grava o contrário do que a CONFIGURAÇÃO tem agora, não do que o ecrã mostrava", async () => {
+    carregar({ showTvde: false });
+    await render(<EcraDefinicoes />);
+    // Outro aparelho ligou-o entretanto e a store já o sabe.
+    await act(async () => {
+      useCfgStore.setState({ cfg: { ...useCfgStore.getState().cfg, showTvde: true } });
+    });
+    await fireEvent.press(screen.getByRole("switch", { name: "Módulo TVDE" }));
+    await waitFor(() => expect(mockPacotes).toEqual([{ "cfg/showTvde": false }]));
+  });
+
+  it("a folha do Veículo mostra o tipo desligado com o módulo desligado (o tamanho não muda)", async () => {
+    carregar({ showVeiculo: false });
+    await render(<EcraDefinicoes />);
+    await fireEvent.press(veiculo());
+    const tipo = folha("Veículo").getByRole("button", { name: /^Tipo de veículo, / });
+    expect(tipo.props.accessibilityState).toMatchObject({ disabled: true });
+    expect(
+      folha("Veículo").getByRole("switch", { name: "Módulo Veículo" }).props.accessibilityState,
+    ).toMatchObject({ checked: false });
+  });
+
+  it("a folha do Veículo rola com letra muito grande (senão o tipo ficava fora de alcance)", async () => {
+    carregar();
+    await render(<EcraDefinicoes />);
+    await fireEvent.press(veiculo());
+    expect(mockTamanhos["Veículo"]).toBe("conteudo");
+    await definirEscalaDeLetra(ESCALA_GRANDE);
+    expect(mockTamanhos["Veículo"]).toBe("grande");
+    await definirEscalaDeLetra(ESCALA_NORMAL);
+  });
+
+  it("o tema é só do aparelho: não grava nada na conta", async () => {
+    carregar();
+    await render(<EcraDefinicoes />);
+    await fireEvent.press(screen.getByRole("button", { name: /^Tema, / }));
+    await fireEvent.press(folha("Tema").getByRole("button", { name: "Claro" }));
+    expect(useThemeStore.getState().theme).toBe("light");
+    expect(mockPacotes).toEqual([]);
+    expect(mockSnapshot).not.toHaveBeenCalled();
+  });
+
+  it("a Caixa de saída continua a abrir a rota «caixa»", async () => {
+    carregar();
+    await render(<EcraDefinicoes />);
+    await fireEvent.press(screen.getByRole("button", { name: "Caixa de saída, Tudo enviado" }));
+    expect(jest.requireMock("../navegacao/irPara").irPara).toHaveBeenCalledWith("caixa");
+  });
+});
+
+describe("recusas", () => {
+  it("configuração por carregar: não grava e diz porquê", async () => {
+    carregar();
+    await render(<EcraDefinicoes />);
+    await act(async () => useCfgStore.setState({ carregado: false }));
+    await fireEvent.press(screen.getByRole("switch", { name: "Módulo TVDE" }));
+    await waitFor(() =>
+      expect(mostrarToast).toHaveBeenCalledWith(
+        expect.stringMatching(/Alguns valores não sincronizaram/),
+      ),
+    );
+    expect(mockPacotes).toEqual([]);
+  });
+
+  it.each([
+    ["Módulo TVDE", () => alternarModuloTvde("A")],
+    ["Modo discreto", () => alternarModoDiscreto("A")],
+    ["Módulo Veículo", () => alternarModuloVeiculo("A")],
+    ["Moeda", () => mudarMoeda("A", "BRL")],
+    ["Início da semana", () => mudarInicioSemana("A", 0)],
+    ["Tipo de veículo", () => mudarTipoVeiculo("A", "hibrido")],
+  ])("%s com a configuração com erro de sincronização: não grava", async (_nome, pedir) => {
+    carregar();
+    useCfgStore.setState({ erro: true });
+    const r = await pedir();
+    expect(r).toMatchObject({ estado: "invalido" });
+    expect(mockPacotes).toEqual([]);
+    expect(mockSnapshot).not.toHaveBeenCalled();
+  });
+
+  it("sem sessão: avisa e não grava", async () => {
+    carregar();
+    await render(<EcraDefinicoes />);
+    await act(async () => useAuthStore.setState({ sessao: null }));
+    await fireEvent.press(screen.getByRole("switch", { name: "Módulo TVDE" }));
+    expect(mostrarToast).toHaveBeenCalledWith("A sessão terminou. Entre de novo para guardar.");
+    expect(mockPacotes).toEqual([]);
+  });
+
+  it("se o servidor recusar dentro do limite, a frase vai para o toast e deixa repetir", async () => {
+    mockEscrita.resposta = () => Promise.reject(new Error("Nome de teste recusado."));
+    carregar();
+    await render(<EcraDefinicoes />);
+    await fireEvent.press(screen.getByRole("switch", { name: "Módulo TVDE" }));
+    await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("Nome de teste recusado."));
+    expect(mockRegistarErro).toHaveBeenCalled();
+    mockEscrita.resposta = () => Promise.resolve();
+    await fireEvent.press(screen.getByRole("switch", { name: "Módulo TVDE" }));
+    await waitFor(() => expect(mockPacotes.length).toBe(2));
+  });
+
+  it.each(VALORES_NUNCA_OFERECIDOS.moeda.map((v) => [v] as const))(
+    "moeda %j: recusada, nada grava",
+    async (v) => {
+      carregar();
+      expect(await mudarMoeda("A", v)).toEqual({ estado: "invalido", erro: "Valor inválido." });
+      expect(mockPacotes).toEqual([]);
+    },
+  );
+  it.each(VALORES_NUNCA_OFERECIDOS.inicioSemana.map((v) => [v] as const))(
+    "início da semana %j: recusado, nada grava",
+    async (v) => {
+      carregar();
+      expect(await mudarInicioSemana("A", v)).toEqual({
+        estado: "invalido",
+        erro: "Valor inválido.",
+      });
+      expect(mockPacotes).toEqual([]);
+    },
+  );
+  it.each(VALORES_NUNCA_OFERECIDOS.tipoVeiculo.map((v) => [v] as const))(
+    "tipo de veículo %j: recusado, nada grava",
+    async (v) => {
+      carregar();
+      expect(await mudarTipoVeiculo("A", v)).toEqual({
+        estado: "invalido",
+        erro: "Valor inválido.",
+      });
+      expect(mockPacotes).toEqual([]);
+    },
+  );
+});
+
+describe("um pedido de cada vez por controlo", () => {
+  it("um segundo toque no mesmo interruptor não pede outra vez, e ele fica desligado", async () => {
+    const acabar: (() => void)[] = [];
+    mockEscrita.resposta = () => new Promise<void>((r) => acabar.push(r));
+    carregar();
+    await render(<EcraDefinicoes />);
+    const tvde = screen.getByRole("switch", { name: "Módulo TVDE" });
+    await fireEvent.press(tvde);
+    await fireEvent.press(tvde);
+    await fireEvent.press(tvde);
+    expect(mockPacotes).toEqual([{ "cfg/showTvde": true }]);
+    expect(
+      screen.getByRole("switch", { name: "Módulo TVDE" }).props.accessibilityState,
+    ).toMatchObject({ disabled: true });
+    await act(async () => acabar.forEach((f) => f()));
+    await waitFor(() =>
+      expect(
+        screen.getByRole("switch", { name: "Módulo TVDE" }).props.accessibilityState,
+      ).toMatchObject({ disabled: false }),
+    );
+  });
+
+  it("os outros controlos continuam livres enquanto um pedido corre", async () => {
+    const acabar: (() => void)[] = [];
+    mockEscrita.resposta = () => new Promise<void>((r) => acabar.push(r));
+    carregar();
+    await render(<EcraDefinicoes />);
+    await fireEvent.press(screen.getByRole("switch", { name: "Módulo TVDE" }));
+    await fireEvent.press(screen.getByRole("switch", { name: "Modo discreto" }));
+    expect(mockPacotes).toEqual([{ "cfg/showTvde": true }, { "cfg/modoDiscreto": true }]);
+    await act(async () => acabar.forEach((f) => f()));
+  });
+
+  it("o seletor da moeda fica desligado enquanto o pedido corre", async () => {
+    const acabar: (() => void)[] = [];
+    mockEscrita.resposta = () => new Promise<void>((r) => acabar.push(r));
+    carregar();
+    await render(<EcraDefinicoes />);
+    await fireEvent.press(screen.getByRole("button", { name: /^Moeda da conta, / }));
+    await fireEvent.press(folha("Moeda da conta").getByRole("button", { name: "Real (R$)" }));
+    expect(mockPacotes).toEqual([{ "cfg/currency": "BRL" }]);
+    expect(
+      screen.getByRole("button", { name: /^Moeda da conta, / }).props.accessibilityState,
+    ).toMatchObject({ disabled: true });
+    await act(async () => acabar.forEach((f) => f()));
+  });
+});
+
+describe("sem rede: a gravação passa os 2 s e diz que ficou guardado", () => {
+  it("o Modo discreto não tem aviso de sucesso, mas o «guardado no telemóvel» aparece", async () => {
+    // O limite de espera é real (2 s): uma escrita que nunca responde passa-o.
+    mockEscrita.resposta = () => new Promise<void>(() => {});
+    mockEscrita.ligado = false;
+    carregar();
+    await render(<EcraDefinicoes />);
+    await fireEvent.press(screen.getByRole("switch", { name: "Modo discreto" }));
+    await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith(MSG_PENDENTE), {
+      timeout: 4000,
+    });
+    expect(mockPacotes).toEqual([{ "cfg/modoDiscreto": true }]);
+    expect((mostrarToast as jest.Mock).mock.calls).toEqual([[MSG_PENDENTE]]);
+  });
+});
