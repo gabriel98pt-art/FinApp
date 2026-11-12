@@ -61,6 +61,11 @@ describe("FolhaRenomear", () => {
     expect(screen.getByLabelText("Nome novo").props.maxLength).toBe(60);
     expect(screen.getByText(AVISO)).toBeTruthy();
     expect(screen.getAllByRole("button", { name: "Renomear" })).toHaveLength(1);
+    // O primário é o grande, a toda a largura (52 de altura), como nas outras folhas.
+    expect(screen.getByRole("button", { name: "Renomear" })).toHaveStyle({
+      minHeight: 52,
+      alignSelf: "stretch",
+    });
   });
 
   it("confirma com o uid, o nome antigo e o novo; o aviso de sucesso fecha a folha", async () => {

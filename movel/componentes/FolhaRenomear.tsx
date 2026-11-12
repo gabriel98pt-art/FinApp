@@ -86,6 +86,7 @@ export default function FolhaRenomear({
         ) : null}
         <Botao
           variante="primario"
+          tamanho="grande"
           carregando={salvando}
           aoTocar={() => void gravarAgora((uid, avisar) => aoConfirmar(uid, alvo, nome, avisar))}
         >
