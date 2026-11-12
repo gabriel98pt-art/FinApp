@@ -9,6 +9,18 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P7e, Copiloto local; correções da revisão da P7d)
+
+- No fim do Início da app nativa há agora a linha «Perguntar ao Copiloto». Abre uma folha com o campo, as 5 sugestões de sempre («resumo do mês», «o que está pesando?», «estou dentro do orçamento?», «qual meu saldo?» e «o que eu devo fazer?») e a conversa, com a resposta mais recente em cima. As contas são as mesmas da web, feitas no telemóvel, sem rede e sem inteligência artificial (essa vem depois e espera pelo Gabriel). Uma pergunta que a app não sabe recebe a frase de sempre («Ainda não sei responder a isso...»).
+- A conversa fica guardada só enquanto a app está aberta: sobrevive a fechar a folha, guarda no máximo 30 perguntas e desaparece ao sair da conta ou da app. Nunca vai para o disco, para os relatórios de erro nem para a rede. Se algo falhar a responder, a pessoa vê «Não foi possível responder agora.» e só o erro é registado, nunca a pergunta.
+- Quando o plano sugere separar dinheiro para um fundo, a resposta traz o botão «Separar X para {fundo}». Pergunta antes («Separar X para Y?», sem vermelho) e grava como o «Contribuir» da fase anterior (só com rede, um pedido de cada vez). O aviso e os erros aparecem dentro da folha, porque os avisos de cima ficam por baixo de uma folha aberta. No modo discreto o aviso não diz o valor, mas as respostas mostram-se inteiras (foram pedidas).
+- As respostas desenham o negrito sem HTML nenhum: um pequeno leitor só reconhece o destaque e trata tudo o resto como texto.
+- Provado em testes (dezoito casos com conta inventada e respostas escritas à mão, iguais na lógica, na web e na app, incluindo uma categoria com o nome `<img onerror=x> & "` e um nome com «&»; e os testes de segurança: nada vai à rede, nada ao disco) e no simulador com a conta de teste, por uma ponte que chama as funções da folha: as 5 sugestões deram as mesmas respostas que o cálculo feito à parte sobre a mesma conta, e separar 380,00 deixou o fundo com 480,00 no servidor. Vista em claro, em escuro e com letra grande, o que mostrou dois defeitos (o botão esmagava o campo e as pílulas cortavam o texto), já corrigidos. A conta de teste ficou igual ao início. Os toques reais ficam por provar.
+- Correções da revisão da P7d: o teste «a recusa não fica registada como erro da app» agora confirma mesmo que nada vai para os erros; e há um teste que corre a função da soma de um fundo duas vezes com a mesma entrada (como o Firebase faz num conflito) e confirma que dá o mesmo resultado.
+- Não foi instalado no iPhone (limite de 3 apps da conta gratuita).
+
+---
+
 ## 12/11/2026 (app nativa: fase P7d, fundos: registar, contribuir e apagar; correções da P7c)
 
 - Na aba Metas do Planeamento da app nativa, os fundos já gravam: o «+» ao lado do título «Fundos» regista um fundo (valor a juntar, nome e prazo opcional), cada fundo tem «Contribuir» e um botão de apagar que pergunta primeiro «Apagar o fundo …?». Os textos e a ordem dos campos são os da web. Não há editar o fundo, retirar dinheiro nem desfazer (a web também não tem).

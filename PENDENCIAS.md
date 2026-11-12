@@ -9,6 +9,20 @@ Entrada mais recente no topo.
 
 ---
 
+## Copiloto local na app nativa: o que fica (12/11/2026)
+
+**Vindo da P7e (Copiloto local, sem rede e sem IA):**
+
+- **A web não usa `respostaLocal`, `partirNegrito` nem `SUGESTOES_COPILOTO`.** O `CopilotoCard` monta o contexto e a cascata dentro do componente e tem a sua própria lista de sugestões. Passar a web a usá-los é um passo à parte (menos código repetido); os testes de paridade (`CopilotoParidade.test.tsx`) já provam que dão o mesmo.
+- **A IA é a P7f, à espera do Gabriel** (endereço completo da função da Vercel, que não verifica a origem do pedido). Até lá, uma pergunta que a camada local não sabe recebe a frase padrão («Ainda não sei responder a isso...»), sem rede.
+- **Modo discreto:** as respostas mostram os valores inteiros (foram pedidas), como o campo que se escreve nas folhas de editar. Se o Gabriel preferir bolinhas nas respostas, é decisão dele (as respostas são texto montado pela lógica partilhada, esconder valores pedia outra camada).
+- **A conversa não se guarda** (decisão do advisor): vive no estado do Início, sobrevive a fechar a folha e morre ao sair da conta ou da app; no máximo 30 trocas. Nunca vai para disco, `erros_app`, toast ou rede.
+- **Separar para um fundo** (ação do plano): confirma com a folha aberta («Separar X para Y?», sem vermelho) e grava pela contribuição da P7d (só com rede, um pedido de cada vez). Os erros e o aviso de sucesso aparecem DENTRO da folha (o toast fica por baixo de uma folha aberta). No modo discreto o aviso não diz o valor, como o de contribuir.
+- **Pequena diferença de desenho para a web:** a web mostra a pergunta no campo e a resposta numa só caixa que muda; a nativa guarda as 30 últimas trocas, a mais recente em cima.
+- **Por provar com toques** (Simulator.app não corre aqui): escrever no campo, o teclado a fechar, tocar nas pílulas e no botão «Separar» e o alerta de confirmação. A prova no simulador chamou as funções do ecrã por uma ponte temporária (o alerta foi aceite pela ponte). Provado em claro, escuro e com letra grande (que obrigou a deixar o campo e o botão quebrarem de linha e as pílulas crescerem). iPhone: não instalado (limite de 3 apps).
+
+---
+
 ## Fundos na app nativa, a gravar: o que fica (12/11/2026)
 
 **Vindo da P7d (registar, apagar e contribuir):**
