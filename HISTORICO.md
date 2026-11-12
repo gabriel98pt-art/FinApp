@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: correções da revisão da P8e)
+
+- Apagar uma semana do TVDE com os dados ainda por carregar (ou com erro) deixou de dizer «Esta semana já não existe.»: diz que falta sincronizar, como o resto do ecrã.
+- Na folha da semana, a nota «cargas do veículo por carregar» só aparece quando a recarga sugerida seria mesmo usada (semana nova ou sem recarga própria guardada); numa semana que já a tem guardada deixou de aparecer.
+- Novo teste que prova que registar uma semana que já existe recusa e não grava nada (nenhum dos casos partilhados o cobria); confirmado tirando a guarda de propósito: falha na lógica, nos serviços e na app nativa.
+- Anotado em `PENDENCIAS.md`: a app nativa recusa «7h30», «6%» e «7:30» onde a web lê 7 e 6; e o texto «Vitrine dos componentes» aparece uma vez no pacote de produção (é só um rótulo, já era assim).
+
 ## 12/11/2026 (app nativa: fase P8e, o TVDE passa a gravar)
 
 - No TVDE da app nativa já se pode registar, editar e apagar semanas, registar a Segurança Social de cada mês, registar e apagar as despesas do TVDE e escolher a conta destino e a fonte da receita. Nas Semanas há um «+» (Registar semana) e cada linha abre Editar e Apagar; a folha tem os sete campos de euros, as horas, as viagens e a % frota, e mostra a recarga sugerida pelos abastecimentos da semana. Nos Extras há dois seletores (conta e fonte), a Segurança Social com o mês, o valor e «Guardar», e as despesas com valor, descrição, «Registar» e apagar em cada linha. Os textos e as perguntas são os da web («Apagar a semana 16?», «Semana 20 guardada»).

@@ -67,6 +67,9 @@ export default function FolhaSemana({
   const [semanaAtual, setSemanaAtual] = useState(0);
   const [modo, setModo] = useState<"criar" | "editar">("criar");
   const [recargaAuto, setRecargaAuto] = useState<number | null>(null);
+  // A sugestão só entra numa semana nova ou num `recP` em falta: só então importa se as cargas
+  // do veículo faltam. Numa semana com `recP` guardado a nota seria um aviso sem efeito.
+  const [usaSugestao, setUsaSugestao] = useState(true);
   const apagarDepois = useRef<number | null>(null);
 
   // Recomeça ao abrir ("ajustar estado durante o render", como as outras folhas).
@@ -83,6 +86,8 @@ export default function FolhaSemana({
       setSemanaAtual(n);
       setModo(existente ? "editar" : "criar");
       setRecargaAuto(auto);
+      setUsaSugestao((existente?.recP ?? null) === null);
+      setUsaSugestao((existente?.recP ?? null) === null);
       setCampos(doRegisto);
       setInicial(doRegisto);
     }
@@ -105,7 +110,7 @@ export default function FolhaSemana({
    *  o veículo ainda não chegou. */
   function dicaDe(k: string): string | undefined {
     if (k !== "recP") return undefined;
-    if (recargaAuto === null) return " · cargas do veículo por carregar";
+    if (recargaAuto === null) return usaSugestao ? " · cargas do veículo por carregar" : undefined;
     return recargaAuto > 0 && !discreto
       ? ` · cargas da semana: ${eurTvde(recargaAuto)}`
       : undefined;

@@ -319,6 +319,23 @@ describe("a folha da semana", () => {
     expect((mockPacotes[0]["tvde/semanas/20"] as { recP: number }).recP).toBe(0);
   });
 
+  it("com o veículo por carregar, a nota só aparece quando a sugestão seria usada", async () => {
+    // A 19 já tem a recarga própria guardada (0): a sugestão não entra, a nota seria um aviso sem efeito.
+    carregar();
+    useVeiculoStore.setState({ carregado: false });
+    await render(<EcraTvde />);
+    await menuDaSemana(19, "Editar");
+    expect(screen.queryByText(/cargas do veículo por carregar/)).toBeNull();
+  });
+
+  it("com o veículo por carregar, uma semana antiga sem recarga própria guardada mostra a nota", async () => {
+    carregar();
+    useVeiculoStore.setState({ carregado: false });
+    await render(<EcraTvde />);
+    await menuDaSemana(18, "Editar");
+    expect(screen.getByText(/cargas do veículo por carregar/)).toBeTruthy();
+  });
+
   it("uma semana que outro aparelho registou entretanto não se pisa: recusa e nada grava", async () => {
     carregar();
     await render(<EcraTvde />);
@@ -450,6 +467,23 @@ describe("apagar uma semana", () => {
     expect(mockSnapshot).not.toHaveBeenCalled();
     soUmaFolhaPrincipal();
   });
+
+  it.each([
+    ["por carregar", { carregado: false }],
+    ["com erro de sincronização", { erro: true }],
+  ])(
+    "com o TVDE %s, apagar diz que falta sincronizar (não «já não existe») e não pergunta",
+    async (_n, estado) => {
+      carregar();
+      useTvdeStore.setState(estado);
+      await render(<EcraTvde />);
+      await menuDaSemana(16, "Apagar");
+      await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith(MSG_SEM_SINCRONIZAR));
+      expect(mostrarToast).not.toHaveBeenCalledWith("Esta semana já não existe.");
+      expect(mockConfirmar).not.toHaveBeenCalled();
+      expect(mockPacotes).toEqual([]);
+    },
+  );
 
   it("pelo botão da folha, a semana apaga-se: um pacote e a folha já fechada", async () => {
     carregar();

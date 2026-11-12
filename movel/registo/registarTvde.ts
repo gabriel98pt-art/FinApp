@@ -59,7 +59,7 @@ const invalido = (erro: string): Promise<ResultadoRegisto> =>
   Promise.resolve({ estado: "invalido", erro });
 
 /** O TVDE como está na conta agora, ou a frase de porque não se pode seguir. */
-function lerAgora(): { dados: DadosTvde } | { erro: string } {
+export function lerAgora(): { dados: DadosTvde } | { erro: string } {
   const { dados, carregado, erro } = useTvdeStore.getState();
   return !carregado || erro ? { erro: MSG_SEM_SINCRONIZAR } : { dados };
 }

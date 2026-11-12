@@ -167,6 +167,19 @@ describe("a escrita do TVDE dá o pacote esperado, escrito à mão, em cada caso
     }
   });
 
+  // Nenhum dos casos partilhados cria uma semana que já existe (a web só abre a seguinte à última),
+  // por isso a guarda de `semanaPodeGuardar` só se prova aqui: recusa e nada se grava.
+  test("criar uma semana que já existe (a 19) recusa e não grava nem tira ponto de desfazer", async () => {
+    const recusa = await aplicar({
+      nome: "criar a 19, que já existe",
+      operacao: { tipo: "criarSemana", n: 19, passos: { digitos: { fat: "48000" } } },
+      esperado: { recusado: "A semana 19 já foi registada. Abra-a para editar." },
+    });
+    expect(recusa).toBe("A semana 19 já foi registada. Abra-a para editar.");
+    expect(pacotes).toEqual([]);
+    expect(snapshot).not.toHaveBeenCalled();
+  });
+
   test("nenhum pacote leva `undefined` e as semanas só têm as 11 chaves da web", () => {
     for (const c of CASOS_TVDE_ESCRITA) {
       for (const esperado of [c.esperado, c.naWeb]) {

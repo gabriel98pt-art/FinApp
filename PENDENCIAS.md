@@ -9,6 +9,13 @@ Entrada mais recente no topo.
 
 ---
 
+## Revisão da P8e: dois pontos anotados (12/11/2026)
+
+- **Horas e % frota: o que a nativa recusa e a web lê.** Na folha da semana a nativa recusa «7h30», «6%» e «7:30» (só aceita um número escrito normalmente, com vírgula ou ponto); a web lê 7 e 6 e deita fora o resto, o que muda o dinheiro em silêncio. Já é a pergunta 39; aqui fica o exemplo concreto para quando o Gabriel responder.
+- **O bundle de produção contém 1 vez o texto «Vitrine dos componentes».** É o rótulo da linha de `EcraDefinicoes` que abre a vitrine (a linha só aparece em desenvolvimento, e a rota e a pasta `dev/vitrine/` ficam mesmo fora da produção). Já era assim; a prova «vitrine a 0» da produção tem de procurar um texto de DENTRO da vitrine («Campos e folhas»), não este rótulo.
+
+---
+
 ## TVDE na app nativa, a gravar (P8e): o que fica (12/11/2026)
 
 **Vindo da P8e (semanas, Seg. Social, despesas, conta destino e fonte):**

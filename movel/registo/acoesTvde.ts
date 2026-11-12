@@ -10,12 +10,19 @@ import type { Id } from "@partilhado/types";
 import { semanaPodeApagar } from "@partilhado/utils/tvde-e-veiculo/montarSemanaTvde";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import { dizer, uidAtual } from "./acoesVeiculo";
-import { apagarDespesaTvde, apagarSemana, MSG_DESPESA_TVDE_JA_NAO_EXISTE } from "./registarTvde";
+import {
+  apagarDespesaTvde,
+  apagarSemana,
+  lerAgora,
+  MSG_DESPESA_TVDE_JA_NAO_EXISTE,
+} from "./registarTvde";
 
 /** Pergunta «Apagar a semana {n}?» e apaga. Uma semana já registada nas finanças não se pergunta
  *  sequer: diz-se que primeiro se desfaz o lançamento. */
 export async function excluirSemana(n: number): Promise<void> {
-  const recusa = semanaPodeApagar(useTvdeStore.getState().dados, n);
+  // Com o TVDE por carregar ou com erro não se sabe se a semana existe nem se está lançada.
+  const agora = lerAgora();
+  const recusa = "erro" in agora ? agora.erro : semanaPodeApagar(agora.dados, n);
   if (recusa) {
     mostrarToast(recusa);
     return;
