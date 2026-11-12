@@ -3,8 +3,8 @@
 // Modo discreto, Veículo), Aparência (Tema) e Registo (Moeda da conta, Início da semana). P9b: a
 // Cor do botão flutuante (Aparência), Personalização (Número em destaque) e Notificações, na ordem
 // da web. P9c: as Cores do aplicativo (Aparência, antes da cor do botão). P9e: as Categorias de
-// despesa e as Fontes de receita (Registo). O resto (contas, backup, conta) chega nas sub-fases
-// seguintes da P9.
+// despesa e as Fontes de receita (Registo). P9f: Contas e cartões (Registo, entre as categorias e as
+// fontes, como na web). O resto (backup, conta) chega nas sub-fases seguintes da P9.
 import { useState } from "react";
 import { Text, View } from "react-native";
 import Constants from "expo-constants";
@@ -30,6 +30,7 @@ import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
 import { espaco, letra, useTema } from "../tema";
 import FolhaCorBotao from "./definicoes/FolhaCorBotao";
 import FolhaCategorias from "./definicoes/FolhaCategorias";
+import FolhaContasCartoes from "./definicoes/FolhaContasCartoes";
 import FolhaCoresApp from "./definicoes/FolhaCoresApp";
 import FolhaKpiDestaque from "./definicoes/FolhaKpiDestaque";
 import FolhaNotificacoes from "./definicoes/FolhaNotificacoes";
@@ -64,6 +65,7 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
   const [destaqueAberto, setDestaqueAberto] = useState(false);
   const [notificacoesAberto, setNotificacoesAberto] = useState(false);
   const [categoriasAberto, setCategoriasAberto] = useState(false);
+  const [contasAberto, setContasAberto] = useState(false);
   const [fontesAberto, setFontesAberto] = useState(false);
   // Um pedido de cada vez por controlo.
   const tvde = useAlteracao();
@@ -116,6 +118,11 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
           titulo="Categorias de despesa"
           valor={ativas(cfg.categoriasDespesa.length)}
           aoTocar={() => setCategoriasAberto(true)}
+        />
+        <LinhaDefinicao
+          titulo="Contas e cartões"
+          valor={ativas(cfg.contasCartoes.length)}
+          aoTocar={() => setContasAberto(true)}
         />
         <LinhaDefinicao
           titulo="Fontes de receita"
@@ -189,6 +196,7 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
         titulo="Categorias de despesa"
         lista="categoriasDespesa"
       />
+      <FolhaContasCartoes aberta={contasAberto} aoFechar={() => setContasAberto(false)} />
       <FolhaCategorias
         aberta={fontesAberto}
         aoFechar={() => setFontesAberto(false)}

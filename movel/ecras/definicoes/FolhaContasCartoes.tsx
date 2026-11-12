@@ -1,0 +1,284 @@
+// A folha «Contas e cartões» das Definições (P9f), porte de `pages/definicoes/FolhaContasCartoes.tsx`.
+// Uma linha por conta ou cartão, um botão de 44 que abre o menu (Registar método, Renomear, Apagar);
+// nos cartões de crédito, por baixo, os dois dias da fatura; no fim, o campo do nome, o tipo e
+// «Registar». Quem decide e grava são `registo/registarContas.ts` e `registo/acoesContas.ts`; aqui só
+// se mostra e se pede. O campo do nome só se esvazia quando o pedido seguiu: numa recusa o texto
+// fica para corrigir.
+//
+// Diferenças para a web, de propósito (a web não muda): um menu por linha em vez de três botões
+// pequenos; os dias da fatura gravam ao sair do campo (não a cada tecla) e só se mudaram, e fora de
+// 1 a 31 recusam em vez de apagar o dia em silêncio; o aviso de apagar diz que os pagamentos de
+// fatura, o saldo inicial e a fatura manual também se apagam; todas as ações só com rede.
+import { useState } from "react";
+import { Keyboard, Pressable, Text, View } from "react-native";
+import { MoreHorizontal, Pencil, Trash2, Wallet } from "lucide-react-native";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import type { TipoCartao } from "@partilhado/types";
+import {
+  localizarMetodo,
+  nomeAtualDoMetodo,
+} from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
+import Botao from "../../componentes/Botao";
+import BottomSheet from "../../componentes/BottomSheet";
+import CampoTexto from "../../componentes/CampoTexto";
+import FolhaRenomear from "../../componentes/FolhaRenomear";
+import MenuAcoesItem from "../../componentes/MenuAcoesItem";
+import Segmentado from "../../componentes/Segmentado";
+import { useLetraGrande } from "../../componentes/useLetraGrande";
+import {
+  excluirContaOuCartao,
+  guardarDiaComAviso,
+  registarContaComAviso,
+} from "../../registo/acoesContas";
+import { renomearConta, type CampoDiaFatura } from "../../registo/registarContas";
+import { alvo, espaco, letra, raio, useTema } from "../../tema";
+import FolhaRegistarMetodo, { OPCOES_TIPO_CONTA } from "./FolhaRegistarMetodo";
+
+/** Um dia da fatura: o texto fica no campo enquanto se escreve e grava-se ao sair dele. Vazio apaga
+ *  o dia. Numa recusa, ou com a trava ocupada, o campo volta ao valor da conta. */
+function CampoDia({
+  id,
+  nome,
+  campo,
+  valor,
+}: {
+  id: string;
+  nome: string;
+  campo: CampoDiaFatura;
+  valor: number | undefined;
+}) {
+  const tema = useTema();
+  // `null`: mostra o que a conta tem. Só há texto próprio enquanto se escreve e se grava.
+  const [texto, setTexto] = useState<string | null>(null);
+  const guardado = valor === undefined ? "" : String(valor);
+  const fecho = campo === "fechamento";
+
+  async function sair() {
+    if (texto === null) return;
+    // Sem mudança não há pedido (nem aviso de rede).
+    if (texto.trim() !== guardado) await guardarDiaComAviso(id, campo, texto);
+    setTexto(null);
+  }
+
+  return (
+    <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: espaco.medio }}>
+      {/* O nome acessível do campo é o completo (rotulo do CampoTexto); este é só o rótulo à vista. */}
+      <Text
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={{ color: tema.textoSuave, fontSize: letra.corpo }}
+      >
+        {fecho ? "fecha dia" : "vence dia"}
+      </Text>
+      <CampoTexto
+        rotulo={
+          fecho
+            ? `Dia de fechamento da fatura de ${nome}, vazio é o último dia do mês`
+            : `Dia de vencimento da fatura de ${nome}`
+        }
+        rotuloOculto
+        placeholder={fecho ? "fim do mês" : "—"}
+        keyboardType="number-pad"
+        maxLength={2}
+        value={texto ?? guardado}
+        onChangeText={setTexto}
+        onEndEditing={() => void sair()}
+      />
+    </View>
+  );
+}
+
+/** Uma conta ou cartão: o nome e o tipo, o botão do menu e, no crédito, os dois dias. */
+function LinhaConta({
+  id,
+  aoRegistarMetodo,
+  aoRenomear,
+}: {
+  id: string;
+  aoRegistarMetodo: () => void;
+  aoRenomear: () => void;
+}) {
+  const tema = useTema();
+  const letraGrande = useLetraGrande();
+  const cfg = useCfgStore((s) => s.cfg);
+  const [menuAberto, setMenuAberto] = useState(false);
+  const nome = nomeAtualDoMetodo(cfg, id);
+  const metodo = localizarMetodo(cfg, id)?.metodo;
+  const credito = metodo?.tipo === "credito";
+  return (
+    <View style={{ borderRadius: raio.pequeno, backgroundColor: tema.superficie2 }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Ações de ${nome}`}
+        accessibilityHint="Abre as ações"
+        onPress={() => setMenuAberto(true)}
+        style={{
+          minHeight: alvo,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: espaco.bloco,
+          paddingHorizontal: espaco.bloco,
+          paddingVertical: espaco.pequeno,
+        }}
+      >
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: tema.texto, fontSize: letra.titulo }}>{nome}</Text>
+          <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+            {credito ? "crédito" : "débito"}
+          </Text>
+        </View>
+        <MoreHorizontal size={16} color={tema.textoSuave} />
+      </Pressable>
+      {/* Só o cartão de crédito tem fatura. */}
+      {credito ? (
+        <View
+          style={{
+            flexDirection: letraGrande ? "column" : "row",
+            gap: espaco.medio,
+            paddingHorizontal: espaco.bloco,
+            paddingBottom: espaco.bloco,
+          }}
+        >
+          <CampoDia id={id} nome={nome} campo="fechamento" valor={metodo?.diaFechamentoFatura} />
+          <CampoDia id={id} nome={nome} campo="vencimento" valor={metodo?.diaVencimentoFatura} />
+        </View>
+      ) : null}
+      <MenuAcoesItem
+        aberta={menuAberto}
+        aoFechar={() => setMenuAberto(false)}
+        titulo={nome}
+        acoes={[
+          { rotulo: "Registar método", Icone: Wallet, aoTocar: aoRegistarMetodo },
+          { rotulo: "Renomear", Icone: Pencil, aoTocar: aoRenomear },
+          {
+            rotulo: "Apagar",
+            Icone: Trash2,
+            aoTocar: () => void excluirContaOuCartao(id),
+            tom: "perigo",
+          },
+        ]}
+      />
+    </View>
+  );
+}
+
+/** A conta escolhida para uma folha e se ela está aberta. Fechar guarda-a: o título não salta
+ *  enquanto a folha ainda sai. `nome` é o da instituição (é ela que se renomeia e a que se junta). */
+function useAlvoConta() {
+  const [estado, setEstado] = useState({ id: "", nome: "", aberto: false });
+  return {
+    ...estado,
+    abrir: (id: string, nome: string) => setEstado({ id, nome, aberto: true }),
+    fechar: () => setEstado((a) => ({ ...a, aberto: false })),
+  };
+}
+
+export default function FolhaContasCartoes({
+  aberta,
+  aoFechar,
+}: {
+  aberta: boolean;
+  aoFechar: () => void;
+}) {
+  const tema = useTema();
+  const letraGrande = useLetraGrande();
+  const cfg = useCfgStore((s) => s.cfg);
+  const [nome, setNome] = useState("");
+  const [tipo, setTipo] = useState<TipoCartao>("credit");
+  const [registando, setRegistando] = useState(false);
+  const metodoDe = useAlvoConta();
+  const renomeando = useAlvoConta();
+
+  /** A instituição de um método, lida agora: a conta pode ter sido apagada noutro aparelho entretanto
+   *  (então não abre nada). */
+  const instituicaoDe = (id: string) =>
+    localizarMetodo(useCfgStore.getState().cfg, id)?.instituicao;
+
+  async function registar() {
+    if (registando) return;
+    setRegistando(true);
+    try {
+      if (await registarContaComAviso(nome, tipo)) setNome("");
+    } finally {
+      setRegistando(false);
+    }
+  }
+
+  return (
+    <BottomSheet aberta={aberta} aoFechar={aoFechar} titulo="Contas e cartões" tamanho="grande">
+      <Pressable
+        accessible={false}
+        onPress={Keyboard.dismiss}
+        style={{ gap: espaco.medio, paddingBottom: espaco.margem }}
+      >
+        <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+          Cada conta ou cartão fica disponível em Transações, Registo Rápido e nos filtros por
+          conta.
+        </Text>
+        {cfg.contasCartoes.map((id) => (
+          <LinhaConta
+            key={id}
+            id={id}
+            aoRegistarMetodo={() => {
+              const i = instituicaoDe(id);
+              if (i) metodoDe.abrir(i.id, i.nome);
+            }}
+            aoRenomear={() => {
+              const i = instituicaoDe(id);
+              if (i) renomeando.abrir(id, i.nome);
+            }}
+          />
+        ))}
+
+        <View style={{ flexDirection: "row" }}>
+          <CampoTexto
+            rotulo="Nome da conta ou cartão"
+            rotuloOculto
+            placeholder="Nome (ex. AB Gold)"
+            value={nome}
+            onChangeText={setNome}
+            editable={!registando}
+          />
+        </View>
+        <View
+          style={{
+            flexDirection: letraGrande ? "column" : "row",
+            alignItems: letraGrande ? "stretch" : "center",
+            justifyContent: "space-between",
+            gap: espaco.medio,
+          }}
+        >
+          <Segmentado
+            rotulo="Tipo"
+            estilo="pilulas"
+            opcoes={OPCOES_TIPO_CONTA}
+            valor={tipo}
+            aoMudar={setTipo}
+          />
+          <Botao
+            variante="neutro"
+            tamanho="pequeno"
+            carregando={registando}
+            aoTocar={() => void registar()}
+          >
+            Registar
+          </Botao>
+        </View>
+      </Pressable>
+
+      <FolhaRenomear
+        aberta={renomeando.aberto}
+        nomeAtual={renomeando.nome}
+        aoFechar={renomeando.fechar}
+        aviso="O nome novo aparece em tudo, no que já está registado também."
+        aoConfirmar={(uid, _de, para, avisar) => renomearConta(uid, renomeando.id, para, avisar)}
+      />
+      <FolhaRegistarMetodo
+        aberta={metodoDe.aberto}
+        instituicaoId={metodoDe.id}
+        instituicaoNome={metodoDe.nome}
+        aoFechar={metodoDe.fechar}
+      />
+    </BottomSheet>
+  );
+}
