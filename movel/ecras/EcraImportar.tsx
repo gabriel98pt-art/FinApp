@@ -163,8 +163,12 @@ export default function EcraImportar({
   const [enviando, setEnviando] = useState(false);
   const emCurso = useRef(false);
   const [erroEnvio, setErroEnvio] = useState<string | null>(null);
-  /** Em que estado está o envio da importação selada (ver `importacaoJaEnviada`). */
-  const [envioLido, setEnvio] = useState<EstadoEnvio>(null);
+  /** Em que estado está o envio da importação selada (ver `importacaoJaEnviada`). Lê-se já no
+   *  primeiro render: com `null` à partida, a limpeza de uma importação antiga podia armar o
+   *  temporizador antes de se saber que o envio ainda está na fila. */
+  const [envioLido, setEnvio] = useState<EstadoEnvio>(() =>
+    uid && idsDaConfirmacao ? importacaoJaEnviada(uid, idsDaConfirmacao) : null,
+  );
   /** Os pagamentos de fatura como a folha de confirmação os mostra, e as faturas como estavam
    *  quando ela abriu (só em memória): a escrita confere-as antes de gravar. */
   const [previsoes, setPrevisoes] = useState<PagamentoPrevisto[]>([]);

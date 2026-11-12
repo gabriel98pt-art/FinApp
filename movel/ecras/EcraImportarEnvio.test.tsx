@@ -199,6 +199,27 @@ describe("o estado do envio na faixa de sucesso", () => {
   });
 });
 
+describe("a limpeza automática", () => {
+  it("com o envio na fila e o prazo já passado, o temporizador nem chega a armar-se", async () => {
+    importadaNaSessao();
+    useImportacaoStore.setState({ importadoEm: Date.now() - 2 * 60 * 1000 - 1 });
+    (lerFila as jest.Mock).mockReturnValue(pacoteNa(PATCH));
+    const original = globalThis.setTimeout;
+    const esperas: unknown[] = [];
+    globalThis.setTimeout = ((fn: () => void, ms?: number, ...resto: unknown[]) => {
+      esperas.push(ms);
+      return original(fn, ms, ...resto);
+    }) as typeof setTimeout;
+    try {
+      await render(<EcraImportar />);
+    } finally {
+      globalThis.setTimeout = original;
+    }
+    // Prazo passado = espera de 0 ms: seria a janela da corrida entre o temporizador e a leitura.
+    expect(esperas.filter((ms) => ms === 0)).toHaveLength(0);
+  });
+});
+
 describe("«Desfazer importação»", () => {
   it("toca: desfaz um passo pelo `useHistorico` e as linhas voltam a ser editáveis", async () => {
     importadaNaSessao();
