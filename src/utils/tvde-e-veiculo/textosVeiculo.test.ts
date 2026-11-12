@@ -343,6 +343,7 @@ describe("quadros e linhas", () => {
     expect(r.linhas).toEqual([
       {
         id: "a",
+        tipo: "carga",
         nome: "Casa",
         detalhe: "03/07 · 1,00 kWh · € 0,10/kWh",
         detalheLido: "03/07 · 1,00 kWh · lido € 0,10/kWh",

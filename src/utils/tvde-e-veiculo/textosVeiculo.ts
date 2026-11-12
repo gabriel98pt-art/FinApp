@@ -187,7 +187,10 @@ export interface Vazio {
 const SUB_RESUMO_WEB = "Use as abas acima para registar km, abastecimentos e despesas.";
 const SUB_DESPESAS_WEB = "Manutenção, seguro, portagens — registe com o botão acima.";
 
-/** O estado vazio para um ecrã SÓ DE LEITURA (a app nativa até haver escrita no Veículo): as duas
+/** SEM USO desde a P8c (o ecrã mostra as frases da web, porque agora há «+» e abas que registam).
+ *  Fica à espera de aprovação para apagar (`PENDENCIAS.md`).
+ *
+ *  O estado vazio para um ecrã SÓ DE LEITURA (a app nativa até haver escrita no Veículo): as duas
  *  frases da web que mandam usar as abas ou «o botão acima» para registar confundem onde as abas só
  *  leem e não há botão por cima da lista. O Resumo fica sem linha de apoio e as Despesas só com os
  *  exemplos. «Toque em + para registar.» mantém-se (o «+» da barra de abas existe). */
@@ -289,12 +292,17 @@ export function kpisDoVeiculo(entrada: {
  *  vê, menos no modo discreto). `paga` só existe nas fixas. */
 export interface LinhaVeiculo {
   id: string;
+  /** O que a linha é: no Resumo há abastecimentos e despesas misturados, e o menu da linha
+   *  (Editar e Apagar) tem de saber qual abrir. */
+  tipo: "carga" | "despesa" | "fixa" | "km";
   nome: string;
   detalhe: string;
   detalheLido: string;
   valor?: string;
   valorLido?: string;
   paga?: boolean;
+  /** Só nas fixas: paga sozinha (débito automático), por isso o selo só se lê, não se toca. */
+  autoDebit?: boolean;
 }
 
 /** As linhas da aba e, se não houver nenhuma, a frase do estado vazio. Quem desenha decide se já
@@ -315,6 +323,7 @@ export function linhasDoVeiculo(entrada: {
 
   const despesa = (d: DespesaVeiculo): LinhaVeiculo => ({
     id: d.id,
+    tipo: "despesa",
     nome: nomeDespesa(d),
     detalhe: detalheDespesa(d),
     detalheLido: detalheDespesa(d),
@@ -326,6 +335,7 @@ export function linhasDoVeiculo(entrada: {
     case "resumo": {
       const cargas = porDataDesc(deMes(dados.cargas)).map((c): LinhaVeiculo => ({
         id: c.id,
+        tipo: "carga",
         nome: nomeCargaNoResumo(c),
         detalhe: detalheCargaNoResumo(c),
         detalheLido: detalheCargaNoResumo(c),
@@ -339,6 +349,7 @@ export function linhasDoVeiculo(entrada: {
       const linhas = porDataDesc(cargasDaVista(dados.cargas, mes, visao, semana)).map(
         (c): LinhaVeiculo => ({
           id: c.id,
+          tipo: "carga",
           nome: c.local,
           detalhe: detalheCarga(c, f.ver),
           detalheLido: detalheCarga(c, f.ler),
@@ -359,6 +370,7 @@ export function linhasDoVeiculo(entrada: {
         .filter((x) => fixaAtivaNoMes(x, mes))
         .map((x): LinhaVeiculo => ({
           id: x.id,
+          tipo: "fixa",
           nome: x.descricao,
           detalhe: detalheFixa(x),
           detalheLido: detalheFixa(x),
@@ -366,6 +378,8 @@ export function linhasDoVeiculo(entrada: {
           valorLido: f.ler(x.valor),
           // Débito automático paga sozinho a partir do vencimento (`fixaEfetivamentePaga`).
           paga: fixaEfetivamentePaga(x, mes, mesReal, hoje),
+          // Como a web: com a marca de débito automático o selo não é botão.
+          autoDebit: x.autoDebit === true,
         }));
       return { linhas, vazio: vazioDeFixas(mes) };
     }
@@ -373,6 +387,7 @@ export function linhasDoVeiculo(entrada: {
       return {
         linhas: porDataDesc(deMes(dados.quilometragem)).map((k) => ({
           id: k.id,
+          tipo: "km",
           nome: nomeKm(k),
           detalhe: detalheKm(k),
           detalheLido: detalheKm(k),

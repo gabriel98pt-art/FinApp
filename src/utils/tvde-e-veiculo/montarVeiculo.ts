@@ -58,7 +58,7 @@ const MAX_CARACTERES_QUANTIDADE = 10;
 /** Lê o campo de kWh ou de litros: número positivo, com ponto ou vírgula decimal. A web usa
  *  `parseFloat`, que aceita lixo à direita («12abc» dá 12) e notação científica («1e2» dá 100); aqui
  *  só passa um número escrito normalmente. */
-function lerQuantidade(texto: string): number | null {
+export function lerQuantidade(texto: string): number | null {
   const t = texto.trim();
   // O campo não corta o que se cola (cortar em silêncio gravaria outro número): recusa-se aqui.
   if (t.length > MAX_CARACTERES_QUANTIDADE) return null;

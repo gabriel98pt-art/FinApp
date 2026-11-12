@@ -230,8 +230,9 @@ export interface CasoVeiculo {
   nota?: string;
   linhas: LinhaEsperada[];
   vazio?: { mensagem: string; sub: string };
-  /** O que a app NATIVA diz em vez de `vazio` (só leitura: sem «as abas acima» nem «o botão
-   *  acima»). A web diz `vazio`; omissão: igual. */
+  /** O que a app NATIVA dizia em vez de `vazio` quando só lia (P8a: sem «as abas acima» nem «o botão
+   *  acima»). Desde a P8c a nativa diz `vazio`, como a web; fica só para a prova de `vazioParaLeitura`
+   *  (função sem uso, ver `PENDENCIAS.md`). */
   vazioNativa?: { mensagem: string; sub?: string };
   /** Os locais de abastecimento (Abastecimentos). */
   locais?: string[];
