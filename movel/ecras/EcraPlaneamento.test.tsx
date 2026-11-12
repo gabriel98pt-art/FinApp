@@ -255,6 +255,24 @@ describe("Orçamento e Metas com letra muito grande (P13b)", () => {
     expect(linha.getByText(caso.linhas[0].valores)).toBeTruthy();
   });
 
+  it("a segunda linha do Orçamento (percentagem e selo) passa a coluna com letra grande e fica em linha com a normal", async () => {
+    const { caso } = nomeDe();
+    await desenhar("orcamento", caso);
+    const pct = () =>
+      within(screen.getAllByTestId("linha-orcamento")[0]).getByText(caso.linhas[0].pct);
+    expect(pct().parent).toHaveStyle({ flexDirection: "row", alignItems: "center" });
+    await definirEscalaDeLetra(ESCALA_GRANDE);
+    expect(pct().parent).toHaveStyle({ flexDirection: "column", alignItems: "flex-start" });
+  });
+
+  it("nas Metas, o valor, o alvo e a percentagem do fundo quebram de linha em vez de se cortarem", async () => {
+    const caso = CASOS_METAS.find((c) => (c as CasoMetas).fundos.length > 0) as CasoMetas;
+    await definirEscalaDeLetra(ESCALA_GRANDE);
+    await desenhar("metas", caso, caso.fundos);
+    const pct = within(screen.getAllByTestId("fundo")[0]).getByText(caso.fundosLinhas[0].pct);
+    expect(pct.parent).toHaveStyle({ flexDirection: "row", flexWrap: "wrap" });
+  });
+
   it("nas Metas, o nome do fundo deixa de levar uma só linha e o cartão passa a coluna", async () => {
     const caso = CASOS_METAS.find((c) => (c as CasoMetas).fundos.length > 0) as CasoMetas;
     await definirEscalaDeLetra(ESCALA_GRANDE);
