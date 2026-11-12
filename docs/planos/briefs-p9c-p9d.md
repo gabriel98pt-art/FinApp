@@ -9,6 +9,7 @@ Guardados aqui para o agente de desenvolvimento os ler quando chegar a vez. A P9
 **Ler:** `src/hooks/useAplicarCoresPersonalizadas.ts` (`TOKENS_COR_APP`, `ROTULO_TOKEN`; um hex inválido volta ao padrão); `src/components/PainelCoresApp.tsx`; `src/components/SeletorCor.tsx`; `src/services/cfgService.ts` ~441 (`definirCorApp`); `src/utils/interface/categoriaVisual.ts` ~75-100 (`hexParaRgb`, `razaoContraste`); `src/styles/tokens.css` (o `--blu-txt` claro, ~linha 198, é `color-mix(65% --blu, #000)`; no escuro é igual a `--blu`, ~linha 41; `--soft-*`, gradiente e aba ativa são fixos); `movel/tema.ts`; `movel/componentes/base.ts` (`comOpacidade` só aceita `#rrggbb`); `docs/estilos-e-design-system.md` ~33-60.
 
 **Desenho:**
+
 - Correspondência: blu → `destaque`, grn → `verde`, red → `vermelho`, ylw → `amarelo`, pur → `roxo`.
 - `destaqueTexto` é derivado: no claro é cada canal × 0,65 arredondado (#e8703a dá #974926, o valor atual); no escuro é igual ao `destaque`.
 - O resto do tema não muda, como na web.

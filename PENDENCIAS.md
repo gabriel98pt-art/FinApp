@@ -9,6 +9,19 @@ Entrada mais recente no topo.
 
 ---
 
+## Personalização na app nativa (P9b): o que fica (12/11/2026)
+
+- **Desligar os quatro tipos de notificação não se guarda (pergunta 50):** a lista vazia desaparece do RTDB e volta a valer «as quatro». Igual na web; a nativa copia-a e deixou o caso nos testes de paridade (`notificacoesAtivas: []`). Decisão do Gabriel.
+- **Número em destaque grava o mapa inteiro, como a web (pergunta 45):** dois aparelhos a escolher páginas diferentes ao mesmo tempo pisam-se. Aplicar a recomendação (gravar `kpiDestaque/{pagina}`) muda os dois lados.
+- **O ícone do Veículo não se vê em nenhum ecrã nativo** além da folha dele (as listas do Veículo e as categorias do Início não têm bolha, e o menu Novo lançamento usa o carro fixo). A cor vê-se no menu. Decidir se se mostra a bolha nalguma lista é desenho, fica para a P13.
+- **Cor do botão flutuante (pergunta 46):** a folha diz que o botão veste a cor, mas ele é sempre preto ou creme; copiou-se o texto da web.
+- **Cor e ícone deixam ponto de desfazer, o resto não (pergunta 47):** os serviços da web já o faziam; a nativa não os mudou.
+- **Valores de `notificacoesAtivas` que não são lista** (corrompidos) leem-se na nativa como «as quatro»; o sino lê o valor cru. Não se viu acontecer.
+- **Por provar com toques** (Simulator.app não corre aqui): as cores, os ícones, as pílulas, os interruptores e o arrasto das folhas.
+- **Letra muito grande (`accessibility-extra-extra-extra-large`):** as folhas novas seguem o resto das Definições (partem nomes, a folha do Veículo e a das notificações rolam); a página inteira continua por rever na P13.
+
+---
+
 ## Definições gerais na app nativa (P9a): o que fica (12/11/2026)
 
 - **As preferências não deixam ponto de desfazer, como na web.** O `atualizarConfig` não chama `snapshotHistorico`, e a nativa não o acrescenta (a P9a previa «um ponto por mudança», o que exigiria mudar o serviço partilhado). Recomendação: manter assim (desfazer um interruptor misturado com o desfazer de lançamentos surpreenderia). Efeito já existente na web e na nativa: o estado guardado para um desfazer inclui as preferências do momento; quando se montarem os botões de Desfazer (pergunta 10), desfazer um lançamento antigo pode reverter também um interruptor mexido depois, porque o desfazer devolve o estado todo. Decisão do Gabriel.
