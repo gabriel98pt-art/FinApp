@@ -182,6 +182,21 @@ describe("o estado do envio na faixa de sucesso", () => {
     expect(useImportacaoStore.getState().linhas).not.toBeNull();
     expect(useImportacaoStore.getState().idsDaConfirmacao).toEqual(IDS);
   });
+
+  it("à espera na fila não se limpa sozinha aos 2 minutos (e limpa quando chega)", async () => {
+    importadaNaSessao();
+    useImportacaoStore.setState({ importadoEm: Date.now() - 2 * 60 * 1000 - 1 });
+    (lerFila as jest.Mock).mockReturnValue(pacoteNa(PATCH));
+    await render(<EcraImportar />);
+    expect(await screen.findByText(MSG_FILA)).toBeTruthy();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(useImportacaoStore.getState().linhas).not.toBeNull();
+    expect(useImportacaoStore.getState().importadoEm).not.toBeNull();
+    // Chegou ao servidor: já passou o tempo, limpa logo.
+    (lerFila as jest.Mock).mockReturnValue([]);
+    await act(async () => chegou());
+    await waitFor(() => expect(useImportacaoStore.getState().linhas).toBeNull());
+  });
 });
 
 describe("«Desfazer importação»", () => {

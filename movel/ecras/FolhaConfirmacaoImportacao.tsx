@@ -23,6 +23,10 @@ import { espaco, letra, useTema } from "../tema";
 import { ICONE_DECISAO } from "./iconesImportacao";
 import { MSG_DOMINIO_COM_ERRO } from "./textosImportacao";
 
+// Acima disto a folha deixa de caber ao seu conteúdo (sem rolagem o «Importar N» sairia do ecrã) e
+// passa a `grande`, que rola.
+export const PAGAMENTOS_NA_FOLHA_CURTA = 2;
+
 const ORDEM_DECISOES: DecisaoLinha[] = [
   "auto_classificada",
   "nova",
@@ -73,7 +77,12 @@ export default function FolhaConfirmacaoImportacao({
     discreto ? VALOR_DISCRETO : formatMoney(v, cfg?.currency ?? "EUR");
 
   return (
-    <BottomSheet aberta={aberta} aoFechar={aoFechar} titulo="Rever antes de importar">
+    <BottomSheet
+      aberta={aberta}
+      aoFechar={aoFechar}
+      titulo="Rever antes de importar"
+      tamanho={pagamentos.length > PAGAMENTOS_NA_FOLHA_CURTA ? "grande" : "conteudo"}
+    >
       <View style={{ gap: espaco.margem, paddingBottom: espaco.medio }}>
         <View style={{ gap: espaco.medio }}>
           <Text

@@ -1,11 +1,19 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { duplicataDe, linhaDe } from "@partilhado/testes/casosImportacaoEscrita";
 import type { ExistenteParaDedup } from "@partilhado/types";
-import FolhaConfirmacaoImportacao from "./FolhaConfirmacaoImportacao";
+import FolhaConfirmacaoImportacao, {
+  PAGAMENTOS_NA_FOLHA_CURTA,
+} from "./FolhaConfirmacaoImportacao";
 
+// A folha de teste, com o `tamanho` registado para provar quando passa a `grande`.
+const tamanhos: (string | undefined)[] = [];
 jest.mock("../componentes/BottomSheet", () => ({
   __esModule: true,
-  default: jest.requireActual("./folhaDeTeste").default,
+  default: (props: { tamanho?: string }) => {
+    tamanhos.push(props.tamanho);
+    const Folha = jest.requireActual("./folhaDeTeste").default;
+    return <Folha {...props} />;
+  },
 }));
 
 const EX: ExistenteParaDedup = {
@@ -96,5 +104,27 @@ describe("FolhaConfirmacaoImportacao", () => {
     expect(
       screen.getByRole("button", { name: "Voltar à revisão" }).props.accessibilityState.disabled,
     ).toBe(true);
+  });
+
+  it("com muitos pagamentos a folha rola (`grande`) e o «Importar N» continua ao alcance", async () => {
+    const pagamento = (i: number) => ({
+      linhaId: i,
+      cartao: "Visa",
+      mes: "2026-07",
+      valor: 1000,
+      devido: 5000,
+      porPagarDepois: 500 * i,
+    });
+    tamanhos.length = 0;
+    await montar({ pagamentos: [1, 2].map(pagamento) });
+    expect(PAGAMENTOS_NA_FOLHA_CURTA).toBe(2);
+    expect(new Set(tamanhos)).toEqual(new Set(["conteudo"]));
+    await screen.unmount();
+    tamanhos.length = 0;
+    const p = await montar({ pagamentos: [1, 2, 3, 4, 5].map(pagamento) });
+    expect(new Set(tamanhos)).toEqual(new Set(["grande"]));
+    expect(screen.getAllByLabelText(/^Visa, /)).toHaveLength(5);
+    await fireEvent.press(screen.getByRole("button", { name: "Importar 3" }));
+    expect(p.aoImportar).toHaveBeenCalledTimes(1);
   });
 });

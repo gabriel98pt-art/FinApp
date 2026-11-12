@@ -20,6 +20,7 @@ Entrada mais recente no topo.
 - **«Importar» desligado com a importação recusada:** repetir daqui só juntava outra cópia à quarentena; tenta-se de novo pela Caixa de saída («Tentar de novo»). Se o Gabriel preferir poder repetir daqui, é tirar `bloqueada` do rodapé e a regra em `pedirImportacao`. Uma recusa que vem do servidor deixa a quarentena com a entrada até ser descartada: a faixa continua a dizer «recusada» mesmo que uma repetição tenha chegado.
 - **Desfazer só na sessão:** o ponto de desfazer vive na memória; depois de fechar a app não há «Desfazer importação» (como na web). Não se montou o botão Desfazer geral (decisão do Gabriel, ver a P4c).
 - **O ponto de desfazer de pagamentos não existe aqui:** com pagamentos diz-se onde se desfaz (Cartões). O BLOQUEIO do desfazer de faturas (P5d, abaixo) continua.
+- **Ponto de desfazer sobrante numa recusa:** se o servidor recusa a escrita com pagamentos, `tirarSelo` repõe `snapshotTirado=false` mas o `snapshotHistorico()` já foi tirado: fica um passo de desfazer sem escrita (já acontecia no caminho sem pagamentos). Só afeta o Desfazer geral da pilha, que está retirado da nativa; sem efeito visível hoje.
 - **Por provar com toques** (Simulator.app não corre aqui): botões, folhas, escuro. iPhone: não instalado (conta gratuita, no máximo 3 apps).
 
 ---

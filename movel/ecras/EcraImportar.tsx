@@ -339,19 +339,6 @@ export default function EcraImportar({
     recomecarRevisao();
   }
 
-  // A revisão que acabou de ser confirmada limpa-se sozinha passado um tempo (como na web): dá
-  // tempo de ver quantos entraram. Conta-se a partir de `importadoEm`, que se guarda no aparelho.
-  useEffect(() => {
-    if (importadoEm === null) return undefined;
-    const restante = Math.max(0, ATRASO_LIMPEZA_MS - (Date.now() - importadoEm));
-    const id = setTimeout(() => {
-      setLinhas(null);
-      setTexto("");
-      setImportadoEm(null);
-    }, restante);
-    return () => clearTimeout(id);
-  }, [importadoEm, setLinhas, setTexto, setImportadoEm]);
-
   // Em que estado está o envio de um rascunho selado. A faixa acompanha a caixa de saída enquanto
   // está à vista: `aoMudarFila` avisa quando a fila muda e quando uma entrada vai para a quarentena;
   // as stores avisam quando os registos chegam.
@@ -364,6 +351,22 @@ export default function EcraImportar({
 
   // Sem selo não há envio a acompanhar.
   const envio = idsDaConfirmacao ? envioLido : null;
+
+  // A revisão que acabou de ser confirmada limpa-se sozinha passado um tempo (como na web): dá
+  // tempo de ver quantos entraram. Conta-se a partir de `importadoEm`, que se guarda no aparelho.
+  // Não se limpa enquanto o envio está «à espera» (na fila) ou «recusado»: o selo e as linhas são
+  // o que permite reabrir e acompanhar a importação.
+  const aguardaEnvio = envio === "espera" || envio === "recusada";
+  useEffect(() => {
+    if (importadoEm === null || aguardaEnvio) return undefined;
+    const restante = Math.max(0, ATRASO_LIMPEZA_MS - (Date.now() - importadoEm));
+    const id = setTimeout(() => {
+      setLinhas(null);
+      setTexto("");
+      setImportadoEm(null);
+    }, restante);
+    return () => clearTimeout(id);
+  }, [importadoEm, aguardaEnvio, setLinhas, setTexto, setImportadoEm]);
 
   // Um rascunho selado que se reabre (a app fechou depois de pedir a importação): se a importação
   // está na fila de saída ou já chegou, passa a «importado». Na quarentena NÃO: o servidor recusou

@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: correções da revisão da P6d)
+
+- Uma importação guardada à espera de rede já não se limpa sozinha passados 2 minutos: antes, com a fila por enviar, a lista e a faixa podiam desaparecer enquanto o envio ainda não tinha chegado. Só limpa depois de chegar.
+- A folha «Rever antes de importar» passa a rolar quando há mais de 2 pagamentos de fatura, para o botão «Importar» não sair do ecrã.
+- Anotado nas pendências um passo de desfazer sobrante quando o servidor recusa uma importação com pagamentos (sem efeito visível hoje).
+
+---
+
 ## 12/11/2026 (app nativa: fase P6d, pagamentos de fatura e desfazer a importação)
 
 - Corrigido um defeito da fase anterior: uma importação que o servidor recusou aparecia como «N lançamentos importados». Agora a app distingue «recusada», «à espera de rede» e «chegou». Se for recusada, não fica como importada, não se limpa sozinha e o ecrã diz para ver Mais, Definições, Caixa de saída; se estiver à espera, diz «Guardado no telemóvel, segue quando houver rede.».
