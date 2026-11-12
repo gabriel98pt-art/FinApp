@@ -267,9 +267,13 @@ describe("Metas (nativa): os textos desenhados são os da conta fixa", () => {
       });
       if (caso.fundosVazio) expect(screen.getByText("Ainda não há fundos")).toBeTruthy();
       else expect(screen.queryByText("Ainda não há fundos")).toBeNull();
-      // Só leitura: sem «Toque em +», nem registar, contribuir ou apagar.
-      expect(screen.queryByText(/Toque em/)).toBeNull();
-      expect(screen.queryAllByRole("button")).toHaveLength(0);
+      // Desde a P7d os fundos têm botões: «Registar fundo» e, em cada fundo, «Contribuir» e
+      // «Apagar fundo». O que eles gravam prova-se em `EcraFundosEscrita.test.tsx`.
+      const nFundos = screen.queryAllByTestId("fundo").length;
+      expect(screen.getAllByRole("button", { name: "Registar fundo" })).toHaveLength(1);
+      expect(screen.queryAllByRole("button", { name: "Contribuir" })).toHaveLength(nFundos);
+      expect(screen.queryAllByRole("button", { name: "Apagar fundo" })).toHaveLength(nFundos);
+      expect(screen.queryByText("Toque em + para registar.") !== null).toBe(!!caso.fundosVazio);
 
       // O resumo de 12 meses.
       expect(screen.getByText("Últimos 12 meses")).toBeTruthy();

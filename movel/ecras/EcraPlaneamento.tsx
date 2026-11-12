@@ -1,6 +1,6 @@
 // Planeamento: as três abas da web (Orçamento, Metas e Calendário). Desde a P7b o Orçamento e as
-// Metas mostram-se (SÓ LEITURA: definir tetos, registar fundos e contribuir chegam na P7c). Abre no
-// Orçamento, como a web. O Calendário é a aba da P3.
+// Metas mostram-se; a P7c ligou a escrita do Orçamento (tetos e total) e a P7d a dos Fundos (registar,
+// contribuir e apagar). Abre no Orçamento, como a web. O Calendário é a aba da P3.
 import { useState } from "react";
 import Pagina from "../componentes/Pagina";
 import Segmentado from "../componentes/Segmentado";

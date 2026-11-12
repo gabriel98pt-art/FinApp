@@ -1,10 +1,11 @@
-// Aba Metas (P7b, SÓ LEITURA): porte da aba da web (`pages/Planejamento.tsx`). A meta de poupança do
-// mês, os fundos e o resumo dos últimos 12 meses. Os números vêm de `calcularMetaMensal`,
+// Aba Metas (P7b leitura, P7d escrita): porte da aba da web (`pages/Planejamento.tsx`). A meta de
+// poupança do mês, os fundos e o resumo dos últimos 12 meses. Os números vêm de `calcularMetaMensal`,
 // `taxaPoupanca`, `totalFundos` e `poupancaMeses` e os textos de `textosPlaneamento` (nada de cálculo
-// novo aqui). Registar fundo, contribuir e apagar chegam na P7d: aqui não há nenhum botão.
-import { createElement, useMemo } from "react";
+// novo aqui). Desde a P7d: o «+» ao lado do título dos fundos abre a folha de registar, cada fundo
+// tem «Contribuir» e apagar (que pergunta primeiro). Quem grava são as folhas e `registo/`.
+import { createElement, useMemo, useState } from "react";
 import { Text, View } from "react-native";
-import { Check, Target, XCircle } from "lucide-react-native";
+import { Check, Plus, Target, X, XCircle } from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useFundosStore } from "@partilhado/stores/fundosStore";
 import {
@@ -37,8 +38,13 @@ import AvisoDados from "../../componentes/AvisoDados";
 import { estiloVidro, numeros } from "../../componentes/base";
 import EstadoVazio from "../../componentes/EstadoVazio";
 import { EsqueletoLista, EsqueletoRegiao } from "../../componentes/Esqueleto";
+import Botao from "../../componentes/Botao";
 import { Kpis } from "../../componentes/QuadroResumo";
+import { excluirFundo } from "../../registo/acoesFundos";
+import { useContribuicaoEmCurso } from "../../registo/registarFundos";
 import { espaco, letra, raio, useTema } from "../../tema";
+import FolhaContribuir from "./FolhaContribuir";
+import FolhaFundo from "./FolhaFundo";
 import ResumoAnual from "./ResumoAnual";
 import TextoDinheiro from "./TextoDinheiro";
 
@@ -80,6 +86,14 @@ export default function SecaoMetas() {
   const fundosCarregados = useFundosStore((s) => s.carregado);
   const fundosErro = useFundosStore((s) => s.erro);
   const mes = useMesVisivelStore((s) => s.mes);
+  // Uma folha de cada vez; a de contribuir fixa o fundo ao abrir.
+  const [folhaFundo, setFolhaFundo] = useState(false);
+  const [folhaContribuir, setFolhaContribuir] = useState<{ aberta: boolean; id: string | null }>({
+    aberta: false,
+    id: null,
+  });
+  // Uma contribuição por acabar desliga TODOS os «Contribuir» (um só pedido por toque).
+  const contribuicaoEmCurso = useContribuicaoEmCurso();
   // A taxa, a meta e o poupado somam estes quatro domínios: um deles em erro dá um total incompleto.
   const erroDados = [
     useReceitasStore((s) => s.erro),
@@ -226,16 +240,29 @@ export default function SecaoMetas() {
       </View>
 
       <View style={[estiloVidro(tema), { padding: 16, gap: espaco.medio }]}>
-        <TextoDinheiro
-          accessibilityRole="header"
-          montar={(f) => tituloDosFundos(totais, fundos.length, f)}
-          style={{
-            color: tema.texto,
-            fontSize: letra.cabecalho,
-            fontWeight: "600",
-            letterSpacing: -0.25,
-          }}
-        />
+        <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.medio }}>
+          <View style={{ flex: 1 }}>
+            <TextoDinheiro
+              accessibilityRole="header"
+              montar={(f) => tituloDosFundos(totais, fundos.length, f)}
+              style={{
+                color: tema.texto,
+                fontSize: letra.cabecalho,
+                fontWeight: "600",
+                letterSpacing: -0.25,
+              }}
+            />
+          </View>
+          <Botao
+            variante="secundario"
+            tamanho="pequeno"
+            soIcone
+            accessibilityLabel="Registar fundo"
+            aoTocar={() => setFolhaFundo(true)}
+          >
+            <Plus size={18} color={tema.texto} />
+          </Botao>
+        </View>
         {fundosErro && fundos.length > 0 && <AvisoDados />}
         {fundosErro && fundos.length === 0 ? (
           <AvisoDados />
@@ -244,7 +271,7 @@ export default function SecaoMetas() {
             <EsqueletoLista linhas={2} />
           </EsqueletoRegiao>
         ) : fundos.length === 0 ? (
-          <EstadoVazio Icone={Target} mensagem={TEXTO_SEM_FUNDOS} />
+          <EstadoVazio Icone={Target} mensagem={TEXTO_SEM_FUNDOS} sub="Toque em + para registar." />
         ) : (
           fundos.map((f, i) => {
             const p = progressoDoFundo(f, hoje);
@@ -259,12 +286,28 @@ export default function SecaoMetas() {
                   borderTopColor: tema.separador,
                 }}
               >
-                <Text
-                  numberOfLines={1}
-                  style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "700" }}
-                >
-                  {f.nome}
-                </Text>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.medio }}>
+                  <Text
+                    numberOfLines={1}
+                    style={{
+                      flex: 1,
+                      color: tema.texto,
+                      fontSize: letra.titulo,
+                      fontWeight: "700",
+                    }}
+                  >
+                    {f.nome}
+                  </Text>
+                  <Botao
+                    variante="perigo"
+                    tamanho="pequeno"
+                    soIcone
+                    accessibilityLabel="Apagar fundo"
+                    aoTocar={() => void excluirFundo(f.id, f.nome)}
+                  >
+                    <X size={16} color={tema.vermelho} />
+                  </Botao>
+                </View>
                 <Barra pct={p.pct} />
                 <View style={{ flexDirection: "row", alignItems: "baseline", gap: 2 }}>
                   <TextoDinheiro
@@ -311,6 +354,14 @@ export default function SecaoMetas() {
                     style={{ color: tema.textoSuave, fontSize: letra.rotulo }}
                   />
                 )}
+                <Botao
+                  variante="neutro"
+                  tamanho="pequeno"
+                  desativado={contribuicaoEmCurso}
+                  aoTocar={() => setFolhaContribuir({ aberta: true, id: f.id })}
+                >
+                  Contribuir
+                </Botao>
               </View>
             );
           })
@@ -318,6 +369,13 @@ export default function SecaoMetas() {
       </View>
 
       <ResumoAnual meses={12} titulo="Últimos 12 meses" />
+
+      <FolhaFundo aberta={folhaFundo} aoFechar={() => setFolhaFundo(false)} />
+      <FolhaContribuir
+        aberta={folhaContribuir.aberta}
+        fundoId={folhaContribuir.id}
+        aoFechar={() => setFolhaContribuir((c) => ({ ...c, aberta: false }))}
+      />
     </>
   );
 }
