@@ -157,6 +157,23 @@ export const atualizarFixaVeiculo = (uid: string, item: DespesaFixa) =>
   atualizar<DespesaFixa>(uid, "despesasFixas", item);
 export const removerFixaVeiculo = (uid: string, id: Id) => remover(uid, "despesasFixas", id);
 
+/** Grava SÓ os campos dados de uma fixa, cada um no seu caminho (`veiculo/despesasFixas/{id}/campo`,
+ *  `null` apaga), num só pacote e com UM ponto de desfazer. Só a app nativa o usa (editar e encerrar
+ *  uma fixa): a web continua a reescrever a fixa inteira com `atualizarFixaVeiculo`, e quem o faz com
+ *  dados antigos apaga a marca de «paga» posta noutro aparelho. Nunca se lhe passa `pagoPorMes`. */
+export async function gravarCamposFixaVeiculo(
+  uid: string,
+  id: Id,
+  campos: Record<string, string | number | null>,
+) {
+  snapshotHistorico();
+  await gravarPatch(
+    uid,
+    Object.fromEntries(Object.entries(campos).map(([k, v]) => [`despesasFixas/${id}/${k}`, v])),
+    "veiculo",
+  );
+}
+
 /** Mesmo espelho com data real que `alternarPagoDespesaFixa`
  *  (lancamentosService.ts) cria para as fixas gerais (01/09/2026) — aqui
  *  gravado em `veiculo/despesas`, não em `despesasCorrentes`, porque é onde
