@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P8e, o TVDE passa a gravar)
+
+- No TVDE da app nativa já se pode registar, editar e apagar semanas, registar a Segurança Social de cada mês, registar e apagar as despesas do TVDE e escolher a conta destino e a fonte da receita. Nas Semanas há um «+» (Registar semana) e cada linha abre Editar e Apagar; a folha tem os sete campos de euros, as horas, as viagens e a % frota, e mostra a recarga sugerida pelos abastecimentos da semana. Nos Extras há dois seletores (conta e fonte), a Segurança Social com o mês, o valor e «Guardar», e as despesas com valor, descrição, «Registar» e apagar em cada linha. Os textos e as perguntas são os da web («Apagar a semana 16?», «Semana 20 guardada»).
+- Nada disto regista a receita nas finanças: isso fica para a fase seguinte (P8f). Apagar uma semana já registada nas finanças recusa, como na web.
+- A app nativa é mais exigente que a web a ler os números, a favor da conta: a % frota vazia, acima de 100 ou com letras recusa-se (a web gravava 0 %, o que mudava o dinheiro em silêncio); horas e viagens com letras, negativas ou com texto enorme recusam-se (a web gravava 12 para «12abc» e 100 para «1e2»). Uma despesa do TVDE só com espaços na descrição também recusa.
+- Tudo grava campo a campo e passa pela caixa de saída, por isso funciona sem rede: guarda-se no telemóvel e segue quando houver ligação, uma só vez. Cada gesto é um só ponto de desfazer.
+- Provado com a mesma conta fictícia e os mesmos valores escritos à mão nos três sítios (a lógica, a web e a app nativa), incluindo as frações de cêntimo (5 % de 10,10 mostra € 9,60).
+
 ## 12/11/2026 (app nativa: correções da revisão da P8d)
 
 - Apagar uma fixa do Veículo que já tinha terminado deixou de perguntar «Apagar X?» para depois recusar: a recusa vem primeiro e diz «Esta fixa já terminou antes de hoje.».

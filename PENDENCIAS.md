@@ -9,6 +9,23 @@ Entrada mais recente no topo.
 
 ---
 
+## TVDE na app nativa, a gravar (P8e): o que fica (12/11/2026)
+
+**Vindo da P8e (semanas, Seg. Social, despesas, conta destino e fonte):**
+
+- **A web não usa `montarSemanaTvde.ts`.** `pages/Tvde.tsx` mantém as suas cópias (`FormSemana`, os formulários dos Extras, `proximaSemanaFalta` inline); a prova de paridade (`casosTvdeEscrita`) garante que dão o mesmo pacote nas entradas válidas e marca o resto (`naWeb`, `semMensagemNaWeb`). Passar a web a usá-lo é um passo à parte.
+- **A web é menos estrita (pergunta 39, recomendação: alinhar):** «12abc» nas horas, viagens ou % frota grava 12; «1e2» grava 100; «7,5» viagens grava 7; horas negativas, % acima de 100 e textos enormes gravam-se; a % frota vazia grava 0 % e o dinheiro da semana muda em silêncio (a receita a mais); a descrição de uma despesa do TVDE só com espaços grava-se tal e qual e uma com espaços nas pontas não é aparada. A nativa recusa tudo isto. Uma semana gravada pela web com um destes valores abre na nativa com o número que lá está (por exemplo 100 horas) e guarda-se sem problema.
+- **Perguntas já feitas que se aplicam:** 24 (registar a receita só com rede: é a P8f), 27 (horas com vírgula: a nativa já mostra «7,5» ao editar, a web «7.5»), 28 (conta destino apagada: a nativa já diz «Escolher conta…» no seletor), 38 (editar uma semana já registada nas finanças não muda a receita: a nativa NÃO avisa na folha) e 40 (escolher o número da semana: o «+» abre sempre a seguir à última registada).
+- **Janela aceite no «Apagar semana»:** a recusa «Desfaça o lançamento antes de apagar a semana.» lê `lancamentos[n]` da store NESSE instante. Sem rede, se outro aparelho registar a receita dessa semana depois de ela ter sido apagada aqui (e antes de o pacote seguir), sobra a receita nas finanças e a marca de «lançada» sem semana. A P8f deve decidir se registar a receita exige que o aparelho esteja sincronizado.
+- **Duas cópias da mesma semana em dois aparelhos sem rede:** ganha a última a chegar ao servidor. Registar uma semana que já existe (outro aparelho a registou entretanto) recusa na nativa; editar uma que já não existe também (não a ressuscita).
+- **Recomendação de dados (para o Gabriel, não feito):** uma semana antiga sem `recP` (as gravadas antes de existir o campo) leva a SUGESTÃO das cargas do veículo quando é aberta para editar e se guarda. Se a pessoa não olhar para o campo, a recarga própria passa a contar na semana. A web faz o mesmo hoje; a alternativa é só sugerir em semanas novas.
+- **Recomendação de dados (para o Gabriel, não feito):** o `teste` de uma semana não se muda em nenhuma das duas apps (a web também não tem controlo). Uma semana criada de teste por engano só se corrige pela base de dados.
+- **Por escrever (P8f):** registar a receita da semana nas finanças e desfazer o lançamento, e a ligação TVDE Pro para FinApp. A nativa não importa `lancarReceitaSemana` nem `desfazerLancamentoSemana` (um teste fixa-o).
+- **Mudanças em componentes comuns:** `Seletor` ganhou `semEscolha` (o que o gatilho diz sem escolha, sem acrescentar uma opção que limpe); `useGravacaoDaFolha` e `CampoTexto` passaram de `ecras/veiculo/` para `componentes/`; `registo/acoesVeiculo.ts` exporta `dizer` e `uidAtual`.
+- **Por provar com toques** (Simulator.app não corre aqui): o «+», o menu das linhas, os seletores, os botões, os alertas de apagar, o teclado e o arrasto das folhas.
+
+---
+
 ## Revisão da P8d: risco raro anotado, não corrigido (12/11/2026)
 
 - **Fixa fantasma por escrita tardia.** Uma edição ou um «encerrar» de fixa guardados sem rede e enviados depois de a fixa ter sido apagada noutro aparelho criam uma fixa só com `fim` (ou só com os campos editados), porque as duas operações gravam campo a campo. A leitura (`observarVeiculo`) não valida o valor nem a descrição: uma fixa assim aparece na lista e conta com valor em falta. Sugestão (decisão do Gabriel ou do advisor, mais tarde): validar na leitura e ignorar uma fixa sem `valor` inteiro e sem `descricao`. Não se mudou nada.
@@ -26,7 +43,7 @@ Entrada mais recente no topo.
 - **A lista de locais, com rede garantida à entrada, ainda passa pela caixa ao gravar** (é o `adicionarItemLista` da web, sem mudanças): se a ligação cair no instante seguinte, o pacote fica na fila e é enviado depois, como toda a `cfg` (a última gravação ganha). Fechar isto pediria um serviço novo que escrevesse direto; fica por decidir.
 - **Desfazer um renomear de local** passa pela caixa (só as folhas que mudaram) sem pedir rede; não há botão de desfazer montado nas duas apps.
 - **Letra muito grande e modo discreto ao vivo (já existiam, para a P13):** com `accessibility-extra-extra-large` o título «Abastecimentos» parte-se e o número grande de `CampoValorDestaque` («25,0» e «0») rompe por cima do campo seguinte; ligar o modo discreto com o ecrã aberto deixou duas linhas das Fixas com as bolinhas por cima do selo até reabrir a app.
-- **Por escrever:** o «mover para despesas» na lista de Abastecimentos (pergunta 30) e a escrita do TVDE. `vazioParaLeitura` e `EcraEmBreve` continuam sem uso (pergunta 31).
+- **Por escrever:** o «mover para despesas» na lista de Abastecimentos (pergunta 30). A escrita do TVDE é a P8e (ver acima). `vazioParaLeitura` e `EcraEmBreve` continuam sem uso (pergunta 31).
 - **Por provar com toques** (Simulator.app não corre aqui): os «+», as pílulas, o menu das linhas, os botões, os alertas de apagar, o teclado e o arrasto das folhas.
 
 ---
@@ -56,7 +73,7 @@ Entrada mais recente no topo.
 - **Notas dos Extras** com frases de escrita («Registar no mês em que o valor saiu da conta…») que na leitura soam a instrução; ficam por paridade até à escrita do TVDE.
 - **Valor da linha de semana** neutro (na web é verde): `ItemComMenu` não tem cor do valor; se o Gabriel quiser, acrescenta-se (muda um componente comum).
 - **Letra muito grande:** o `useLetraGrande` (escala ≥ 1,5) foi aplicado ao `KpiCard`, ao `ItemComMenu` e às linhas do TVDE. Outras listas da nativa com nome e valor lado a lado fora destes componentes não foram revistas com `accessibility-extra-extra-large` (o cabeçalho «Novembro 20…» também fica cortado nesse tamanho): fica para a P13 (polimento).
-- **Por escrever:** registar semana, editar, apagar, registar receita nas finanças e desfazer, conta destino, fonte, Seg. Social e despesas do TVDE (a pergunta 24 diz que registar a receita só com rede). `EcraEmBreve` já não é usado por nenhuma rota.
+- **Por escrever:** registar a receita nas finanças e desfazer (P8f; a pergunta 24 diz que só com rede). Semanas, conta destino, fonte, Seg. Social e despesas já escrevem desde a P8e. `EcraEmBreve` já não é usado por nenhuma rota.
 - **Por provar com toques:** rolar a fila de abas e o «Ver mais» com o dedo.
 
 ---
