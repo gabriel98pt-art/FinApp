@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
 import CabecalhoApp from "./CabecalhoApp";
+import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 
 jest.mock("./SinoNotificacoes", () => ({
   __esModule: true,
@@ -68,5 +69,13 @@ describe("CabecalhoApp", () => {
   it("o «Voltar» tem 44 de alvo", async () => {
     await montar("definicoes");
     expect(screen.getByLabelText("Voltar")).toHaveStyle({ minHeight: 44 });
+  });
+
+  it("o «Voltar» e o mês têm o teto de escala do cromo (altura fixa, ao lado do perfil e do sino)", async () => {
+    await montar("definicoes");
+    expect(screen.getByText("Voltar")).toHaveProp("maxFontSizeMultiplier", ESCALA_MAXIMA_CROMO);
+    await screen.unmount();
+    await montar("receitas");
+    expect(screen.getByText("julho 2026")).toHaveProp("maxFontSizeMultiplier", ESCALA_MAXIMA_CROMO);
   });
 });

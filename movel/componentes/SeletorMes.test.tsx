@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import * as Haptics from "expo-haptics";
 import SeletorMes from "./SeletorMes";
+import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 
 describe("SeletorMes", () => {
   it("mostra o mês por extenso", async () => {
@@ -67,5 +68,13 @@ describe("SeletorMes", () => {
       width: 44,
     });
     expect(screen.getByRole("button", { name: /Mês exibido/ })).toHaveStyle({ minHeight: 44 });
+  });
+
+  it("compacto (cabeçalho) limita a escala do mês; o normal cresce sem limite", async () => {
+    await render(<SeletorMes mes="2026-07" aoMudar={() => {}} compacto />);
+    expect(screen.getByText("julho 2026")).toHaveProp("maxFontSizeMultiplier", ESCALA_MAXIMA_CROMO);
+    await screen.unmount();
+    await render(<SeletorMes mes="2026-07" aoMudar={() => {}} />);
+    expect(screen.getByText("julho 2026").props.maxFontSizeMultiplier).toBeUndefined();
   });
 });
