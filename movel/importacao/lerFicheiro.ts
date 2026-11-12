@@ -26,11 +26,12 @@ function primeirosBytes(ficheiro: File, tamanho: number): Uint8Array {
   }
 }
 
-/** Uma falha de leitura lança (quem chama regista só o tipo do erro e avisa). */
+/** Uma falha de leitura (ou um ficheiro que não existe) lança (quem chama regista só o tipo do erro e avisa). */
 export async function lerFicheiroEscolhido(escolhido: FicheiroEscolhido): Promise<LeituraFicheiro> {
   const ficheiro = new File(escolhido.uri);
   try {
-    if (!ficheiro.exists) throw new Error("O ficheiro escolhido não existe.");
+    // Sem `ficheiro.exists`: no simulador (SDK 58) dava `false` para um ficheiro que se lia bem. Um
+    // ficheiro que não existe falha em `bytes()` (ou dá tamanho 0 e `bytes()` lança).
     const tamanho = ficheiro.size;
     const tipo = tipoDoFicheiro({
       nome: escolhido.name,

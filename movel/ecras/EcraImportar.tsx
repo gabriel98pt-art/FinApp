@@ -29,7 +29,11 @@ import { mostrarToast } from "@partilhado/stores/toastStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import type { Currency, LinhaAnalisada, LinhaExtrato } from "@partilhado/types";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
-import { analisarExtrato, MSG_NENHUMA_LINHA } from "@partilhado/utils/importacao/analisarExtrato";
+import {
+  analisarExtrato,
+  MSG_NENHUMA_LINHA,
+  type ResultadoAnalise,
+} from "@partilhado/utils/importacao/analisarExtrato";
 import { LIMITES_IMPORTACAO } from "@partilhado/utils/importacao/ficheiroImportacao";
 import { parseExtratoCsv } from "@partilhado/utils/importacao/importacaoParser";
 import { estiloVidro, numeros } from "../componentes/base";
@@ -153,25 +157,26 @@ export default function EcraImportar({ recuo = 0 }: { recuo?: number }) {
       mostrarToast(MSG_A_CARREGAR);
       return;
     }
-    let brutas: LinhaExtrato[];
+    // Ler e analisar juntos: um dado estranho não pode deixar uma exceção solta num botão.
+    let r: ResultadoAnalise;
     try {
-      brutas = parseExtratoCsv(conteudo);
+      const brutas: LinhaExtrato[] = parseExtratoCsv(conteudo);
+      const veiculo = useVeiculoStore.getState().dados;
+      r = analisarExtrato(brutas, {
+        cfg: useCfgStore.getState().cfg,
+        receitas: useReceitasStore.getState().itens,
+        despesas: useDespesasStore.getState().itens,
+        parcelas: useParcelasStore.getState().itens,
+        cargas: veiculo.cargas,
+        despesasVeiculo: veiculo.despesas,
+        transferencias: useTransferenciasStore.getState().itens,
+        despesasFixas: useDespesasFixasStore.getState().itens,
+      });
     } catch (e) {
       falhar("ler", e);
       mostrarToast(MSG_FALHA_CSV);
       return;
     }
-    const veiculo = useVeiculoStore.getState().dados;
-    const r = analisarExtrato(brutas, {
-      cfg: useCfgStore.getState().cfg,
-      receitas: useReceitasStore.getState().itens,
-      despesas: useDespesasStore.getState().itens,
-      parcelas: useParcelasStore.getState().itens,
-      cargas: veiculo.cargas,
-      despesasVeiculo: veiculo.despesas,
-      transferencias: useTransferenciasStore.getState().itens,
-      despesasFixas: useDespesasFixasStore.getState().itens,
-    });
     if (!r.ok) {
       mostrarToast(r.erro);
       return;

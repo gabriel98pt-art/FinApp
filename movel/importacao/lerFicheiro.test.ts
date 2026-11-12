@@ -9,9 +9,6 @@ jest.mock("expo-file-system", () => ({
     constructor(uri: string) {
       this.uri = uri;
     }
-    get exists() {
-      return mockFicheiros.has(this.uri);
-    }
     get size() {
       mockEventos.push("tamanho");
       return mockFicheiros.get(this.uri)?.tamanho ?? 0;
@@ -26,7 +23,9 @@ jest.mock("expo-file-system", () => ({
     }
     async bytes() {
       mockEventos.push("ler");
-      return mockFicheiros.get(this.uri)?.bytes;
+      const f = mockFicheiros.get(this.uri);
+      if (!f) throw new Error("não existe");
+      return f.bytes;
     }
     delete() {
       mockEventos.push("apagar");
@@ -82,7 +81,7 @@ describe("lerFicheiroEscolhido", () => {
     await expect(
       lerFicheiroEscolhido({ uri: "file:///cache/nada.csv", name: "nada.csv" }),
     ).rejects.toThrow("não existe");
-    expect(mockEventos).toEqual(["apagar"]);
+    expect(mockEventos.at(-1)).toBe("apagar");
   });
 
   it("se apagar a cópia falha, o resultado mantém-se e só há um aviso sem conteúdo", async () => {

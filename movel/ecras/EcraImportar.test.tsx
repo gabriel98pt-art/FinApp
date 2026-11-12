@@ -32,9 +32,6 @@ jest.mock("expo-file-system", () => ({
     constructor(uri: string) {
       this.uri = uri;
     }
-    get exists() {
-      return mockFicheiros.has(this.uri);
-    }
     get size() {
       return mockFicheiros.get(this.uri)?.tamanho ?? 0;
     }
