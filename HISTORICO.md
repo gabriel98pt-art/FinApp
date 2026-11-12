@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P9e, categorias de despesa e fontes de receita)
+
+- Em Definições › Registo da app nativa há agora «Categorias de despesa» e «Fontes de receita», cada uma com o número de itens ativos. Abrem uma lista onde se cria um item novo, se muda o ícone e a cor, se renomeia e se apaga, tudo pelo menu de cada linha.
+- Renomear muda o nome em todo o lado de uma vez: na lista, no ícone, na cor, no orçamento e em todos os lançamentos que usam o nome (despesas, fixas, parcelas, despesas e fixas do veículo, receitas). Criar, apagar e renomear só funcionam com rede, porque a lista grava-se inteira e dois aparelhos sem rede podiam pisar-se. Sem rede a app diz-o e não grava nada.
+- Diferenças para a web, de propósito: a nativa não deixa criar nomes com . # $ [ ] ou barra (estragavam o orçamento, o ícone e a cor) nem apagar o último item (a lista ficaria vazia e as padrão voltavam sozinhas). A web não mudou.
+- As fontes de receita podem escolher o verde; as categorias de despesa continuam sem ele. É a única mudança em código partilhado com a web (um parâmetro novo, com a grelha por omissão igual à de antes, e testes novos).
+- Provado em testes (a conta fictícia com todas as peças, o pacote de renomear escrito à mão e igual ao que o código da web gera, as recusas, o sem resposta, e três mutações que os fazem falhar) e no simulador com a conta de teste: criar, renomear (conferido no servidor, com o orçamento e os lançamentos), sem rede e apagar; a conta ficou igual byte a byte no fim. Visto em claro, escuro e letra grande. Por provar com toques; não instalada no iPhone (conta gratuita, limite de 3 apps).
+
 ## 12/11/2026 (correções da revisão da P9d)
 
 - Ao exportar a Caixa de saída na app nativa, o e-mail da conta passa a ser tirado do texto mesmo que esteja escrito com maiúsculas e minúsculas diferentes das da sessão (antes, «ana@exemplo.pt» num registo de uma conta «Ana@Exemplo.pt» saía por inteiro). O identificador da conta continua a distinguir maiúsculas. Os dois também são tirados quando estão escritos com códigos de caracteres dentro de uma cópia de segurança.

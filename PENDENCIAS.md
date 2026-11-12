@@ -9,6 +9,19 @@ Entrada mais recente no topo.
 
 ---
 
+## Categorias e fontes na app nativa (P9e): o que fica (12/11/2026)
+
+- **«Outros» sem proteção especial** (igual à web): pode renomear-se e apagar-se, mas a importação de extratos usa «Outros» mesmo fora da lista (`src/utils/importacao/confirmacaoImportacao.ts` ~320, 330), por isso apagá-lo não impede lançamentos com esse nome. E um rascunho de importação guardado com o nome antigo de uma categoria renomeada não acompanha o renomear (não verificado).
+- **Recomendação (decisão do Gabriel):** proteger «Outros» (não deixar apagar nem renomear) ou criá-lo sozinho quando a importação o precisar. Só mudava a nativa se a web também mudasse.
+- **Criar recusa `. # $ [ ] /` e apagar recusa o último só na nativa** (perguntas 16 e 54); a web continua a deixar criar «Casa/Jardim» e a apagar a última (as categorias padrão voltam sozinhas).
+- **Um nome com esses caracteres criado na web** aparece na lista nativa, mas o ícone e a cor dele recusam-se («O nome tem . # $ [ ] ou barra; mude-o em Definições.»); renomear funciona e resolve.
+- **Desfazer um renomear passa pelo ponto de desfazer da web** (`snapshotHistorico`), que reenvia pela caixa; o botão de desfazer ainda não está montado na nativa.
+- **Letra grande:** a inicial dentro da `CategoriaBolha` cresce com a letra e fica cortada (componente partilhado, já existia). Para a P13.
+- **Prova com toques** (Simulator.app não corre aqui): as linhas, o menu, os botões, a pergunta de apagar, o teclado e o arrasto das folhas.
+- **Frases «1 ativa»:** a nativa concorda no singular; a web diz «1 ativas».
+
+---
+
 ## Exportar a Caixa de saída na app nativa (P9d): o que fica (12/11/2026)
 
 - **A fila por enviar não se exporta (pergunta 48):** só a quarentena e as cópias brutas. Se a app for apagada antes de enviar, esses registos perdem-se. Decisão do Gabriel (recomendação: exportar também).
