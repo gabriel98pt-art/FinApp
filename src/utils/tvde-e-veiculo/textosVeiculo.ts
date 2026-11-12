@@ -124,17 +124,27 @@ export function detalheKm(k: RegistroKm): string {
   return `${ddmm(k.data)}${k.nota ? ` · ${k.nota}` : ""}`;
 }
 
-/** O comparador da web para todas as listas do Veículo: a data mais recente primeiro. Devolve -1
- *  também quando as datas são iguais (é assim na web, copiado tal e qual): a ordem de dois
- *  registos do MESMO dia depende do motor de JavaScript (V8, JavaScriptCore, Hermes), por isso
- *  nenhum caso de paridade tem duas datas iguais na mesma lista (ver `PENDENCIAS.md`). */
-export function compararPorDataDesc(a: { data: string }, b: { data: string }): number {
+/** O comparador da web para todas as listas do Veículo: a data mais recente primeiro. A web escreve
+ *  `a.data < b.data ? 1 : -1`, que devolve -1 também com datas iguais; na prática (V8 e
+ *  JavaScriptCore dão o mesmo) dois registos do MESMO dia saem na ordem INVERSA da entrada. Aqui
+ *  essa ordem é escrita de forma explícita, com o índice de entrada `i` a desempatar
+ *  (`b.i - a.i`), em vez de depender do motor de JavaScript (o Hermes não foi testado). A web não
+ *  muda (pergunta 25 ao Gabriel). */
+export function compararPorDataDesc(
+  a: { data: string; i: number },
+  b: { data: string; i: number },
+): number {
+  if (a.data === b.data) return b.i - a.i;
   return a.data < b.data ? 1 : -1;
 }
 
-/** Uma cópia da lista, pela data mais recente primeiro. */
+/** Uma cópia da lista, pela data mais recente primeiro (datas iguais: a ordem inversa da entrada,
+ *  como a web). */
 export function porDataDesc<T extends { data: string }>(itens: readonly T[]): T[] {
-  return [...itens].sort(compararPorDataDesc);
+  return itens
+    .map((item, i) => ({ item, data: item.data, i }))
+    .sort(compararPorDataDesc)
+    .map((x) => x.item);
 }
 
 /** Os km do mês: a soma dos registos do mês (cada um é uma entrada incremental, não uma leitura do

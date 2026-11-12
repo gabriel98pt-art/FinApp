@@ -162,7 +162,7 @@ describe("fixas e km", () => {
   });
 });
 
-describe("a ordem das listas (o comparador da web)", () => {
+describe("a ordem das listas (a da web, com o desempate explícito)", () => {
   test("a data mais recente primeiro, sem alterar a lista original", () => {
     const original = [{ data: "2026-07-02" }, { data: "2026-07-09" }, { data: "2026-07-05" }];
     expect(porDataDesc(original).map((i) => i.data)).toEqual([
@@ -172,10 +172,37 @@ describe("a ordem das listas (o comparador da web)", () => {
     ]);
     expect(original.map((i) => i.data)).toEqual(["2026-07-02", "2026-07-09", "2026-07-05"]);
   });
-  test("é o mesmo comparador da web, inclusive devolver -1 com datas iguais", () => {
-    expect(compararPorDataDesc({ data: "2026-07-02" }, { data: "2026-07-09" })).toBe(1);
-    expect(compararPorDataDesc({ data: "2026-07-09" }, { data: "2026-07-02" })).toBe(-1);
-    expect(compararPorDataDesc({ data: "2026-07-09" }, { data: "2026-07-09" })).toBe(-1);
+  test("datas iguais saem pela ordem inversa da entrada (o desempate pelo índice)", () => {
+    const entrada = [
+      { id: "a", data: "2026-07-09" },
+      { id: "b", data: "2026-07-02" },
+      { id: "c", data: "2026-07-09" },
+      { id: "d", data: "2026-07-09" },
+      { id: "e", data: "2026-07-02" },
+    ];
+    expect(porDataDesc(entrada).map((x) => x.id)).toEqual(["d", "c", "a", "e", "b"]);
+    expect(compararPorDataDesc({ data: "2026-07-02", i: 0 }, { data: "2026-07-09", i: 1 })).toBe(1);
+    expect(compararPorDataDesc({ data: "2026-07-09", i: 1 }, { data: "2026-07-02", i: 0 })).toBe(
+      -1,
+    );
+    expect(compararPorDataDesc({ data: "2026-07-09", i: 3 }, { data: "2026-07-09", i: 1 })).toBe(
+      -2,
+    );
+  });
+  test("dá a mesma ordem que o `sort` da web em listas aleatórias com muitas datas iguais", () => {
+    // O comparador da web, tal como está em `pages/Veiculo.tsx`.
+    const daWeb = <T extends { data: string }>(l: T[]) =>
+      [...l].sort((a, b) => (a.data < b.data ? 1 : -1));
+    let semente = 12345;
+    const aleatorio = () => (semente = (semente * 1103515245 + 12345) % 2147483648) / 2147483648;
+    for (let rodada = 0; rodada < 200; rodada++) {
+      const tamanho = Math.floor(aleatorio() * 30);
+      const lista = Array.from({ length: tamanho }, (_, k) => ({
+        id: String(k),
+        data: `2026-07-0${1 + Math.floor(aleatorio() * 4)}`,
+      }));
+      expect(porDataDesc(lista).map((x) => x.id)).toEqual(daWeb(lista).map((x) => x.id));
+    }
   });
 });
 

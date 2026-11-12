@@ -46,8 +46,8 @@
 //  - Agosto (futuro). Nada de abastecimentos nem despesas. Fixas ativas por inteiro: 90,00 + 250,00 +
 //    30,00 + 40,00 + 15,00 = € 425,00. Gasto € 425,00. Km 0.
 //
-// Nenhuma lista tem duas datas iguais: a ordem de dois registos do mesmo dia depende do motor de
-// JavaScript (`compararPorDataDesc`).
+// Nenhuma lista tem duas datas iguais: a ordem de dois registos do mesmo dia (a inversa da entrada,
+// reproduzida por `compararPorDataDesc`) prova-se em `textosVeiculo.test.ts`, contra o `sort` da web.
 
 import { CONFIG_PADRAO } from "../constants/configPadrao";
 import type { ConfigConta, DadosVeiculo, YearMonth } from "../types";
