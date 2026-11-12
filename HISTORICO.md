@@ -9,6 +9,17 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P8a, Veículo só leitura; correções da revisão da P7e)
+
+- A aba Veículo da app nativa deixa de dizer «Em breve». Mostra, para o mês do cabeçalho, os 4 quadros (gasto do mês, abastecimentos, despesas e km), as 5 abas (Resumo, Abastecimentos, Despesas, Fixas e Km), Mês ou Semana nos abastecimentos, a nota do tipo de veículo, os locais de abastecimento e as fixas com o selo Pago ou A pagar. Só lê: não há botões que gravem (registar continua pelo «+» da barra). As frases dos ecrãs vazios são as da web.
+- No extrato de Cartões, o detalhe de um abastecimento e de uma despesa do veículo ganhou «Ver em Veículo», que abre o ecrã já na aba certa. Com o Veículo desligado nas definições, o ecrã volta ao Início, como na web.
+- No modo discreto os euros e os preços por kWh e por litro viram bolinhas (e o leitor de ecrã diz «valor oculto»); km, kWh, litros e datas ficam à vista. A fila das 5 abas passou a deslizar na horizontal, para «Abastecimentos» não ficar cortado.
+- Provado em testes (20 casos com conta inventada e valores escritos à mão, iguais na lógica, na web e na app, incluindo fixas pagas à mão e em débito automático vencido e por vencer, junho passado e agosto futuro, a recarga da frota fora do total e a semana a começar ao domingo) e no simulador com registos de teste (mais de 20 números iguais aos das funções partilhadas; claro, escuro, modo discreto e letra grande; a conta de teste ficou igual à cópia, byte a byte). O Hermes escreve os km (`13 579,5`) como a web.
+- Correções da revisão da P7e: dois casos novos que fixam a ordem das respostas do Copiloto (o saldo antes do plano, o fundo antes dos cenários, o plano antes dos cenários) e um nome de categoria com `&lt;` escrito à letra; a conversa do Copiloto passou a apagar-se mal a conta muda (antes, entrar na conta A, na B e outra vez na A podia trazer de volta a conversa de A); os números soltos da folha do Copiloto passaram para o tema; ficou anotada uma limitação pequena da troca da pergunta nos relatórios de erro.
+- Não foi instalado no iPhone (limite de 3 apps da conta gratuita).
+
+---
+
 ## 12/11/2026 (app nativa: fase P7e, Copiloto local; correções da revisão da P7d)
 
 - No fim do Início da app nativa há agora a linha «Perguntar ao Copiloto». Abre uma folha com o campo, as 5 sugestões de sempre («resumo do mês», «o que está pesando?», «estou dentro do orçamento?», «qual meu saldo?» e «o que eu devo fazer?») e a conversa, com a resposta mais recente em cima. As contas são as mesmas da web, feitas no telemóvel, sem rede e sem inteligência artificial (essa vem depois e espera pelo Gabriel). Uma pergunta que a app não sabe recebe a frase de sempre («Ainda não sei responder a isso...»).

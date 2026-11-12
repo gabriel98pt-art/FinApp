@@ -9,6 +9,20 @@ Entrada mais recente no topo.
 
 ---
 
+## Veículo na app nativa, só leitura: o que fica (12/11/2026)
+
+**Vindo da P8a (ecrã Veículo, só leitura):**
+
+- **A web não usa `textosVeiculo.ts`.** `pages/Veiculo.tsx` mantém as suas cópias de `rotuloQuantidade`, `nomeDespesa`, `detalheDespesa`, a linha do abastecimento, os km do mês, o total visível e as frases dos vazios. Passar a web a usá-lo é um passo à parte (menos código repetido); a prova de paridade (`casosVeiculo`) garante que os dois dão o mesmo enquanto não se faz.
+- **Ordem de registos do mesmo dia.** O comparador da web (`a.data < b.data ? 1 : -1`) devolve -1 também quando as datas são iguais, por isso a ordem de dois registos do mesmo dia depende do motor (V8, JavaScriptCore, Hermes). No Hermes e no V8 deu a mesma ordem, mas o iPhone da web (JavaScriptCore) pode dar outra. Sugestão (muda a web e a nativa, é do Gabriel): desempatar por `id`.
+- **A nota «mude em Definições › Veículo»** aponta para uma definição que na nativa só chega na P9; até lá o Gabriel muda o tipo na web.
+- **As frases «Toque em + para registar.» e «registe com o botão acima»** vieram da web por paridade; na nativa o «+» é o da barra de abas, não há botão por cima da lista. Se o Gabriel preferir, tiram-se as duas linhas de apoio (como se fez nos fundos da P7b).
+- **O selo Pago ou A pagar** repete o desenho que `EcraDespesas` tem dentro do ficheiro (agora com ícone em vez de «✓» e «◷»); unificar os dois é um passo à parte.
+- **Por escrever (P8b em diante):** o «+» de cada aba, editar e apagar, marcar a fixa como paga, criar e renomear locais, km. O «mover para despesas» continua só no extrato.
+- **Por provar com toques:** rolar a fila de abas, as setas da semana e o «Ver em Veículo» do extrato com o dedo.
+
+---
+
 ## Copiloto local na app nativa: o que fica (12/11/2026)
 
 **Vindo da P7e (Copiloto local, sem rede e sem IA):**
@@ -154,7 +168,7 @@ Entrada mais recente no topo.
 
 **Vindo da P5e da app nativa (transferências entre contas, mover uma carga para despesas e «Abrir em...»):**
 
-- **Veículo (P8):** o detalhe de uma carga e de uma despesa do veículo no extrato NÃO tem «Abrir em Veículo», porque o ecrã Veículo ainda é «Em breve». Na P8, acrescentar os dois botões (a web abre `/veiculo` nas abas Carregamentos e Despesas) e levar o «mover para despesas» para a lista de carregamentos.
+- **Veículo (P8): FEITO na P8a** (o extrato tem «Ver em Veículo» na carga e na despesa do veículo). Ficava por fazer: acrescentar os dois botões (a web abre `/veiculo` nas abas Carregamentos e Despesas) e levar o «mover para despesas» para a lista de carregamentos.
 - **Mover sem rede (limite aceite, igual à troca de lado):** um pacote guardado no telemóvel e enviado depois de a carga ter sido apagada noutro aparelho cria a despesa na mesma (um `update` do RTDB não tem condições). O dinheiro não se perde, só fica uma despesa a mais que se apaga à mão. O mesmo vale para uma edição de transferência enviada depois de a transferência ter sido apagada noutro aparelho: volta a criá-la.
 - **A web continua com as suas cópias** da lógica (`salvarTransferencia` em `pages/Cartoes.tsx`, os dois passos de `moverParaDespesas` em `pages/Transacoes.tsx`). Passar a usar `montarTransferencia`, `montarMoverCarga` e `gravarMoverCarga` é um passo à parte (menos código repetido). Diferenças a favor da nativa, que a web ganharia ao passar a usá-las: valor, data e descrição validados com uma frase (a web só tem o HTML), erro de gravação registado em `erros_app` (a web tem `catch` sem registo e diz só «Não foi possível concluir. Tente de novo.»), e o mover como UM pacote com UM ponto de desfazer (a web faz dois passos: se o segundo falhar fica a despesa E a carga, e desfazer pede dois toques).
 - **Recarga da frota movida para despesas passa a contar:** a despesa criada não leva a marca `frota`, por isso a fatura SOBE desse valor. É o que a web faz e a nativa copiou. O extrato nunca mostra as recargas da frota, por isso o ecrã nem oferece o caso (só se faria por código). Recomendação: manter; se o Gabriel quiser, a despesa podia levar uma nota «recarga da frota».
