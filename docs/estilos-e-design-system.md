@@ -103,6 +103,12 @@ Convenção: o estado base de um overlay usa `--ease-exit`/`--dur-exit`; o estad
 
 `prefers-reduced-motion`: não há regra global; cada componente animado tem as suas regras no próprio módulo (a folha, o menu e o toast passam a só-opacidade; o indicador do botão passa a pulsar). O arrasto direto de uma folha não é decoração e não pode ser anulado por regra genérica. `prefers-reduced-transparency`: vidro e material ficam sólidos e sem blur.
 
+### Movimento e vibração na app nativa (P10)
+
+- **Vibração** (`movel/componentes/vibrar.ts`, único sítio que importa o `expo-haptics`): seleção leve ao mudar o `Segmentado`, o `SeletorMes` e os interruptores, só quando o valor muda; sucesso depois de «pedido» ou «guardado» no Registo rápido; aviso quando a quarentena da Caixa de saída sobe (um registo recusado agora, não ao abrir a app). Nunca em navegação, rolagem, abas, teclas nem no `Botao`. Sem interruptor próprio: o iOS já respeita «Sons e vibração do sistema». Vibra também com «Reduzir movimento» (vibração não é movimento).
+- **Abas:** trocar de aba não anima (`animation: "none"`): faz-se dezenas de vezes por dia, entre ecrãs iguais. O círculo da barra continua a deslizar e respeita o movimento reduzido.
+- **Tempos:** só `duracao` e `mola` de `movel/tema.ts` (espelham o `motion.css`); o pulso do esqueleto é `duracao.pulso` (a web não tem esqueleto no CSS).
+
 ## O botão (`src/components/Botao.tsx` e `Botao.module.css`)
 
 Único componente de botão. Props: `variante` (obrigatória), `tamanho`, `soIcone`, `carregando`. Sem `type`, assume `type="button"`.

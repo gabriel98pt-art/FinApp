@@ -15,6 +15,7 @@ Direção: «vidro + terracota». Fundo quente em mesh, superfícies de vidro, t
 7. Nada novo no cabeçalho sem o Gabriel pedir.
 8. Antes de mudar uma tela, ver como as outras resolvem o mesmo caso.
 9. Nativo: o gesto e o toque têm de parecer iOS (e depois Android). O que for específico de uma plataforma fica isolado e comentado.
+10. Nativo, vibração: só em poucos momentos, por `movel/componentes/vibrar.ts` (seleção ao mudar Segmentado, mês ou interruptor; sucesso ao guardar um registo; aviso quando o servidor recusa um). Nunca em navegação, rolagem, teclas nem no `Botao`. Trocar de aba não anima; só o círculo da barra desliza.
 
 ## Onde ver
 

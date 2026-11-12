@@ -9,6 +9,20 @@ Entrada mais recente no topo.
 
 ---
 
+## P10: provar no iPhone (12/11/2026)
+
+A P10 (gestos e movimento) está «código feita»: o jest e o simulador provam tudo menos o que se sente com o dedo. Para o Gabriel, no iPhone:
+
+- Sente-se uma vibração leve ao mudar o Segmentado, o mês (setas e folha) e um interruptor, e uma de sucesso ao guardar um registo (e uma de aviso quando o servidor recusa um).
+- Não vibra ao navegar, nem a rolar, nem nas teclas.
+- Trocar de aba sem fade não parece brusco.
+- Arrastar uma folha sem alterações fecha; com alterações pergunta.
+- Com «Reduzir movimento» ligado, o aviso e a barra de abas não saltam.
+- Tudo fluido num mês com muitos lançamentos.
+- A vibração do «aviso de recusa» só se vê com um registo realmente recusado pelo servidor (difícil de provocar de propósito); fica provada só por testes.
+
+---
+
 ## Apagar a conta na app nativa (P9i): o que fica (12/11/2026)
 
 - **Apagar a conta: provado só por testes simulados.** Nenhuma conta foi apagada, criada ou tocada (decisão do Gabriel): a prova é o `apagarConta` do serviço, a caixa, o `esquecerConta` e o `useSessaoConta` verdadeiros sobre o Firebase Auth e a base de dados simulados, mais a inspeção do código e das regras. **Por provar com o Gabriel, quando quiser:** apagar uma conta descartável SUA a sério (ver o `deleteUser` e o `null` em `users/{uid}` no servidor); recomendado antes da loja (a Apple pede o apagar dentro da app). Alternativa não recomendada agora: o emulador local do Firebase (Auth e Database a sério), que pede `firebase-tools` e Java como dependências de desenvolvimento.

@@ -9,6 +9,16 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P10, gestos e movimento)
+
+- A app nativa vibra de leve, em poucos momentos: ao mudar uma opção (abas de Despesas, Mês e Semana), ao mudar de mês e ao ligar ou desligar um interruptor; uma vibração de sucesso quando um registo é guardado; e uma de aviso quando o servidor recusa um registo. Não vibra ao navegar, a rolar, ao escrever nem nos botões. Não há interruptor na app: o iPhone já deixa desligar em «Sons e vibração».
+- Trocar de aba deixou de ter o desvanecimento: é instantâneo, só o círculo da barra desliza.
+- O pulso do esqueleto de carregamento passou a usar um tempo do tema em vez de um número solto. Nada mais mudou na aparência.
+- Decidido (pergunta 60, reverte-se se não gostares): sem «puxar para atualizar» (os dados chegam sozinhos) e sem deslizar nas linhas (seria funcionalidade nova). As folhas já fechavam ao arrastar.
+- Dependência nova: `expo-haptics` 58.0.8 (já estava na lista aprovada). A web não mudou.
+
+---
+
 ## 12/11/2026 (app nativa: passo 0 da P10, apagar a conta fecha as gravações)
 
 - Depois de confirmada a senha para apagar a conta, a app deixa de gravar qualquer registo novo naquela conta até a app reabrir (antes havia uma janela, até 15 segundos sem resposta do servidor, em que um registo novo podia recriar parte dos dados já apagados). Se apagar os dados falhar, a app volta a gravar; se só o login falhar, não, e repetir conclui.
