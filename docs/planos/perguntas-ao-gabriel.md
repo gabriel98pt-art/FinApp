@@ -45,6 +45,10 @@ Reunidas pelo advisor em 12/11/2026 a partir de `PENDENCIAS.md`. A recomendaçã
 38. **Editar uma semana TVDE já registada nas finanças não muda a receita registada.** A web deixa editar sem avisar. Mostrar na folha «A receita já registada não muda: desfaça e registe de novo.», nas duas apps? Recomendação: sim.
 39. **Na web, a % frota, as horas e as viagens passam a só aceitar números escritos normalmente?** Hoje «12abc» grava 12, «7,5» viagens grava 7, e a % frota vazia grava 0 % (receita a mais). A nativa já recusa. Recomendação: sim, com a pergunta 32.
 40. **Escolher o número da semana ao registar?** Hoje o «+» abre sempre a seguir à última registada, e uma semana esquecida no meio já não se consegue registar. Recomendação: sim, nas duas apps, numa fase à parte.
+41. **Uma semana TVDE com receita 0 ou negativa (aluguer maior que a faturação) deixa de se poder registar nas finanças, também na web?** A nativa recusa com «Esta semana não tem receita para registar.». A web lança uma receita de 0 € ou negativa, que tira dinheiro aos totais. Recomendação: sim.
+42. **Pôr na folha da semana um interruptor «Semana de teste», nas duas apps?** Hoje uma semana marcada como teste por engano só se corrige na base de dados. Recomendação: sim, numa fase à parte.
+43. **Semana antiga sem recarga própria: ao editá-la, a folha propõe as cargas do veículo (a web faz o mesmo).** Manter? Recomendação: sim, o valor fica à vista antes de guardar.
+44. **Aprovar 3 dependências para a P9:** `expo-sharing` (backup em ficheiro), `expo-image-picker` e `expo-image-manipulator` (foto; a `reduzirImagem` da web usa canvas, que a nativa não tem). Sem elas o backup só sai como texto e a foto muda-se na web. Recomendação: sim às três.
 
 Aviso (não é pergunta): se tiveres uma categoria com `/ . # $ [ ]` no nome, renomeia-a em Definições, Categorias. Desde a P7c, até lá não se lhe muda teto, ícone nem cor, na web e na nativa (antes, o teto era gravado no sítio errado sem aviso). Uma conta onde isso já aconteceu pode ter `orcamentos/Casa` com um objeto dentro em vez de um número; não se verificou se o cálculo do orçamento aguenta isso.
 
