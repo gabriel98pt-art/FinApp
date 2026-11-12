@@ -9,6 +9,23 @@ Entrada mais recente no topo.
 
 ---
 
+## Ler PDF na app nativa, só leitura: o que fica (12/11/2026)
+
+**Vindo da P6b (PDF numa WebView escondida com o pdf.js; não grava nada):**
+
+- **PDF real de 13 páginas (só com o Gabriel):** nunca se usou um extrato real. Falta abrir um no iPhone, fora do git, e ver se a app não fecha. A memória medida no simulador (pico 355 a 370 MB de RSS, 192 a 211 MB de footprint com 57 páginas e fontes embutidas) é a do Mac; o iPhone tem um limite mais baixo.
+- **Plano B (PDFKit, módulo Swift isolado e comentado):** sub-fase à parte, decidida pelo advisor, SÓ se o PDF real falhar no iPhone. Não se começou.
+- **App não instalada no iPhone:** conta gratuita com as 3 apps; não se compilou para o aparelho (cada pasta `dd` custa cerca de 7 GB).
+- **Por provar no simulador:** o tempo de 90 s e o «não arrancou» (só testados no hook, com relógio falso), o toque em «Cancelar», o seletor nativo e o aspeto em escuro.
+- **`isEvalSupported: false` não faz nada no pdf.js 6** (a opção já não existe; não há `eval`). Fica no HTML por intenção; `useWasm: false` evita que o leitor tente ir buscar descodificadores de imagem que a CSP não deixa.
+- **A leitura da página continua duplicada** (o ciclo página a página corre em JavaScript puro dentro da WebView e repete o de `extrairExtratoPdf`); só a escolha do banco está num sítio (`linhasDoPdf`). A web continua a ter a sua leitura.
+- **Itens a mais** e **processo morto** dão a mesma frase («Este PDF é pesado demais para o telemóvel.»); se o Gabriel quiser frases diferentes, é uma linha em `textosImportacao.ts`.
+- **Mais de 2000 linhas num PDF** (um extrato de 40 páginas com 60 movimentos cada) dá «O extrato tem linhas demais (máximo 2000).», como os CSV. Se extratos reais legítimos passarem disto, o limite sobe (é um número em `LIMITES_IMPORTACAO`).
+- **Segurança da WebView, a rever com o PDF real:** a página não tem rede (CSP `default-src 'none'`) e só deixa carregar `about:blank`; um PDF é entrada não confiável, mas o pdf.js corre sem `eval` e sem fontes.
+- **O limpar das `erros_app` da conta de TESTE** (feito no arranque): apagados 5 registos claramente da ponte de teste (um `Unable to open URL...` do Atalho temporário da P4g, um `JSON Parse error` e três `The file ... couldn't be opened` da ponte da P6a); ficaram 3 (um erro da web de 03/11, um `undefined is not a function` de 11/11 e o `Importação (ficheiro): Error` do defeito do `File.exists`), por dúvida. Os registos de teste da P6b também se apagaram.
+
+---
+
 ## Importar extrato na app nativa, só leitura: o que fica (11/11/2026)
 
 **Vindo da P6a (escolher/colar CSV ou TXT, analisar e ver as linhas; não grava nada):**

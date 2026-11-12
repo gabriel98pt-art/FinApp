@@ -9,6 +9,16 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P6b, ler extratos em PDF)
+
+- Na app nativa, o ecrã Importar passa a ler PDF. «Escolher ficheiro» aceita CSV, TXT ou PDF; durante a leitura aparece «A ler o PDF…» com a página («página 3 de 13») e um botão «Cancelar», e depois as linhas aparecem na mesma lista só de leitura. Continua a não gravar nada: editar e confirmar são o passo seguinte (P6c).
+- As mesmas linhas que na web: a escolha do banco (ActivoBank conta e cartão, Wise, Revolut ou texto livre) está agora numa só função, partilhada pela web e pela app. A web não mudou (os testes dela passam sem alterações).
+- A app nunca fecha com um PDF pesado: a leitura corre numa página escondida sem acesso à internet, só existe enquanto se lê, o PDF vai aos pedaços de 1 MB, e há limites (10 MB, 60 páginas, 150000 pedaços de texto e 90 segundos). Se o sistema matar a página, a app diz «Este PDF é pesado demais para o telemóvel.» e a leitura seguinte volta a funcionar. As frases de erro: «Não foi possível processar este PDF.», «O PDF tem páginas demais (máximo 60).», «O PDF demorou demais a ler. Tente de novo.» e «O leitor de PDF não arrancou. Feche e volte a abrir a app.». Nos registos de erro entra só o motivo, nunca o texto do PDF nem o nome do ficheiro.
+- Provado com PDFs inventados (seis bancos e casos de limites) em testes, com o leitor verdadeiro no Node, e no simulador (versão Release, conta de teste): deram exatamente as linhas escritas à mão. Um PDF de 40 páginas com letra embutida em cada uma e outro perto dos 10 MB leram-se em cerca de 2 segundos, com um pico de 355 a 370 MB na página escondida (limite de paragem 500 MB), e a app não fechou. Falta provar com um extrato real de 13 páginas no iPhone (só com o Gabriel). Não ficou instalada no iPhone (conta gratuita com as 3 apps).
+- Arrumação: as compilações do Xcode passam para `movel/build/` (fora do `ios/`, que o prebuild apaga e refaz) e ficam fora do git, do formatador e do verificador de código.
+
+---
+
 ## 12/11/2026 (app nativa: correções da revisão da P6a)
 
 - Um extrato com um bloco enorme de bytes estragados (milhares de uma vez) já não fecha a leitura: o texto é lido aos poucos em qualquer caso. Também ficou igual ao do sistema um ficheiro UTF-16 com um byte a mais no fim logo a seguir a uma letra «alta» solta (dava dois símbolos de substituição, agora um). A comparação com o decodificador do Node passou de 3000 para 20000 casos de UTF-8 e 20000 de UTF-16 (a frase «3000 casos» estava nas notas).
