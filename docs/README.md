@@ -37,6 +37,7 @@ Escrito a partir da leitura do código. Se algo divergir do código, vale o cód
 - [arquivo/RELATORIO_AUDITORIA.md](arquivo/RELATORIO_AUDITORIA.md): auditoria antiga.
 - [plano-app-apple.md](plano-app-apple.md) e [plano-mobile-capacitor.md](plano-mobile-capacitor.md): planos da app nativa.
 - [planos/migracao-react-native.md](planos/migracao-react-native.md): plano da reescrita nativa em React Native + SwiftUI (11/11/2026; a P0 está feita, ver [movel.md](movel.md)).
+- [planos/quando-voltares.md](planos/quando-voltares.md): resumo curto para o Gabriel: estado, decisões, roteiro da primeira sessão no iPhone.
 - [arquivo/EQUIPES_AUDITORIA.md](arquivo/EQUIPES_AUDITORIA.md): equipas da auditoria.
 - `design/`: análise da barra de abas e do topo.
 - `arquivo/workflow/`: registos de trabalho (`checks`, `graph`, `progress`) de análise, grelha, vidro e visual-fase2.
