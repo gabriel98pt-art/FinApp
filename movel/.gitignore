@@ -5,3 +5,6 @@ android/
 # gerado por scripts/copiar-pdfjs.mjs (postinstall)
 assets/pdfjs/
 dist/
+
+# compilações do Xcode (DerivedData): fora de ios/, que o prebuild apaga
+build/
