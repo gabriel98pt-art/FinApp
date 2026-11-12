@@ -20,13 +20,13 @@ Registe despesas em segundos, veja o que falta pagar nos cartões e planeie o m�
 A FinApp junta num só sítio as finanças do dia a dia.
 
 REGISTO EM SEGUNDOS
-Registe uma despesa ou uma receita em poucos toques, com valor, categoria, cartão e data. Compras parceladas e despesas fixas ficam registadas mês a mês.
+Registe uma despesa ou uma receita em poucos toques, com valor, categoria, cartão e data. As compras a prestações e as despesas fixas ficam registadas mês a mês.
 
 CARTÕES E FATURAS
 Veja a fatura de cada cartão, o que já pagou e as parcelas que ainda faltam. Importe o extrato do banco e a FinApp avisa dos lançamentos repetidos.
 
 PLANEAMENTO
-Defina tetos por categoria, acompanhe o orçamento do mês, crie fundos para os seus objetivos e veja quanto pode separar.
+Defina tetos por categoria, acompanhe o orçamento do mês, crie fundos para os seus objetivos e veja quanto pode pôr de lado.
 
 ANÁLISE
 Para onde vai o dinheiro, mês a mês: categorias, receitas e taxa de poupança.
@@ -34,8 +34,8 @@ Para onde vai o dinheiro, mês a mês: categorias, receitas e taxa de poupança.
 VEÍCULO E TVDE
 Abastecimentos, despesas fixas e quilómetros do carro. Para motoristas de TVDE, as semanas de receita e despesa e o que sobra.
 
-SEUS DADOS, SÓ SEUS
-Entra com e-mail e senha, e só a sua conta lê os seus dados. Funciona também sem rede: o que registar fica guardado no telemóvel e segue quando houver ligação. Modo discreto para esconder os valores. Exporte um backup quando quiser e apague a conta dentro da app.
+OS SEUS DADOS, SÓ SEUS
+Inicie sessão com e-mail e senha, e só a sua conta lê os seus dados. Funciona também sem rede: o que registar fica guardado no telemóvel e segue quando houver ligação. Modo discreto para esconder os valores. Exporte um backup quando quiser e apague a conta dentro da app.
 
 Sem publicidade e sem rastreio.
 

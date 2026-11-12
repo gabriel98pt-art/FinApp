@@ -27,7 +27,7 @@ A FinApp **não** usa a localização, a câmara, o microfone, os contactos nem 
 
 ## 3. Quem vê os seus dados
 
-Só você. As regras da base de dados deixam ler e escrever os dados de uma conta apenas à própria conta com sessão iniciada. A FinApp não vende nem partilha os seus dados com terceiros e não os usa para publicidade. Quem administra o projeto Firebase da FinApp tem, tecnicamente, acesso à base de dados, como em qualquer serviço na nuvem; não a consulta, a não ser para resolver um problema que o utilizador tenha pedido. `<por decidir>`: confirmar que é esta a prática que o Gabriel quer prometer.
+Só o próprio utilizador. As regras da base de dados deixam ler e escrever os dados de uma conta apenas à própria conta com sessão iniciada. A FinApp não vende nem partilha os seus dados com terceiros e não os usa para publicidade. Quem administra o projeto Firebase da FinApp tem, tecnicamente, acesso à base de dados, como em qualquer serviço na nuvem; não a consulta, a não ser para resolver um problema que o utilizador tenha pedido. `<por decidir>`: confirmar que é esta a prática que o Gabriel quer prometer.
 
 ## 4. Widget e Apple Pay (quando existirem)
 
