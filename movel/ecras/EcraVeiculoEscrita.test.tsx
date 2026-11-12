@@ -383,8 +383,8 @@ describe("o selo das fixas", () => {
   it("a fixa em débito automático não oferece botão", async () => {
     carregar();
     await render(<EcraVeiculo abaInicial="fixas" pedidoDeAba="1" />);
-    expect(screen.queryByRole("button", { name: /^Leasing/ })).toBeNull();
-    expect(screen.getByLabelText(/^Leasing, .*, pago$/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Leasing — / })).toBeNull();
+    expect(screen.getByLabelText(/^Leasing, /)).toBeTruthy();
     expect(FIXA_AUTOMATICA).toBe("fxE");
   });
 

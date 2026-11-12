@@ -1,18 +1,23 @@
 import { Text, TextInput, View, type TextInputProps } from "react-native";
 import { alvo, espaco, letra, raio, useTema } from "../../tema";
 
-/** Um campo de texto da folha, com o rótulo em cima (o desenho dos campos do registo rápido). */
+/** Um campo de texto da folha, com o rótulo em cima (o desenho dos campos do registo rápido).
+ *  `rotuloOculto` (P8d, o campo de um local novo ao lado do botão) não escreve o rótulo mas
+ *  mantém-no para o leitor de ecrã, e o campo ocupa a largura que sobra. */
 export default function CampoTexto({
   rotulo,
+  rotuloOculto = false,
   ...props
-}: { rotulo: string } & Pick<
+}: { rotulo: string; rotuloOculto?: boolean } & Pick<
   TextInputProps,
-  "value" | "onChangeText" | "editable" | "maxLength" | "keyboardType"
+  "value" | "onChangeText" | "editable" | "maxLength" | "keyboardType" | "placeholder"
 >) {
   const tema = useTema();
   return (
-    <View style={{ gap: espaco.rotulo }}>
-      <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{rotulo}</Text>
+    <View style={[{ gap: espaco.rotulo }, rotuloOculto && { flex: 1 }]}>
+      {rotuloOculto ? null : (
+        <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{rotulo}</Text>
+      )}
       <TextInput
         accessibilityLabel={rotulo}
         returnKeyType="done"

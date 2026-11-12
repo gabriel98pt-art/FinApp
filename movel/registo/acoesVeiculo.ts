@@ -1,5 +1,6 @@
 // As ações do Veículo que pedem confirmação antes de gravar (P8c): apagar um abastecimento, uma
-// despesa do veículo ou um registo de km. Não há componente: o ecrã chama estas funções DEPOIS de a
+// despesa do veículo ou um registo de km; desde a P8d também encerrar («apagar») uma despesa fixa e
+// apagar um local de abastecimento. Não há componente: o ecrã chama estas funções DEPOIS de a
 // folha (ou o menu) em que a pessoa estava acabar de sair (um alerta por cima de uma folha a sair
 // falha no iOS). O aviso de sucesso sai de `gravarComLimite`; recusas e «já não existe» vão para o
 // toast, nunca em silêncio. As frases são as da web.
@@ -11,7 +12,16 @@ import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import { rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import { MSG_SEM_SESSAO, type ResultadoRegisto } from "./registarLancamento";
-import { alternarPagoFixa, apagarCarga, apagarDespesaVeiculo, apagarKm } from "./registarVeiculo";
+import {
+  alternarPagoFixa,
+  apagarCarga,
+  apagarDespesaVeiculo,
+  apagarKm,
+  apagarLocal,
+  criarLocal,
+  encerrarFixa,
+  MSG_FIXA_JA_NAO_EXISTE,
+} from "./registarVeiculo";
 
 /** Diz à pessoa o que o resultado pede que ela saiba; o sucesso já foi avisado. */
 function dizer(r: ResultadoRegisto) {
@@ -60,4 +70,33 @@ export async function excluirKm(id: Id): Promise<void> {
 export async function alternarPagoComAviso(fixaId: Id, mes: YearMonth): Promise<void> {
   const uid = uidAtual();
   if (uid) dizer(await alternarPagoFixa(uid, fixaId, mes));
+}
+
+/** Pergunta «Apagar {descrição}?» e encerra a fixa (não a apaga: o histórico de meses pagos fica). */
+export async function excluirFixa(id: Id): Promise<void> {
+  const fixa = useVeiculoStore.getState().dados.despesasFixas.find((f) => f.id === id);
+  if (!fixa) {
+    mostrarToast(MSG_FIXA_JA_NAO_EXISTE);
+    return;
+  }
+  if (!(await confirmarAcao(`Apagar ${fixa.descricao}?`))) return;
+  const uid = uidAtual();
+  if (uid) dizer(await encerrarFixa(uid, id));
+}
+
+/** Regista o local escrito. Devolve `true` se o pedido seguiu (o campo pode esvaziar-se); numa
+ *  recusa o toast diz porquê e o texto fica para a pessoa corrigir. */
+export async function registarLocalComAviso(nome: string): Promise<boolean> {
+  const uid = uidAtual();
+  if (!uid) return false;
+  const r = await criarLocal(uid, nome);
+  dizer(r);
+  return r.estado === "pedido" || r.estado === "guardado";
+}
+
+/** Pergunta «Apagar {local}? Abastecimentos já registados não mudam.» e apaga o local da lista. */
+export async function excluirLocal(nome: string): Promise<void> {
+  if (!(await confirmarAcao(`Apagar ${nome}? Abastecimentos já registados não mudam.`))) return;
+  const uid = uidAtual();
+  if (uid) dizer(await apagarLocal(uid, nome));
 }

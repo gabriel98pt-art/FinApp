@@ -2,8 +2,9 @@
 // mês, Abastecimentos, Despesas, Km no mês), as 5 abas (Resumo, Abastecimentos, Despesas, Fixas, Km)
 // e, nos Abastecimentos, Mês ou Semana. Desde a P8c GRAVA: o «+» de Abastecimentos e Despesas abre o
 // registo rápido (pelo `uiStore`, como a web) e o de Km a folha de km; cada abastecimento, despesa e
-// km abre Editar e Apagar; e o selo de uma fixa marca e desmarca como paga. Ainda NÃO escrevem (P8d):
-// criar, editar e encerrar fixas, os locais de abastecimento. Os números e os textos vêm de
+// km abre Editar e Apagar; e o selo de uma fixa marca e desmarca como paga. Desde a P8d também se
+// cria, edita e encerra («Apagar») uma despesa fixa, e se registam, renomeiam e apagam os locais de
+// abastecimento. Ainda NÃO escreve (pergunta 30): «mover para despesas» na lista. Os números e os textos vêm de
 // `textosVeiculo` (lógica pura, provada contra a web em `testes/casosVeiculo.ts`); a escrita, de
 // `registo/registarVeiculo.ts`. Com `cfg.showVeiculo` desligado vai para o Início, como a web
 // (`RotaVeiculo`).
@@ -29,14 +30,20 @@ import AvisoDados from "../componentes/AvisoDados";
 import Pagina from "../componentes/Pagina";
 import { Kpis } from "../componentes/QuadroResumo";
 import Segmentado from "../componentes/Segmentado";
+import FolhaRenomear from "../componentes/FolhaRenomear";
 import {
   alternarPagoComAviso,
   excluirCarga,
   excluirDespesaVeiculo,
+  excluirFixa,
   excluirKm,
+  excluirLocal,
+  registarLocalComAviso,
 } from "../registo/acoesVeiculo";
+import { renomearLocalVeiculo } from "../registo/registarVeiculo";
 import FolhaAbastecimento from "./veiculo/FolhaAbastecimento";
 import FolhaDespesaVeiculo from "./veiculo/FolhaDespesaVeiculo";
+import FolhaFixaVeiculo from "./veiculo/FolhaFixaVeiculo";
 import FolhaKm from "./veiculo/FolhaKm";
 import SecaoAbastecimentos from "./veiculo/SecaoAbastecimentos";
 import SecaoDespesasVeiculo from "./veiculo/SecaoDespesasVeiculo";
@@ -121,25 +128,28 @@ function ConteudoVeiculo({
     formatadores: formatadoresDoVeiculo(moeda, cfg.modoDiscreto),
   });
 
-  // A folha aberta: editar um abastecimento, uma despesa ou um km, ou registar um km (`id` nulo).
-  // Uma folha de cada vez; o menu da linha já saiu quando a ação corre.
-  const [folha, setFolha] = useState<{ tipo: "carga" | "despesa" | "km"; id: Id | null } | null>(
-    null,
-  );
+  // A folha aberta: editar um abastecimento, uma despesa, uma fixa ou um km, ou registar um km ou
+  // uma fixa (`id` nulo). Uma folha de cada vez; o menu da linha já saiu quando a ação corre.
+  const [folha, setFolha] = useState<{
+    tipo: "carga" | "despesa" | "fixa" | "km";
+    id: Id | null;
+  } | null>(null);
   const fecharFolha = () => setFolha(null);
+  // O local a renomear (a folha de renomear é irmã das outras: abre quando o menu da pílula sai).
+  const [renomeando, setRenomeando] = useState<string | null>(null);
   // Marcar ou desmarcar uma fixa: um pedido de cada vez (dois espelhos contariam duas vezes). A ref
   // fecha a porta já no primeiro toque; o estado desliga o selo.
   const alternando = useRef(false);
   const [alternarEmCurso, setAlternarEmCurso] = useState(false);
   const acoes = {
     aoEditar: (l: LinhaVeiculo) => {
-      if (l.tipo === "carga" || l.tipo === "despesa" || l.tipo === "km")
-        setFolha({ tipo: l.tipo, id: l.id });
+      setFolha({ tipo: l.tipo, id: l.id });
     },
     aoApagar: (l: LinhaVeiculo) => {
       if (l.tipo === "carga") void excluirCarga(l.id);
       else if (l.tipo === "despesa") void excluirDespesaVeiculo(l.id);
-      else if (l.tipo === "km") void excluirKm(l.id);
+      else if (l.tipo === "fixa") void excluirFixa(l.id);
+      else void excluirKm(l.id);
     },
     aoAlternarPago: (l: LinhaVeiculo) => {
       if (alternando.current) return;
@@ -176,13 +186,18 @@ function ConteudoVeiculo({
           semanaIdx={Math.min(semanaIdx, semanas.length - 1)}
           aoMudarSemana={setSemanaIdx}
           locais={cfg.locaisCarregamento}
+          aoRenomearLocal={setRenomeando}
+          aoApagarLocal={(nome) => void excluirLocal(nome)}
+          aoRegistarLocal={registarLocalComAviso}
           aoNovo={() => novoRegisto("carga")}
         />
       )}
       {aba === "despesas" && (
         <SecaoDespesasVeiculo {...secao} aoNovo={() => novoRegisto("despesaVeiculo")} />
       )}
-      {aba === "fixas" && <SecaoFixasVeiculo {...secao} />}
+      {aba === "fixas" && (
+        <SecaoFixasVeiculo {...secao} aoNovo={() => setFolha({ tipo: "fixa", id: null })} />
+      )}
       {aba === "km" && <SecaoKm {...secao} aoNovo={() => setFolha({ tipo: "km", id: null })} />}
       <FolhaAbastecimento
         aberta={folha?.tipo === "carga"}
@@ -196,11 +211,24 @@ function ConteudoVeiculo({
         aoFechar={fecharFolha}
         aoPedirApagar={(id) => void excluirDespesaVeiculo(id)}
       />
+      <FolhaFixaVeiculo
+        aberta={folha?.tipo === "fixa"}
+        editandoId={folha?.tipo === "fixa" ? folha.id : null}
+        aoFechar={fecharFolha}
+        aoPedirApagar={(id) => void excluirFixa(id)}
+      />
       <FolhaKm
         aberta={folha?.tipo === "km"}
         editandoId={folha?.tipo === "km" ? folha.id : null}
         aoFechar={fecharFolha}
         aoPedirApagar={(id) => void excluirKm(id)}
+      />
+      <FolhaRenomear
+        aberta={renomeando !== null}
+        nomeAtual={renomeando}
+        aviso="Os abastecimentos já registados passam a mostrar o nome novo."
+        aoFechar={() => setRenomeando(null)}
+        aoConfirmar={renomearLocalVeiculo}
       />
     </Pagina>
   );

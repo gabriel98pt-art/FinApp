@@ -1,7 +1,7 @@
 // Aba Abastecimentos do Veículo: o «+» (abre o registo rápido), a nota do tipo de veículo, Mês ou
-// Semana, a lista (com Editar e Apagar) e os locais de abastecimento como pílulas só para ver. A
-// vista e a semana vivem no ecrã (o segundo quadro do topo acompanha a semana). Os locais ainda não
-// se criam nem se mudam aqui (P8d).
+// Semana, a lista (com Editar e Apagar) e os locais de abastecimento (pílulas com menu e o campo para
+// registar um novo, P8d). A vista e a semana vivem no ecrã (o segundo quadro do topo acompanha a
+// semana).
 import { Text, View } from "react-native";
 import { Fuel, Plus, Zap } from "lucide-react-native";
 import type { Semana } from "@partilhado/utils/datas-e-semanas/semanas";
@@ -15,8 +15,9 @@ import {
 } from "@partilhado/utils/tvde-e-veiculo/textosVeiculo";
 import Botao from "../../componentes/Botao";
 import SeletorVisao from "../../componentes/SeletorVisao";
-import { espaco, letra, raio, useTema } from "../../tema";
+import { espaco, letra, useTema } from "../../tema";
 import CabecalhoSecao from "../CabecalhoSecao";
+import BlocoLocais from "./BlocoLocais";
 import ListaVeiculo, { type AcoesDaLista } from "./ListaVeiculo";
 
 export default function SecaoAbastecimentos({
@@ -30,6 +31,9 @@ export default function SecaoAbastecimentos({
   semanaIdx,
   aoMudarSemana,
   locais,
+  aoRenomearLocal,
+  aoApagarLocal,
+  aoRegistarLocal,
   acoes,
   aoNovo,
 }: {
@@ -43,6 +47,9 @@ export default function SecaoAbastecimentos({
   semanaIdx: number;
   aoMudarSemana: (i: number) => void;
   locais: string[];
+  aoRenomearLocal: (nome: string) => void;
+  aoApagarLocal: (nome: string) => void;
+  aoRegistarLocal: (nome: string) => Promise<boolean>;
   acoes: AcoesDaLista;
   aoNovo: () => void;
 }) {
@@ -79,34 +86,12 @@ export default function SecaoAbastecimentos({
         acoes={acoes}
         Icone={tipoVeiculo === "combustao" ? Fuel : Zap}
       />
-      {locais.length > 0 && (
-        <View style={{ gap: espaco.medio }}>
-          <Text
-            accessibilityRole="header"
-            style={{ color: tema.textoSuave, fontSize: letra.rotulo, fontWeight: "600" }}
-          >
-            Locais de abastecimento
-          </Text>
-          <View
-            testID="locais-veiculo"
-            style={{ flexDirection: "row", flexWrap: "wrap", gap: espaco.medio }}
-          >
-            {locais.map((l) => (
-              <View
-                key={l}
-                style={{
-                  paddingHorizontal: espaco.bloco,
-                  paddingVertical: espaco.rotulo,
-                  borderRadius: raio.capsula,
-                  backgroundColor: tema.superficie2,
-                }}
-              >
-                <Text style={{ color: tema.texto, fontSize: letra.corpo }}>{l}</Text>
-              </View>
-            ))}
-          </View>
-        </View>
-      )}
+      <BlocoLocais
+        locais={locais}
+        aoRenomear={aoRenomearLocal}
+        aoApagar={aoApagarLocal}
+        aoRegistar={aoRegistarLocal}
+      />
     </View>
   );
 }
