@@ -9,6 +9,21 @@ Entrada mais recente no topo.
 
 ---
 
+## Orçamento na app nativa, a gravar: o que fica (12/11/2026)
+
+**Vindo da P7c (tetos por categoria e total mensal):**
+
+- **O guarda `PROIBIDOS` mudou a web, só nos casos que já falhavam.** `definirOrcamento`, `definirIconeCategoria` e `definirCorCategoria` recusam agora, antes de gravar, um nome de categoria com `. # $ [ ] /` («O nome da categoria tem . # $ [ ] ou barra; mude-o em Definições, Categorias.»). Antes, a barra estragava o teto de outra categoria sem aviso e os outros eram recusados pelo Firebase com uma frase genérica. Se já existir uma categoria assim na conta, o teto, o ícone e a cor dela deixam de se poder mudar até se renomear (Definições, Categorias).
+- **PERGUNTA 16 (do Gabriel, continua por decidir):** recusar os mesmos caracteres ao CRIAR categorias, fontes e locais (`adicionarItemLista` e `FolhaCategorias` só verificam vazio e repetido; só o renomear recusa). Recomendação: sim, com a mesma frase, porque o nome vira parte do caminho no banco; não foi feito (muda o comportamento de uma ação que hoje funciona).
+- **A web não usa `montarOrcamento`.** `utils/planeamento/montarOrcamento.ts` copia a validação que `OrcamentoCard` e `FolhaOrcamentoTotal` fazem dentro dos componentes (e é mais estrita: fração e NaN, teto ou categoria que já não existem). Passar a web a usá-la é um passo à parte.
+- **Apagar teto: a nativa pergunta, a web não.** Decisão do advisor (um toque ao lado de «Guardar alterações» não deve apagar sozinho). Se o Gabriel quiser a mesma coisa nos dois lados, é a web que ganha a pergunta (muda comportamento).
+- **Modo discreto nas folhas:** o valor que se escreve mostra-se; os euros que só se leem (gastos que contam, tetos repartidos, soma, restante) escondem-se. A web não esconde nada nestas folhas.
+- **Dois testes antigos substituídos:** em `EcraPlaneamento.test.tsx`, «sem nenhum botão» e «o KPI Definir não tem toque» (da P7b, que ainda era só leitura) deram lugar a três testes do «+», da linha e do KPI a abrir a folha certa.
+- **Limite aceite da `cfg`:** a última gravação ganha; um valor guardado sem rede e enviado depois de outro aparelho ter mudado o mesmo teto pisa-o.
+- **Por provar com toques** (Simulator.app não corre aqui): os toques nos botões, a folha com o teclado, o alerta de apagar e o arrasto da folha. iPhone: não instalado (conta gratuita, no máximo 3 apps).
+
+---
+
 ## Planeamento na app nativa: o que fica (12/11/2026)
 
 **Vindo da P7b (Orçamento e Metas só leitura):**
@@ -18,7 +33,7 @@ Entrada mais recente no topo.
 - **Detalhes dos KPIs no modo discreto:** o detalhe de um KPI em euros («30 dias no mês», «planeado por mês», «passou do plano») esconde-se com o valor, como nas outras páginas da nativa. Um KPI sem euros (percentagem, «—», «Definir») mostra-se inteiro.
 - **«Em falta» sem negrito:** na web o valor de «Em falta: X» e o do rodapé do resumo vão a negrito; na nativa o «Em falta» é uma linha só, na cor suave. Só estética.
 - **Meses futuros no resumo:** a aba Metas nunca os mostra (a janela termina no mês de hoje); só o Início da web, com a janela ancorada no mês do seletor. O componente da nativa já aceita `ate` e está provado nos testes.
-- **Só leitura até à P7c:** definir ou editar um teto, o total mensal, registar um fundo, contribuir e apagar. O toque nas linhas do orçamento e no KPI «Definir» liga-se lá. `contribuirFundo` fica fora da fila (pede rede, `runTransaction`).
+- **Tetos e total ligados na P7c;** registar um fundo, contribuir e apagar ficam para a P7d. `contribuirFundo` fica fora da fila (pede rede, `runTransaction`).
 - **Por provar com toques** (Simulator.app não corre aqui): rolagem pelo gesto e letra grande do sistema. iPhone: não instalado (conta gratuita, no máximo 3 apps).
 
 ---

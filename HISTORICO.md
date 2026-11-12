@@ -9,6 +9,17 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P7c, definir e apagar tetos e o total do Orçamento)
+
+- No Planeamento da app nativa, a aba Orçamento já grava: o «+» ao lado de «Orçamento por categoria» define um teto novo, tocar numa linha edita ou apaga esse teto, e tocar no primeiro número («Total dos tetos») define ou apaga o total mensal. Os textos e a ordem dos campos são os da web; a folha de editar mostra a lista «Gastos que contam para este teto» e a do total mostra quanto já está repartido pelas categorias.
+- Apagar um teto pergunta primeiro «Apagar o teto de …?» (a web apaga logo). Total vazio ou a zero apaga o total.
+- Funciona sem rede: o pedido fica guardado no telemóvel, aparece o aviso «Guardado no telemóvel» passados 2 segundos e segue sozinho quando houver rede, uma só vez. Cada operação é um único passo que se pode desfazer. Dois toques seguidos gravam uma só vez. Se outro aparelho apagou o teto ou mudou o nome da categoria entretanto, a app avisa e não grava.
+- Correção que vale também na web: o nome da categoria faz parte do caminho onde o teto fica guardado. Uma categoria criada com barra (por exemplo «Casa/Jardim») estragava, sem aviso, o teto de «Casa»; com ponto, # ou $ o Firebase recusava com uma mensagem sem sentido. Agora definir o teto, o ícone ou a cor de uma categoria assim é recusado de imediato com a frase «O nome da categoria tem . # $ [ ] ou barra; mude-o em Definições, Categorias.». Recusar estes caracteres já ao criar a categoria fica à espera da decisão do Gabriel.
+- Provado em testes (vinte e cinco casos com conta inventada e valores escritos à mão, iguais na lógica, na web e na app, mais os casos sem rede) e no simulador com a conta de teste: definir, editar e apagar um teto, definir e apagar o total, o aviso de teto ou categoria que já não existe, uma operação sem rede (ficou guardada, a app foi fechada e reaberta, chegou uma só vez e uma segunda reabertura não enviou nada) e uma categoria com barra ou ponto (recusada, nada gravado). As folhas foram vistas em claro e em escuro. Os dados de teste foram apagados e a conta ficou igual ao início.
+- Não foi instalado no iPhone (limite de 3 apps da conta gratuita).
+
+---
+
 ## 12/11/2026 (app nativa: fase P7b, Orçamento e Metas só leitura; correções da P7a)
 
 - As abas Orçamento e Metas do Planeamento da app nativa deixaram de ser «Em breve» e o Planeamento passa a abrir no Orçamento, como a web. Só de leitura: não há botões para definir tetos, registar fundos ou contribuir (isso é a próxima fase).
