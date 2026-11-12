@@ -1,5 +1,9 @@
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { raio, useTema } from "../tema";
+import { alvo, raio, useTema } from "../tema";
+
+/** A aba desenha 30 de altura; o resto do alvo de 44 é folga de toque, para cima e para baixo. */
+const ALTURA_ABA = 30;
+const FOLGA_DO_ALVO = (alvo - ALTURA_ABA) / 2;
 
 export interface OpcaoSegmentada<T extends string> {
   valor: T;
@@ -44,12 +48,12 @@ export default function Segmentado<T extends string>({
         accessibilityState={{ selected: ativa, checked: ativa }}
         onPress={() => aoMudar(o.valor)}
         // O desenho tem 30 de altura; `hitSlop` completa os 44 de alvo.
-        hitSlop={{ top: 7, bottom: 7 }}
+        hitSlop={{ top: FOLGA_DO_ALVO, bottom: FOLGA_DO_ALVO }}
         style={{
           flex: abas && !rolavel ? 1 : undefined,
           // Rolável: com letra grande a aba cresce com o texto em vez de o cortar.
-          height: rolavel ? undefined : 30,
-          minHeight: 30,
+          height: rolavel ? undefined : ALTURA_ABA,
+          minHeight: ALTURA_ABA,
           paddingHorizontal: 12,
           borderRadius: raio.capsula,
           alignItems: "center",
@@ -103,7 +107,15 @@ export default function Segmentado<T extends string>({
     </View>
   );
   return rolavel ? (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }}>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={{ flexGrow: 0 }}
+      // O `hitSlop` das abas fica fora dos limites da fila e a ScrollView corta o toque nesse sítio
+      // (o alvo ficava em ~38): a folga passa para dentro da ScrollView. Também deixa a sombra
+      // da aba ativa respirar.
+      contentContainerStyle={{ paddingVertical: FOLGA_DO_ALVO }}
+    >
       {fila}
     </ScrollView>
   ) : (

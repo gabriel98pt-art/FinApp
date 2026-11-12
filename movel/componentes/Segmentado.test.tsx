@@ -49,6 +49,24 @@ describe("Segmentado", () => {
     expect(aoMudar).toHaveBeenCalledWith("b");
   });
 
+  it("rolável: o alvo de toque de 44 cabe dentro da ScrollView (a folga do hitSlop fica no conteúdo)", async () => {
+    await render(
+      <Segmentado rolavel rotulo="Veículo" opcoes={opcoes} valor="a" aoMudar={jest.fn()} />,
+    );
+    const folga = 7;
+    const rolagem = JSON.parse(JSON.stringify(screen.toJSON())) as {
+      type: string;
+      props: { contentContainerStyle?: { paddingVertical?: number } };
+    };
+    expect(rolagem.type).toBe("RCTScrollView");
+    expect(rolagem.props.contentContainerStyle).toEqual({ paddingVertical: folga });
+    // 30 de aba + a folga dos dois lados são os 44; a ScrollView não os corta.
+    const aba = screen.getAllByRole("tab")[0];
+    expect(aba.props.hitSlop).toEqual({ top: folga, bottom: folga });
+    expect(30 + aba.props.hitSlop.top + aba.props.hitSlop.bottom).toBeGreaterThanOrEqual(44);
+    // Sem rolar não há ScrollView, por isso não precisa de folga.
+  });
+
   it("sem rolável, não há ScrollView e as abas dividem a largura", async () => {
     await render(<Segmentado rotulo="Despesas" opcoes={opcoes} valor="a" aoMudar={jest.fn()} />);
     expect(JSON.stringify(screen.toJSON())).not.toContain("RCTScrollView");
