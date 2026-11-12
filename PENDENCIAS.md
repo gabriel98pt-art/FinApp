@@ -11,10 +11,10 @@ Entrada mais recente no topo.
 
 ## TVDE na app nativa: receita nas finanças (P8f): o que fica (12/11/2026)
 
-- **Pontos de desfazer que tocam em `tvde/lancamentos` ou `receitas` ainda iriam pela caixa.** Registar e desfazer o lançamento já são diretos e só com rede, mas se um dia se montarem os botões de Desfazer (pergunta 10), o `restaurarEstado` da nativa tem de tratar estes dois ramos como já trata `cfg/faturasPagas` (pedir rede e escrever direto): senão um desfazer enviado tarde podia apagar a marca de um lançamento novo ou lançar a semana duas vezes.
+- **BLOQUEIO para montar o botão Desfazer na nativa, ao lado do das faturas: um ponto de desfazer cujo patch toque `tvde/lancamentos` ainda vai pela caixa.** O `restaurarEstado` (`historicoService.ts`, ~111) manda esse patch por `gravarPatch`: enviado tarde, apaga a marca de um lançamento novo, e um Refazer tardio relança a semana (receita duplicada). O critério é o patch tocar `tvde/lancamentos`, NÃO tocar `receitas` (tratar `receitas` como escrita direta obrigaria rede em qualquer desfazer de receita, sem necessidade). Remédio: tratar esse ramo como já se trata `cfg/faturasPagas` (pedir rede e escrever direto). Hoje não há botão de Desfazer na nativa (pergunta 10).
 - **A web lança receita 0 ou negativa e uma conta que já não existe (pergunta 41, recomendação: alinhar).** A nativa recusa; a web não usa `receitaParaLancar`. Recomendação ao Gabriel: sim, alinhar.
 - **A web não avisa na folha que a receita registada não muda (pergunta 38).** A nativa já avisa.
-- **O desfazer pede a configuração carregada**, como o registar (uma leitura a mais que não é precisa para desfazer; a decisão foi manter a mesma leitura nos dois). Só pesa se a configuração da conta falhar a sincronizar.
+- **O desfazer pede a configuração carregada**, como o registar (`receitaDireta` usa `lerComConfiguracao` também no desfazer, que só precisa do TVDE): se a `cfg` falhar a sincronizar com o TVDE carregado, o desfazer recusa sem necessidade. Raro; decisão do Gabriel (pedir só o TVDE no desfazer).
 - **Entre dois aparelhos o limite é o da cópia do ouvinte:** a conferência da semana ou da marca usa a cópia local do que o servidor mandou, por isso uma cópia atrasada ainda passa; sem uma transação no servidor não há defesa completa (a mesma ressalva de pagar faturas).
 - **Por provar com toques** (Simulator.app não corre aqui): o menu, os alertas e os botões reais.
 

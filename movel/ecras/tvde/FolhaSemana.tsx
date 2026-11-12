@@ -89,7 +89,6 @@ export default function FolhaSemana({
       setModo(existente ? "editar" : "criar");
       setRecargaAuto(auto);
       setUsaSugestao((existente?.recP ?? null) === null);
-      setUsaSugestao((existente?.recP ?? null) === null);
       setCampos(doRegisto);
       setInicial(doRegisto);
     }
