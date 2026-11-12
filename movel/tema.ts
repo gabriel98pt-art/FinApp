@@ -233,6 +233,9 @@ export const duracao = {
   entrada: 450,
   mola: 500,
   entradaGrande: 500,
+  /** Meio ciclo do pulso do esqueleto. A web não tem esqueleto no CSS (`motion.css` não o define):
+   *  900 ms é o que se escolheu na nativa, devagar para não cansar a vista. */
+  pulso: 900,
 } as const;
 
 /** `motion.css`: mola crítica de resposta 0,35 s (rigidez (2π/0,35)², amortecimento

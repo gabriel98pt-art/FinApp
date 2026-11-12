@@ -22,8 +22,9 @@ export default function LayoutAbas() {
       backBehavior="history"
       tabBar={(props) => <BarraAbas {...props} />}
       screenOptions={{
-        // Só um fade rápido entre abas; o círculo da barra é que desliza.
-        animation: "fade",
+        // Trocar de aba faz-se dezenas de vezes por dia, entre ecrãs iguais: não anima (P10). Só o
+        // círculo da barra desliza (e respeita o movimento reduzido).
+        animation: "none",
         sceneStyle: { backgroundColor: tema.fundo },
         // O topo flutua por cima do ecrã (com vidro ao rolar): o ecrã começa por baixo dele.
         headerTransparent: true,

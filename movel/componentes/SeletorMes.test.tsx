@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import * as Haptics from "expo-haptics";
 import SeletorMes from "./SeletorMes";
 
 describe("SeletorMes", () => {
@@ -24,6 +25,21 @@ describe("SeletorMes", () => {
     expect(screen.getByRole("button", { name: "julho 2026" })).toBeSelected();
     await fireEvent.press(screen.getByRole("button", { name: "março 2026" }));
     expect(aoMudar).toHaveBeenCalledWith("2026-03");
+  });
+
+  it("vibra ao mudar de mês (setas e folha); não vibra ao escolher o mês já mostrado nem nas setas do ano", async () => {
+    jest.mocked(Haptics.selectionAsync).mockClear();
+    await render(<SeletorMes mes="2026-07" aoMudar={() => {}} />);
+    await fireEvent.press(screen.getByRole("button", { name: "Mês seguinte" }));
+    expect(Haptics.selectionAsync).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByRole("button", { name: /Mês exibido/ }));
+    await fireEvent.press(screen.getByRole("button", { name: "Ano anterior" }));
+    expect(Haptics.selectionAsync).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByRole("button", { name: "março 2025" }));
+    expect(Haptics.selectionAsync).toHaveBeenCalledTimes(2);
+    await fireEvent.press(screen.getByRole("button", { name: /Mês exibido/ }));
+    await fireEvent.press(screen.getByRole("button", { name: "julho 2026" }));
+    expect(Haptics.selectionAsync).toHaveBeenCalledTimes(2);
   });
 
   it("as setas do ano saltam de ano sem mudar o mês", async () => {

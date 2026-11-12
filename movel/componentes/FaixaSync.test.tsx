@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import * as Haptics from "expo-haptics";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { limparEspelhos } from "../sessao/espelhos";
 import { useSyncEstadoStore } from "../sessao/syncEstado";
@@ -77,6 +78,40 @@ describe("FaixaSync", () => {
       await act(async () => useSyncEstadoStore.setState({ ligado: false }));
       expect(screen.getByText("Sem ligação. Os dados são os do último acesso.")).toBeTruthy();
       expect(screen.getByText("1 registo por enviar")).toBeTruthy();
+    });
+
+    describe("vibração (P10)", () => {
+      beforeEach(() => jest.mocked(Haptics.notificationAsync).mockClear());
+
+      it("vibra o aviso quando a quarentena passa de 0 a 1 e outra vez quando sobe", async () => {
+        const { rerender } = await render(<FaixaSync />);
+        expect(Haptics.notificationAsync).not.toHaveBeenCalled();
+        mockCaixa.quarentena = [{}];
+        await rerender(<FaixaSync />);
+        expect(Haptics.notificationAsync).toHaveBeenCalledTimes(1);
+        expect(Haptics.notificationAsync).toHaveBeenCalledWith(
+          Haptics.NotificationFeedbackType.Warning,
+        );
+        mockCaixa.quarentena = [{}, {}];
+        await rerender(<FaixaSync />);
+        expect(Haptics.notificationAsync).toHaveBeenCalledTimes(2);
+      });
+
+      it("ao montar com recusados antigos não vibra", async () => {
+        mockCaixa.quarentena = [{}];
+        await render(<FaixaSync />);
+        expect(Haptics.notificationAsync).not.toHaveBeenCalled();
+      });
+
+      it("quando a quarentena desce, ou só sobem os pendentes, não vibra", async () => {
+        mockCaixa.quarentena = [{}, {}];
+        const { rerender } = await render(<FaixaSync />);
+        mockCaixa.quarentena = [{}];
+        await rerender(<FaixaSync />);
+        mockCaixa.pendentes = 4;
+        await rerender(<FaixaSync />);
+        expect(Haptics.notificationAsync).not.toHaveBeenCalled();
+      });
     });
   });
 });

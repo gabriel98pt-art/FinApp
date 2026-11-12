@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import * as Haptics from "expo-haptics";
 import { useThemeStore } from "@partilhado/stores/themeStore";
 import { semanasDoMes } from "@partilhado/utils/datas-e-semanas/semanas";
 import { claro } from "../tema";
@@ -22,6 +23,15 @@ describe("Segmentado", () => {
     );
     await fireEvent.press(screen.getByLabelText("Fixas"));
     expect(aoMudar).toHaveBeenCalledWith("b");
+  });
+
+  it("vibra ao mudar de opção e não vibra ao tocar na já escolhida", async () => {
+    jest.mocked(Haptics.selectionAsync).mockClear();
+    await render(<Segmentado rotulo="Despesas" opcoes={opcoes} valor="a" aoMudar={() => {}} />);
+    await fireEvent.press(screen.getByLabelText("Correntes"));
+    expect(Haptics.selectionAsync).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByLabelText("Fixas"));
+    expect(Haptics.selectionAsync).toHaveBeenCalledTimes(1);
   });
 
   it("rolável: a fila rola na horizontal e cada aba ocupa o que o texto pede (sem cortar «Abastecimentos»)", async () => {

@@ -3,11 +3,9 @@
 const React = require("react");
 const { View } = require("react-native");
 
-const logo = (valor) => valor;
-
 // Controlo dos testes: `valor` liga o reduzir movimento; `molas` e `repeticoes` contam os
-// withSpring e os withRepeat (pulsos) pedidos.
-const reduzir = { valor: false, molas: 0, repeticoes: 0 };
+// withSpring e os withRepeat (pulsos) pedidos; `duracoes` guarda a duração de cada withTiming.
+const reduzir = { valor: false, molas: 0, repeticoes: 0, duracoes: [] };
 
 function valorPartilhado(inicial) {
   const v = { value: inicial };
@@ -31,7 +29,10 @@ module.exports = {
     reduzir.molas += 1;
     return valor;
   },
-  withTiming: logo,
+  withTiming: (valor, opcoes) => {
+    reduzir.duracoes.push(opcoes?.duration);
+    return valor;
+  },
   withDelay: (_atraso, valor) => valor,
   withSequence: (...valores) => valores[valores.length - 1],
   withRepeat: (valor) => {

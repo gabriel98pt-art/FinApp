@@ -42,7 +42,10 @@ export function EsqueletoBloco({
         : withSequence(
             surge,
             withRepeat(
-              withSequence(withTiming(0.55, { duration: 900 }), withTiming(1, { duration: 900 })),
+              withSequence(
+                withTiming(0.55, { duration: duracao.pulso }),
+                withTiming(1, { duration: duracao.pulso }),
+              ),
               -1,
             ),
           ),

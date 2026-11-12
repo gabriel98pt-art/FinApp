@@ -12,6 +12,7 @@ import {
 } from "@partilhado/utils/lancamentos/calculos";
 import { alvo, espaco, letra, raio, useTema } from "../tema";
 import BottomSheet from "./BottomSheet";
+import { vibrarSelecao } from "./vibrar";
 
 /** Seletor de mês (porte de `src/components/SeletorMes.tsx`): setas para o mês anterior e o
  *  seguinte e, ao tocar no nome do mês, uma folha com os 12 meses do ano (voltar um ano pela
@@ -36,8 +37,14 @@ export default function SeletorMes({
     setAberta(true);
   }
 
-  function escolher(ym: YearMonth) {
+  /** Todas as mudanças de mês passam por aqui: vibra só quando o mês muda de facto. */
+  function mudar(ym: YearMonth) {
+    if (ym !== mes) vibrarSelecao();
     aoMudar(ym);
+  }
+
+  function escolher(ym: YearMonth) {
+    mudar(ym);
     setAberta(false);
   }
 
@@ -55,7 +62,7 @@ export default function SeletorMes({
         backgroundColor: tema.superficie,
       }}
     >
-      <Seta sentido={-1} rotulo="Mês anterior" aoTocar={() => aoMudar(somarMeses(mes, -1))} />
+      <Seta sentido={-1} rotulo="Mês anterior" aoTocar={() => mudar(somarMeses(mes, -1))} />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Mês exibido: ${rotuloMes(mes)}. Tocar para escolher outro.`}
@@ -76,7 +83,7 @@ export default function SeletorMes({
           {rotuloMes(mes)}
         </Text>
       </Pressable>
-      <Seta sentido={1} rotulo="Mês seguinte" aoTocar={() => aoMudar(somarMeses(mes, 1))} />
+      <Seta sentido={1} rotulo="Mês seguinte" aoTocar={() => mudar(somarMeses(mes, 1))} />
 
       <BottomSheet aberta={aberta} aoFechar={() => setAberta(false)} titulo="Escolher mês">
         <View style={{ paddingBottom: espaco.margem }}>

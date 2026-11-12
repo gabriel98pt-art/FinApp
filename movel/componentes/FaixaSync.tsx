@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { CloudOff, Inbox } from "lucide-react-native";
 import { irPara } from "../navegacao/irPara";
@@ -7,6 +7,7 @@ import { useEstadoSync, useSyncEstadoStore } from "../sessao/syncEstado";
 import { espaco, letra, raio, useTema } from "../tema";
 import Botao from "./Botao";
 import { comOpacidade } from "./base";
+import { vibrarAviso } from "./vibrar";
 
 /** A moldura amarela dos avisos: nunca vermelho, e não bloqueia nada. */
 function Aviso({ icone, children }: { icone: ReactNode; children: ReactNode }) {
@@ -45,6 +46,13 @@ export default function FaixaSync({ style }: { style?: StyleProp<ViewStyle> }) {
   const tentarNovamente = useSyncEstadoStore((s) => s.tentarNovamente);
   const { pendentes, quarentena } = useCaixaDeSaida();
   const recusados = quarentena.length;
+  // Vibra quando um registo é recusado AGORA (a quarentena sobe); ao abrir a app com recusados
+  // antigos não vibra, porque o valor inicial é o que já lá estava.
+  const recusadosAntes = useRef(recusados);
+  useEffect(() => {
+    if (recusados > recusadosAntes.current) vibrarAviso();
+    recusadosAntes.current = recusados;
+  }, [recusados]);
   const sincronizacao = estado === "erro" || estado === "offline";
   if (!sincronizacao && pendentes === 0 && recusados === 0) return null;
 

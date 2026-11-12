@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import * as Haptics from "expo-haptics";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -389,6 +390,51 @@ describe("RegistoRapido: gravar", () => {
     expect(mockEscrita.chamadas).toBe(1);
     await fireEvent.press(screen.getByText("Concluir"));
     expect(aoFechar).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("RegistoRapido: vibração (P10)", () => {
+  const preencher = async () => {
+    await escrever("Descrição", "Café");
+    await digitar("250");
+    await registar();
+  };
+  beforeEach(() => jest.mocked(Haptics.notificationAsync).mockClear());
+
+  it("pedido: vibra sucesso uma vez", async () => {
+    const { aoFechar } = await montar();
+    await preencher();
+    await waitFor(() => expect(aoFechar).toHaveBeenCalledTimes(1));
+    expect(Haptics.notificationAsync).toHaveBeenCalledTimes(1);
+    expect(Haptics.notificationAsync).toHaveBeenCalledWith(
+      Haptics.NotificationFeedbackType.Success,
+    );
+  });
+
+  it("guardado no telemóvel: vibra sucesso uma vez", async () => {
+    mockEscrita.resposta = () =>
+      Promise.reject(Object.assign(new Error("indisponível"), { code: "unavailable" }));
+    await montar();
+    await preencher();
+    expect(await screen.findByText(MSG_PENDENTE)).toBeTruthy();
+    expect(Haptics.notificationAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it("inválido: não vibra", async () => {
+    await montar();
+    await digitar("0");
+    await registar();
+    expect(await screen.findByText("Valor inválido — use por exemplo 12,50.")).toBeTruthy();
+    expect(Haptics.notificationAsync).not.toHaveBeenCalled();
+  });
+
+  it("recusado pelo servidor: não vibra sucesso", async () => {
+    mockEscrita.resposta = () =>
+      Promise.reject(Object.assign(new Error("PERMISSION_DENIED"), { code: "PERMISSION_DENIED" }));
+    await montar();
+    await preencher();
+    expect(await screen.findByText("Não foi possível guardar. Tente de novo.")).toBeTruthy();
+    expect(Haptics.notificationAsync).not.toHaveBeenCalled();
   });
 });
 

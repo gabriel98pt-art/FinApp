@@ -43,6 +43,7 @@ import Segmentado from "./Segmentado";
 import Seletor from "./Seletor";
 import SeletorCategoria from "./SeletorCategoria";
 import SeletorData from "./SeletorData";
+import { vibrarSucesso } from "./vibrar";
 
 /** Exportado para o teste. */
 export { MSG_SEM_SESSAO };
@@ -461,8 +462,9 @@ export default function RegistoRapido({
       emCurso.current = false;
       setSalvando(false);
       setErro(resultado.erro);
-    } else if (resultado.estado === "guardado") {
-      setGuardadoNoTelemovel(true);
+    } else {
+      vibrarSucesso();
+      if (resultado.estado === "guardado") setGuardadoNoTelemovel(true);
     }
   }
 

@@ -1,16 +1,21 @@
 import { render, screen } from "@testing-library/react-native";
+import { readFileSync } from "fs";
+import { join } from "path";
 import { Text } from "react-native";
+import { duracao } from "../tema";
 import { EsqueletoBloco, EsqueletoLista, EsqueletoRegiao } from "./Esqueleto";
 
 const movimento = jest.requireMock("react-native-reanimated").reduzir as {
   valor: boolean;
   repeticoes: number;
+  duracoes: (number | undefined)[];
 };
 
 describe("Esqueleto", () => {
   afterEach(() => {
     movimento.valor = false;
     movimento.repeticoes = 0;
+    movimento.duracoes = [];
   });
 
   it("a região diz uma só vez «A carregar …» e está ocupada", async () => {
@@ -44,5 +49,18 @@ describe("Esqueleto", () => {
     movimento.valor = true;
     await render(<EsqueletoBloco />);
     expect(movimento.repeticoes).toBe(0);
+  });
+
+  it("o pulso vem do tema e não há tempo solto no ficheiro", async () => {
+    await render(<EsqueletoBloco />);
+    expect(movimento.duracoes.filter((d) => d === duracao.pulso)).toHaveLength(2);
+    const codigo = readFileSync(join(__dirname, "Esqueleto.tsx"), "utf8");
+    expect(codigo).not.toMatch(/duration:\s*\d/);
+  });
+
+  it("com movimento reduzido só aparece (sem pulso)", async () => {
+    movimento.valor = true;
+    await render(<EsqueletoBloco />);
+    expect(movimento.duracoes).toEqual([duracao.rapido]);
   });
 });

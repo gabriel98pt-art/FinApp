@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { CreditCard } from "lucide-react-native";
+import * as Haptics from "expo-haptics";
 import LinhaInterruptor from "./LinhaInterruptor";
 
 describe("LinhaInterruptor", () => {
@@ -19,6 +20,20 @@ describe("LinhaInterruptor", () => {
     await fireEvent.press(screen.getByRole("switch", { name: "Modo discreto" }));
     expect(aoAlternar).toHaveBeenCalledTimes(1);
     expect(aoAlternar).toHaveBeenCalledWith();
+  });
+
+  it("vibra de leve a cada toque que alterna, e não vibra quando está desativado", async () => {
+    jest.mocked(Haptics.selectionAsync).mockClear();
+    const { rerender } = await render(
+      <LinhaInterruptor titulo="Modo discreto" ligado={false} aoAlternar={() => {}} />,
+    );
+    await fireEvent.press(screen.getByRole("switch", { name: "Modo discreto" }));
+    expect(Haptics.selectionAsync).toHaveBeenCalledTimes(1);
+    await rerender(
+      <LinhaInterruptor titulo="Modo discreto" ligado desativado aoAlternar={() => {}} />,
+    );
+    await fireEvent.press(screen.getByRole("switch", { name: "Modo discreto" }));
+    expect(Haptics.selectionAsync).toHaveBeenCalledTimes(1);
   });
 
   it("desativado: não alterna e diz que está desativado", async () => {

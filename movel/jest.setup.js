@@ -32,3 +32,11 @@ jest.mock("expo-blur", () => {
   const { View } = jest.requireActual("react-native");
   return { BlurView: (props) => require("react").createElement(View, props) };
 });
+
+// A vibração é nativa e não existe no jest: funções que resolvem, para os testes verem o que se
+// pediu. Só `componentes/vibrar.ts` importa o pacote.
+jest.mock("expo-haptics", () => ({
+  selectionAsync: jest.fn(async () => {}),
+  notificationAsync: jest.fn(async () => {}),
+  NotificationFeedbackType: { Success: "success", Warning: "warning", Error: "error" },
+}));

@@ -1,5 +1,6 @@
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { alvo, raio, useTema } from "../tema";
+import { vibrarSelecao } from "./vibrar";
 
 /** A aba desenha 30 de altura; o resto do alvo de 44 é folga de toque, para cima e para baixo. */
 const ALTURA_ABA = 30;
@@ -46,7 +47,11 @@ export default function Segmentado<T extends string>({
         accessibilityRole={abas ? "tab" : "radio"}
         accessibilityLabel={o.rotulo}
         accessibilityState={{ selected: ativa, checked: ativa }}
-        onPress={() => aoMudar(o.valor)}
+        onPress={() => {
+          // Só vibra quando o valor muda: tocar no já escolhido não faz nada.
+          if (!ativa) vibrarSelecao();
+          aoMudar(o.valor);
+        }}
         // O desenho tem 30 de altura; `hitSlop` completa os 44 de alvo.
         hitSlop={{ top: FOLGA_DO_ALVO, bottom: FOLGA_DO_ALVO }}
         style={{

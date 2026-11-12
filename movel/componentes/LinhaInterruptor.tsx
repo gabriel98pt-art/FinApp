@@ -1,6 +1,7 @@
 import { Pressable, Switch, Text, View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
 import { altura, espaco, letra, raio, useTema } from "../tema";
+import { vibrarSelecao } from "./vibrar";
 
 /** Linha de Definições com um interruptor (porte de `SettingsSwitchRow`). Usa o `Switch` do React
  *  Native, que serve iOS e Android. A linha toda é o alvo de toque (≥ 44, como na web, em que o
@@ -31,7 +32,11 @@ export default function LinhaInterruptor({
       accessibilityLabel={titulo}
       accessibilityState={{ checked: ligado, disabled: desativado }}
       disabled={desativado}
-      onPress={() => aoAlternar()}
+      onPress={() => {
+        // Cada toque ligado/desligado muda o valor (o `desativado` já barra o segundo toque).
+        vibrarSelecao();
+        aoAlternar();
+      }}
       style={{
         minHeight: altura.linhaLista,
         flexDirection: "row",
