@@ -17,7 +17,8 @@
 import { LIMITES_IMPORTACAO } from "@partilhado/utils/importacao/ficheiroImportacao";
 
 /** Política de conteúdo da página: nada de rede, nem imagens, nem estilos, nem ligações. */
-export const CSP_LEITOR = "default-src 'none'; script-src 'unsafe-inline' blob:";
+export const CSP_LEITOR =
+  "default-src 'none'; script-src 'unsafe-inline' blob:; base-uri 'none'; form-action 'none'";
 
 /** Texto que cabe dentro de um `<script>`: JSON, com `<` escapado para nunca fechar a tag. */
 function paraScript(texto: string): string {

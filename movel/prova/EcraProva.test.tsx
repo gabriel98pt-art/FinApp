@@ -1,5 +1,6 @@
 import { render, screen, waitFor, fireEvent } from "@testing-library/react-native";
 import { sair } from "@partilhado/services/authService";
+import { ErroLeitorPdf } from "../pdf/erroLeitor";
 import { useReceitasStore } from "@partilhado/stores/lancamentosStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -110,10 +111,11 @@ describe("EcraProva", () => {
   });
 
   it("mostra o erro quando a leitura falha", async () => {
-    mockLer.mockRejectedValue(new Error("pdf.js não carregou"));
+    mockLer.mockRejectedValue(new ErroLeitorPdf("arranque", "texto do PDF"));
     await render(<EcraProva />);
     await fireEvent.press(screen.getByText("Ler PDF de teste"));
-    expect(await screen.findByText("pdf.js não carregou")).toBeTruthy();
+    expect(await screen.findByText("ErroLeitorPdf_arranque")).toBeTruthy();
+    expect(screen.queryByText(/texto do PDF/)).toBeNull();
   });
 
   it("o botão da vitrine só aparece na variante development e abre /vitrine", async () => {

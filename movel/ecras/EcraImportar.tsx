@@ -268,6 +268,8 @@ export default function EcraImportar({
 
   async function escolherFicheiro() {
     if (lendo) return;
+    // Antes do seletor: sem a conta carregada nada se analisa, e não se lê até 13 MB à toa.
+    if (!contaPronta()) return;
     setLendo(true);
     let ePdf = false;
     try {

@@ -5,6 +5,10 @@ import type { ItemTexto } from "@partilhado/utils/importacao/extrairExtratoPdf";
 
 /** Um item de texto maior que isto não é de um extrato (um único campo). */
 export const MAX_CARACTERES_ITEM = 1000;
+/** Teto do texto de uma mensagem ANTES do `JSON.parse` (20 MB): um extrato real dá poucos MB
+ *  (150000 itens de ~60 bytes são ~9 MB). Os limites de itens e de caracteres juntos permitiriam
+ *  mais; este teto limita o total e uma mensagem maior é recusada sem ser lida. */
+export const MAX_BYTES_MENSAGEM = 20 * 1024 * 1024;
 /** A mensagem de erro da página só serve a quem depura: corta-se. */
 const MAX_CARACTERES_ERRO = 200;
 
@@ -46,6 +50,7 @@ const ehInteiro = (v: unknown): v is number => typeof v === "number" && Number.i
 
 /** Interpreta o texto de uma mensagem da WebView; `null` quando não é uma mensagem válida. */
 export function lerMensagem(texto: string): MensagemLeitor | null {
+  if (texto.length > MAX_BYTES_MENSAGEM) return null;
   let bruto: unknown;
   try {
     bruto = JSON.parse(texto);
@@ -73,7 +78,9 @@ export function lerMensagem(texto: string): MensagemLeitor | null {
     return { tipo: "progresso", id: bruto.id, pagina, total };
   }
   if (bruto.tipo === "itens" && ehListaDePaginas(bruto.paginas)) {
-    return { tipo: "itens", id: bruto.id, paginas: bruto.paginas };
+    // Só `{ str, transform }`: campos a mais (`hasEOL`, `fontName`...) não passam.
+    const paginas = bruto.paginas.map((p) => p.map(({ str, transform }) => ({ str, transform })));
+    return { tipo: "itens", id: bruto.id, paginas };
   }
   return null;
 }

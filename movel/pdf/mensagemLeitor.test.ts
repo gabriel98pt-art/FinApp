@@ -1,5 +1,5 @@
 import { LIMITES_IMPORTACAO } from "@partilhado/utils/importacao/ficheiroImportacao";
-import { lerMensagem, MAX_CARACTERES_ITEM } from "./mensagemLeitor";
+import { lerMensagem, MAX_BYTES_MENSAGEM, MAX_CARACTERES_ITEM } from "./mensagemLeitor";
 
 const item = { str: "x", transform: [0, 0, 0, 0, 1, 2] };
 const itensDe = (n: number) => Array.from({ length: n }, () => item);
@@ -96,6 +96,30 @@ describe("lerMensagem", () => {
     it("recusa números que não são finitos nas coordenadas", () => {
       expect(itens([[{ str: "x", transform: [0, 0, 0, 0, null, 2] }]])).toBeNull();
       expect(itens([[{ str: "x", transform: [0, 0, 0, 0, 1, "2"] }]])).toBeNull();
+    });
+  });
+
+  it("copia só {str, transform} dos itens (campos a mais não passam)", () => {
+    const m = lerMensagem(
+      JSON.stringify({
+        tipo: "itens",
+        id: 1,
+        paginas: [[{ ...item, hasEOL: true, fontName: "g_d0_f1", width: 10 }]],
+      }),
+    );
+    expect(m).toEqual({ tipo: "itens", id: 1, paginas: [[item]] });
+    expect(Object.keys((m as { paginas: object[][] }).paginas[0][0])).toEqual(["str", "transform"]);
+  });
+
+  it("recusa uma mensagem acima do teto SEM a ler", () => {
+    const parse = jest.spyOn(JSON, "parse");
+    const grande = '{"tipo":"pronto"}' + " ".repeat(MAX_BYTES_MENSAGEM);
+    expect(lerMensagem(grande)).toBeNull();
+    expect(parse).not.toHaveBeenCalled();
+    parse.mockRestore();
+    // No teto exato ainda se lê.
+    expect(lerMensagem('{"tipo":"pronto"}' + " ".repeat(MAX_BYTES_MENSAGEM - 17))).toEqual({
+      tipo: "pronto",
     });
   });
 });

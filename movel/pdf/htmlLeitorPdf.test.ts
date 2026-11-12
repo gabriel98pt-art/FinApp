@@ -25,10 +25,10 @@ describe("criarHtmlLeitorPdf", () => {
   });
 
   it("sem rede: a política de conteúdo é só scripts inline e de Blob", () => {
-    expect(CSP_LEITOR).toBe("default-src 'none'; script-src 'unsafe-inline' blob:");
-    expect(html).toContain(
-      `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:">`,
+    expect(CSP_LEITOR).toBe(
+      "default-src 'none'; script-src 'unsafe-inline' blob:; base-uri 'none'; form-action 'none'",
     );
+    expect(html).toContain(`<meta http-equiv="Content-Security-Policy" content="${CSP_LEITOR}">`);
     // A política vem antes de qualquer script.
     expect(html.indexOf("Content-Security-Policy")).toBeLessThan(html.indexOf("<script>"));
   });

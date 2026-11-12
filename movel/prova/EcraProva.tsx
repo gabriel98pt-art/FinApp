@@ -83,7 +83,8 @@ export function EcraProva() {
       const paginas = await leitor.ler(await base64DoExtratoTeste());
       setLinhas(extrairActivoBank(paginas));
     } catch (e) {
-      setErroPdf(e instanceof Error ? e.message : String(e));
+      // Só o nome do erro: a mensagem pode trazer pedaços do PDF.
+      setErroPdf(e instanceof Error ? e.name : "Erro");
     }
   }
 

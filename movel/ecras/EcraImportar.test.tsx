@@ -560,6 +560,9 @@ describe("EcraImportar: leitura do PDF em curso", () => {
       ),
     );
     expect(mockLer).not.toHaveBeenCalled();
+    // Verifica-se ANTES do seletor: nem se abre, nem se lê o ficheiro.
+    expect(picker).not.toHaveBeenCalled();
+    expect(mockLeituras).toEqual([]);
   });
 });
 
