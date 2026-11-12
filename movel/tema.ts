@@ -154,6 +154,8 @@ export const letra = {
   /** O valor que não é número no quadro de resumo (o nome de uma categoria): `clamp(26px, 8vw, 34px)`
    *  do CSS, aqui um tamanho só. */
   valorTexto: 30,
+  /** O valor do destaque do TVDE: `2rem` do `.heroValor` do CSS (a web também o põe fora da escala). */
+  heroTvde: 32,
 } as const;
 
 /** Espaçamentos que o CSS repete: margem lateral da página (16), espaço entre secções

@@ -1,6 +1,6 @@
-import EcraEmBreve from "../../ecras/EcraEmBreve";
+import EcraTvde from "../../ecras/EcraTvde";
 import { useRecuoSobBarra } from "../../componentes/BarraAbas";
 
 export default function Rota() {
-  return <EcraEmBreve titulo="TVDE" recuo={useRecuoSobBarra()} />;
+  return <EcraTvde recuo={useRecuoSobBarra()} />;
 }
