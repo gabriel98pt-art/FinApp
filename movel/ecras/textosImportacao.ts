@@ -51,6 +51,7 @@ export function mensagemDeErroPdf(codigo: CodigoErroLeitor): string {
     case "itens":
       return "Este PDF é pesado demais para o telemóvel.";
     case "invalido":
+    case "entrada":
     case "ocupado":
       return MSG_FALHA_PDF;
   }

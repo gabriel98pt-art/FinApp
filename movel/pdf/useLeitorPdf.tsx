@@ -42,6 +42,10 @@ interface Leitura {
   tempoArranque?: ReturnType<typeof setTimeout>;
 }
 
+/** Só base64 (com o enchimento no fim) entra no texto injetado na página: o ficheiro é lido pelo
+ *  sistema, mas o que vai dentro de `"..."` nunca se confia por origem. */
+export const RE_BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
+
 /** Os bytes que o base64 descodifica (para a página reservar o `Uint8Array` de uma vez). */
 export function bytesDoBase64(base64: string): number {
   const enchimento = base64.endsWith("==") ? 2 : base64.endsWith("=") ? 1 : 0;
@@ -127,6 +131,10 @@ export function useLeitorPdf(): LeitorPdf {
       new Promise<ItemTexto[][]>((resolver, recusar) => {
         if (atual.current) {
           recusar(new ErroLeitorPdf("ocupado"));
+          return;
+        }
+        if (!RE_BASE64.test(base64)) {
+          recusar(new ErroLeitorPdf("entrada"));
           return;
         }
         const id = proximoId.current++;

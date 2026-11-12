@@ -17,6 +17,8 @@ export type CodigoErroLeitor =
   | "arranque"
   /** A pessoa cancelou, ou saiu do ecrã. */
   | "cancelado"
+  /** O base64 recebido tem caracteres que não são base64 (nunca se injeta na página). */
+  | "entrada"
   /** Já há uma leitura a decorrer. */
   | "ocupado";
 

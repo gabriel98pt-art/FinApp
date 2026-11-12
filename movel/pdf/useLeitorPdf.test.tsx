@@ -6,6 +6,7 @@ import {
   bytesDoBase64,
   MS_ARRANQUE,
   PEDACO_BASE64,
+  RE_BASE64,
   useLeitorPdf,
   type LeitorPdf,
 } from "./useLeitorPdf";
@@ -118,6 +119,33 @@ describe("useLeitorPdf", () => {
     expect(injetado[0]).toBe(`window.iniciarPdf(1, ${bytesDoBase64(base64)}); true;`);
     expect(injetado.at(-1)).toBe("window.lerPdf(1); true;");
     await act(async () => leitor().cancelar());
+  });
+
+  it("recusa o que não é base64 SEM montar a WebView nem injetar nada", async () => {
+    const { leitor } = await preparar();
+    for (const mau of [
+      'QUJD"); alert(1); ("',
+      "QUJD</script><script>x()",
+      "QUJD\\",
+      "QU JD",
+      "QUJD\n",
+      "QQ=A",
+      "QUJD===",
+      "QUJD'",
+      "é",
+    ]) {
+      await expect(leitor().ler(mau)).rejects.toMatchObject({ codigo: "entrada" });
+    }
+    expect(controle.montagens).toBe(0);
+    expect(injetado).toEqual([]);
+  });
+
+  it("aceita base64 válido: com enchimento, vazio e com + e /", async () => {
+    expect(RE_BASE64.test("QUJD")).toBe(true);
+    expect(RE_BASE64.test("QUI=")).toBe(true);
+    expect(RE_BASE64.test("QQ==")).toBe(true);
+    expect(RE_BASE64.test("")).toBe(true);
+    expect(RE_BASE64.test("a+b/c+d/")).toBe(true);
   });
 
   it("os bytes do base64 contam o enchimento", () => {

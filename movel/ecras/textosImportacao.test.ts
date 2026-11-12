@@ -82,6 +82,7 @@ describe("mensagemDeErroPdf", () => {
     "processo",
     "arranque",
     "cancelado",
+    "entrada",
     "ocupado",
   ];
 
