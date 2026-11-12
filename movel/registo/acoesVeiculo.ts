@@ -20,6 +20,8 @@ import {
   apagarLocal,
   criarLocal,
   encerrarFixa,
+  fixaJaTerminou,
+  MSG_FIXA_ENCERRADA,
   MSG_FIXA_JA_NAO_EXISTE,
 } from "./registarVeiculo";
 
@@ -77,6 +79,11 @@ export async function excluirFixa(id: Id): Promise<void> {
   const fixa = useVeiculoStore.getState().dados.despesasFixas.find((f) => f.id === id);
   if (!fixa) {
     mostrarToast(MSG_FIXA_JA_NAO_EXISTE);
+    return;
+  }
+  // Verifica ANTES de perguntar: não se pergunta «Apagar X?» para depois recusar.
+  if (fixaJaTerminou(fixa)) {
+    mostrarToast(MSG_FIXA_ENCERRADA);
     return;
   }
   if (!(await confirmarAcao(`Apagar ${fixa.descricao}?`))) return;

@@ -86,7 +86,7 @@ export const MSG_DESPESA_JA_NAO_EXISTE = "Esta despesa já não existe.";
 export const MSG_KM_JA_NAO_EXISTE = "Este registo de km já não existe.";
 export const MSG_FIXA_JA_NAO_EXISTE = "Esta fixa já não existe.";
 export const MSG_FIXA_AUTOMATICA = "Esta fixa paga sozinha (débito automático).";
-export const MSG_FIXA_ENCERRADA = "Esta fixa já está encerrada.";
+export const MSG_FIXA_ENCERRADA = "Esta fixa já terminou antes de hoje.";
 export const MSG_LOCAL_JA_NAO_EXISTE = "Este local já não existe.";
 export const MSG_LOCAL_EM_CURSO = "Há um pedido de locais em curso. Aguarde.";
 export const MSG_ERRO_REGISTAR_LOCAL = "Não foi possível registar.";
@@ -291,6 +291,12 @@ export function editarFixa(
   );
 }
 
+/** A fixa já terminou antes do mês de hoje (encerrá-la outra vez estendia-a até hoje). Quem pergunta
+ *  «Apagar X?» verifica isto ANTES de perguntar. */
+export function fixaJaTerminou(fixa: { fim?: YearMonth | null }): boolean {
+  return !!fixa.fim && fixa.fim < mesAtual();
+}
+
 /** «Apagar» uma fixa não a apaga: encerra-a a partir de agora (`fim` = mês de hoje), e o histórico
  *  de meses pagos fica. Diferença para a web: uma fixa que já terminou antes de hoje recusa-se (a
  *  web voltava a estendê-la até hoje e ressuscitava meses «a pagar» no passado). A confirmação é de
@@ -300,11 +306,10 @@ export function encerrarFixa(uid: string, id: Id, avisar?: Avisar): Promise<Resu
   if ("erro" in agora) return invalido(agora.erro);
   const fixa = agora.dados.despesasFixas.find((f) => f.id === id);
   if (!fixa) return invalido(MSG_FIXA_JA_NAO_EXISTE);
-  const mes = mesAtual();
-  if (fixa.fim && fixa.fim < mes) return invalido(MSG_FIXA_ENCERRADA);
+  if (fixaJaTerminou(fixa)) return invalido(MSG_FIXA_ENCERRADA);
   return gravar(
     uid,
-    () => gravarCamposFixaVeiculo(uid, id, montarEncerrarFixa(mes)),
+    () => gravarCamposFixaVeiculo(uid, id, montarEncerrarFixa(mesAtual())),
     "Despesa fixa encerrada — o histórico de meses pagos continua ali",
     avisar,
     MSG_ERRO_APAGAR,

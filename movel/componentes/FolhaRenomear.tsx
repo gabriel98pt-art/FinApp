@@ -10,8 +10,8 @@
 // desfechos); se a P9 a usar noutro sítio, esse hook sobe para uma pasta comum.
 import { useState } from "react";
 import { Keyboard, Pressable, Text } from "react-native";
-import { useGravacaoDaFolha } from "../ecras/veiculo/useGravacaoDaFolha";
-import CampoTexto from "../ecras/veiculo/CampoTexto";
+import { useGravacaoDaFolha } from "./useGravacaoDaFolha";
+import CampoTexto from "./CampoTexto";
 import type { ResultadoRegisto } from "../registo/registarLancamento";
 import { espaco, letra, useTema } from "../tema";
 import Botao from "./Botao";

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
-import { MSG_SEM_SESSAO, type ResultadoRegisto } from "../../registo/registarLancamento";
+import { MSG_SEM_SESSAO, type ResultadoRegisto } from "../registo/registarLancamento";
 
 export function useGravacaoDaFolha(aoFechar: () => void) {
   const uid = useAuthStore((s) => s.sessao?.uid);

@@ -384,7 +384,8 @@ describe("o selo das fixas", () => {
     carregar();
     await render(<EcraVeiculo abaInicial="fixas" pedidoDeAba="1" />);
     expect(screen.queryByRole("button", { name: /^Leasing — / })).toBeNull();
-    expect(screen.getByLabelText(/^Leasing, /)).toBeTruthy();
+    // Leasing (dia 10, já vencido em julho): o selo «Pago» está na mesma linha, ao lado do bloco lido.
+    expect(within(screen.getByLabelText(/^Leasing, /).parent!).getByText("Pago")).toBeTruthy();
     expect(FIXA_AUTOMATICA).toBe("fxE");
   });
 

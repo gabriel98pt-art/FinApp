@@ -299,8 +299,13 @@ describe("EcraVeiculo: estrutura", () => {
     expect(screen.queryByRole("button", { name: /^Portagem mensal — / })).toBeNull();
     expect(screen.getByRole("button", { name: "Lavagem — pendente" })).toBeTruthy();
     // O selo de uma fixa automática é um texto ao lado da linha, que o leitor de ecrã lê a seguir.
-    expect(screen.getByLabelText(/^Leasing, /)).toBeTruthy();
-    expect(screen.getAllByText("Pago").length).toBeGreaterThan(0);
+    // O selo está na MESMA linha (o irmão do bloco lido), não numa vizinha: Leasing (dia 10, já
+    // vencido) mostra «Pago» e Portagem mensal (dia 27) mostra «A pagar».
+    const linhaDe = (nome: RegExp) => within(screen.getByLabelText(nome).parent!);
+    expect(linhaDe(/^Leasing, /).getByText("Pago")).toBeTruthy();
+    expect(linhaDe(/^Leasing, /).queryByText("A pagar")).toBeNull();
+    expect(linhaDe(/^Portagem mensal, /).getByText("A pagar")).toBeTruthy();
+    expect(linhaDe(/^Portagem mensal, /).queryByText("Pago")).toBeNull();
   });
 
   it("abrir as cinco abas não grava nada", async () => {

@@ -19,8 +19,8 @@ import CampoValorDestaque from "../../componentes/CampoValorDestaque";
 import { criarFixa, editarFixa } from "../../registo/registarVeiculo";
 import { espaco, letra, useTema } from "../../tema";
 import AvisoGuardado from "../planeamento/AvisoGuardado";
-import CampoTexto from "./CampoTexto";
-import { useGravacaoDaFolha } from "./useGravacaoDaFolha";
+import CampoTexto from "../../componentes/CampoTexto";
+import { useGravacaoDaFolha } from "../../componentes/useGravacaoDaFolha";
 
 interface Campos {
   valor: Cents | null;

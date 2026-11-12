@@ -1,5 +1,5 @@
 import { Text, TextInput, View, type TextInputProps } from "react-native";
-import { alvo, espaco, letra, raio, useTema } from "../../tema";
+import { alvo, espaco, letra, raio, useTema } from "../tema";
 
 /** Um campo de texto da folha, com o rótulo em cima (o desenho dos campos do registo rápido).
  *  `rotuloOculto` (P8d, o campo de um local novo ao lado do botão) não escreve o rótulo mas

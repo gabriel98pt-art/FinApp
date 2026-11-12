@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: correções da revisão da P8d)
+
+- Apagar uma fixa do Veículo que já tinha terminado deixou de perguntar «Apagar X?» para depois recusar: a recusa vem primeiro e diz «Esta fixa já terminou antes de hoje.».
+- Os testes do débito automático ficaram mais exigentes: provam que o selo «Pago» ou «A pagar» está na linha certa. Dois ficheiros de apoio das folhas (o campo de texto e o que partilham ao gravar) passaram da pasta do Veículo para a dos componentes comuns, porque a folha de renomear não devia depender de um ecrã.
+- Anotado em `PENDENCIAS.md`, sem mexer: uma edição de fixa guardada sem rede e enviada depois de a fixa ser apagada noutro aparelho cria uma fixa incompleta.
+
 ## 12/11/2026 (app nativa: fase P8d, fixas e locais do Veículo)
 
 - No Veículo da app nativa já se pode criar, editar e encerrar as despesas fixas, e registar, renomear e apagar os locais de abastecimento. Nas Fixas há um «+» e cada linha abre Editar e Apagar (apagar só encerra a fixa, o histórico de meses pagos fica); o selo Pago ou A pagar continua a ser um botão à parte. Nos Abastecimentos, cada local é uma pílula com um menu (Renomear, Apagar) e por baixo há o campo para registar um novo. Os textos e as perguntas são os da web («Apagar Lavagem?», «Apagar Hub Norte? Abastecimentos já registados não mudam.», «Agora chama-se Hub Sul»).

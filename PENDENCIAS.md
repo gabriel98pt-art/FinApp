@@ -9,6 +9,13 @@ Entrada mais recente no topo.
 
 ---
 
+## Revisão da P8d: risco raro anotado, não corrigido (12/11/2026)
+
+- **Fixa fantasma por escrita tardia.** Uma edição ou um «encerrar» de fixa guardados sem rede e enviados depois de a fixa ter sido apagada noutro aparelho criam uma fixa só com `fim` (ou só com os campos editados), porque as duas operações gravam campo a campo. A leitura (`observarVeiculo`) não valida o valor nem a descrição: uma fixa assim aparece na lista e conta com valor em falta. Sugestão (decisão do Gabriel ou do advisor, mais tarde): validar na leitura e ignorar uma fixa sem `valor` inteiro e sem `descricao`. Não se mudou nada.
+- **Feito na revisão:** a recusa «Esta fixa já terminou antes de hoje.» passa a vir ANTES da pergunta «Apagar X?»; as asserções do débito automático provam que o selo «Pago» está na linha certa; `useGravacaoDaFolha` e `CampoTexto` subiram para `movel/componentes/` (a `FolhaRenomear` deixou de depender de um ecrã).
+
+---
+
 ## Fixas e locais do Veículo na app nativa, a gravar (P8d): o que fica (12/11/2026)
 
 **Vindo da P8d (criar, editar e encerrar fixas; criar, apagar e renomear locais):**
@@ -18,7 +25,6 @@ Entrada mais recente no topo.
 - **Recomendação de dados (para o Gabriel, não feito):** se houver uma fixa que já terminou no passado, evitar «Apagar» na web até a pergunta 37 ser decidida.
 - **A lista de locais, com rede garantida à entrada, ainda passa pela caixa ao gravar** (é o `adicionarItemLista` da web, sem mudanças): se a ligação cair no instante seguinte, o pacote fica na fila e é enviado depois, como toda a `cfg` (a última gravação ganha). Fechar isto pediria um serviço novo que escrevesse direto; fica por decidir.
 - **Desfazer um renomear de local** passa pela caixa (só as folhas que mudaram) sem pedir rede; não há botão de desfazer montado nas duas apps.
-- **`FolhaRenomear`** (genérica) usa o `useGravacaoDaFolha` do Veículo: a P9 deve subir esse hook para uma pasta comum se a usar noutro sítio.
 - **Letra muito grande e modo discreto ao vivo (já existiam, para a P13):** com `accessibility-extra-extra-large` o título «Abastecimentos» parte-se e o número grande de `CampoValorDestaque` («25,0» e «0») rompe por cima do campo seguinte; ligar o modo discreto com o ecrã aberto deixou duas linhas das Fixas com as bolinhas por cima do selo até reabrir a app.
 - **Por escrever:** o «mover para despesas» na lista de Abastecimentos (pergunta 30) e a escrita do TVDE. `vazioParaLeitura` e `EcraEmBreve` continuam sem uso (pergunta 31).
 - **Por provar com toques** (Simulator.app não corre aqui): os «+», as pílulas, o menu das linhas, os botões, os alertas de apagar, o teclado e o arrasto das folhas.

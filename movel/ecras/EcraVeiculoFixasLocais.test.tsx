@@ -311,7 +311,11 @@ describe("as fixas: o «+», o menu e a folha", () => {
     useVeiculoStore.setState({ dados: { ...dados } });
     await render(<EcraVeiculo />);
     await menuDaFixa("Antiga", "Apagar");
-    await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("Esta fixa já está encerrada."));
+    await waitFor(() =>
+      expect(mostrarToast).toHaveBeenCalledWith("Esta fixa já terminou antes de hoje."),
+    );
+    // Verifica ANTES de perguntar: não há «Apagar Antiga?» para depois recusar.
+    expect(mockConfirmar).not.toHaveBeenCalled();
     expect(mockPacotes).toEqual([]);
     expect(mockSnapshot).not.toHaveBeenCalled();
   });

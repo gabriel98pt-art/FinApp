@@ -9,7 +9,7 @@ import { MoreHorizontal, Pencil, Trash2 } from "lucide-react-native";
 import Botao from "../../componentes/Botao";
 import MenuAcoesItem from "../../componentes/MenuAcoesItem";
 import { alvo, espaco, letra, raio, useTema } from "../../tema";
-import CampoTexto from "./CampoTexto";
+import CampoTexto from "../../componentes/CampoTexto";
 
 /** Uma pílula de local: o nome e as reticências, tudo um botão de 44 que abre o menu. */
 function PilulaLocal({
