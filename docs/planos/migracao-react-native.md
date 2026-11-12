@@ -97,7 +97,7 @@ Esforço: P pequeno, M médio, G grande. Cada fase passa pelo revisor, pelas 4 v
   - Pagamentos que não se entendam ficam numa lista «A rever».
   - Feito quando: um pagamento real cria uma despesa com a categoria certa, sem duplicar mesmo que a automação corra duas vezes; os testes da conversão e da chave de duplicado passam.
   - Depende de: P5, P6 e P11.
-- **P13 Polimento (M).** VoiceOver, letra grande, ecrãs pequenos, listas longas, os 14 itens de `DESIGN.md`. Depende de P10.
+- **P13 Polimento (M).** VoiceOver, letra grande, ecrãs pequenos, listas longas, os 14 itens de `DESIGN.md`. Depende de P10. **P13a (acessibilidade e ecrãs pequenos) CÓDIGO FEITA (12/11/2026):** nomes de cores e ícones em português, círculos com letra que não crescem, teste estático dos toques, letra máxima e iPhone SE nas 5 vistas (ver `docs/movel.md`). Por fazer: P13b em diante (listas longas, os 14 itens de `DESIGN.md`) e a prova com VoiceOver no iPhone.
 - **P14 TestFlight (P).** EAS Build com uma variante `.dev`, que convive com a Capacitor no mesmo iPhone. Manifesto de privacidade e declaração de criptografia em `app.config.ts`. Depende de P9 (pode começar mais cedo para uso interno).
 - **P15 App Store (M).** Mesmo bundle id `com.gabriel98pt.finapp`, versão nova por cima da Capacitor. Paridade confirmada pela lista de `docs/lancamento-app-store.md`. Cada utilizador volta a entrar uma vez [G]. Depende de P13 e P14.
 

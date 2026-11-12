@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P13a, acessibilidade e ecrãs pequenos)
+
+- Para quem usa o leitor de ecrã (VoiceOver), as cores e os ícones das grelhas passam a ter nome em português («terracota», «mealheiro») em vez do código da cor e do nome em inglês. A web fica igual por agora.
+- Com a letra do iPhone no tamanho máximo, a app nativa já não parte as palavras a meio nem tapa botões: o mês do cabeçalho deixou de cobrir o perfil e o sino, os títulos das páginas («Despesas», «Definições») cabem, o nome e o valor dos cartões e das linhas das Definições ficam um por baixo do outro, as pílulas e a escolha de data do Registo rápido ficam em coluna com o texto inteiro, e o número «0,00» do Registo rápido já não se parte em linhas no iPhone SE. Os números dentro de círculos (anel das parcelas, taxa de poupança, selo do sino) já não crescem com a letra. No iPhone SE com letra normal, «Escolher data» cortava-se em «Escolher…»: o botão ganhou mais largura (ajuste feito depois da última captura; falta vê-lo no simulador).
+- Um teste automático novo olha para todo o código dos ecrãs e falha se um toque ficar sem papel ou sem nome para o leitor de ecrã (encontrou uma linha da lista «Despesas por categoria» que parecia tocável e não era; passou a ser só leitura).
+- Provado no simulador (iPhone 17 e iPhone SE). O que só se sente com o dedo e a voz fica na lista do iPhone.
+
+---
+
 ## 12/11/2026 (app nativa: fase P10, gestos e movimento)
 
 - A app nativa vibra de leve, em poucos momentos: ao mudar uma opção (abas de Despesas, Mês e Semana), ao mudar de mês e ao ligar ou desligar um interruptor; uma vibração de sucesso quando um registo é guardado; e uma de aviso quando o servidor recusa um registo. Não vibra ao navegar, a rolar, ao escrever nem nos botões. Não há interruptor na app: o iPhone já deixa desligar em «Sons e vibração».

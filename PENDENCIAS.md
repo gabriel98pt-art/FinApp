@@ -9,6 +9,21 @@ Entrada mais recente no topo.
 
 ---
 
+## P13a: acessibilidade e ecrãs pequenos (12/11/2026)
+
+Código feito e provado no simulador (iPhone 17 e iPhone SE 3.ª geração, letra `accessibility-extra-extra-extra-large` e letra normal). **Só se prova com dedo e VoiceOver reais no iPhone:**
+
+- **«Escolher data» no iPhone SE com letra normal:** cortava-se em «Escolher…»; o botão ganhou largura (`flex` 1,7) depois da última captura, por isso o resultado não foi visto (o disco não deixou compilar outra vez). Ver numa captura do SE.
+- **VoiceOver a ler os nomes novos:** as cores («Cor terracota», «Cor azul, já usada por outra categoria») e os ícones («combustível», «mealheiro»). Os testes provam o nome, não a voz. Conferir que cada cor se distingue das vizinhas e que «Wi-Fi» e «hospital» soam bem.
+- **A ordem de leitura** da folha do Registo rápido com letra grande (descrição, pílulas, data em coluna, categoria, cartão, Registar) e o rolar da folha com o dedo até ao botão «Registar» (as capturas só mostram a parte de cima).
+- **O iPhone SE a sério (conta gratuita, sem aparelho):** só se viu no simulador; o teclado numérico por cima do «0,00» e o rolar com o teclado aberto pedem o aparelho.
+- **Letra grande a meio do dia:** mudar o tamanho com a app aberta (a app lê a escala ao desenhar; o React Native deve reagir, não se viu).
+- **Na web, por decidir (pergunta 61):** as cores e os ícones continuam a ler o hex e o id em inglês no VoiceOver do Safari.
+- **Ficou de fora, por decisão do brief:** listas longas (medir primeiro no iPhone), a barra «Concluir» do teclado numérico, a bolha do Veículo nas listas, a largura do botão da caixa. **Também não feitos aqui (não cortavam nada nas capturas):** o redesenho ao vivo do Modo discreto nas Fixas do Veículo (defeito da P8d), a linha «Tudo enviado» quando só há cópias na Caixa de saída (texto, decisão de desenho) e os ecrãs que não estão nas 5 vistas (Receitas, Planeamento, Análise, Veículo, TVDE, Importar) com letra no máximo: o mesmo remédio (teto da escala nos títulos, valor por baixo do nome com `useLetraGrande`) deve ser repetido por onde se vir um corte; por ver no iPhone.
+- **Anotações antigas resolvidas:** os círculos com letra (`AnelProgresso`, `AnelTaxa` e o número do selo do sino já não crescem com a letra do sistema; a inicial da `CategoriaBolha` e o `Avatar` já tinham sido tratados), o nome de cores e ícones em português na nativa, o selo do sino sobre o sino (o mês do cabeçalho tapava o perfil e o sino), o título «Definições» partido a meio da palavra, o número de `CampoValorDestaque` partido por 3 linhas no SE.
+
+---
+
 ## P10: provar no iPhone (12/11/2026)
 
 A P10 (gestos e movimento) está «código feita»: o jest e o simulador provam tudo menos o que se sente com o dedo. Para o Gabriel, no iPhone:
