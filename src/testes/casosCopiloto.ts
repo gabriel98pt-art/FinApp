@@ -170,10 +170,42 @@ export function contaPlanoComTeto(): DadosCopiloto {
   return { ...c, cfg: { ...c.cfg, orcamentos: { Mercado: 15000 } } };
 }
 
-export type ContaDoCaso = "base" | "plano" | "planoComTeto";
+/** Uma categoria cujo nome tem as letras `&lt;` escritas à letra: o escape do `&` tem de ser
+ *  descodificado por último, senão o `&amp;lt;` virava `<` em vez de `&lt;`. */
+export const ENTIDADE_LITERAL = "R&lt;D";
+
+/** Conta de uma só despesa, numa categoria de nome `R&lt;D`: receitas de julho 1000,00, despesa de
+ *  julho 100,00, nenhum mês anterior. */
+export function contaEntidadeLiteral(): DadosCopiloto {
+  const c = contaPlano();
+  return {
+    ...c,
+    cfg: { ...c.cfg, categoriasDespesa: [ENTIDADE_LITERAL] },
+    receitas: [
+      { id: "r1", descricao: "Salário", valor: 100000, data: "2026-07-01", fonte: "Salário" },
+    ],
+    despesas: [
+      {
+        id: "d1",
+        descricao: "Compra",
+        valor: 10000,
+        data: "2026-07-05",
+        categoria: ENTIDADE_LITERAL,
+      },
+    ],
+    fundos: [],
+  };
+}
+
+export type ContaDoCaso = "base" | "plano" | "planoComTeto" | "entidadeLiteral";
 
 export function dadosDoCaso(conta: ContaDoCaso): DadosCopiloto {
-  return { base: contaBase, plano: contaPlano, planoComTeto: contaPlanoComTeto }[conta]();
+  return {
+    base: contaBase,
+    plano: contaPlano,
+    planoComTeto: contaPlanoComTeto,
+    entidadeLiteral: contaEntidadeLiteral,
+  }[conta]();
 }
 
 export interface CasoCopiloto {
@@ -441,6 +473,78 @@ export const CASOS_COPILOTO: CasoCopiloto[] = [
     segmentos: [
       g("Cenários para este mês"),
       n(": Conservador: € 900,00, Equilibrado: € 1.800,00, Acelerar metas: € 1.800,00."),
+    ],
+  },
+  // ---- Perguntas que apanham mais de uma camada: a ordem da cascata (camada 1, depois o plano, depois
+  // os cenários) decide qual resposta se vê. Trocá-la tem de falhar nestes três casos. ----
+  {
+    // Conta do plano: receitas de julho 2000,00 menos a despesa de 200,00 = saldo 1800,00. A pergunta
+    // também pede o plano, mas a camada 1 responde primeiro e, por isso, não há ação de separar.
+    nome: "cascata: o saldo (camada 1) vem antes do plano e não traz ação",
+    pergunta: "qual meu saldo e o que devo fazer?",
+    conta: "plano",
+    resposta: "O saldo de julho 2026 é <b>€ 1.800,00</b> (receitas menos despesas).",
+    segmentos: [n("O saldo de julho 2026 é "), g("€ 1.800,00"), n(" (receitas menos despesas).")],
+  },
+  {
+    // Viagem: 100,00 de 2000,00 = 5%; faltam 1900,00; 6 meses (julho a dezembro); 1900,00 / 6 =
+    // 316,67. A pergunta também pede cenários de poupança, mas o fundo (camada 1) responde primeiro.
+    nome: "cascata: o fundo (camada 1) vem antes dos cenários",
+    pergunta: "quanto devo poupar para a viagem?",
+    conta: "plano",
+    resposta:
+      "O fundo <b>Viagem</b> está em <b>€ 100,00</b> de <b>€ 2.000,00</b> (5%). Faltam <b>€ 1.900,00</b>. Até <b>dezembro 2026</b> são <b>6</b> mês(es) — dá cerca de <b>€ 316,67</b> por mês.",
+    segmentos: [
+      n("O fundo "),
+      g("Viagem"),
+      n(" está em "),
+      g("€ 100,00"),
+      n(" de "),
+      g("€ 2.000,00"),
+      n(" (5%). Faltam "),
+      g("€ 1.900,00"),
+      n(". Até "),
+      g("dezembro 2026"),
+      n(" são "),
+      g("6"),
+      n(" mês(es) — dá cerca de "),
+      g("€ 316,67"),
+      n(" por mês."),
+    ],
+  },
+  {
+    // A camada 1 não sabe; o plano e os cenários sabem os dois. O plano vem primeiro e traz a ação
+    // (a mesma conta do caso «o que eu devo fazer?»: Viagem, 316,67 por mês); os cenários não se veem.
+    nome: "cascata: o plano vem antes dos cenários e traz a ação",
+    pergunta: "o que devo fazer? quanto posso poupar?",
+    conta: "plano",
+    resposta:
+      "<b>Separar para Viagem</b>. Faltam 6 mês(es) para o prazo de Viagem. (Já guardado: € 100,00, Alvo: € 2.000,00)",
+    segmentos: [
+      g("Separar para Viagem"),
+      n(". Faltam 6 mês(es) para o prazo de Viagem. (Já guardado: € 100,00, Alvo: € 2.000,00)"),
+    ],
+    acao: { tipo: "contribuirFundo", fundoId: "F1", nomeFundo: "Viagem", valor: 31667 },
+  },
+  {
+    // Receitas 1000,00, despesas 100,00 (só a categoria R&lt;D), saldo 900,00. Sem meses anteriores
+    // não há média, por isso a frase acaba na maior categoria. O nome leva as letras `&lt;` à letra:
+    // escapado dá `R&amp;lt;D` e lê-se `R&lt;D` (descodificar o `&amp;` primeiro dava `R<D`).
+    nome: "categoria com &lt; à letra no nome (ordem de descodificação das entidades)",
+    pergunta: "resumo do mês",
+    conta: "entidadeLiteral",
+    resposta:
+      "Em julho 2026 recebeu <b>€ 1.000,00</b> e gastou <b>€ 100,00</b> — saldo de <b>€ 900,00</b>. Maior categoria: <b>R&amp;lt;D</b> (€ 100,00).",
+    segmentos: [
+      n("Em julho 2026 recebeu "),
+      g("€ 1.000,00"),
+      n(" e gastou "),
+      g("€ 100,00"),
+      n(" — saldo de "),
+      g("€ 900,00"),
+      n(". Maior categoria: "),
+      g(ENTIDADE_LITERAL),
+      n(" (€ 100,00)."),
     ],
   },
   {
