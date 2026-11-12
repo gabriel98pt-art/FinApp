@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (correções da revisão da P9f)
+
+- Nas contas e cartões da app nativa: escrever «05» no dia da fatura quando o 5 já está guardado já não pede rede nem diz «sem rede» (é o mesmo dia). Quando se escreve um dia e o pedido ainda está a correr, o que se escreveu a seguir já não é apagado. Fechar a folha com o teclado aberto grava o dia escrito, em vez de o perder em silêncio.
+- Na «Minha conta», só o botão que está a trabalhar mostra «A processar…»: ao apagar a foto, «Escolher foto» só fica desligado.
+- Mais testes: os dois campos dos dias seguidos, as ações de contas sem sessão e com a conta por carregar, e reabrir «Registar método» recomeça em crédito.
+
 ## 12/11/2026 (app nativa: fase P9f, Contas e cartões)
 
 - Em Definições › Registo da app nativa há agora «Contas e cartões», com o número de contas ativas. Abre uma lista onde se regista uma conta ou um cartão (crédito ou débito), se junta outro método à mesma instituição (o cartão de crédito ao lado da conta de débito do mesmo banco), se renomeia, se apaga e, nos cartões de crédito, se acertam os dias de fecho e de vencimento da fatura.
