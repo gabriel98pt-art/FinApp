@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P9d, exportar a caixa de saída)
+
+- Na Caixa de saída da app nativa há agora um botão «Exportar» (aparece quando há registos recusados pelo servidor ou cópias de segurança de dados que a app não conseguiu ler). Pergunta primeiro («O texto inclui os valores e descrições destes registos. Partilhe só com quem vai ajudar a recuperá-los.») e depois abre a folha de partilha do telemóvel com um texto legível. Fechar a folha sem enviar não faz nada nem avisa; se falhar, aparece «Não foi possível exportar.».
+- O texto não leva o identificador da conta nem o e-mail (se aparecerem dentro de um registo, saem como {uid} e {email}), nem a fila por enviar, as definições, os erros ou qualquer chave de acesso. Exportar não apaga nem muda nada, e funciona sem rede.
+- Provado em testes (o texto escrito à mão letra a letra, com uma cópia ilegível e o identificador metido num registo; o botão some se não há nada; a pergunta, o cancelamento e o erro; e com a caixa verdadeira sobre um disco simulado, que só se lêem as duas partes permitidas), com mutações que falharam como devia, e no simulador com a conta de teste: a folha de partilha abriu com o texto certo, sem rede, e a conta ficou igual.
+
 ## 12/11/2026 (correções da revisão da P9c)
 
 - Na web, as cores do aplicativo deixam de poder deixar o ecrã em branco: se a base de dados tiver um número, uma lista ou um objeto no lugar de uma cor, a app ignora esse valor e usa a cor de origem, e as outras cores continuam a aplicar-se. Antes, um valor assim fazia a app web cair e voltar a cair ao recarregar. Só foi corrigido este caso; o resto da web ficou igual.

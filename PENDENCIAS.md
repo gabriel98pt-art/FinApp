@@ -9,6 +9,17 @@ Entrada mais recente no topo.
 
 ---
 
+## Exportar a Caixa de saída na app nativa (P9d): o que fica (12/11/2026)
+
+- **A fila por enviar não se exporta (pergunta 48):** só a quarentena e as cópias brutas. Se a app for apagada antes de enviar, esses registos perdem-se. Decisão do Gabriel (recomendação: exportar também).
+- **Sem expo-sharing (pergunta 44):** a exportação é texto pelo `Share` do sistema; não há ficheiro. Um backup em ficheiro continua por decidir.
+- **Só cópias, sem registos:** o ecrã continua a dizer «Tudo enviado» e mostra o botão «Exportar» (nada está à espera, é verdade, mas não explica o botão). Para a P13, talvez uma linha curta.
+- **O texto leva valores e descrições dos registos**, por isso há pergunta antes de partilhar. Quem o recebe vê as despesas; o uid e o e-mail nunca saem (testado), mas a descrição que a pessoa escreveu pode conter o que ela quiser.
+- **O botão não ocupa a largura toda** (fica encostado à esquerda, como os outros botões pequenos da caixa); decisão de desenho para a P13.
+- **Por provar com toques** (Simulator.app não corre aqui): o botão, a pergunta e o envio para uma app real.
+
+---
+
 ## Cores do aplicativo na app nativa (P9c): o que fica (12/11/2026)
 
 - **A web rebentava com uma cor guardada que não é texto (pergunta 51): corrigida na web em 12/11/2026, só o caso do crash.** Agora um número, uma lista ou um objeto em `coresApp/{tema}/{token}` é ignorado e fica a cor de origem (uma linha em `useAplicarCoresPersonalizadas`, com teste). A web continua a não normalizar o texto da cor (ver a nota seguinte).

@@ -166,3 +166,5 @@ Reexportados por `types/index.ts`. Base em `common.ts`: `Id` (texto), `Cents`, `
 
 - Sem `.test.ts` com o mesmo nome: `abas.ts` e `cargasProprias.ts` (podem ser cobertos por testes de outro ficheiro: confirmar).
 - Nem toda a função exportada está listada: a lista é das principais. Fonte exata: `grep "^export" src/utils/<ficheiro>.ts`.
+
+Para a exportação da Caixa de saída da app nativa (P9d), `movel/sessao/exportarCaixa.ts` tem `montarExportacaoCaixa({ quarentena, copias, uid, email, moeda, agora })` (pura: o JSON legível da quarentena e das cópias brutas, sem uid nem e-mail; ver `docs/movel.md`) e `FORMATO_EXPORTACAO_CAIXA`. Não é de `src/utils/`, porque descreve as entradas pelo `descreverEntrada` da nativa.
