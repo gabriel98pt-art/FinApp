@@ -20,13 +20,15 @@ Escrito a partir da leitura do código. Se algo divergir do código, vale o cód
 
 ## Como trabalhar, testar e publicar
 
-| Ficheiro                                                     | Assunto                                                                |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| [testes-e-ci.md](testes-e-ci.md)                             | Testes, cobertura, lint, CI                                            |
-| [ios-e-deploy.md](ios-e-deploy.md)                           | PWA, Capacitor/iOS, Vercel, Firebase                                   |
-| [scripts-e-ferramentas-dev.md](scripts-e-ferramentas-dev.md) | `scripts/`, ecrãs de desenvolvimento                                   |
-| [movel.md](movel.md)                                         | `movel/`: app nativa Expo, o que partilha de `src/`, variantes, PDF    |
-| [dicas-de-organizacao.md](dicas-de-organizacao.md)           | Problemas e sugestões de melhoria (nada aplicado, a decidir uma a uma) |
+| Ficheiro                                                     | Assunto                                                                                                     |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| [testes-e-ci.md](testes-e-ci.md)                             | Testes, cobertura, lint, CI                                                                                 |
+| [ios-e-deploy.md](ios-e-deploy.md)                           | PWA, Capacitor/iOS, Vercel, Firebase                                                                        |
+| [scripts-e-ferramentas-dev.md](scripts-e-ferramentas-dev.md) | `scripts/`, ecrãs de desenvolvimento                                                                        |
+| [movel.md](movel.md)                                         | `movel/`: app nativa Expo, o que partilha de `src/`, variantes, PDF                                         |
+| [dicas-de-organizacao.md](dicas-de-organizacao.md)           | Problemas e sugestões de melhoria (nada aplicado, a decidir uma a uma)                                      |
+| [lancamento-app-store.md](lancamento-app-store.md)           | Checklist de lançamento nas lojas (iOS primeiro, depois Android)                                            |
+| [loja/](loja/)                                               | Rascunhos para a loja: política de privacidade, ficha, nota da revisão, guião das capturas (nada publicado) |
 
 ## Já existiam (não mexidos)
 

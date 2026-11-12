@@ -1,0 +1,85 @@
+# Ficha da App Store (rascunho)
+
+> **RASCUNHO, NÃO ENVIADO.** Textos propostos para o App Store Connect. Nada aqui foi submetido. Marcadores: `<por publicar>`, `<por decidir>`. Os limites de caracteres são conhecimento geral da Apple, [G]: confirmar no formulário.
+
+## Identificação
+
+- **Nome (30 máx.):** FinApp. O nome pode já estar usado por outra app; só se sabe ao reservá-lo. Alternativa: «FinApp Finanças».
+- **Subtítulo (30 máx.):** Finanças pessoais e carro (25).
+- **Identificador (bundle id):** `com.gabriel98pt.finapp`, o mesmo da versão Capacitor (a nativa entra por cima dela).
+- **Categoria principal:** Finanças. Secundária: opcional (Produtividade).
+- **Preço e o que é pago:** `<por decidir>` (pergunta 15). Sem compras na app nesta versão.
+- **Plataformas:** iPhone apenas (`supportsTablet: false`).
+
+## Texto promocional (170 máx.)
+
+Registe despesas em segundos, veja o que falta pagar nos cartões e planeie o mês. Os seus dados ficam só na sua conta.
+
+## Descrição
+
+A FinApp junta num só sítio as finanças do dia a dia.
+
+REGISTO EM SEGUNDOS
+Registe uma despesa ou uma receita em poucos toques, com valor, categoria, cartão e data. Compras parceladas e despesas fixas ficam registadas mês a mês.
+
+CARTÕES E FATURAS
+Veja a fatura de cada cartão, o que já pagou e as parcelas que ainda faltam. Importe o extrato do banco e a FinApp avisa dos lançamentos repetidos.
+
+PLANEAMENTO
+Defina tetos por categoria, acompanhe o orçamento do mês, crie fundos para os seus objetivos e veja quanto pode separar.
+
+ANÁLISE
+Para onde vai o dinheiro, mês a mês: categorias, receitas e taxa de poupança.
+
+VEÍCULO E TVDE
+Abastecimentos, despesas fixas e quilómetros do carro. Para motoristas de TVDE, as semanas de receita e despesa e o que sobra.
+
+SEUS DADOS, SÓ SEUS
+Entra com e-mail e senha, e só a sua conta lê os seus dados. Funciona também sem rede: o que registar fica guardado no telemóvel e segue quando houver ligação. Modo discreto para esconder os valores. Exporte um backup quando quiser e apague a conta dentro da app.
+
+Sem publicidade e sem rastreio.
+
+## Palavras-chave (100 caracteres, separadas por vírgula, sem espaços)
+
+finanças,orçamento,despesas,cartão,fatura,parcelas,poupança,TVDE,veículo,extrato,planeamento
+
+(92 caracteres, conferir ao colar.)
+
+## Endereços
+
+- **Suporte:** `<por publicar>`
+- **Privacidade:** `<por publicar>` (a política está em `docs/loja/politica-de-privacidade.md`; só entra na app depois de haver URL)
+- **Marketing:** opcional, vazio.
+
+## Classificação etária
+
+4+ (sem conteúdo sensível, sem acesso livre à Internet, sem compras na app). Responder «Não» a todas as perguntas do questionário. Muda se houver versão paga (pergunta 71).
+
+## Direitos de exportação
+
+Criptografia: só a do sistema (HTTPS). O `app.config.ts` já declara `ITSAppUsesNonExemptEncryption = false`, por isso o App Store Connect não pergunta a cada envio.
+
+## Questionário de privacidade do App Store Connect
+
+Iguais ao manifesto de privacidade do `movel/app.config.ts` (`MANIFESTO_DE_PRIVACIDADE`). **Rastreio: Não.**
+
+| Tipo de dado (Apple)         | Recolhido | Ligado à identidade | Rastreio | Finalidade           |
+| ---------------------------- | --------- | ------------------- | -------- | -------------------- |
+| Endereço de e-mail           | Sim       | Sim                 | Não      | Funcionamento da app |
+| Nome                         | Sim       | Sim                 | Não      | Funcionamento da app |
+| Identificador de utilizador  | Sim       | Sim                 | Não      | Funcionamento da app |
+| Outra informação financeira  | Sim       | Sim                 | Não      | Funcionamento da app |
+| Fotos ou vídeos              | Sim       | Sim                 | Não      | Funcionamento da app |
+| Outro conteúdo do utilizador | Sim       | Sim                 | Não      | Funcionamento da app |
+
+Tudo o resto (localização, contactos, histórico de navegação, compras, identificadores de publicidade, dados de utilização, diagnóstico): **não recolhido**.
+
+A confirmar antes de submeter: o registo de erros técnicos (`erros_app`) fica na conta do próprio utilizador, com a mensagem do erro e a hora, e o programador não o recebe nem o usa. Se se decidir que conta como «dados de diagnóstico», é preciso acrescentá-lo ao manifesto e a esta tabela (e à política).
+
+## Capturas de ecrã e ícone
+
+Ver `docs/loja/guiao-das-capturas.md`. Ícone: `movel/assets/icon.png` (1024×1024, sem transparência); falta o Gabriel confirmar que é o desenho final (pergunta 69).
+
+## Nota para a revisão
+
+Ver `docs/loja/nota-para-a-revisao.md`.
