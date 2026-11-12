@@ -18,6 +18,7 @@ jest.mock("../navegacao/irPara", () => ({ irPara: jest.fn() }));
 
 // O sistema avisa que a folha saiu de vez; aqui captura-se a prop de cada folha pelo título.
 const fechadas: Record<string, (() => void) | undefined> = {};
+const fecharFolha: Record<string, (() => void) | undefined> = {};
 jest.mock("../componentes/BottomSheet", () => {
   const { View, Text } = jest.requireActual("react-native");
   return {
@@ -26,9 +27,11 @@ jest.mock("../componentes/BottomSheet", () => {
       aberta: boolean;
       titulo: string;
       children: unknown;
+      aoFechar: () => void;
       aoFicarFechada?: () => void;
     }) => {
       fechadas[props.titulo] = props.aoFicarFechada;
+      fecharFolha[props.titulo] = props.aoFechar;
       return props.aberta ? (
         <View>
           <Text accessibilityRole="header">{props.titulo}</Text>
@@ -152,5 +155,27 @@ describe("EcraInicio", () => {
     const antes = JSON.stringify(useDespesasStore.getState().itens);
     await render(<EcraInicio />);
     expect(JSON.stringify(useDespesasStore.getState().itens)).toBe(antes);
+  });
+  it("«Perguntar ao Copiloto» abre a folha; a conversa sobrevive a fechá-la", async () => {
+    await render(<EcraInicio />);
+    expect(screen.queryByRole("header", { name: "Copiloto" })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Perguntar ao Copiloto" }));
+    expect(screen.getByRole("header", { name: "Copiloto" })).toBeTruthy();
+
+    await fireEvent.changeText(screen.getByLabelText("Pergunta ao Copiloto"), "qual meu saldo?");
+    await fireEvent.press(screen.getByRole("button", { name: "Perguntar" }));
+    expect(screen.getAllByTestId(/^resposta-/)).toHaveLength(1);
+
+    await act(async () => fecharFolha["Copiloto"]?.());
+    expect(screen.queryByRole("header", { name: "Copiloto" })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Perguntar ao Copiloto" }));
+    expect(screen.getAllByTestId(/^resposta-/)).toHaveLength(1);
+  });
+
+  it("um domínio por sincronizar avisa também dentro da folha do Copiloto", async () => {
+    useDespesasStore.setState({ erro: true });
+    await render(<EcraInicio />);
+    await fireEvent.press(screen.getByRole("button", { name: "Perguntar ao Copiloto" }));
+    expect(screen.getAllByText("Alguns dados não sincronizaram")).toHaveLength(2);
   });
 });

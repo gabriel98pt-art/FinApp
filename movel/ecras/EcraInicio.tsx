@@ -1,7 +1,8 @@
 // Início (P3; editar e apagar os movimentos na P4b): porte de `pages/Inicio.tsx`. O resumo do mês, o que falta pagar, as
 // maiores categorias e os últimos movimentos, todos calculados pelas funções partilhadas de
-// `src/utils` (nada de cálculo aqui). O «Perguntar ao Copiloto» chega com a P7.
-import { useMemo } from "react";
+// `src/utils` (nada de cálculo aqui). No fim, «Perguntar ao Copiloto» abre a folha do Copiloto local
+// (P7e); a conversa vive aqui, por isso sobrevive a fechar a folha e morre ao sair da conta.
+import { useMemo, useState } from "react";
 import { Text } from "react-native";
 import { useDadosFatura } from "@partilhado/hooks/useDadosFatura";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -26,9 +27,12 @@ import Pagina from "../componentes/Pagina";
 import { irPara } from "../navegacao/irPara";
 import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
 import { letra, useTema } from "../tema";
+import FolhaCopiloto from "./FolhaCopiloto";
+import { useConversaCopiloto } from "./useConversaCopiloto";
 import APagarEsteMes from "./inicio/APagarEsteMes";
 import AvisoOrcamento from "./inicio/AvisoOrcamento";
 import OndeFoiODinheiro from "./inicio/OndeFoiODinheiro";
+import PerguntarAoCopiloto from "./inicio/PerguntarAoCopiloto";
 import ResultadoDoMes from "./inicio/ResultadoDoMes";
 import UltimosMovimentos, { QUANTOS_MOVIMENTOS } from "./inicio/UltimosMovimentos";
 
@@ -54,6 +58,9 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
 
   // O mês exibido vem do seletor do cabeçalho; `mesReal` é o de hoje e NÃO segue a navegação: é
   // ele que decide se uma fixa ou parcela do mês corrente só conta depois de paga.
+  const [copilotoAberto, setCopilotoAberto] = useState(false);
+  const conversa = useConversaCopiloto();
+
   const mes = useMesVisivelStore((s) => s.mes);
   const mesReal = mesAtual();
   const hoje = hojeIso();
@@ -124,6 +131,13 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
         aoVerTodos={() => irPara("cartoes")}
         aoEditar={editarLancamento}
         aoExcluir={(tipo, id) => void excluirLancamento(tipo, id)}
+      />
+      <PerguntarAoCopiloto aoAbrir={() => setCopilotoAberto(true)} />
+      <FolhaCopiloto
+        aberta={copilotoAberto}
+        aoFechar={() => setCopilotoAberto(false)}
+        conversa={conversa}
+        erroDados={erroDados}
       />
     </Pagina>
   );
