@@ -5,6 +5,7 @@ import CampoValorDestaque from "./CampoValorDestaque";
 import CategoriaBolha from "./CategoriaBolha";
 import Seletor from "./Seletor";
 import { definirOrcamento } from "../services/cfgService";
+import { mensagemDeErroDados } from "../utils/dados/erroDados";
 import { useAuthStore } from "../stores/authStore";
 import { useCfgStore } from "../stores/cfgStore";
 import { useDespesasStore } from "../stores/lancamentosStore";
@@ -79,8 +80,8 @@ function FormTeto({
       await definirOrcamento(uid, alvo, valor);
       mostrarToast(editando ? "Teto atualizado" : "Teto definido");
       fechar();
-    } catch {
-      mostrarToast("Não foi possível guardar o teto.");
+    } catch (err) {
+      mostrarToast(mensagemDeErroDados(err, "Não foi possível guardar o teto."));
     } finally {
       setSalvando(false);
     }
@@ -92,8 +93,8 @@ function FormTeto({
       await definirOrcamento(uid, categoriaFixa, null);
       mostrarToast("Teto apagado");
       fechar();
-    } catch {
-      mostrarToast("Não foi possível apagar.");
+    } catch (err) {
+      mostrarToast(mensagemDeErroDados(err, "Não foi possível apagar."));
     } finally {
       setSalvando(false);
     }

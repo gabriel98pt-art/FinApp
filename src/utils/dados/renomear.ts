@@ -90,7 +90,17 @@ function trocarCampo<T extends { id: Id }>(
 /** Caracteres que o Realtime Database não aceita numa chave — e o nome vira
  *  chave em cfg (tipoCartao, orçamento, ícone…). Sem esta checagem, a gravação
  *  falharia com um erro do Firebase que não diz nada ao usuário. */
-const PROIBIDOS = /[.#$[\]/]/;
+export const PROIBIDOS = /[.#$[\]/]/;
+
+export const MSG_NOME_COMO_CHAVE =
+  "O nome da categoria tem . # $ [ ] ou barra; mude-o em Definições, Categorias.";
+
+/** Guarda de quem usa o nome de uma categoria (ou fonte) como parte do caminho no banco
+ *  (`orcamentos/{categoria}`, ícone, cor). Ao CRIAR categorias o nome ainda não é validado, por isso
+ *  pode haver «Casa/Jardim»: sem isto, a gravação criava um objeto dentro de «Casa» sem aviso. */
+export function exigirNomeComoChave(nome: string): void {
+  if (PROIBIDOS.test(nome)) throw new Error(MSG_NOME_COMO_CHAVE);
+}
 
 /** Nome novo válido? (não vazio, sem caractere proibido e ainda não usado na
  *  mesma lista) — devolve o nome já sem espaços nas pontas. */

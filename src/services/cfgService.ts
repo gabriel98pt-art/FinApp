@@ -38,6 +38,7 @@ import {
   sintetizarInstituicoes,
 } from "../utils/cartoes-e-parcelas/instituicoes";
 import {
+  exigirNomeComoChave,
   patchRenomearCategoria,
   patchRenomearFonte,
   patchRenomearLocal,
@@ -417,6 +418,7 @@ export async function removerItemLista(
 /** Ícone da categoria (item 19) — guarda o id do ícone do `lucide-react`
  *  (ex. "utensils"); `null` volta ao círculo sem ícone. */
 export async function definirIconeCategoria(uid: string, categoria: string, icone: string | null) {
+  exigirNomeComoChave(categoria);
   snapshotHistorico();
   await gravarValorCfg(
     uid,
@@ -427,6 +429,7 @@ export async function definirIconeCategoria(uid: string, categoria: string, icon
 
 /** Cor da categoria (item 19) — `null` volta à cor automática do nome. */
 export async function definirCorCategoria(uid: string, categoria: string, cor: string | null) {
+  exigirNomeComoChave(categoria);
   snapshotHistorico();
   await gravarValorCfg(uid, `categoriaCor/${categoria}`, cor === null || cor === "" ? null : cor);
 }
@@ -457,6 +460,7 @@ export async function definirPreferenciasCopiloto(uid: string, prefs: Preferenci
 
 /** Teto de orçamento mensal por categoria (seção 4.8) — `null`/0 remove o teto. */
 export async function definirOrcamento(uid: string, categoria: string, valor: Cents | null) {
+  exigirNomeComoChave(categoria);
   snapshotHistorico();
   await gravarValorCfg(
     uid,

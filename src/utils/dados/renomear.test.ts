@@ -3,6 +3,8 @@ import { CONFIG_PADRAO } from "../../constants/configPadrao";
 import type { ConfigConta } from "../../types";
 import {
   DADOS_RENOMEAR_VAZIOS,
+  exigirNomeComoChave,
+  MSG_NOME_COMO_CHAVE,
   patchRenomearCategoria,
   patchRenomearFonte,
   patchRenomearLocal,
@@ -26,6 +28,18 @@ function nadaOrfao(patch: Record<string, unknown>, antigo: string) {
     if (Array.isArray(valor)) expect(valor).not.toContain(antigo);
   }
 }
+
+describe("exigirNomeComoChave", () => {
+  test("recusa . # $ [ ] e barra, com a frase para a pessoa", () => {
+    for (const c of [".", "#", "$", "[", "]", "/"]) {
+      expect(() => exigirNomeComoChave(`Casa${c}Jardim`)).toThrow(MSG_NOME_COMO_CHAVE);
+    }
+  });
+
+  test("aceita nomes normais", () => {
+    expect(() => exigirNomeComoChave("Casa e Jardim - Água")).not.toThrow();
+  });
+});
 
 describe("validarNomeNovo", () => {
   test("recusa vazio, igual ao atual e duplicado na mesma lista", () => {

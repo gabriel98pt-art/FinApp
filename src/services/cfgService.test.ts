@@ -662,6 +662,26 @@ describe("gravar valor vs apagar chave", () => {
     expect(removes).toEqual([`${CFG}/orcamentos/Casa`, `${CFG}/orcamentos/Casa`]);
   });
 
+  test("nome de categoria com caractere proibido: orçamento, ícone e cor recusam e nada grava", async () => {
+    // O nome entra no caminho (`orcamentos/{categoria}`): com «/» o teto de «Casa» ficava estragado
+    // sem aviso (um objeto dentro de «Casa»); com «.» o Firebase recusava.
+    for (const nome of ["Casa/Jardim", "A.B", "A#B", "A$B", "A[B", "A]B"]) {
+      await expect(s.definirOrcamento(UID, nome, 5000)).rejects.toThrow("O nome da categoria tem");
+      await expect(s.definirOrcamento(UID, nome, null)).rejects.toThrow("O nome da categoria tem");
+      await expect(s.definirIconeCategoria(UID, nome, "utensils")).rejects.toThrow("tem . # $");
+      await expect(s.definirCorCategoria(UID, nome, "#ff0000")).rejects.toThrow("tem . # $");
+    }
+    expect(sets).toHaveLength(0);
+    expect(removes).toHaveLength(0);
+    // Nem ponto de desfazer: uma recusa não muda nada.
+    expect(snapshot).not.toHaveBeenCalled();
+  });
+
+  test("nomes com espaços, acentos e hífen continuam a gravar", async () => {
+    await s.definirOrcamento(UID, "Casa e Jardim - Água", 5000);
+    expect(sets).toEqual([{ caminho: `${CFG}/orcamentos/Casa e Jardim - Água`, valor: 5000 }]);
+  });
+
   test("definirOrcamentoTotal: valor grava, 0 e null apagam", async () => {
     await s.definirOrcamentoTotal(UID, 150000);
     expect(sets).toEqual([{ caminho: `${CFG}/orcamentoTotalMensal`, valor: 150000 }]);

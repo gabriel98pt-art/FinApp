@@ -78,8 +78,8 @@ export default function FolhaCategorias({
     setIconeDe(null);
     try {
       await definirIconeCategoria(uid, alvo, icone);
-    } catch {
-      mostrarToast("Não foi possível guardar o ícone.");
+    } catch (err) {
+      mostrarToast(mensagemDeErroDados(err, "Não foi possível guardar o ícone."));
     }
   }
 
@@ -89,8 +89,8 @@ export default function FolhaCategorias({
     setCorDe(null);
     try {
       await definirCorCategoria(uid, alvo, cor);
-    } catch {
-      mostrarToast("Não foi possível guardar a cor.");
+    } catch (err) {
+      mostrarToast(mensagemDeErroDados(err, "Não foi possível guardar a cor."));
     }
   }
 
