@@ -12,11 +12,14 @@ Entrada mais recente no topo.
 ## Exportar a Caixa de saída na app nativa (P9d): o que fica (12/11/2026)
 
 - **A fila por enviar não se exporta (pergunta 48):** só a quarentena e as cópias brutas. Se a app for apagada antes de enviar, esses registos perdem-se. Decisão do Gabriel (recomendação: exportar também).
-- **Sem expo-sharing (pergunta 44):** a exportação é texto pelo `Share` do sistema; não há ficheiro. Um backup em ficheiro continua por decidir.
+- **Sem expo-sharing (pergunta 44, resolvida: já na lista aprovada):** a exportação da caixa é texto pelo `Share` do sistema; não há ficheiro. O `expo-sharing` instala-se na P9h (backup).
 - **Só cópias, sem registos:** o ecrã continua a dizer «Tudo enviado» e mostra o botão «Exportar» (nada está à espera, é verdade, mas não explica o botão). Para a P13, talvez uma linha curta.
 - **O texto leva valores e descrições dos registos**, por isso há pergunta antes de partilhar. Quem o recebe vê as despesas; o uid e o e-mail nunca saem (testado), mas a descrição que a pessoa escreveu pode conter o que ela quiser.
 - **O botão não ocupa a largura toda** (fica encostado à esquerda, como os outros botões pequenos da caixa); decisão de desenho para a P13.
 - **Por provar com toques** (Simulator.app não corre aqui): o botão, a pergunta e o envio para uma app real.
+- **Sem limite de tamanho no texto exportado** (revisão da P9d): no Android um texto de cerca de 1 MB pode falhar no Binder e cair no toast «Não foi possível exportar.». Para a checklist do Android.
+- **«Exportar não muda nada» vale para o utilizador, não para o disco em todos os casos:** `lerQuarentena` pode criar uma cópia bruta ao ler uma caixa ilegível (é a recuperação a trabalhar, mas é uma escrita).
+- **O texto exportado deixa passar «token», `finapp_outbox_` ou `firebase:`** se estiverem no conteúdo que a pessoa escreveu (uma descrição, por exemplo). Por desenho: só se tiram o uid, o e-mail e as chaves do armazém. O e-mail sai em qualquer mistura de maiúsculas e minúsculas, e o uid e o e-mail também escritos com escapes `\uXXXX` dentro de um `bruto` (corrigido na revisão da P9d).
 
 ---
 

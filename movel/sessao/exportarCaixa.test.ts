@@ -197,6 +197,35 @@ describe("montarExportacaoCaixa", () => {
     expect(texto).toContain('"cfg/x": "{email}"');
   });
 
+  it("o e-mail sai em qualquer mistura de maiúsculas e minúsculas; o uid só como está", () => {
+    const base = { quarentena: [], moeda: "EUR" as const, agora: AGORA, uid: "AbC123" };
+    const bruto = (b: string) => ({ chave: "x", bruto: b, guardadoEm: 0 });
+    const texto = montarExportacaoCaixa({
+      ...base,
+      email: "Ana@Exemplo.pt",
+      copias: [bruto("ana@exemplo.pt ANA@EXEMPLO.PT aNa@exEMPLo.pt Ana@Exemplo.pt abc123 AbC123")],
+    });
+    // O e-mail em qualquer caixa; o uid distingue maiúsculas («abc123» não é o uid).
+    expect(texto).toContain('"bruto": "{email} {email} {email} {email} abc123 {uid}"');
+  });
+
+  it("um uid ou e-mail escrito com escapes \\uXXXX dentro de um bruto também sai", () => {
+    const base = { quarentena: [], moeda: "EUR" as const, agora: AGORA };
+    // `bruto` é texto de JSON do armazém: aqui o JSON traz o uid e o e-mail com escapes (hex nas duas caixas).
+    const bruto = '{"a":"\\u0075id\\u0053ecreto","b":"\\u0041na@exemplo\\u002Ept"}';
+    const texto = montarExportacaoCaixa({
+      ...base,
+      uid: "uidSecreto",
+      email: "ana@exemplo.pt",
+      copias: [{ chave: "x", bruto, guardadoEm: 0 }],
+    });
+    expect(texto).not.toMatch(/uid[Ss]ecreto|ana@|u0053|u002[Ee]/i);
+    expect(texto).toContain("{uid}");
+    expect(texto).toContain("{email}");
+    const marcas = texto.match(/\{uid\}|\{email\}/g);
+    expect(marcas).toEqual(["{uid}", "{email}"]);
+  });
+
   it("não muda o que recebe", () => {
     const antes = JSON.stringify({ quarentena, copias });
     montar();

@@ -9,6 +9,11 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (correções da revisão da P9d)
+
+- Ao exportar a Caixa de saída na app nativa, o e-mail da conta passa a ser tirado do texto mesmo que esteja escrito com maiúsculas e minúsculas diferentes das da sessão (antes, «ana@exemplo.pt» num registo de uma conta «Ana@Exemplo.pt» saía por inteiro). O identificador da conta continua a distinguir maiúsculas. Os dois também são tirados quando estão escritos com códigos de caracteres dentro de uma cópia de segurança.
+- Ficaram anotados em PENDENCIAS.md os limites que não se corrigiram: o texto exportado não tem tamanho máximo (no Android um texto de cerca de 1 MB pode falhar), exportar pode criar uma cópia de segurança ao ler uma caixa ilegível, e o texto deixa passar palavras como «token» se estiverem no que a pessoa escreveu.
+
 ## 12/11/2026 (app nativa: fase P9d, exportar a caixa de saída)
 
 - Na Caixa de saída da app nativa há agora um botão «Exportar» (aparece quando há registos recusados pelo servidor ou cópias de segurança de dados que a app não conseguiu ler). Pergunta primeiro («O texto inclui os valores e descrições destes registos. Partilhe só com quem vai ajudar a recuperá-los.») e depois abre a folha de partilha do telemóvel com um texto legível. Fechar a folha sem enviar não faz nada nem avisa; se falhar, aparece «Não foi possível exportar.».
