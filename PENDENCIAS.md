@@ -9,6 +9,19 @@ Entrada mais recente no topo.
 
 ---
 
+## Contas e cartões na app nativa (P9f): o que fica (12/11/2026)
+
+- **Prova com toques** (Simulator.app não corre aqui): os toques nas linhas, no menu, nos campos dos dias (o teclado numérico e o gravar ao sair do campo), a pergunta de apagar e a folha «Registar método». As ações correram no simulador por uma ponte temporária que chama as mesmas funções.
+- **O caso «conta por migrar» só está provado nos testes:** a conta de teste já estava migrada e não se desmigrou à mão. Os testes cobrem-no (12 pacotes escritos à mão, a leitura do servidor depois do pacote e uma mutação que força o patch cirúrgico e falha 19 testes).
+- **Pergunta 56 (o aviso de apagar):** a nativa já diz que os pagamentos de fatura, o saldo inicial e a fatura manual da conta também se apagam (só texto; o que se apaga não mudou). A web continua com o aviso antigo até o Gabriel responder.
+- **Pergunta 57 (os dias da fatura):** a nativa recusa fora de 1 a 31 («Escolha um dia de 1 a 31.») e só grava ao sair do campo; a web apaga o dia em silêncio e grava a cada tecla. Diferença de propósito, anotada.
+- **Renomear na nativa abre com o nome da instituição** («Itaú»); a web abre com o nome do método («Itaú · Crédito»), que ao confirmar daria à instituição esse nome com o tipo. Renomear um método de uma instituição com dois métodos muda o nome dos dois (igual à web).
+- **Duas ações seguidas nos dois campos dos dias:** se a pessoa sai de um campo e o pedido ainda está a correr (pede rede e confirma o servidor, uma fração de segundo) e logo sai do segundo, o segundo recusa com «Há um pedido de contas em curso. Aguarde.» e o campo volta ao valor da conta. É a trava única de propósito (um pacote destes grava a árvore inteira numa conta por migrar).
+- **Contas apagadas noutro aparelho:** se a conta some com o menu aberto, a linha e o menu desaparecem sem aviso (nada se grava). Se some entre o toque e a ação, diz «Essa conta ou cartão já não existe.».
+- **Letra grande:** a folha rola; os campos dos dias ficam um por linha e nada se corta.
+
+---
+
 ## Minha conta na app nativa (P9g): o que fica (12/11/2026)
 
 - **Prova com toques** (Simulator.app não corre aqui): escolher uma foto de verdade na galeria (o recorte do iOS com `allowsEditing`, que na prova foi substituído por um ficheiro real passado à mesma redução), o teclado e o preenchimento automático da senha.

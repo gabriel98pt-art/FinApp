@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P9f, Contas e cartões)
+
+- Em Definições › Registo da app nativa há agora «Contas e cartões», com o número de contas ativas. Abre uma lista onde se regista uma conta ou um cartão (crédito ou débito), se junta outro método à mesma instituição (o cartão de crédito ao lado da conta de débito do mesmo banco), se renomeia, se apaga e, nos cartões de crédito, se acertam os dias de fecho e de vencimento da fatura.
+- Tudo isto só funciona com rede e uma ação de cada vez: nas contas ainda por migrar, qualquer uma destas ações grava a lista inteira, e um pedido guardado no telemóvel que saísse horas depois podia pisar um cartão criado entretanto noutro aparelho. Sem rede, a app diz-o e não grava nada.
+- Apagar pergunta antes e agora diz o que a web ainda não diz: os pagamentos de fatura, o saldo inicial e a fatura manual dessa conta também são apagados (os lançamentos ficam). Os dias da fatura gravam quando se sai do campo e só valem de 1 a 31; fora disso a app avisa (a web apaga o dia sem dizer nada). A web não mudou; as duas diferenças ficaram nas perguntas 56 e 57.
+- Corrigido à parte, na «Minha conta»: tocar em «Apagar foto» enquanto uma foto nova ainda estava a ser reduzida deixava a foto nova gravar a seguir e anular o apagar. Agora, enquanto uma das duas corre, a outra fica desligada.
+- Provado em testes (12 pacotes escritos à mão e iguais aos que o código da web gera, em contas por migrar e já migradas; sem rede de ponta a ponta; quatro mutações que os fazem falhar) e no simulador com a conta de teste, passo a passo no servidor, com os 7 apagados no fim e a conta igual byte a byte. A conta de teste já estava migrada, por isso o caso «por migrar» só está provado nos testes. Visto em escuro, claro e letra grande. Por provar com toques; não instalada no iPhone (conta gratuita, limite de 3 apps), instalada no simulador.
+
 ## 12/11/2026 (app nativa: fase P9g, Minha conta: nome, foto e senha)
 
 - Na app nativa, o botão do perfil abre agora uma «Minha conta» completa: escolher, trocar e apagar a foto, mudar o nome (opcional), ver o e-mail, trocar a senha e sair. A foto vem da galeria do telemóvel, é cortada em quadrado e reduzida para caber (o mesmo tamanho e as mesmas qualidades da web). A app só pede acesso às fotos, nunca à câmara nem ao microfone.

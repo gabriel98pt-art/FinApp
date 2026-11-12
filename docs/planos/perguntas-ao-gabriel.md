@@ -60,7 +60,8 @@ Reunidas pelo advisor em 12/11/2026 a partir de `PENDENCIAS.md`. A recomendaçã
 53. **Renomear a fonte que o TVDE usa** (`tvde/cfg/fonteReceita`) não a acompanha: as semanas novas continuam a ser lançadas com o nome antigo, que já não está na lista. Juntar esse caminho à mudança de nome, nas duas apps. Recomendação: sim, numa fase à parte.
 54. **Apagar a última categoria (ou fonte) faz voltar as 8 (ou 4) padrão,** porque a base de dados não guarda listas vazias. A nativa recusa apagar a última («Tem de ficar pelo menos uma.»). Fazer o mesmo na web? Recomendação: sim.
 55. **Apagar uma categoria deixa o teto, o ícone e a cor dela guardados.** Uma categoria nova com o mesmo nome herda-os. Manter, como a web? Recomendação: manter.
-56. **Apagar uma conta ou cartão apaga também os pagamentos de fatura registados nele, o saldo inicial e a fatura manual** (os lançamentos ficam). O aviso não o diz. Dizer no aviso, nas duas apps? Recomendação: sim.
+56. **Apagar uma conta ou cartão apaga também os pagamentos de fatura registados nele, o saldo inicial e a fatura manual** (os lançamentos ficam). O aviso não o diz. Dizer no aviso, nas duas apps? Recomendação: sim. **A nativa já o diz (P9f, 12/11/2026); a web espera pela resposta.**
+57. **Os dias de fecho e de vencimento da fatura: a web apaga o dia em silêncio quando se escreve fora de 1 a 31** (um «45» tira o dia que lá estava) e grava a cada tecla. A nativa grava ao sair do campo, só se mudou, e recusa fora de 1-31 com «Escolha um dia de 1 a 31.». Fazer o mesmo na web? Recomendação: sim.
 
 Aviso (não é pergunta): se tiveres uma categoria com `/ . # $ [ ]` no nome, renomeia-a em Definições, Categorias. Desde a P7c, até lá não se lhe muda teto, ícone nem cor, na web e na nativa (antes, o teto era gravado no sítio errado sem aviso). Uma conta onde isso já aconteceu pode ter `orcamentos/Casa` com um objeto dentro em vez de um número; não se verificou se o cálculo do orçamento aguenta isso.
 
