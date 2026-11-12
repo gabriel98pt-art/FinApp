@@ -1,23 +1,25 @@
-// Importar extrato (P6a e P6b, SÓ LEITURA): escolher um ficheiro CSV, TXT ou PDF, ou colar o texto,
-// analisá-lo e ver as linhas com a sugestão e o estado. Nada se grava na conta: editar linhas,
-// tratar duplicatas e confirmar são da P6c. O PDF lê-se numa WebView escondida (`pdf/`) e passa
-// por `linhasDoPdf`, a mesma função da web. O rascunho (texto e linhas analisadas) é o
-// `useImportacaoStore`, o mesmo da web: sobrevive a sair do ecrã e esvazia-se ao trocar de conta.
-// Nunca se regista o conteúdo do extrato (nem o nome do ficheiro): só o tipo do erro.
-import { useEffect, useState } from "react";
+// Importar extrato (P6a a P6c): escolher um ficheiro CSV, TXT ou PDF, ou colar o texto, analisá-lo,
+// REVER as linhas (editar, tratar as duplicatas) e CONFIRMAR a importação, que grava. A confirmação
+// é UM pacote pela caixa de saída (`registo/confirmarImportacao.ts`). O PDF lê-se numa WebView
+// escondida (`pdf/`) e passa por `linhasDoPdf`, a mesma função da web. O rascunho (texto e linhas
+// analisadas) é o `useImportacaoStore`, o mesmo da web: sobrevive a sair do ecrã e esvazia-se ao
+// trocar de conta. Nunca se regista o conteúdo do extrato (nem o nome do ficheiro): só o tipo do
+// erro. Pagamentos de fatura e desfazer a importação são da P6d.
+//
+// Duas folhas nativas nunca ao mesmo tempo: «Importar» abre a das duplicatas (se houver) e só
+// quando ela acaba de sair é que abre a confirmação. A lista só reagrupa as linhas mexidas quando
+// a folha da linha fecha (na web é o equivalente dos grupos «congelados»).
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Text, TextInput, View } from "react-native";
-import { FileText } from "lucide-react-native";
+import { CircleCheck, FileText } from "lucide-react-native";
 import { getDocumentAsync } from "expo-document-picker";
-import {
-  plural,
-  SEGMENTOS,
-  contarStatus,
-  statusDaLinha,
-} from "@partilhado/pages/importar/agrupamento";
+import { plural, type StatusLinha } from "@partilhado/pages/importar/agrupamento";
+import type { FiltroImportacao } from "@partilhado/pages/importar/rotulos";
 import { registrarErro } from "@partilhado/services/erroService";
 import { localAtual } from "@partilhado/services/localAtual";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { useHistoricoStore } from "@partilhado/stores/historicoStore";
 import {
   useDespesasFixasStore,
   useDespesasStore,
@@ -28,112 +30,56 @@ import { useImportacaoStore } from "@partilhado/stores/importacaoStore";
 import { useParcelasStore } from "@partilhado/stores/parcelasStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
-import type { Currency, LinhaAnalisada, LinhaExtrato } from "@partilhado/types";
-import { formatMoney } from "@partilhado/utils/dinheiro/money";
+import type { LinhaAnalisada, LinhaExtrato } from "@partilhado/types";
+import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import {
   analisarExtrato,
   MSG_NENHUMA_LINHA,
   type ResultadoAnalise,
 } from "@partilhado/utils/importacao/analisarExtrato";
+import { existentesAApagar, suspeitasDe } from "@partilhado/utils/importacao/confirmacaoImportacao";
 import { linhasDoPdf } from "@partilhado/utils/importacao/extrairExtratoPdf";
 import { LIMITES_IMPORTACAO } from "@partilhado/utils/importacao/ficheiroImportacao";
+import { aplicarContaATodas } from "@partilhado/utils/importacao/importacao";
 import { parseExtratoCsv } from "@partilhado/utils/importacao/importacaoParser";
-import { estiloVidro, numeros } from "../componentes/base";
+import { estiloVidro } from "../componentes/base";
 import AvisoDados from "../componentes/AvisoDados";
 import Botao from "../componentes/Botao";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import EstadoVazio from "../componentes/EstadoVazio";
-import { VALOR_DISCRETO } from "../componentes/KpiCard";
-import { ITENS_POR_PAGINA, itensVisiveis } from "../componentes/ListaLancamentos";
 import Pagina from "../componentes/Pagina";
 import { lerFicheiroEscolhido } from "../importacao/lerFicheiro";
 import { ErroLeitorPdf } from "../pdf/erroLeitor";
 import { useLeitorPdf, type ProgressoPdf } from "../pdf/useLeitorPdf";
-import { alvo, altura, espaco, letra, peso, raio, useTema } from "../tema";
+import { confirmarImportacaoNativa, importacaoJaEnviada } from "../registo/confirmarImportacao";
+import { MSG_SEM_SESSAO } from "../registo/registarLancamento";
+import { altura, espaco, letra, raio, useTema } from "../tema";
+import AcoesEmMassa from "./AcoesEmMassa";
 import CabecalhoSecao from "./CabecalhoSecao";
+import FiltrosDoExtrato from "./FiltrosDoExtrato";
+import FolhaConfirmacaoImportacao from "./FolhaConfirmacaoImportacao";
+import FolhaDuplicatas from "./FolhaDuplicatas";
+import FolhaLinhaImportacao from "./FolhaLinhaImportacao";
+import ListaDoExtrato from "./ListaDoExtrato";
+import { opcoesImportacao } from "./opcoesImportacao";
+import RodapeImportacao from "./RodapeImportacao";
 import {
-  detalheDaLinha,
+  contarStatusNativo,
+  MSG_DOMINIO_COM_ERRO,
   MSG_FALHA_PDF,
   mensagemDeErroPdf,
-  ROTULO_ESTADO,
-  sugestaoDaLinha,
+  pendenciasNativas,
+  statusNativo,
 } from "./textosImportacao";
 
+export { MSG_DOMINIO_COM_ERRO };
 export const MSG_FALHA_CSV = "Não foi possível ler este ficheiro CSV.";
 export const MSG_A_CARREGAR =
   "Os dados da conta ainda estão a carregar. Tente de novo daqui a pouco.";
-export const MSG_DOMINIO_COM_ERRO =
-  "Alguns dados da conta não carregaram. As duplicatas podem estar incompletas.";
 export const MSG_TEXTO_GRANDE = `O texto é grande demais (máximo ${LIMITES_IMPORTACAO.bytesTexto / (1024 * 1024)} MB).`;
 
-const dataCurta = (data: string) => `${data.slice(8, 10)}/${data.slice(5, 7)}`;
-
-function LinhaDoExtrato({
-  l,
-  moeda,
-  temContas,
-  primeira,
-  discreto,
-}: {
-  l: LinhaAnalisada;
-  moeda: Currency;
-  temContas: boolean;
-  primeira: boolean;
-  discreto: boolean;
-}) {
-  const tema = useTema();
-  const estado = statusDaLinha(l, temContas);
-  const detalhe = detalheDaLinha(l, temContas);
-  const sugestao = sugestaoDaLinha(l);
-  // Modo discreto: o valor não se vê nem se lê (decisão a favor da privacidade no iPhone; a web
-  // não mascara esta lista).
-  const valor = discreto ? VALOR_DISCRETO : formatMoney(l.valor, moeda);
-  const entrada = l.valor > 0;
-  return (
-    <View
-      accessible
-      accessibilityLabel={`${l.descricao}, ${dataCurta(l.data)}, ${discreto ? "valor oculto" : valor}, ${sugestao}, ${ROTULO_ESTADO[estado]}${detalhe ? `, ${detalhe}` : ""}`}
-      style={{
-        minHeight: alvo + 10,
-        paddingVertical: espaco.medio,
-        gap: 2,
-        borderTopWidth: primeira ? 0 : 1,
-        borderTopColor: tema.separador,
-      }}
-    >
-      <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.bloco }}>
-        <Text
-          numberOfLines={2}
-          style={{ flex: 1, color: tema.texto, fontSize: letra.titulo, fontWeight: peso.leve }}
-        >
-          {l.descricao || "Sem descrição"}
-        </Text>
-        <Text
-          style={{
-            color: entrada ? tema.verde : tema.texto,
-            fontSize: letra.titulo,
-            fontWeight: peso.medio,
-            ...numeros,
-          }}
-        >
-          {entrada ? "+" : ""}
-          {valor}
-        </Text>
-      </View>
-      <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
-        {`${dataCurta(l.data)} · ${sugestao}`}
-      </Text>
-      <Text
-        style={{
-          color: estado === "atencao" ? tema.amarelo : tema.textoSuave,
-          fontSize: letra.rotulo,
-        }}
-      >
-        {detalhe ? `${ROTULO_ESTADO[estado]} · ${detalhe}` : ROTULO_ESTADO[estado]}
-      </Text>
-    </View>
-  );
-}
+/** Quanto tempo a revisão fica visível, marcada «importado», antes de se limpar sozinha. */
+const ATRASO_LIMPEZA_MS = 2 * 60 * 1000;
 
 /** O tipo que o sistema diz ou a extensão (só para escolher a frase de erro; a leitura confere
  *  os primeiros bytes). */
@@ -156,12 +102,42 @@ export default function EcraImportar({
   const linhas = useImportacaoStore((s) => s.linhas);
   const setLinhas = useImportacaoStore((s) => s.setLinhas);
   const resetar = useImportacaoStore((s) => s.resetar);
+  const setImportadoEm = useImportacaoStore((s) => s.setImportadoEm);
+  const importadoEm = useImportacaoStore((s) => s.importadoEm);
+  const totalImportado = useImportacaoStore((s) => s.totalImportado);
+  const idsDaConfirmacao = useImportacaoStore((s) => s.idsDaConfirmacao);
+  const apagarDaConfirmacao = useImportacaoStore((s) => s.apagarDaConfirmacao);
+  const marcarImportado = useImportacaoStore((s) => s.marcarImportado);
+  const despesas = useDespesasStore((s) => s.itens);
+  const receitas = useReceitasStore((s) => s.itens);
+  const cargasVeiculo = useVeiculoStore((s) => s.dados.cargas);
   const [lendo, setLendo] = useState(false);
   /** A leitura do PDF em curso (`null`: nenhuma). Sem página: ainda a arrancar. */
   const [pdf, setPdf] = useState<Partial<ProgressoPdf> | null>(null);
   const leitor = useLeitorPdf();
-  const [paginas, setPaginas] = useState(1);
   const temContas = cfg.contasCartoes.length > 0;
+  const opcoes = useMemo(() => opcoesImportacao(cfg), [cfg]);
+  // A revisão (tudo isto recomeça com um extrato novo).
+  const [filtro, setFiltro] = useState<FiltroImportacao>("todas");
+  const [contaEmMassa, setContaEmMassa] = useState("");
+  /** O grupo de cada linha mexida, guardado até a folha da linha fechar (não saltam a meio da edição). */
+  const [congelados, setCongelados] = useState<Map<number, StatusLinha>>(() => new Map());
+  const [linhaAberta, setLinhaAberta] = useState<number | null>(null);
+  const [folhaLinha, setFolhaLinha] = useState(false);
+  /** As linhas que entram e se parecem com algo já registado (a folha de duplicatas). */
+  const [suspeitas, setSuspeitas] = useState<LinhaAnalisada[]>([]);
+  const [folhaDuplicatas, setFolhaDuplicatas] = useState(false);
+  /** Ids das linhas cujo registo antigo a pessoa mandou apagar (sempre escolha dela, com confirmação). */
+  const [marcadasParaApagar, setMarcadasParaApagar] = useState<Set<number>>(() => new Set());
+  const [confirmacaoAberta, setConfirmacaoAberta] = useState(false);
+  /** A confirmação só abre quando a folha das duplicatas acaba de sair. */
+  const abrirConfirmacaoDepois = useRef(false);
+  const [enviando, setEnviando] = useState(false);
+  const emCurso = useRef(false);
+  const [erroEnvio, setErroEnvio] = useState<string | null>(null);
+  const [guardadoNoTelemovel, setGuardadoNoTelemovel] = useState(false);
+  const [alturaRodape, setAlturaRodape] = useState(0);
+  const selado = idsDaConfirmacao !== null;
   // Um domínio com erro conta como carregado no sync, mas vem vazio ou velho: as duplicatas
   // passariam em claro. Avisa sem bloquear.
   const algumErro = [
@@ -230,7 +206,7 @@ export default function EcraImportar({
       return;
     }
     setLinhas(r.linhas);
-    setPaginas(1);
+    recomecarRevisao();
   }
 
   /** Lê o texto como CSV e analisa-o. */
@@ -301,12 +277,59 @@ export default function EcraImportar({
     analisar(texto);
   }
 
+  /** Tudo o que é só da revisão volta ao início (extrato novo ou rascunho limpo). */
+  function recomecarRevisao() {
+    setFiltro("todas");
+    setContaEmMassa("");
+    setCongelados(new Map());
+    setLinhaAberta(null);
+    setFolhaLinha(false);
+    setSuspeitas([]);
+    setFolhaDuplicatas(false);
+    setMarcadasParaApagar(new Set());
+    setConfirmacaoAberta(false);
+    setErroEnvio(null);
+    setGuardadoNoTelemovel(false);
+  }
+
   async function limpar() {
-    if (!(await confirmarAcao("Limpar o rascunho da importação e recomeçar?", { verbo: "Limpar" })))
+    // Com a importação já pedida, limpar o rascunho não a desfaz.
+    const aviso = selado ? "\nSe a importação já foi enviada, limpar não a desfaz." : "";
+    if (
+      !(await confirmarAcao(`Limpar o rascunho da importação e recomeçar?${aviso}`, {
+        verbo: "Limpar",
+      }))
+    )
       return;
     resetar();
-    setPaginas(1);
+    recomecarRevisao();
   }
+
+  // A revisão que acabou de ser confirmada limpa-se sozinha passado um tempo (como na web): dá
+  // tempo de ver quantos entraram. Conta-se a partir de `importadoEm`, que se guarda no aparelho.
+  useEffect(() => {
+    if (importadoEm === null) return undefined;
+    const restante = Math.max(0, ATRASO_LIMPEZA_MS - (Date.now() - importadoEm));
+    const id = setTimeout(() => {
+      setLinhas(null);
+      setTexto("");
+      setImportadoEm(null);
+    }, restante);
+    return () => clearTimeout(id);
+  }, [importadoEm, setLinhas, setTexto, setImportadoEm]);
+
+  // Um rascunho selado que se reabre (a app fechou depois de pedir a importação): se algum dos ids
+  // já está na fila de saída, na quarentena ou nas stores, a importação já saiu.
+  useEffect(() => {
+    const { idsDaConfirmacao: ids, importadoEm: em, linhas: ls } = useImportacaoStore.getState();
+    if (!uid || !ids || em !== null || !ls) return;
+    if (importacaoJaEnviada(uid, ids)) {
+      marcarImportado(
+        ls.filter((l) => l.acao === "import").length,
+        useHistoricoStore.getState().pilha.indice,
+      );
+    }
+  }, [uid, marcarImportado]);
 
   // Sair do ecrã cancela a leitura do PDF (a aba continua montada por baixo).
   const cancelarLeitura = leitor.cancelar;
@@ -314,139 +337,378 @@ export default function EcraImportar({
     if (!ativo) cancelarLeitura();
   }, [ativo, cancelarLeitura]);
 
-  const contagem = linhas ? contarStatus(linhas, temContas) : null;
-  const visiveis = linhas ? itensVisiveis(linhas, paginas) : [];
   const moeda = cfg.currency;
+  const contagem = linhas ? contarStatusNativo(linhas, temContas) : null;
+  const statusDe = (l: LinhaAnalisada): StatusLinha =>
+    congelados.get(l.id) ?? statusNativo(l, temContas);
+  const totalImportar = linhas?.filter((l) => l.acao === "import").length ?? 0;
+  // Linhas marcadas a que falta algo, ou que ainda não se importam (pagamento de fatura): travam.
+  const porCompletar =
+    linhas?.filter((l) => pendenciasNativas(l, temContas).some((p) => p.bloqueia)).length ?? 0;
+
+  const atualizarLinha = useCallback(
+    (id: number, mudancas: Partial<LinhaAnalisada>) => {
+      setLinhas((atual) => atual?.map((l) => (l.id === id ? { ...l, ...mudancas } : l)) ?? null);
+    },
+    [setLinhas],
+  );
+
+  /** Guarda o grupo atual da linha: mexer nela não a faz saltar de grupo a meio da edição. */
+  function congelar(id: number) {
+    const l = linhas?.find((x) => x.id === id);
+    if (!l) return;
+    setCongelados((atual) => (atual.has(id) ? atual : new Map(atual).set(id, statusDe(l))));
+  }
+
+  function mudarLinha(id: number, mudancas: Partial<LinhaAnalisada>) {
+    congelar(id);
+    atualizarLinha(id, mudancas);
+  }
+
+  function abrirLinha(id: number) {
+    const l = linhas?.find((x) => x.id === id);
+    if (!l) return;
+    // Abrir outra linha é o momento de reagrupar o que foi mexido antes.
+    setCongelados(new Map([[id, statusDe(l)]]));
+    setLinhaAberta(id);
+    setFolhaLinha(true);
+  }
+
+  function fecharFolhaLinha() {
+    setFolhaLinha(false);
+    setCongelados(new Map());
+  }
+
+  /** Muda o filtro; um filtro novo é um bom momento para reagrupar. */
+  function mudarFiltro(novo: FiltroImportacao) {
+    setCongelados(new Map());
+    setFiltro(novo);
+  }
+
+  function aceitarAutoClassificadas() {
+    setCongelados(new Map());
+    setLinhas(
+      (atual) =>
+        atual?.map((l) => (l.decisao === "auto_classificada" ? { ...l, acao: "import" } : l)) ??
+        null,
+    );
+    mostrarToast("Auto-classificadas marcadas para importar");
+  }
+
+  function marcarTodas(acao: "import" | "skip") {
+    setCongelados(new Map());
+    setLinhas((atual) => atual?.map((l) => ({ ...l, acao })) ?? null);
+  }
+
+  function marcarContaParaTodas(conta: string) {
+    setCongelados(new Map());
+    setContaEmMassa(conta);
+    setLinhas((atual) => (atual ? aplicarContaATodas(atual, conta) : null));
+  }
+
+  function marcarParaApagar(id: number, marcar: boolean) {
+    setMarcadasParaApagar((atual) => {
+      const novo = new Set(atual);
+      if (marcar) novo.add(id);
+      else novo.delete(id);
+      return novo;
+    });
+  }
+
+  /** O botão do rodapé («Importar N»). Havendo linhas que se parecem com algo já registado, passam
+   *  primeiro pela folha de duplicatas e só depois pela confirmação. Com o rascunho selado as
+   *  duplicatas já foram vistas: vai direto à confirmação. */
+  function pedirImportacao() {
+    if (!linhas || enviando) return;
+    if (!uid) {
+      mostrarToast(MSG_SEM_SESSAO);
+      return;
+    }
+    const aImportar = linhas.filter((l) => l.acao === "import");
+    if (aImportar.length === 0) {
+      mostrarToast("Nenhuma linha marcada para importar.");
+      return;
+    }
+    if (porCompletar > 0) {
+      mostrarToast(`${porCompletar} linha(s) por completar.`);
+      return;
+    }
+    const duvidosas = suspeitasDe(aImportar);
+    if (!selado && duvidosas.length > 0) {
+      // Cada vez começa sem nada marcado para apagar: apagar é sempre uma escolha feita ali.
+      setMarcadasParaApagar(new Set());
+      setSuspeitas(duvidosas);
+      setFolhaDuplicatas(true);
+      return;
+    }
+    setErroEnvio(null);
+    setConfirmacaoAberta(true);
+  }
+
+  /** «Importar mesmo assim»: fecha a folha das duplicatas e, quando ela acaba de sair, abre a
+   *  confirmação (nunca duas folhas ao mesmo tempo). */
+  function importarMesmoAssim() {
+    abrirConfirmacaoDepois.current = true;
+    setFolhaDuplicatas(false);
+  }
+
+  function aoFicarFechadaDuplicatas() {
+    if (!abrirConfirmacaoDepois.current) return;
+    abrirConfirmacaoDepois.current = false;
+    setErroEnvio(null);
+    setConfirmacaoAberta(true);
+  }
+
+  /** O botão final da confirmação: grava. Um só pedido por toque. */
+  async function confirmar() {
+    if (!uid || !linhas || emCurso.current) return;
+    emCurso.current = true;
+    setEnviando(true);
+    setErroEnvio(null);
+    try {
+      const r = await confirmarImportacaoNativa(
+        uid,
+        linhas,
+        existentesAApagar(linhas, marcadasParaApagar),
+        (mensagem) => {
+          mostrarToast(mensagem);
+          if (mensagem === MSG_PENDENTE) setGuardadoNoTelemovel(true);
+        },
+      );
+      if (r.estado === "pedido" || r.estado === "guardado") {
+        setConfirmacaoAberta(false);
+        setMarcadasParaApagar(new Set());
+      } else {
+        setErroEnvio(r.erro);
+      }
+    } finally {
+      emCurso.current = false;
+      setEnviando(false);
+    }
+  }
+
+  const aMostrarSucesso = importadoEm !== null;
+  const aRever = linhas !== null && linhas.length > 0 && !aMostrarSucesso;
+  // O rodapé flutua por cima do conteúdo, acima da barra de abas.
+  const baseRodape = Math.max(espaco.medio, recuo - espaco.margem + espaco.medio);
 
   return (
-    <Pagina titulo="Importar extrato" style={{ paddingBottom: recuo }}>
-      {algumErro && <AvisoDados mensagem={MSG_DOMINIO_COM_ERRO} />}
-      {linhas === null ? (
-        <>
-          <View style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}>
-            <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-              Ficheiro CSV, TXT ou PDF do banco, com data, descrição e valor.
-            </Text>
-            <Botao
-              variante="primario"
-              tamanho="grande"
-              carregando={lendo && !pdf}
-              desativado={pdf !== null}
-              aoTocar={() => void escolherFicheiro()}
-            >
-              Escolher ficheiro
-            </Botao>
-          </View>
-
-          {pdf !== null ? (
-            <View
-              accessibilityRole="progressbar"
-              accessibilityValue={
-                pdf.total ? { min: 0, max: pdf.total, now: pdf.pagina ?? 0 } : undefined
-              }
-              style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}
-            >
-              <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.bloco }}>
-                <ActivityIndicator color={tema.destaque} />
-                <Text
-                  style={{ flex: 1, color: tema.texto, fontSize: letra.corpo }}
-                  accessibilityLiveRegion="polite"
-                >
-                  {pdf.pagina && pdf.total
-                    ? `A ler o PDF · página ${pdf.pagina} de ${pdf.total}`
-                    : "A ler o PDF…"}
-                </Text>
-              </View>
-              <Botao variante="neutro" tamanho="normal" aoTocar={leitor.cancelar}>
-                Cancelar
-              </Botao>
-            </View>
-          ) : (
-            <View style={{ gap: espaco.bloco }}>
-              <CabecalhoSecao titulo="Colar extrato" />
-              <TextInput
-                accessibilityLabel="Texto do extrato"
-                value={texto}
-                onChangeText={setTexto}
-                multiline
-                editable={!lendo}
-                autoCorrect={false}
-                autoCapitalize="none"
-                placeholder={"Data;Descrição;Valor\n10/07/2026;Mercado Continente;-45,90"}
-                placeholderTextColor={tema.textoSuave}
-                textAlignVertical="top"
-                style={{
-                  minHeight: altura.areaTexto,
-                  maxHeight: altura.areaTextoMax,
-                  borderWidth: 1,
-                  borderRadius: raio.pequeno,
-                  padding: espaco.bloco,
-                  fontSize: letra.corpo,
-                  backgroundColor: tema.superficie2,
-                  color: tema.texto,
-                  borderColor: tema.contorno,
-                }}
-              />
+    <View style={{ flex: 1 }}>
+      <Pagina
+        titulo="Importar extrato"
+        style={{ paddingBottom: aRever ? recuo + alturaRodape + espaco.margem : recuo }}
+      >
+        {algumErro && <AvisoDados mensagem={MSG_DOMINIO_COM_ERRO} />}
+        {linhas === null ? (
+          <>
+            <View style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}>
+              <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                Ficheiro CSV, TXT ou PDF do banco, com data, descrição e valor.
+              </Text>
               <Botao
-                variante="secundario"
-                tamanho="normal"
-                desativado={!texto.trim() || lendo}
-                aoTocar={analisarTexto}
+                variante="primario"
+                tamanho="grande"
+                carregando={lendo && !pdf}
+                desativado={pdf !== null}
+                aoTocar={() => void escolherFicheiro()}
               >
-                Analisar
+                Escolher ficheiro
               </Botao>
             </View>
-          )}
-        </>
-      ) : linhas.length === 0 ? (
-        <EstadoVazio Icone={FileText} mensagem={MSG_NENHUMA_LINHA} />
-      ) : (
-        <>
-          <CabecalhoSecao titulo={plural(linhas.length, "linha analisada", "linhas analisadas")}>
-            <Botao variante="fantasma" tamanho="pequeno" aoTocar={() => void limpar()}>
-              Limpar
-            </Botao>
-          </CabecalhoSecao>
+
+            {pdf !== null ? (
+              <View
+                accessibilityRole="progressbar"
+                accessibilityValue={
+                  pdf.total ? { min: 0, max: pdf.total, now: pdf.pagina ?? 0 } : undefined
+                }
+                style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}
+              >
+                <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.bloco }}>
+                  <ActivityIndicator color={tema.destaque} />
+                  <Text
+                    style={{ flex: 1, color: tema.texto, fontSize: letra.corpo }}
+                    accessibilityLiveRegion="polite"
+                  >
+                    {pdf.pagina && pdf.total
+                      ? `A ler o PDF · página ${pdf.pagina} de ${pdf.total}`
+                      : "A ler o PDF…"}
+                  </Text>
+                </View>
+                <Botao variante="neutro" tamanho="normal" aoTocar={leitor.cancelar}>
+                  Cancelar
+                </Botao>
+              </View>
+            ) : (
+              <View style={{ gap: espaco.bloco }}>
+                <CabecalhoSecao titulo="Colar extrato" />
+                <TextInput
+                  accessibilityLabel="Texto do extrato"
+                  value={texto}
+                  onChangeText={setTexto}
+                  multiline
+                  editable={!lendo}
+                  autoCorrect={false}
+                  autoCapitalize="none"
+                  placeholder={"Data;Descrição;Valor\n10/07/2026;Mercado Continente;-45,90"}
+                  placeholderTextColor={tema.textoSuave}
+                  textAlignVertical="top"
+                  style={{
+                    minHeight: altura.areaTexto,
+                    maxHeight: altura.areaTextoMax,
+                    borderWidth: 1,
+                    borderRadius: raio.pequeno,
+                    padding: espaco.bloco,
+                    fontSize: letra.corpo,
+                    backgroundColor: tema.superficie2,
+                    color: tema.texto,
+                    borderColor: tema.contorno,
+                  }}
+                />
+                <Botao
+                  variante="secundario"
+                  tamanho="normal"
+                  desativado={!texto.trim() || lendo}
+                  aoTocar={analisarTexto}
+                >
+                  Analisar
+                </Botao>
+              </View>
+            )}
+          </>
+        ) : linhas.length === 0 ? (
+          <EstadoVazio Icone={FileText} mensagem={MSG_NENHUMA_LINHA} />
+        ) : aMostrarSucesso ? (
+          // Não é um toast: fica no lugar da lista até limpar sozinho. Sem «Desfazer» (é a P6d).
           <View
             accessibilityRole="summary"
-            style={{ flexDirection: "row", flexWrap: "wrap", columnGap: espaco.bloco, rowGap: 4 }}
+            style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}
           >
-            {SEGMENTOS.map((g) => (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.medio }}>
+              <CircleCheck size={20} color={tema.verde} />
               <Text
-                key={g.id}
-                style={{ color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}
+                accessibilityRole="header"
+                style={{ flex: 1, color: tema.texto, fontSize: letra.cabecalho, fontWeight: "600" }}
               >
-                {`${contagem?.[g.id] ?? 0} ${g.rotulo(contagem?.[g.id] ?? 0)}`}
+                {plural(
+                  totalImportado ?? totalImportar,
+                  "lançamento importado",
+                  "lançamentos importados",
+                )}
               </Text>
-            ))}
+            </View>
+            {guardadoNoTelemovel ? (
+              <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{MSG_PENDENTE}</Text>
+            ) : null}
+            <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+              Esta lista limpa sozinha em alguns minutos, ou
+            </Text>
+            <View style={{ alignItems: "flex-start" }}>
+              <Botao
+                variante="fantasma"
+                tamanho="pequeno"
+                aoTocar={() => {
+                  setLinhas(null);
+                  setTexto("");
+                  setImportadoEm(null);
+                  recomecarRevisao();
+                }}
+              >
+                limpa agora
+              </Botao>
+            </View>
           </View>
-          <View
-            style={[estiloVidro(tema), { paddingHorizontal: espaco.lista, paddingVertical: 2 }]}
-          >
-            {visiveis.map((l, i) => (
-              <LinhaDoExtrato
-                key={l.id}
-                l={l}
-                moeda={moeda}
-                temContas={temContas}
-                primeira={i === 0}
-                discreto={cfg.modoDiscreto}
+        ) : (
+          <>
+            <CabecalhoSecao titulo={plural(linhas.length, "linha analisada", "linhas analisadas")}>
+              <Botao variante="fantasma" tamanho="pequeno" aoTocar={() => void limpar()}>
+                Limpar
+              </Botao>
+            </CabecalhoSecao>
+            {selado ? (
+              <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                Esta importação já foi pedida: as linhas só se leem. Toque em Importar para a enviar
+                de novo; o resultado é o mesmo.
+              </Text>
+            ) : null}
+            <FiltrosDoExtrato
+              contagem={contagem ?? { atencao: 0, duplicata: 0, novo: 0, pronto: 0 }}
+              filtro={filtro}
+              aoMudar={mudarFiltro}
+            />
+            {selado ? null : (
+              <AcoesEmMassa
+                cfg={cfg}
+                contaEmMassa={contaEmMassa}
+                aoAceitarAutoClassificadas={aceitarAutoClassificadas}
+                aoMarcarTodas={marcarTodas}
+                aoMarcarContaParaTodas={marcarContaParaTodas}
               />
-            ))}
-          </View>
-          {linhas.length > visiveis.length && (
-            <Botao
-              variante="neutro"
-              tamanho="normal"
-              aoTocar={() => setPaginas((p) => p + 1)}
-              accessibilityLabel={`Ver mais, mais ${Math.min(ITENS_POR_PAGINA, linhas.length - visiveis.length)} linhas`}
-            >
-              Ver mais
-            </Botao>
-          )}
+            )}
+            <ListaDoExtrato
+              linhas={linhas}
+              filtro={filtro}
+              statusDe={statusDe}
+              moeda={moeda}
+              temContas={temContas}
+              discreto={cfg.modoDiscreto}
+              somenteLeitura={selado}
+              aoMarcar={(id, marcar) => mudarLinha(id, { acao: marcar ? "import" : "skip" })}
+              aoAbrir={abrirLinha}
+            />
+          </>
+        )}
+        {leitor.vista}
+      </Pagina>
+      {aRever && linhas ? (
+        <>
+          <RodapeImportacao
+            totalImportar={totalImportar}
+            deFora={linhas.length - totalImportar}
+            porCompletar={porCompletar}
+            enviando={enviando}
+            base={baseRodape}
+            aoImportar={pedirImportacao}
+            aoMedir={setAlturaRodape}
+          />
+          <FolhaLinhaImportacao
+            aberta={folhaLinha}
+            linha={linhas.find((l) => l.id === linhaAberta)}
+            cfg={cfg}
+            cargasVeiculo={cargasVeiculo}
+            opcoes={opcoes}
+            discreto={cfg.modoDiscreto}
+            aoMudar={mudarLinha}
+            aoFechar={fecharFolhaLinha}
+          />
+          <FolhaDuplicatas
+            aberta={folhaDuplicatas}
+            suspeitas={suspeitas}
+            marcadasParaApagar={marcadasParaApagar}
+            moeda={moeda}
+            discreto={cfg.modoDiscreto}
+            despesas={despesas}
+            receitas={receitas}
+            enviando={enviando}
+            aoFechar={() => setFolhaDuplicatas(false)}
+            aoFicarFechada={aoFicarFechadaDuplicatas}
+            aoMarcarParaApagar={marcarParaApagar}
+            aoImportarMesmoAssim={importarMesmoAssim}
+          />
+          <FolhaConfirmacaoImportacao
+            aberta={confirmacaoAberta}
+            linhas={linhas}
+            existentesAApagar={
+              selado ? (apagarDaConfirmacao ?? []) : existentesAApagar(linhas, marcadasParaApagar)
+            }
+            dominioComErro={algumErro}
+            enviando={enviando}
+            erro={erroEnvio}
+            aoFechar={() => setConfirmacaoAberta(false)}
+            aoImportar={() => void confirmar()}
+          />
         </>
-      )}
-      {leitor.vista}
-    </Pagina>
+      ) : null}
+    </View>
   );
 }

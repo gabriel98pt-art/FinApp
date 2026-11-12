@@ -1,0 +1,113 @@
+// A folha «Rever antes de importar» (porte da folha de `ConfirmacaoImportacao`): o último passo
+// antes de gravar. Separa as duas coisas que se confundiam: as linhas do extrato que NÃO entram
+// (ficam de fora, nada lhes acontece) e os lançamentos JÁ REGISTADOS que vão ser apagados (os
+// escolhidos, com confirmação, na folha de duplicatas). Os textos são os da web. Se algum domínio
+// da conta tem erro, o aviso aparece antes do botão. Um só primário: «Importar N».
+import { Text, View } from "react-native";
+import { ROTULO_DECISAO } from "@partilhado/pages/importar/rotulos";
+import type { DecisaoLinha, ExistenteParaDedup, LinhaAnalisada } from "@partilhado/types";
+import Botao from "../componentes/Botao";
+import BottomSheet from "../componentes/BottomSheet";
+import { numeros } from "../componentes/base";
+import { espaco, letra, useTema } from "../tema";
+import { ICONE_DECISAO } from "./iconesImportacao";
+import { MSG_DOMINIO_COM_ERRO } from "./textosImportacao";
+
+const ORDEM_DECISOES: DecisaoLinha[] = [
+  "auto_classificada",
+  "nova",
+  "duplicata_provavel",
+  "revisao",
+];
+
+export default function FolhaConfirmacaoImportacao({
+  aberta,
+  linhas,
+  existentesAApagar,
+  dominioComErro,
+  enviando,
+  erro,
+  aoFechar,
+  aoImportar,
+}: {
+  aberta: boolean;
+  linhas: LinhaAnalisada[];
+  existentesAApagar: ExistenteParaDedup[];
+  dominioComErro: boolean;
+  enviando: boolean;
+  /** Porque a última tentativa não saiu (a folha fica aberta para repetir ou voltar). */
+  erro: string | null;
+  aoFechar: () => void;
+  aoImportar: () => void;
+}) {
+  const tema = useTema();
+  const marcadas = linhas.filter((l) => l.acao === "import");
+  const totalImportar = marcadas.length;
+  const porDecisao = ORDEM_DECISOES.map((d) => ({
+    decisao: d,
+    n: marcadas.filter((l) => l.decisao === d).length,
+  })).filter((g) => g.n > 0);
+  const deFora = linhas.length - totalImportar;
+  // O mesmo registo pode bater em mais do que uma linha (uma transferência vale pelos dois sinais):
+  // conta-se uma vez.
+  const apagar = new Set(existentesAApagar.map((e) => `${e.origem}:${e.id}:${e.mes ?? ""}`)).size;
+  const temFixas = existentesAApagar.some((e) => e.origem === "despesaFixa");
+
+  return (
+    <BottomSheet aberta={aberta} aoFechar={aoFechar} titulo="Rever antes de importar">
+      <View style={{ gap: espaco.margem, paddingBottom: espaco.medio }}>
+        <View style={{ gap: espaco.medio }}>
+          <Text
+            accessibilityRole="header"
+            style={{ color: tema.texto, fontSize: letra.destaque, fontWeight: "700" }}
+          >
+            {`${totalImportar} ${totalImportar === 1 ? "lançamento entra" : "lançamentos entram"}`}
+          </Text>
+          {porDecisao.map(({ decisao, n }) => {
+            const Icone = ICONE_DECISAO[decisao];
+            return (
+              <View
+                key={decisao}
+                accessible
+                accessibilityLabel={`${ROTULO_DECISAO[decisao]}: ${n}`}
+                style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
+              >
+                <Icone size={14} color={tema.textoSuave} strokeWidth={2.5} />
+                <Text style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}>
+                  {ROTULO_DECISAO[decisao]}
+                </Text>
+                <Text style={{ color: tema.texto, fontSize: letra.corpo, ...numeros }}>{n}</Text>
+              </View>
+            );
+          })}
+          <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+            {`${deFora} ${deFora === 1 ? "fica" : "ficam"} de fora (não ${deFora === 1 ? "será importado" : "serão importados"}).`}
+          </Text>
+          {apagar > 0 ? (
+            <Text style={{ color: tema.texto, fontSize: letra.corpo }}>
+              {`${apagar === 1 ? "1 lançamento existente será apagado." : `${apagar} lançamentos existentes serão apagados.`}${temFixas ? " Nas despesas fixas, o mês volta a ficar a pagar." : ""}`}
+            </Text>
+          ) : null}
+        </View>
+        {dominioComErro ? (
+          <Text accessibilityRole="alert" style={{ color: tema.amarelo, fontSize: letra.corpo }}>
+            {MSG_DOMINIO_COM_ERRO}
+          </Text>
+        ) : null}
+        {erro !== null ? (
+          <Text accessibilityRole="alert" style={{ color: tema.amarelo, fontSize: letra.corpo }}>
+            {erro}
+          </Text>
+        ) : null}
+        <View style={{ gap: espaco.medio }}>
+          <Botao variante="primario" tamanho="grande" carregando={enviando} aoTocar={aoImportar}>
+            {enviando ? "Aguarde…" : `Importar ${totalImportar}`}
+          </Botao>
+          <Botao variante="neutro" tamanho="pequeno" desativado={enviando} aoTocar={aoFechar}>
+            Voltar à revisão
+          </Botao>
+        </View>
+      </View>
+    </BottomSheet>
+  );
+}

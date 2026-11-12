@@ -12,9 +12,13 @@ import {
 } from "@partilhado/testes/contaExemplo";
 import type { LinhaAnalisada } from "@partilhado/types";
 import type { CodigoErroLeitor } from "../pdf/erroLeitor";
+import { LINHA_PAGAMENTO_FATURA, linhaDe } from "@partilhado/testes/casosImportacaoEscrita";
 import {
+  contarStatusNativo,
   detalheDaLinha,
   mensagemDeErroPdf,
+  pendenciasNativas,
+  statusNativo,
   MSG_FALHA_PDF,
   ROTULO_ESTADO,
   sugestaoDaLinha,
@@ -101,5 +105,58 @@ describe("mensagemDeErroPdf", () => {
 
   it("nenhuma frase tem aspas «»", () => {
     for (const c of todos) expect(mensagemDeErroPdf(c)).not.toMatch(/[«»]/);
+  });
+});
+
+describe("pendências da nativa: o pagamento de fatura marcado trava", () => {
+  const frase =
+    "Pagamentos de fatura ainda não se importam na app: desmarque a linha e registe o pagamento em Cartões.";
+
+  it("acrescenta a pendência que trava, no campo «tipo», antes das da web", () => {
+    const p = pendenciasNativas(LINHA_PAGAMENTO_FATURA, true);
+    expect(p[0]).toEqual({
+      campo: "tipo",
+      curta: "Pagamento de fatura",
+      mensagem: frase,
+      bloqueia: true,
+    });
+    // Completo (cartão, conta e mês escolhidos): é só a da nativa.
+    expect(p).toHaveLength(1);
+  });
+
+  it("incompleto: a da nativa e a da web (falta cartão)", () => {
+    const p = pendenciasNativas({ ...LINHA_PAGAMENTO_FATURA, fatCartaoEscolhido: "" }, true);
+    expect(p.map((x) => x.campo)).toEqual(["tipo", "cartaoFatura"]);
+  });
+
+  it("desmarcado não tem pendências; os outros destinos ficam como na web", () => {
+    expect(pendenciasNativas({ ...LINHA_PAGAMENTO_FATURA, acao: "skip" }, true)).toEqual([]);
+    const l = linhaDe({
+      id: 1,
+      descricao: "x",
+      valor: -1,
+      contaEscolhida: "Conta D",
+      categoriaEscolhida: "Lazer",
+    });
+    expect(pendenciasNativas(l, true)).toEqual([]);
+  });
+
+  it("a linha fica em Atenção, conta nos quatro contadores e mostra o motivo", () => {
+    const ok = linhaDe({
+      id: 2,
+      descricao: "ok",
+      valor: -1,
+      contaEscolhida: "Conta D",
+      categoriaEscolhida: "Lazer",
+    });
+    expect(statusNativo(LINHA_PAGAMENTO_FATURA, true)).toBe("atencao");
+    expect(statusNativo(ok, true)).toBe("novo");
+    expect(contarStatusNativo([LINHA_PAGAMENTO_FATURA, ok], true)).toEqual({
+      atencao: 1,
+      duplicata: 0,
+      novo: 1,
+      pronto: 0,
+    });
+    expect(detalheDaLinha(LINHA_PAGAMENTO_FATURA, true)).toBe("Pagamento de fatura");
   });
 });

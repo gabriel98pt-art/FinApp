@@ -114,6 +114,13 @@ function escolhe(nome: string, bytes: Uint8Array, extra: { mime?: string; tamanh
 
 const ascii = (s: string) => new TextEncoder().encode(s);
 const linhasDoRascunho = () => useImportacaoStore.getState().linhas;
+/** Os grupos Duplicatas e Prontos começam fechados (só Atenção está aberto): abre os que houver. */
+const abrirTodosOsGrupos = async () => {
+  for (const grupo of ["Atenção", "Duplicatas", "Prontos"]) {
+    const botao = screen.queryByRole("button", { name: new RegExp(`^${grupo}, `) });
+    if (botao && botao.props.accessibilityState.expanded === false) await fireEvent.press(botao);
+  }
+};
 const escolherFicheiro = async () =>
   fireEvent.press(await screen.findByRole("button", { name: "Escolher ficheiro" }));
 
@@ -183,6 +190,7 @@ describe("EcraImportar: a análise contra a conta de exemplo", () => {
       });
     });
     // O que o ecrã mostra: contadores, sugestão e estado de cada linha.
+    await abrirTodosOsGrupos();
     for (const contador of CASO_ANALISE.contagem) expect(screen.getByText(contador)).toBeTruthy();
     for (const esperada of CASO_ANALISE.linhas) {
       const l = screen.getByLabelText(new RegExp(`^${esperada.descricao},`));
@@ -196,6 +204,8 @@ describe("EcraImportar: a análise contra a conta de exemplo", () => {
     escolhe("extrato.csv", ascii(CASO_ANALISE.texto));
     await render(<EcraImportar />);
     await escolherFicheiro();
+    await screen.findByText("3 linhas analisadas");
+    await abrirTodosOsGrupos();
     expect(await screen.findByText("04/07 · Alimentação")).toBeTruthy();
     expect(screen.getByText("20/07 · Lazer")).toBeTruthy();
     expect(screen.getByText("22/07 · Sem categoria")).toBeTruthy();
@@ -210,6 +220,7 @@ describe("EcraImportar: modo discreto", () => {
     await render(<EcraImportar />);
     await escolherFicheiro();
     await screen.findByText("3 linhas analisadas");
+    await abrirTodosOsGrupos();
     expect(screen.getAllByText("••••").length).toBeGreaterThanOrEqual(3);
     expect(screen.queryByText(/280,00/)).toBeNull();
     for (const esperada of CASO_ANALISE.linhas) {

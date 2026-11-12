@@ -203,6 +203,14 @@ export interface ContextoFaturas {
   dados: DadosFatura;
 }
 
+/** Um id novo para um registo da importação, ainda sem gravar (`push().key` nasce sem rede). A app
+ *  nativa pede-os todos antes de montar o pacote único (`utils/importacao/confirmacaoImportacao.ts`),
+ *  por isso reenviar o mesmo pacote nunca duplica. Os domínios são relativos a `fin_v5`. */
+export const novoIdDeImportacao = (
+  uid: string,
+  dominio: "receitas" | "despesasCorrentes" | "veiculo/cargas" | "transferencias",
+): string => push(ref(db, `users/${uid}/fin_v5/${dominio}`)).key!;
+
 /** Como pedir as várias gravações de uma importação.
  *  - Web e Capacitor (sem caixa de saída): uma de cada vez, esperando por cada, como sempre foi.
  *  - App nativa (caixa de saída): todas pedidas ANTES de esperar por qualquer uma. Cada uma fica

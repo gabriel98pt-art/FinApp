@@ -1,11 +1,21 @@
-// Os textos de uma linha de extrato analisada, só para mostrar (a importação nativa é só de
-// leitura até à P6c), e os das falhas na leitura de um PDF. A web mostra o mesmo por
-// `ROTULO_DECISAO`, `pendenciasDaLinha` e `descricaoExistente`, que vivem em ficheiros com ícones
-// e CSS da web.
+// Os textos de uma linha de extrato analisada e os das falhas na leitura de um PDF, mais o que
+// falta numa linha na NATIVA: as pendências são as da web (`pendenciasDaLinha`) e uma a mais, que
+// trava: um pagamento de fatura marcado para importar (ainda não se importa na app, é a P6d).
 import type { LinhaAnalisada } from "@partilhado/types";
-import { pendenciasDaLinha, type StatusLinha } from "@partilhado/pages/importar/agrupamento";
+import {
+  pendenciasDaLinha,
+  statusDaLinha,
+  type Pendencia,
+  type StatusLinha,
+} from "@partilhado/pages/importar/agrupamento";
 import { LIMITES_IMPORTACAO } from "@partilhado/utils/importacao/ficheiroImportacao";
+import { MSG_PAGAMENTO_FATURA } from "@partilhado/utils/importacao/confirmacaoImportacao";
 import type { CodigoErroLeitor } from "../pdf/erroLeitor";
+
+/** Um domínio com erro conta como carregado no sync mas vem vazio ou velho: as duplicatas podem
+ *  estar incompletas. Avisa sem bloquear (no ecrã e na folha de confirmação). */
+export const MSG_DOMINIO_COM_ERRO =
+  "Alguns dados da conta não carregaram. As duplicatas podem estar incompletas.";
 
 export const ROTULO_ESTADO: Record<StatusLinha, string> = {
   atencao: "Atenção",
@@ -24,9 +34,39 @@ export function sugestaoDaLinha(l: LinhaAnalisada): string {
   return l.tipoEscolhido === "receita" ? "Sem fonte" : "Sem categoria";
 }
 
+/** Uma pendência da nativa: o campo `tipo` é o seletor «Tipo» da folha da linha, onde aparece a
+ *  frase do pagamento de fatura. */
+export type PendenciaNativa = Omit<Pendencia, "campo"> & { campo: Pendencia["campo"] | "tipo" };
+
+/** O que falta numa linha marcada para importar: o da web mais o pagamento de fatura, que trava
+ *  (a linha fica em «Atenção» e os campos da fatura continuam à vista para se desmarcar ou mudar
+ *  o tipo). */
+export function pendenciasNativas(l: LinhaAnalisada, temContas: boolean): PendenciaNativa[] {
+  const web = pendenciasDaLinha(l, temContas);
+  if (l.acao !== "import" || l.destino !== "pagamento_fatura") return web;
+  return [
+    { campo: "tipo", curta: "Pagamento de fatura", mensagem: MSG_PAGAMENTO_FATURA, bloqueia: true },
+    ...web,
+  ];
+}
+
+/** O estado de uma linha na revisão (os quatro contadores do topo), com a pendência da nativa. */
+export function statusNativo(l: LinhaAnalisada, temContas: boolean): StatusLinha {
+  return pendenciasNativas(l, temContas).length > 0 ? "atencao" : statusDaLinha(l, temContas);
+}
+
+export function contarStatusNativo(
+  linhas: LinhaAnalisada[],
+  temContas: boolean,
+): Record<StatusLinha, number> {
+  const c: Record<StatusLinha, number> = { atencao: 0, duplicata: 0, novo: 0, pronto: 0 };
+  for (const l of linhas) c[statusNativo(l, temContas)]++;
+  return c;
+}
+
 /** A segunda linha por baixo do estado: o que falta, ou com que registo se parece. */
 export function detalheDaLinha(l: LinhaAnalisada, temContas: boolean): string {
-  const pendencias = pendenciasDaLinha(l, temContas);
+  const pendencias = pendenciasNativas(l, temContas);
   if (pendencias.length > 0) return pendencias.map((p) => p.curta).join(" · ");
   const parecida = l.duplicata.status !== "new" ? l.duplicata.correspondencia : null;
   return parecida ? `Já registado: ${parecida.descricao}` : "";

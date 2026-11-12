@@ -1,0 +1,604 @@
+// Confirmar a importação na NATIVA (P6c): o ecrã verdadeiro, do «Importar N» até à gravação. Os casos
+// de `testes/casosImportacaoEscrita.ts` (escritos à mão) correm aqui como a pessoa os faria: a
+// «Conta de todas», a folha das duplicatas, a confirmação. `gravarPatch` tem de ser chamado UMA vez
+// e com o pacote do caso, byte a byte (`JSON.stringify`); a web chega ao mesmo estado final (ver
+// `pages/importar/ImportacaoEscritaParidade.test.tsx`). Só na nativa: o pagamento de fatura
+// bloqueado, o existente ligado a uma parcela e as 2000 linhas. Mais o comportamento do ecrã:
+// filtros, grupos, a folha da linha, o rascunho selado e as falhas de gravação.
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
+import { registrarErro } from "@partilhado/services/erroService";
+import { gravarPatch, lerFila, lerQuarentena } from "@partilhado/services/outbox";
+import { useAuthStore } from "@partilhado/stores/authStore";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import {
+  useDespesasFixasStore,
+  useDespesasStore,
+  useReceitasStore,
+  useTransferenciasStore,
+} from "@partilhado/stores/lancamentosStore";
+import { useImportacaoStore } from "@partilhado/stores/importacaoStore";
+import { useParcelasStore } from "@partilhado/stores/parcelasStore";
+import { mostrarToast } from "@partilhado/stores/toastStore";
+import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
+import {
+  CASOS_ESCRITA,
+  CASO_EXISTENTE_LIGADO,
+  LINHA_PAGAMENTO_FATURA,
+  cfgImportacao,
+  contaDeImportacao,
+  idN,
+  linhaDe,
+  linhasEnormes,
+  type CasoEscrita,
+} from "@partilhado/testes/casosImportacaoEscrita";
+import { MSG_RECUSADO } from "@partilhado/utils/dados/erroDados";
+import { confirmarAcao } from "../componentes/ConfirmarAcao";
+import { fixarRelogio } from "./dadosDeTeste";
+import { esquecerFolhas, instantaneos } from "./folhaDeTeste";
+import EcraImportar from "./EcraImportar";
+
+// O seletor de ficheiros e o leitor de PDF não existem no jest (aqui só interessa a confirmação).
+jest.mock("expo-document-picker", () => ({ getDocumentAsync: jest.fn() }));
+jest.mock("expo-file-system", () => ({ File: class {} }));
+jest.mock("../pdf/useLeitorPdf", () => ({
+  useLeitorPdf: () => ({ vista: null, ler: jest.fn(), cancelar: jest.fn() }),
+}));
+
+// ---- O banco e a caixa de saída são simulados: o que interessa é o que chega a `gravarPatch` ----
+let mockN = 0;
+jest.mock("firebase/database", () => ({
+  ...jest.requireActual("firebase/database"),
+  ref: () => ({}),
+  // O `push` do Firebase com ids que se contam desde 1, pela ordem em que são pedidos.
+  push: () => ({ key: `ID_${++mockN}` }),
+}));
+jest.mock("@partilhado/services/outbox", () => ({
+  ...jest.requireActual("@partilhado/services/outbox"),
+  gravarPatch: jest.fn(),
+  lerFila: jest.fn(() => []),
+  lerQuarentena: jest.fn(() => []),
+}));
+jest.mock("@partilhado/stores/toastStore", () => ({ mostrarToast: jest.fn() }));
+jest.mock("@partilhado/services/erroService", () => ({ registrarErro: jest.fn(async () => {}) }));
+jest.mock("../componentes/ConfirmarAcao", () => ({ confirmarAcao: jest.fn() }));
+// A folha nativa não existe no jest (ver `folhaDeTeste.tsx`, que regista as que estão abertas ao
+// mesmo tempo).
+jest.mock("../componentes/BottomSheet", () => ({
+  __esModule: true,
+  default: jest.requireActual("./folhaDeTeste").default,
+}));
+
+/** Um caso em que a pessoa já deixou tudo completo (conta escolhida em cada linha): 2 lançamentos. */
+const CASO_COMPLETO = CASOS_ESCRITA[1];
+
+const patch = gravarPatch as jest.Mock;
+const confirmar = confirmarAcao as jest.Mock;
+
+beforeAll(fixarRelogio);
+afterAll(() => jest.useRealTimers());
+
+const lista = <T,>(itens: T[]) => ({ itens, carregado: true, erro: false });
+
+/** A conta do caso nas stores e o rascunho com as linhas como a pessoa as deixou. */
+function prepararConta(c: Pick<CasoEscrita, "cfg" | "linhas">) {
+  const conta = contaDeImportacao();
+  useCfgStore.setState({ cfg: cfgImportacao(c.cfg), carregado: true, erro: false });
+  useReceitasStore.setState(lista(conta.receitas));
+  useDespesasStore.setState(lista(conta.despesas));
+  useDespesasFixasStore.setState(lista(conta.fixas));
+  useTransferenciasStore.setState(lista(conta.transferencias));
+  useParcelasStore.setState(lista([]));
+  useVeiculoStore.setState({
+    dados: { cargas: conta.cargas, despesas: [], despesasFixas: [], quilometragem: [] },
+    carregado: true,
+    erro: false,
+  });
+  useImportacaoStore.getState().resetar();
+  useImportacaoStore.getState().setLinhas(c.linhas);
+}
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  (lerFila as jest.Mock).mockReturnValue([]);
+  (lerQuarentena as jest.Mock).mockReturnValue([]);
+  mockN = 0;
+  esquecerFolhas();
+  patch.mockReset();
+  patch.mockResolvedValue(undefined);
+  useAuthStore.setState({ status: "autenticado", sessao: { uid: "A", email: null } });
+});
+
+const botao = (nome: string | RegExp) => screen.getByRole("button", { name: nome });
+
+/** Do «Importar N» ao fim, como a pessoa. */
+async function percorrer(c: CasoEscrita) {
+  prepararConta(c);
+  await render(<EcraImportar />);
+  if (c.contaEmMassa) {
+    await fireEvent.press(botao("Conta de todas as linhas, Conta de todas…"));
+    await fireEvent.press(botao(c.contaEmMassa));
+  }
+  await fireEvent.press(botao(`Importar ${c.total}`));
+  if (c.comFolhaDuplicatas) {
+    const dups = await screen.findByLabelText("Folha Isto já parece existir");
+    for (const [i, posicao] of (c.apagarNaFolha ?? []).entries()) {
+      const botoes = within(dups).getAllByRole("button", {
+        name: /^(Apagar o existente…|Desmarcar o mês pago…)$/,
+      });
+      await fireEvent.press(botoes[posicao - i]);
+      await fireEvent.press(within(dups).getByRole("button", { name: /^Sim, / }));
+    }
+    await fireEvent.press(within(dups).getByRole("button", { name: "Importar mesmo assim" }));
+  }
+  const confirmacao = await screen.findByLabelText("Folha Rever antes de importar");
+  await fireEvent.press(within(confirmacao).getByRole("button", { name: `Importar ${c.total}` }));
+  await waitFor(() => expect(useImportacaoStore.getState().importadoEm).not.toBeNull());
+}
+
+describe("EcraImportar (nativa): a confirmação grava o pacote do caso escrito à mão", () => {
+  for (const c of CASOS_ESCRITA) {
+    it(c.nome, async () => {
+      await percorrer(c);
+      // UM pedido, com o pacote byte a byte.
+      expect(patch).toHaveBeenCalledTimes(1);
+      expect(patch.mock.calls[0][0]).toBe("A");
+      expect(JSON.stringify(patch.mock.calls[0][1])).toBe(JSON.stringify(c.pacote));
+      // O rascunho ficou selado com os ids pedidos, pela ordem, e marcado como importado.
+      expect(useImportacaoStore.getState().idsDaConfirmacao).toEqual(
+        Array.from({ length: c.total }, (_, i) => idN(i + 1)),
+      );
+      expect(useImportacaoStore.getState().totalImportado).toBe(c.total);
+      expect(
+        await screen.findByText(
+          c.total === 1 ? "1 lançamento importado" : `${c.total} lançamentos importados`,
+        ),
+      ).toBeTruthy();
+      // Duas folhas nativas nunca ao mesmo tempo (a das duplicatas sai antes de a confirmação abrir).
+      expect(
+        instantaneos.some(
+          (a) => a.includes("Isto já parece existir") && a.includes("Rever antes de importar"),
+        ),
+      ).toBe(false);
+    });
+  }
+});
+
+describe("EcraImportar (nativa): só na nativa", () => {
+  it("um pagamento de fatura marcado trava: a linha fica em Atenção, o botão desliga e nada grava", async () => {
+    prepararConta({
+      linhas: [
+        linhaDe({ id: 1, descricao: "Pão Exemplo", valor: -150, contaEscolhida: "Conta D" }),
+        LINHA_PAGAMENTO_FATURA,
+      ],
+    });
+    await render(<EcraImportar />);
+    expect(screen.getByText("Atenção · Pagamento de fatura")).toBeTruthy();
+    expect(
+      screen.getByText("2 marcados para importar · 0 de fora · 1 linha por completar"),
+    ).toBeTruthy();
+    const importar = botao("Importar 2");
+    expect(importar.props.accessibilityState.disabled).toBe(true);
+    await fireEvent.press(importar);
+    expect(patch).not.toHaveBeenCalled();
+
+    // Na folha da linha a frase está por baixo do «Tipo» e os campos da fatura continuam à vista.
+    await fireEvent.press(screen.getByLabelText(/^PAGAMENTO CARTAO EXEMPLO,/));
+    const editar = await screen.findByLabelText("Folha Editar linha");
+    expect(
+      within(editar).getByText(
+        "Pagamentos de fatura ainda não se importam na app: desmarque a linha e registe o pagamento em Cartões.",
+      ),
+    ).toBeTruthy();
+    expect(within(editar).getByLabelText("Cartão da fatura, Visa A")).toBeTruthy();
+    expect(within(editar).getByLabelText("Conta que pagou, Conta D")).toBeTruthy();
+    await fireEvent.press(within(editar).getByRole("button", { name: "Fechar Editar linha" }));
+
+    // Desmarcar a linha liberta o botão (e fica de fora).
+    await fireEvent.press(
+      screen.getByRole("checkbox", { name: "Importar PAGAMENTO CARTAO EXEMPLO" }),
+    );
+    await waitFor(() => expect(botao("Importar 1").props.accessibilityState.disabled).toBe(false));
+    expect(screen.getByText("1 marcado para importar · 1 de fora")).toBeTruthy();
+  });
+
+  it("um existente ligado a uma parcela só se apaga com a confirmação explícita dentro da folha", async () => {
+    const { linhas, pacoteSemApagar } = CASO_EXISTENTE_LIGADO;
+    // Sem confirmar: toca em «Apagar o existente…», lê o aviso e cancela.
+    prepararConta({ linhas: [...linhas] });
+    await render(<EcraImportar />);
+    await fireEvent.press(botao("Importar 1"));
+    const dups = await screen.findByLabelText("Folha Isto já parece existir");
+    await fireEvent.press(within(dups).getByRole("button", { name: "Apagar o existente…" }));
+    expect(
+      within(dups).getByText(
+        "Este registo está ligado a uma parcela, fatura ou despesa fixa. Apagá-lo pode deixar essa parcela, fatura ou despesa marcada como paga. Apagar mesmo assim?",
+      ),
+    ).toBeTruthy();
+    await fireEvent.press(within(dups).getByRole("button", { name: "Cancelar" }));
+    await fireEvent.press(within(dups).getByRole("button", { name: "Importar mesmo assim" }));
+    await fireEvent.press(
+      within(await screen.findByLabelText("Folha Rever antes de importar")).getByRole("button", {
+        name: "Importar 1",
+      }),
+    );
+    await waitFor(() => expect(patch).toHaveBeenCalledTimes(1));
+    expect(JSON.stringify(patch.mock.calls[0][1])).toBe(JSON.stringify(pacoteSemApagar));
+  });
+
+  it("…e com a confirmação o pacote leva o null do existente", async () => {
+    const { linhas, pacoteComApagar } = CASO_EXISTENTE_LIGADO;
+    prepararConta({ linhas: [...linhas] });
+    await render(<EcraImportar />);
+    await fireEvent.press(botao("Importar 1"));
+    const dups = await screen.findByLabelText("Folha Isto já parece existir");
+    await fireEvent.press(within(dups).getByRole("button", { name: "Apagar o existente…" }));
+    await fireEvent.press(within(dups).getByRole("button", { name: "Apagar mesmo assim" }));
+    expect(within(dups).getByText("O lançamento já registado vai ser apagado.")).toBeTruthy();
+    await fireEvent.press(within(dups).getByRole("button", { name: "Importar mesmo assim" }));
+    const confirmacao = await screen.findByLabelText("Folha Rever antes de importar");
+    expect(within(confirmacao).getByText("1 lançamento existente será apagado.")).toBeTruthy();
+    await fireEvent.press(within(confirmacao).getByRole("button", { name: "Importar 1" }));
+    await waitFor(() => expect(patch).toHaveBeenCalledTimes(1));
+    expect(JSON.stringify(patch.mock.calls[0][1])).toBe(JSON.stringify(pacoteComApagar));
+  });
+
+  it("2000 linhas: um só pacote com as 2000 chaves", async () => {
+    prepararConta({ linhas: linhasEnormes(2000) });
+    await render(<EcraImportar />);
+    await fireEvent.press(botao("Importar 2000"));
+    await fireEvent.press(
+      within(await screen.findByLabelText("Folha Rever antes de importar")).getByRole("button", {
+        name: "Importar 2000",
+      }),
+    );
+    await waitFor(() => expect(patch).toHaveBeenCalledTimes(1));
+    expect(Object.keys(patch.mock.calls[0][1])).toHaveLength(2000);
+    expect(useImportacaoStore.getState().idsDaConfirmacao).toHaveLength(2000);
+  });
+
+  it("a mesma transferência apanhada pelos dois lados conta como UM lançamento apagado", async () => {
+    const c = CASOS_ESCRITA.find((x) => x.nome.startsWith("apagar uma transferência"))!;
+    prepararConta(c);
+    await render(<EcraImportar />);
+    await fireEvent.press(botao("Importar 2"));
+    const dups = await screen.findByLabelText("Folha Isto já parece existir");
+    for (let i = 0; i < 2; i++) {
+      await fireEvent.press(
+        within(dups).getAllByRole("button", { name: "Apagar o existente…" })[0],
+      );
+      await fireEvent.press(within(dups).getByRole("button", { name: /^Sim, / }));
+    }
+    await fireEvent.press(within(dups).getByRole("button", { name: "Importar mesmo assim" }));
+    expect(
+      within(await screen.findByLabelText("Folha Rever antes de importar")).getByText(
+        "1 lançamento existente será apagado.",
+      ),
+    ).toBeTruthy();
+  });
+});
+
+describe("EcraImportar (nativa): se a gravação falha", () => {
+  it("o pacote inválido (lança logo) tira o selo, avisa e regista", async () => {
+    patch.mockImplementation(() => {
+      throw new Error("Dados inválidos: não foi possível guardar.");
+    });
+    const c = CASO_COMPLETO;
+    prepararConta(c);
+    await render(<EcraImportar />);
+    await fireEvent.press(botao(`Importar ${c.total}`));
+    const confirmacao = await screen.findByLabelText("Folha Rever antes de importar");
+    await fireEvent.press(within(confirmacao).getByRole("button", { name: `Importar ${c.total}` }));
+    expect(
+      await within(confirmacao).findByText("Dados inválidos: não foi possível guardar."),
+    ).toBeTruthy();
+    expect(useImportacaoStore.getState().idsDaConfirmacao).toBeNull();
+    expect(useImportacaoStore.getState().importadoEm).toBeNull();
+    expect(registrarErro).toHaveBeenCalledTimes(1);
+  });
+
+  /** Do «Importar N» ao botão da confirmação, com o pedido a falhar como o teste mandar. */
+  async function importarComFalha() {
+    const c = CASO_COMPLETO;
+    prepararConta(c);
+    await render(<EcraImportar />);
+    await fireEvent.press(botao(`Importar ${c.total}`));
+    const confirmacao = await screen.findByLabelText("Folha Rever antes de importar");
+    await fireEvent.press(within(confirmacao).getByRole("button", { name: `Importar ${c.total}` }));
+    return { c, confirmacao };
+  }
+
+  it("o servidor recusa dentro do limite: avisa o caminho da Caixa de saída e o rascunho fica selado", async () => {
+    patch.mockRejectedValue(Object.assign(new Error("TOO_BIG"), { code: "toobig" }));
+    const { c, confirmacao } = await importarComFalha();
+    expect(await within(confirmacao).findByText(MSG_RECUSADO)).toBeTruthy();
+    expect(MSG_RECUSADO).toContain("Caixa de saída");
+    // O pacote inteiro foi pedido uma vez; o rascunho continua selado e por importar.
+    expect(patch).toHaveBeenCalledTimes(1);
+    expect(useImportacaoStore.getState().idsDaConfirmacao).toHaveLength(c.total);
+    expect(useImportacaoStore.getState().importadoEm).toBeNull();
+    expect(registrarErro).toHaveBeenCalledTimes(1);
+    // Repetir reenvia o MESMO pacote (os mesmos ids), sem pedir ids novos.
+    const idsAntes = useImportacaoStore.getState().idsDaConfirmacao;
+    const pedidos = mockN;
+    await fireEvent.press(within(confirmacao).getByRole("button", { name: `Importar ${c.total}` }));
+    await waitFor(() => expect(patch).toHaveBeenCalledTimes(2));
+    expect(JSON.stringify(patch.mock.calls[1][1])).toBe(JSON.stringify(patch.mock.calls[0][1]));
+    expect(useImportacaoStore.getState().idsDaConfirmacao).toEqual(idsAntes);
+    expect(mockN).toBe(pedidos);
+  });
+
+  it("uma falha passageira deixa o pacote na caixa de saída: segue como importado, sem repetir", async () => {
+    patch.mockRejectedValue(Object.assign(new Error("UNAVAILABLE"), { code: "unavailable" }));
+    await importarComFalha();
+    await waitFor(() => expect(useImportacaoStore.getState().importadoEm).not.toBeNull());
+    expect(patch).toHaveBeenCalledTimes(1);
+  });
+
+  it("passados 2 s sem resposta o pacote fica guardado no telemóvel e a importação conta como pedida", async () => {
+    patch.mockReturnValue(new Promise(() => {}));
+    await importarComFalha();
+    await waitFor(() => expect(useImportacaoStore.getState().importadoEm).not.toBeNull(), {
+      timeout: 4000,
+    });
+    expect(patch).toHaveBeenCalledTimes(1);
+    expect(mostrarToast).toHaveBeenCalledWith("2 lançamento(s) importado(s)");
+  });
+});
+
+describe("EcraImportar (nativa): o rascunho selado", () => {
+  function selar(c: CasoEscrita, ids: string[]) {
+    prepararConta(c);
+    useImportacaoStore.getState().selarConfirmacao(ids, []);
+  }
+
+  it("as linhas ficam só de leitura: sem caixa de marcar, sem ações em massa, sem folha", async () => {
+    const c = CASO_COMPLETO;
+    selar(c, [idN(1), idN(2)]);
+    await render(<EcraImportar />);
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Aceitar auto-classificadas" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Marcar tudo p/ importar" })).toBeNull();
+    expect(screen.getByText(/Esta importação já foi pedida/)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText(/^Compra sem nome,/));
+    expect(screen.queryByLabelText("Folha Editar linha")).toBeNull();
+  });
+
+  it("«Importar» volta a gerar exatamente o mesmo pacote, com os mesmos ids", async () => {
+    const c = CASO_COMPLETO;
+    // Os ids que a primeira tentativa pediu são outros: o pacote tem de usar ESTES.
+    selar(c, ["IDA", "IDB"]);
+    await render(<EcraImportar />);
+    await fireEvent.press(botao(`Importar ${c.total}`));
+    const confirmacao = await screen.findByLabelText("Folha Rever antes de importar");
+    await fireEvent.press(within(confirmacao).getByRole("button", { name: `Importar ${c.total}` }));
+    await waitFor(() => expect(patch).toHaveBeenCalledTimes(1));
+    expect(Object.keys(patch.mock.calls[0][1])).toEqual(["despesasCorrentes/IDA", "receitas/IDB"]);
+    expect(mockN).toBe(0); // nenhum id novo foi pedido
+  });
+
+  it("um selo que já não bate com as linhas é recusado (nada grava)", async () => {
+    const c = CASO_COMPLETO;
+    selar(c, ["SO_UM"]);
+    await render(<EcraImportar />);
+    await fireEvent.press(botao(`Importar ${c.total}`));
+    const confirmacao = await screen.findByLabelText("Folha Rever antes de importar");
+    await fireEvent.press(within(confirmacao).getByRole("button", { name: `Importar ${c.total}` }));
+    expect(await within(confirmacao).findByText(/já não bate certo com a importação/)).toBeTruthy();
+    expect(patch).not.toHaveBeenCalled();
+  });
+
+  it("reabrir com um id já na conta passa ao estado importado", async () => {
+    const c = CASO_COMPLETO;
+    selar(c, ["dX1"]); // dX1 já existe nas despesas da conta
+    await render(<EcraImportar />);
+    expect(await screen.findByText("2 lançamentos importados")).toBeTruthy();
+    expect(useImportacaoStore.getState().importadoEm).not.toBeNull();
+    expect(patch).not.toHaveBeenCalled();
+  });
+
+  it("reabrir com o pacote ainda na fila de saída (app fechada depois do pedido): importado, sem 2.ª entrada", async () => {
+    const c = CASO_COMPLETO;
+    selar(c, ["IDA", "IDB"]);
+    (lerFila as jest.Mock).mockReturnValue([
+      { id: "e1", criadoEm: 1, patch: { "despesasCorrentes/IDA": {}, "receitas/IDB": {} } },
+    ]);
+    await render(<EcraImportar />);
+    expect(await screen.findByText("2 lançamentos importados")).toBeTruthy();
+    expect(patch).not.toHaveBeenCalled();
+  });
+
+  it("…ou na quarentena (o servidor recusou antes de a app fechar)", async () => {
+    const c = CASO_COMPLETO;
+    selar(c, ["IDA", "IDB"]);
+    (lerQuarentena as jest.Mock).mockReturnValue([
+      { id: "e1", criadoEm: 1, patch: { "despesasCorrentes/IDA": {}, "receitas/IDB": {} } },
+    ]);
+    await render(<EcraImportar />);
+    expect(await screen.findByText("2 lançamentos importados")).toBeTruthy();
+    expect(patch).not.toHaveBeenCalled();
+  });
+
+  it("«Limpar» avisa que limpar não desfaz uma importação já enviada", async () => {
+    const c = CASO_COMPLETO;
+    selar(c, ["IDA", "IDB"]);
+    confirmar.mockResolvedValue(false);
+    await render(<EcraImportar />);
+    await fireEvent.press(botao("Limpar"));
+    expect(confirmar).toHaveBeenCalledWith(
+      "Limpar o rascunho da importação e recomeçar?\nSe a importação já foi enviada, limpar não a desfaz.",
+      { verbo: "Limpar" },
+    );
+  });
+});
+
+describe("EcraImportar (nativa): o sucesso", () => {
+  it("mostra quantos entraram, sem «Desfazer», e «limpa agora» esvazia o rascunho", async () => {
+    const c = CASOS_ESCRITA[11];
+    prepararConta(c);
+    useImportacaoStore.getState().selarConfirmacao([idN(1)], []);
+    useImportacaoStore.setState({ importadoEm: Date.now(), totalImportado: 1 });
+    await render(<EcraImportar />);
+    expect(screen.getByText("1 lançamento importado")).toBeTruthy();
+    expect(screen.queryByText("Desfazer")).toBeNull();
+    expect(screen.getByText("Esta lista limpa sozinha em alguns minutos, ou")).toBeTruthy();
+    await fireEvent.press(botao("limpa agora"));
+    expect(useImportacaoStore.getState().linhas).toBeNull();
+    expect(useImportacaoStore.getState().idsDaConfirmacao).toBeNull();
+    expect(useImportacaoStore.getState().importadoEm).toBeNull();
+  });
+
+  it("a lista limpa-se sozinha passados 2 minutos (conta-se a partir de quando foi importada)", async () => {
+    const c = CASOS_ESCRITA[11];
+    prepararConta(c);
+    useImportacaoStore.setState({ importadoEm: Date.now() - 2 * 60 * 1000 - 1, totalImportado: 1 });
+    await render(<EcraImportar />);
+    await waitFor(() => expect(useImportacaoStore.getState().linhas).toBeNull());
+  });
+
+  it("o modo discreto mascara os valores em todo o ecrã, incluindo a folha da linha", async () => {
+    const c = CASO_COMPLETO;
+    prepararConta(c);
+    useCfgStore.setState({ cfg: { ...cfgImportacao(), modoDiscreto: true } });
+    await render(<EcraImportar />);
+    expect(screen.queryByText(/9,90/)).toBeNull();
+    await fireEvent.press(screen.getByLabelText(/^Compra sem nome,/));
+    const editar = await screen.findByLabelText("Folha Editar linha");
+    expect(within(editar).getAllByText("••••").length).toBeGreaterThan(0);
+    expect(within(editar).queryByText(/9,90/)).toBeNull();
+  });
+});
+
+describe("EcraImportar (nativa): a revisão", () => {
+  const tres = () => [
+    linhaDe({ id: 0, descricao: "Sem conta A", valor: -100, categoriaEscolhida: "Lazer" }),
+    linhaDe({
+      id: 1,
+      descricao: "Pronta B",
+      valor: -200,
+      contaEscolhida: "Conta D",
+      categoriaEscolhida: "Lazer",
+    }),
+    linhaDe({
+      id: 2,
+      descricao: "Pronta C",
+      valor: -300,
+      contaEscolhida: "Conta D",
+      categoriaEscolhida: "Lazer",
+    }),
+  ];
+
+  it("os contadores filtram: ligam e desligam, desativados quando são 0, e o filtro abre o grupo", async () => {
+    prepararConta({ linhas: tres() });
+    await render(<EcraImportar />);
+    expect(screen.getByLabelText(/^Sem conta A,/)).toBeTruthy();
+    // «Prontos» está fechado.
+    expect(screen.queryByLabelText(/^Pronta B,/)).toBeNull();
+    expect(botao("0 duplicatas").props.accessibilityState.disabled).toBe(true);
+    await fireEvent.press(botao("2 novos"));
+    expect(botao("2 novos").props.accessibilityState.selected).toBe(true);
+    expect(screen.getByLabelText(/^Pronta B,/)).toBeTruthy();
+    expect(screen.queryByLabelText(/^Sem conta A,/)).toBeNull();
+    await fireEvent.press(botao("2 novos"));
+    expect(screen.getByLabelText(/^Sem conta A,/)).toBeTruthy();
+  });
+
+  it("a caixa de marcar muda a ação; o resto da linha abre a folha; as mudanças aplicam-se logo", async () => {
+    prepararConta({ linhas: tres() });
+    await render(<EcraImportar />);
+    await fireEvent.press(screen.getByRole("checkbox", { name: "Importar Sem conta A" }));
+    expect(useImportacaoStore.getState().linhas?.[0].acao).toBe("skip");
+    expect(screen.getByText("2 marcados para importar · 1 de fora")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("checkbox", { name: "Importar Sem conta A" }));
+    expect(useImportacaoStore.getState().linhas?.[0].acao).toBe("import");
+
+    await fireEvent.press(screen.getByLabelText(/^Sem conta A,/));
+    const editar = await screen.findByLabelText("Folha Editar linha");
+    await fireEvent.changeText(within(editar).getByLabelText("Descrição"), "Descrição nova");
+    expect(useImportacaoStore.getState().linhas?.[0].descricao).toBe("Descrição nova");
+    await fireEvent.press(
+      within(editar).getByRole("button", { name: "Conta ou cartão, Escolher conta ou cartão" }),
+    );
+    await fireEvent.press(within(editar).getByRole("button", { name: "Conta D" }));
+    expect(useImportacaoStore.getState().linhas?.[0].contaEscolhida).toBe("Conta D");
+    // A linha não salta de grupo a meio da edição: continua em «Atenção» até a folha fechar.
+    expect(screen.getByLabelText(/^Descrição nova,.*Atenção/)).toBeTruthy();
+    await fireEvent.press(within(editar).getByRole("button", { name: "Fechar Editar linha" }));
+    await waitFor(() => expect(screen.queryByLabelText(/^Descrição nova,/)).toBeNull());
+  });
+
+  it("trocar o tipo mostra os campos do destino (recarga: local e kWh)", async () => {
+    prepararConta({
+      linhas: [linhaDe({ id: 0, descricao: "Posto", valor: -1800, contaEscolhida: "Conta D" })],
+    });
+    await render(<EcraImportar />);
+    await fireEvent.press(screen.getByLabelText(/^Posto,/));
+    const editar = await screen.findByLabelText("Folha Editar linha");
+    await fireEvent.press(within(editar).getByRole("button", { name: "Tipo, Despesa" }));
+    await fireEvent.press(within(editar).getByRole("button", { name: "Recarga elétrica" }));
+    expect(useImportacaoStore.getState().linhas?.[0].destino).toBe("carga");
+    await fireEvent.press(within(editar).getByRole("button", { name: "Local, Escolher local" }));
+    await fireEvent.press(within(editar).getByRole("button", { name: "Ionity A1" }));
+    await fireEvent.changeText(within(editar).getByLabelText("Energia (kWh)"), "36,5");
+    const l = useImportacaoStore.getState().linhas?.[0];
+    expect(l?.localCarga).toBe("Ionity A1");
+    expect(l?.kwhCarga).toBe("36,5");
+  });
+
+  it("as ações em massa: aceitar auto-classificadas, marcar tudo e a conta de todas", async () => {
+    const linhas = [
+      { ...tres()[0], decisao: "auto_classificada" as const, acao: "skip" as const },
+      { ...tres()[1], acao: "skip" as const },
+    ];
+    prepararConta({ linhas });
+    await render(<EcraImportar />);
+    await fireEvent.press(botao("Aceitar auto-classificadas"));
+    expect(useImportacaoStore.getState().linhas?.map((l) => l.acao)).toEqual(["import", "skip"]);
+    expect(mostrarToast).toHaveBeenCalledWith("Auto-classificadas marcadas para importar");
+    await fireEvent.press(botao("Marcar tudo p/ importar"));
+    expect(useImportacaoStore.getState().linhas?.map((l) => l.acao)).toEqual(["import", "import"]);
+    await fireEvent.press(botao("Marcar tudo p/ pular"));
+    expect(useImportacaoStore.getState().linhas?.map((l) => l.acao)).toEqual(["skip", "skip"]);
+    await fireEvent.press(botao("Conta de todas as linhas, Conta de todas…"));
+    await fireEvent.press(botao("Visa A"));
+    expect(useImportacaoStore.getState().linhas?.map((l) => l.contaEscolhida)).toEqual([
+      "Visa A",
+      "Visa A",
+    ]);
+  });
+
+  it("um só botão primário: «Importar N» no rodapé", async () => {
+    prepararConta({ linhas: tres() });
+    await render(<EcraImportar />);
+    expect(screen.getAllByRole("button", { name: /^Importar \d+$/ })).toHaveLength(1);
+  });
+
+  it("nada marcado: o botão desliga", async () => {
+    prepararConta({ linhas: tres().map((l) => ({ ...l, acao: "skip" as const })) });
+    await render(<EcraImportar />);
+    expect(botao("Importar 0").props.accessibilityState.disabled).toBe(true);
+  });
+
+  it("sem sessão avisa e não abre nada", async () => {
+    prepararConta({ linhas: [tres()[1]] });
+    useAuthStore.setState({ status: "deslogado", sessao: null });
+    await render(<EcraImportar />);
+    await act(async () => {
+      await fireEvent.press(botao("Importar 1"));
+    });
+    expect(mostrarToast).toHaveBeenCalledWith("A sessão terminou. Entre de novo para guardar.");
+    expect(screen.queryByLabelText("Folha Rever antes de importar")).toBeNull();
+  });
+
+  it("um domínio com erro avisa na confirmação, antes do botão", async () => {
+    prepararConta({ linhas: [tres()[1]] });
+    useReceitasStore.setState({ erro: true });
+    await render(<EcraImportar />);
+    await fireEvent.press(botao("Importar 1"));
+    const confirmacao = await screen.findByLabelText("Folha Rever antes de importar");
+    expect(
+      within(confirmacao).getByText(
+        "Alguns dados da conta não carregaram. As duplicatas podem estar incompletas.",
+      ),
+    ).toBeTruthy();
+  });
+});
