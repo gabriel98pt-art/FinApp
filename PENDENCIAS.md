@@ -9,6 +9,21 @@ Entrada mais recente no topo.
 
 ---
 
+## Preparação da loja e segurança da nativa (12/11/2026)
+
+Feito sem conta paga, sem `prebuild` e sem publicar (ver `docs/movel.md`, «Segurança antes dos testers», e `docs/loja/`). **Fica para o Gabriel:**
+
+- **Perguntas 64 a 72** (`docs/planos/perguntas-ao-gabriel.md`): cifrar o armazém local, registo de falhas, atualizar dependências, onde publicar a política e o contacto, conta de demonstração, ícone final, nome e subtítulo, categoria e classificação, forma do envio da P14.
+- **Revisar e publicar a política de privacidade** (`docs/loja/politica-de-privacidade.md`); só depois pôr o link na app e na ficha. Decidir o capítulo da IA (P7f) e confirmar a frase sobre quem administra a base de dados.
+- **Criar a conta de demonstração** para a Apple, com dados inventados (nada foi criado). Notar que a nativa não tem registo de contas.
+- **Capturas da loja:** só o guião está feito. Fazer no simulador do iPhone maior, com a conta de teste e dados inventados (ver se os da conta de teste parecem reais antes).
+- **Confirmar no arquivo da P14** (depois do próximo `prebuild`): `PrivacyInfo.xcprivacy` com os seis tipos de dados e as razões de API do Expo; `ITSAppUsesNonExemptEncryption = false`; sem `NSBonjourServices` nem `NSLocalNetworkUsageDescription` no Info.plist final (hoje só visto numa compilação Release do simulador). A configuração de origem de produção ainda os traz; a fase do `expo-dev-launcher` tira-os.
+- **Registo de erros técnicos (`erros_app`) conta como dados de diagnóstico para a Apple?** Hoje não está declarado (fica na conta do próprio utilizador). Se contar, acrescentar ao manifesto, à ficha e à política.
+- **Regras do RTDB:** o contador `iaUso/{dia}` pode ser reposto pelo próprio dono (P7f). Não se mexeu.
+- **Nome e identificador da conta no manifesto:** foram acrescentados ao que o brief listava (a app guarda ambos). Reverter só se se decidir o contrário.
+
+---
+
 ## P12a: registo do Apple Pay, lógica (12/11/2026)
 
 Lógica feita e provada por testes (vitest). Nada de Swift nem de iPhone. **Fica para a P12b e para o Gabriel:**

@@ -9,6 +9,16 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: preparação da loja e passagem de segurança)
+
+- Feito sem conta paga da Apple e sem publicar nada. A app nativa passa a declarar à Apple, na sua configuração, que só usa a criptografia normal do sistema e que dados guarda (e-mail, nome, identificador da conta, informação financeira, foto de perfil e o que o utilizador escreve), todos ligados à conta, só para a app funcionar e sem rastreio. Há um teste que falha se isto for tirado. A configuração só chega ao projeto do iPhone no próximo `prebuild`.
+- Novo teste que falha se alguém deixar um `console.log` no código da app (os avisos e erros continuam permitidos).
+- Auditoria das dependências, só relatório: os 4 avisos altos vêm de uma peça do Firebase (`grpc-js`) que a app não usa; os outros são ferramentas de teste e compilação. Nada foi atualizado.
+- Conferido sem compilar: as permissões de rede local do modo de desenvolvimento não vão na versão de produção (uma fase da compilação tira-as; visto numa compilação Release já existente).
+- Documentado o que fica guardado no telemóvel (não está cifrado para além da proteção do iOS) e duas notas sobre as regras da base de dados (só o dono lê e escreve; o contador diário da IA pode ser reposto pelo próprio dono).
+- Rascunhos novos em `docs/loja/`: política de privacidade, ficha da loja, nota para a revisão e guião das capturas (nada publicado, sem endereços nem contactos reais). A lista da loja foi passada para a app nativa.
+- Perguntas 64 a 72 acrescentadas à lista do Gabriel.
+
 ## 12/11/2026 (app nativa: duas notas da revisão da P12a)
 
 - A limpeza do texto dos pagamentos do Apple Pay (acentos e caracteres invisíveis) deixou de usar uma forma que o telemóvel podia tratar de maneira diferente do que os testes provam. O resultado é o mesmo.
