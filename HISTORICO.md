@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: três notas da revisão da P13a)
+
+- A linha da lista de Cartões tinha o mesmo desenho escrito duas vezes (uma para letra normal e outra para letra muito grande). Ficou uma só, que muda de posição conforme a letra. O aspeto é o mesmo e há testes para os dois casos.
+- O limite de crescimento da letra no título das páginas, no «Voltar» e no mês do cabeçalho ganhou testes: se alguém tirar o limite, os testes falham.
+- Os botões «Hoje», «Ontem» e «Escolher data» ficam com a largura do próprio texto, em vez de uma proporção fixa. Medido no iPhone SE (simulador) com a letra normal e com duas letras maiores: nada se corta; com a letra de acessibilidade ficam em coluna, como antes.
+- O simulador do iPhone 17 tinha um build de prova com uma ponte temporária (já sem efeito). Foi trocado por um build limpo e confirmado que o código e o build não têm nenhum resto dela. Nada foi instalado em iPhone real.
+
 ## 12/11/2026 (app nativa: fase P12a, a lógica do registo pelo Apple Pay)
 
 - Preparada a parte de números do registo automático de um pagamento do Apple Pay: ler o valor («12,50 €», «€12.50», «1 234,56»), recusar zero, negativos, lixo e valores noutra moeda, e montar a despesa no cartão e na fatura certos. Ainda não há atalho nem Wallet: a intenção em Swift é a fase seguinte.

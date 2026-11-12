@@ -36,7 +36,8 @@ Lógica feita e provada por testes (vitest). Nada de Swift nem de iPhone. **Fica
 
 Código feito e provado no simulador (iPhone 17 e iPhone SE 3.ª geração, letra `accessibility-extra-extra-extra-large` e letra normal). **Só se prova com dedo e VoiceOver reais no iPhone:**
 
-- **«Escolher data» no iPhone SE com letra normal:** cortava-se em «Escolher…»; o botão ganhou largura (`flex` 1,7) depois da última captura, por isso o resultado não foi visto (o disco não deixou compilar outra vez). Ver numa captura do SE.
+- **«Escolher data» no iPhone SE:** resolvido na revisão. O `flex` 1,7 foi trocado por largura pelo conteúdo e medido no simulador SE (letra normal, extra-extra-grande e extra-extra-extra-grande: «Hoje», «Ontem» e «Escolher data» inteiros). Só falta ver no iPhone SE real, se existir um.
+- **Build com a ponte no simulador iPhone 17:** o simulador tinha instalado um build com a ponte temporária da prova (um `useEffect` a consultar uma porta local), já sem efeito (sem servidor a responder). Foi substituído em 12/11/2026 por um build limpo (`movel/build/dd-sim`): `git grep` e o bundle têm 0 ocorrências da ponte. Nada por fazer.
 - **VoiceOver a ler os nomes novos:** as cores («Cor terracota», «Cor azul, já usada por outra categoria») e os ícones («combustível», «mealheiro»). Os testes provam o nome, não a voz. Conferir que cada cor se distingue das vizinhas e que «Wi-Fi» e «hospital» soam bem.
 - **A ordem de leitura** da folha do Registo rápido com letra grande (descrição, pílulas, data em coluna, categoria, cartão, Registar) e o rolar da folha com o dedo até ao botão «Registar» (as capturas só mostram a parte de cima).
 - **O iPhone SE a sério (conta gratuita, sem aparelho):** só se viu no simulador; o teclado numérico por cima do «0,00» e o rolar com o teclado aberto pedem o aparelho.
