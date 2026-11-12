@@ -9,17 +9,32 @@ Entrada mais recente no topo.
 
 ---
 
+## P13b: polimento da nativa, só código (12/11/2026)
+
+Feito e provado no simulador (iPhone 17 e iPhone SE) o que se alcança sem toques; ver `docs/movel.md`, «Acessibilidade e ecrãs pequenos (P13a e P13b)». **Para o Gabriel, no iPhone:**
+
+- **Rolar com o dedo cada ecrã com letra no máximo** (Receitas, Despesas, Planeamento, Análise, Veículo, TVDE, Importar, Calendário): nada cortado, nada por cima de outra coisa, o fim de cada lista alcança-se por cima da barra de abas. **Abrir cada folha** com a letra no máximo (as 4 do Veículo, `FolhaSemana`, as do Importar, o Copiloto): não se viram (só se navegou por rotas) e o número grande dos campos de valor continua com o teto de 20% da P13a.
+- **Ligar o modo discreto com cada aba aberta** (Início, Despesas, Cartões, Veículo com as 5 abas, TVDE): o defeito da P8d («bolinhas por cima do selo») NÃO se reproduziu no simulador, nem com letra normal, nem no máximo, nem no SE. Se aparecer no iPhone, dizer em que aba e com que letra.
+- **VoiceOver** nos campos de texto e nos interruptores: o teste prova que o nome existe, não a voz. Os valores escondidos têm de dizer «valor oculto».
+- **Não visto e por ver:** as abas Metas, Calendário, Meses, Períodos e Extras e a lista do Importar com linhas, com letra no máximo (só se alcançam com toques); o Calendário e a linha do extrato receberam o mesmo remédio pelo padrão, sem captura.
+- **Ficou de fora por decisão do advisor (pergunta 76):** listas longas (medir no aparelho), a barra «Concluir» do teclado numérico (pediria `react-native-keyboard-controller`), VoiceOver real, o nome enganador de `useAlteracao.ts` (seria refactor), a bolha do Veículo nas listas, a largura do botão da caixa e a folha da carga a 94%.
+- **Observação sobre a web (pergunta 77):** as listas de Despesas e Receitas mostram os valores com o modo discreto ligado (igual à web). Recomendação: esconder nas duas.
+- **Disco:** durante a prova o disco caiu a 3,3 GiB com o simulador do SE criado; ficou a regra de só o criar com 9 GiB livres, de o apagar logo a seguir às capturas e de o vigia parar tudo abaixo de 3,5 GiB. Pergunta 75: autorização para apagar as caches de `movel/build/dd-sim`.
+- **Resto do simulador iPhone 17:** o `Documents` da app tem um ficheiro `ponte-qa-res.json` de uma prova antiga (fora do git, sem efeito). A cópia local da conta (MMKV) pode ter dados de exemplo desta prova até à primeira leitura do servidor (cada arranque substitui-os pelos da conta); nada foi escrito na conta de teste (conferida igual por leitura).
+
+---
+
 ## Preparação da loja e segurança da nativa (12/11/2026)
 
 Feito sem conta paga, sem `prebuild` e sem publicar (ver `docs/movel.md`, «Segurança antes dos testers», e `docs/loja/`). **Fica para o Gabriel:**
 
-- **Perguntas 64 a 72** (`docs/planos/perguntas-ao-gabriel.md`): cifrar o armazém local, registo de falhas, atualizar dependências, onde publicar a política e o contacto, conta de demonstração, ícone final, nome e subtítulo, categoria e classificação, forma do envio da P14.
+- **Perguntas 64 a 75** (`docs/planos/perguntas-ao-gabriel.md`): cifrar o armazém local (64), registo de falhas (65), atualizar dependências (66), onde publicar a política e o contacto (67), conta de demonstração (68), ícone final (69), nome e subtítulo (70), categoria e classificação (71), forma do envio da P14 (72), consola do Google e do Firebase (73), regras do RTDB e contador da IA (74) e apagar caches de compilação (75). A 76 (polimento da P13b) e a 77 (modo discreto nas listas) estão em «P13b» acima.
 - **Revisar e publicar a política de privacidade** (`docs/loja/politica-de-privacidade.md`); só depois pôr o link na app e na ficha. Decidir o capítulo da IA (P7f) e confirmar a frase sobre quem administra a base de dados.
 - **Criar a conta de demonstração** para a Apple, com dados inventados (nada foi criado). Notar que a nativa não tem registo de contas.
 - **Capturas da loja:** só o guião está feito. Fazer no simulador do iPhone maior, com a conta de teste e dados inventados (ver se os da conta de teste parecem reais antes).
 - **Confirmar no arquivo da P14** (depois do próximo `prebuild`): `PrivacyInfo.xcprivacy` com os seis tipos de dados e as razões de API do Expo; `ITSAppUsesNonExemptEncryption = false`; sem `NSBonjourServices` nem `NSLocalNetworkUsageDescription` no Info.plist final (hoje só visto numa compilação Release do simulador). A configuração de origem de produção ainda os traz; a fase do `expo-dev-launcher` tira-os.
 - **Registo de erros técnicos (`erros_app`) conta como dados de diagnóstico para a Apple?** Hoje não está declarado (fica na conta do próprio utilizador). Se contar, acrescentar ao manifesto, à ficha e à política.
-- **Regras do RTDB:** o contador `iaUso/{dia}` pode ser reposto pelo próprio dono (P7f). Não se mexeu.
+- **Regras do RTDB:** o contador `iaUso/{dia}` pode ser reposto pelo próprio dono (P7f; pergunta 74). Não se mexeu.
 - **Nome e identificador da conta no manifesto:** foram acrescentados ao que o brief listava (a app guarda ambos). Reverter só se se decidir o contrário.
 
 ---

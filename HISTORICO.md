@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: polimento com letra muito grande, 2.ª parte)
+
+- Com a letra do iPhone no máximo, vários ecrãs ainda cortavam coisas: títulos como «Abastecimentos» partiam-se a meio, as despesas fixas do veículo ficavam sem espaço para o nome por causa do selo «Pago», as listas de receitas e despesas partiam a descrição letra a letra, o total do mês saía do cartão, o Orçamento tapava o gasto com a bolinha da categoria e a Análise cortava nomes e setas de variação. Agora, a partir de uma certa letra, o valor ou o selo passa para baixo do nome (como já acontecia nos Cartões e nas Definições) e os títulos têm um teto de crescimento. Com letra normal nada mudou. Visto no simulador do iPhone 17 e do iPhone SE; as folhas e algumas abas não se viram (só se alcançam com toques) e ficam para o iPhone.
+- O «Tudo enviado» da Caixa de saída continua a aparecer quando só ficaram dados que não se conseguiram ler, mas agora diz que se podem exportar.
+- O defeito antigo de ligar o modo discreto com as despesas fixas do veículo abertas não se conseguiu repetir (testado em letra normal, no máximo e no SE); ficou um teste a vigiar. Dois testes novos protegem a nativa: um recusa cores e tamanhos de letra fora do tema, outro exige nome acessível em todos os campos de texto e interruptores.
+- Nada foi escrito na conta de teste, a web não mudou e não houve dependências novas. Perguntas novas para ti: 73 a 77.
+
+---
+
 ## 12/11/2026 (app nativa: preparação da loja e passagem de segurança)
 
 - Feito sem conta paga da Apple e sem publicar nada. A app nativa passa a declarar à Apple, na sua configuração, que só usa a criptografia normal do sistema e que dados guarda (e-mail, nome, identificador da conta, informação financeira, foto de perfil e o que o utilizador escreve), todos ligados à conta, só para a app funcionar e sem rastreio. Há um teste que falha se isto for tirado. A configuração só chega ao projeto do iPhone no próximo `prebuild`.
