@@ -9,6 +9,24 @@ Entrada mais recente no topo.
 
 ---
 
+## Confirmar a importação na app nativa: o que fica (12/11/2026)
+
+**Vindo da P6c (editar linhas, tratar duplicatas e confirmar; grava num só pacote pela caixa de saída):**
+
+- **Defeito da web, por corrigir (fixa em dois meses):** a mesma despesa fixa apanhada em DOIS meses do mesmo extrato. `apagarExistentes` reescreve `despesasFixas/{id}` inteira duas vezes a partir da mesma cópia e o segundo mês volta a pôr o primeiro como pago. A nativa grava só a folha `pagoPorMes/{mês}` e acerta. Os testes da web estão `it.fails` (`services/importacaoFixasDuplas.test.ts` e `pages/importar/ImportacaoEscritaParidade.test.tsx`): falham quando alguém o corrigir, para tirar a marca. Correção sugerida: a web gravar só a folha do mês, como a nativa (é passar a web a usar `montarPacoteImportacao`, ver abaixo).
+- **A web não usa a lógica nova.** `utils/importacao/confirmacaoImportacao.ts` (`incompletas`, `suspeitasDe`, `existentesAApagar`, `podeApagarExistente`, `montarPacoteImportacao`) repete o que `useImportacao.ts` e `importacaoService.ts` fazem; a web mantém as suas cópias (passar a usá-las é um passo à parte, e corrigiria o defeito acima). As partes puras de `constantes.ts` foram para `rotulos.ts`, que a web reexporta.
+- **Recomendação (decisão do Gabriel): bloquear nas DUAS apps apagar um existente ligado.** Um registo com `origem` `parc`, `fat`, `fixa`, `recon` ou `reemb` liga-se a uma parcela, fatura ou despesa fixa; apagar o espelho pode deixar essa parcela, fatura ou fixa marcada como paga (visto no simulador: o espelho de uma fixa paga aparece como correspondência e a fixa fica paga). A web deixa apagar sem avisar; a nativa pede uma confirmação explícita na folha de duplicatas e não bloqueia (o CLAUDE.md proíbe tirar funções sem permissão). Quando a web usar as funções novas, bloquear nas duas.
+- **Opções da folha da linha repetidas:** `movel/ecras/opcoesImportacao.ts` repete as 3 listas (categorias, fontes e cartões de crédito) que `useImportacao` calcula inline.
+- **Um existente apanhado pelos dois lados** (uma transferência vale pelos dois sinais) conta uma vez na confirmação da nativa; a web diz «2 lançamentos existentes serão apagados» para o mesmo registo.
+- **Rascunho selado com campos novos** (`idsDaConfirmacao`, `apagarDaConfirmacao`): opcionais, sem subir a `version`; a web nunca os preenche. O selo guarda também os registos a apagar (o advisor só pedia os ids): sem eles «Importar» depois de fechar a app não geraria o mesmo pacote.
+- **Reabrir depois de uma recusa:** um id na quarentena também passa o rascunho a «importado» (regra pedida pelo advisor); o pacote não se perde (está na Caixa de saída), mas o ecrã não diz que foi recusado. Se o Gabriel preferir, é um caso a distinguir em `importacaoJaEnviada`.
+- **Pagamentos de fatura e desfazer a importação:** P6d. Um pagamento de fatura marcado trava a confirmação. Sem «Desfazer» e sem a frase do menu Mais.
+- **Filtro por estado** (pendência da P6a): feito.
+- **Por provar com toques** (o Simulator.app não corre aqui): caixas, gestos das folhas, teclado, escuro. iPhone: não instalado (conta gratuita, no máximo 3 apps).
+- **Folhas empilhadas:** a folha da linha com um seletor dentro são 2 níveis (o máximo); os alertas do iOS não contam como folhas.
+
+---
+
 ## Ler PDF na app nativa, só leitura: o que fica (12/11/2026)
 
 **Vindo da P6b (PDF numa WebView escondida com o pdf.js; não grava nada):**
@@ -36,7 +54,7 @@ Entrada mais recente no topo.
 - **Modo discreto na importação (decisão a favor da privacidade, só no iPhone):** a lista de linhas analisadas esconde os valores (`••••`) quando `cfg.modoDiscreto` está ligado, como o resto da app nativa; a web não mascara esta lista. Se o Gabriel preferir a paridade exata com a web, é uma linha em `EcraImportar.tsx`.
 - **A BOM de UTF-8 não muda nenhum resultado:** o parser apara cada linha (`trim` tira U+FEFF), por isso não há extrato fictício que só seja lido se a BOM for removida; a remoção prova-se em `ficheiroImportacao.test.ts` e a BOM de UTF-16 (little e big endian) nos casos de paridade.
 - **Dependência a reavaliar:** o `expo-file-system` 58 já traz um seletor de ficheiros (`File.pickFileAsync`). Ficou o `expo-document-picker` por estar no plano aprovado; tirá-lo poupava um módulo nativo. Decisão do Gabriel (ou do advisor), sem pressa: não muda o comportamento.
-- **Sem filtro por estado:** os quatro contadores («revisar», «duplicata», «novos», «prontos») só contam; na web também filtram a lista. Entra com a edição na P6c.
+- **Sem filtro por estado (feito na P6c):** os quatro contadores («revisar», «duplicata», «novos», «prontos») só contam; na web também filtram a lista. Entra com a edição na P6c.
 - **O extrato fica no telemóvel até ser limpo:** o rascunho (texto colado e até 2000 linhas) persiste no MMKV como os espelhos da conta, na pasta privada da app, e esvazia-se com «Limpar», ao sair da conta e ao trocar de conta. A cópia do ficheiro escolhido apaga-se da cache no fim de cada leitura. Nunca se regista o conteúdo (nem o nome do ficheiro) em `erros_app`.
 - **Seletor nativo por provar com toques:** o Simulator.app não corre aqui, por isso a janela do iOS para escolher o ficheiro (e as pastas do iCloud) só se vê no iPhone. O que vem depois do seletor foi provado no simulador com um ficheiro posto por `simctl` e uma ponte temporária.
 

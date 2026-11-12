@@ -9,6 +9,17 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P6c, editar e confirmar a importação)
+
+- Na app nativa, o ecrã Importar passa a gravar. Depois de ler o extrato, os quatro contadores filtram a lista; há «Aceitar auto-classificadas», «Marcar tudo p/ importar», «Marcar tudo p/ pular» e a «Conta de todas…»; as linhas vêm em três grupos (Atenção, Duplicatas, Prontos). Cada linha tem a sua caixa de marcar e, ao tocar no resto, abre «Editar linha» com todos os campos da web. Em baixo fica sempre «N marcados para importar · M de fora» e o botão «Importar N».
+- As duplicatas têm a sua folha, «Isto já parece existir», onde se pode apagar o registo antigo (com confirmação dentro da própria folha); depois vem «Rever antes de importar» e, por fim, o botão que grava. Um registo ligado a uma parcela, fatura ou despesa fixa pede uma confirmação mais forte: apagá-lo pode deixar essa parcela ou despesa marcada como paga.
+- A importação inteira vai num só pacote: ou chega tudo ou não chega nada, mesmo sem rede ou com a app a fechar a meio. Os números dos registos novos ficam guardados antes de gravar, por isso repetir «Importar» nunca duplica. Se o servidor recusar, o pacote fica na Caixa de saída e o ecrã diz onde.
+- Os pagamentos de fatura ainda não se importam na app: se uma linha dessas estiver marcada, o botão fica travado com essa explicação. Também não há «Desfazer» ainda. Ficam para a próxima fase.
+- Corrigido na app nativa um defeito antigo da web: uma despesa fixa apanhada em dois meses do mesmo extrato voltava a ficar paga num deles. A web continua como estava (anotado nas pendências).
+- Provado em testes (a web, a lógica e a app dão o mesmo resultado em 14 casos escritos à mão, mais três só da app; e vários casos sem rede, com a app a fechar e com duas contas) e no simulador, com extratos inventados e a conta de teste: com rede chegou tudo de uma vez e sem rede chegou uma só vez depois de reabrir. A conta de teste ficou igual ao início. Falta o iPhone e os toques.
+
+---
+
 ## 12/11/2026 (app nativa: fase P6b, ler extratos em PDF)
 
 - Na app nativa, o ecrã Importar passa a ler PDF. «Escolher ficheiro» aceita CSV, TXT ou PDF; durante a leitura aparece «A ler o PDF…» com a página («página 3 de 13») e um botão «Cancelar», e depois as linhas aparecem na mesma lista só de leitura. Continua a não gravar nada: editar e confirmar são o passo seguinte (P6c).
