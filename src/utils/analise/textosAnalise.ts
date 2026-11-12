@@ -12,7 +12,7 @@ import type { Ponto } from "./graficos";
 
 export type Formatar = (cents: Cents) => string;
 
-/** O que se mostra no lugar de um valor no modo discreto, e o que o leitor de ecrã diz. */
+/** O que o leitor de ecrã diz no lugar de um valor no modo discreto (o que se vê é à parte, em cada app). */
 export const VALOR_OCULTO_LIDO = "valor oculto";
 
 /** "−53%", com o menos de verdade (U+2212) como no resto do app. */
