@@ -9,6 +9,17 @@ Entrada mais recente no topo.
 
 ---
 
+## Minha conta na app nativa (P9g): o que fica (12/11/2026)
+
+- **Prova com toques** (Simulator.app não corre aqui): escolher uma foto de verdade na galeria (o recorte do iOS com `allowsEditing`, que na prova foi substituído por um ficheiro real passado à mesma redução), o teclado e o preenchimento automático da senha.
+- **Uma foto pedida com rede que o servidor recusa depois** fica na fila como qualquer pacote; se for recusada de vez vai para a quarentena e a exportação da Caixa de saída (P9d) leva o texto da fotografia. Muito improvável (a rede é pedida antes), mas existe.
+- **A senha não se troca com a conta de teste sem risco:** se a «volta» falhar, a conta fica com a senha temporária. Na prova correu bem; não repetir seguidamente (o Firebase bloqueia com `too-many-requests`).
+- **Temporários da redução** ficam na cache da app (privada; o sistema limpa-a). Apagar à mão se a P13 o pedir.
+- **Apagar a foto não pergunta** (igual à web) e a foto antiga fica na fila do servidor até ser reescrita; nada mais a limpar.
+- **Letra grande:** a «Minha conta» e a da senha rolam e não cortam nada; o botão «Escolher foto» parte-se em duas linhas (aceitável). Os outros círculos com letra (que não são a `CategoriaBolha` nem o `Avatar`) ficam para a P13.
+
+---
+
 ## Categorias e fontes na app nativa (P9e): o que fica (12/11/2026)
 
 - **«Outros» sem proteção especial** (igual à web): pode renomear-se e apagar-se, mas a importação de extratos usa «Outros» mesmo fora da lista (`src/utils/importacao/confirmacaoImportacao.ts` ~320, 330), por isso apagá-lo não impede lançamentos com esse nome. E um rascunho de importação guardado com o nome antigo de uma categoria renomeada não acompanha o renomear (não verificado).

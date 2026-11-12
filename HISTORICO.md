@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P9g, Minha conta: nome, foto e senha)
+
+- Na app nativa, o botão do perfil abre agora uma «Minha conta» completa: escolher, trocar e apagar a foto, mudar o nome (opcional), ver o e-mail, trocar a senha e sair. A foto vem da galeria do telemóvel, é cortada em quadrado e reduzida para caber (o mesmo tamanho e as mesmas qualidades da web). A app só pede acesso às fotos, nunca à câmara nem ao microfone.
+- Escolher uma foto precisa de rede (a foto é grande e não deve ficar à espera dias); mudar o nome e apagar a foto funcionam sem rede e seguem quando ela voltar. A troca de senha pede a senha atual, não passa pela fila nem fica registada em lado nenhum.
+- Corrigido antes, à parte: com letra grande, as iniciais dentro dos círculos das categorias e do avatar já não crescem e cortam (o círculo é fixo).
+- Duas bibliotecas novas (já aprovadas no plano): `expo-image-picker` e `expo-image-manipulator`. A web não mudou (só uma lista de qualidades passou a poder ser usada pela app nativa). «Outros» ficou decidido: fica como está.
+- Provado em testes (nome, foto e senha, os casos sem rede e sete mutações que os fazem falhar) e no simulador com a conta de teste: o nome gravou limpo e cortado a 40, uma foto de 4000×3000 ficou com 40 371 caracteres, sem rede a foto recusou e a galeria nem abriu, a troca de senha para uma temporária e de volta à original correu bem. Visto em claro, escuro e letra grande. A conta de teste ficou igual byte a byte. Por provar com toques; não instalada no iPhone (conta gratuita, limite de 3 apps), instalada no simulador.
+
 ## 12/11/2026 (app nativa: fase P9e, categorias de despesa e fontes de receita)
 
 - Em Definições › Registo da app nativa há agora «Categorias de despesa» e «Fontes de receita», cada uma com o número de itens ativos. Abrem uma lista onde se cria um item novo, se muda o ícone e a cor, se renomeia e se apaga, tudo pelo menu de cada linha.
