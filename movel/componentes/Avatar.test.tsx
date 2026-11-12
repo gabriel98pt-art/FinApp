@@ -34,6 +34,11 @@ describe("Avatar", () => {
     expect(screen.queryByText("GC")).toBeNull();
   });
 
+  it("as iniciais não crescem com a letra do sistema (o círculo é fixo)", async () => {
+    await render(<Avatar nome="Gabriel Castro" />);
+    expect(screen.getByText("GC", ver).props.allowFontScaling).toBe(false);
+  });
+
   it("usa o tamanho pedido", async () => {
     await render(<Avatar nome="Ana" tamanho={64} />);
     expect(screen.getByText("A", ver)).toHaveStyle({ fontSize: 26 });

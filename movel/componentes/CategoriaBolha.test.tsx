@@ -46,6 +46,11 @@ describe("CategoriaBolha", () => {
     expect(screen.getByText("E", ver)).toHaveStyle({ color: "#ffffff" });
   });
 
+  it("a inicial não cresce com a letra do sistema (o círculo é fixo)", async () => {
+    await render(<CategoriaBolha categoria="Wise" />);
+    expect(screen.getByText("W", ver).props.allowFontScaling).toBe(false);
+  });
+
   it("o tamanho define o círculo e o corpo da letra", async () => {
     await render(<CategoriaBolha categoria="Wise" tamanho={50} />);
     expect(screen.getByText("W", ver)).toHaveStyle({ fontSize: 23 });

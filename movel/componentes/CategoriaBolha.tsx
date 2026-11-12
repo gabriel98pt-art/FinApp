@@ -41,7 +41,11 @@ export default function CategoriaBolha({
       {icone ? (
         createElement(icone, { size: Math.round(tamanho * 0.54), strokeWidth: 2, color: sobre })
       ) : (
-        <Text style={{ fontSize: Math.round(tamanho * 0.46), fontWeight: "800", color: sobre }}>
+        // O círculo tem tamanho fixo e não cresce: a letra também não (o nome lê-se no texto ao lado).
+        <Text
+          allowFontScaling={false}
+          style={{ fontSize: Math.round(tamanho * 0.46), fontWeight: "800", color: sobre }}
+        >
           {inicialDaCategoria(categoria)}
         </Text>
       )}

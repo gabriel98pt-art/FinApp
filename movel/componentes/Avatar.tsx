@@ -41,7 +41,9 @@ export default function Avatar({
           resizeMode="cover"
         />
       ) : (
+        // O círculo tem tamanho fixo e não cresce: as iniciais também não (o nome lê-se no texto ao lado).
         <Text
+          allowFontScaling={false}
           style={{
             color: tema.destaqueTexto,
             fontSize: Math.round(tamanho * 0.4),
