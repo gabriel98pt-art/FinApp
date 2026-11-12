@@ -168,9 +168,11 @@ export const CASOS_ESCRITA_CORES_APP: CasoEscritaCoresApp[] = [
   },
   {
     nome: "Tema que não é dark nem light (sepia) recusa-se",
+    // Uma cor que passa o contraste no claro, para só o tema a poder recusar (a nativa trata o tema
+    // estranho como claro antes de validar).
     modo: "sepia",
     token: "blu",
-    cor: "#f97316",
+    cor: "#92400e",
     esperado: { recusado: INVALIDO },
     forcado: true,
   },
