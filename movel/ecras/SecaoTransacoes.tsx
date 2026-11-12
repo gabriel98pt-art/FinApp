@@ -8,8 +8,8 @@
 // transferência, carga e despesa do veículo) abrem um detalhe que só lê, com o botão «Abrir em...»
 // que a web tem quando faz sentido (P5e): a parcela vai a Parcelas, a fixa a Despesas (aba Fixas) e a
 // transferência traz Editar e Apagar, que fecham o detalhe e abrem a folha e a pergunta de
-// Cartões. A carga traz «Não foi uma recarga — mover para despesas». Carga e despesa do veículo
-// ainda não têm «Abrir em Veículo» (o ecrã é da P8). Cada ação espera que o detalhe saia
+// Cartões. A carga traz «Não foi uma recarga — mover para despesas». A carga e a despesa do veículo
+// têm «Ver em Veículo» (P8a), que abre o Veículo já na aba Abastecimentos ou Despesas. Cada ação espera que o detalhe saia
 // (`aoFicarFechada`): nunca duas folhas empilhadas, nem um alerta por cima de uma folha a sair.
 import { useMemo, useRef, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
@@ -208,12 +208,15 @@ function ExtratoLista({
 export default function SecaoTransacoes({
   aoVerParcelas,
   aoVerFixas,
+  aoVerVeiculo,
   aoEditarTransferencia,
   aoApagarTransferencia,
 }: {
   aoVerParcelas?: () => void;
   /** «Ver em Despesas» de uma fixa: abre a aba Despesas já em Fixas. */
   aoVerFixas?: () => void;
+  /** «Ver em Veículo» de uma carga (aba Abastecimentos) ou de uma despesa do veículo (aba Despesas). */
+  aoVerVeiculo?: (aba: "cargas" | "despesas") => void;
   /** Editar e Apagar de uma transferência: o ecrã abre a mesma folha e a mesma pergunta da lista. */
   aoEditarTransferencia?: (id: string) => void;
   aoApagarTransferencia?: (id: string) => void;
@@ -545,6 +548,19 @@ export default function SecaoTransacoes({
                 Ver em Despesas
               </Botao>
             )}
+            {(detalhe.origem === "carga" || detalhe.origem === "despesaVeiculo") &&
+              aoVerVeiculo && (
+                <Botao
+                  variante="neutro"
+                  aoTocar={() =>
+                    depoisDeFechar(() =>
+                      aoVerVeiculo(detalhe.origem === "carga" ? "cargas" : "despesas"),
+                    )
+                  }
+                >
+                  Ver em Veículo
+                </Botao>
+              )}
             {detalhe.origem === "transferencia" && (
               <View style={{ gap: espaco.medio }}>
                 {aoEditarTransferencia && (

@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { raio, useTema } from "../tema";
 
 export interface OpcaoSegmentada<T extends string> {
@@ -11,13 +11,17 @@ export interface OpcaoSegmentada<T extends string> {
  *  escuro), para trocar de secção (Correntes e Fixas, Orçamento, Metas e Calendário);
  *  `pilulas` (`styles/pilulas.module.css`): pílulas soltas, a ativa preenchida com a cor do
  *  texto, para o período (Mês e Semana).
- *  O tamanho de letra 13 é a exceção aceite para pílulas e segmentados. Cada opção tem alvo de 44. */
+ *  O tamanho de letra 13 é a exceção aceite para pílulas e segmentados. Cada opção tem alvo de 44.
+ *  `rolavel` (só nas abas): para mais opções do que cabem na largura (as 5 do Veículo, com
+ *  «Abastecimentos»), a fila rola na horizontal e cada opção ocupa o que o texto pede, em vez de
+ *  se dividirem a largura e cortarem o rótulo; como na web, onde a fila também rola. */
 export default function Segmentado<T extends string>({
   opcoes,
   valor,
   aoMudar,
   rotulo,
   estilo = "abas",
+  rolavel = false,
 }: {
   opcoes: readonly OpcaoSegmentada<T>[];
   valor: T;
@@ -25,6 +29,7 @@ export default function Segmentado<T extends string>({
   /** Nome acessível do grupo. */
   rotulo: string;
   estilo?: "abas" | "pilulas";
+  rolavel?: boolean;
 }) {
   const tema = useTema();
   const abas = estilo === "abas";
@@ -41,7 +46,7 @@ export default function Segmentado<T extends string>({
         // O desenho tem 30 de altura; `hitSlop` completa os 44 de alvo.
         hitSlop={{ top: 7, bottom: 7 }}
         style={{
-          flex: abas ? 1 : undefined,
+          flex: abas && !rolavel ? 1 : undefined,
           height: 30,
           paddingHorizontal: 12,
           borderRadius: raio.capsula,
@@ -78,7 +83,7 @@ export default function Segmentado<T extends string>({
       </View>
     );
   }
-  return (
+  const fila = (
     <View
       accessibilityRole="tablist"
       accessibilityLabel={rotulo}
@@ -94,5 +99,12 @@ export default function Segmentado<T extends string>({
     >
       {itens}
     </View>
+  );
+  return rolavel ? (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }}>
+      {fila}
+    </ScrollView>
+  ) : (
+    fila
   );
 }

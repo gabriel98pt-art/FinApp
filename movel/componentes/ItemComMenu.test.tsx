@@ -58,4 +58,41 @@ describe("ItemComMenu", () => {
     await montar().ecra;
     expect(screen.toJSON()).toMatchObject({ props: { style: { borderTopWidth: 0 } } });
   });
+  describe("somenteLeitura (P8a)", () => {
+    it("não é tocável, não abre menu e não deixa Editar nem Apagar", async () => {
+      await render(
+        <ItemComMenu somenteLeitura nome="Leasing" detalhe="Veículo · dia 10" valor="€ 250,00" />,
+      );
+      expect(screen.getByText("Leasing")).toBeTruthy();
+      expect(screen.getByText("Veículo · dia 10")).toBeTruthy();
+      expect(screen.getByText("€ 250,00")).toBeTruthy();
+      expect(screen.queryByRole("button")).toBeNull();
+      expect(screen.queryByText("Editar")).toBeNull();
+    });
+
+    it("o leitor de ecrã diz o rótulo pedido, ou o nome e o valor", async () => {
+      await render(
+        <ItemComMenu
+          somenteLeitura
+          nome="Leasing"
+          detalhe="Veículo"
+          valor="••••"
+          rotuloLido="Leasing, Veículo, valor oculto, pago"
+          extra={<Text>Pago</Text>}
+        />,
+      );
+      expect(screen.getByLabelText("Leasing, Veículo, valor oculto, pago")).toBeTruthy();
+      // O selo `extra` vê-se, ao lado da linha.
+      expect(screen.getByText("Pago")).toBeTruthy();
+      await render(<ItemComMenu somenteLeitura nome="Casa" detalhe="x" valor="€ 1,00" />);
+      expect(screen.getByLabelText("Casa, € 1,00")).toBeTruthy();
+    });
+
+    it("mantém a altura mínima de 54 e o fio de cima", async () => {
+      await render(<ItemComMenu somenteLeitura fio nome="A" detalhe="b" />);
+      expect(screen.toJSON()).toMatchObject({
+        props: { style: { minHeight: 54, borderTopWidth: 1 } },
+      });
+    });
+  });
 });

@@ -447,7 +447,7 @@ describe("outro aparelho mexeu entretanto", () => {
 // «Abrir em...» no detalhe do extrato
 // ---------------------------------------------------------------------------------------------
 
-describe("o detalhe do extrato: Editar, Apagar, Ver em Despesas", () => {
+describe("o detalhe do extrato: Editar, Apagar, Ver em Despesas, Ver em Veículo", () => {
   async function abrirDetalhe(conta: ContaFaturas, rotulo: RegExp, mes = "2026-07") {
     carregar(conta, mes);
     await render(<EcraCartoes />);
@@ -493,14 +493,35 @@ describe("o detalhe do extrato: Editar, Apagar, Ver em Despesas", () => {
     expect(irPara).toHaveBeenCalledWith("despesas", { aba: "fixas", pedido: expect.any(String) });
   });
 
-  it("a carga tem «mover para despesas» mas nenhum «Ver em Veículo» (o ecrã é da P8)", async () => {
+  it("a carga tem «Ver em Veículo» (aba Abastecimentos, depois de o detalhe sair) e «mover para despesas»", async () => {
     const conta = contaDoCasoTransferencias();
     await abrirDetalhe(conta, /^Casa, Carga Elétrica/, "2026-06");
     const detalhe = folha("Casa");
-    expect(detalhe.queryByRole("button", { name: /Ver em|Abrir/ })).toBeNull();
     expect(
       detalhe.getByRole("button", { name: "Não foi uma recarga — mover para despesas" }),
     ).toBeTruthy();
+    await fireEvent.press(detalhe.getByRole("button", { name: "Ver em Veículo" }));
+    expect(irPara).not.toHaveBeenCalled();
+    await sair("Casa");
+    expect(irPara).toHaveBeenCalledWith("veiculo", { aba: "cargas", pedido: expect.any(String) });
+  });
+
+  it("uma despesa do veículo tem «Ver em Veículo» e abre a aba Despesas", async () => {
+    const conta = contaDoCasoTransferencias();
+    conta.veiculo.despesas.push({
+      id: "dvT",
+      data: "2026-06-10",
+      valor: 1200,
+      categoria: "Veículo",
+      descricao: "Portagem A28",
+    });
+    await abrirDetalhe(conta, /^Portagem A28, /, "2026-06");
+    const detalhe = folha("Portagem A28");
+    // Não é uma carga: não oferece o «mover para despesas».
+    expect(detalhe.queryByRole("button", { name: /mover para despesas/ })).toBeNull();
+    await fireEvent.press(detalhe.getByRole("button", { name: "Ver em Veículo" }));
+    await sair("Portagem A28");
+    expect(irPara).toHaveBeenCalledWith("veiculo", { aba: "despesas", pedido: expect.any(String) });
   });
 });
 

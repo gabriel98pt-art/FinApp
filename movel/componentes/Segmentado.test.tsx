@@ -24,6 +24,37 @@ describe("Segmentado", () => {
     expect(aoMudar).toHaveBeenCalledWith("b");
   });
 
+  it("rolável: a fila rola na horizontal e cada aba ocupa o que o texto pede (sem cortar «Abastecimentos»)", async () => {
+    const aoMudar = jest.fn();
+    await render(
+      <Segmentado
+        rolavel
+        rotulo="Veículo"
+        opcoes={[
+          { valor: "a", rotulo: "Resumo" },
+          { valor: "b", rotulo: "Abastecimentos" },
+        ]}
+        valor="a"
+        aoMudar={aoMudar}
+      />,
+    );
+    expect(JSON.stringify(screen.toJSON())).toContain("RCTScrollView");
+    expect(JSON.stringify(screen.toJSON())).toContain('"horizontal":true');
+    expect(screen.getByRole("tab", { selected: true })).toHaveStyle({
+      flex: undefined,
+      height: 30,
+    });
+    expect(screen.getAllByRole("tab")).toHaveLength(2);
+    await fireEvent.press(screen.getByLabelText("Abastecimentos"));
+    expect(aoMudar).toHaveBeenCalledWith("b");
+  });
+
+  it("sem rolável, não há ScrollView e as abas dividem a largura", async () => {
+    await render(<Segmentado rotulo="Despesas" opcoes={opcoes} valor="a" aoMudar={jest.fn()} />);
+    expect(JSON.stringify(screen.toJSON())).not.toContain("RCTScrollView");
+    expect(screen.getByRole("tab", { selected: true })).toHaveStyle({ flex: 1 });
+  });
+
   it("pílulas: a ativa é preenchida com a cor do texto", async () => {
     await render(
       <Segmentado

@@ -525,6 +525,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
               aoVerParcelas={() => setAba("parcelas")}
               // `pedido` muda a cada toque: a aba repete-se mesmo que a pessoa a tenha trocado.
               aoVerFixas={() => irPara("despesas", { aba: "fixas", pedido: String(Date.now()) })}
+              aoVerVeiculo={(aba) => irPara("veiculo", { aba, pedido: String(Date.now()) })}
               aoEditarTransferencia={abrirTransferencia}
               aoApagarTransferencia={(id) => void excluirTransferencia(id)}
             />

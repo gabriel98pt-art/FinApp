@@ -8,28 +8,76 @@ import MenuAcoesItem from "./MenuAcoesItem";
 /** Item de lista com o menu único de ações (porte de `src/components/ItemComMenu.tsx`): a linha
  *  inteira abre Editar e Apagar numa folha, em vez de ir direto ao formulário. `extra` fica FORA
  *  da área tocável: é para o selo Pago ou Pendente das fixas, um controlo já dedicado.
- *  Sem irmãos seletores como no CSS, o fio entre itens pede-se com `fio` (todos menos o 1.º). */
-export default function ItemComMenu({
-  nome,
-  detalhe,
-  valor,
-  aoEditar,
-  aoExcluir,
-  extra,
-  fio = false,
-}: {
+ *  Sem irmãos seletores como no CSS, o fio entre itens pede-se com `fio` (todos menos o 1.º).
+ *
+ *  `somenteLeitura` (P8a, o ecrã Veículo antes de ter escrita): a linha só se lê. Não é tocável,
+ *  não abre menu nenhum e o leitor de ecrã diz `rotuloLido` (a linha inteira, com o selo `extra`
+ *  incluído) ou, sem ele, o nome e o valor. */
+export default function ItemComMenu(props: {
   nome: string;
   /** Quase sempre texto, mas aceita um ícone embutido (o do débito automático em «dia N»). */
   detalhe: ReactNode;
   valor?: string;
-  aoEditar: () => void;
-  aoExcluir: () => void;
+  /** Obrigatórios, a menos que a linha seja `somenteLeitura`. */
+  aoEditar?: () => void;
+  aoExcluir?: () => void;
   extra?: ReactNode;
-  /** Fio fino por cima: para todos os itens menos o primeiro. */
+  /** Fio fino por cima: para todos os itens menos o 1.º. */
   fio?: boolean;
+  somenteLeitura?: boolean;
+  /** O que o leitor de ecrã diz de uma linha só de leitura (a linha inteira, selo incluído). */
+  rotuloLido?: string;
 }) {
+  const { nome, detalhe, valor, extra, fio = false } = props;
   const tema = useTema();
   const [menuAberto, setMenuAberto] = useState(false);
+  const texto = (
+    <>
+      <View style={{ flex: 1, gap: 1 }}>
+        <Text style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "500" }}>{nome}</Text>
+        {typeof detalhe === "string" ? (
+          <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{detalhe}</Text>
+        ) : (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.pequeno }}>
+            {detalhe}
+          </View>
+        )}
+      </View>
+      {valor !== undefined && (
+        <Text style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "600", ...numeros }}>
+          {valor}
+        </Text>
+      )}
+    </>
+  );
+  const estiloLinha = {
+    flex: 1,
+    minHeight: 54,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 10,
+  } as const;
+
+  if (props.somenteLeitura) {
+    return (
+      <View
+        accessible
+        accessibilityLabel={props.rotuloLido ?? (valor !== undefined ? `${nome}, ${valor}` : nome)}
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 10,
+          minHeight: 54,
+          borderTopWidth: fio ? 1 : 0,
+          borderTopColor: tema.separador,
+        }}
+      >
+        <View style={estiloLinha}>{texto}</View>
+        {extra}
+      </View>
+    );
+  }
 
   return (
     <View
@@ -47,34 +95,9 @@ export default function ItemComMenu({
         accessibilityLabel={valor !== undefined ? `${nome}, ${valor}` : nome}
         accessibilityHint="Abre as ações"
         onPress={() => setMenuAberto(true)}
-        style={{
-          flex: 1,
-          minHeight: 54,
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 10,
-        }}
+        style={estiloLinha}
       >
-        <View style={{ flex: 1, gap: 1 }}>
-          <Text style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "500" }}>
-            {nome}
-          </Text>
-          {typeof detalhe === "string" ? (
-            <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{detalhe}</Text>
-          ) : (
-            <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.pequeno }}>
-              {detalhe}
-            </View>
-          )}
-        </View>
-        {valor !== undefined && (
-          <Text
-            style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "600", ...numeros }}
-          >
-            {valor}
-          </Text>
-        )}
+        {texto}
       </Pressable>
       {extra}
       <MenuAcoesItem
@@ -82,8 +105,8 @@ export default function ItemComMenu({
         aoFechar={() => setMenuAberto(false)}
         titulo={nome}
         acoes={[
-          { rotulo: "Editar", Icone: Pencil, aoTocar: aoEditar },
-          { rotulo: "Apagar", Icone: Trash2, aoTocar: aoExcluir, tom: "perigo" },
+          { rotulo: "Editar", Icone: Pencil, aoTocar: () => props.aoEditar?.() },
+          { rotulo: "Apagar", Icone: Trash2, aoTocar: () => props.aoExcluir?.(), tom: "perigo" },
         ]}
       />
     </View>
