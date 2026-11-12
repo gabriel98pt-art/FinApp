@@ -4,10 +4,11 @@ import { alvo, raio, useTema } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
 import { ICONES_CATEGORIA } from "./iconesCategoria";
+import { nomeDoIcone } from "./nomesAcessiveis";
 
 /** Grelha de ícones numa folha (porte de `src/components/SeletorIcone.tsx`): os ícones de
  *  `ICONES_CATEGORIA` (os mesmos ids da web) e o botão «Sem ícone», que devolve `null`. Rola, porque
- *  são muitos. O nome acessível de cada um é o id, como na web. Quem chama fecha a folha e grava. */
+ *  são muitos. O nome acessível de cada um é o nome em português (`nomesAcessiveis.ts`), não o id. Quem chama fecha a folha e grava. */
 export default function SeletorIcone({
   aberta,
   aoFechar,
@@ -36,7 +37,7 @@ export default function SeletorIcone({
               <Pressable
                 key={id}
                 accessibilityRole="button"
-                accessibilityLabel={id}
+                accessibilityLabel={nomeDoIcone(id)}
                 accessibilityState={{ selected: ativo }}
                 onPress={() => aoEscolher(id)}
                 style={{

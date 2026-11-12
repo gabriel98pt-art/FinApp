@@ -1,0 +1,117 @@
+// Os nomes que o VoiceOver lê para as cores e os ícones das grelhas, em português. Os ids e os hex
+// são os da web (é o que fica guardado na conta) e não mudam; só o que se LÊ é que difere. A web
+// continua a ler o hex e o id em inglês: fica na lista do Gabriel (`PENDENCIAS.md`).
+
+/** Cada cor das grelhas de cor (`CORES_GRELHA` mais o verde das receitas) com um nome só dela. */
+const NOMES_DE_COR: Record<string, string> = {
+  "#ef4444": "vermelho",
+  "#f87171": "vermelho claro",
+  "#9f1239": "vinho",
+  "#f97316": "laranja",
+  "#c2410c": "terracota",
+  "#facc15": "amarelo vivo",
+  "#eab308": "amarelo ouro",
+  "#a16207": "mostarda",
+  "#92400e": "castanho café",
+  "#00aeb2": "turquesa",
+  "#14b8a6": "verde esmeralda",
+  "#0f766e": "verde petróleo",
+  "#06b6d4": "ciano",
+  "#0ea5e9": "azul celeste",
+  "#3b82f6": "azul",
+  "#6366f1": "índigo",
+  "#8b5cf6": "violeta",
+  "#bd4bd6": "magenta violeta",
+  "#d946ef": "magenta",
+  "#ec4899": "rosa",
+  "#a13957": "vinho malva",
+  "#0f172a": "cinzento quase preto",
+  "#1e293b": "cinzento muito escuro",
+  "#334155": "cinzento escuro",
+  "#64748b": "cinzento ardósia",
+  "#94a3b8": "cinzento azulado",
+  "#cbd5e1": "cinzento claro",
+  "#22c55e": "verde",
+};
+
+/** O nome da cor para o leitor de ecrã; uma cor fora das grelhas (dado antigo) lê-se «cor
+ *  personalizada», nunca o hex. */
+export function nomeDaCor(hex: string): string {
+  return NOMES_DE_COR[hex.toLowerCase()] ?? "cor personalizada";
+}
+
+/** Cada id de `ICONES_CATEGORIA` com o que o ícone mostra. */
+const NOMES_DE_ICONE: Record<string, string> = {
+  utensils: "talheres",
+  "shopping-cart": "carrinho de compras",
+  sandwich: "sandes",
+  coffee: "café",
+  home: "casa",
+  sofa: "sofá",
+  lightbulb: "lâmpada",
+  "shower-head": "chuveiro",
+  car: "carro",
+  fuel: "combustível",
+  plug: "tomada",
+  bus: "autocarro",
+  parking: "estacionamento",
+  wrench: "chave inglesa",
+  hospital: "hospital",
+  pill: "comprimido",
+  stethoscope: "estetoscópio",
+  dumbbell: "haltere",
+  film: "filme",
+  gamepad: "comando de jogos",
+  music: "música",
+  plane: "avião",
+  "palm-tree": "palmeira",
+  gift: "presente",
+  shirt: "camisa",
+  footprints: "pegadas",
+  sparkles: "brilhos",
+  scissors: "tesoura",
+  smartphone: "telemóvel",
+  laptop: "portátil",
+  book: "livro",
+  "graduation-cap": "capelo de formatura",
+  "credit-card": "cartão de crédito",
+  landmark: "banco",
+  wallet: "carteira",
+  "trending-up": "gráfico a subir",
+  receipt: "recibo",
+  shield: "escudo",
+  dog: "cão",
+  package: "embalagem",
+  "piggy-bank": "mealheiro",
+  "hand-coins": "mão com moedas",
+  banknote: "notas",
+  percent: "percentagem",
+  briefcase: "pasta de trabalho",
+  building: "prédio",
+  key: "chave",
+  droplet: "gota",
+  flame: "chama",
+  wifi: "Wi-Fi",
+  tv: "televisão",
+  users: "pessoas",
+  baby: "bebé",
+  heart: "coração",
+  "heart-pulse": "coração com pulsação",
+  camera: "câmara",
+  palette: "paleta de pintor",
+  trophy: "troféu",
+  ticket: "bilhete",
+  cake: "bolo",
+  wine: "vinho",
+  bike: "bicicleta",
+  train: "comboio",
+  umbrella: "guarda-chuva",
+  recycle: "reciclagem",
+  glasses: "óculos",
+  watch: "relógio de pulso",
+};
+
+/** O nome do ícone para o leitor de ecrã; um id desconhecido lê-se «ícone», nunca o id. */
+export function nomeDoIcone(id: string): string {
+  return NOMES_DE_ICONE[id] ?? "ícone";
+}

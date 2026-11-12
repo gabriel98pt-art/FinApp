@@ -5,6 +5,7 @@ import { corDoIconeSobre, razaoContraste } from "@partilhado/utils/interface/cat
 import { useTema } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
+import { nomeDaCor } from "./nomesAcessiveis";
 import { useLetraGrande } from "./useLetraGrande";
 
 /** Diâmetro da cor e do anel que marca a ativa; a célula (1/6 da largura) tem sempre mais de 44. */
@@ -17,7 +18,8 @@ const ANEL = 44;
  *  `coresEmUso` marca com um pontinho as cores de OUTRAS categorias e avisa no nome acessível, sem
  *  impedir a escolha. `corDeFundo` (só as Cores do aplicativo, onde a cor vira texto) desliga as
  *  cores com contraste abaixo de 4,5 contra algum desses fundos, sem as tirar da grelha, e o leitor
- *  de ecrã lê «contraste insuficiente». Quem chama fecha a folha e grava. */
+ *  de ecrã lê «contraste insuficiente». O nome acessível de cada cor é o nome em português
+ *  (`nomesAcessiveis.ts`), nunca o hex. Quem chama fecha a folha e grava. */
 export default function SeletorCor({
   aberta,
   aoFechar,
@@ -66,10 +68,10 @@ export default function SeletorCor({
                 accessibilityRole="button"
                 accessibilityLabel={
                   reprovada
-                    ? `Cor ${c}, contraste insuficiente`
+                    ? `Cor ${nomeDaCor(c)}, contraste insuficiente`
                     : emUso
-                      ? `Cor ${c}, já usada por outra categoria`
-                      : `Cor ${c}`
+                      ? `Cor ${nomeDaCor(c)}, já usada por outra categoria`
+                      : `Cor ${nomeDaCor(c)}`
                 }
                 accessibilityState={
                   reprovada ? { selected: ativa, disabled: true } : { selected: ativa }

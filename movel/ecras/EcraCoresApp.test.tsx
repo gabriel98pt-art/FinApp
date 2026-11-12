@@ -26,6 +26,8 @@ import {
   ESCALA_NORMAL,
 } from "../componentes/escalaDeLetraDeTeste";
 import EcraDefinicoes from "./EcraDefinicoes";
+import { BOTAO_DE_COR } from "../componentes/nomesAcessiveisDeTeste";
+import { nomeDaCor } from "../componentes/nomesAcessiveis";
 
 const mockPacotes: Record<string, unknown>[] = [];
 const mockEscrita = { resposta: (): Promise<void> => Promise.resolve(), ligado: true };
@@ -152,7 +154,7 @@ async function fazer(c: CasoEscritaCoresApp) {
   await fireEvent.press(f.getByRole("button", { name: `Cor de ${rotulo(c.token)}` }));
   await fireEvent.press(
     folha(`Cor de ${rotulo(c.token)}`).getByRole("button", {
-      name: c.cor ? `Cor ${c.cor}` : "Cor automática",
+      name: c.cor ? `Cor ${nomeDaCor(c.cor)}` : "Cor automática",
     }),
   );
 }
@@ -277,14 +279,15 @@ describe("a folha «Editar cores»", () => {
     const f = await abrirFolha();
     await fireEvent.press(f.getByRole("button", { name: "Cor de Destaque" }));
     const s = folha("Cor de Destaque");
-    expect(s.getByRole("button", { name: "Cor #f97316" }).props.accessibilityState).toMatchObject({
+    expect(s.getByRole("button", { name: "Cor laranja" }).props.accessibilityState).toMatchObject({
       selected: true,
     });
     const nomes = s
-      .getAllByRole("button", { name: /^Cor #/ })
-      .map((b) => b.props.accessibilityLabel.slice(0, 11));
-    expect(nomes).toEqual(CORES_GRELHA.map((c) => `Cor ${c}`));
-    expect(nomes).not.toContain("Cor #22c55e");
+      .getAllByRole("button", { name: BOTAO_DE_COR })
+      // Sem a nota («, contraste insuficiente»): só o nome da cor.
+      .map((b) => b.props.accessibilityLabel.split(",")[0]);
+    expect(nomes).toEqual(CORES_GRELHA.map((c) => `Cor ${nomeDaCor(c)}`));
+    expect(nomes).not.toContain("Cor verde");
     expect(s.getByRole("button", { name: "Cor automática" })).toBeTruthy();
   });
 
@@ -294,11 +297,11 @@ describe("a folha «Editar cores»", () => {
     const f = await abrirFolha();
     await fireEvent.press(f.getByRole("button", { name: "Cor de Negativo" }));
     const s = folha("Cor de Negativo");
-    const reprovada = s.getByRole("button", { name: "Cor #ef4444, contraste insuficiente" });
+    const reprovada = s.getByRole("button", { name: "Cor vermelho, contraste insuficiente" });
     expect(reprovada.props.accessibilityState).toMatchObject({ disabled: true });
     await fireEvent.press(reprovada);
     expect(mockPacotes).toEqual([]);
-    const todas = s.getAllByRole("button", { name: /^Cor #/ });
+    const todas = s.getAllByRole("button", { name: BOTAO_DE_COR });
     expect(todas.filter((b) => b.props.accessibilityState.disabled !== true)).toHaveLength(10);
   });
 
@@ -307,11 +310,11 @@ describe("a folha «Editar cores»", () => {
     await render(<EcraDefinicoes />);
     const f = await abrirFolha();
     await fireEvent.press(f.getByRole("button", { name: "Cor de Destaque" }));
-    const todas = folha("Cor de Destaque").getAllByRole("button", { name: /^Cor #/ });
+    const todas = folha("Cor de Destaque").getAllByRole("button", { name: BOTAO_DE_COR });
     expect(todas.filter((b) => b.props.accessibilityState.disabled !== true)).toHaveLength(7);
     expect(
       folha("Cor de Destaque").getByRole("button", {
-        name: "Cor #f97316, contraste insuficiente",
+        name: "Cor laranja, contraste insuficiente",
       }),
     ).toBeTruthy();
   });

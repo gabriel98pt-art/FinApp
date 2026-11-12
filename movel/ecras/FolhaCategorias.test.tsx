@@ -14,6 +14,8 @@ import { limiteDaResposta } from "../registo/registarFaturas";
 import { carregarConta, cfgConta } from "../registo/contaCategoriasDeTeste";
 import { esquecerFolhas, instantaneos } from "./folhaDeTeste";
 import EcraDefinicoes from "./EcraDefinicoes";
+import { BOTAO_DE_COR } from "../componentes/nomesAcessiveisDeTeste";
+import { nomeDaCor } from "../componentes/nomesAcessiveis";
 
 const mockPacotes: Record<string, unknown>[] = [];
 const mockUpdates: Record<string, unknown>[] = [];
@@ -329,9 +331,11 @@ describe("ícone e cor", () => {
     expect(screen.getByRole("header", { name: "Ícone de Casa" })).toBeTruthy();
     // O ícone atual vem marcado.
     expect(
-      folha("Ícone de Casa").getByRole("button", { name: "utensils" }).props.accessibilityState,
+      folha("Ícone de Casa").getByRole("button", { name: "talheres" }).props.accessibilityState,
     ).toMatchObject({ selected: true });
-    await fireEvent.press(folha("Ícone de Casa").getByRole("button", { name: "shopping-cart" }));
+    await fireEvent.press(
+      folha("Ícone de Casa").getByRole("button", { name: "carrinho de compras" }),
+    );
     await waitFor(() => expect(mockPacotes).toHaveLength(1));
     expect(mockPacotes[0]).toEqual({ "cfg/categoriaIcone/Casa": "shopping-cart" });
     // Sem aviso de sucesso, como na web.
@@ -346,12 +350,14 @@ describe("ícone e cor", () => {
     const verde = CORES_GRELHA_FONTE[0];
     await abrir("Categorias de despesa");
     await menuDe("Categorias de despesa", "Casa", "Cor");
-    expect(folha("Cor de Casa").queryByRole("button", { name: `Cor ${verde}` })).toBeNull();
-    expect(folha("Cor de Casa").getAllByRole("button", { name: /^Cor #/ })).toHaveLength(
+    expect(
+      folha("Cor de Casa").queryByRole("button", { name: `Cor ${nomeDaCor(verde)}` }),
+    ).toBeNull();
+    expect(folha("Cor de Casa").getAllByRole("button", { name: BOTAO_DE_COR })).toHaveLength(
       CORES_GRELHA.length,
     );
     await fireEvent.press(
-      folha("Cor de Casa").getByRole("button", { name: `Cor ${CORES_GRELHA[5]}` }),
+      folha("Cor de Casa").getByRole("button", { name: `Cor ${nomeDaCor(CORES_GRELHA[5])}` }),
     );
     await waitFor(() => expect(mockPacotes).toHaveLength(1));
     expect(mockPacotes[0]).toEqual({ "cfg/categoriaCor/Casa": CORES_GRELHA[5] });
@@ -361,10 +367,12 @@ describe("ícone e cor", () => {
     const verde = CORES_GRELHA_FONTE[0];
     await abrir("Fontes de receita");
     await menuDe("Fontes de receita", "Extra", "Cor");
-    expect(folha("Cor de Extra").getAllByRole("button", { name: /^Cor #/ })).toHaveLength(
+    expect(folha("Cor de Extra").getAllByRole("button", { name: BOTAO_DE_COR })).toHaveLength(
       CORES_GRELHA_FONTE.length,
     );
-    await fireEvent.press(folha("Cor de Extra").getByRole("button", { name: `Cor ${verde}` }));
+    await fireEvent.press(
+      folha("Cor de Extra").getByRole("button", { name: `Cor ${nomeDaCor(verde)}` }),
+    );
     await waitFor(() => expect(mockPacotes).toHaveLength(1));
     expect(mockPacotes[0]).toEqual({ "cfg/categoriaCor/Extra": verde });
   });
@@ -375,7 +383,7 @@ describe("ícone e cor", () => {
     await menuDe("Categorias de despesa", "Casa", "Cor");
     expect(
       folha("Cor de Casa").getByRole("button", {
-        name: `Cor ${CORES_GRELHA[0]}, já usada por outra categoria`,
+        name: `Cor ${nomeDaCor(CORES_GRELHA[0])}, já usada por outra categoria`,
       }),
     ).toBeTruthy();
   });
@@ -384,7 +392,9 @@ describe("ícone e cor", () => {
     mockRede.erro = new Error(MSG_SEM_REDE);
     await abrir("Categorias de despesa");
     await menuDe("Categorias de despesa", "Casa", "Ícone");
-    await fireEvent.press(folha("Ícone de Casa").getByRole("button", { name: "shopping-cart" }));
+    await fireEvent.press(
+      folha("Ícone de Casa").getByRole("button", { name: "carrinho de compras" }),
+    );
     await waitFor(() => expect(mockPacotes).toHaveLength(1));
   });
 });

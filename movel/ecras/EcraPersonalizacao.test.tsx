@@ -30,6 +30,8 @@ import {
   ESCALA_NORMAL,
 } from "../componentes/escalaDeLetraDeTeste";
 import EcraDefinicoes from "./EcraDefinicoes";
+import { BOTAO_DE_COR } from "../componentes/nomesAcessiveisDeTeste";
+import { nomeDaCor, nomeDoIcone } from "../componentes/nomesAcessiveis";
 
 const mockPacotes: Record<string, unknown>[] = [];
 const mockEscrita = { resposta: (): Promise<void> => Promise.resolve(), ligado: true };
@@ -150,7 +152,7 @@ async function fazer(c: CasoPersonalizacao) {
       await fireEvent.press(folha("Veículo").getByRole("button", { name: /^Cor do Veículo, / }));
       await fireEvent.press(
         folha("Cor do Veículo").getByRole("button", {
-          name: op.valor ? `Cor ${op.valor}` : "Cor automática",
+          name: op.valor ? `Cor ${nomeDaCor(op.valor)}` : "Cor automática",
         }),
       );
       return;
@@ -163,7 +165,7 @@ async function fazer(c: CasoPersonalizacao) {
       );
       await fireEvent.press(
         folha(`Cor do botão em ${op.nome}`).getByRole("button", {
-          name: op.valor ? `Cor ${op.valor}` : "Cor automática",
+          name: op.valor ? `Cor ${nomeDaCor(op.valor)}` : "Cor automática",
         }),
       );
       return;
@@ -174,7 +176,7 @@ async function fazer(c: CasoPersonalizacao) {
       );
       await fireEvent.press(
         folha("Ícone das despesas do veículo").getByRole("button", {
-          name: op.valor ?? "Sem ícone",
+          name: op.valor ? nomeDoIcone(op.valor) : "Sem ícone",
         }),
       );
       return;
@@ -267,10 +269,10 @@ describe("o ecrã", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Cor do botão em Receita" }));
     const f = folha("Cor do botão em Receita");
     const nomes = f
-      .getAllByRole("button", { name: /^Cor #/ })
+      .getAllByRole("button", { name: BOTAO_DE_COR })
       .map((b) => b.props.accessibilityLabel);
-    expect(nomes).toEqual(CORES_GRELHA.map((c) => `Cor ${c}`));
-    expect(nomes).not.toContain("Cor #22c55e");
+    expect(nomes).toEqual(CORES_GRELHA.map((c) => `Cor ${nomeDaCor(c)}`));
+    expect(nomes).not.toContain("Cor verde");
     expect(f.getByRole("button", { name: "Cor automática" })).toBeTruthy();
   });
 
@@ -280,12 +282,12 @@ describe("o ecrã", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Cor do botão flutuante" }));
     await fireEvent.press(screen.getByRole("button", { name: "Cor do botão em Despesa" }));
     const f = folha("Cor do botão em Despesa");
-    const ativa = f.getByRole("button", { name: "Cor #facc15" });
+    const ativa = f.getByRole("button", { name: "Cor amarelo vivo" });
     expect(ativa.props.accessibilityState).toMatchObject({ selected: true });
     // Amarelo claro: o traço é escuro (`corDoIconeSobre`).
     const marca = f.getByTestId("cor-marca", { hidden: true });
     expect(marca.props.stroke).toBe("#0f172a");
-    const outra = f.getByRole("button", { name: "Cor #8b5cf6" });
+    const outra = f.getByRole("button", { name: "Cor violeta" });
     expect(outra.props.accessibilityState).toMatchObject({ selected: false });
     expect(f.getAllByTestId("cor-marca", { hidden: true })).toHaveLength(1);
   });
@@ -297,7 +299,7 @@ describe("o ecrã", () => {
     await fireEvent.press(folha("Veículo").getByRole("button", { name: /^Cor do Veículo, / }));
     const f = folha("Cor do Veículo");
     // #f97316 é a cor automática de Alimentação.
-    const emUso = f.getByRole("button", { name: "Cor #f97316, já usada por outra categoria" });
+    const emUso = f.getByRole("button", { name: "Cor laranja, já usada por outra categoria" });
     expect(emUso).toBeTruthy();
     expect(f.getAllByTestId("cor-em-uso").length).toBeGreaterThan(0);
     await fireEvent.press(emUso);
@@ -311,10 +313,10 @@ describe("o ecrã", () => {
     await fireEvent.press(folha("Veículo").getByRole("button", { name: /^Ícone das despesas, / }));
     const f = folha("Ícone das despesas do veículo");
     expect(f.getByRole("button", { name: "Sem ícone" })).toBeTruthy();
-    expect(f.getByRole("button", { name: "car" }).props.accessibilityState).toMatchObject({
+    expect(f.getByRole("button", { name: "carro" }).props.accessibilityState).toMatchObject({
       selected: true,
     });
-    expect(f.getByRole("button", { name: "fuel" }).props.accessibilityState).toMatchObject({
+    expect(f.getByRole("button", { name: "combustível" }).props.accessibilityState).toMatchObject({
       selected: false,
     });
     expect(mockTamanhos["Ícone das despesas do veículo"]).toBe("grande");
