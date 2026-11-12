@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
 import { Receipt } from "lucide-react-native";
 import { definirEscalaDeLetra, ESCALA_GRANDE, ESCALA_NORMAL } from "./escalaDeLetraDeTeste";
+import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 import ListaLancamentos, {
   ITENS_POR_PAGINA,
   itensVisiveis,
@@ -220,5 +221,28 @@ describe("ListaLancamentos com letra muito grande (P13b)", () => {
       flexDirection: "column",
       alignItems: "flex-start",
     });
+  });
+
+  it("o título leva o teto da escala e o cabeçalho passa a coluna; com letra normal fica em linha", async () => {
+    await montar({ titulo: "Despesas do mês" }).ecra;
+    const titulo = () => screen.getByRole("header", { name: "Despesas do mês" });
+    expect(titulo()).toHaveProp("maxFontSizeMultiplier", ESCALA_MAXIMA_CROMO);
+    expect(titulo().parent).toHaveStyle({ flexDirection: "row" });
+    await definirEscalaDeLetra(ESCALA_GRANDE);
+    expect(titulo().parent).toHaveStyle({ flexDirection: "column", alignItems: "flex-start" });
+  });
+
+  it("o cabeçalho do dia, com o total, passa a coluna com letra grande e fica em linha com a normal", async () => {
+    const itens = [
+      item(1, { data: "2026-07-10", valor: 1000 }),
+      item(2, { data: "2026-07-10", valor: 2000 }),
+      item(3, { data: "2026-07-09", valor: 500 }),
+    ];
+    await montar({ itens, agruparPorDia: true }).ecra;
+    // «€ 30,00» só existe no total do dia (o rodapé soma € 35,00).
+    const totalDoDia = () => screen.getByText("€ 30,00");
+    expect(totalDoDia().parent).toHaveStyle({ flexDirection: "row" });
+    await definirEscalaDeLetra(ESCALA_GRANDE);
+    expect(totalDoDia().parent).toHaveStyle({ flexDirection: "column", alignItems: "flex-start" });
   });
 });
