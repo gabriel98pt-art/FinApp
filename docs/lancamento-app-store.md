@@ -19,7 +19,8 @@ As regras das lojas abaixo são conhecimento geral e **não foram reverificadas*
 
 - [ ] Política de privacidade publicada (URL) e ligada de dentro da app (hoje não há link). Deve dizer que guarda e-mail, lançamentos, cartões e dados de veículo; onde ficam (Firebase); que o Copiloto envia dados à IA; como apagar a conta.
 - [ ] Respostas de privacidade no App Store Connect (dados financeiros e de utilização, ligados à identidade).
-- [ ] Apagar conta: testar de ponta a ponta com conta de teste.
+- [x] Apagar a conta dentro da app: feito na web (Capacitor) e na nativa (P9i, `movel/ecras/conta/FolhaApagarConta.tsx`).
+- [ ] Apagar a conta: **falta a prova real**. Na nativa está provado só por testes com o Firebase simulado (nenhuma conta foi apagada); apagar uma conta descartável do Gabriel a sério e ver o login e `users/{uid}` desaparecerem no servidor.
 - [ ] Nota de revisão: como entrar e o que a app faz.
 - [ ] Ícone 1024 px, capturas para os tamanhos exigidos (sem dados reais), descrição, categoria. **[iOS]**
 - [ ] Permissões em `ios/App/App/Info.plist`: hoje não há textos de câmara nem fotos. Se algum fluxo abrir a câmara, é preciso `NSCameraUsageDescription`. **[iOS]**

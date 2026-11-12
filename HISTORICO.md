@@ -9,6 +9,17 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 12/11/2026 (app nativa: fase P9i, Apagar a conta)
+
+- Na «Minha conta» da app nativa há agora, no fim, o botão vermelho «Apagar a conta». Abre uma folha que explica que apaga a conta e todos os dados, sem volta, e manda exportar o backup antes se se quiser ficar com uma cópia; pede a senha (a senha é a confirmação) e um alerta a vermelho confirma. Se houver registos por enviar neste telemóvel, o alerta diz quantos e que também se perdem.
+- O apagar tem uma ordem fixa: confirmar a senha, descartar o que estava por enviar, apagar os dados e, por fim, o login. Antes, o que estava por enviar só se descartava depois de apagar os dados, e nesse intervalo um reenvio podia recriar parte da conta. **Na web a ordem também mudou** (é o mesmo código), sem mais nada diferente.
+- Se o servidor não responder em 15 segundos, a app diz-o e a pessoa repete mais tarde (é seguro). Se os dados forem apagados e o login não, a frase de sempre explica e repetir conclui. Nada disto é registado nos erros da conta, e a senha nunca aparece em avisos nem em registos.
+- **Nenhuma conta foi apagada, criada ou tocada** para esta fase. A prova é só por testes com o login e a base de dados simulados (14 de ponta a ponta, 17 da lógica, 10 do ecrã), mais seis mutações que os fazem falhar. Apagar uma conta descartável a sério, para ver o login e os dados desaparecerem no servidor, fica contigo, quando quiseres.
+- Para os testes, o jest da app nativa ganhou um pequeno plugin que troca `import()` por `require` (o Node não deixa correr o `import()` do código partilhado de apagar a conta dentro do jest). Nenhuma biblioteca nova.
+- Com isto a fase P9 (Definições e conta) está completa.
+
+---
+
 ## 12/11/2026 (correções da revisão da P9h)
 
 - Depois de restaurar um backup ou repor os dados de antes, a importação de extrato recomeça: as linhas já analisadas (que tinham as duplicatas e as contas da conta anterior) saem, o texto colado fica e basta tocar em «Analisar» outra vez. Antes, confirmar esse rascunho podia importar lançamentos a dobrar ou com contas que já não existem.

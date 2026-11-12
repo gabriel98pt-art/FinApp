@@ -9,6 +9,17 @@ Entrada mais recente no topo.
 
 ---
 
+## Apagar a conta na app nativa (P9i): o que fica (12/11/2026)
+
+- **Apagar a conta: provado só por testes simulados.** Nenhuma conta foi apagada, criada ou tocada (decisão do Gabriel): a prova é o `apagarConta` do serviço, a caixa, o `esquecerConta` e o `useSessaoConta` verdadeiros sobre o Firebase Auth e a base de dados simulados, mais a inspeção do código e das regras. **Por provar com o Gabriel, quando quiser:** apagar uma conta descartável SUA a sério (ver o `deleteUser` e o `null` em `users/{uid}` no servidor); recomendado antes da loja (a Apple pede o apagar dentro da app). Alternativa não recomendada agora: o emulador local do Firebase (Auth e Database a sério), que pede `firebase-tools` e Java como dependências de desenvolvimento.
+- **Prova com toques** (Simulator.app não corre aqui): os toques no botão «Apagar a conta», a folha de apagar, o teclado e o preenchimento automático da senha, e o alerta a vermelho. A folha foi vista no simulador por uma ponte temporária (já removida), sem tocar em «Apagar conta».
+- **Registos por enviar perdem-se, de propósito:** o alerta diz quantos. A quarentena e as cópias brutas da caixa também saem (`descartarCaixa`), mas o alerta só conta os registos por enviar.
+- **Sem resposta do servidor depois de descartar a caixa:** a conta pode ser apagada quando a ligação voltar; a pessoa repete para concluir (seguro). Gravar um registo novo nessa janela (até 15 s) pediria um `update` depois do `remove`; a folha está aberta e o botão desligado, mas outra aba pode gravar.
+- **O backup guardado na cópia de segurança (`_seguranca`) também se apaga** com a conta: a nota da folha manda exportar o backup antes.
+- **Infraestrutura de testes:** `movel/jest.import-dinamico.js` (plugin do Babel só do jest) troca `import()` por `require` para o `jest.mock` apanhar o Realtime Database que o `apagarConta` carrega a pedido. Sem dependências novas.
+
+---
+
 ## Backup na app nativa (P9h): o que fica (12/11/2026)
 
 - **Prova com toques** (Simulator.app não corre aqui): os toques nos botões, o seletor de ficheiros (JSON e texto), o envio real da folha de partilha para uma app (só se viu abrir) e o rolar da folha com letra grande (o fundo do resumo corta na captura, é o rolar).

@@ -43,7 +43,7 @@ Só o dono lê e escreve: `auth != null && auth.uid === $uid`, em `users/$uid` (
 
 ### `authService.ts`
 
-`Sessao` · `SENHA_MINIMA = 8` (só em senhas novas; no login não se exige) · `entrar` · `cadastrar` · `sair` · `enviarRecuperacaoSenha` · `alterarSenha(atual, nova)` · `apagarConta(senha)` (remove `users/{uid}` inteiro) · `observarSessao(cb)` · `mensagemDeErroAuth` · `mensagemDeErroSenhaAtual`.
+`Sessao` · `SENHA_MINIMA = 8` (só em senhas novas; no login não se exige) · `entrar` · `cadastrar` · `sair` · `enviarRecuperacaoSenha` · `alterarSenha(atual, nova)` · `apagarConta(senha)` (remove `users/{uid}` inteiro; ordem: reautenticar, descartar a caixa de saída do aparelho, remover os dados, apagar o login; senha errada não toca em nada) · `observarSessao(cb)` · `mensagemDeErroAuth` · `mensagemDeErroSenhaAtual`.
 
 ### `cfgService.ts` (`.../fin_v5/cfg`)
 
