@@ -9,6 +9,16 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/11/2026 (app nativa: fase P6a, importar extrato só para ler)
+
+- Em Cartões da app nativa há agora o botão «Importar» por baixo do título. Abre o ecrã «Importar extrato», com «Escolher ficheiro» (CSV ou TXT do banco) e uma caixa «Colar extrato» com «Analisar». Depois de analisar vê-se «N linhas analisadas», quantas são para rever, duplicatas, novas e prontas, e a lista de cada linha com data, descrição, valor, a categoria sugerida e o estado (15 de cada vez, com «Ver mais»). «Limpar» pergunta antes de apagar o rascunho.
+- É só para ler: nada se grava na conta. Editar linhas, tratar duplicatas e confirmar são o passo seguinte (P6c); o PDF é o P6b e por agora diz «A leitura de PDF chega numa próxima versão.».
+- Limites: texto até 2 MB, PDF até 10 MB e até 2000 linhas por extrato. O tamanho vê-se antes de ler, a cópia do ficheiro apaga-se no fim e o conteúdo do extrato nunca é registado em lado nenhum. Com a conta ainda a carregar não analisa (senão as duplicatas passavam em claro).
+- Os mesmos 16 extratos fictícios (ActivoBank, débito e crédito, tabulação, aspas, BOM, Latin-1, cabeçalho fora da linha 1, Revolut, Wise e outros) dão as mesmas linhas na web, na app nativa e nas funções; três linhas analisadas contra a conta de exemplo dão a mesma categoria, decisão e duplicata. A web não mudou.
+- Provado no simulador (versão Release, conta de teste): leitura real do ficheiro, análise, Latin-1, PDF e ficheiro grande, em claro e em escuro; a prova apanhou um defeito (a verificação «o ficheiro existe» dava sempre falso) e ficou corrigido. Não ficou instalada no iPhone (conta gratuita com as 3 apps).
+
+---
+
 ## 11/11/2026 (app nativa: pequenas correções da revisão da P5e)
 
 - Um teste novo (apagar um pagamento antigo, sem a conta de origem, quando sobra outro igual na lista) falha na app nativa se alguém tirar a limpeza dos valores vazios que protege o pacote de pagamentos.

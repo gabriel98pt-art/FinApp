@@ -9,6 +9,19 @@ Entrada mais recente no topo.
 
 ---
 
+## Importar extrato na app nativa, só leitura: o que fica (11/11/2026)
+
+**Vindo da P6a (escolher/colar CSV ou TXT, analisar e ver as linhas; não grava nada):**
+
+- **A web não usa a lógica nova.** `utils/importacao/analisarExtrato.ts` repete o `analisar` de `pages/importar/useImportacao.ts` (a web mantém a sua cópia) e `ficheiroImportacao.ts` faz em bytes o que o `FileReader` faz na web. Passar a web a usar `analisarExtrato` é um passo à parte (menos código repetido); a paridade está provada por `src/testes/casosImportacao.ts`. Diferenças de propósito a favor da nativa: limites (texto 2 MB, PDF 10 MB, 2000 linhas) que a web não tem (um extrato enorme trava o separador do browser), e a recusa de analisar enquanto a conta ainda carrega (a web analisa com a lista de lançamentos incompleta e as duplicatas passam em claro).
+- **`TextDecoder` no Hermes:** não se contou com ele; `decodificarTexto` é escrito à mão e igual ao do Node em 3000 casos ao acaso. Na prova do simulador confirmou-se o que o Hermes tem (ver `docs/movel.md`). Se tiver, um dia pode simplificar-se.
+- **Dependência a reavaliar:** o `expo-file-system` 58 já traz um seletor de ficheiros (`File.pickFileAsync`). Ficou o `expo-document-picker` por estar no plano aprovado; tirá-lo poupava um módulo nativo. Decisão do Gabriel (ou do advisor), sem pressa: não muda o comportamento.
+- **Sem filtro por estado:** os quatro contadores («revisar», «duplicata», «novos», «prontos») só contam; na web também filtram a lista. Entra com a edição na P6c.
+- **O extrato fica no telemóvel até ser limpo:** o rascunho (texto colado e até 2000 linhas) persiste no MMKV como os espelhos da conta, na pasta privada da app, e esvazia-se com «Limpar», ao sair da conta e ao trocar de conta. A cópia do ficheiro escolhido apaga-se da cache no fim de cada leitura. Nunca se regista o conteúdo (nem o nome do ficheiro) em `erros_app`.
+- **Seletor nativo por provar com toques:** o Simulator.app não corre aqui, por isso a janela do iOS para escolher o ficheiro (e as pastas do iCloud) só se vê no iPhone. O que vem depois do seletor foi provado no simulador com um ficheiro posto por `simctl` e uma ponte temporária.
+
+---
+
 ## Transferências e mover uma carga: o que ficou para depois (11/11/2026)
 
 **Vindo da P5e da app nativa (transferências entre contas, mover uma carga para despesas e «Abrir em...»):**
