@@ -325,8 +325,9 @@ const libertarLocal = () => {
 };
 
 /** Sem rede (ou com envios por enviar) a frase do `exigirRede` passa tal e qual, sem ir para
- *  `erros_app`: é o caminho normal sem ligação. */
-async function semRede(uid: string): Promise<ResultadoRegisto | null> {
+ *  `erros_app`: é o caminho normal sem ligação. Exportada: as categorias (`registarCategorias.ts`)
+ *  pedem rede da mesma maneira. */
+export async function semRede(uid: string): Promise<ResultadoRegisto | null> {
   try {
     await exigirRede(uid);
     return null;

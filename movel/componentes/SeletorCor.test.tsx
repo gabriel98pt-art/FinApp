@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { CORES_GRELHA } from "@partilhado/utils/dados/montarDefinicoes";
+import { CORES_GRELHA, CORES_GRELHA_FONTE } from "@partilhado/utils/dados/montarDefinicoes";
 import SeletorCor from "./SeletorCor";
 
 // A folha nativa é do sistema; aqui mostra-se o conteúdo quando está aberta.
@@ -38,6 +38,17 @@ describe("SeletorCor", () => {
       <SeletorCor aberta={false} aoFechar={() => {}} titulo="Cor" valor="" aoEscolher={() => {}} />,
     );
     expect(screen.queryByRole("header")).toBeNull();
+  });
+
+  it("com `cores` oferece essa grelha (as fontes de receita têm o verde à frente)", async () => {
+    const { aoEscolher } = await abrir({ cores: CORES_GRELHA_FONTE });
+    const nomes = screen
+      .getAllByRole("button", { name: /^Cor #/ })
+      .map((b) => b.props.accessibilityLabel);
+    expect(nomes).toEqual(CORES_GRELHA_FONTE.map((c) => `Cor ${c}`));
+    expect(nomes).toHaveLength(CORES_GRELHA.length + 1);
+    await fireEvent.press(screen.getByRole("button", { name: `Cor ${CORES_GRELHA_FONTE[0]}` }));
+    expect(aoEscolher).toHaveBeenCalledWith(CORES_GRELHA_FONTE[0]);
   });
 
   it("tem uma cor por cada cor da grelha, pela mesma ordem, e «Cor automática»", async () => {

@@ -43,13 +43,14 @@ export const MSG_ERRO_COR = "Não foi possível guardar a cor.";
 export const MSG_ERRO_ICONE = "Não foi possível guardar o ícone.";
 export const MSG_ERRO_GUARDAR = "Não foi possível guardar.";
 
-const IDS_ICONES = ICONES_CATEGORIA.map((i) => i.id);
+export const IDS_ICONES = ICONES_CATEGORIA.map((i) => i.id);
 
 const invalido = (erro = MSG_VALOR_INVALIDO): Promise<ResultadoRegisto> =>
   Promise.resolve({ estado: "invalido", erro });
 
-/** Sem aviso de sucesso (a web não tem): só o «Guardado no telemóvel...» de quando não há rede. */
-function guardar(
+/** Sem aviso de sucesso (a web não tem): só o «Guardado no telemóvel...» de quando não há rede.
+ *  Exportada: o ícone e a cor das categorias e das fontes (`registarCategorias.ts`) gravam assim. */
+export function guardar(
   uid: string,
   escrita: () => Promise<unknown>,
   avisar: Avisar,

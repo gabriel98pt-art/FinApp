@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
 import textoDoHook from "../../hooks/useAplicarCoresPersonalizadas.ts?raw";
-import { CORES_CATEGORIA, ICONES_CATEGORIA } from "../../constants/aparenciaCategoria";
+import {
+  CORES_CATEGORIA,
+  CORES_FONTE_RECEITA,
+  ICONES_CATEGORIA,
+} from "../../constants/aparenciaCategoria";
 import { KPIS_POR_PAGINA } from "../../constants/kpis";
 import {
   CORES_GRELHA,
+  CORES_GRELHA_FONTE,
   CONTRASTE_MINIMO_COR_APP,
   DIAS_SEMANA_NOMES,
   MOEDAS,
@@ -84,6 +89,32 @@ describe("CORES_GRELHA", () => {
   });
   it("não tem cores repetidas nem o verde das receitas", () => {
     expect(new Set(CORES_GRELHA).size).toBe(CORES_GRELHA.length);
+  });
+});
+
+describe("CORES_GRELHA_FONTE", () => {
+  it("é a grelha das fontes da web (CORES_FONTE_RECEITA), cor a cor e pela mesma ordem", () => {
+    expect([...CORES_GRELHA_FONTE]).toEqual(CORES_FONTE_RECEITA);
+  });
+});
+
+describe("montarCorCategoria com a grelha das fontes (P9e)", () => {
+  const VERDE = CORES_GRELHA_FONTE[0];
+  it("o verde só passa com a grelha das fontes", () => {
+    expect(CORES_GRELHA).not.toContain(VERDE);
+    expect(montarCorCategoria(VERDE)).toEqual({ ok: false, erro: MSG_VALOR_INVALIDO });
+    expect(montarCorCategoria(VERDE, CORES_GRELHA)).toEqual({
+      ok: false,
+      erro: MSG_VALOR_INVALIDO,
+    });
+    expect(montarCorCategoria(VERDE, CORES_GRELHA_FONTE)).toEqual({ ok: true, valor: VERDE });
+  });
+  it("as cores da grelha normal passam também nas fontes; null apaga em qualquer uma", () => {
+    for (const c of CORES_GRELHA) {
+      expect(montarCorCategoria(c, CORES_GRELHA_FONTE)).toEqual({ ok: true, valor: c });
+    }
+    expect(montarCorCategoria(null, CORES_GRELHA_FONTE)).toEqual({ ok: true, valor: null });
+    expect(montarCorCategoria("#zzz", CORES_GRELHA_FONTE).ok).toBe(false);
   });
 });
 

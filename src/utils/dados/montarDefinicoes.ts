@@ -7,7 +7,7 @@ import { KPIS_POR_PAGINA } from "../../constants/kpis";
 import { TIPOS_VEICULO } from "../../constants/veiculoPadrao";
 import type { Currency, Theme, TipoNotificacao, TipoVeiculo, TokenCorApp } from "../../types";
 import { razaoContraste } from "../interface/categoriaVisual";
-import { PALETA_CATEGORIA } from "../interface/coresCategoria";
+import { PALETA_CATEGORIA, VERDE_RECEITA } from "../interface/coresCategoria";
 import { TIPOS_NOTIFICACAO } from "./notificacoes";
 
 export const MOEDAS: { valor: Currency; rotulo: string }[] = [
@@ -76,14 +76,23 @@ export const CORES_GRELHA: readonly string[] = [
   "#cbd5e1",
 ];
 
+/** A grelha do seletor das FONTES DE RECEITA (P9e): a mesma, com o verde de Receita à frente. É a
+ *  `CORES_FONTE_RECEITA` da web (mesmo motivo da cópia acima: o ficheiro importa o `lucide-react`);
+ *  um teste confere que as duas listas são iguais. O verde continua fora de `CORES_GRELHA`. */
+export const CORES_GRELHA_FONTE: readonly string[] = [VERDE_RECEITA, ...CORES_GRELHA];
+
 /** As três «páginas» cuja cor veste o botão flutuante e o menu Novo lançamento (`FolhaCorBotao`). */
 export const PAGINAS_COR_BOTAO = ["Despesa", "Receita", "Veículo"] as const;
 
 /** `null` ou texto vazio apagam a escolha (volta à cor automática); senão tem de ser uma cor da
- *  grelha, escrita como lá. Devolve `null` para apagar. */
-export function montarCorCategoria(cor: unknown): ResultadoDefinicao<string | null> {
+ *  grelha, escrita como lá (`grelha`: a das categorias, ou `CORES_GRELHA_FONTE` nas fontes de
+ *  receita). Devolve `null` para apagar. */
+export function montarCorCategoria(
+  cor: unknown,
+  grelha: readonly string[] = CORES_GRELHA,
+): ResultadoDefinicao<string | null> {
   if (cor === null || cor === "") return { ok: true, valor: null };
-  return typeof cor === "string" && CORES_GRELHA.includes(cor)
+  return typeof cor === "string" && grelha.includes(cor)
     ? { ok: true, valor: cor }
     : { ok: false, erro: MSG_VALOR_INVALIDO };
 }

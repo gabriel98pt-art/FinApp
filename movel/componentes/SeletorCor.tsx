@@ -26,6 +26,7 @@ export default function SeletorCor({
   aoEscolher,
   coresEmUso,
   corDeFundo,
+  cores = CORES_GRELHA,
 }: {
   aberta: boolean;
   aoFechar: () => void;
@@ -35,6 +36,9 @@ export default function SeletorCor({
   aoEscolher: (cor: string | null) => void;
   coresEmUso?: string[];
   corDeFundo?: string[];
+  /** A grelha a oferecer; por omissão `CORES_GRELHA`. As fontes de receita passam
+   *  `CORES_GRELHA_FONTE`, que tem o verde à frente. */
+  cores?: readonly string[];
 }) {
   const tema = useTema();
   const letraGrande = useLetraGrande();
@@ -50,7 +54,7 @@ export default function SeletorCor({
           Cor automática
         </Botao>
         <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-          {CORES_GRELHA.map((c) => {
+          {cores.map((c) => {
             const ativa = c === valor;
             const emUso = !ativa && !!coresEmUso?.includes(c);
             const reprovada =
