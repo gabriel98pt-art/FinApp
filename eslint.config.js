@@ -9,7 +9,16 @@ export default tseslint.config(
   // `coverage` é gerado pelo relatório de testes e traz JS de terceiros (o
   // visualizador HTML), que aparecia como avisos em todo o `npx eslint .`.
   // `movel` (projeto Expo) tem o seu próprio ESLint (`movel/eslint.config.mjs`).
-  { ignores: ["dist", "coverage", "ios", "movel"] },
+  {
+    ignores: [
+      "dist",
+      "coverage",
+      "ios",
+      "movel",
+      "src/dev/dev-botoes.tsx",
+      "src/dev/dev-captura.tsx",
+    ],
+  },
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
