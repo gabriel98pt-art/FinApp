@@ -41,3 +41,7 @@ movel/ios/
 movel/android/
 movel/.expo/
 movel/node_modules/
+
+# Prévias só locais (CLAUDE.md: fora do git)
+src/dev/dev-botoes.tsx
+src/dev/dev-captura.tsx
