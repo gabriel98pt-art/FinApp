@@ -4,6 +4,8 @@ App de finanças pessoais do Gabriel (PWA e app iOS via Capacitor): receitas, de
 
 **Destino:** a FinApp é feita para virar app de loja, em iOS e em Android. Por agora só se entrega iOS. Não escrever código só para iOS quando houver forma neutra de fazer a mesma coisa; o que for específico de iOS fica isolado e comentado, para o Android entrar depois sem refazer.
 
+**Web e Capacitor congeladas (decidido a 15/11/2026):** vão ser descontinuadas quando a nativa (`movel/`) estiver instalada no iPhone. Estado marcado na etiqueta local `web-congelada`. Em `src/` e `ios/` só entram correções que impedem estragar dados, e só com OK do Gabriel; funcionalidades novas só na nativa. A Vercel tem de continuar no ar por causa de `api/copiloto-ia.ts`.
+
 ## Stack e comandos
 
 Vite 8 + React 19 + TypeScript estrito, zustand, react-router 7, CSS Modules, vitest, Firebase Auth + Realtime Database (projeto `finapp1-20d00`), Capacitor 8 (iOS), função serverless na Vercel (`api/copiloto-ia.ts`).
