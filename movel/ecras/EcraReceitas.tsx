@@ -56,6 +56,7 @@ export default function EcraReceitas({ recuo = 0 }: { recuo?: number }) {
     <Pagina titulo="Receitas" style={{ paddingBottom: recuo }}>
       <Kpis
         pagina="receitas"
+        carregando={!carregado}
         kpis={[
           {
             rotulo: porSemana ? "Total da semana" : "Total do mês",

@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { useDespesasFixasStore } from "@partilhado/stores/lancamentosStore";
+import { useDespesasFixasStore, useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
 import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
 import { carregarContaExemplo, fixarRelogio } from "./dadosDeTeste";
@@ -49,6 +49,13 @@ describe("EcraDespesas", () => {
     );
     expect(screen.getByText("inclui fixas, parcelas e veículo")).toBeTruthy();
     expect(screen.getByText("Soma das despesas do dia a dia · julho 2026")).toBeTruthy();
+  });
+
+  it("antes de os dados chegarem o quadro mostra formas e não um total a zero", async () => {
+    useDespesasStore.setState({ carregado: false });
+    await render(<EcraDespesas />);
+    expect(screen.getByLabelText("A carregar Total do mês…")).toBeTruthy();
+    expect(screen.queryByText("inclui fixas, parcelas e veículo")).toBeNull();
   });
 
   it("abre já em Fixas quando o «Ver em Despesas» do extrato o pede", async () => {

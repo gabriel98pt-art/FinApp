@@ -4,8 +4,9 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { partirValor } from "@partilhado/utils/dinheiro/partirValor";
 import { chaveEmDestaque } from "@partilhado/utils/planeamento/kpis";
-import { espaco, letra, raio, useTema } from "../tema";
+import { alvo, espaco, letra, raio, useTema } from "../tema";
 import { estiloVidro, numeros } from "./base";
+import { EsqueletoBloco, EsqueletoRegiao } from "./Esqueleto";
 import KpiCard, { corDoTom, VALOR_DISCRETO, type PropsKpi } from "./KpiCard";
 import { ESCALA_MAXIMA_NUMERO } from "./useLetraGrande";
 
@@ -213,7 +214,16 @@ export function NotaDoQuadro({
  *  com o KPI em destaque em número grande e os outros em linhas por baixo, separadas por um fio.
  *  Qual vai em destaque é escolha da pessoa por `pagina` (`chaveEmDestaque`); sem ela, o 1.º. O
  *  modo discreto vem da configuração. */
-export function Kpis({ kpis, pagina }: { kpis: PropsKpi[]; pagina?: string }) {
+export function Kpis({
+  kpis,
+  pagina,
+  carregando = false,
+}: {
+  kpis: PropsKpi[];
+  pagina?: string;
+  /** Os dados ainda não chegaram: formas no lugar dos números (um zero lê-se «não gastei nada»). */
+  carregando?: boolean;
+}) {
   const tema = useTema();
   const cfg = useCfgStore((s) => s.cfg);
   if (kpis.length === 0) return null;
@@ -221,6 +231,33 @@ export function Kpis({ kpis, pagina }: { kpis: PropsKpi[]; pagina?: string }) {
   const destaqueChave = chaveEmDestaque(pagina, kpis.map(chaveDe), cfg);
   const destaque = kpis.find((k) => chaveDe(k) === destaqueChave) ?? kpis[0];
   const outros = kpis.filter((k) => k !== destaque);
+  if (carregando) {
+    return (
+      <QuadroResumo rotulo={destaque.rotulo}>
+        <EsqueletoRegiao rotulo={destaque.rotulo}>
+          <View style={{ marginTop: 6 }}>
+            <EsqueletoBloco largura="55%" altura={INTEIRO_MAXIMO} />
+          </View>
+          {outros.length > 0 && (
+            <View style={{ marginTop: espaco.margem }}>
+              {outros.map((k) => (
+                <View
+                  key={chaveDe(k)}
+                  style={{
+                    minHeight: alvo,
+                    justifyContent: "center",
+                    paddingVertical: espaco.medio,
+                  }}
+                >
+                  <EsqueletoBloco altura={16} />
+                </View>
+              ))}
+            </View>
+          )}
+        </EsqueletoRegiao>
+      </QuadroResumo>
+    );
+  }
   // Um KPI que não é dinheiro (`semEuros`) mostra-se mesmo no modo discreto.
   const discretoGeral = cfg.modoDiscreto;
   const discreto = discretoGeral && !destaque.semEuros;

@@ -130,6 +130,7 @@ export default function EcraDespesas({
     <Pagina titulo="Despesas" style={{ paddingBottom: recuo }}>
       <Kpis
         pagina="despesas"
+        carregando={!carregado}
         kpis={[
           {
             rotulo: porSemana ? "Total da semana" : "Total do mês",

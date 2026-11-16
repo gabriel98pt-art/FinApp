@@ -59,6 +59,13 @@ describe("Kpis", () => {
     { rotulo: "vs junho", chave: "vs mês passado", valor: "+7%", sub: "era € 93,00" },
   ];
 
+  it("a carregar mostra formas em vez de números (nunca um zero)", async () => {
+    await render(<Kpis pagina="receitas" kpis={kpis} carregando />);
+    expect(screen.getByLabelText("A carregar Total do mês…")).toBeTruthy();
+    expect(screen.queryByLabelText("€ 100,00")).toBeNull();
+    expect(screen.queryByText("inclui tudo")).toBeNull();
+  });
+
   it("sem escolha, o primeiro vai em destaque e os outros em linhas", async () => {
     await render(<Kpis pagina="receitas" kpis={kpis} />);
     expect(screen.getByLabelText("€ 100,00")).toBeTruthy();
