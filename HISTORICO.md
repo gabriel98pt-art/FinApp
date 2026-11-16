@@ -9,6 +9,11 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 16/11/2026 (app nativa: ícones das linhas com a cor da categoria)
+
+- Nas listas de movimentos (Início, Despesas, Receitas, Análise), o quadrado do ícone passa a ter um fundo suave com a cor da categoria e o ícone na cor da categoria. Sem categoria, fica o cinzento de antes.
+- Para o ícone se ver bem, as cores muito claras (amarelo, cinzento claro) escurecem um pouco no tema claro; as outras ficam como estão.
+
 ## 16/11/2026 (app nativa: cartões de destaque na cor escolhida)
 
 - Os cartões de destaque (Resultado do mês, Taxa de poupança, resumos) passam a nascer da cor de destaque que escolheu em Definições: a mesma cor, um pouco mais escura no fim. Sem escolha, ficam em terracota como antes.
