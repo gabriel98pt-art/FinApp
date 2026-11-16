@@ -61,13 +61,22 @@ describe("SeletorMes", () => {
     expect(screen.getByText("2027")).toBeTruthy();
   });
 
-  it("os alvos de toque têm 44", async () => {
+  it("no cabeçalho a pílula tem 36 de altura e o toque chega a 44 pelo hitSlop", async () => {
     await render(<SeletorMes mes="2026-07" aoMudar={() => {}} compacto />);
+    const anterior = screen.getByRole("button", { name: "Mês anterior" });
+    expect(anterior).toHaveStyle({ height: 36, width: 44 });
+    expect(anterior).toHaveProp("hitSlop", { top: 4, bottom: 4 });
+    const mes = screen.getByRole("button", { name: /Mês exibido/ });
+    expect(mes).toHaveStyle({ minHeight: 36 });
+    expect(mes).toHaveProp("hitSlop", { top: 4, bottom: 4 });
+  });
+
+  it("fora do cabeçalho os alvos têm 44", async () => {
+    await render(<SeletorMes mes="2026-07" aoMudar={() => {}} />);
     expect(screen.getByRole("button", { name: "Mês anterior" })).toHaveStyle({
       height: 44,
       width: 44,
     });
-    expect(screen.getByRole("button", { name: /Mês exibido/ })).toHaveStyle({ minHeight: 44 });
   });
 
   it("compacto (cabeçalho) limita a escala do mês; o normal cresce sem limite", async () => {

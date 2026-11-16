@@ -15,6 +15,10 @@ import BottomSheet from "./BottomSheet";
 import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 import { vibrarSelecao } from "./vibrar";
 
+/** No cabeçalho (44) a pílula tem 36 de altura para não transbordar; o toque chega a 44 pelo hitSlop. */
+const ALTURA_COMPACTA = 36;
+const FOLGA_TOQUE = { top: 4, bottom: 4 };
+
 /** Seletor de mês (porte de `src/components/SeletorMes.tsx`): setas para o mês anterior e o
  *  seguinte e, ao tocar no nome do mês, uma folha com os 12 meses do ano (voltar um ano pela
  *  seta eram 12 toques). `compacto` é para o cabeçalho, onde o nome largo não cabe. */
@@ -63,12 +67,23 @@ export default function SeletorMes({
         backgroundColor: tema.superficie,
       }}
     >
-      <Seta sentido={-1} rotulo="Mês anterior" aoTocar={() => mudar(somarMeses(mes, -1))} />
+      <Seta
+        sentido={-1}
+        rotulo="Mês anterior"
+        baixa={compacto}
+        aoTocar={() => mudar(somarMeses(mes, -1))}
+      />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Mês exibido: ${rotuloMes(mes)}. Tocar para escolher outro.`}
         onPress={abrir}
-        style={{ minHeight: alvo, justifyContent: "center", paddingHorizontal: 6, flexShrink: 1 }}
+        hitSlop={compacto ? FOLGA_TOQUE : undefined}
+        style={{
+          minHeight: compacto ? ALTURA_COMPACTA : alvo,
+          justifyContent: "center",
+          paddingHorizontal: 6,
+          flexShrink: 1,
+        }}
       >
         <Text
           numberOfLines={1}
@@ -86,7 +101,12 @@ export default function SeletorMes({
           {rotuloMes(mes)}
         </Text>
       </Pressable>
-      <Seta sentido={1} rotulo="Mês seguinte" aoTocar={() => mudar(somarMeses(mes, 1))} />
+      <Seta
+        sentido={1}
+        rotulo="Mês seguinte"
+        baixa={compacto}
+        aoTocar={() => mudar(somarMeses(mes, 1))}
+      />
 
       <BottomSheet aberta={aberta} aoFechar={() => setAberta(false)} titulo="Escolher mês">
         <View style={{ paddingBottom: espaco.margem }}>
@@ -165,10 +185,12 @@ export default function SeletorMes({
 function Seta({
   sentido,
   rotulo,
+  baixa = false,
   aoTocar,
 }: {
   sentido: -1 | 1;
   rotulo: string;
+  baixa?: boolean;
   aoTocar: () => void;
 }) {
   const tema = useTema();
@@ -178,7 +200,13 @@ function Seta({
       accessibilityRole="button"
       accessibilityLabel={rotulo}
       onPress={aoTocar}
-      style={{ width: alvo, height: alvo, alignItems: "center", justifyContent: "center" }}
+      hitSlop={baixa ? FOLGA_TOQUE : undefined}
+      style={{
+        width: alvo,
+        height: baixa ? ALTURA_COMPACTA : alvo,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
     >
       <Icone size={18} color={tema.textoSuave} />
     </Pressable>
