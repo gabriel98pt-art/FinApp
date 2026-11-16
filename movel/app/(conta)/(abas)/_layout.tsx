@@ -3,12 +3,10 @@ import { BarraAbas } from "../../../componentes/BarraAbas";
 import TopoApp from "../../../componentes/TopoApp";
 import { ORIGEM_DA_SUBPAGINA } from "../../../navegacao/abas";
 import { irPara } from "../../../navegacao/irPara";
-import { useTema } from "../../../tema";
 
 /** As abas: cabeçalho (perfil, mês e sino), avisos de sincronização e da caixa de saída, o ecrã da
  *  aba e a barra flutuante. A sessão e a espera pela conta pronta são do layout de `(conta)`. */
 export default function LayoutAbas() {
-  const tema = useTema();
   return (
     <Tabs
       // Voltar das sub-páginas leva ao ecrã de onde se veio.
@@ -18,7 +16,8 @@ export default function LayoutAbas() {
         // Trocar de aba faz-se dezenas de vezes por dia, entre ecrãs iguais: não anima (P10). Só o
         // círculo da barra desliza (e respeita o movimento reduzido).
         animation: "none",
-        sceneStyle: { backgroundColor: tema.fundo },
+        // Transparente: o fundo (mesh) é do layout de `(conta)`, atrás de tudo.
+        sceneStyle: { backgroundColor: "transparent" },
         // O topo flutua por cima do ecrã (com vidro ao rolar): o ecrã começa por baixo dele.
         headerTransparent: true,
         header: ({ route, navigation }) => (

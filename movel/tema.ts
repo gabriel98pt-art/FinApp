@@ -1,6 +1,6 @@
 // Tokens de `src/styles/tokens.css` e `motion.css` em TS ("vidro + terracota").
-// Manter os valores iguais aos do CSS. O fundo em mesh (gradientes radiais) fica
-// para a P1: aqui só a cor-base `fundo`.
+// Manter os valores iguais aos do CSS. O fundo em mesh é desenhado por `FundoMesh`, a partir de
+// `fundoMesh` (as manchas de `--fundo-mesh`).
 
 import { useMemo } from "react";
 import { useColorScheme } from "react-native";
@@ -22,6 +22,8 @@ export interface Sombra {
 export interface Tema {
   /** `--bg` */
   fundo: string;
+  /** Manchas de `--fundo-mesh` (canto de cima à esquerda, direita em cima, canto de baixo à direita). */
+  fundoMesh: readonly [string, string, string];
   /** `--s1`, `--s2`, `--s3`: superfícies opacas. */
   superficie: string;
   superficie2: string;
@@ -77,6 +79,7 @@ const sombra = (cor: string, y: number, blur: number, opacidade: number): Sombra
 
 export const claro: Tema = {
   fundo: "#fbf3ea",
+  fundoMesh: ["#ffe2c8", "#ffd3b0", "#f9d9bf"],
   superficie: "#fffaf5",
   superficie2: "#f4eadf",
   superficie3: "#e9dccb",
@@ -112,6 +115,7 @@ export const claro: Tema = {
 
 export const escuro: Tema = {
   fundo: "#15100c",
+  fundoMesh: ["#3a2416", "#40220f", "#3a2215"],
   superficie: "#2a201a",
   superficie2: "#332820",
   superficie3: "#3e3128",

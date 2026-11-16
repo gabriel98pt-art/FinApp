@@ -1,6 +1,7 @@
 import Animated, { FadeIn } from "react-native-reanimated";
 import { Redirect, router, Stack } from "expo-router";
 import { useAuthStore } from "@partilhado/stores/authStore";
+import FundoMesh from "../../componentes/FundoMesh";
 import EsqueletoArranque from "../../componentes/EsqueletoArranque";
 import TopoApp from "../../componentes/TopoApp";
 import { irPara } from "../../navegacao/irPara";
@@ -29,13 +30,18 @@ export default function LayoutConta() {
   return (
     // Passa do esqueleto ao conteúdo com um desvanecer curto.
     <Animated.View style={{ flex: 1 }} entering={FadeIn.duration(duracao.rapido)}>
+      {/* Montado uma vez, atrás da pilha: as abas são transparentes e deixam vê-lo. */}
+      <FundoMesh />
       <Stack
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: tema.fundo },
         }}
       >
-        <Stack.Screen name="(abas)" />
+        <Stack.Screen
+          name="(abas)"
+          options={{ contentStyle: { backgroundColor: "transparent" } }}
+        />
         <Stack.Screen
           name="caixa"
           options={{
