@@ -7,17 +7,17 @@ import { claro, escuro } from "../tema";
 afterEach(() => jest.restoreAllMocks());
 
 describe("FundoMesh", () => {
-  it("desenha o mesh", () => {
+  it("desenha o mesh", async () => {
     jest.spyOn(FundoVidro, "useReduzirTransparencia").mockReturnValue(false);
-    render(<FundoMesh />);
+    await render(<FundoMesh />);
     expect(screen.getByTestId("fundo-mesh")).toBeTruthy();
     expect(screen.queryByTestId("fundo-liso")).toBeNull();
   });
 
-  it("com «Reduzir transparência» fica liso, da cor do fundo", () => {
+  it("com «Reduzir transparência» fica liso, da cor do fundo", async () => {
     useThemeStore.setState({ theme: "light" });
     jest.spyOn(FundoVidro, "useReduzirTransparencia").mockReturnValue(true);
-    render(<FundoMesh />);
+    await render(<FundoMesh />);
     expect(screen.getByTestId("fundo-liso")).toHaveStyle({ backgroundColor: claro.fundo });
     expect(screen.queryByTestId("fundo-mesh")).toBeNull();
   });
