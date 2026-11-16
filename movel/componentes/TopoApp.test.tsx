@@ -33,11 +33,16 @@ beforeEach(() => {
 afterEach(() => jest.restoreAllMocks());
 
 describe("TopoApp", () => {
-  it("em repouso é transparente: sem vidro nem fundo", async () => {
+  it("em repouso é transparente: o vidro está montado mas com opacidade 0", async () => {
     await montar();
     expect(screen.getByText("cabecalho:index")).toBeTruthy();
-    expect(screen.queryByTestId("fundo-desfocado")).toBeNull();
-    expect(screen.queryByTestId("fundo-solido")).toBeNull();
+    expect(screen.getByTestId("topo-vidro")).toHaveStyle({ opacity: 0 });
+  });
+
+  it("se o ecrã já está rolado ao montar, o vidro aparece logo (opacidade 1)", async () => {
+    useTopoStore.setState({ rolado: true });
+    await montar();
+    expect(screen.getByTestId("topo-vidro")).toHaveStyle({ opacity: 1 });
   });
 
   it("depois de rolar ganha vidro", async () => {
