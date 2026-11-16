@@ -86,7 +86,11 @@ const excecao = (e: Elemento) =>
   });
 
 describe("acessibilidade estática (componentes e ecrãs)", () => {
-  const pressables = todos.flatMap(({ f, codigo }) => elementos(f, codigo, "Pressable"));
+  // `Toque` é o `Pressable` com resposta ao toque: tem as mesmas regras.
+  const pressables = todos.flatMap(({ f, codigo }) => [
+    ...elementos(f, codigo, "Pressable"),
+    ...elementos(f, codigo, "Toque"),
+  ]);
 
   it("encontra os toques (o teste não está a olhar para o vazio)", () => {
     expect(pressables.length).toBeGreaterThan(50);
