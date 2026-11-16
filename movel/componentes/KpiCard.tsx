@@ -1,8 +1,9 @@
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import type { TomKpi } from "@partilhado/utils/planeamento/kpis";
 import { alvo, espaco, letra, useTema, type Tema } from "../tema";
 import { numeros } from "./base";
 import { useLetraGrande } from "./useLetraGrande";
+import Toque from "./Toque";
 
 export type { TomKpi };
 
@@ -104,14 +105,15 @@ export default function KpiCard({
   // O valor lê-se com o rótulo; no modo discreto o leitor de ecrã também não o diz.
   const nome = `${rotulo}: ${discreto ? "valor oculto" : valor}`;
   return aoClicar ? (
-    <Pressable
+    <Toque
+      resposta="encolher"
       accessibilityRole="button"
       accessibilityLabel={nome}
       onPress={aoClicar}
       style={estilo}
     >
       {conteudo}
-    </Pressable>
+    </Toque>
   ) : (
     <View accessible accessibilityLabel={nome} style={estilo}>
       {conteudo}

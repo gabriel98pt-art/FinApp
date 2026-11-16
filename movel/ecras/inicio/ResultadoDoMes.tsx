@@ -1,10 +1,11 @@
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import type { Cents, Currency } from "@partilhado/types";
 import { CURRENCY_SYMBOLS, formatCents, formatMoney } from "@partilhado/utils/dinheiro/money";
 import { comOpacidade, numeros } from "../../componentes/base";
 import QuadroResumo, { NotaDoQuadro, ValorGrande } from "../../componentes/QuadroResumo";
 import { VALOR_DISCRETO } from "../../componentes/KpiCard";
 import { espaco, letra, raio, useTema } from "../../tema";
+import Toque from "../../componentes/Toque";
 
 /** Quadro de destaque do Início (porte de `components/ResultadoDoMes.tsx`): o resultado do mês
  *  (receitas menos despesas, em fluxo de caixa; os totais chegam prontos), a proporção entre o que
@@ -40,7 +41,8 @@ export default function ResultadoDoMes({
     aoTocar: () => void,
     direita: boolean,
   ) => (
-    <Pressable
+    <Toque
+      resposta="encolher"
       accessibilityRole="button"
       accessibilityLabel={`${rotulo}: ${discreto ? "valor oculto" : formatMoney(valor, moeda)}`}
       onPress={aoTocar}
@@ -66,7 +68,7 @@ export default function ResultadoDoMes({
       >
         {discreto ? VALOR_DISCRETO : formatMoney(valor, moeda)}
       </Text>
-    </Pressable>
+    </Toque>
   );
 
   return (

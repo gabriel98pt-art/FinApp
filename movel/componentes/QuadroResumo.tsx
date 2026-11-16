@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
-import { Pressable, Text, View, useWindowDimensions } from "react-native";
+import { Text, View, useWindowDimensions } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { partirValor } from "@partilhado/utils/dinheiro/partirValor";
@@ -9,6 +9,7 @@ import { estiloVidro, numeros } from "./base";
 import { EsqueletoBloco, EsqueletoRegiao } from "./Esqueleto";
 import KpiCard, { corDoTom, VALOR_DISCRETO, type PropsKpi } from "./KpiCard";
 import { ESCALA_MAXIMA_NUMERO } from "./useLetraGrande";
+import Toque from "./Toque";
 
 // Os tamanhos do número grande são os de `QuadroResumo.module.css` (fora da escala de 6 de
 // propósito): símbolo e centavos a 26, a parte inteira a 48 e, em ecrãs estreitos, a 12% da
@@ -272,13 +273,14 @@ export function Kpis({
   return (
     <QuadroResumo rotulo={destaque.rotulo}>
       {destaque.aoClicar ? (
-        <Pressable
+        <Toque
+          resposta="encolher"
           accessibilityRole="button"
           accessibilityLabel={`${destaque.rotulo}: ${discreto ? "valor oculto" : destaque.valor}`}
           onPress={destaque.aoClicar}
         >
           {grande}
-        </Pressable>
+        </Toque>
       ) : (
         grande
       )}
