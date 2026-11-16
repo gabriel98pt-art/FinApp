@@ -33,8 +33,12 @@ import RegistoRapido, { type TipoFolha } from "./RegistoRapido";
 
 type PropsBarra = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
 
-/** Altura da cápsula (a da web: 56). */
-export const ALTURA_BARRA = 56;
+/** Altura da cápsula (56 da web mais ~5 %). */
+export const ALTURA_BARRA = 59;
+/** Recuo lateral da pílula ativa dentro da aba: deixa 8 de folga até ao «+» (e 16 entre pílulas). */
+const RECUO_PILULA = 8;
+/** Margem lateral da barra: 14 -> 19 encolhe a cápsula cerca de 3 % da largura de um iPhone. */
+const MARGEM_LATERAL = 19;
 const PREENCHIMENTO = 6;
 const CENTRAL = 50;
 
@@ -115,10 +119,12 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
   const estiloCirculo = useAnimatedStyle(
     () => ({
       opacity: alvoX === undefined ? 0 : 1,
-      width: alvoW ?? 0,
+      width: Math.max(0, (alvoW ?? 0) - 2 * RECUO_PILULA),
       transform: [
         {
-          translateX: reduzir ? (alvoX ?? 0) : withSpring(alvoX ?? 0, mola.padrao),
+          translateX: reduzir
+            ? (alvoX ?? 0) + RECUO_PILULA
+            : withSpring((alvoX ?? 0) + RECUO_PILULA, mola.padrao),
         },
       ],
     }),
@@ -349,7 +355,7 @@ const estilos = {
     left: 0,
     right: 0,
     bottom: 0,
-    paddingHorizontal: 14,
+    paddingHorizontal: MARGEM_LATERAL,
   },
   barra: {
     height: ALTURA_BARRA,
@@ -359,7 +365,7 @@ const estilos = {
     paddingHorizontal: PREENCHIMENTO,
     borderRadius: raio.capsula,
   },
-  // O fundo da ativa: pílula de 44 de altura e a largura da aba, por baixo dos ícones, centrado na vertical.
+  // O fundo da ativa: pílula de 44 de altura, a largura da aba menos o recuo de cada lado, por baixo dos ícones, centrado na vertical.
   circulo: {
     position: "absolute",
     top: (ALTURA_BARRA - 2 - alvo) / 2,
@@ -373,6 +379,8 @@ const estilos = {
   item: {
     flex: 1,
     minHeight: alvo,
+    // O nome encolhe (adjustsFontSizeToFit) para caber dentro da pílula, que é mais estreita que a aba.
+    paddingHorizontal: RECUO_PILULA,
     borderRadius: raio.capsula,
     gap: 2,
     alignItems: "center",

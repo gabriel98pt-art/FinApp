@@ -9,6 +9,11 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 16/11/2026 (app nativa: barra de abas com mais folga junto ao +)
+
+- A pílula da aba ativa ficou mais estreita, com folga clara até ao botão «+».
+- A barra ficou cerca de 3 % mais estreita e cerca de 5 % mais alta (56 para 59).
+
 ## 16/11/2026 (app nativa: barra de abas com nomes e páginas sem título)
 
 - Cada aba da barra mostra o nome por baixo do ícone, e a aba ativa é uma pílula que ocupa a largura da aba.
