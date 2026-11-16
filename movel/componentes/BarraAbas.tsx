@@ -5,7 +5,7 @@
 // destino. «Mais» abre uma folha com o resto das abas, menos Veículo e TVDE se o módulo estiver
 // desligado. O «+» abre o menu do registo (Despesa, Receita e, com o módulo ligado, Veículo) e depois a folha `RegistoRapido`.
 import { useRef, useState, type ComponentProps } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import type { Tabs } from "expo-router";
 import { MoreHorizontal, Plus } from "lucide-react-native";
 import Animated, { useAnimatedStyle, withSpring } from "react-native-reanimated";
@@ -30,6 +30,7 @@ import FundoVidro from "./FundoVidro";
 import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 import MenuRegisto from "./MenuRegisto";
 import RegistoRapido, { type TipoFolha } from "./RegistoRapido";
+import Toque from "./Toque";
 
 type PropsBarra = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
 
@@ -160,7 +161,8 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
     const selecionado = ativo === a.id;
     const Icone = a.Icone;
     return (
-      <Pressable
+      <Toque
+        resposta="encolher"
         key={a.id}
         onLayout={medir(a.id)}
         accessibilityRole="tab"
@@ -173,7 +175,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
         style={estilos.item}
       >
         {conteudo(Icone, a.titulo, selecionado)}
-      </Pressable>
+      </Toque>
     );
   };
 
@@ -193,7 +195,8 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
           {abasMais.map((a) => {
             const selecionado = a.rota === atual;
             return (
-              <Pressable
+              <Toque
+                resposta="fundo"
                 key={a.id}
                 accessibilityRole="button"
                 accessibilityLabel={a.titulo}
@@ -202,11 +205,9 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
                   pendente.current = () => irPara(a.rota);
                   setMaisAberto(false);
                 }}
-                style={({ pressed }) => [
+                style={[
                   estilos.itemMais,
-                  {
-                    backgroundColor: selecionado || pressed ? tema.superficie2 : "transparent",
-                  },
+                  { backgroundColor: selecionado ? tema.superficie2 : "transparent" },
                 ]}
               >
                 <a.Icone size={18} color={selecionado ? tema.destaqueTexto : tema.texto} />
@@ -219,7 +220,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
                 >
                   {a.titulo}
                 </Text>
-              </Pressable>
+              </Toque>
             );
           })}
         </View>
@@ -315,7 +316,8 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
             ]}
           />
           {NAV_ESQUERDA.map(item)}
-          <Pressable
+          <Toque
+            resposta="encolher"
             accessibilityRole="button"
             accessibilityLabel="Registo rápido"
             onPress={() => {
@@ -326,9 +328,10 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
             style={[estilos.central, { backgroundColor: tema.destaque }]}
           >
             <Plus size={24} strokeWidth={2.5} color={tema.sobreDestaque} />
-          </Pressable>
+          </Toque>
           {NAV_DIREITA.map(item)}
-          <Pressable
+          <Toque
+            resposta="encolher"
             onLayout={medir("mais")}
             accessibilityRole="tab"
             accessibilityLabel={abaAberta?.titulo ?? "Mais"}
@@ -342,7 +345,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
               abaAberta?.titulo ?? "Mais",
               ativo === "mais",
             )}
-          </Pressable>
+          </Toque>
         </View>
       </View>
     </>

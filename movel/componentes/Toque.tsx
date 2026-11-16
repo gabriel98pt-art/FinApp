@@ -3,6 +3,7 @@ import {
   Pressable,
   StyleSheet,
   type PressableProps,
+  type PressableStateCallbackType,
   type StyleProp,
   type ViewStyle,
 } from "react-native";
@@ -17,7 +18,8 @@ import { useReduzirMovimento } from "./base";
  *  `encolher` troca a escala por uma ligeira opacidade; o `fundo` já só mexe na cor. */
 export type RespostaToque = "encolher" | "fundo";
 
-type EstiloToque = StyleProp<ViewStyle> | ((estado: { pressed: boolean }) => StyleProp<ViewStyle>);
+type EstiloToque =
+  StyleProp<ViewStyle> | ((estado: PressableStateCallbackType) => StyleProp<ViewStyle>);
 
 interface Props extends Omit<PressableProps, "style"> {
   resposta: RespostaToque;
@@ -40,7 +42,7 @@ export default function Toque({
   const [pressed, setPressed] = useState(false);
   const progresso = useSharedValue(0);
 
-  const estilo = typeof style === "function" ? style({ pressed }) : style;
+  const estilo = typeof style === "function" ? style({ pressed, hovered: false }) : style;
   const raioDoFundo = StyleSheet.flatten(estilo)?.borderRadius;
 
   const animado = useAnimatedStyle(() => {

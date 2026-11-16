@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import type { YearMonth } from "@partilhado/types";
 import {
@@ -14,6 +14,7 @@ import { alvo, espaco, letra, raio, useTema } from "../tema";
 import BottomSheet from "./BottomSheet";
 import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 import { vibrarSelecao } from "./vibrar";
+import Toque from "./Toque";
 
 /** No cabeçalho (44) a pílula tem 36 de altura para não transbordar; o toque chega a 44 pelo hitSlop. */
 const ALTURA_COMPACTA = 36;
@@ -75,7 +76,8 @@ export default function SeletorMes({
         baixa={compacto}
         aoTocar={() => mudar(somarMeses(mes, -1))}
       />
-      <Pressable
+      <Toque
+        resposta="encolher"
         accessibilityRole="button"
         accessibilityLabel={`Mês exibido: ${rotuloMes(mes)}. Tocar para escolher outro.`}
         onPress={abrir}
@@ -102,7 +104,7 @@ export default function SeletorMes({
         >
           {rotuloMes(mes)}
         </Text>
-      </Pressable>
+      </Toque>
       <Seta
         sentido={1}
         rotulo="Mês seguinte"
@@ -142,7 +144,8 @@ export default function SeletorMes({
               const escolhido = ym === mes;
               return (
                 <View key={ym} style={{ width: "33.3%", padding: 4 }}>
-                  <Pressable
+                  <Toque
+                    resposta="encolher"
                     accessibilityRole="button"
                     accessibilityLabel={rotuloMes(ym)}
                     accessibilityState={{ selected: escolhido }}
@@ -173,7 +176,7 @@ export default function SeletorMes({
                     >
                       {nome}
                     </Text>
-                  </Pressable>
+                  </Toque>
                 </View>
               );
             })}
@@ -198,7 +201,8 @@ function Seta({
   const tema = useTema();
   const Icone = sentido === -1 ? ChevronLeft : ChevronRight;
   return (
-    <Pressable
+    <Toque
+      resposta="encolher"
       accessibilityRole="button"
       accessibilityLabel={rotulo}
       onPress={aoTocar}
@@ -211,6 +215,6 @@ function Seta({
       }}
     >
       <Icone size={18} color={tema.textoSuave} />
-    </Pressable>
+    </Toque>
   );
 }
