@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Keyboard, Pressable, Text, TextInput, View } from "react-native";
 import { CloudUpload } from "lucide-react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
@@ -44,6 +44,12 @@ import Seletor from "./Seletor";
 import SeletorCategoria from "./SeletorCategoria";
 import SeletorData from "./SeletorData";
 import { vibrarSucesso } from "./vibrar";
+
+/** O `Seletor` traz `flex: 1` (feito para estar lado a lado numa linha). Solto numa coluna, esticava
+ *  e abria espaços vazios que mudavam com o teclado; esta caixa dá-lhe a altura do que tem dentro. */
+function Fixo({ children }: { children: ReactNode }) {
+  return <View>{children}</View>;
+}
 
 /** Exportado para o teste. */
 export { MSG_SEM_SESSAO };
@@ -504,7 +510,7 @@ export default function RegistoRapido({
         <Pressable
           accessible={false}
           onPress={Keyboard.dismiss}
-          style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
+          style={{ gap: espaco.bloco, paddingBottom: espaco.margem }}
         >
           {ehVeiculo ? (
             <Segmentado
@@ -518,13 +524,15 @@ export default function RegistoRapido({
             />
           ) : null}
           {ehCarga ? (
-            <Seletor
-              rotulo="Local"
-              valor={local}
-              opcoes={locaisPorUso}
-              aoMudar={mudarLocal}
-              aviso="Ainda não há locais guardados — adicione um no Veículo, em Carregamentos (por agora, na versão web)."
-            />
+            <Fixo>
+              <Seletor
+                rotulo="Local"
+                valor={local}
+                opcoes={locaisPorUso}
+                aoMudar={mudarLocal}
+                aviso="Ainda não há locais guardados — adicione um no Veículo, em Carregamentos (por agora, na versão web)."
+              />
+            </Fixo>
           ) : null}
           {/* Só um veículo híbrido pergunta: elétrico e combustão têm uma só dimensão. */}
           {ehCarga && cfg.tipoVeiculo === "hibrido" ? (
@@ -646,41 +654,47 @@ export default function RegistoRapido({
           />
           {/* A despesa do veículo não escolhe categoria: é sempre «Veículo» (como na web). */}
           {!ehVeiculo ? (
-            <SeletorCategoria
-              rotulo={ehReceita ? "Fonte" : "Categoria"}
-              valor={etiqueta}
-              opcoes={opcoes}
-              aoMudar={setEtiqueta}
-              aviso={
-                ehReceita
-                  ? "Nenhuma fonte ainda — crie em Definições."
-                  : "Nenhuma categoria ainda — crie em Definições."
-              }
-            />
+            <Fixo>
+              <SeletorCategoria
+                rotulo={ehReceita ? "Fonte" : "Categoria"}
+                valor={etiqueta}
+                opcoes={opcoes}
+                aoMudar={setEtiqueta}
+                aviso={
+                  ehReceita
+                    ? "Nenhuma fonte ainda — crie em Definições."
+                    : "Nenhuma categoria ainda — crie em Definições."
+                }
+              />
+            </Fixo>
           ) : null}
           {reembolsoAtivo ? (
-            <Seletor
-              rotulo="Reembolso de qual despesa? (opcional)"
-              valor={reembolsoDe}
-              opcoes={candidatas.map((d) => d.id)}
-              aoMudar={setReembolsoDe}
-              rotuloOpcao={(id) => {
-                const d = despesas.find((x) => x.id === id);
-                if (!d) return "Despesa que já não existe";
-                return `${d.descricao} · ${formatMoney(d.valor, cfg.currency)} · ${d.data.slice(8, 10)}/${d.data.slice(5, 7)}`;
-              }}
-              rotuloVazio="Sem despesa de origem"
-              aviso="Nenhuma despesa nos últimos 30 dias para associar."
-            />
+            <Fixo>
+              <Seletor
+                rotulo="Reembolso de qual despesa? (opcional)"
+                valor={reembolsoDe}
+                opcoes={candidatas.map((d) => d.id)}
+                aoMudar={setReembolsoDe}
+                rotuloOpcao={(id) => {
+                  const d = despesas.find((x) => x.id === id);
+                  if (!d) return "Despesa que já não existe";
+                  return `${d.descricao} · ${formatMoney(d.valor, cfg.currency)} · ${d.data.slice(8, 10)}/${d.data.slice(5, 7)}`;
+                }}
+                rotuloVazio="Sem despesa de origem"
+                aviso="Nenhuma despesa nos últimos 30 dias para associar."
+              />
+            </Fixo>
           ) : null}
           {cfg.contasCartoes.length > 0 ? (
-            <Seletor
-              rotulo="Cartão"
-              valor={conta}
-              opcoes={cfg.contasCartoes}
-              aoMudar={setConta}
-              rotuloOpcao={(c) => nomeAtualDoMetodo(cfg, c)}
-            />
+            <Fixo>
+              <Seletor
+                rotulo="Cartão"
+                valor={conta}
+                opcoes={cfg.contasCartoes}
+                aoMudar={setConta}
+                rotuloOpcao={(c) => nomeAtualDoMetodo(cfg, c)}
+              />
+            </Fixo>
           ) : null}
           {podeParcelar ? (
             <Segmentado
@@ -718,13 +732,15 @@ export default function RegistoRapido({
                 />
               </View>
               {/* Vazio enquanto um botão estiver aceso: um só número manda (como na web). */}
-              <Seletor
-                rotulo="Outro número de parcelas"
-                valor={ATALHOS_PARCELAS.includes(numParcelas) ? "" : String(numParcelas)}
-                opcoes={OUTROS_NUMEROS_DE_PARCELAS.map(String)}
-                aoMudar={(n) => setNumParcelas(Number(n))}
-                rotuloOpcao={rotuloParcelas}
-              />
+              <Fixo>
+                <Seletor
+                  rotulo="Outro número de parcelas"
+                  valor={ATALHOS_PARCELAS.includes(numParcelas) ? "" : String(numParcelas)}
+                  opcoes={OUTROS_NUMEROS_DE_PARCELAS.map(String)}
+                  aoMudar={(n) => setNumParcelas(Number(n))}
+                  rotuloOpcao={rotuloParcelas}
+                />
+              </Fixo>
               <View style={{ gap: espaco.rotulo }}>
                 <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                   Dia do vencimento (opcional)
@@ -753,14 +769,16 @@ export default function RegistoRapido({
                   aoMudar={(v) => setDebitoEscolhido(v === "sim")}
                 />
               </View>
-              <Seletor
-                rotulo="Intermediador (opcional)"
-                valor={intermediador}
-                opcoes={cfg.intermediadoresParcelamento}
-                aoMudar={setIntermediador}
-                rotuloVazio="Sem intermediador"
-                aviso="Nenhum intermediador guardado."
-              />
+              <Fixo>
+                <Seletor
+                  rotulo="Intermediador (opcional)"
+                  valor={intermediador}
+                  opcoes={cfg.intermediadoresParcelamento}
+                  aoMudar={setIntermediador}
+                  rotuloVazio="Sem intermediador"
+                  aviso="Nenhum intermediador guardado."
+                />
+              </Fixo>
             </View>
           ) : null}
           {erro !== null ? (
