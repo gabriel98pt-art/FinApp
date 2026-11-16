@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 16/11/2026 (app nativa: Caixa de saída passa a ecrã por cima das abas)
+
+- A Caixa de saída deixou de ser uma aba escondida: abre por cima das abas, a deslizar da direita, e volta com o gesto da borda do ecrã ou com «Voltar». A barra de abas fica por baixo e não se vê enquanto está aberta.
+- Aberta a frio por um link, o «Voltar» leva às Definições. Por dentro, as abas passaram para a pasta `app/(conta)/(abas)/` (o endereço não mudou).
+- Por ver no iPhone: a animação, o gesto da borda e o vidro do cabeçalho ao rolar.
+
 ## 16/11/2026 (app nativa: barra de abas com mais folga junto ao +)
 
 - A pílula da aba ativa ficou mais estreita, com folga clara até ao botão «+».
