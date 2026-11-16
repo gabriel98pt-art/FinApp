@@ -1,7 +1,8 @@
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { alvo, raio, useTema } from "../tema";
 import { useLetraGrande } from "./useLetraGrande";
 import { vibrarSelecao } from "./vibrar";
+import Toque from "./Toque";
 
 /** A aba desenha 30 de altura; o resto do alvo de 44 é folga de toque, para cima e para baixo. */
 const ALTURA_ABA = 30;
@@ -46,7 +47,8 @@ export default function Segmentado<T extends string>({
   const itens = opcoes.map((o) => {
     const ativa = o.valor === valor;
     return (
-      <Pressable
+      <Toque
+        resposta="encolher"
         key={o.valor}
         accessibilityRole={abas ? "tab" : "radio"}
         accessibilityLabel={o.rotulo}
@@ -83,7 +85,7 @@ export default function Segmentado<T extends string>({
         >
           {o.rotulo}
         </Text>
-      </Pressable>
+      </Toque>
     );
   });
 

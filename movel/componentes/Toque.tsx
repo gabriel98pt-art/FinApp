@@ -8,7 +8,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
-import { duracao, useTema } from "../tema";
+import { duracao, raio, useTema } from "../tema";
 import { useReduzirMovimento } from "./base";
 
 /** As duas únicas respostas ao toque da app, iguais em todo o lado:
@@ -76,7 +76,7 @@ export default function Toque({
           testID="toque-fundo"
           style={[
             StyleSheet.absoluteFill,
-            { backgroundColor: tema.superficie2, borderRadius: raioDoFundo },
+            { backgroundColor: tema.superficie2, borderRadius: raioDoFundo ?? raio.pequeno },
             fundoAnimado,
           ]}
         />
