@@ -495,6 +495,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
 
       {cfgCarregada && cfg.contasCartoes.length === 0 ? (
         <EstadoVazio
+          emQuadro
           Icone={CreditCard}
           mensagem="Nenhuma conta ou cartão"
           sub="Crie a primeira em Definições → Contas e cartões."

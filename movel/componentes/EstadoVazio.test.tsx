@@ -16,6 +16,14 @@ describe("EstadoVazio", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
+  it("em quadro leva o fundo de vidro; sem ele não leva cartão", async () => {
+    await render(<EstadoVazio Icone={Receipt} mensagem="Nenhuma despesa" emQuadro />);
+    expect(screen.getByTestId("estado-vazio")).toHaveStyle({ borderWidth: 1 });
+    await screen.unmount();
+    await render(<EstadoVazio Icone={Receipt} mensagem="Nenhuma despesa" />);
+    expect(screen.getByTestId("estado-vazio")).not.toHaveStyle({ borderWidth: 1 });
+  });
+
   it("mostra a ação por baixo", async () => {
     await render(
       <EstadoVazio

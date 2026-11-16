@@ -2,30 +2,39 @@ import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
 import { espaco, letra, raio, useTema } from "../tema";
+import { estiloVidro } from "./base";
 
 /** Estado vazio (porte de `EstadoVazio` em `src/components/Pagina.tsx`): ícone num quadrado
- *  suave, mensagem e, só quando o título não chega, uma linha de apoio. Sem cartão à volta.
+ *  suave, mensagem e, só quando o título não chega, uma linha de apoio. Sem cartão à volta,
+ *  salvo `emQuadro` (o vazio de uma secção solta, no mesmo quadro de vidro das listas).
  *  `acao` leva, no máximo, um botão por baixo. */
 export default function EstadoVazio({
   Icone,
   mensagem,
   sub,
   acao,
+  emQuadro = false,
 }: {
   Icone: LucideIcon;
   mensagem: string;
   sub?: string;
   acao?: ReactNode;
+  emQuadro?: boolean;
 }) {
   const tema = useTema();
   return (
     <View
-      style={{
-        alignItems: "center",
-        gap: espaco.medio,
-        paddingVertical: 32,
-        paddingHorizontal: espaco.secao,
-      }}
+      testID="estado-vazio"
+      style={[
+        {
+          alignItems: "center",
+          gap: espaco.medio,
+          // Em quadro soma o recuo do quadro das listas (16), para ter a mesma altura que o vazio delas.
+          paddingVertical: emQuadro ? 32 + espaco.margem : 32,
+          paddingHorizontal: espaco.secao,
+        },
+        emQuadro && estiloVidro(tema),
+      ]}
     >
       <View
         accessibilityElementsHidden
