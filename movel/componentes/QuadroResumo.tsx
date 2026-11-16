@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from "react";
 import { Text, View, useWindowDimensions } from "react-native";
+import { ChevronDown, ChevronUp } from "lucide-react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { partirValor } from "@partilhado/utils/dinheiro/partirValor";
@@ -219,14 +220,18 @@ export function Kpis({
   kpis,
   pagina,
   carregando = false,
+  recolher = false,
 }: {
   kpis: PropsKpi[];
+  /** Os outros KPIs ficam atrás de «Ver detalhe» (mais ecrã para a lista); por omissão à vista. */
+  recolher?: boolean;
   pagina?: string;
   /** Os dados ainda não chegaram: formas no lugar dos números (um zero lê-se «não gastei nada»). */
   carregando?: boolean;
 }) {
   const tema = useTema();
   const cfg = useCfgStore((s) => s.cfg);
+  const [detalheAberto, setDetalheAberto] = useState(false);
   if (kpis.length === 0) return null;
   const chaveDe = (k: PropsKpi) => k.chave ?? k.rotulo;
   const destaqueChave = chaveEmDestaque(pagina, kpis.map(chaveDe), cfg);
@@ -289,9 +294,34 @@ export function Kpis({
       ) : null}
       {outros.length > 0 && (
         <View style={{ marginTop: espaco.margem }}>
-          {outros.map((k) => (
-            <KpiCard key={chaveDe(k)} {...k} discreto={discretoGeral} />
-          ))}
+          {recolher && (
+            <Toque
+              resposta="encolher"
+              accessibilityRole="button"
+              accessibilityLabel={detalheAberto ? "Esconder detalhe" : "Ver detalhe"}
+              accessibilityState={{ expanded: detalheAberto }}
+              onPress={() => setDetalheAberto(!detalheAberto)}
+              style={{
+                minHeight: alvo,
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                borderTopWidth: 1,
+                borderTopColor: tema.separador,
+              }}
+            >
+              <Text style={{ color: tema.destaqueTexto, fontSize: letra.corpo, fontWeight: "600" }}>
+                {detalheAberto ? "Esconder detalhe" : "Ver detalhe"}
+              </Text>
+              {detalheAberto ? (
+                <ChevronUp size={16} color={tema.destaqueTexto} />
+              ) : (
+                <ChevronDown size={16} color={tema.destaqueTexto} />
+              )}
+            </Toque>
+          )}
+          {(!recolher || detalheAberto) &&
+            outros.map((k) => <KpiCard key={chaveDe(k)} {...k} discreto={discretoGeral} />)}
         </View>
       )}
     </QuadroResumo>

@@ -30,7 +30,7 @@ import Pagina from "../componentes/Pagina";
 import { Kpis } from "../componentes/QuadroResumo";
 import Segmentado from "../componentes/Segmentado";
 import SeletorOrdem from "../componentes/SeletorOrdem";
-import SeletorVisao, { type Visao } from "../componentes/SeletorVisao";
+import { AlternadorVisao, SeletorSemana, type Visao } from "../componentes/SeletorVisao";
 import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
 import { espaco, letra, raio, useTema } from "../tema";
 import CabecalhoSecao from "./CabecalhoSecao";
@@ -129,6 +129,7 @@ export default function EcraDespesas({
   return (
     <Pagina titulo="Despesas" style={{ paddingBottom: recuo }}>
       <Kpis
+        recolher
         pagina="despesas"
         carregando={!carregado}
         kpis={[
@@ -166,15 +167,12 @@ export default function EcraDespesas({
       {aba === "correntes" && (
         <View style={{ gap: espaco.bloco }}>
           <CabecalhoSecao titulo="Movimentos">
+            <AlternadorVisao valor={visao} aoMudar={setVisao} />
             <SeletorOrdem valor={ordem} aoMudar={setOrdem} />
           </CabecalhoSecao>
-          <SeletorVisao
-            valor={visao}
-            aoMudar={setVisao}
-            semanas={semanas}
-            semanaIdx={semanaIdx}
-            aoMudarSemana={setSemanaIdx}
-          />
+          {visao === "semana" && (
+            <SeletorSemana semanas={semanas} indice={semanaIdx} aoMudar={setSemanaIdx} />
+          )}
           <ListaLancamentos
             key={`${mes}-${ordem}-${visao}-${semanaIdx}`}
             agruparPorDia={ordemPorData(ordem)}

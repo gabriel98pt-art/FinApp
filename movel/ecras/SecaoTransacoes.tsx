@@ -343,7 +343,8 @@ export default function SecaoTransacoes({
 
   return (
     <View style={{ gap: espaco.bloco }}>
-      {todas.length > 0 ? (
+      {/* Sem transações não há título: a aba de Cartões já diz «Transações». */}
+      {todas.length > 0 && (
         <CabecalhoSecao
           titulo={
             ativo
@@ -404,8 +405,6 @@ export default function SecaoTransacoes({
             )}
           </View>
         </CabecalhoSecao>
-      ) : (
-        <CabecalhoSecao titulo="Transações" />
       )}
 
       {painelAberto && todas.length > 0 && (

@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 16/11/2026 (app nativa: a lista sobe em Despesas, Receitas e Cartões)
+
+- Em Despesas e Receitas, Mês/Semana e o botão da ordem passam para a mesma linha do título da lista; as setas das semanas só aparecem por baixo quando se escolhe Semana. No quadro de resumo ficam à vista só o número grande e uma linha «Ver detalhe»: ao tocar aparecem as mesmas três linhas, com os mesmos valores (toque outra vez para esconder). Nada foi removido. A lista começa cerca de 160 pontos mais acima.
+- Em Cartões, deixou de aparecer o título «Transações» por cima do aviso de que não há transações (a aba já o diz).
+- Veículo, TVDE, Calendário e Planeamento ficam como estavam.
+
+---
+
 ## 16/11/2026 (app nativa: fundo em mesh)
 
 - O fundo das abas e da Caixa de saída deixa de ser uma cor lisa: leva as mesmas manchas quentes suaves da web (terracota e âmbar claro, castanho quente no escuro), paradas, só desenhadas uma vez. Os cartões e a barra de vidro passam a deixar ver essa cor. O texto continua com contraste acima de 4,5 em claro e escuro. Com «Reduzir transparência» o fundo fica liso. Os cartões continuam sem desfoque.

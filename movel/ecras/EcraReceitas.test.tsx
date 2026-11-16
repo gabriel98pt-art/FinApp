@@ -81,6 +81,7 @@ describe("EcraReceitas", () => {
     useMesVisivelStore.setState({ mes: "2026-01" });
     await render(<EcraReceitas />);
     expect(screen.getByText("Nenhuma receita em janeiro 2026")).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Ver detalhe"));
     expect(screen.getByLabelText("vs dezembro: —")).toBeTruthy();
   });
 
@@ -89,6 +90,8 @@ describe("EcraReceitas", () => {
       itens: [{ id: "x", descricao: "A", valor: 100, data: "2026-07-02", fonte: "Salário" }],
     });
     await render(<EcraReceitas />);
+    expect(screen.queryByLabelText("vs junho: Novo")).toBeNull();
+    await fireEvent.press(screen.getByLabelText("Ver detalhe"));
     expect(screen.getByLabelText("vs junho: Novo")).toBeTruthy();
   });
 

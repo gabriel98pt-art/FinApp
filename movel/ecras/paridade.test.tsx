@@ -229,6 +229,8 @@ describe("paridade: Receitas", () => {
 
     // 9. Total do mês (o destaque), 10. maior fonte, 11. vs mês anterior, 12. média, 13. era.
     expect(screen.getByLabelText(eur(totalMes))).toBeTruthy();
+    // As outras linhas do quadro estão atrás de «Ver detalhe».
+    await fireEvent.press(screen.getByLabelText("Ver detalhe"));
     expect(screen.getByLabelText(`Maior fonte: ${eur(maior.valor)}`)).toBeTruthy();
     expect(screen.getByText(`${maior.nome} · ${maior.pct}%`)).toBeTruthy();
     expect(screen.getByLabelText(`vs junho: ${rotuloVariacao(variacao!)}`)).toBeTruthy();
@@ -295,6 +297,8 @@ describe("paridade: Despesas", () => {
 
     // 15. Total do mês (o destaque), 16. maior categoria, 17. vs, 18. média.
     expect(screen.getByLabelText(eur(totalMes))).toBeTruthy();
+    // As outras linhas do quadro estão atrás de «Ver detalhe».
+    await fireEvent.press(screen.getByLabelText("Ver detalhe"));
     expect(screen.getByLabelText(`Maior categoria: ${eur(maior.valor)}`)).toBeTruthy();
     expect(screen.getByLabelText(`vs junho: ${rotuloVariacao(variacao!)}`)).toBeTruthy();
     expect(screen.getByLabelText(`Média (3 meses): ${eur(media!.media)}`)).toBeTruthy();

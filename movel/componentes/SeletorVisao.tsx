@@ -64,6 +64,13 @@ export function SeletorSemana({
   );
 }
 
+/** O alternador Mês e Semana sozinho (cabe na linha do título da lista). */
+export function AlternadorVisao({ valor, aoMudar }: { valor: Visao; aoMudar: (v: Visao) => void }) {
+  return (
+    <Segmentado estilo="pilulas" rotulo="Período" opcoes={OPCOES} valor={valor} aoMudar={aoMudar} />
+  );
+}
+
 /** Alternador «Mês e Semana» acima de uma lista (porte de `SeletorVisao`); com «Semana»
  *  escolhida mostra também as setas das semanas (`children` na web). */
 export default function SeletorVisao({
@@ -88,13 +95,7 @@ export default function SeletorVisao({
         gap: espaco.medio + 2,
       }}
     >
-      <Segmentado
-        estilo="pilulas"
-        rotulo="Período"
-        opcoes={OPCOES}
-        valor={valor}
-        aoMudar={aoMudar}
-      />
+      <AlternadorVisao valor={valor} aoMudar={aoMudar} />
       {valor === "semana" && (
         <SeletorSemana semanas={semanas} indice={semanaIdx} aoMudar={aoMudarSemana} />
       )}

@@ -19,7 +19,7 @@ import ListaLancamentos from "../componentes/ListaLancamentos";
 import Pagina from "../componentes/Pagina";
 import { Kpis } from "../componentes/QuadroResumo";
 import SeletorOrdem from "../componentes/SeletorOrdem";
-import SeletorVisao, { type Visao } from "../componentes/SeletorVisao";
+import { AlternadorVisao, SeletorSemana, type Visao } from "../componentes/SeletorVisao";
 import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
 import { espaco } from "../tema";
 import CabecalhoSecao from "./CabecalhoSecao";
@@ -55,6 +55,7 @@ export default function EcraReceitas({ recuo = 0 }: { recuo?: number }) {
   return (
     <Pagina titulo="Receitas" style={{ paddingBottom: recuo }}>
       <Kpis
+        recolher
         pagina="receitas"
         carregando={!carregado}
         kpis={[
@@ -80,15 +81,12 @@ export default function EcraReceitas({ recuo = 0 }: { recuo?: number }) {
 
       <View style={{ gap: espaco.bloco }}>
         <CabecalhoSecao titulo="Lançamentos">
+          <AlternadorVisao valor={visao} aoMudar={setVisao} />
           <SeletorOrdem valor={ordem} aoMudar={setOrdem} />
         </CabecalhoSecao>
-        <SeletorVisao
-          valor={visao}
-          aoMudar={setVisao}
-          semanas={semanas}
-          semanaIdx={semanaIdx}
-          aoMudarSemana={setSemanaIdx}
-        />
+        {visao === "semana" && (
+          <SeletorSemana semanas={semanas} indice={semanaIdx} aoMudar={setSemanaIdx} />
+        )}
         <ListaLancamentos
           // Trocar de mês, de ordem ou de semana remonta a lista e volta à primeira página.
           key={`${mes}-${ordem}-${visao}-${semanaIdx}`}

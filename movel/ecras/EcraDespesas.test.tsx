@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import { useDespesasFixasStore, useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
 import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
@@ -90,7 +90,12 @@ describe("EcraDespesas", () => {
 
   it("a categoria que passou o teto fica marcada no quadro", async () => {
     await render(<EcraDespesas />);
+    // As linhas secundárias ficam atrás de «Ver detalhe» e aparecem com os mesmos valores.
+    expect(screen.queryByText("Alimentação — estourou o teto")).toBeNull();
+    await fireEvent.press(screen.getByLabelText("Ver detalhe"));
     expect(screen.getByText("Alimentação — estourou o teto")).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Esconder detalhe"));
+    expect(screen.queryByText("Alimentação — estourou o teto")).toBeNull();
   });
 
   it("tocar numa despesa corrente abre o menu com Editar e Apagar, sem «+» na lista", async () => {
@@ -179,6 +184,15 @@ describe("EcraDespesas", () => {
     expect(screen.getByText("Total da semana")).toBeTruthy();
     expect(screen.getByLabelText("€ 80,00")).toBeTruthy();
     expect(screen.getByText("Soma das despesas do dia a dia · 13/07 – 19/07")).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Ver detalhe"));
     expect(screen.getByLabelText(/^Maior categoria: /)).toBeTruthy();
+  });
+
+  it("Mês e Semana e a ordem estão na linha do título da lista, antes da lista", async () => {
+    await render(<EcraDespesas />);
+    const cab = screen.getByText("Movimentos").parent?.parent;
+    expect(cab).toBeTruthy();
+    expect(within(cab!).getByLabelText("Período")).toBeTruthy();
+    expect(within(cab!).getByLabelText(/^Ordenar por/)).toBeTruthy();
   });
 });
