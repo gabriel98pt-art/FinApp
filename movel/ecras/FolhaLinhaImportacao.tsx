@@ -3,6 +3,7 @@
 // dentro dela abrem o 2.º nível de folhas, que é o máximo. Sendo duplicata, mostra o que vem no
 // extrato ao lado do que já está registado; sendo transferência, o «Ver detalhes» da outra ponta.
 // Modo discreto: os valores viram ••••. Os campos são os da web, com os mesmos rótulos.
+import { useAcessorioConcluir } from "../componentes/AcessorioConcluir";
 import { useState, type ReactNode } from "react";
 import { Keyboard, Pressable, Text, TextInput, View } from "react-native";
 import { TriangleAlert } from "lucide-react-native";
@@ -88,6 +89,7 @@ export default function FolhaLinhaImportacao({
   aoFechar: () => void;
 }) {
   const tema = useTema();
+  const { propsCampo, acessorio } = useAcessorioConcluir();
   const [outraPontaAberta, setOutraPontaAberta] = useState(false);
   // Recomeça ao abrir ("ajustar estado durante o render", como as outras folhas).
   const [abertaAntes, setAbertaAntes] = useState(false);
@@ -329,11 +331,13 @@ export default function FolhaLinhaImportacao({
                 accessibilityLabel="Energia (kWh)"
                 value={l.kwhCarga}
                 onChangeText={(kwhCarga) => atualizar({ kwhCarga })}
+                {...propsCampo}
                 keyboardType="decimal-pad"
                 placeholder="0,0"
                 placeholderTextColor={tema.textoSuave}
                 style={estiloCampo}
               />
+              {acessorio}
             </Campo>
           </>
         ) : (

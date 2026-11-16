@@ -3,6 +3,7 @@ import { TextInput, type StyleProp, type TextStyle } from "react-native";
 import type { Cents } from "@partilhado/types";
 import { formatCents } from "@partilhado/utils/dinheiro/money";
 import { letra, useTema } from "../tema";
+import { useAcessorioConcluir } from "./AcessorioConcluir";
 import { valorAposEntrada } from "./entradaCampo";
 
 /** Campo de dinheiro (porte de `src/components/CampoMoeda.tsx`). O valor é sempre CÊNTIMOS:
@@ -39,6 +40,7 @@ export default function CampoMoeda({
   testID?: string;
 }) {
   const tema = useTema();
+  const { propsCampo, acessorio } = useAcessorioConcluir();
   const vazio = valor === null;
   const mostrado = vazio && !zeroVisivel ? "" : formatCents(valor ?? 0);
 
@@ -48,30 +50,34 @@ export default function CampoMoeda({
   }
 
   return (
-    <TextInput
-      ref={ref}
-      testID={testID}
-      value={mostrado}
-      onChangeText={aoTexto}
-      // O cursor nunca fica no meio do número: os dígitos entram pela direita.
-      selection={{ start: mostrado.length, end: mostrado.length }}
-      // «number-pad»: o teclado não mostra a vírgula, que aqui não faz nada.
-      keyboardType="number-pad"
-      placeholder={placeholder}
-      placeholderTextColor={tema.textoSuave}
-      editable={!disabled}
-      maxFontSizeMultiplier={escalaMaxima}
-      onBlur={aoSairDoCampo}
-      accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled: !!disabled }}
-      style={[
-        {
-          color: zeroVisivel && vazio ? tema.textoSuave : tema.texto,
-          fontSize: letra.cabecalho,
-          minHeight: 44,
-        },
-        estilo,
-      ]}
-    />
+    <>
+      <TextInput
+        {...propsCampo}
+        ref={ref}
+        testID={testID}
+        value={mostrado}
+        onChangeText={aoTexto}
+        // O cursor nunca fica no meio do número: os dígitos entram pela direita.
+        selection={{ start: mostrado.length, end: mostrado.length }}
+        // «number-pad»: o teclado não mostra a vírgula, que aqui não faz nada.
+        keyboardType="number-pad"
+        placeholder={placeholder}
+        placeholderTextColor={tema.textoSuave}
+        editable={!disabled}
+        maxFontSizeMultiplier={escalaMaxima}
+        onBlur={aoSairDoCampo}
+        accessibilityLabel={accessibilityLabel}
+        accessibilityState={{ disabled: !!disabled }}
+        style={[
+          {
+            color: zeroVisivel && vazio ? tema.textoSuave : tema.texto,
+            fontSize: letra.cabecalho,
+            minHeight: 44,
+          },
+          estilo,
+        ]}
+      />
+      {acessorio}
+    </>
   );
 }

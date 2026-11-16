@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useAcessorioConcluir } from "./AcessorioConcluir";
 import { Alert, Keyboard, Pressable, Text, TextInput, View } from "react-native";
 import { CloudUpload } from "lucide-react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
@@ -149,6 +150,7 @@ export default function RegistoRapido({
   aoFicarFechada?: () => void;
 }) {
   const tema = useTema();
+  const { propsCampo, acessorio } = useAcessorioConcluir();
   const letraGrande = useLetraGrande();
   const estiloCampo = {
     minHeight: alvo,
@@ -712,10 +714,12 @@ export default function RegistoRapido({
                   value={quantidade}
                   onChangeText={mudarQuantidade}
                   editable={!salvando}
+                  {...propsCampo}
                   keyboardType="decimal-pad"
                   placeholderTextColor={tema.textoSuave}
                   style={estiloCampo}
                 />
+                {acessorio}
               </View>
             )}
           </View>
@@ -842,12 +846,14 @@ export default function RegistoRapido({
                       value={diaVencimento}
                       onChangeText={setDiaVencimento}
                       editable={!salvando}
+                      {...propsCampo}
                       keyboardType="number-pad"
                       maxLength={2}
                       placeholder="1-31"
                       placeholderTextColor={tema.textoSuave}
                       style={estiloCampo}
                     />
+                    {acessorio}
                   </View>
                   <View style={{ gap: espaco.rotulo }}>
                     <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>

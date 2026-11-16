@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 16/11/2026 (app nativa: botão Concluir no teclado numérico)
+
+- No iPhone, sempre que abre o teclado de números (valor, litros, dias, parcelas) aparece por cima dele uma barra fina só com «Concluir», à direita. Tocar fecha o teclado. Fica na peça comum dos campos, por isso vale para todas as folhas.
+- No Android não se desenha nada: o teclado numérico de lá já traz a tecla de concluir.
+- Tocar no espaço vazio para fechar o teclado continua a funcionar.
+
 ## 16/11/2026 (app nativa: letra maior, à medida do iPhone)
 
 - A letra da app nativa ficou maior: texto principal 17 (antes 15), secundário 15 (antes 14), notas 13 (antes 12), títulos de secção 19 (antes 17) e destaques 22 (antes 20). O texto pequeno da barra de abas e dos números dentro de selos e anéis ficou em 11, porque esses têm tamanho fixo. A letra grande do sistema continua a funcionar.

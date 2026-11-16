@@ -4,6 +4,7 @@
 // folha. Grava a parcela INTEIRA no mesmo caminho (`editarParcela`): as marcas de pago e os acertos
 // de cada mês mantêm-se tal e qual, como na web. Não há botão de apagar aqui (a web tem): apaga-se
 // pelo detalhe da parcela. A parcela é lida da conta no momento de gravar; se desapareceu, diz-se.
+import { useAcessorioConcluir } from "../componentes/AcessorioConcluir";
 import { useEffect, useRef, useState } from "react";
 import { Keyboard, Pressable, Text, TextInput, View } from "react-native";
 import { CloudUpload } from "lucide-react-native";
@@ -57,6 +58,7 @@ export default function FolhaEditarParcela({
   aoFechar: () => void;
 }) {
   const tema = useTema();
+  const { propsCampo, acessorio } = useAcessorioConcluir();
   const uid = useAuthStore((s) => s.sessao?.uid);
   const cfg = useCfgStore((s) => s.cfg);
   const parcelas = useParcelasStore((s) => s.itens);
@@ -241,11 +243,13 @@ export default function FolhaEditarParcela({
               value={campos.numParcelas}
               onChangeText={(t) => mudar({ numParcelas: t })}
               editable={!salvando}
+              {...propsCampo}
               keyboardType="number-pad"
               maxLength={3}
               placeholderTextColor={tema.textoSuave}
               style={estiloCampo}
             />
+            {acessorio}
           </View>
           <View style={{ gap: espaco.rotulo }}>
             <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Primeiro mês</Text>
@@ -258,6 +262,7 @@ export default function FolhaEditarParcela({
               value={campos.diaVencimento}
               onChangeText={(t) => mudar({ diaVencimento: t })}
               editable={!salvando}
+              {...propsCampo}
               keyboardType="number-pad"
               maxLength={2}
               placeholder="1-31"

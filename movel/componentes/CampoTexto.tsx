@@ -1,4 +1,5 @@
 import { Text, TextInput, View, type TextInputProps } from "react-native";
+import { useAcessorioConcluir } from "./AcessorioConcluir";
 import { alvo, espaco, letra, raio, useTema } from "../tema";
 
 /** Um campo de texto da folha, com o rótulo em cima (o desenho dos campos do registo rápido).
@@ -27,6 +28,9 @@ export default function CampoTexto({
   | "accessibilityLabel"
 >) {
   const tema = useTema();
+  const { propsCampo, acessorio } = useAcessorioConcluir();
+  // Só os teclados numéricos precisam da barra (o de texto já tem «ok»).
+  const numerico = props.keyboardType === "number-pad" || props.keyboardType === "decimal-pad";
   return (
     <View style={[{ gap: espaco.rotulo }, rotuloOculto && { flex: 1 }]}>
       {rotuloOculto ? null : (
@@ -46,8 +50,10 @@ export default function CampoTexto({
           color: tema.texto,
           borderColor: tema.contorno,
         }}
+        {...(numerico ? propsCampo : {})}
         {...props}
       />
+      {numerico ? acessorio : null}
     </View>
   );
 }
