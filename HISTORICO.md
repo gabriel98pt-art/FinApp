@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 16/11/2026 (app nativa: resposta ao toque igual em toda a app)
+
+- Todo o sítio tocável passa a reagir ao dedo, com uma passagem suave de 150 ms em vez de um salto. Antes, a barra de abas, o «+», as setas e os meses do seletor, as opções de Correntes/Fixas e afins, os números dos quadros e as linhas com menu não mostravam nada ao tocar.
+- Só há duas respostas: botões, ícones e pílulas encolhem um pouco; linhas de lista ganham um fundo suave. Quem tem o movimento reduzido ligado vê só um escurecimento ligeiro, sem encolher.
+- As três respostas antigas (encolher, ficar a 60 % e mudar de fundo) foram unificadas nestas duas. Nada mudou de tamanho nem de função.
+
 ## 16/11/2026 (app nativa: lote de acertos de interface e movimento)
 
 - O mês no cabeçalho tem agora uma largura fixa: ao tocar nas setas, a pílula já não muda de tamanho nem foge do dedo.
