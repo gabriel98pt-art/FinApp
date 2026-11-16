@@ -68,7 +68,7 @@ export default function SeletorData({
         accessibilityRole="button"
         accessibilityState={{ selected: ativo }}
         onPress={aoTocar}
-        // A pílula desenha 36 dentro do contorno de 44.
+        // O atalho desenha 36 dentro do contorno de 44.
         hitSlop={{ top: 4, bottom: 4 }}
         style={{
           // Cada atalho tem a largura do seu texto e reparte o que sobra por igual (uma proporção fixa
@@ -83,7 +83,7 @@ export default function SeletorData({
           justifyContent: "center",
           gap: 6,
           paddingHorizontal: 12,
-          borderRadius: raio.capsula,
+          borderRadius: raio.interno,
           backgroundColor: ativo ? tema.botao : "transparent",
         }}
       >
@@ -111,7 +111,11 @@ export default function SeletorData({
           flexDirection: letraGrande ? "column" : "row",
           gap: 6,
           padding: 4,
-          borderRadius: raio.capsula,
+          // Caixa da mesma família dos campos Descrição, Categoria e Cartão: mesmo canto, contorno
+          // e superfície. Os atalhos por dentro usam o canto interno.
+          borderRadius: raio.pequeno,
+          borderWidth: 1,
+          borderColor: tema.contorno,
           backgroundColor: tema.superficie2,
         }}
       >

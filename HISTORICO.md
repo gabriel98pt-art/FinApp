@@ -9,6 +9,11 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 16/11/2026 (app nativa: a data do registo em caixa)
+
+- Na folha de registo, Hoje, Ontem e Escolher data deixam de ser uma cápsula redonda e passam a uma caixa de cantos pequenos, igual à de Descrição, Categoria e Cartão. O bloco da Data com a Categoria e o Cartão fica com um só desenho.
+- Os outros seletores (Mês e Semana, etc.) não mudam.
+
 ## 16/11/2026 (app nativa: ícones das linhas com a cor da categoria)
 
 - Nas listas de movimentos (Início, Despesas, Receitas, Análise), o quadrado do ícone passa a ter um fundo suave com a cor da categoria e o ícone na cor da categoria. Sem categoria, fica o cinzento de antes.
