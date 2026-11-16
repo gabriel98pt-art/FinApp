@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useCallback, useRef, type ReactNode } from "react";
+import { useFocusEffect } from "expo-router";
 import { ScrollView, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { espaco, letra, useTema } from "../tema";
 import { LIMITE_ROLADO, useTopoStore } from "./topoEstado";
@@ -28,6 +29,19 @@ export default function Pagina({
   // O cabeçalho flutua por cima: o conteúdo começa por baixo dele e diz-lhe quando já rolou.
   const alturaTopo = useTopoStore((s) => s.altura);
   const definirRolado = useTopoStore((s) => s.definirRolado);
+  // O estado `rolado` é partilhado por todos os ecrãs montados (abas + Caixa): cada página guarda
+  // o seu próprio scroll e só escreve no topo enquanto está em foco; ao ganhar foco repõe-no.
+  const offset = useRef(0);
+  const emFoco = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      emFoco.current = true;
+      definirRolado(offset.current > LIMITE_ROLADO);
+      return () => {
+        emFoco.current = false;
+      };
+    }, [definirRolado]),
+  );
   return (
     <ScrollView
       testID={testID}
@@ -38,7 +52,10 @@ export default function Pagina({
         style,
       ]}
       scrollEventThrottle={16}
-      onScroll={(e) => definirRolado(e.nativeEvent.contentOffset.y > LIMITE_ROLADO)}
+      onScroll={(e) => {
+        offset.current = e.nativeEvent.contentOffset.y;
+        if (emFoco.current) definirRolado(offset.current > LIMITE_ROLADO);
+      }}
       contentInsetAdjustmentBehavior="never"
       keyboardShouldPersistTaps="handled"
     >

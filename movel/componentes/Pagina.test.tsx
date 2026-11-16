@@ -1,9 +1,60 @@
-import { render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Text } from "react-native";
 import Pagina from "./Pagina";
+import { useTopoStore } from "./topoEstado";
 import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 
+// Foco simulado: cada página tem o seu, como numa pilha com a Caixa por cima das Definições.
+const mockFoco: Record<string, boolean> = {};
+jest.mock("expo-router", () => {
+  const { useEffect } = jest.requireActual("react");
+  return {
+    router: {},
+    useFocusEffect: (efeito: () => void | (() => void)) => {
+      const foco = mockFoco.atual;
+      useEffect(() => (foco ? efeito() : undefined), [efeito, foco]);
+    },
+  };
+});
+
+const rolar = (id: string, y: number) =>
+  fireEvent.scroll(screen.getByTestId(id), { nativeEvent: { contentOffset: { y } } });
+
+describe("Pagina e o vidro do topo", () => {
+  beforeEach(() => useTopoStore.setState({ altura: 0, rolado: false }));
+  const pagina = (id: string) => <Pagina titulo={id} testID={id} />;
+
+  it("voltar da Caixa às Definições roladas repõe o vidro (o estado é do ecrã em foco)", async () => {
+    mockFoco.atual = true;
+    const { rerender } = await render(pagina("def"));
+    await rolar("def", 100);
+    mockFoco.atual = false; // a Caixa abre por cima e desliga o vidro
+    await rerender(pagina("def"));
+    useTopoStore.getState().definirRolado(false);
+    mockFoco.atual = true; // volta
+    await rerender(pagina("def"));
+    expect(useTopoStore.getState().rolado).toBe(true);
+  });
+
+  it("abrir a Caixa a partir de Definições roladas não deixa vidro no topo da Caixa", async () => {
+    useTopoStore.setState({ rolado: true }); // deixado pelas Definições
+    mockFoco.atual = true;
+    await render(pagina("caixa"));
+    expect(useTopoStore.getState().rolado).toBe(false);
+  });
+
+  it("uma página sem foco não escreve no topo ao rolar", async () => {
+    mockFoco.atual = false;
+    await render(pagina("caixa"));
+    await rolar("caixa", 300);
+    expect(useTopoStore.getState().rolado).toBe(false);
+  });
+});
+
 describe("Pagina", () => {
+  beforeEach(() => {
+    mockFoco.atual = true;
+  });
   it("mostra o título como cabeçalho, a ação e o conteúdo", async () => {
     await render(
       <Pagina titulo="Despesas" acao={<Text>Seletor de mês</Text>}>

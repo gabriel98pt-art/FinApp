@@ -53,15 +53,4 @@ describe("TopoApp", () => {
     expect(screen.queryByTestId("fundo-desfocado")).toBeNull();
     expect(screen.getByTestId("fundo-solido")).toBeTruthy();
   });
-
-  it("trocar de ecrã volta a pôr o cabeçalho transparente", async () => {
-    const { rerender } = await montar("index");
-    await act(async () => useTopoStore.getState().definirRolado(true));
-    await rerender(
-      <SafeAreaProvider initialMetrics={metricas}>
-        <TopoApp rota="receitas" aoVoltar={jest.fn()} irPara={jest.fn()} />
-      </SafeAreaProvider>,
-    );
-    expect(useTopoStore.getState().rolado).toBe(false);
-  });
 });

@@ -1,7 +1,6 @@
 // O topo da app: o cabeçalho e os avisos de sincronização e da caixa de saída, flutuando por cima do
 // conteúdo (que começa por baixo, ver `Pagina`). Em repouso é transparente; passados 12 px de
 // rolagem ganha vidro e um fio fino, como na web.
-import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import { espaco, useTema } from "../tema";
 import { comOpacidade } from "./base";
@@ -22,9 +21,6 @@ export default function TopoApp({
   const tema = useTema();
   const rolado = useTopoStore((s) => s.rolado);
   const definirAltura = useTopoStore((s) => s.definirAltura);
-  const definirRolado = useTopoStore((s) => s.definirRolado);
-  // Cada ecrã começa no topo: o vidro volta a desligar ao trocar de ecrã.
-  useEffect(() => definirRolado(false), [rota, definirRolado]);
 
   return (
     <View

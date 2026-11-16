@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 16/11/2026 (app nativa: vidro do cabeçalho certo ao voltar da Caixa de saída)
+
+- Ao voltar da Caixa de saída para as Definições, o cabeçalho ficava com vidro mesmo no topo da página. Causa: o estado «já rolou» era um só para todos os ecrãs e ninguém o repunha ao voltar.
+- Agora cada página guarda a sua própria rolagem e, ao ganhar o foco, devolve ao cabeçalho o estado certo; fora de foco não escreve. Abrir a Caixa a partir de uma página rolada também já não deixa vidro no topo dela.
+- Por ver no iPhone: o vidro ao ir e voltar da Caixa, com as Definições roladas e no topo.
+
 ## 16/11/2026 (app nativa: Caixa de saída passa a ecrã por cima das abas)
 
 - A Caixa de saída deixou de ser uma aba escondida: abre por cima das abas, a deslizar da direita, e volta com o gesto da borda do ecrã ou com «Voltar». A barra de abas fica por baixo e não se vê enquanto está aberta.

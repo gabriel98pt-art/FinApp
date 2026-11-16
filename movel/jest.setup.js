@@ -25,6 +25,8 @@ jest.mock("react-native-screens", () => {
 // imperativo; cada teste que precise de mais declara o seu `jest.mock("expo-router")`.
 jest.mock("expo-router", () => ({
   router: { navigate: jest.fn(), push: jest.fn(), back: jest.fn(), replace: jest.fn() },
+  // Sem navegação no jest, o ecrã está sempre em foco: corre o efeito ao montar.
+  useFocusEffect: (efeito) => require("react").useEffect(efeito, [efeito]),
 }));
 
 // O desfoque é uma vista nativa que não existe no jest: um View que deixa ver as props.
