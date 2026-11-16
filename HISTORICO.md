@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 16/11/2026 (app nativa: folha de registo em dois blocos e correção da seta)
+
+- Erro corrigido: a seta de voltar ao menu já não aparece enquanto o registo grava nem no ecrã «Guardado no telemóvel» (antes perguntava «Descartar alterações?» sem haver nada a descartar). Para quem usa leitor de ecrã, a seta chama-se «Voltar ao menu».
+- A folha ficou em dois blocos com mais espaço entre eles: em cima o valor e a descrição; em baixo, num cartão com linhas finas, a data e a categoria/cartão. Com letra muito grande do iPhone, Categoria e Cartão passam a ficar um por baixo do outro.
+- «Reembolso» e «Parcelar» são agora duas pílulas sempre no mesmo sítio. A ativa fica realçada; a que não se pode usar naquele momento fica esbatida em vez de desaparecer. Saiu o X em terracota. Ao marcar reembolso, o cartão escolhido é limpo (como antes) e uma frase curta avisa: «Um reembolso não usa cartão.»
+- As regras de quando se pode parcelar e o que se grava não mudaram.
+
+---
+
 ## 16/11/2026 (app nativa: folha Nova despesa redesenhada e volta ao menu do «+»)
 
 - Categoria e Cartão passaram a ficar lado a lado, cada um com metade da largura (nomes compridos ficam cortados com reticências). Sem cartões, a Categoria ocupa a linha toda.
