@@ -24,6 +24,8 @@ jest.mock("../componentes/QuadroResumo", () => {
 });
 jest.mock("expo-router", () => ({
   router: { navigate: jest.fn(), push: jest.fn(), back: jest.fn(), replace: jest.fn() },
+  useFocusEffect: (efeito: () => void | (() => void)) =>
+    jest.requireActual("react").useEffect(efeito, [efeito]),
   Redirect: () => null,
 }));
 

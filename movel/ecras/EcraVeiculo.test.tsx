@@ -43,6 +43,8 @@ jest.mock("expo-router", () => {
   const { Text } = jest.requireActual("react-native");
   return {
     router: { navigate: jest.fn(), push: jest.fn(), back: jest.fn(), replace: jest.fn() },
+    useFocusEffect: (efeito: () => void | (() => void)) =>
+      jest.requireActual("react").useEffect(efeito, [efeito]),
     Redirect: ({ href }: { href: string }) => <Text testID="redirecionar">{href}</Text>,
   };
 });

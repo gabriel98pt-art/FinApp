@@ -87,6 +87,8 @@ jest.mock("../componentes/ConfirmarAcao", () => ({
 }));
 jest.mock("expo-router", () => ({
   router: { navigate: jest.fn(), push: jest.fn(), back: jest.fn(), replace: jest.fn() },
+  useFocusEffect: (efeito: () => void | (() => void)) =>
+    jest.requireActual("react").useEffect(efeito, [efeito]),
   Redirect: () => null,
 }));
 // A folha nativa é do sistema: aqui mostra o conteúdo quando aberta e regista que folhas estão
