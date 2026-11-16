@@ -236,7 +236,10 @@ describe("BarraAbas", () => {
     await act(async () => fechadas["Novo lançamento"]?.());
     expect(screen.getByLabelText("Voltar ao menu")).toBeTruthy();
     await act(async () => fechar["Nova despesa"]?.());
-    await act(async () => void redirecionarLink({ path: "finapp-dev://registo/despesa?valor=5" }));
+    await act(
+      async () =>
+        void redirecionarLink({ path: "finapp-dev://registo/despesa?valor=5", initial: false }),
+    );
     expect(screen.getByText("Nova despesa")).toBeTruthy();
     expect(screen.queryByLabelText("Voltar ao menu")).toBeNull();
   });

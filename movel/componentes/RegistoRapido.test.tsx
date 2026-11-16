@@ -27,6 +27,7 @@ import {
   type CasoVeiculo,
 } from "@partilhado/testes/casosRegisto";
 import type { Abastecimento, DespesaCorrente, Receita } from "@partilhado/types";
+import { definirEscalaDeLetra, ESCALA_GRANDE, ESCALA_NORMAL } from "./escalaDeLetraDeTeste";
 import RegistoRapido, {
   MSG_JA_NAO_EXISTE,
   MSG_SEM_SESSAO,
@@ -207,6 +208,31 @@ describe("RegistoRapido: formulário", () => {
     await rerender(<RegistoRapido aberta tipo="despesa" aoFechar={aoFechar} />);
     expect(screen.getByLabelText("Descrição")).toHaveDisplayValue("");
     expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("0,00");
+  });
+});
+
+describe("RegistoRapido: Categoria e Cartão", () => {
+  afterEach(async () => definirEscalaDeLetra(ESCALA_NORMAL));
+
+  it("lado a lado quando há os dois; sozinho cada um ocupa a linha toda", async () => {
+    definirConta({ contasCartoes: ["Nubank"] });
+    const { unmount } = await montar();
+    expect(screen.getByTestId("categoria-cartao")).toHaveStyle({ flexDirection: "row" });
+    expect(screen.getByRole("button", { name: /^Categoria/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Cartão/ })).toBeTruthy();
+    await unmount();
+    // A despesa do veículo não tem categoria: o cartão fica sozinho.
+    await montar("despesaVeiculo");
+    expect(screen.queryByRole("button", { name: /^Categoria/ })).toBeNull();
+    expect(screen.getByTestId("categoria-cartao")).not.toHaveStyle({ flexDirection: "row" });
+  });
+
+  it("com letra muito grande passam a coluna", async () => {
+    definirConta({ contasCartoes: ["Nubank"] });
+    await definirEscalaDeLetra(ESCALA_GRANDE);
+    await montar();
+    expect(screen.getByTestId("categoria-cartao")).not.toHaveStyle({ flexDirection: "row" });
+    expect(screen.getByRole("button", { name: /^Cartão/ })).toBeTruthy();
   });
 });
 

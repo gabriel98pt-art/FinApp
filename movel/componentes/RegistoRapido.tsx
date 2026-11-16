@@ -43,6 +43,7 @@ import Segmentado from "./Segmentado";
 import Seletor from "./Seletor";
 import SeletorCategoria from "./SeletorCategoria";
 import SeletorData from "./SeletorData";
+import { useLetraGrande } from "./useLetraGrande";
 import { vibrarSucesso } from "./vibrar";
 
 /** O `Seletor` traz `flex: 1` (feito para estar lado a lado numa linha). Solto numa coluna, esticava
@@ -176,6 +177,7 @@ export default function RegistoRapido({
   aoFicarFechada?: () => void;
 }) {
   const tema = useTema();
+  const letraGrande = useLetraGrande();
   const estiloCampo = {
     minHeight: alvo,
     borderWidth: 1,
@@ -522,6 +524,56 @@ export default function RegistoRapido({
     }
   }
 
+  // Categoria e Cartão lado a lado; sozinho, cada um ocupa a linha toda. Com letra muito grande
+  // passam a coluna (os nomes não cabem em meia largura). A despesa do veículo não escolhe
+  // categoria: é sempre «Veículo» (como na web).
+  const categoriaEl = !ehVeiculo ? (
+    <SeletorCategoria
+      rotulo={ehReceita ? "Fonte" : "Categoria"}
+      valor={etiqueta}
+      opcoes={opcoes}
+      aoMudar={setEtiqueta}
+      aviso={
+        ehReceita
+          ? "Nenhuma fonte ainda — crie em Definições."
+          : "Nenhuma categoria ainda — crie em Definições."
+      }
+    />
+  ) : null;
+  const cartaoEl =
+    cfg.contasCartoes.length > 0 ? (
+      <Seletor
+        rotulo="Cartão"
+        valor={conta}
+        opcoes={cfg.contasCartoes}
+        aoMudar={setConta}
+        rotuloOpcao={(c) => nomeAtualDoMetodo(cfg, c)}
+      />
+    ) : null;
+  const categoriaCartaoEl =
+    categoriaEl && cartaoEl && !letraGrande ? (
+      <View testID="categoria-cartao" style={{ flexDirection: "row", gap: espaco.medio }}>
+        {categoriaEl}
+        {cartaoEl}
+      </View>
+    ) : categoriaEl || cartaoEl ? (
+      <View testID="categoria-cartao" style={{ gap: espaco.medio }}>
+        {categoriaEl ? <Fixo>{categoriaEl}</Fixo> : null}
+        {cartaoEl ? <Fixo>{cartaoEl}</Fixo> : null}
+      </View>
+    ) : null;
+  // Data e Categoria/Cartão formam um cartão com linhas finas entre as linhas (o padrão das listas
+  // de Definições).
+  const linhasDoCartao = [
+    <SeletorData
+      key="data"
+      valor={data}
+      aoMudar={setData}
+      rotulo={parceladaAtiva ? "Data 1º pagamento" : undefined}
+    />,
+    ...(categoriaCartaoEl ? [<View key="categoria-cartao">{categoriaCartaoEl}</View>] : []),
+  ];
+
   return (
     <BottomSheet
       aberta={aberta}
@@ -569,167 +621,153 @@ export default function RegistoRapido({
         <Pressable
           accessible={false}
           onPress={Keyboard.dismiss}
-          style={{ gap: espaco.bloco, paddingBottom: espaco.margem }}
+          style={{ gap: espaco.secao, paddingBottom: espaco.margem }}
         >
-          {ehVeiculo ? (
-            <Segmentado
-              rotulo="Lançamento do veículo"
-              opcoes={[
-                { valor: "carga", rotulo: rotuloAbastecimento(cfg.tipoVeiculo) },
-                { valor: "despesaVeiculo", rotulo: "Despesa" },
-              ]}
-              valor={ehCarga ? "carga" : "despesaVeiculo"}
-              aoMudar={escolherDoVeiculo}
-            />
-          ) : null}
-          {ehCarga ? (
-            <Fixo>
-              <Seletor
-                rotulo="Local"
-                valor={local}
-                opcoes={locaisPorUso}
-                aoMudar={mudarLocal}
-                aviso="Ainda não há locais guardados — adicione um no Veículo, em Carregamentos (por agora, na versão web)."
-              />
-            </Fixo>
-          ) : null}
-          {/* Só um veículo híbrido pergunta: elétrico e combustão têm uma só dimensão. */}
-          {ehCarga && cfg.tipoVeiculo === "hibrido" ? (
-            <Segmentado
-              rotulo="Elétrico ou combustível"
-              opcoes={DIMENSOES}
-              valor={dimensaoCarga}
-              aoMudar={setDimensaoCarga}
-            />
-          ) : null}
-          {ehCarga ? (
-            <Segmentado
-              rotulo="Como informar o custo"
-              estilo="pilulas"
-              opcoes={[
-                { valor: "total", rotulo: "Custo total" },
-                { valor: "unidade", rotulo: `${simbolo}/${eletrico ? "kWh" : "litro"}` },
-              ]}
-              valor={modoCusto}
-              aoMudar={setModoCusto}
-            />
-          ) : null}
-          {/* Classificar mal receita ou despesa é o engano mais comum: na edição dá para trocar. */}
-          {emEdicao && editando ? (
-            <Segmentado
-              rotulo="Receita ou despesa"
-              opcoes={LADOS}
-              valor={lado === "receita" ? "receita" : "despesa"}
-              aoMudar={(novo) => {
-                if (novo === lado) return;
-                setLadoTrocado(novo === tipoAtual ? null : novo);
-                // Fonte de receita e categoria de despesa são listas diferentes: a escolha
-                // antiga não se traduz.
-                setEtiqueta("");
-              }}
-            />
-          ) : null}
-          <CampoValorDestaque
-            rotulo={
-              parceladaAtiva
-                ? modoValor === "parcela"
-                  ? "Valor da parcela"
-                  : "Valor total"
-                : campoPorUnidade
-                  ? `Preço por ${eletrico ? "kWh" : "litro"} (${simbolo})`
-                  : undefined
-            }
-            valor={valorDoCampo}
-            aoMudar={mudarValor}
-            tom={ehReceita ? "receita" : undefined}
-            disabled={salvando}
-          />
-          {ehCarga ? (
-            <View style={{ gap: espaco.rotulo }}>
-              <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-                Recarga da frota
-              </Text>
-              <Segmentado
-                rotulo="Recarga da frota"
-                estilo="pilulas"
-                opcoes={SIM_NAO}
-                valor={frota ? "sim" : "nao"}
-                aoMudar={(v) => setFrota(v === "sim")}
-              />
-            </View>
-          ) : null}
-          {!ehCarga ? (
-            <View style={{ gap: espaco.rotulo }}>
-              <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Descrição</Text>
-              <TextInput
-                accessibilityLabel="Descrição"
-                value={descricao}
-                onChangeText={setDescricao}
-                editable={!salvando}
-                maxLength={120}
-                returnKeyType="done"
-                placeholderTextColor={tema.textoSuave}
-                style={estiloCampo}
-              />
-            </View>
-          ) : (
-            <View style={{ gap: espaco.rotulo }}>
-              <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-                {eletrico ? "kWh" : "Litros"}
-              </Text>
-              <TextInput
-                accessibilityLabel={eletrico ? "kWh" : "Litros"}
-                value={quantidade}
-                onChangeText={mudarQuantidade}
-                editable={!salvando}
-                keyboardType="decimal-pad"
-                placeholderTextColor={tema.textoSuave}
-                style={estiloCampo}
-              />
-            </View>
-          )}
-          <SeletorData
-            valor={data}
-            aoMudar={setData}
-            rotulo={parceladaAtiva ? "Data 1º pagamento" : undefined}
-          />
-          {/* Categoria e Cartão lado a lado; sozinho, cada um ocupa a linha toda. A despesa do
-              veículo não escolhe categoria: é sempre «Veículo» (como na web). */}
-          {(() => {
-            const categoriaEl = !ehVeiculo ? (
-              <SeletorCategoria
-                rotulo={ehReceita ? "Fonte" : "Categoria"}
-                valor={etiqueta}
-                opcoes={opcoes}
-                aoMudar={setEtiqueta}
-                aviso={
-                  ehReceita
-                    ? "Nenhuma fonte ainda — crie em Definições."
-                    : "Nenhuma categoria ainda — crie em Definições."
-                }
-              />
-            ) : null;
-            const cartaoEl =
-              cfg.contasCartoes.length > 0 ? (
-                <Seletor
-                  rotulo="Cartão"
-                  valor={conta}
-                  opcoes={cfg.contasCartoes}
-                  aoMudar={setConta}
-                  rotuloOpcao={(c) => nomeAtualDoMetodo(cfg, c)}
+          {ehVeiculo || (emEdicao && editando) ? (
+            <View style={{ gap: espaco.bloco }}>
+              {ehVeiculo ? (
+                <Segmentado
+                  rotulo="Lançamento do veículo"
+                  opcoes={[
+                    { valor: "carga", rotulo: rotuloAbastecimento(cfg.tipoVeiculo) },
+                    { valor: "despesaVeiculo", rotulo: "Despesa" },
+                  ]}
+                  valor={ehCarga ? "carga" : "despesaVeiculo"}
+                  aoMudar={escolherDoVeiculo}
                 />
-              ) : null;
-            if (categoriaEl && cartaoEl) {
-              return (
-                <View style={{ flexDirection: "row", gap: espaco.bloco }}>
-                  {categoriaEl}
-                  {cartaoEl}
-                </View>
-              );
-            }
-            const so = categoriaEl ?? cartaoEl;
-            return so ? <Fixo>{so}</Fixo> : null;
-          })()}
+              ) : null}
+              {ehCarga ? (
+                <Fixo>
+                  <Seletor
+                    rotulo="Local"
+                    valor={local}
+                    opcoes={locaisPorUso}
+                    aoMudar={mudarLocal}
+                    aviso="Ainda não há locais guardados — adicione um no Veículo, em Carregamentos (por agora, na versão web)."
+                  />
+                </Fixo>
+              ) : null}
+              {/* Só um veículo híbrido pergunta: elétrico e combustão têm uma só dimensão. */}
+              {ehCarga && cfg.tipoVeiculo === "hibrido" ? (
+                <Segmentado
+                  rotulo="Elétrico ou combustível"
+                  opcoes={DIMENSOES}
+                  valor={dimensaoCarga}
+                  aoMudar={setDimensaoCarga}
+                />
+              ) : null}
+              {ehCarga ? (
+                <Segmentado
+                  rotulo="Como informar o custo"
+                  estilo="pilulas"
+                  opcoes={[
+                    { valor: "total", rotulo: "Custo total" },
+                    { valor: "unidade", rotulo: `${simbolo}/${eletrico ? "kWh" : "litro"}` },
+                  ]}
+                  valor={modoCusto}
+                  aoMudar={setModoCusto}
+                />
+              ) : null}
+              {/* Classificar mal receita ou despesa é o engano mais comum: na edição dá para trocar. */}
+              {emEdicao && editando ? (
+                <Segmentado
+                  rotulo="Receita ou despesa"
+                  opcoes={LADOS}
+                  valor={lado === "receita" ? "receita" : "despesa"}
+                  aoMudar={(novo) => {
+                    if (novo === lado) return;
+                    setLadoTrocado(novo === tipoAtual ? null : novo);
+                    // Fonte de receita e categoria de despesa são listas diferentes: a escolha
+                    // antiga não se traduz.
+                    setEtiqueta("");
+                  }}
+                />
+              ) : null}
+            </View>
+          ) : null}
+          {/* Bloco 1: o valor e a descrição. */}
+          <View style={{ gap: espaco.medio }}>
+            <CampoValorDestaque
+              rotulo={
+                parceladaAtiva
+                  ? modoValor === "parcela"
+                    ? "Valor da parcela"
+                    : "Valor total"
+                  : campoPorUnidade
+                    ? `Preço por ${eletrico ? "kWh" : "litro"} (${simbolo})`
+                    : undefined
+              }
+              valor={valorDoCampo}
+              aoMudar={mudarValor}
+              tom={ehReceita ? "receita" : undefined}
+              disabled={salvando}
+            />
+            {ehCarga ? (
+              <View style={{ gap: espaco.rotulo }}>
+                <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                  Recarga da frota
+                </Text>
+                <Segmentado
+                  rotulo="Recarga da frota"
+                  estilo="pilulas"
+                  opcoes={SIM_NAO}
+                  valor={frota ? "sim" : "nao"}
+                  aoMudar={(v) => setFrota(v === "sim")}
+                />
+              </View>
+            ) : null}
+            {!ehCarga ? (
+              <View style={{ gap: espaco.rotulo }}>
+                <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Descrição</Text>
+                <TextInput
+                  accessibilityLabel="Descrição"
+                  value={descricao}
+                  onChangeText={setDescricao}
+                  editable={!salvando}
+                  maxLength={120}
+                  returnKeyType="done"
+                  placeholderTextColor={tema.textoSuave}
+                  style={estiloCampo}
+                />
+              </View>
+            ) : (
+              <View style={{ gap: espaco.rotulo }}>
+                <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                  {eletrico ? "kWh" : "Litros"}
+                </Text>
+                <TextInput
+                  accessibilityLabel={eletrico ? "kWh" : "Litros"}
+                  value={quantidade}
+                  onChangeText={mudarQuantidade}
+                  editable={!salvando}
+                  keyboardType="decimal-pad"
+                  placeholderTextColor={tema.textoSuave}
+                  style={estiloCampo}
+                />
+              </View>
+            )}
+          </View>
+          {/* Bloco 2: data, categoria e cartão num só cartão. */}
+          <View
+            style={{
+              borderWidth: 1,
+              borderColor: tema.contorno,
+              borderRadius: raio.cartao,
+              paddingHorizontal: espaco.medio,
+            }}
+          >
+            {linhasDoCartao.map((linha, i) => (
+              <View
+                key={linha.key}
+                style={{
+                  paddingVertical: espaco.bloco,
+                  ...(i === 0 ? null : { borderTopWidth: 1, borderTopColor: tema.separador }),
+                }}
+              >
+                {linha}
+              </View>
+            ))}
+          </View>
           {/* Reembolso e compra parcelada: só quem toca entra nesses modos. */}
           {lado === "despesa" ? (
             <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: espaco.margem }}>
