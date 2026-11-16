@@ -1,10 +1,11 @@
 import { createElement } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { alvo, raio, useTema } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
 import { ICONES_CATEGORIA } from "./iconesCategoria";
 import { nomeDoIcone } from "./nomesAcessiveis";
+import Toque from "./Toque";
 
 /** Grelha de ícones numa folha (porte de `src/components/SeletorIcone.tsx`): os ícones de
  *  `ICONES_CATEGORIA` (os mesmos ids da web) e o botão «Sem ícone», que devolve `null`. Rola, porque
@@ -34,7 +35,8 @@ export default function SeletorIcone({
           {ICONES_CATEGORIA.map(({ id, Icone }) => {
             const ativo = id === valor;
             return (
-              <Pressable
+              <Toque
+                resposta="encolher"
                 key={id}
                 accessibilityRole="button"
                 accessibilityLabel={nomeDoIcone(id)}
@@ -64,7 +66,7 @@ export default function SeletorIcone({
                     color: ativo ? tema.destaqueTexto : tema.texto,
                   })}
                 </View>
-              </Pressable>
+              </Toque>
             );
           })}
         </View>

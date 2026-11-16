@@ -4,7 +4,7 @@
 // ainda ter de abrir o grupo seria um passo a mais. As linhas só mudam de grupo quando a pessoa
 // acaba de mexer nelas (`statusDe` pode vir «congelado»; ver `EcraImportar`).
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { ChevronDown, ChevronRight } from "lucide-react-native";
 import {
   GRUPOS,
@@ -20,6 +20,7 @@ import Botao from "../componentes/Botao";
 import { ITENS_POR_PAGINA, itensVisiveis } from "../componentes/ListaLancamentos";
 import { alvo, espaco, letra, useTema } from "../tema";
 import LinhaDoExtrato from "./LinhaDoExtrato";
+import Toque from "../componentes/Toque";
 
 export default function ListaDoExtrato({
   linhas,
@@ -78,7 +79,8 @@ export default function ListaDoExtrato({
         const Seta = aberto ? ChevronDown : ChevronRight;
         return (
           <View key={g.id} style={{ gap: espaco.medio }}>
-            <Pressable
+            <Toque
+              resposta="fundo"
               accessibilityRole="button"
               accessibilityLabel={`${g.rotulo}, ${plural(g.linhas.length, "linha", "linhas")}`}
               accessibilityState={{ expanded: aberto }}
@@ -97,7 +99,7 @@ export default function ListaDoExtrato({
               <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                 {plural(g.linhas.length, "linha", "linhas")}
               </Text>
-            </Pressable>
+            </Toque>
             {aberto ? (
               <>
                 <View

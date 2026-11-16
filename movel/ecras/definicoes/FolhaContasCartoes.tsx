@@ -33,6 +33,7 @@ import {
 import { renomearConta, type CampoDiaFatura } from "../../registo/registarContas";
 import { alvo, espaco, letra, raio, useTema } from "../../tema";
 import FolhaRegistarMetodo, { OPCOES_TIPO_CONTA } from "./FolhaRegistarMetodo";
+import Toque from "../../componentes/Toque";
 
 /** Um dia da fatura: o texto fica no campo enquanto se escreve e grava-se ao sair dele. Vazio apaga
  *  o dia. Numa recusa, ou com a trava ocupada, o campo volta ao valor da conta. */
@@ -124,7 +125,8 @@ function LinhaConta({
   const credito = metodo?.tipo === "credito";
   return (
     <View style={{ borderRadius: raio.pequeno, backgroundColor: tema.superficie2 }}>
-      <Pressable
+      <Toque
+        resposta="fundo"
         accessibilityRole="button"
         accessibilityLabel={`Ações de ${nome}`}
         accessibilityHint="Abre as ações"
@@ -145,7 +147,7 @@ function LinhaConta({
           </Text>
         </View>
         <MoreHorizontal size={16} color={tema.textoSuave} />
-      </Pressable>
+      </Toque>
       {/* Só o cartão de crédito tem fatura. */}
       {credito ? (
         <View

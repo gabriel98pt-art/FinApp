@@ -1,8 +1,9 @@
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { rotuloDaSemana, type Semana } from "@partilhado/utils/datas-e-semanas/semanas";
 import { alvo, espaco, letra, raio, useTema } from "../tema";
 import Segmentado from "./Segmentado";
+import Toque from "./Toque";
 
 export type Visao = "mes" | "semana";
 
@@ -28,7 +29,8 @@ export function SeletorSemana({
   const seta = (sentido: -1 | 1, rotulo: string, desligada: boolean) => {
     const Icone = sentido === -1 ? ChevronLeft : ChevronRight;
     return (
-      <Pressable
+      <Toque
+        resposta="encolher"
         accessibilityRole="button"
         accessibilityLabel={rotulo}
         accessibilityState={{ disabled: desligada }}
@@ -37,7 +39,7 @@ export function SeletorSemana({
         style={{ width: alvo, height: alvo, alignItems: "center", justifyContent: "center" }}
       >
         <Icone size={18} color={tema.textoSuave} style={{ opacity: desligada ? 0.35 : 1 }} />
-      </Pressable>
+      </Toque>
     );
   };
   return (

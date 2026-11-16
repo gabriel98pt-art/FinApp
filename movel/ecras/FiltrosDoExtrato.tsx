@@ -1,11 +1,12 @@
 // Os quatro contadores do topo da revisão («N revisar · N duplicatas · N novos · N prontos»), que
 // também filtram a lista (porte de `ImportacaoFiltros`). Cada um liga e desliga; escolher o que já
 // está escolhido volta a mostrar tudo. Desativado quando é 0. Um filtro abre o grupo que mostra.
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { SEGMENTOS, type StatusLinha } from "@partilhado/pages/importar/agrupamento";
 import type { FiltroImportacao } from "@partilhado/pages/importar/rotulos";
 import { numeros } from "../componentes/base";
 import { alvo, espaco, letra, raio, useTema, type Tema } from "../tema";
+import Toque from "../componentes/Toque";
 
 /** A cor do ponto de cada estado: a mesma ideia da web (atenção, duplicata, novo, pronto). */
 const corDoPonto = (tema: Tema): Record<StatusLinha, string> => ({
@@ -37,7 +38,8 @@ export default function FiltrosDoExtrato({
         const ativo = filtro === g.id;
         const texto = `${n} ${g.rotulo(n)}`;
         return (
-          <Pressable
+          <Toque
+            resposta="encolher"
             key={g.id}
             accessibilityRole="button"
             accessibilityState={{ selected: ativo, disabled: n === 0 && !ativo }}
@@ -65,7 +67,7 @@ export default function FiltrosDoExtrato({
             >
               {texto}
             </Text>
-          </Pressable>
+          </Toque>
         );
       })}
     </View>

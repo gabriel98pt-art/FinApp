@@ -2,7 +2,7 @@
 // sub-páginas), o seletor de mês ao centro nos ecrãs que navegam por mês, e o sino à direita. O
 // olho do modo discreto ainda não está montado aqui: o modo discreto liga-se e desliga-se em
 // Definições › Geral (P9a, grava a configuração) e já se respeita nos valores.
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { ChevronLeft } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
@@ -12,6 +12,7 @@ import BotaoPerfil from "./BotaoPerfil";
 import SeletorMes from "./SeletorMes";
 import SinoNotificacoes from "./SinoNotificacoes";
 import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
+import Toque from "./Toque";
 
 /** Altura do cabeçalho abaixo da zona segura (`--cabecalho-alt`: 44). */
 export const ALTURA_CABECALHO = 44;
@@ -45,7 +46,8 @@ export default function CabecalhoApp({
       {/* Três colunas: as pontas dividem o que sobra, e o meio fica no meio. */}
       <View style={{ flex: 1, flexDirection: "row", alignItems: "center" }}>
         {subpagina ? (
-          <Pressable
+          <Toque
+            resposta="encolher"
             accessibilityRole="button"
             accessibilityLabel="Voltar"
             onPress={aoVoltar}
@@ -59,7 +61,7 @@ export default function CabecalhoApp({
             >
               Voltar
             </Text>
-          </Pressable>
+          </Toque>
         ) : (
           <BotaoPerfil />
         )}

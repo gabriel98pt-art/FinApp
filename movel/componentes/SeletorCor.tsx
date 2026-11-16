@@ -1,4 +1,4 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { Check } from "lucide-react-native";
 import { CONTRASTE_MINIMO_COR_APP, CORES_GRELHA } from "@partilhado/utils/dados/montarDefinicoes";
 import { corDoIconeSobre, razaoContraste } from "@partilhado/utils/interface/categoriaVisual";
@@ -7,6 +7,7 @@ import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
 import { nomeDaCor } from "./nomesAcessiveis";
 import { useLetraGrande } from "./useLetraGrande";
+import Toque from "./Toque";
 
 /** Diâmetro da cor e do anel que marca a ativa; a célula (1/6 da largura) tem sempre mais de 44. */
 const COR = 34;
@@ -63,7 +64,8 @@ export default function SeletorCor({
               !!corDeFundo &&
               corDeFundo.some((f) => razaoContraste(c, f) < CONTRASTE_MINIMO_COR_APP);
             return (
-              <Pressable
+              <Toque
+                resposta="encolher"
                 key={c}
                 accessibilityRole="button"
                 accessibilityLabel={
@@ -135,7 +137,7 @@ export default function SeletorCor({
                     />
                   )}
                 </View>
-              </Pressable>
+              </Toque>
             );
           })}
         </View>

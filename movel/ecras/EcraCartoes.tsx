@@ -10,7 +10,7 @@
 // um alerta por cima de uma folha a sair. Por baixo da lista, as abas Transações e Parcelas e, no fim,
 // as transferências entre contas (P5e): criar, editar e apagar, também a partir do detalhe do extrato.
 import { useMemo, useRef, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { ChevronDown, ChevronUp, CreditCard, Landmark, Upload, X } from "lucide-react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCartoesVistaStore } from "@partilhado/stores/cartoesVistaStore";
@@ -76,6 +76,7 @@ import {
 import SecaoParcelas from "./SecaoParcelas";
 import SecaoTransacoes from "./SecaoTransacoes";
 import SecaoTransferencias from "./SecaoTransferencias";
+import Toque from "../componentes/Toque";
 
 type Aba = "transacoes" | "parcelas";
 const ABAS = [
@@ -139,7 +140,8 @@ function LinhaDaLista({
   const estado = linha.estado === "Pago" ? "pago" : "a pagar";
   const Icone = credito ? CreditCard : Landmark;
   return (
-    <Pressable
+    <Toque
+      resposta="fundo"
       onPress={aoAbrir}
       accessibilityRole="button"
       accessibilityLabel={`${linha.nome}, ${sub}, ${discreto ? "valor oculto" : valor}${credito ? `, ${estado}` : ""}`}
@@ -207,7 +209,7 @@ function LinhaDaLista({
           )}
         </View>
       </View>
-    </Pressable>
+    </Toque>
   );
 }
 

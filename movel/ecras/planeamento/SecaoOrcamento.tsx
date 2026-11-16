@@ -5,7 +5,7 @@
 // tetos» abre a folha do total, o «+» ao lado do título abre a de definir um teto e tocar numa
 // linha abre a de editar (como a web). Quem grava são as folhas (`FolhaTeto`, `FolhaTotal`).
 import { useMemo, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { Plus } from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore } from "@partilhado/stores/lancamentosStore";
@@ -35,6 +35,7 @@ import { formatadoresDaAnalise } from "../analise/formatadores";
 import FolhaTeto from "./FolhaTeto";
 import FolhaTotal from "./FolhaTotal";
 import TextoDinheiro from "./TextoDinheiro";
+import Toque from "../../componentes/Toque";
 
 export default function SecaoOrcamento() {
   const tema = useTema();
@@ -133,7 +134,8 @@ export default function SecaoOrcamento() {
                   ? { fundo: tema.suaveVermelho, cor: tema.vermelho }
                   : { fundo: tema.suaveAmarelo, cor: tema.amarelo };
               return (
-                <Pressable
+                <Toque
+                  resposta="fundo"
                   key={s.categoria}
                   testID="linha-orcamento"
                   accessibilityRole="button"
@@ -230,7 +232,7 @@ export default function SecaoOrcamento() {
                       </View>
                     )}
                   </View>
-                </Pressable>
+                </Toque>
               );
             })}
           </View>

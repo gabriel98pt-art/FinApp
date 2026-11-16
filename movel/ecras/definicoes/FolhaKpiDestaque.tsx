@@ -2,7 +2,7 @@
 // qual KPI o quadro de resumo mostra grande. Cada página é um radiogrupo de pílulas (alvo de 44);
 // a escolha de quem nunca escolheu é a de `chaveEmDestaque` (a antiga `kpisMobile` ou o 1.º).
 // A CHAVE guardada é o `rotulo` de `KPIS_POR_PAGINA`; o texto da pílula é `textos[chave]` ou a chave.
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { KPIS_POR_PAGINA, type KpisDaPagina } from "@partilhado/constants/kpis";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { chaveEmDestaque } from "@partilhado/utils/planeamento/kpis";
@@ -10,6 +10,7 @@ import BottomSheet from "../../componentes/BottomSheet";
 import { alvo, espaco, letra, raio, useTema } from "../../tema";
 import { escolherDestaque } from "../../registo/registarPersonalizacao";
 import { useAlteracao } from "./useAlteracao";
+import Toque from "../../componentes/Toque";
 
 /** Uma página: o nome e as pílulas. Um pedido de cada vez POR PÁGINA (as pílulas dela desligam). */
 function GrupoDestaque({ pagina }: { pagina: KpisDaPagina }) {
@@ -31,7 +32,8 @@ function GrupoDestaque({ pagina }: { pagina: KpisDaPagina }) {
           const ativo = atual === chave;
           const texto = pagina.textos?.[chave] ?? chave;
           return (
-            <Pressable
+            <Toque
+              resposta="encolher"
               key={chave}
               accessibilityRole="radio"
               accessibilityLabel={texto}
@@ -56,7 +58,7 @@ function GrupoDestaque({ pagina }: { pagina: KpisDaPagina }) {
               >
                 {texto}
               </Text>
-            </Pressable>
+            </Toque>
           );
         })}
       </View>

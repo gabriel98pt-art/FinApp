@@ -5,7 +5,6 @@
 // pergunta ou a folha quando ela sai de vez (`pendente` + `aoFicarFechada`). Antes de sair avisa
 // se há registos por enviar: ficam guardados e seguem quando voltar a entrar nesta conta.
 import { useRef, useState } from "react";
-import { Pressable } from "react-native";
 import { mensagemDeErroAuth, sair } from "@partilhado/services/authService";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -17,6 +16,7 @@ import FolhaSenha from "../ecras/conta/FolhaSenha";
 import { alvo } from "../tema";
 import Avatar from "./Avatar";
 import { confirmarAcao } from "./ConfirmarAcao";
+import Toque from "./Toque";
 
 /** A pergunta de «Sair». Com pacotes por enviar avisa que ficam guardados no telemóvel. */
 export function perguntaDeSair(pendentes: number): string {
@@ -48,14 +48,15 @@ export default function BotaoPerfil() {
 
   return (
     <>
-      <Pressable
+      <Toque
+        resposta="encolher"
         accessibilityRole="button"
         accessibilityLabel={nome ? `Perfil de ${nome}` : "Perfil"}
         onPress={() => setAberta(true)}
         style={{ width: alvo, height: alvo, justifyContent: "center" }}
       >
         <Avatar foto={foto} nome={nome} email={email} tamanho={32} />
-      </Pressable>
+      </Toque>
 
       <FolhaConta
         aberta={aberta}

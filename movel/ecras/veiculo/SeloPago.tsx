@@ -1,6 +1,7 @@
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { Check, Clock } from "lucide-react-native";
 import { alvo, espaco, letra, raio, useTema } from "../../tema";
+import Toque from "../../componentes/Toque";
 
 /** O selo Pago ou A pagar de uma fixa. Sem `aoTocar` só mostra o estado (a fixa em débito
  *  automático paga sozinha). Com `aoTocar` (P8c) é o botão que marca ou desmarca como paga: 44 de
@@ -41,7 +42,8 @@ export default function SeloPago({
   );
   if (!aoTocar) return selo;
   return (
-    <Pressable
+    <Toque
+      resposta="encolher"
       accessibilityRole="button"
       accessibilityLabel={nomeLido}
       accessibilityState={{ selected: paga, disabled: desativado }}
@@ -56,6 +58,6 @@ export default function SeloPago({
       }}
     >
       {selo}
-    </Pressable>
+    </Toque>
   );
 }

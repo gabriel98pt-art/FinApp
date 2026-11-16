@@ -4,12 +4,13 @@
 // decide e grava são `registo/acoesVeiculo.ts` e `registo/registarVeiculo.ts`; aqui só se mostra e
 // se pede. O campo só se esvazia quando o pedido seguiu: numa recusa o texto fica para corrigir.
 import { useRef, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react-native";
 import Botao from "../../componentes/Botao";
 import MenuAcoesItem from "../../componentes/MenuAcoesItem";
 import { alvo, espaco, letra, raio, useTema } from "../../tema";
 import CampoTexto from "../../componentes/CampoTexto";
+import Toque from "../../componentes/Toque";
 
 /** Uma pílula de local: o nome e as reticências, tudo um botão de 44 que abre o menu. */
 function PilulaLocal({
@@ -25,7 +26,8 @@ function PilulaLocal({
   const [menuAberto, setMenuAberto] = useState(false);
   return (
     <>
-      <Pressable
+      <Toque
+        resposta="fundo"
         accessibilityRole="button"
         accessibilityLabel={`Ações de ${nome}`}
         accessibilityHint="Abre as ações"
@@ -43,7 +45,7 @@ function PilulaLocal({
       >
         <Text style={{ color: tema.texto, fontSize: letra.corpo }}>{nome}</Text>
         <MoreHorizontal size={16} color={tema.textoSuave} />
-      </Pressable>
+      </Toque>
       <MenuAcoesItem
         aberta={menuAberto}
         aoFechar={() => setMenuAberto(false)}

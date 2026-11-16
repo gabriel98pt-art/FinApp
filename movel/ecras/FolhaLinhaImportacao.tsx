@@ -36,6 +36,7 @@ import { ICONE_DECISAO } from "./iconesImportacao";
 import type { OpcoesImportacao } from "./opcoesImportacao";
 import { pendenciasNativas } from "./textosImportacao";
 import type { Pendencia } from "@partilhado/pages/importar/agrupamento";
+import Toque from "../componentes/Toque";
 
 const AVISO_CONTAS = "Nenhuma conta guardada — as contas vêm de Definições.";
 const dataLonga = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
@@ -378,7 +379,8 @@ export default function FolhaLinhaImportacao({
             <Text style={{ color: tema.texto, fontSize: letra.corpo }}>
               {`O outro lado desta transferência já pode estar registado como "${existente(l.outraPonta.correspondencia)}" — ${l.outraPonta.motivos.join(", ")}. Se for a mesma, desmarque esta linha para não contar o dinheiro duas vezes.`}
             </Text>
-            <Pressable
+            <Toque
+              resposta="encolher"
               accessibilityRole="button"
               accessibilityState={{ expanded: outraPontaAberta }}
               onPress={() => setOutraPontaAberta((a) => !a)}
@@ -387,7 +389,7 @@ export default function FolhaLinhaImportacao({
               <Text style={{ color: tema.destaqueTexto, fontSize: letra.corpo, fontWeight: "600" }}>
                 {outraPontaAberta ? "Ocultar detalhes" : "Ver detalhes"}
               </Text>
-            </Pressable>
+            </Toque>
             {outraPontaAberta ? (
               <View style={{ gap: 2 }}>
                 <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>

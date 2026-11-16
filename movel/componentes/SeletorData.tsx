@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import type { IsoDate } from "@partilhado/types";
@@ -15,6 +15,7 @@ import {
 import { alvo, espaco, letra, raio, useTema } from "../tema";
 import BottomSheet from "./BottomSheet";
 import { useLetraGrande } from "./useLetraGrande";
+import Toque from "./Toque";
 
 /** Uma de 7 colunas. Um pouco abaixo de 100/7 %: com o valor exato, o arredondamento faz a
  *  7.ª célula não caber e a linha parte-se em 6. */
@@ -62,7 +63,8 @@ export default function SeletorData({
 
   function atalho(texto: string, ativo: boolean, aoTocar: () => void, icone?: boolean) {
     return (
-      <Pressable
+      <Toque
+        resposta="encolher"
         accessibilityRole="button"
         accessibilityState={{ selected: ativo }}
         onPress={aoTocar}
@@ -96,7 +98,7 @@ export default function SeletorData({
         >
           {texto}
         </Text>
-      </Pressable>
+      </Toque>
     );
   }
 
@@ -180,7 +182,8 @@ export default function SeletorData({
               const escolhido = data === valor;
               return (
                 <View key={data} style={{ width: COLUNA, padding: 2 }}>
-                  <Pressable
+                  <Toque
+                    resposta="encolher"
                     accessibilityRole="button"
                     accessibilityLabel={rotuloDiaCompleto(data)}
                     accessibilityState={{ selected: escolhido }}
@@ -216,7 +219,7 @@ export default function SeletorData({
                     >
                       {Number(data.slice(8, 10))}
                     </Text>
-                  </Pressable>
+                  </Toque>
                 </View>
               );
             })}
@@ -239,7 +242,8 @@ function SetaMes({
   const tema = useTema();
   const Seta = sentido === -1 ? ChevronLeft : ChevronRight;
   return (
-    <Pressable
+    <Toque
+      resposta="encolher"
       accessibilityRole="button"
       accessibilityLabel={rotulo}
       onPress={aoTocar}
@@ -253,6 +257,6 @@ function SetaMes({
       }}
     >
       <Seta size={18} color={tema.texto} />
-    </Pressable>
+    </Toque>
   );
 }

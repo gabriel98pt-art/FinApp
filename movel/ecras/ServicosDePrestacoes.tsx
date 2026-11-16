@@ -4,7 +4,7 @@
 // e apagar passam pela configuração (a lista grava-se inteira); as parcelas já criadas guardam o
 // nome, por isso apagar um serviço não as muda.
 import { useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 import { X } from "lucide-react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -15,6 +15,7 @@ import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import { MSG_SEM_SESSAO } from "../registo/registarLancamento";
 import { apagarServico, registarServico } from "../registo/registarParcelas";
 import { alvo, espaco, letra, peso, raio, useTema } from "../tema";
+import Toque from "../componentes/Toque";
 
 export default function ServicosDePrestacoes() {
   const tema = useTema();
@@ -83,7 +84,8 @@ export default function ServicosDePrestacoes() {
               <Text style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}>
                 {s}
               </Text>
-              <Pressable
+              <Toque
+                resposta="encolher"
                 accessibilityRole="button"
                 accessibilityLabel={`Apagar ${s}`}
                 onPress={() => void apagar(s)}
@@ -95,7 +97,7 @@ export default function ServicosDePrestacoes() {
                 }}
               >
                 <X size={16} color={tema.textoSuave} />
-              </Pressable>
+              </Toque>
             </View>
           ))}
         </View>

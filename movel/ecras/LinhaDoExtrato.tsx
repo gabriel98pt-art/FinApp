@@ -3,7 +3,7 @@
 // linha. Uma linha de fora fica mais apagada (cor suave do tema). Com o rascunho selado (a
 // importação já foi pedida) a linha é só de leitura: sem caixa e sem folha.
 import { memo } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { Check } from "lucide-react-native";
 import type { StatusLinha } from "@partilhado/pages/importar/agrupamento";
 import type { Currency, LinhaAnalisada } from "@partilhado/types";
@@ -13,6 +13,7 @@ import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import { useLetraGrande } from "../componentes/useLetraGrande";
 import { alvo, espaco, letra, peso, raio, useTema } from "../tema";
 import { detalheDaLinha, ROTULO_ESTADO, sugestaoDaLinha } from "./textosImportacao";
+import Toque from "../componentes/Toque";
 
 const dataCurta = (data: string) => `${data.slice(8, 10)}/${data.slice(5, 7)}`;
 
@@ -109,7 +110,8 @@ function LinhaDoExtrato({
       }}
     >
       {somenteLeitura ? null : (
-        <Pressable
+        <Toque
+          resposta="encolher"
           accessibilityRole="checkbox"
           accessibilityLabel={`Importar ${l.descricao}`}
           accessibilityState={{ checked: marcada }}
@@ -130,14 +132,15 @@ function LinhaDoExtrato({
           >
             {marcada ? <Check size={16} color={tema.sobreBotao} strokeWidth={3} /> : null}
           </View>
-        </Pressable>
+        </Toque>
       )}
       {somenteLeitura ? (
         <View accessible accessibilityLabel={rotulo} style={{ flex: 1 }}>
           {corpo}
         </View>
       ) : (
-        <Pressable
+        <Toque
+          resposta="fundo"
           accessibilityRole="button"
           accessibilityLabel={rotulo}
           accessibilityHint="Abre a edição da linha"
@@ -145,7 +148,7 @@ function LinhaDoExtrato({
           style={{ flex: 1 }}
         >
           {corpo}
-        </Pressable>
+        </Toque>
       )}
     </View>
   );

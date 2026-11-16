@@ -1,7 +1,8 @@
-import { Pressable, Switch, Text, View } from "react-native";
+import { Switch, Text, View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
 import { altura, espaco, letra, raio, useTema } from "../tema";
 import { vibrarSelecao } from "./vibrar";
+import Toque from "./Toque";
 
 /** Linha de Definições com um interruptor (porte de `SettingsSwitchRow`). Usa o `Switch` do React
  *  Native, que serve iOS e Android. A linha toda é o alvo de toque (≥ 44, como na web, em que o
@@ -27,7 +28,8 @@ export default function LinhaInterruptor({
 }) {
   const tema = useTema();
   return (
-    <Pressable
+    <Toque
+      resposta="fundo"
       accessibilityRole="switch"
       accessibilityLabel={titulo}
       accessibilityState={{ checked: ligado, disabled: desativado }}
@@ -74,6 +76,6 @@ export default function LinhaInterruptor({
           ios_backgroundColor={tema.superficie3}
         />
       </View>
-    </Pressable>
+    </Toque>
   );
 }

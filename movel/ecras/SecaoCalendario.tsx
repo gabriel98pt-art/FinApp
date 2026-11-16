@@ -2,7 +2,7 @@
 // `resumoDoCalendario` (a mesma conta da web): fixas, parcelas e faturas por vencer mais os
 // eventos manuais. Registar e apagar eventos chegam na P4: aqui o dia só mostra o que há.
 import { useMemo, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { CalendarDays } from "lucide-react-native";
 import { useDadosFatura } from "@partilhado/hooks/useDadosFatura";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -24,6 +24,7 @@ import EstadoVazio from "../componentes/EstadoVazio";
 import { Kpis } from "../componentes/QuadroResumo";
 import { useLetraGrande } from "../componentes/useLetraGrande";
 import { espaco, letra, raio, useTema, type Tema } from "../tema";
+import Toque from "../componentes/Toque";
 
 /** A cor de cada tipo de compromisso (as da web: roxo, vermelho e acento). */
 function corDoTipo(tema: Tema, tipo: TipoVencimento): string {
@@ -177,7 +178,8 @@ export default function SecaoCalendario() {
                 const tipos = [...new Set(doDia.map((v) => v.tipo))];
                 const ehHoje = data === hoje;
                 return (
-                  <Pressable
+                  <Toque
+                    resposta="encolher"
                     key={data}
                     onPress={() => setDia(data)}
                     accessibilityRole="button"
@@ -239,7 +241,7 @@ export default function SecaoCalendario() {
                         <Ponto key={t} cor={ehHoje ? tema.fundo : corDoTipo(tema, t)} />
                       ))}
                     </View>
-                  </Pressable>
+                  </Toque>
                 );
               })}
             </View>

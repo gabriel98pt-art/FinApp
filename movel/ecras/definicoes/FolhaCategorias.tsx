@@ -9,7 +9,7 @@
 // pequenos; o campo das fontes diz «Nova fonte…»; criar recusa `. # $ [ ] /`; apagar o último
 // recusa; criar, apagar e renomear só com rede. O ícone e a cor vão pela caixa de saída.
 import { useRef, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { MoreHorizontal, Palette, Pencil, Shapes, Trash2 } from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { corDaCategoriaVisual } from "@partilhado/utils/interface/categoriaVisual";
@@ -31,6 +31,7 @@ import {
 } from "../../registo/registarCategorias";
 import { alvo, espaco, letra, raio, useTema } from "../../tema";
 import { useAlteracao } from "./useAlteracao";
+import Toque from "../../componentes/Toque";
 
 /** O item escolhido para uma folha e se ela está aberta. Fechar guarda o nome: o título não salta
  *  para o genérico enquanto a folha ainda sai. */
@@ -61,7 +62,8 @@ function LinhaItem({
   const [menuAberto, setMenuAberto] = useState(false);
   return (
     <>
-      <Pressable
+      <Toque
+        resposta="fundo"
         accessibilityRole="button"
         accessibilityLabel={`Ações de ${nome}`}
         accessibilityHint="Abre as ações"
@@ -80,7 +82,7 @@ function LinhaItem({
         <CategoriaBolha categoria={nome} />
         <Text style={{ flex: 1, color: tema.texto, fontSize: letra.titulo }}>{nome}</Text>
         <MoreHorizontal size={16} color={tema.textoSuave} />
-      </Pressable>
+      </Toque>
       <MenuAcoesItem
         aberta={menuAberto}
         aoFechar={() => setMenuAberto(false)}
