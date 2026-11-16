@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { Check, ChevronDown } from "lucide-react-native";
 import { espaco, letra, raio, useTema } from "../tema";
 import BottomSheet from "./BottomSheet";
+import Toque from "./Toque";
 
 /** Acima disto a lista já não cabe numa folha que só ajusta a altura (essa não rola). */
 export const OPCOES_PARA_FOLHA_GRANDE = 8;
@@ -63,13 +64,14 @@ export default function Seletor({
   function opcao(v: string, nome: string, icone: ReactNode) {
     const ativa = v === valor;
     return (
-      <Pressable
+      <Toque
+        resposta="fundo"
         key={v || "__vazio"}
         accessibilityRole="button"
         accessibilityLabel={nome}
         accessibilityState={{ selected: ativa }}
         onPress={() => escolher(v)}
-        style={({ pressed }) => ({
+        style={{
           minHeight: 44,
           flexDirection: "row",
           alignItems: "center",
@@ -77,8 +79,8 @@ export default function Seletor({
           paddingHorizontal: 12,
           paddingVertical: 7,
           borderRadius: raio.pequeno,
-          backgroundColor: ativa || pressed ? tema.superficie2 : "transparent",
-        })}
+          backgroundColor: ativa ? tema.superficie2 : "transparent",
+        }}
       >
         {icone}
         <Text
@@ -91,7 +93,7 @@ export default function Seletor({
           {nome}
         </Text>
         {ativa && <Check size={16} color={tema.destaqueTexto} />}
-      </Pressable>
+      </Toque>
     );
   }
 
@@ -102,7 +104,8 @@ export default function Seletor({
           {rotulo}
         </Text>
       )}
-      <Pressable
+      <Toque
+        resposta="encolher"
         accessibilityRole="button"
         // O rótulo diz de que campo é; sozinho o gatilho anunciaria só o valor.
         accessibilityLabel={
@@ -158,7 +161,7 @@ export default function Seletor({
           </Text>
         )}
         <ChevronDown size={16} color={tema.textoSuave} />
-      </Pressable>
+      </Toque>
 
       <BottomSheet
         aberta={aberta}

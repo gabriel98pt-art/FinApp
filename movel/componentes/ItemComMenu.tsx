@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { Pencil, Trash2 } from "lucide-react-native";
 import { letra, espaco, useTema } from "../tema";
 import { numeros } from "./base";
 import MenuAcoesItem, { type AcaoItem } from "./MenuAcoesItem";
 import { useLetraGrande } from "./useLetraGrande";
+import Toque from "./Toque";
 
 type PropsComuns = {
   nome: string;
@@ -125,7 +126,8 @@ export default function ItemComMenu(props: Props) {
         borderTopColor: tema.separador,
       }}
     >
-      <Pressable
+      <Toque
+        resposta="fundo"
         accessibilityRole="button"
         accessibilityLabel={rotulo}
         accessibilityHint="Abre as ações"
@@ -133,7 +135,7 @@ export default function ItemComMenu(props: Props) {
         style={estiloLinha}
       >
         {texto}
-      </Pressable>
+      </Toque>
       {extra}
       <MenuAcoesItem
         aberta={menuAberto}
