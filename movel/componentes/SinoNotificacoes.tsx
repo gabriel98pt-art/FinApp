@@ -13,7 +13,7 @@ import { numeros } from "./base";
 import BottomSheet from "./BottomSheet";
 import EstadoVazio from "./EstadoVazio";
 
-/** Para onde cada tipo leva (nomes de rotas de `app/(abas)/`) e o ícone na lista. */
+/** Para onde cada tipo leva (nomes de rotas de `app/(conta)/(abas)/`) e o ícone na lista. */
 export const POR_TIPO: Record<TipoNotificacao, { rota: string; Icone: typeof Bell }> = {
   parcela: { rota: "cartoes", Icone: Layers },
   fixa: { rota: "despesas", Icone: Repeat },

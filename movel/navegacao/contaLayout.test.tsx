@@ -1,0 +1,74 @@
+// O layout do grupo `(conta)`: sessão, espera pela conta e a Caixa de saída empurrada por cima das
+// abas. Fica aqui e não em `app/`, onde o expo-router trataria o ficheiro como uma rota.
+import { render } from "@testing-library/react-native";
+import { router as mockRouter } from "expo-router";
+import { useAuthStore } from "@partilhado/stores/authStore";
+import LayoutConta, { unstable_settings } from "../app/(conta)/_layout";
+
+const mockEcras: Record<string, { options?: Record<string, unknown> }> = {};
+const mockRedirect = jest.fn();
+let mockPronta = true;
+jest.mock("expo-router", () => {
+  const Stack = ({ children }: { children: unknown }) => children;
+  Stack.Screen = (p: { name: string; options?: Record<string, unknown> }) => {
+    mockEcras[p.name] = p;
+    return null;
+  };
+  return {
+    Stack,
+    Redirect: (p: unknown) => {
+      mockRedirect(p);
+      return null;
+    },
+    router: { canGoBack: jest.fn(), back: jest.fn(), replace: jest.fn() },
+  };
+});
+jest.mock("../sessao/syncEstado", () => ({ useContaPronta: () => mockPronta }));
+jest.mock("../componentes/TopoApp", () => (p: unknown) => {
+  mockTopo = p as typeof mockTopo;
+  return null;
+});
+let mockTopo: { rota: string; aoVoltar: () => void };
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  delete mockEcras.caixa;
+  mockPronta = true;
+  useAuthStore.setState({ status: "autenticado" });
+});
+
+describe("layout da conta", () => {
+  it("a caixa anima de lado, tem gesto e arranca a frio nas abas", async () => {
+    await render(<LayoutConta />);
+    const opcoes = mockEcras.caixa.options;
+    expect(opcoes?.animation).toBe("default");
+    expect(opcoes?.gestureEnabled).toBe(true);
+    expect(unstable_settings.anchor).toBe("(abas)");
+  });
+
+  it("sem sessão vai para o login", async () => {
+    useAuthStore.setState({ status: "deslogado" });
+    await render(<LayoutConta />);
+    expect(mockRedirect).toHaveBeenCalledWith({ href: "/login" });
+  });
+
+  it("espera pela conta pronta, sem mostrar a pilha nem redirecionar", async () => {
+    mockPronta = false;
+    useAuthStore.setState({ status: "deslogado" });
+    await render(<LayoutConta />);
+    expect(mockRedirect).not.toHaveBeenCalled();
+    expect(mockEcras.caixa).toBeUndefined();
+  });
+
+  it("«Voltar» recua com histórico e a frio vai para as Definições", async () => {
+    await render(<LayoutConta />);
+    const header = mockEcras.caixa.options?.header as () => unknown;
+    await render(header() as never);
+    jest.mocked(mockRouter.canGoBack).mockReturnValue(true);
+    mockTopo.aoVoltar();
+    expect(mockRouter.back).toHaveBeenCalled();
+    jest.mocked(mockRouter.canGoBack).mockReturnValue(false);
+    mockTopo.aoVoltar();
+    expect(mockRouter.replace).toHaveBeenCalledWith("/definicoes");
+  });
+});

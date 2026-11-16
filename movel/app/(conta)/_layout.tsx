@@ -1,0 +1,48 @@
+import { ActivityIndicator } from "react-native";
+import { Redirect, router, Stack } from "expo-router";
+import { useAuthStore } from "@partilhado/stores/authStore";
+import TopoApp from "../../componentes/TopoApp";
+import { irPara } from "../../navegacao/irPara";
+import { useContaPronta } from "../../sessao/syncEstado";
+import { useTema } from "../../tema";
+
+// Abertura a frio por link direto para /caixa: a pilha começa nas abas e a Caixa vai por cima.
+export const unstable_settings = { anchor: "(abas)" };
+
+/** «Voltar» da Caixa: com histórico recua; aberta a frio (link) não há para onde recuar e vai
+ *  para as Definições, de onde ela se abre. */
+function voltarDaCaixa(): void {
+  if (router.canGoBack()) router.back();
+  else router.replace("/definicoes");
+}
+
+/** A casca da app com sessão: sem sessão vai para o login; antes de a conta estar pronta
+ *  (espelhos verificados) não mostra nada dela. Dentro, as abas e, por cima delas, a Caixa de
+ *  saída, que desliza da direita e volta com o gesto da borda (a barra de abas fica por baixo). */
+export default function LayoutConta() {
+  const tema = useTema();
+  const status = useAuthStore((s) => s.status);
+  const pronta = useContaPronta();
+  if (!pronta) return <ActivityIndicator style={{ flex: 1 }} color={tema.destaque} />;
+  if (status === "deslogado") return <Redirect href="/login" />;
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: tema.fundo },
+      }}
+    >
+      <Stack.Screen name="(abas)" />
+      <Stack.Screen
+        name="caixa"
+        options={{
+          headerShown: true,
+          headerTransparent: true,
+          animation: "default",
+          gestureEnabled: true,
+          header: () => <TopoApp rota="caixa" irPara={irPara} aoVoltar={voltarDaCaixa} />,
+        }}
+      />
+    </Stack>
+  );
+}

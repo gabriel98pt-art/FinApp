@@ -21,7 +21,7 @@ export default function CabecalhoApp({
   aoVoltar,
   irPara,
 }: {
-  /** Nome da rota atual em `app/(abas)/`. */
+  /** Nome da rota atual em `app/(conta)/(abas)/`. */
   rota: string;
   aoVoltar: () => void;
   irPara: (rota: string) => void;

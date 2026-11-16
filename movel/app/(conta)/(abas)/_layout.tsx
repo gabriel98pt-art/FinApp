@@ -1,22 +1,14 @@
-import { ActivityIndicator } from "react-native";
-import { Redirect, Tabs } from "expo-router";
-import { useAuthStore } from "@partilhado/stores/authStore";
-import { BarraAbas } from "../../componentes/BarraAbas";
-import TopoApp from "../../componentes/TopoApp";
-import { ORIGEM_DA_SUBPAGINA } from "../../navegacao/abas";
-import { irPara } from "../../navegacao/irPara";
-import { useContaPronta } from "../../sessao/syncEstado";
-import { useTema } from "../../tema";
+import { Tabs } from "expo-router";
+import { BarraAbas } from "../../../componentes/BarraAbas";
+import TopoApp from "../../../componentes/TopoApp";
+import { ORIGEM_DA_SUBPAGINA } from "../../../navegacao/abas";
+import { irPara } from "../../../navegacao/irPara";
+import { useTema } from "../../../tema";
 
-/** A casca da app com sessão: cabeçalho (perfil, mês e sino), avisos de sincronização e da caixa
- *  de saída, o ecrã da aba e a barra flutuante. Sem sessão vai para o login; antes de a conta
- *  estar pronta (espelhos verificados) não mostra nada dela. */
+/** As abas: cabeçalho (perfil, mês e sino), avisos de sincronização e da caixa de saída, o ecrã da
+ *  aba e a barra flutuante. A sessão e a espera pela conta pronta são do layout de `(conta)`. */
 export default function LayoutAbas() {
   const tema = useTema();
-  const status = useAuthStore((s) => s.status);
-  const pronta = useContaPronta();
-  if (!pronta) return <ActivityIndicator style={{ flex: 1 }} color={tema.destaque} />;
-  if (status === "deslogado") return <Redirect href="/login" />;
   return (
     <Tabs
       // Voltar das sub-páginas leva ao ecrã de onde se veio.
@@ -51,7 +43,6 @@ export default function LayoutAbas() {
       <Tabs.Screen name="veiculo" options={{ title: "Veículo" }} />
       <Tabs.Screen name="tvde" options={{ title: "TVDE" }} />
       <Tabs.Screen name="definicoes" options={{ title: "Definições" }} />
-      <Tabs.Screen name="caixa" options={{ title: "Caixa de saída" }} />
       <Tabs.Screen name="importar" options={{ title: "Importar extrato" }} />
     </Tabs>
   );

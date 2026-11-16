@@ -124,19 +124,13 @@ describe("BarraAbas", () => {
     expect(screen.getByRole("header", { name: "Mais" })).toBeTruthy();
   });
 
-  it("Importar conta como Cartões e a Caixa de saída como Definições", async () => {
-    nomes.push("importar", "caixa");
+  it("Importar conta como Cartões", async () => {
+    nomes.push("importar");
     try {
       await montar("importar");
       expect(screen.getByHintText("Abre as outras abas")).toHaveProp(
         "accessibilityLabel",
         "Cartões",
-      );
-      await screen.unmount();
-      await montar("caixa");
-      expect(screen.getByHintText("Abre as outras abas")).toHaveProp(
-        "accessibilityLabel",
-        "Definições",
       );
     } finally {
       nomes.length = 9;

@@ -30,7 +30,7 @@ describe("metro.config: vitrine e ecrã de prova fora da produção", () => {
     expect(bloqueia(lista, "dev/vitrine/indice.tsx")).toBe(true);
     expect(bloqueia(lista, "app/prova.tsx")).toBe(true);
     expect(bloqueia(lista, "prova/EcraProva.tsx")).toBe(true);
-    expect(bloqueia(lista, "app/(abas)/index.tsx")).toBe(false);
+    expect(bloqueia(lista, "app/(conta)/(abas)/index.tsx")).toBe(false);
     expect(bloqueia(lista, "ecras/EcraCaixaDeSaida.tsx")).toBe(false);
     expect(bloqueia(lista, "componentes/Botao.tsx")).toBe(false);
   });

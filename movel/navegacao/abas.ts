@@ -1,6 +1,6 @@
 // As abas da app (porte de `src/constants/abas.ts`, que usa componentes da web): o mesmo id, a
 // mesma ordem e os mesmos títulos. `abas.test.ts` confere-os com a web. Os nomes das rotas são os
-// ficheiros de `app/(abas)/`.
+// ficheiros de `app/(conta)/(abas)/`.
 import {
   Car,
   CarTaxiFront,
@@ -31,7 +31,7 @@ export type IconeAba = LucideIcon | ComponentType<{ size?: number; color?: strin
 
 export interface AbaDef {
   id: AbaId;
-  /** Nome da rota em `app/(abas)/` (`index` é o Início). */
+  /** Nome da rota em `app/(conta)/(abas)/` (`index` é o Início). */
   rota: string;
   titulo: string;
   Icone: IconeAba;
@@ -93,7 +93,8 @@ export const ROTAS_COM_MES: string[] = [
 export const ROTAS_SUBPAGINA: string[] = ["definicoes", "caixa", "importar"];
 
 /** Subpáginas que se abrem de outra aba: o «Voltar» leva à de origem, e a aba Mais da barra
- *  mostra a de origem enquanto elas estão abertas. */
+ *  mostra a de origem enquanto elas estão abertas. A caixa (ecrã empurrado por cima das abas, sem
+ *  barra à vista) só usa a origem como destino do «Voltar» quando abre a frio; na barra não conta. */
 export const ORIGEM_DA_SUBPAGINA: Record<string, string> = {
   caixa: "definicoes",
   importar: "cartoes",

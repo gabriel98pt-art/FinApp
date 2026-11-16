@@ -2,7 +2,7 @@
 // trataria o ficheiro como uma rota.
 import { render } from "@testing-library/react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
-import LayoutAbas from "../app/(abas)/_layout";
+import LayoutAbas from "../app/(conta)/(abas)/_layout";
 
 const mockOpcoes: { screenOptions?: Record<string, unknown> } = {};
 jest.mock("expo-router", () => {
