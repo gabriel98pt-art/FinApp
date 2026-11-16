@@ -26,7 +26,7 @@ import AvisoDados from "../../componentes/AvisoDados";
 import { numeros } from "../../componentes/base";
 import Botao from "../../componentes/Botao";
 import CategoriaBolha from "../../componentes/CategoriaBolha";
-import { Kpis } from "../../componentes/QuadroResumo";
+import QuadroResumo, { Kpis, NotaDoQuadro } from "../../componentes/QuadroResumo";
 import { useLetraGrande } from "../../componentes/useLetraGrande";
 import { excluirTeto } from "../../registo/acoesOrcamento";
 import { entrelinha, espaco, letra, raio, useTema } from "../../tema";
@@ -70,7 +70,19 @@ export default function SecaoOrcamento() {
     <>
       {erroDados && <AvisoDados mensagem="Alguns dados não sincronizaram" />}
       <View>
-        <Kpis pagina="planejamento" kpis={kpis} />
+        {resumo.definido ? (
+          <Kpis pagina="planejamento" kpis={kpis} />
+        ) : (
+          // Sem total não há números a mostrar: um convite curto em vez de «Definir» e três traços.
+          <QuadroResumo rotulo="Total dos tetos">
+            <NotaDoQuadro>quanto pretende gastar por mês</NotaDoQuadro>
+            <View style={{ marginTop: espaco.bloco, alignItems: "flex-start" }}>
+              <Botao variante="secundario" aoTocar={() => setFolhaTotal(true)}>
+                Definir total
+              </Botao>
+            </View>
+          </QuadroResumo>
+        )}
         {/* Só quando há conflito: os tetos das categorias somam mais do que o total definido. */}
         {avisoDoTotal(resumo, exato) !== null && (
           <TextoDinheiro

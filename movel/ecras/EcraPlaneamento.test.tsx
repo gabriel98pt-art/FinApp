@@ -118,6 +118,14 @@ async function desenhar(
 
 /** O que o ecrã diz dos KPIs: o primeiro vem em destaque (número grande), os outros em linha. */
 function conferirKpis(kpis: { rotulo: string; valor: string; sub?: string }[]) {
+  // Sem total («Definir») a nativa mostra um convite com botão, sem o valor nem as linhas de traços.
+  if (kpis[0]?.valor === "Definir") {
+    expect(screen.getByText(kpis[0].rotulo)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Definir total" })).toBeTruthy();
+    if (kpis[0].sub) expect(screen.getByText(kpis[0].sub)).toBeTruthy();
+    kpis.slice(1).forEach((k) => expect(screen.queryByText(k.rotulo)).toBeNull());
+    return;
+  }
   kpis.forEach((k, i) => {
     if (i === 0) {
       expect(screen.getByText(k.rotulo)).toBeTruthy();
@@ -204,9 +212,11 @@ describe("Orçamento (nativa): os textos desenhados são os da conta fixa", () =
     ).toBeTruthy();
   });
 
-  it("o KPI «Definir» mantém o texto por paridade e abre a folha do total", async () => {
+  it("sem total o quadro é um convite com o botão «Definir total» (sem traços) e abre a folha do total", async () => {
     await desenhar("orcamento", CASOS_ORCAMENTO[0]);
-    await fireEvent.press(screen.getByLabelText("Total dos tetos: Definir"));
+    expect(screen.queryByText("Restam")).toBeNull();
+    expect(screen.queryByText("% usado")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Definir total" }));
     expect(within(screen.getByTestId("folha")).getByText("Total planeado por mês")).toBeTruthy();
   });
 

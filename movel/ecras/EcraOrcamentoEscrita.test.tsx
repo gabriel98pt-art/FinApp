@@ -153,7 +153,11 @@ async function fazer(c: CasoOrcamento) {
   const op = c.operacao;
 
   if (op.tipo === "definirTotal") {
-    await fireEvent.press(screen.getByLabelText(/^Total dos tetos: /));
+    // Sem total o quadro é um convite com botão; com total, o valor abre a folha.
+    await fireEvent.press(
+      screen.queryByRole("button", { name: "Definir total" }) ??
+        screen.getByLabelText(/^Total dos tetos: /),
+    );
     await digitar("Quanto pretende gastar por mês", op.digitos ?? "");
     await fireEvent.press(folha("Total planeado por mês").getByRole("button", { name: "Guardar" }));
     return;
@@ -444,7 +448,7 @@ describe("a folha do total", () => {
   it("sem total escrito o restante fica por calcular («—»), não diz que passou", async () => {
     carregar(contaDoCasoOrcamento({ semTotal: true }));
     await render(<EcraPlaneamento />);
-    await fireEvent.press(screen.getByLabelText("Total dos tetos: Definir"));
+    await fireEvent.press(screen.getByRole("button", { name: "Definir total" }));
     const f = folha("Total planeado por mês");
     expect(f.getByLabelText("Restante para alocar, sem valor")).toBeTruthy();
     expect(f.getByText("—")).toBeTruthy();
