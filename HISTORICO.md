@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 16/11/2026 (app nativa: letra maior, à medida do iPhone)
+
+- A letra da app nativa ficou maior: texto principal 17 (antes 15), secundário 15 (antes 14), notas 13 (antes 12), títulos de secção 19 (antes 17) e destaques 22 (antes 20). O texto pequeno da barra de abas e dos números dentro de selos e anéis ficou em 11, porque esses têm tamanho fixo. A letra grande do sistema continua a funcionar.
+- O mês no cabeçalho encolhe um pouco em vez de ser cortado se não couber.
+- Para desfazer: `git revert <hash deste commit>` (está no `git log`, mensagem «movel: letra maior»).
+
 ## 16/11/2026 (app nativa: a lista sobe em Despesas, Receitas e Cartões)
 
 - Em Despesas e Receitas, Mês/Semana e o botão da ordem passam para a mesma linha do título da lista; as setas das semanas só aparecem por baixo quando se escolhe Semana. No quadro de resumo ficam à vista só o número grande e uma linha «Ver detalhe»: ao tocar aparecem as mesmas três linhas, com os mesmos valores (toque outra vez para esconder). Nada foi removido. A lista começa cerca de 160 pontos mais acima.

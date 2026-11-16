@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ScrollView, Text, View, type LayoutRectangle } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
-import { alvo, mola, raio, useTema } from "../tema";
+import { alvo, letra, mola, raio, useTema } from "../tema";
 import { useReduzirMovimento } from "./base";
 import { useLetraGrande } from "./useLetraGrande";
 import { vibrarSelecao } from "./vibrar";
@@ -124,7 +124,7 @@ export default function Segmentado<T extends string>({
         <Text
           numberOfLines={letraGrande ? undefined : 1}
           style={{
-            fontSize: 13,
+            fontSize: letra.rotulo,
             fontWeight: ativa ? "600" : "500",
             color: ativa ? (abas ? tema.sobreAbaAtiva : tema.fundo) : tema.textoSuave,
           }}

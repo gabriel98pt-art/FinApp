@@ -148,14 +148,15 @@ export const escuro: Tema = {
   sombraDestaque: sombra("#b34314", 12, 30, 0.32),
 };
 
-/** Escala tipográfica `--fs-*` (rem x 16, arredondado). */
+/** Escala própria da nativa, à medida do iPhone (V11): texto corrente `titulo` 17, secundário `corpo` 15,
+ *  terciário `rotulo` 13. `micro` fica em 11: é o nome da barra de abas e o número dos selos e anéis de tamanho fixo. */
 export const letra = {
   micro: 11,
-  rotulo: 12,
-  corpo: 14,
-  titulo: 15,
-  cabecalho: 17,
-  destaque: 20,
+  rotulo: 13,
+  corpo: 15,
+  titulo: 17,
+  cabecalho: 19,
+  destaque: 22,
   /** Largetitle (34, negrito) do título de página e 2,5rem do número de `CampoValorDestaque`:
    *  os dois tamanhos que o CSS usa fora da escala de 6. */
   pagina: 34,

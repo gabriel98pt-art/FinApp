@@ -91,6 +91,8 @@ export default function SeletorMes({
       >
         <Text
           numberOfLines={1}
+          // Com a letra maior, «Setembro 2026» pode não caber no cabeçalho: encolhe em vez de cortar.
+          adjustsFontSizeToFit={compacto}
           // No cabeçalho (altura fixa, ao lado do perfil e do sino) a letra não cresce sem limite.
           maxFontSizeMultiplier={compacto ? ESCALA_MAXIMA_CROMO : undefined}
           style={{

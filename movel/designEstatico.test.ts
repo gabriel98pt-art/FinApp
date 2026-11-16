@@ -31,10 +31,6 @@ const EXCECOES_DE_COR: Record<string, { texto: string; porque: string }> = {
 
 /** `fontSize` fora de `letra.*` aceites, por ficheiro (o valor escrito, sem espaços), com o porquê. */
 const EXCECOES_DE_LETRA: Record<string, { valores: string[]; porque: string }> = {
-  "componentes/Segmentado.tsx": {
-    valores: ["13"],
-    porque: "13 nas pílulas e segmentados: exceção escrita em DESIGN.md",
-  },
   "componentes/QuadroResumo.tsx": {
     valores: ["inteiro", "SIMBOLO"],
     porque: "o número grande do quadro acompanha a largura (e tem teto na letra do sistema)",
