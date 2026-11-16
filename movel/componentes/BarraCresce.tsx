@@ -16,9 +16,11 @@ export function useCrescer(alvo: number) {
   const reduzir = useReduzirMovimento();
   const v = useSharedValue(reduzir ? alvo : 0);
   useEffect(() => {
-    v.value = reduzir
-      ? alvo
-      : withTiming(alvo, { duration: duracao.entradaGrande, easing: Easing.out(Easing.cubic) });
+    v.set(
+      reduzir
+        ? alvo
+        : withTiming(alvo, { duration: duracao.entradaGrande, easing: Easing.out(Easing.cubic) }),
+    );
   }, [alvo, reduzir, v]);
   return v;
 }

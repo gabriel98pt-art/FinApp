@@ -54,7 +54,7 @@ export default function Toque({
 
   const mudar = (premido: boolean) => {
     setPressed(premido);
-    progresso.value = withTiming(premido ? 1 : 0, { duration: duracao.rapido });
+    progresso.set(withTiming(premido ? 1 : 0, { duration: duracao.rapido }));
   };
 
   return (

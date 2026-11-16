@@ -63,12 +63,12 @@ export default function Segmentado<T extends string>({
     const destX = medida.x - CONTORNO_DA_FILA;
     const destY = medida.y - CONTORNO_DA_FILA;
     // A primeira medida pousa no sítio; só as seguintes deslizam.
-    const instante = reduzir || primeira.value;
-    x.value = instante ? destX : withSpring(destX, mola.padrao);
-    y.value = instante ? destY : withSpring(destY, mola.padrao);
-    l.value = medida.width;
-    h.value = medida.height;
-    primeira.value = false;
+    const instante = reduzir || primeira.get();
+    x.set(instante ? destX : withSpring(destX, mola.padrao));
+    y.set(instante ? destY : withSpring(destY, mola.padrao));
+    l.set(medida.width);
+    h.set(medida.height);
+    primeira.set(false);
   }, [medida, reduzir, x, y, l, h, primeira]);
   const fundoDeslizante = useAnimatedStyle(() => ({
     width: l.value,
