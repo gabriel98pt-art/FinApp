@@ -71,6 +71,11 @@ describe("SeletorMes", () => {
     expect(mes).toHaveProp("hitSlop", { top: 4, bottom: 4 });
   });
 
+  it("no cabeçalho o nome do mês tem largura mínima fixa (a pílula não muda de tamanho)", async () => {
+    await render(<SeletorMes mes="2026-07" aoMudar={() => {}} compacto />);
+    expect(screen.getByText("julho 2026")).toHaveStyle({ minWidth: 88 });
+  });
+
   it("fora do cabeçalho os alvos têm 44", async () => {
     await render(<SeletorMes mes="2026-07" aoMudar={() => {}} />);
     expect(screen.getByRole("button", { name: "Mês anterior" })).toHaveStyle({

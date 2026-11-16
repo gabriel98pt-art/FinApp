@@ -18,6 +18,8 @@ import { vibrarSelecao } from "./vibrar";
 /** No cabeçalho (44) a pílula tem 36 de altura para não transbordar; o toque chega a 44 pelo hitSlop. */
 const ALTURA_COMPACTA = 36;
 const FOLGA_TOQUE = { top: 4, bottom: 4 };
+/** Largura do mês mais comprido («Setembro 2026», 12 pt): a pílula não muda de tamanho ao navegar. */
+const LARGURA_MES_COMPACTO = 88;
 
 /** Seletor de mês (porte de `src/components/SeletorMes.tsx`): setas para o mês anterior e o
  *  seguinte e, ao tocar no nome do mês, uma folha com os 12 meses do ano (voltar um ano pela
@@ -90,7 +92,7 @@ export default function SeletorMes({
           // No cabeçalho (altura fixa, ao lado do perfil e do sino) a letra não cresce sem limite.
           maxFontSizeMultiplier={compacto ? ESCALA_MAXIMA_CROMO : undefined}
           style={{
-            minWidth: compacto ? 0 : 122,
+            minWidth: compacto ? LARGURA_MES_COMPACTO : 122,
             textAlign: "center",
             color: tema.texto,
             fontSize: compacto ? letra.rotulo : letra.corpo,
