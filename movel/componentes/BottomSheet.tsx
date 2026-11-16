@@ -122,7 +122,7 @@ export default function BottomSheet({
             borderRadius: alvo / 2,
           }}
         >
-          <ArrowLeft size={22} color={tema.texto} />
+          <ArrowLeft size={18} color={tema.textoSuave} />
         </Pressable>
       ) : null}
     </View>

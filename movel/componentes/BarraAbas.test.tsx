@@ -16,7 +16,7 @@ import { ALTURA_BARRA, BarraAbas, folgaIndicador, margemInferiorBarra } from "./
 const fechadas: Record<string, (() => void) | undefined> = {};
 const fechar: Record<string, (() => void) | undefined> = {};
 jest.mock("./BottomSheet", () => {
-  const { View, Text } = jest.requireActual("react-native");
+  const { View, Text, Pressable } = jest.requireActual("react-native");
   return {
     __esModule: true,
     default: (props: {
@@ -25,12 +25,16 @@ jest.mock("./BottomSheet", () => {
       children: unknown;
       aoFicarFechada?: () => void;
       aoFechar?: () => void;
+      aoVoltar?: () => void;
     }) => {
       fechadas[props.titulo] = props.aoFicarFechada;
       fechar[props.titulo] = props.aoFechar;
       return props.aberta ? (
         <View>
           <Text accessibilityRole="header">{props.titulo}</Text>
+          {props.aoVoltar ? (
+            <Pressable accessibilityLabel="Voltar" onPress={props.aoVoltar} />
+          ) : null}
           {props.children as never}
         </View>
       ) : null;
@@ -191,6 +195,29 @@ describe("BarraAbas", () => {
     await act(async () => fechadas["Novo lançamento"]?.());
     expect(screen.getByText("Nova despesa")).toBeTruthy();
     expect(screen.getByLabelText("Categoria, Escolher")).toBeTruthy();
+  });
+
+  it("a seta de voltar só existe na folha aberta pelo menu e reabre o menu depois de a folha sair", async () => {
+    await montar("index");
+    await fireEvent.press(screen.getByLabelText("Registo rápido"));
+    await fireEvent.press(screen.getByLabelText("Nova despesa"));
+    await act(async () => fechadas["Novo lançamento"]?.());
+    await fireEvent.press(screen.getByLabelText("Voltar"));
+    // A folha ainda está a sair: o menu espera.
+    expect(screen.queryByText("Novo lançamento")).toBeNull();
+    await act(async () => fechadas["Nova despesa"]?.());
+    expect(screen.getByText("Novo lançamento")).toBeTruthy();
+  });
+
+  it("a folha aberta pela edição não tem seta de voltar", async () => {
+    useDespesasStore.setState({
+      itens: [{ id: "E1", descricao: "Café", valor: 250, data: "2026-07-10", categoria: "Outros" }],
+    });
+    await montar("index");
+    await act(async () => useUiStore.getState().abrirRegistro("despesa", "E1"));
+    expect(screen.getByText("Editar lançamento")).toBeTruthy();
+    expect(screen.queryByLabelText("Voltar")).toBeNull();
+    await act(async () => useUiStore.getState().fecharRegistro());
   });
 
   it("fechar o menu sem escolher não abre nenhuma folha de registo", async () => {

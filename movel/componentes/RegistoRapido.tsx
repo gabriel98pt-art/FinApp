@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Keyboard, Pressable, Text, TextInput, View } from "react-native";
-import { CloudUpload } from "lucide-react-native";
+import { Alert, Keyboard, Pressable, Text, TextInput, View } from "react-native";
+import { CalendarClock, CloudUpload, RotateCcw, X, type LucideIcon } from "lucide-react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore, useReceitasStore } from "@partilhado/stores/lancamentosStore";
@@ -51,6 +51,35 @@ function Fixo({ children }: { children: ReactNode }) {
   return <View>{children}</View>;
 }
 
+/** Ação extra e discreta da folha («Marcar como reembolso», «Parcelar»): texto pequeno e suave com
+ *  ícone, alvo de 44. Ativa passa a cor de destaque e o texto diz como desfazer. */
+function AcaoExtra({
+  Icone,
+  texto,
+  ativa,
+  aoTocar,
+}: {
+  Icone: LucideIcon;
+  texto: string;
+  ativa: boolean;
+  aoTocar: () => void;
+}) {
+  const tema = useTema();
+  const cor = ativa ? tema.destaqueTexto : tema.textoSuave;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={texto}
+      accessibilityState={{ selected: ativa }}
+      onPress={aoTocar}
+      style={{ minHeight: alvo, flexDirection: "row", alignItems: "center", gap: espaco.rotulo }}
+    >
+      <Icone size={16} color={cor} />
+      <Text style={{ color: cor, fontSize: letra.corpo, fontWeight: "600" }}>{texto}</Text>
+    </Pressable>
+  );
+}
+
 /** Exportado para o teste. */
 export { MSG_SEM_SESSAO };
 export const MSG_JA_NAO_EXISTE = "Este lançamento já não existe.";
@@ -63,15 +92,6 @@ export type TipoFolha = TipoRegisto | "carga" | "despesaVeiculo";
 const LADOS = [
   { valor: "despesa", rotulo: "Despesa" },
   { valor: "receita", rotulo: "Receita" },
-] as const;
-const NATUREZAS = [
-  { valor: "gasto", rotulo: "Gasto" },
-  { valor: "reembolso", rotulo: "Reembolso" },
-] as const;
-
-const PAGAMENTOS = [
-  { valor: "vista", rotulo: "À vista" },
-  { valor: "parcelada", rotulo: "Parcelada" },
 ] as const;
 const MODOS_VALOR = [
   { valor: "total", rotulo: "Sei o valor total" },
@@ -106,11 +126,13 @@ const DIMENSOES = [
  *  (receita/despesa) troca-se aqui, num só pacote (`trocarLadoLancamento`, P4d). Apagar é das
  *  linhas das listas (`acoesLancamento`).
  *
- *  Reembolso (P4d, só despesa): «Gasto» ou «Reembolso» e, no reembolso, a despesa de origem
- *  (opcional, dos 30 dias anteriores à data). Grava o valor negativo com `origem: "reemb"`.
+ *  Reembolso (P4d, só despesa): a despesa é sempre um gasto; «Marcar como reembolso» é uma ação
+ *  extra (o título passa a «Novo reembolso» e «Desfazer reembolso» volta atrás). Editar um
+ *  reembolso abre já nesse modo. Pede a despesa de origem (opcional, dos 30 dias anteriores à
+ *  data) e grava o valor negativo com `origem: "reemb"`.
  *
- *  Compra parcelada (P4e, só despesa nova e fora do reembolso): «À vista» ou «Parcelada». Ao
- *  escolher «Parcelada» o mesmo campo de valor passa a pedir o total (ou o valor da parcela) e
+ *  Compra parcelada (P4e, só despesa nova e fora do reembolso): o padrão é à vista; a ação extra
+ *  «Parcelar» (e «Pagar à vista» para voltar). Ao parcelar o mesmo campo de valor passa a pedir o total (ou o valor da parcela) e
  *  abre-se o bloco das prestações aqui mesmo, na folha (a web usa uma segunda folha por cima desta;
  *  aqui seria uma terceira, com o calendário e o seletor, e a folha já rola). Grava UMA parcela
  *  (`registarParcelada`), não despesas.
@@ -134,6 +156,8 @@ export default function RegistoRapido({
   editandoId = null,
   preenchimento,
   aoFechar,
+  aoVoltar,
+  aoFicarFechada,
 }: {
   aberta: boolean;
   tipo: TipoFolha;
@@ -143,6 +167,11 @@ export default function RegistoRapido({
    *  pessoa confirma e toca em Registar; nada se grava sozinho. */
   preenchimento?: { valor?: Cents; descricao?: string };
   aoFechar: () => void;
+  /** Dado só quando a folha veio do menu do «+»: mostra a seta que volta a esse menu (nunca na
+   *  edição, no pedido de um ecrã ou no link do registo). Com alterações pergunta antes. */
+  aoVoltar?: () => void;
+  /** Corre quando o sistema acaba de fechar a folha (o menu só reabre depois disto). */
+  aoFicarFechada?: () => void;
 }) {
   const tema = useTema();
   const estiloCampo = {
@@ -164,6 +193,8 @@ export default function RegistoRapido({
   // o id) e o título não pode saltar durante a animação de saída.
   const [tipoAtual, setTipoAtual] = useState<TipoFolha>(tipo);
   const [editandoAtual, setEditandoAtual] = useState<Id | null>(editandoId);
+  // Fixado ao abrir, como o título: a seta não some a meio da animação de saída.
+  const [comVoltar, setComVoltar] = useState(false);
   const [descricao, setDescricao] = useState("");
   const [valor, setValor] = useState<Cents | null>(null);
   const [data, setData] = useState<IsoDate>(hojeIso());
@@ -241,6 +272,7 @@ export default function RegistoRapido({
       setGeracao((g) => g + 1);
       setTipoAtual(tipo);
       setEditandoAtual(editandoId);
+      setComVoltar(aoVoltar !== undefined && editandoId === null);
       const doRegisto =
         editandoId === null
           ? undefined
@@ -340,6 +372,19 @@ export default function RegistoRapido({
         : [],
     [reembolsoAtivo, despesas, data, etiqueta, editandoAtual],
   );
+
+  /** A seta do cabeçalho: com algo escrito ou escolhido pergunta antes de largar a folha. */
+  function voltar() {
+    if (!aoVoltar) return;
+    if (!sujo) {
+      aoVoltar();
+      return;
+    }
+    Alert.alert("Descartar alterações?", undefined, [
+      { text: "Continuar a editar", style: "cancel" },
+      { text: "Descartar", style: "destructive", onPress: aoVoltar },
+    ]);
+  }
 
   /** Refaz o palpite de kWh ou litros com o custo e o local de agora (ver `palpiteDeQuantidade`). */
   function palpitar(custo: Cents | null, localEscolhido: string) {
@@ -478,7 +523,17 @@ export default function RegistoRapido({
     <BottomSheet
       aberta={aberta}
       aoFechar={aoFechar}
-      titulo={emEdicao ? "Editar lançamento" : TITULOS[tipoAtual]}
+      titulo={
+        reembolsoAtivo
+          ? emEdicao
+            ? "Editar reembolso"
+            : "Novo reembolso"
+          : emEdicao
+            ? "Editar lançamento"
+            : TITULOS[tipoAtual]
+      }
+      aoVoltar={comVoltar ? voltar : undefined}
+      aoFicarFechada={aoFicarFechada}
       // `grande`: com a troca de lado, o «Gasto ou Reembolso» e a despesa de origem o formulário já
       // não cabe em altura de conteúdo; a folha grande rola e o teclado não esconde campos.
       tamanho="grande"
@@ -629,32 +684,15 @@ export default function RegistoRapido({
               />
             </View>
           )}
-          {/* Despesa ou dinheiro que voltou: só do lado da despesa. */}
-          {lado === "despesa" ? (
-            <Segmentado
-              rotulo="Natureza"
-              estilo="pilulas"
-              opcoes={NATUREZAS}
-              valor={reembolso ? "reembolso" : "gasto"}
-              aoMudar={(v) => {
-                setReembolso(v === "reembolso");
-                // Um reembolso não herda o cartão que pagou a conta original: o dinheiro costuma
-                // voltar para a conta ou em numerário (como na web).
-                if (v === "reembolso") {
-                  setConta("");
-                  setParcelada(false);
-                } else setReembolsoDe("");
-              }}
-            />
-          ) : null}
           <SeletorData
             valor={data}
             aoMudar={setData}
             rotulo={parceladaAtiva ? "Data 1º pagamento" : undefined}
           />
-          {/* A despesa do veículo não escolhe categoria: é sempre «Veículo» (como na web). */}
-          {!ehVeiculo ? (
-            <Fixo>
+          {/* Categoria e Cartão lado a lado; sozinho, cada um ocupa a linha toda. A despesa do
+              veículo não escolhe categoria: é sempre «Veículo» (como na web). */}
+          {(() => {
+            const categoriaEl = !ehVeiculo ? (
               <SeletorCategoria
                 rotulo={ehReceita ? "Fonte" : "Categoria"}
                 valor={etiqueta}
@@ -666,7 +704,57 @@ export default function RegistoRapido({
                     : "Nenhuma categoria ainda — crie em Definições."
                 }
               />
-            </Fixo>
+            ) : null;
+            const cartaoEl =
+              cfg.contasCartoes.length > 0 ? (
+                <Seletor
+                  rotulo="Cartão"
+                  valor={conta}
+                  opcoes={cfg.contasCartoes}
+                  aoMudar={setConta}
+                  rotuloOpcao={(c) => nomeAtualDoMetodo(cfg, c)}
+                />
+              ) : null;
+            if (categoriaEl && cartaoEl) {
+              return (
+                <View style={{ flexDirection: "row", gap: espaco.bloco }}>
+                  {categoriaEl}
+                  {cartaoEl}
+                </View>
+              );
+            }
+            const so = categoriaEl ?? cartaoEl;
+            return so ? <Fixo>{so}</Fixo> : null;
+          })()}
+          {/* Reembolso e compra parcelada: só quem toca entra nesses modos. */}
+          {lado === "despesa" ? (
+            <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: espaco.margem }}>
+              {!parceladaAtiva ? (
+                <AcaoExtra
+                  Icone={reembolsoAtivo ? X : RotateCcw}
+                  texto={reembolsoAtivo ? "Desfazer reembolso" : "Marcar como reembolso"}
+                  ativa={reembolsoAtivo}
+                  aoTocar={() => {
+                    const novo = !reembolso;
+                    setReembolso(novo);
+                    // Um reembolso não herda o cartão que pagou a conta original: o dinheiro
+                    // costuma voltar para a conta ou em numerário (como na web).
+                    if (novo) {
+                      setConta("");
+                      setParcelada(false);
+                    } else setReembolsoDe("");
+                  }}
+                />
+              ) : null}
+              {podeParcelar ? (
+                <AcaoExtra
+                  Icone={parceladaAtiva ? X : CalendarClock}
+                  texto={parceladaAtiva ? "Pagar à vista" : "Parcelar"}
+                  ativa={parceladaAtiva}
+                  aoTocar={() => setParcelada(!parcelada)}
+                />
+              ) : null}
+            </View>
           ) : null}
           {reembolsoAtivo ? (
             <Fixo>
@@ -684,26 +772,6 @@ export default function RegistoRapido({
                 aviso="Nenhuma despesa nos últimos 30 dias para associar."
               />
             </Fixo>
-          ) : null}
-          {cfg.contasCartoes.length > 0 ? (
-            <Fixo>
-              <Seletor
-                rotulo="Cartão"
-                valor={conta}
-                opcoes={cfg.contasCartoes}
-                aoMudar={setConta}
-                rotuloOpcao={(c) => nomeAtualDoMetodo(cfg, c)}
-              />
-            </Fixo>
-          ) : null}
-          {podeParcelar ? (
-            <Segmentado
-              rotulo="Pagamento"
-              estilo="pilulas"
-              opcoes={PAGAMENTOS}
-              valor={parcelada ? "parcelada" : "vista"}
-              aoMudar={(v) => setParcelada(v === "parcelada")}
-            />
           ) : null}
           {parceladaAtiva ? (
             <View style={{ gap: espaco.margem }}>

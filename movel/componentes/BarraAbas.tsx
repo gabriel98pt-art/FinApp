@@ -50,6 +50,8 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
   const [maisAberto, setMaisAberto] = useState(false);
   const [menuRegistoAberto, setMenuRegistoAberto] = useState(false);
   const [registoAberto, setRegistoAberto] = useState(false);
+  // A folha veio do menu do «+»: só então tem a seta de voltar a esse menu (o link do registo não).
+  const [veioDoMenu, setVeioDoMenu] = useState(false);
   const [tipoRegisto, setTipoRegisto] = useState<TipoFolha>("despesa");
   // O que o link do registo (P4g) sugere; vazio quando a folha vem do menu do «+».
   const [preenchimento, setPreenchimento] = useState<Omit<PedidoRegisto, "tipo"> | undefined>();
@@ -71,12 +73,15 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
     ({ tipo, ...sugestao }) => {
       setTipoRegisto(tipo);
       setPreenchimento(sugestao);
+      setVeioDoMenu(false);
       setRegistoAberto(true);
     },
   );
   // O menu do «+» fecha-se primeiro e só depois a folha do registo abre (duas folhas nativas
   // não se trocam durante a saída da primeira).
   const aposMenuRegisto = useRef<(() => void) | null>(null);
+  // A seta da folha faz o caminho inverso: o menu só reabre depois de a folha sair de todo.
+  const aposRegisto = useRef<(() => void) | null>(null);
   // Ao escolher uma aba no «Mais», navega-se só depois de a folha sair (o iOS falha se não).
   const pendente = useRef<(() => void) | null>(null);
   const [xs, setXs] = useState<Partial<Record<Destino, number>>>({});
@@ -186,6 +191,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
         aoEscolher={(tipo) => {
           setTipoRegisto(tipo);
           setPreenchimento(undefined);
+          setVeioDoMenu(true);
           aposMenuRegisto.current = () => setRegistoAberto(true);
           setMenuRegistoAberto(false);
         }}
@@ -213,6 +219,19 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
         }
         editandoId={edicaoAberta ? editandoId : null}
         preenchimento={edicaoAberta || criacaoAberta ? undefined : preenchimento}
+        aoVoltar={
+          veioDoMenu && !edicaoAberta && !criacaoAberta
+            ? () => {
+                aposRegisto.current = () => setMenuRegistoAberto(true);
+                setRegistoAberto(false);
+              }
+            : undefined
+        }
+        aoFicarFechada={() => {
+          const seguir = aposRegisto.current;
+          aposRegisto.current = null;
+          seguir?.();
+        }}
         aoFechar={() => {
           setRegistoAberto(false);
           useUiStore.getState().fecharRegistro();

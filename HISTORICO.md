@@ -9,6 +9,16 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 16/11/2026 (app nativa: folha Nova despesa redesenhada e volta ao menu do «+»)
+
+- Categoria e Cartão passaram a ficar lado a lado, cada um com metade da largura (nomes compridos ficam cortados com reticências). Sem cartões, a Categoria ocupa a linha toda.
+- Saiu o botão Gasto/Reembolso. A despesa é sempre um gasto; quem quiser toca em «Marcar como reembolso», por baixo dos campos. O título muda para «Novo reembolso» e «Desfazer reembolso» volta atrás. Ao editar um reembolso, a folha já abre nesse modo.
+- Saiu também o botão À vista/Parcelada. O padrão é à vista; «Parcelar» mostra os campos das parcelas e «Pagar à vista» volta atrás. As regras de quando se pode parcelar não mudaram.
+- Quando a folha abre pelo menu do «+», aparece no cabeçalho uma seta discreta para voltar a esse menu. Se já houver algo escrito ou escolhido, pergunta «Descartar alterações?» antes. Na edição e no link do registo não há seta. Deslizar para baixo continua a fechar tudo.
+- Receita e Veículo usam a mesma folha e mantêm o que tinham, com o Cartão ao lado da Fonte na receita.
+
+---
+
 ## 16/11/2026 (app nativa: folha Nova despesa mais compacta)
 
 - Os seletores (Categoria, Cartão e outros) esticavam e deixavam espaços vazios grandes entre os campos, que mudavam quando o teclado subia. Agora têm a altura do que mostram e o espaço entre campos é menor.
