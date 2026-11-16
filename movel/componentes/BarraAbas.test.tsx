@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { AccessibilityInfo, StyleSheet } from "react-native";
+import { AccessibilityInfo, Alert, StyleSheet } from "react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore } from "@partilhado/stores/lancamentosStore";
@@ -26,6 +26,7 @@ jest.mock("./BottomSheet", () => {
       aoFicarFechada?: () => void;
       aoFechar?: () => void;
       aoVoltar?: () => void;
+      rotuloVoltar?: string;
     }) => {
       fechadas[props.titulo] = props.aoFicarFechada;
       fechar[props.titulo] = props.aoFechar;
@@ -33,7 +34,10 @@ jest.mock("./BottomSheet", () => {
         <View>
           <Text accessibilityRole="header">{props.titulo}</Text>
           {props.aoVoltar ? (
-            <Pressable accessibilityLabel="Voltar" onPress={props.aoVoltar} />
+            <Pressable
+              accessibilityLabel={props.rotuloVoltar ?? "Voltar"}
+              onPress={props.aoVoltar}
+            />
           ) : null}
           {props.children as never}
         </View>
@@ -202,11 +206,39 @@ describe("BarraAbas", () => {
     await fireEvent.press(screen.getByLabelText("Registo rápido"));
     await fireEvent.press(screen.getByLabelText("Nova despesa"));
     await act(async () => fechadas["Novo lançamento"]?.());
-    await fireEvent.press(screen.getByLabelText("Voltar"));
+    await fireEvent.press(screen.getByLabelText("Voltar ao menu"));
     // A folha ainda está a sair: o menu espera.
     expect(screen.queryByText("Novo lançamento")).toBeNull();
     await act(async () => fechadas["Nova despesa"]?.());
     expect(screen.getByText("Novo lançamento")).toBeTruthy();
+  });
+
+  it("descartar com alterações reabre o menu do + depois de a folha sair", async () => {
+    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    await montar("index");
+    await fireEvent.press(screen.getByLabelText("Registo rápido"));
+    await fireEvent.press(screen.getByLabelText("Nova despesa"));
+    await act(async () => fechadas["Novo lançamento"]?.());
+    await fireEvent.changeText(screen.getByLabelText("Descrição"), "Café");
+    await fireEvent.press(screen.getByLabelText("Voltar ao menu"));
+    // Com alterações pergunta; o menu só reabre ao descartar e depois de a folha sair.
+    expect(screen.queryByText("Novo lançamento")).toBeNull();
+    const botoes = alerta.mock.calls[0][2] as { text: string; onPress?: () => void }[];
+    await act(async () => botoes.find((b) => b.text === "Descartar")?.onPress?.());
+    await act(async () => fechadas["Nova despesa"]?.());
+    expect(screen.getByText("Novo lançamento")).toBeTruthy();
+  });
+
+  it("o link do registo logo a seguir a uma abertura pelo menu abre sem a seta", async () => {
+    await montar("index");
+    await fireEvent.press(screen.getByLabelText("Registo rápido"));
+    await fireEvent.press(screen.getByLabelText("Nova despesa"));
+    await act(async () => fechadas["Novo lançamento"]?.());
+    expect(screen.getByLabelText("Voltar ao menu")).toBeTruthy();
+    await act(async () => fechar["Nova despesa"]?.());
+    await act(async () => void redirecionarLink({ path: "finapp-dev://registo/despesa?valor=5" }));
+    expect(screen.getByText("Nova despesa")).toBeTruthy();
+    expect(screen.queryByLabelText("Voltar ao menu")).toBeNull();
   });
 
   it("a folha aberta pela edição não tem seta de voltar", async () => {
@@ -216,7 +248,7 @@ describe("BarraAbas", () => {
     await montar("index");
     await act(async () => useUiStore.getState().abrirRegistro("despesa", "E1"));
     expect(screen.getByText("Editar lançamento")).toBeTruthy();
-    expect(screen.queryByLabelText("Voltar")).toBeNull();
+    expect(screen.queryByLabelText("Voltar ao menu")).toBeNull();
     await act(async () => useUiStore.getState().fecharRegistro());
   });
 

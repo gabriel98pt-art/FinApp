@@ -725,24 +725,45 @@ describe("RegistoRapido: paridade da edição com a web (mesmos casos, mesmo pac
 describe("RegistoRapido: seta de voltar e descartar", () => {
   it("sem aoVoltar (edição, link, pedido de um ecrã) não há seta", async () => {
     await montar("despesa");
-    expect(screen.queryByLabelText("Voltar")).toBeNull();
+    expect(screen.queryByLabelText("Voltar ao menu")).toBeNull();
   });
 
   it("com aoVoltar e nada mexido, volta logo; com alterações pergunta antes", async () => {
     const aoVoltar = jest.fn();
     const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => {});
     await render(<RegistoRapido aberta tipo="despesa" aoFechar={() => {}} aoVoltar={aoVoltar} />);
-    await fireEvent.press(screen.getByLabelText("Voltar"));
+    await fireEvent.press(screen.getByLabelText("Voltar ao menu"));
     expect(aoVoltar).toHaveBeenCalledTimes(1);
     expect(alerta).not.toHaveBeenCalled();
     await escrever("Descrição", "Café");
-    await fireEvent.press(screen.getByLabelText("Voltar"));
+    await fireEvent.press(screen.getByLabelText("Voltar ao menu"));
     expect(aoVoltar).toHaveBeenCalledTimes(1);
     expect(alerta).toHaveBeenCalledWith("Descartar alterações?", undefined, expect.any(Array));
     const botoes = alerta.mock.calls[0][2] as { text: string; onPress?: () => void }[];
     botoes.find((b) => b.text === "Descartar")?.onPress?.();
     expect(aoVoltar).toHaveBeenCalledTimes(2);
   });
+
+  it("a seta some enquanto grava: já não há nada a descartar", async () => {
+    mockEscrita.resposta = () => new Promise<void>(() => {});
+    await render(<RegistoRapido aberta tipo="despesa" aoFechar={() => {}} aoVoltar={() => {}} />);
+    await escrever("Descrição", "Café");
+    await digitar("250");
+    expect(screen.getByLabelText("Voltar ao menu")).toBeTruthy();
+    await registar();
+    expect(screen.queryByLabelText("Voltar ao menu")).toBeNull();
+  });
+
+  it("a seta não existe no ecrã «Guardado no telemóvel»", async () => {
+    mockEscrita.ligado = false;
+    mockEscrita.resposta = () => new Promise<void>(() => {});
+    await render(<RegistoRapido aberta tipo="despesa" aoFechar={() => {}} aoVoltar={() => {}} />);
+    await escrever("Descrição", "Café");
+    await digitar("250");
+    await registar();
+    expect(await screen.findByText(MSG_PENDENTE, {}, { timeout: 4000 })).toBeTruthy();
+    expect(screen.queryByLabelText("Voltar ao menu")).toBeNull();
+  }, 10000);
 
   it("a edição nunca mostra a seta, mesmo que o pai dê aoVoltar", async () => {
     useDespesasStore.setState({ itens: [despesaGuardada] });
@@ -755,7 +776,7 @@ describe("RegistoRapido: seta de voltar e descartar", () => {
         aoVoltar={() => {}}
       />,
     );
-    expect(screen.queryByLabelText("Voltar")).toBeNull();
+    expect(screen.queryByLabelText("Voltar ao menu")).toBeNull();
   });
 });
 

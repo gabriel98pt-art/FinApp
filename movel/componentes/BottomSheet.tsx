@@ -29,6 +29,7 @@ export default function BottomSheet({
   titulo,
   children,
   aoVoltar,
+  rotuloVoltar = "Voltar",
   tamanho = "conteudo",
   temAlteracoes = false,
   aoFicarFechada,
@@ -38,6 +39,8 @@ export default function BottomSheet({
   titulo: string;
   children: ReactNode;
   aoVoltar?: () => void;
+  /** Nome acessível da seta de `aoVoltar` (diz para onde volta). */
+  rotuloVoltar?: string;
   tamanho?: "conteudo" | "grande";
   temAlteracoes?: boolean;
   /** Corre quando o sistema acaba de a fechar. Quem precisa de abrir outra coisa por cima do
@@ -110,7 +113,7 @@ export default function BottomSheet({
         <Pressable
           onPress={aoVoltar}
           accessibilityRole="button"
-          accessibilityLabel="Voltar"
+          accessibilityLabel={rotuloVoltar}
           style={{
             position: "absolute",
             left: -espaco.medio,

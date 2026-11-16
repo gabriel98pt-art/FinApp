@@ -149,6 +149,8 @@ const DIMENSOES = [
  *    deixa de estar presa e mostra isso, com «Concluir».
  *  Link do registo (P4g): `preenchimento` traz o valor e a descrição sugeridos; contam como o estado
  *  inicial (fechar sem mexer não pergunta nada) e só se grava ao tocar em Registar.
+ *  Seta de voltar ao menu do «+» (`aoVoltar`): só a criar, vinda do menu, e some enquanto grava e no
+ *  ecrã «Guardado no telemóvel» (já não há nada a descartar).
  *  O formulário recomeça de novo cada vez que a folha abre. */
 export default function RegistoRapido({
   aberta,
@@ -375,7 +377,8 @@ export default function RegistoRapido({
 
   /** A seta do cabeçalho: com algo escrito ou escolhido pergunta antes de largar a folha. */
   function voltar() {
-    if (!aoVoltar) return;
+    // A gravar ou já guardado, não há nada a descartar: o registo seguiu.
+    if (!aoVoltar || salvando || guardadoNoTelemovel) return;
     if (!sujo) {
       aoVoltar();
       return;
@@ -532,10 +535,11 @@ export default function RegistoRapido({
             ? "Editar lançamento"
             : TITULOS[tipoAtual]
       }
-      aoVoltar={comVoltar ? voltar : undefined}
+      aoVoltar={comVoltar && !salvando && !guardadoNoTelemovel ? voltar : undefined}
+      rotuloVoltar="Voltar ao menu"
       aoFicarFechada={aoFicarFechada}
-      // `grande`: com a troca de lado, o «Gasto ou Reembolso» e a despesa de origem o formulário já
-      // não cabe em altura de conteúdo; a folha grande rola e o teclado não esconde campos.
+      // `grande`: com a troca de lado, as ações extra (reembolso, parcelas) e a despesa de origem, o
+      // formulário já não cabe em altura de conteúdo; a folha grande rola e o teclado não esconde campos.
       tamanho="grande"
       temAlteracoes={aberta && sujo && !salvando && !guardadoNoTelemovel}
     >
