@@ -27,6 +27,8 @@ interface PropsBase {
    *  sem mudar de largura. */
   carregando?: boolean;
   desativado?: boolean;
+  /** Botão que se liga e desliga (uma opção extra): diz-se ao leitor de ecrã; o aspeto muda por `variante`. */
+  selecionado?: boolean;
   aoTocar?: () => void;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -48,6 +50,7 @@ export default function Botao(props: Props) {
     tamanho = "normal",
     carregando,
     desativado,
+    selecionado,
     aoTocar,
     style,
     testID,
@@ -72,7 +75,11 @@ export default function Botao(props: Props) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled: inativo, busy: carregando || undefined }}
+      accessibilityState={{
+        disabled: inativo,
+        busy: carregando || undefined,
+        selected: selecionado,
+      }}
       disabled={inativo}
       onPress={aoTocar}
       testID={testID}

@@ -519,7 +519,7 @@ describe("RegistoRapido: paridade com a web (mesmos casos, mesmo pacote)", () =>
     await escrever("Descrição", c.descricao);
     await digitar(c.digitos);
     // Marcar Reembolso limpa o cartão: vem antes de o escolher.
-    if (c.reembolso) await fireEvent.press(screen.getByLabelText("Marcar como reembolso"));
+    if (c.reembolso) await fireEvent.press(screen.getByRole("button", { name: "Reembolso" }));
     if (c.data === "hoje") await fireEvent.press(screen.getByText("Hoje"));
     else if (c.data === "ontem") await fireEvent.press(screen.getByText("Ontem"));
     else {
@@ -710,9 +710,7 @@ describe("RegistoRapido: paridade da edição com a web (mesmos casos, mesmo pac
     }
     // Marcar Reembolso limpa o cartão: vem antes de o escolher.
     if (c.muda.reembolso !== undefined) {
-      await fireEvent.press(
-        screen.getByLabelText(c.muda.reembolso ? "Marcar como reembolso" : "Desfazer reembolso"),
-      );
+      await fireEvent.press(screen.getByRole("button", { name: "Reembolso" }));
     }
     if (c.muda.data !== undefined) {
       if (c.muda.data === "hoje") await fireEvent.press(screen.getByText("Hoje"));
@@ -816,7 +814,7 @@ describe("RegistoRapido: trocar o lado", () => {
     guardar(c.tipo, c.antes, c.existentes);
     await montarEdicao(c.tipo);
     await fireEvent.press(screen.getByLabelText(c.tipo === "despesa" ? "Receita" : "Despesa"));
-    if (c.muda.reembolso) await fireEvent.press(screen.getByLabelText("Marcar como reembolso"));
+    if (c.muda.reembolso) await fireEvent.press(screen.getByRole("button", { name: "Reembolso" }));
     if (c.muda.etiqueta) {
       await escolher(c.tipo === "despesa" ? /^Fonte/ : /^Categoria/, c.muda.etiqueta);
     }
@@ -844,10 +842,10 @@ describe("RegistoRapido: trocar o lado", () => {
     expect(screen.getByRole("button", { name: "Categoria, Alimentação" })).toBeTruthy();
     await fireEvent.press(screen.getByLabelText("Receita"));
     expect(screen.getByRole("button", { name: "Fonte, Escolher" })).toBeTruthy();
-    expect(screen.queryByLabelText("Marcar como reembolso")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Reembolso" })).toBeNull();
     // Voltar ao lado de origem não deixa um «lado trocado» a pedir pacote de troca.
     await fireEvent.press(screen.getByLabelText("Despesa"));
-    expect(screen.getByLabelText("Marcar como reembolso")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Reembolso" })).toBeTruthy();
   });
 
   it("só se troca na edição: um registo novo não tem o seletor de lado", async () => {
@@ -882,13 +880,13 @@ describe("RegistoRapido: reembolso", () => {
   it("só aparece do lado da despesa; a despesa de origem só com Reembolso marcado", async () => {
     await montar("despesa");
     // A despesa normal é um gasto: o reembolso só entra por uma ação extra.
-    expect(screen.queryByLabelText("Desfazer reembolso")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Reembolso", selected: true })).toBeNull();
     expect(screen.getByText("Nova despesa")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Reembolso de qual/ })).toBeNull();
-    await fireEvent.press(screen.getByLabelText("Marcar como reembolso"));
+    await fireEvent.press(screen.getByRole("button", { name: "Reembolso" }));
     expect(screen.getByRole("button", { name: /^Reembolso de qual/ })).toBeTruthy();
     const { unmount } = await montar("receita");
-    expect(screen.queryByLabelText("Marcar como reembolso")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Reembolso" })).toBeNull();
     await unmount();
   });
 
@@ -911,19 +909,24 @@ describe("RegistoRapido: reembolso", () => {
     await montar("despesa");
     await escolher(/^Cartão/, "Nubank");
     expect(screen.getByRole("button", { name: "Cartão, Nubank" })).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText("Marcar como reembolso"));
+    await fireEvent.press(screen.getByRole("button", { name: "Reembolso" }));
     expect(screen.getByRole("button", { name: "Cartão, Escolher" })).toBeTruthy();
+    expect(screen.getByText("Um reembolso não usa cartão.")).toBeTruthy();
+    // Parcelar fica no mesmo sítio, esbatido: um reembolso não se parcela.
+    expect(screen.getByRole("button", { name: "Parcelar" })).toBeDisabled();
     await fireEvent.press(screen.getByRole("button", { name: /^Reembolso de qual/ }));
     expect(screen.getByRole("button", { name: /Jantar/ })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Antigo/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Estorno/ })).toBeNull();
   });
 
-  it("reembolso só por ação extra: o título muda e «Desfazer reembolso» volta ao gasto", async () => {
+  it("reembolso só por ação extra: o título muda e tocar de novo em Reembolso volta ao gasto", async () => {
     await montar("despesa");
-    await fireEvent.press(screen.getByLabelText("Marcar como reembolso"));
+    await fireEvent.press(screen.getByRole("button", { name: "Reembolso" }));
     expect(screen.getByText("Novo reembolso")).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText("Desfazer reembolso"));
+    // Sem cartão para escolher não há o que avisar; com cartão, o aviso diz porque ficou vazio.
+    expect(screen.queryByText("Um reembolso não usa cartão.")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Reembolso", selected: true }));
     expect(screen.getByText("Nova despesa")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Reembolso de qual/ })).toBeNull();
   });
@@ -934,7 +937,7 @@ describe("RegistoRapido: reembolso", () => {
     });
     await montarEdicao();
     expect(screen.getByText("Editar reembolso")).toBeTruthy();
-    expect(screen.getByLabelText("Desfazer reembolso")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Reembolso", selected: true })).toBeTruthy();
   });
 
   it("editar um reembolso mostra o valor positivo e a despesa de origem", async () => {
@@ -954,7 +957,7 @@ describe("RegistoRapido: reembolso", () => {
   it("na edição, o próprio registo não é candidato a reembolsar-se a si mesmo", async () => {
     useDespesasStore.setState({ itens: [despesaGuardada] });
     await montarEdicao();
-    await fireEvent.press(screen.getByLabelText("Marcar como reembolso"));
+    await fireEvent.press(screen.getByRole("button", { name: "Reembolso" }));
     await fireEvent.press(screen.getByRole("button", { name: /^Reembolso de qual/ }));
     expect(screen.getByText("Nenhuma despesa nos últimos 30 dias para associar.")).toBeTruthy();
   });
@@ -984,7 +987,7 @@ async function parcelar(c: CasoParcelada) {
   if (c.etiqueta) await escolher(/^Categoria/, c.etiqueta);
   if (c.conta) await escolher(/^Cartão/, c.conta);
 
-  await fireEvent.press(screen.getByLabelText("Parcelar"));
+  await fireEvent.press(screen.getByRole("button", { name: "Parcelar" }));
   if (c.modo === "parcela") await fireEvent.press(screen.getByLabelText("Sei o valor da parcela"));
   const campo = screen.getByLabelText(c.modo === "parcela" ? "Valor da parcela" : "Valor total");
   for (const d of c.digitos) {
@@ -1021,26 +1024,27 @@ describe("RegistoRapido: compra parcelada, paridade com a web (mesmos casos, mes
 });
 
 describe("RegistoRapido: compra parcelada", () => {
-  it("só se oferece numa despesa nova, fora do reembolso", async () => {
+  it("só se oferece numa despesa nova, e esbatido no reembolso", async () => {
     const { unmount } = await montar("despesa");
-    expect(screen.getByLabelText("Parcelar")).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText("Marcar como reembolso"));
-    expect(screen.queryByLabelText("Parcelar")).toBeNull();
+    expect(screen.getByRole("button", { name: "Parcelar" })).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Reembolso" }));
+    // Um reembolso não se parcela: a pílula fica no sítio, esbatida.
+    expect(screen.getByRole("button", { name: "Parcelar" })).toBeDisabled();
     await unmount();
     await montar("receita");
-    expect(screen.queryByLabelText("Parcelar")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Parcelar" })).toBeNull();
   });
 
   it("não se oferece ao editar", async () => {
     useDespesasStore.setState({ itens: [despesaGuardada] });
     await montarEdicao();
-    expect(screen.queryByLabelText("Parcelar")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Parcelar" })).toBeNull();
   });
 
   it("marcar Parcelada pede o total, mostra as prestações e mantém um só botão primário", async () => {
     await montar("despesa");
     expect(screen.queryByLabelText("Valor total")).toBeNull();
-    await fireEvent.press(screen.getByLabelText("Parcelar"));
+    await fireEvent.press(screen.getByRole("button", { name: "Parcelar" }));
     expect(screen.getByLabelText("Valor total")).toBeTruthy();
     expect(screen.queryByLabelText("Quanto?")).toBeNull();
     expect(screen.getByText("Data 1º pagamento")).toBeTruthy();
@@ -1051,27 +1055,27 @@ describe("RegistoRapido: compra parcelada", () => {
     expect(screen.getByLabelText("Valor da parcela")).toBeTruthy();
   });
 
-  it("parcelar esconde o reembolso e «Pagar à vista» volta ao gasto à vista", async () => {
+  it("parcelar deixa o reembolso esbatido (no mesmo sítio) e tocar de novo em Parcelar volta ao gasto à vista", async () => {
     await montar("despesa");
-    await fireEvent.press(screen.getByLabelText("Parcelar"));
-    expect(screen.queryByLabelText("Marcar como reembolso")).toBeNull();
-    await fireEvent.press(screen.getByLabelText("Pagar à vista"));
+    await fireEvent.press(screen.getByRole("button", { name: "Parcelar" }));
+    expect(screen.getByRole("button", { name: "Reembolso" })).toBeDisabled();
+    await fireEvent.press(screen.getByRole("button", { name: "Parcelar", selected: true }));
     expect(screen.queryByLabelText("Valor total")).toBeNull();
     expect(screen.getByLabelText("Quanto?")).toBeTruthy();
-    expect(screen.getByLabelText("Marcar como reembolso")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Reembolso" })).toBeTruthy();
   });
 
   it("à vista por omissão: as prestações só aparecem depois de tocar em Parcelar", async () => {
     await montar("despesa");
     expect(screen.queryByLabelText("Nº de parcelas")).toBeNull();
-    expect(screen.queryByLabelText("Pagar à vista")).toBeNull();
-    await fireEvent.press(screen.getByLabelText("Parcelar"));
+    expect(screen.queryByRole("button", { name: "Parcelar", selected: true })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Parcelar" }));
     expect(screen.getByLabelText("Nº de parcelas")).toBeTruthy();
   });
 
   it("um só número manda: o atalho aceso esvazia o seletor, e o seletor apaga o atalho", async () => {
     await montar("despesa");
-    await fireEvent.press(screen.getByLabelText("Parcelar"));
+    await fireEvent.press(screen.getByRole("button", { name: "Parcelar" }));
     expect(screen.getByLabelText("3x").props.accessibilityState).toMatchObject({ checked: true });
     expect(screen.getByRole("button", { name: "Outro número de parcelas, Escolher" })).toBeTruthy();
     await escolher(/^Outro número de parcelas/, "10x");
@@ -1083,7 +1087,7 @@ describe("RegistoRapido: compra parcelada", () => {
 
   it("o seletor só oferece números que os atalhos não cobrem, de 2 a 36", async () => {
     await montar("despesa");
-    await fireEvent.press(screen.getByLabelText("Parcelar"));
+    await fireEvent.press(screen.getByRole("button", { name: "Parcelar" }));
     await fireEvent.press(screen.getByRole("button", { name: /^Outro número de parcelas/ }));
     expect(screen.getByRole("button", { name: "2x" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "36x" })).toBeTruthy();
@@ -1098,7 +1102,7 @@ describe("RegistoRapido: compra parcelada", () => {
       tipoCartao: { Nubank: "credit", Carteira: "debit" },
     });
     await montar("despesa");
-    await fireEvent.press(screen.getByLabelText("Parcelar"));
+    await fireEvent.press(screen.getByRole("button", { name: "Parcelar" }));
     const sim = () => screen.getByLabelText("Sim").props.accessibilityState.checked;
     expect(sim()).toBe(false);
     await escolher(/^Cartão/, "Nubank");
@@ -1113,7 +1117,7 @@ describe("RegistoRapido: compra parcelada", () => {
     const aoFechar = jest.fn();
     const { rerender } = await render(<RegistoRapido aberta tipo="despesa" aoFechar={aoFechar} />);
     await escrever("Descrição", "Telemóvel");
-    await fireEvent.press(screen.getByLabelText("Parcelar"));
+    await fireEvent.press(screen.getByRole("button", { name: "Parcelar" }));
     for (const d of "60000") {
       const campo = screen.getByLabelText("Valor total");
       await fireEvent.changeText(campo, `${campo.props.value}${d}`);
@@ -1132,7 +1136,7 @@ describe("RegistoRapido: compra parcelada", () => {
     mockEscrita.resposta = () => new Promise((resolve) => setTimeout(resolve, 300));
     await montar("despesa");
     await escrever("Descrição", "Telemóvel");
-    await fireEvent.press(screen.getByLabelText("Parcelar"));
+    await fireEvent.press(screen.getByRole("button", { name: "Parcelar" }));
     const campo = screen.getByLabelText("Valor total");
     await fireEvent.changeText(campo, "1");
     await registar();
@@ -1146,7 +1150,7 @@ describe("RegistoRapido: compra parcelada", () => {
     mockEscrita.resposta = () => new Promise<void>(() => {});
     const { aoFechar } = await montar("despesa");
     await escrever("Descrição", "Telemóvel");
-    await fireEvent.press(screen.getByLabelText("Parcelar"));
+    await fireEvent.press(screen.getByRole("button", { name: "Parcelar" }));
     await fireEvent.changeText(screen.getByLabelText("Valor total"), "1");
     await registar();
     expect(await screen.findByText(MSG_PENDENTE, {}, { timeout: 4000 })).toBeTruthy();
@@ -1248,8 +1252,8 @@ describe("RegistoRapido: veículo", () => {
     expect(screen.getByLabelText("kWh")).toBeTruthy();
     expect(screen.getByLabelText("Quanto?")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Categoria/ })).toBeNull();
-    expect(screen.queryByLabelText("Marcar como reembolso")).toBeNull();
-    expect(screen.queryByLabelText("Parcelar")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Reembolso" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Parcelar" })).toBeNull();
     expect(screen.getAllByRole("button", { name: "Registar" })).toHaveLength(1);
   });
 

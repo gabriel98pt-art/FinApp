@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Alert, Keyboard, Pressable, Text, TextInput, View } from "react-native";
-import { CalendarClock, CloudUpload, RotateCcw, X, type LucideIcon } from "lucide-react-native";
+import { CloudUpload } from "lucide-react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore, useReceitasStore } from "@partilhado/stores/lancamentosStore";
@@ -52,35 +52,6 @@ function Fixo({ children }: { children: ReactNode }) {
   return <View>{children}</View>;
 }
 
-/** Ação extra e discreta da folha («Marcar como reembolso», «Parcelar»): texto pequeno e suave com
- *  ícone, alvo de 44. Ativa passa a cor de destaque e o texto diz como desfazer. */
-function AcaoExtra({
-  Icone,
-  texto,
-  ativa,
-  aoTocar,
-}: {
-  Icone: LucideIcon;
-  texto: string;
-  ativa: boolean;
-  aoTocar: () => void;
-}) {
-  const tema = useTema();
-  const cor = ativa ? tema.destaqueTexto : tema.textoSuave;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={texto}
-      accessibilityState={{ selected: ativa }}
-      onPress={aoTocar}
-      style={{ minHeight: alvo, flexDirection: "row", alignItems: "center", gap: espaco.rotulo }}
-    >
-      <Icone size={16} color={cor} />
-      <Text style={{ color: cor, fontSize: letra.corpo, fontWeight: "600" }}>{texto}</Text>
-    </Pressable>
-  );
-}
-
 /** Exportado para o teste. */
 export { MSG_SEM_SESSAO };
 export const MSG_JA_NAO_EXISTE = "Este lançamento já não existe.";
@@ -127,13 +98,14 @@ const DIMENSOES = [
  *  (receita/despesa) troca-se aqui, num só pacote (`trocarLadoLancamento`, P4d). Apagar é das
  *  linhas das listas (`acoesLancamento`).
  *
- *  Reembolso (P4d, só despesa): a despesa é sempre um gasto; «Marcar como reembolso» é uma ação
- *  extra (o título passa a «Novo reembolso» e «Desfazer reembolso» volta atrás). Editar um
+ *  Reembolso (P4d, só despesa): a despesa é sempre um gasto; o reembolso é uma pílula extra
+ *  («Reembolso»; ativa, o título passa a «Novo reembolso» e tocar de novo volta atrás). Editar um
  *  reembolso abre já nesse modo. Pede a despesa de origem (opcional, dos 30 dias anteriores à
  *  data) e grava o valor negativo com `origem: "reemb"`.
  *
- *  Compra parcelada (P4e, só despesa nova e fora do reembolso): o padrão é à vista; a ação extra
- *  «Parcelar» (e «Pagar à vista» para voltar). Ao parcelar o mesmo campo de valor passa a pedir o total (ou o valor da parcela) e
+ *  Compra parcelada (P4e, só despesa nova e fora do reembolso): o padrão é à vista; a pílula
+ *  «Parcelar» (tocar de novo volta à vista; as duas pílulas ficam sempre no mesmo sítio e a que não
+ *  se pode usar fica esbatida). Ao parcelar o mesmo campo de valor passa a pedir o total (ou o valor da parcela) e
  *  abre-se o bloco das prestações aqui mesmo, na folha (a web usa uma segunda folha por cima desta;
  *  aqui seria uma terceira, com o calendário e o seletor, e a folha já rola). Grava UMA parcela
  *  (`registarParcelada`), não despesas.
@@ -768,14 +740,16 @@ export default function RegistoRapido({
               </View>
             ))}
           </View>
-          {/* Reembolso e compra parcelada: só quem toca entra nesses modos. */}
+          {/* Reembolso e compra parcelada: duas pílulas fixas, sempre no mesmo sítio. Ativa fica
+              realçada; a que não se pode usar fica esbatida em vez de desaparecer. */}
           {lado === "despesa" ? (
-            <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: espaco.margem }}>
-              {!parceladaAtiva ? (
-                <AcaoExtra
-                  Icone={reembolsoAtivo ? X : RotateCcw}
-                  texto={reembolsoAtivo ? "Desfazer reembolso" : "Marcar como reembolso"}
-                  ativa={reembolsoAtivo}
+            <View style={{ gap: espaco.bloco }}>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: espaco.medio }}>
+                <Botao
+                  tamanho="pequeno"
+                  variante={reembolsoAtivo ? "secundario" : "neutro"}
+                  selecionado={reembolsoAtivo}
+                  desativado={parceladaAtiva}
                   aoTocar={() => {
                     const novo = !reembolso;
                     setReembolso(novo);
@@ -786,109 +760,119 @@ export default function RegistoRapido({
                       setParcelada(false);
                     } else setReembolsoDe("");
                   }}
-                />
+                >
+                  Reembolso
+                </Botao>
+                {!emEdicao ? (
+                  <Botao
+                    tamanho="pequeno"
+                    variante={parceladaAtiva ? "secundario" : "neutro"}
+                    selecionado={parceladaAtiva}
+                    desativado={!podeParcelar}
+                    aoTocar={() => setParcelada(!parcelada)}
+                  >
+                    Parcelar
+                  </Botao>
+                ) : null}
+              </View>
+              {reembolsoAtivo && conta === "" && cartaoEl ? (
+                <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                  Um reembolso não usa cartão.
+                </Text>
               ) : null}
-              {podeParcelar ? (
-                <AcaoExtra
-                  Icone={parceladaAtiva ? X : CalendarClock}
-                  texto={parceladaAtiva ? "Pagar à vista" : "Parcelar"}
-                  ativa={parceladaAtiva}
-                  aoTocar={() => setParcelada(!parcelada)}
-                />
+              {reembolsoAtivo ? (
+                <Fixo>
+                  <Seletor
+                    rotulo="Reembolso de qual despesa? (opcional)"
+                    valor={reembolsoDe}
+                    opcoes={candidatas.map((d) => d.id)}
+                    aoMudar={setReembolsoDe}
+                    rotuloOpcao={(id) => {
+                      const d = despesas.find((x) => x.id === id);
+                      if (!d) return "Despesa que já não existe";
+                      return `${d.descricao} · ${formatMoney(d.valor, cfg.currency)} · ${d.data.slice(8, 10)}/${d.data.slice(5, 7)}`;
+                    }}
+                    rotuloVazio="Sem despesa de origem"
+                    aviso="Nenhuma despesa nos últimos 30 dias para associar."
+                  />
+                </Fixo>
               ) : null}
-            </View>
-          ) : null}
-          {reembolsoAtivo ? (
-            <Fixo>
-              <Seletor
-                rotulo="Reembolso de qual despesa? (opcional)"
-                valor={reembolsoDe}
-                opcoes={candidatas.map((d) => d.id)}
-                aoMudar={setReembolsoDe}
-                rotuloOpcao={(id) => {
-                  const d = despesas.find((x) => x.id === id);
-                  if (!d) return "Despesa que já não existe";
-                  return `${d.descricao} · ${formatMoney(d.valor, cfg.currency)} · ${d.data.slice(8, 10)}/${d.data.slice(5, 7)}`;
-                }}
-                rotuloVazio="Sem despesa de origem"
-                aviso="Nenhuma despesa nos últimos 30 dias para associar."
-              />
-            </Fixo>
-          ) : null}
-          {parceladaAtiva ? (
-            <View style={{ gap: espaco.margem }}>
-              <View style={{ gap: espaco.rotulo }}>
-                <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-                  Como sabe o valor
-                </Text>
-                <Segmentado
-                  rotulo="Como sabe o valor"
-                  estilo="pilulas"
-                  opcoes={MODOS_VALOR}
-                  valor={modoValor}
-                  aoMudar={setModoValor}
-                />
-              </View>
-              <View style={{ gap: espaco.rotulo }}>
-                <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-                  Nº de parcelas
-                </Text>
-                <Segmentado
-                  rotulo="Nº de parcelas"
-                  estilo="pilulas"
-                  opcoes={BOTOES_PARCELAS}
-                  valor={ATALHOS_PARCELAS.includes(numParcelas) ? String(numParcelas) : ""}
-                  aoMudar={(n) => setNumParcelas(Number(n))}
-                />
-              </View>
-              {/* Vazio enquanto um botão estiver aceso: um só número manda (como na web). */}
-              <Fixo>
-                <Seletor
-                  rotulo="Outro número de parcelas"
-                  valor={ATALHOS_PARCELAS.includes(numParcelas) ? "" : String(numParcelas)}
-                  opcoes={OUTROS_NUMEROS_DE_PARCELAS.map(String)}
-                  aoMudar={(n) => setNumParcelas(Number(n))}
-                  rotuloOpcao={rotuloParcelas}
-                />
-              </Fixo>
-              <View style={{ gap: espaco.rotulo }}>
-                <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-                  Dia do vencimento (opcional)
-                </Text>
-                <TextInput
-                  accessibilityLabel="Dia do vencimento (opcional)"
-                  value={diaVencimento}
-                  onChangeText={setDiaVencimento}
-                  editable={!salvando}
-                  keyboardType="number-pad"
-                  maxLength={2}
-                  placeholder="1-31"
-                  placeholderTextColor={tema.textoSuave}
-                  style={estiloCampo}
-                />
-              </View>
-              <View style={{ gap: espaco.rotulo }}>
-                <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-                  Débito direto — entra na fatura do cartão
-                </Text>
-                <Segmentado
-                  rotulo="Débito direto"
-                  estilo="pilulas"
-                  opcoes={SIM_NAO}
-                  valor={debitoDireto ? "sim" : "nao"}
-                  aoMudar={(v) => setDebitoEscolhido(v === "sim")}
-                />
-              </View>
-              <Fixo>
-                <Seletor
-                  rotulo="Intermediador (opcional)"
-                  valor={intermediador}
-                  opcoes={cfg.intermediadoresParcelamento}
-                  aoMudar={setIntermediador}
-                  rotuloVazio="Sem intermediador"
-                  aviso="Nenhum intermediador guardado."
-                />
-              </Fixo>
+              {parceladaAtiva ? (
+                <View style={{ gap: espaco.margem }}>
+                  <View style={{ gap: espaco.rotulo }}>
+                    <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                      Como sabe o valor
+                    </Text>
+                    <Segmentado
+                      rotulo="Como sabe o valor"
+                      estilo="pilulas"
+                      opcoes={MODOS_VALOR}
+                      valor={modoValor}
+                      aoMudar={setModoValor}
+                    />
+                  </View>
+                  <View style={{ gap: espaco.rotulo }}>
+                    <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                      Nº de parcelas
+                    </Text>
+                    <Segmentado
+                      rotulo="Nº de parcelas"
+                      estilo="pilulas"
+                      opcoes={BOTOES_PARCELAS}
+                      valor={ATALHOS_PARCELAS.includes(numParcelas) ? String(numParcelas) : ""}
+                      aoMudar={(n) => setNumParcelas(Number(n))}
+                    />
+                  </View>
+                  {/* Vazio enquanto um botão estiver aceso: um só número manda (como na web). */}
+                  <Fixo>
+                    <Seletor
+                      rotulo="Outro número de parcelas"
+                      valor={ATALHOS_PARCELAS.includes(numParcelas) ? "" : String(numParcelas)}
+                      opcoes={OUTROS_NUMEROS_DE_PARCELAS.map(String)}
+                      aoMudar={(n) => setNumParcelas(Number(n))}
+                      rotuloOpcao={rotuloParcelas}
+                    />
+                  </Fixo>
+                  <View style={{ gap: espaco.rotulo }}>
+                    <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                      Dia do vencimento (opcional)
+                    </Text>
+                    <TextInput
+                      accessibilityLabel="Dia do vencimento (opcional)"
+                      value={diaVencimento}
+                      onChangeText={setDiaVencimento}
+                      editable={!salvando}
+                      keyboardType="number-pad"
+                      maxLength={2}
+                      placeholder="1-31"
+                      placeholderTextColor={tema.textoSuave}
+                      style={estiloCampo}
+                    />
+                  </View>
+                  <View style={{ gap: espaco.rotulo }}>
+                    <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                      Débito direto — entra na fatura do cartão
+                    </Text>
+                    <Segmentado
+                      rotulo="Débito direto"
+                      estilo="pilulas"
+                      opcoes={SIM_NAO}
+                      valor={debitoDireto ? "sim" : "nao"}
+                      aoMudar={(v) => setDebitoEscolhido(v === "sim")}
+                    />
+                  </View>
+                  <Fixo>
+                    <Seletor
+                      rotulo="Intermediador (opcional)"
+                      valor={intermediador}
+                      opcoes={cfg.intermediadoresParcelamento}
+                      aoMudar={setIntermediador}
+                      rotuloVazio="Sem intermediador"
+                      aviso="Nenhum intermediador guardado."
+                    />
+                  </Fixo>
+                </View>
+              ) : null}
             </View>
           ) : null}
           {erro !== null ? (

@@ -53,6 +53,15 @@ describe("Botao", () => {
     expect(estilo("pequeno").minHeight).toBe(34);
   });
 
+  it("selecionado chega ao leitor de ecrã", async () => {
+    await render(
+      <Botao variante="neutro" selecionado>
+        Reembolso
+      </Botao>,
+    );
+    expect(screen.getByRole("button", { name: "Reembolso", selected: true })).toBeTruthy();
+  });
+
   it("grande ocupa a largura toda", async () => {
     await render(
       <Botao variante="primario" tamanho="grande" testID="g">
