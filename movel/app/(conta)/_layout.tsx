@@ -1,10 +1,11 @@
-import { ActivityIndicator } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
 import { Redirect, router, Stack } from "expo-router";
 import { useAuthStore } from "@partilhado/stores/authStore";
+import EsqueletoArranque from "../../componentes/EsqueletoArranque";
 import TopoApp from "../../componentes/TopoApp";
 import { irPara } from "../../navegacao/irPara";
 import { useContaPronta } from "../../sessao/syncEstado";
-import { useTema } from "../../tema";
+import { duracao, useTema } from "../../tema";
 
 // Abertura a frio por link direto para /caixa: a pilha começa nas abas e a Caixa vai por cima.
 export const unstable_settings = { anchor: "(abas)" };
@@ -23,26 +24,29 @@ export default function LayoutConta() {
   const tema = useTema();
   const status = useAuthStore((s) => s.status);
   const pronta = useContaPronta();
-  if (!pronta) return <ActivityIndicator style={{ flex: 1 }} color={tema.destaque} />;
+  if (!pronta) return <EsqueletoArranque />;
   if (status === "deslogado") return <Redirect href="/login" />;
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: tema.fundo },
-      }}
-    >
-      <Stack.Screen name="(abas)" />
-      <Stack.Screen
-        name="caixa"
-        options={{
-          headerShown: true,
-          headerTransparent: true,
-          animation: "default",
-          gestureEnabled: true,
-          header: () => <TopoApp rota="caixa" irPara={irPara} aoVoltar={voltarDaCaixa} />,
+    // Passa do esqueleto ao conteúdo com um desvanecer curto.
+    <Animated.View style={{ flex: 1 }} entering={FadeIn.duration(duracao.rapido)}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: tema.fundo },
         }}
-      />
-    </Stack>
+      >
+        <Stack.Screen name="(abas)" />
+        <Stack.Screen
+          name="caixa"
+          options={{
+            headerShown: true,
+            headerTransparent: true,
+            animation: "default",
+            gestureEnabled: true,
+            header: () => <TopoApp rota="caixa" irPara={irPara} aoVoltar={voltarDaCaixa} />,
+          }}
+        />
+      </Stack>
+    </Animated.View>
   );
 }
