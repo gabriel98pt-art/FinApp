@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { ChevronRight, type LucideIcon } from "lucide-react-native";
 import { altura, espaco, letra, raio, useTema } from "../tema";
 import { useLetraGrande } from "./useLetraGrande";
+import Toque from "./Toque";
 
 /** A linha de uma lista de Definições (porte de `SettingsRow`). Dois modos:
  *  - com `aoTocar`: linha tocável que leva a outro sítio (uma folha, outro ecrã), com o `valor`
@@ -93,15 +94,16 @@ export default function LinhaDefinicao({
   if (!aoTocar) return <View style={estilo}>{miolo}</View>;
   const resto = valor ?? descricao;
   return (
-    <Pressable
+    <Toque
+      resposta="fundo"
       accessibilityRole="button"
       accessibilityLabel={resto ? `${titulo}, ${resto}` : titulo}
       accessibilityState={{ disabled: desativado }}
       disabled={desativado}
       onPress={aoTocar}
-      style={({ pressed }) => ({ ...estilo, opacity: desativado ? 0.5 : pressed ? 0.6 : 1 })}
+      style={{ ...estilo, opacity: desativado ? 0.5 : 1 }}
     >
       {miolo}
-    </Pressable>
+    </Toque>
   );
 }

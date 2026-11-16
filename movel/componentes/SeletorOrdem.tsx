@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { ArrowUpDown, Check } from "lucide-react-native";
 import { ORDENS, ROTULOS_ORDEM, type Ordem } from "@partilhado/utils/lancamentos/ordem";
 import { letra, raio, useTema } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
+import Toque from "./Toque";
 
 /** Ordenação das listas de lançamentos (porte de `SeletorOrdem`): um botão redondo que abre a
  *  folha com as quatro opções, a atual marcada. Não persiste: sair do ecrã volta a «Mais recentes». */
@@ -33,7 +34,8 @@ export default function SeletorOrdem({
           {ORDENS.map((o) => {
             const ativa = o === valor;
             return (
-              <Pressable
+              <Toque
+                resposta="fundo"
                 key={o}
                 accessibilityRole="radio"
                 accessibilityLabel={ROTULOS_ORDEM[o]}
@@ -42,15 +44,15 @@ export default function SeletorOrdem({
                   aoMudar(o);
                   setAberta(false);
                 }}
-                style={({ pressed }) => ({
+                style={{
                   minHeight: 44,
                   flexDirection: "row",
                   alignItems: "center",
                   justifyContent: "space-between",
                   paddingHorizontal: 12,
                   borderRadius: raio.pequeno,
-                  backgroundColor: ativa || pressed ? tema.superficie2 : "transparent",
-                })}
+                  backgroundColor: ativa ? tema.superficie2 : "transparent",
+                }}
               >
                 <Text
                   style={{
@@ -62,7 +64,7 @@ export default function SeletorOrdem({
                   {ROTULOS_ORDEM[o]}
                 </Text>
                 {ativa && <Check size={16} color={tema.destaqueTexto} />}
-              </Pressable>
+              </Toque>
             );
           })}
         </View>

@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { Car, ChevronRight, TrendingDown, TrendingUp, type LucideIcon } from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { corDaCategoriaVisual } from "@partilhado/utils/interface/categoriaVisual";
@@ -6,6 +6,7 @@ import { alvo, espaco, letra, raio, useTema } from "../tema";
 import { comOpacidade } from "./base";
 import BottomSheet from "./BottomSheet";
 import type { TipoFolha } from "./RegistoRapido";
+import Toque from "./Toque";
 
 const OPCOES: {
   categoria: "Despesa" | "Receita" | "Veículo";
@@ -67,13 +68,14 @@ export default function MenuRegisto({
         {opcoes.map(({ categoria, tipo, titulo, subtitulo, Icone }) => {
           const cor = corDaCategoriaVisual(cfg, categoria);
           return (
-            <Pressable
+            <Toque
+              resposta="fundo"
               key={tipo}
               accessibilityRole="button"
               accessibilityLabel={titulo}
               accessibilityHint={subtitulo}
               onPress={() => aoEscolher(tipo)}
-              style={({ pressed }) => ({
+              style={{
                 minHeight: alvo + 12,
                 flexDirection: "row",
                 alignItems: "center",
@@ -81,8 +83,7 @@ export default function MenuRegisto({
                 paddingHorizontal: espaco.bloco,
                 paddingVertical: espaco.medio,
                 borderRadius: raio.pequeno,
-                backgroundColor: pressed ? tema.superficie2 : "transparent",
-              })}
+              }}
             >
               <View
                 accessibilityElementsHidden
@@ -105,7 +106,7 @@ export default function MenuRegisto({
                 <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{subtitulo}</Text>
               </View>
               <ChevronRight size={18} color={tema.textoSuave} />
-            </Pressable>
+            </Toque>
           );
         })}
       </View>

@@ -1,8 +1,9 @@
 import { useRef } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
 import { espaco, letra, raio, useTema } from "../tema";
 import BottomSheet from "./BottomSheet";
+import Toque from "./Toque";
 
 export interface AcaoItem {
   rotulo: string;
@@ -53,25 +54,25 @@ export default function MenuAcoesItem({
         {acoes.map((acao) => {
           const cor = acao.tom === "perigo" ? tema.vermelho : tema.texto;
           return (
-            <Pressable
+            <Toque
+              resposta="fundo"
               key={acao.rotulo}
               accessibilityRole="button"
               onPress={() => escolher(acao)}
-              style={({ pressed }) => ({
+              style={{
                 minHeight: 44,
                 flexDirection: "row",
                 alignItems: "center",
                 gap: 10,
                 paddingHorizontal: 12,
                 borderRadius: raio.pequeno,
-                backgroundColor: pressed ? tema.superficie2 : "transparent",
-              })}
+              }}
             >
               <acao.Icone size={17} color={cor} />
               <Text style={{ color: cor, fontSize: letra.corpo, fontWeight: "600" }}>
                 {acao.rotulo}
               </Text>
-            </Pressable>
+            </Toque>
           );
         })}
       </View>

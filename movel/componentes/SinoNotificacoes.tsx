@@ -2,7 +2,7 @@
 // agora. A lista é o retrato do momento (`utils/dados/notificacoes.ts`, via o mesmo hook da web):
 // sem «marcar como lido» e sem nada gravado. Paga-se a parcela ou a fatura e ela sai daqui.
 import { useRef, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { Bell, BellOff, CreditCard, Layers, PiggyBank, Repeat } from "lucide-react-native";
 import { useNotificacoes } from "@partilhado/hooks/useNotificacoes";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -12,6 +12,7 @@ import { alvo, espaco, letra, raio, useTema } from "../tema";
 import { numeros } from "./base";
 import BottomSheet from "./BottomSheet";
 import EstadoVazio from "./EstadoVazio";
+import Toque from "./Toque";
 
 /** Para onde cada tipo leva (nomes de rotas de `app/(conta)/(abas)/`) e o ícone na lista. */
 export const POR_TIPO: Record<TipoNotificacao, { rota: string; Icone: typeof Bell }> = {
@@ -43,7 +44,8 @@ export default function SinoNotificacoes({ irPara }: { irPara: (rota: string) =>
 
   return (
     <>
-      <Pressable
+      <Toque
+        resposta="encolher"
         accessibilityRole="button"
         accessibilityLabel={n === 0 ? "Lembretes, nada pendente" : `Lembretes, ${n} pendência(s)`}
         onPress={() => setAberta(true)}
@@ -80,7 +82,7 @@ export default function SinoNotificacoes({ irPara }: { irPara: (rota: string) =>
             </View>
           )}
         </View>
-      </Pressable>
+      </Toque>
 
       <BottomSheet
         aberta={aberta}
@@ -106,7 +108,8 @@ export default function SinoNotificacoes({ irPara }: { irPara: (rota: string) =>
               const { rota, Icone } = POR_TIPO[nt.tipo];
               const valor = `${nt.tipo === "orcamento" ? "+" : ""}${formatMoney(nt.valor, moeda)}`;
               return (
-                <Pressable
+                <Toque
+                  resposta="fundo"
                   key={nt.id}
                   accessibilityRole="button"
                   accessibilityLabel={`${nt.titulo}, ${detalheDaNotificacao(nt)}, ${valor}`}
@@ -114,18 +117,18 @@ export default function SinoNotificacoes({ irPara }: { irPara: (rota: string) =>
                     pendente.current = () => irPara(rota);
                     setAberta(false);
                   }}
-                  style={({ pressed }) => ({
+                  style={{
                     minHeight: 54,
                     flexDirection: "row",
                     alignItems: "center",
                     gap: espaco.bloco,
                     paddingVertical: 11,
                     paddingHorizontal: 14,
-                    backgroundColor: pressed ? tema.superficie2 : tema.superficie,
+                    backgroundColor: tema.superficie,
                     borderWidth: 1,
                     borderColor: tema.contorno,
                     borderRadius: raio.cartao,
-                  })}
+                  }}
                 >
                   <View
                     accessibilityElementsHidden
@@ -162,7 +165,7 @@ export default function SinoNotificacoes({ irPara }: { irPara: (rota: string) =>
                   >
                     {valor}
                   </Text>
-                </Pressable>
+                </Toque>
               );
             })}
           </View>

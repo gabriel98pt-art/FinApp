@@ -1,8 +1,9 @@
-import { Pressable, Text } from "react-native";
+import { Text } from "react-native";
 import { ChevronRight, TriangleAlert } from "lucide-react-native";
 import { avisoDeOrcamento } from "@partilhado/utils/planeamento/avisoOrcamento";
 import type { StatusOrcamento } from "@partilhado/utils/planeamento/orcamento";
 import { alvo, letra, raio, useTema } from "../../tema";
+import Toque from "../../componentes/Toque";
 
 /** Linha discreta, sem cartão, que resume o orçamento por categoria no Início (porte de
  *  `components/AvisoOrcamento.tsx`). Some quando nada está perto do teto. Sempre amarela: o
@@ -18,19 +19,19 @@ export default function AvisoOrcamento({
   const aviso = avisoDeOrcamento(status);
   if (!aviso) return null;
   return (
-    <Pressable
+    <Toque
+      resposta="fundo"
       accessibilityRole="button"
       accessibilityLabel={`${aviso.texto}: ${aviso.nomes}`}
       onPress={aoAbrir}
-      style={({ pressed }) => ({
+      style={{
         minHeight: alvo,
         flexDirection: "row",
         alignItems: "center",
         gap: 10,
         paddingHorizontal: 4,
         borderRadius: raio.pequeno,
-        backgroundColor: pressed ? tema.superficie2 : "transparent",
-      })}
+      }}
     >
       <TriangleAlert size={16} strokeWidth={2} color={tema.amarelo} />
       <Text numberOfLines={1} style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}>
@@ -38,6 +39,6 @@ export default function AvisoOrcamento({
         {` · ${aviso.nomes}`}
       </Text>
       <ChevronRight size={15} strokeWidth={2} color={tema.textoSuave} />
-    </Pressable>
+    </Toque>
   );
 }

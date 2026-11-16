@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
 import { useParcelasStore } from "@partilhado/stores/parcelasStore";
@@ -269,7 +270,7 @@ describe("SecaoParcelas: estados", () => {
   it("os alvos de toque têm pelo menos 44 pt", async () => {
     await render(<SecaoParcelas />);
     const estilo = linhaDe("Sofá").props.style;
-    expect(typeof estilo === "function" ? estilo({ pressed: false }) : estilo).toMatchObject({
+    expect(StyleSheet.flatten(estilo)).toMatchObject({
       minHeight: 56,
     });
   });

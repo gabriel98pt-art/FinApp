@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import {
@@ -424,8 +425,6 @@ describe("SecaoTransacoes: estados", () => {
   it("cada linha cumpre o alvo de toque de 44 pt", async () => {
     await render(<SecaoTransacoes />);
     const estilo = linhas()[0].props.style;
-    expect(
-      (typeof estilo === "function" ? estilo({ pressed: false }) : estilo).minHeight,
-    ).toBeGreaterThanOrEqual(44);
+    expect(StyleSheet.flatten(estilo).minHeight).toBeGreaterThanOrEqual(44);
   });
 });

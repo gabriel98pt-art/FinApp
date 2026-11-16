@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { ArrowDown, ArrowUp, ArrowUpDown, Check } from "lucide-react-native";
 import type { LinhaOrdem } from "@partilhado/utils/lancamentos/ordem";
 import { alvo, espaco, letra, raio, useTema } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
+import Toque from "./Toque";
 
 /** Nome da ordem atual, para o botão. Num par diz também para que lado está. */
 export function rotuloDaOrdem<T extends string>(linhas: LinhaOrdem<T>[], valor: T): string {
@@ -40,14 +41,14 @@ export default function SeletorOrdemFolha<T extends string>({
     setAberta(false);
   }
 
-  const estiloLinha = (ativa: boolean, pressed: boolean) => ({
+  const estiloLinha = (ativa: boolean) => ({
     minHeight: alvo,
     flexDirection: "row" as const,
     alignItems: "center" as const,
     justifyContent: "space-between" as const,
     paddingHorizontal: 12,
     borderRadius: raio.pequeno,
-    backgroundColor: ativa || pressed ? tema.superficie2 : "transparent",
+    backgroundColor: ativa ? tema.superficie2 : "transparent",
   });
   const estiloTexto = (ativa: boolean) => ({
     color: ativa ? tema.destaqueTexto : tema.texto,
@@ -72,17 +73,18 @@ export default function SeletorOrdemFolha<T extends string>({
             if (linha.tipo === "simples") {
               const ativa = valor === linha.valor;
               return (
-                <Pressable
+                <Toque
+                  resposta="fundo"
                   key={linha.valor}
                   accessibilityRole="radio"
                   accessibilityLabel={linha.rotulo}
                   accessibilityState={{ checked: ativa }}
                   onPress={() => escolher(linha.valor)}
-                  style={({ pressed }) => estiloLinha(ativa, pressed)}
+                  style={estiloLinha(ativa)}
                 >
                   <Text style={estiloTexto(ativa)}>{linha.rotulo}</Text>
                   {ativa && <Check size={16} color={tema.destaqueTexto} />}
-                </Pressable>
+                </Toque>
               );
             }
             // Num par, a seta mostra para que lado a lista está ordenada; na linha que não está
@@ -91,7 +93,8 @@ export default function SeletorOrdemFolha<T extends string>({
             const paraCima = valor === linha.asc;
             const Seta = paraCima ? ArrowUp : ArrowDown;
             return (
-              <Pressable
+              <Toque
+                resposta="fundo"
                 key={`${linha.desc}/${linha.asc}`}
                 accessibilityRole="radio"
                 accessibilityLabel={
@@ -101,14 +104,14 @@ export default function SeletorOrdemFolha<T extends string>({
                 }
                 accessibilityState={{ checked: ativa }}
                 onPress={() => escolher(valor === linha.desc ? linha.asc : linha.desc)}
-                style={({ pressed }) => estiloLinha(ativa, pressed)}
+                style={estiloLinha(ativa)}
               >
                 <Text style={estiloTexto(ativa)}>{linha.rotulo}</Text>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.medio }}>
                   <Seta size={16} color={ativa ? tema.destaqueTexto : tema.textoSuave} />
                   {ativa && <Check size={16} color={tema.destaqueTexto} />}
                 </View>
-              </Pressable>
+              </Toque>
             );
           })}
         </View>

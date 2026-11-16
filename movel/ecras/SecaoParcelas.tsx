@@ -12,7 +12,7 @@
 // detalhe fecha-se antes de uma ação abrir outra folha ou um alerta (a ação corre quando a folha
 // acaba de sair, ver `aoFicarFechada`).
 import { useMemo, useRef, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { History, Layers } from "lucide-react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -58,6 +58,7 @@ import CabecalhoSecao from "./CabecalhoSecao";
 import FolhaEditarParcela from "./FolhaEditarParcela";
 import FolhaValoresParcela from "./FolhaValoresParcela";
 import ServicosDePrestacoes from "./ServicosDePrestacoes";
+import Toque from "../componentes/Toque";
 
 /** Uma linha da lista: o anel, o nome, o cartão e o «por mês» e, à direita, o que falta pagar. */
 function LinhaDaParcela({
@@ -75,12 +76,13 @@ function LinhaDaParcela({
   const porMes = `${dinheiro(linha.porMes)}/mês`;
   const falta = linha.quitada ? "liquidada" : `${dinheiro(linha.porPagar)} a pagar`;
   return (
-    <Pressable
+    <Toque
+      resposta="fundo"
       onPress={aoAbrir}
       accessibilityRole="button"
       accessibilityLabel={`${linha.descricao}, ${linha.pagas} de ${linha.total} pagas, ${linha.nomeCartao ? `${linha.nomeCartao}, ` : ""}${porMes}, ${falta}`}
       accessibilityHint="Abre o detalhe"
-      style={({ pressed }) => ({
+      style={{
         minHeight: altura.linhaLista,
         flexDirection: "row",
         alignItems: "center",
@@ -88,8 +90,7 @@ function LinhaDaParcela({
         paddingVertical: espaco.pequeno,
         borderTopWidth: primeira ? 0 : 1,
         borderTopColor: tema.separador,
-        opacity: pressed ? 0.6 : 1,
-      })}
+      }}
     >
       <AnelProgresso pagas={linha.pagas} total={linha.total} quitada={linha.quitada} />
       <View style={{ flex: 1, gap: 2 }}>
@@ -138,7 +139,7 @@ function LinhaDaParcela({
           </>
         )}
       </View>
-    </Pressable>
+    </Toque>
   );
 }
 

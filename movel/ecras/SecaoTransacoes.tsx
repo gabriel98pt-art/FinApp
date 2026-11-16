@@ -12,7 +12,7 @@
 // têm «Ver em Veículo» (P8a), que abre o Veículo já na aba Abastecimentos ou Despesas. Cada ação espera que o detalhe saia
 // (`aoFicarFechada`): nunca duas folhas empilhadas, nem um alerta por cima de uma folha a sair.
 import { useMemo, useRef, useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 import { ListFilter, ListTree, Pencil, Search, Trash2 } from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import {
@@ -60,6 +60,7 @@ import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento"
 import { moverCargaComPergunta } from "../registo/acoesCartoes";
 import { alvo, altura, espaco, letra, peso, raio, useTema } from "../tema";
 import CabecalhoSecao from "./CabecalhoSecao";
+import Toque from "../componentes/Toque";
 
 /** «2026-07-03» → «03/07»: a data curta de uma opção do período. */
 const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
@@ -85,18 +86,18 @@ function LinhaDoDia({
   const tipo = linha.origem === "receita" ? "receita" : "despesa";
   return (
     <View>
-      <Pressable
+      <Toque
+        resposta="fundo"
         accessibilityRole="button"
         accessibilityLabel={`${linha.titulo}, ${linha.detalhe}, ${valorOculto ? "valor oculto" : valor}`}
         accessibilityHint={linha.editavel ? "Abre as ações" : "Abre o detalhe"}
         onPress={() => (linha.editavel ? setMenuAberto(true) : aoAbrirDetalhe(linha))}
-        style={({ pressed }) => ({
+        style={{
           minHeight: altura.linhaLista,
           flexDirection: "row",
           alignItems: "center",
           gap: espaco.bloco,
-          opacity: pressed ? 0.6 : 1,
-        })}
+        }}
       >
         <IconeLinha categoria={linha.categoria} entrada={linha.entrada} />
         <View style={{ flex: 1, gap: 1 }}>
@@ -117,7 +118,7 @@ function LinhaDoDia({
         >
           {valorOculto ? VALOR_DISCRETO : valor}
         </Text>
-      </Pressable>
+      </Toque>
       {linha.editavel && (
         <MenuAcoesItem
           aberta={menuAberto}

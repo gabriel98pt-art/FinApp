@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { Pencil, Trash2 } from "lucide-react-native";
 import type { Currency, Id } from "@partilhado/types";
 import { MESES_CURTOS_PT } from "@partilhado/utils/lancamentos/calculos";
@@ -11,6 +11,7 @@ import { VALOR_DISCRETO } from "../../componentes/KpiCard";
 import MenuAcoesItem from "../../componentes/MenuAcoesItem";
 import { espaco, letra, useTema } from "../../tema";
 import SecaoInicio, { FioDeLinha } from "./SecaoInicio";
+import Toque from "../../componentes/Toque";
 
 /** Quantos movimentos se mostram no cartão. */
 export const QUANTOS_MOVIMENTOS = 4;
@@ -83,15 +84,16 @@ function LinhaMovimento({
   }
   return (
     <View>
-      <Pressable
+      <Toque
+        resposta="fundo"
         accessibilityRole="button"
         accessibilityLabel={nome}
         accessibilityHint="Abre as ações"
         onPress={() => setMenuAberto(true)}
-        style={({ pressed }) => ({ ...estilo, opacity: pressed ? 0.6 : 1 })}
+        style={estilo}
       >
         {conteudo}
-      </Pressable>
+      </Toque>
       <MenuAcoesItem
         aberta={menuAberto}
         aoFechar={() => setMenuAberto(false)}

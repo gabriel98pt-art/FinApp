@@ -8,7 +8,7 @@
 // (feito no `useConversaCopiloto`). Modo discreto: as respostas mostram-se inteiras, porque foram
 // pedidas (como o valor que se escreve nas folhas de editar).
 import { useState } from "react";
-import { Keyboard, Pressable, Text, TextInput, View } from "react-native";
+import { Keyboard, Text, TextInput, View } from "react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import type { Currency } from "@partilhado/types";
 import { textoSimples } from "@partilhado/utils/analise/partirNegrito";
@@ -30,6 +30,7 @@ import {
   useTema,
 } from "../tema";
 import { MAX_PERGUNTA, type ConversaCopiloto, type Troca } from "./useConversaCopiloto";
+import Toque from "../componentes/Toque";
 
 export const SUB_COPILOTO = "Pergunte sobre seus dados — as contas são feitas aqui, sempre.";
 export const EXEMPLO_COPILOTO = "Ex.: quanto gastei em mercado?";
@@ -167,7 +168,8 @@ export default function FolhaCopiloto({
 
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: espaco.medio }}>
           {SUGESTOES_COPILOTO.map((s) => (
-            <Pressable
+            <Toque
+              resposta="encolher"
               key={s}
               accessibilityRole="button"
               // O desenho tem 32 de altura (cresce com a letra grande); `hitSlop` completa os 44 de alvo.
@@ -176,17 +178,17 @@ export default function FolhaCopiloto({
                 setTexto(s);
                 perguntar(s);
               }}
-              style={({ pressed }) => ({
+              style={{
                 minHeight: altura.pilula,
                 paddingVertical: espaco.pequeno,
                 paddingHorizontal: espaco.bloco,
                 borderRadius: raio.capsula,
                 justifyContent: "center",
-                backgroundColor: pressed ? tema.superficie3 : tema.superficie2,
-              })}
+                backgroundColor: tema.superficie2,
+              }}
             >
               <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{s}</Text>
-            </Pressable>
+            </Toque>
           ))}
         </View>
 

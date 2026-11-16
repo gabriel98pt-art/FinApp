@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { CloudOff, Pencil, Plus, Trash2, type LucideIcon } from "lucide-react-native";
 import type { Cents, Currency, Id, IsoDate } from "@partilhado/types";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
@@ -13,6 +13,7 @@ import { EsqueletoLista, EsqueletoRegiao } from "./Esqueleto";
 import IconeLinha from "./IconeLinha";
 import MenuAcoesItem from "./MenuAcoesItem";
 import { ESCALA_MAXIMA_CROMO, useLetraGrande } from "./useLetraGrande";
+import Toque from "./Toque";
 
 /** Itens por «página». Mesmo valor da web (`DC_PGS`); aqui cada «Ver mais» acrescenta uma. */
 export const ITENS_POR_PAGINA = 15;
@@ -134,15 +135,16 @@ function LinhaLancamento({
   }
   return (
     <View>
-      <Pressable
+      <Toque
+        resposta="fundo"
         accessibilityRole="button"
         accessibilityLabel={nome}
         accessibilityHint="Abre as ações"
         onPress={() => setMenuAberto(true)}
-        style={({ pressed }) => ({ ...estilo, opacity: pressed ? 0.6 : 1 })}
+        style={estilo}
       >
         {conteudo}
-      </Pressable>
+      </Toque>
 
       <MenuAcoesItem
         aberta={menuAberto}
