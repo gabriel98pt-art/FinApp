@@ -4,6 +4,7 @@
 // conta de exemplo e compara o que ele passa ao `Kpis` com a lista da web.
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { KPIS_POR_PAGINA } from "@partilhado/constants/kpis";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useFundosStore } from "@partilhado/stores/fundosStore";
 import { carregarContaExemplo, fixarRelogio } from "./dadosDeTeste";
 import EcraDespesas from "./EcraDespesas";
@@ -15,6 +16,7 @@ const mockVistos: { pagina?: string; chaves: string[] }[] = [];
 jest.mock("../componentes/QuadroResumo", () => {
   const real = jest.requireActual("../componentes/QuadroResumo");
   return {
+    __esModule: true,
     ...real,
     Kpis: (props: { pagina?: string; kpis: { rotulo: string; chave?: string }[] }) => {
       mockVistos.push({ pagina: props.pagina, chaves: props.kpis.map((k) => k.chave ?? k.rotulo) });
@@ -50,6 +52,8 @@ describe("o ecrã nativo passa ao Kpis o `pagina=` e as chaves da lista da web",
     expect(chavesDe("despesas")).toEqual(KPIS_POR_PAGINA.find((p) => p.id === "despesas")?.rotulos);
   });
   it("Planeamento: Orçamento (planejamento) e Metas (metas)", async () => {
+    // Sem total o Orçamento mostra um convite e não o `Kpis`: define-se um para o desenhar.
+    useCfgStore.setState({ cfg: { ...useCfgStore.getState().cfg, orcamentoTotalMensal: 50000 } });
     await render(<EcraPlaneamento />);
     expect(chavesDe("planejamento")).toEqual(
       KPIS_POR_PAGINA.find((p) => p.id === "planejamento")?.rotulos,

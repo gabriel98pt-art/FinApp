@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 16/11/2026 (app nativa: lote de acertos de interface e movimento)
+
+- O mês no cabeçalho tem agora uma largura fixa: ao tocar nas setas, a pílula já não muda de tamanho nem foge do dedo.
+- O vidro do cabeçalho passa a aparecer e a desaparecer com um desvanecer curto (150 ms), em vez de ligar de repente ao rolar.
+- Ao abrir a app, em vez de uma rodinha num ecrã vazio vê-se o esqueleto do Início, e o conteúdo entra com um desvanecer.
+- Em Despesas e Receitas, enquanto os dados não chegam, o quadro de resumo mostra formas cinzentas em vez de «€ 0,00» (que se lia como «não gastei nada»).
+- O «nada aqui» de Transações e de Cartões passa a estar dentro do mesmo quadro de vidro que o das listas.
+- No Planeamento, sem total definido, o quadro mostra só a frase e o botão «Definir total», sem «Restam», «% usado» e «Valor/dia» a traços.
+
 ## 16/11/2026 (app nativa: vidro do cabeçalho certo ao voltar da Caixa de saída)
 
 - Ao voltar da Caixa de saída para as Definições, o cabeçalho ficava com vidro mesmo no topo da página. Causa: o estado «já rolou» era um só para todos os ecrãs e ninguém o repunha ao voltar.

@@ -24,6 +24,7 @@ module.exports = {
   useAnimatedStyle: (fn) => fn(),
   useAnimatedProps: (fn) => fn(),
   useReducedMotion: () => reduzir.valor,
+  FadeIn: { duration: () => ({}) },
   interpolate: () => 1,
   withSpring: (valor) => {
     reduzir.molas += 1;

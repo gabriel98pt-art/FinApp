@@ -1,6 +1,7 @@
 // O layout do grupo `(conta)`: sessão, espera pela conta e a Caixa de saída empurrada por cima das
 // abas. Fica aqui e não em `app/`, onde o expo-router trataria o ficheiro como uma rota.
-import { render } from "@testing-library/react-native";
+import { render, screen } from "@testing-library/react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { router as mockRouter } from "expo-router";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import LayoutConta, { unstable_settings } from "../app/(conta)/_layout";
@@ -55,7 +56,17 @@ describe("layout da conta", () => {
   it("espera pela conta pronta, sem mostrar a pilha nem redirecionar", async () => {
     mockPronta = false;
     useAuthStore.setState({ status: "deslogado" });
-    await render(<LayoutConta />);
+    await render(
+      <SafeAreaProvider
+        initialMetrics={{
+          frame: { x: 0, y: 0, width: 390, height: 844 },
+          insets: { top: 47, left: 0, right: 0, bottom: 34 },
+        }}
+      >
+        <LayoutConta />
+      </SafeAreaProvider>,
+    );
+    expect(screen.getByTestId("esqueleto-arranque")).toBeTruthy();
     expect(mockRedirect).not.toHaveBeenCalled();
     expect(mockEcras.caixa).toBeUndefined();
   });
