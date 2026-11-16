@@ -81,7 +81,7 @@ export default function Toque({
           ]}
         />
       ) : null}
-      {typeof children === "function" ? children({ pressed }) : children}
+      {typeof children === "function" ? children({ pressed, hovered: false }) : children}
     </AnimadoPressable>
   );
 }
