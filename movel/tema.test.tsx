@@ -10,6 +10,7 @@ import {
   type AcentosEsperados,
 } from "@partilhado/testes/casosCoresApp";
 import { ROTULO_TOKEN, TOKENS_COR_APP } from "@partilhado/utils/dados/montarDefinicoes";
+import { razaoContraste } from "@partilhado/utils/interface/categoriaVisual";
 import { comOpacidade } from "./componentes/base";
 import {
   CAMPO_DO_TOKEN,
@@ -99,6 +100,8 @@ describe("temaComCores: lê o `coresApp` da base de dados e dá o tema esperado,
     if (c.mesmoBase) expect(tema).toBe(base);
     // O resto do tema não muda (como na web): o `--on-blu`, os gradientes e os `--soft-*`.
     for (const k of Object.keys(base) as (keyof Tema)[]) {
+      // O degradê e a sua sombra seguem o acento (V6): têm teste próprio mais abaixo.
+      if (k === "degrade" || k === "sombraDestaque") continue;
       if (!CAMPOS.includes(k as keyof AcentosEsperados)) expect(tema[k]).toBe(base[k]);
     }
     // Todas as cores que sobram servem ao `comOpacidade` (`#rrggbb`).
@@ -201,5 +204,32 @@ describe("useTema e useModoTema com as cores da conta", () => {
     expect(await ler(() => useModoTema())).toBe("dark");
     useThemeStore.setState({ theme: "light" });
     expect(await ler(() => useModoTema())).toBe("light");
+  });
+});
+
+describe("V6: o degradê dos cartões de destaque nasce do acento", () => {
+  it("sem escolha mantém o terracota", () => {
+    expect(temaComCores(claro, "light", {})).toBe(claro);
+    expect(claro.degrade).toEqual(["#c94e1a", "#b34314"]);
+  });
+
+  it.each([
+    ["azul", "#3b82f6"],
+    ["verde", "#16a34a"],
+    ["terracota", "#e8703a"],
+    ["amarelo", "#f2c14e"],
+    ["branco", "#ffffff"],
+  ])("texto branco com contraste 4,5:1 nas duas pontas (%s), claro e escuro", (_n, cor) => {
+    for (const [base, modo] of [
+      [claro, "light"],
+      [escuro, "dark"],
+    ] as const) {
+      const t = temaComCores(base, modo, { [modo]: { blu: cor } });
+      expect(t.degrade[0]).not.toBe(base.degrade[0]);
+      for (const ponta of t.degrade) {
+        expect(razaoContraste(ponta, t.sobreDegrade)).toBeGreaterThanOrEqual(4.5);
+      }
+      expect(t.sombraDestaque.shadowColor).toBe(t.degrade[1]);
+    }
   });
 });

@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 16/11/2026 (app nativa: cartões de destaque na cor escolhida)
+
+- Os cartões de destaque (Resultado do mês, Taxa de poupança, resumos) passam a nascer da cor de destaque que escolheu em Definições: a mesma cor, um pouco mais escura no fim. Sem escolha, ficam em terracota como antes.
+- O texto branco por cima mantém sempre leitura boa (pelo menos 4,5 para 1): se a cor escolhida for muito clara (amarelo), o cartão sai mais escuro.
+- Só na app nativa; a web não muda.
+
 ## 16/11/2026 (app nativa: botão Concluir no teclado numérico)
 
 - No iPhone, sempre que abre o teclado de números (valor, litros, dias, parcelas) aparece por cima dele uma barra fina só com «Concluir», à direita. Tocar fecha o teclado. Fica na peça comum dos campos, por isso vale para todas as folhas.

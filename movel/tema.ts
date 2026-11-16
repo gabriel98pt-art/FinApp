@@ -8,7 +8,7 @@ import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useThemeStore } from "@partilhado/stores/themeStore";
 import type { TokenCorApp } from "@partilhado/types";
 import { TOKENS_COR_APP } from "@partilhado/utils/dados/montarDefinicoes";
-import { hexParaRgb } from "@partilhado/utils/interface/categoriaVisual";
+import { hexParaRgb, razaoContraste } from "@partilhado/utils/interface/categoriaVisual";
 
 /** Sombra no formato do RN (o `blur` do CSS passa a raio = blur / 2; sem spread). */
 export interface Sombra {
@@ -282,6 +282,18 @@ export function coresEscolhidas(
   return escolhidas;
 }
 
+/** V6: o degradê dos cartões de destaque nasce do acento escolhido: a mesma cor, escurecida
+ *  (início 82 %, fim 70 %). O texto sobre ele é branco, por isso, se ainda não houver 4,5:1
+ *  no início (o ponto mais claro), escurece-se mais, em passos de 8 %, até haver: um acento
+ *  claro (amarelo) dá um cartão acastanhado, nunca texto ilegível. */
+export function degradeDoAcento(acento: string): readonly [string, string] {
+  const rgb = hexParaRgb(acento) as [number, number, number];
+  const mais = (f: number) => `#${rgb.map((c) => hex2(Math.round(c * f))).join("")}`;
+  let f = 1;
+  while (razaoContraste(mais(f * 0.82), "#ffffff") < 4.5) f *= 0.92;
+  return [mais(f * 0.82), mais(f * 0.7)];
+}
+
 /** O tema com os acentos que a pessoa escolheu em Definições › Cores do aplicativo (`cfg.coresApp`),
  *  como a web faz com `--blu`, `--grn`, `--red`, `--ylw` e `--pur`. O resto do tema não muda (o
  *  `--on-blu`, os gradientes e os `--soft-*` são fixos também na web). `destaqueTexto` (`--blu-txt`)
@@ -301,6 +313,9 @@ export function temaComCores(base: Tema, modo: "dark" | "light", coresApp: unkno
     // `* 65 / 100` e não `* 0.65`: a conta inteira não tem ruído de vírgula flutuante.
     tema.destaqueTexto =
       modo === "dark" ? destaque : `#${rgb.map((c) => hex2(Math.round((c * 65) / 100))).join("")}`;
+    // V6 (só na nativa): o cartão de destaque acompanha o acento; sem escolha fica o terracota.
+    tema.degrade = degradeDoAcento(destaque);
+    tema.sombraDestaque = sombra(tema.degrade[1], 12, 30, 0.32);
   }
   return tema;
 }
