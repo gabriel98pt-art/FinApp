@@ -10,6 +10,7 @@ import { redirecionarLink } from "../navegacao/redirecionarLink";
 import { usePedidoRegistoStore, VALIDADE_PEDIDO_MS } from "../navegacao/pedidoRegisto";
 import { MSG_FOLHA_ABERTA, MSG_VEICULO_DESLIGADO } from "../navegacao/useAbrirRegistoPorLink";
 import { alvo, claro } from "../tema";
+import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 import { ALTURA_BARRA, BarraAbas, folgaIndicador, margemInferiorBarra } from "./BarraAbas";
 
 // O sistema avisa que a folha saiu de vez; aqui captura-se a prop de cada folha pelo título.
@@ -87,7 +88,7 @@ describe("BarraAbas", () => {
   it("tem Início, Receitas, o botão +, Despesas e Mais, por esta ordem", async () => {
     await montar("index");
     const nomesNaBarra = screen.getAllByRole("tab").map((t) => t.props.accessibilityLabel);
-    expect(nomesNaBarra).toEqual(["Início", "Receitas", "Despesas", "Mais abas"]);
+    expect(nomesNaBarra).toEqual(["Início", "Receitas", "Despesas", "Mais"]);
     expect(screen.getByLabelText("Registo rápido")).toBeTruthy();
   });
 
@@ -102,15 +103,58 @@ describe("BarraAbas", () => {
   it("estando numa aba do Mais, o Mais é o selecionado", async () => {
     await montar("cartoes");
     const selecionadas = screen.getAllByRole("tab", { selected: true });
-    expect(selecionadas.map((t) => t.props.accessibilityLabel)).toEqual(["Mais abas"]);
+    expect(selecionadas.map((t) => t.props.accessibilityLabel)).toEqual(["Cartões"]);
+  });
+
+  it("cada aba mostra o seu nome, numa linha e com teto de escala", async () => {
+    await montar("index");
+    for (const nome of ["Início", "Receitas", "Despesas", "Mais"]) {
+      const texto = screen.getByText(nome);
+      expect(texto).toHaveProp("numberOfLines", 1);
+      expect(texto).toHaveProp("maxFontSizeMultiplier", ESCALA_MAXIMA_CROMO);
+    }
+  });
+
+  it("em Cartões a aba Mais mostra Cartões e o toque abre o menu", async () => {
+    await montar("cartoes");
+    expect(screen.queryByText("Mais")).toBeNull();
+    const aba = screen.getByHintText("Abre as outras abas");
+    expect(aba).toHaveProp("accessibilityLabel", "Cartões");
+    await fireEvent.press(aba);
+    expect(screen.getByRole("header", { name: "Mais" })).toBeTruthy();
+  });
+
+  it("Importar conta como Cartões e a Caixa de saída como Definições", async () => {
+    nomes.push("importar", "caixa");
+    try {
+      await montar("importar");
+      expect(screen.getByHintText("Abre as outras abas")).toHaveProp(
+        "accessibilityLabel",
+        "Cartões",
+      );
+      await screen.unmount();
+      await montar("caixa");
+      expect(screen.getByHintText("Abre as outras abas")).toHaveProp(
+        "accessibilityLabel",
+        "Definições",
+      );
+    } finally {
+      nomes.length = 9;
+    }
+  });
+
+  it("com o Veículo desligado e a página aberta, a aba volta a Mais", async () => {
+    useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showTvde: false, showVeiculo: false } });
+    await montar("veiculo");
+    expect(screen.getByHintText("Abre as outras abas")).toHaveProp("accessibilityLabel", "Mais");
   });
 
   it("alvos de toque de pelo menos 44", async () => {
     await montar("index");
     for (const aba of screen.getAllByRole("tab")) {
       const estilo = StyleSheet.flatten(aba.props.style);
-      expect(estilo.width).toBeGreaterThanOrEqual(alvo);
-      expect(estilo.height).toBeGreaterThanOrEqual(alvo);
+      expect(estilo.flex).toBe(1);
+      expect(estilo.minHeight).toBeGreaterThanOrEqual(alvo);
     }
     expect(ALTURA_BARRA).toBeGreaterThanOrEqual(alvo);
   });
@@ -125,7 +169,7 @@ describe("BarraAbas", () => {
 
   it("o Mais lista Cartões, Planeamento, Análise, Veículo e Definições (TVDE desligado)", async () => {
     await montar("index");
-    await fireEvent.press(screen.getByLabelText("Mais abas"));
+    await fireEvent.press(screen.getByLabelText("Mais"));
     for (const t of ["Cartões", "Planeamento", "Análise", "Veículo", "Definições"]) {
       expect(screen.getByLabelText(t)).toBeTruthy();
     }
@@ -135,14 +179,14 @@ describe("BarraAbas", () => {
   it("com o TVDE ligado e o Veículo desligado, o Mais troca um pelo outro", async () => {
     useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showTvde: true, showVeiculo: false } });
     await montar("index");
-    await fireEvent.press(screen.getByLabelText("Mais abas"));
+    await fireEvent.press(screen.getByLabelText("Mais"));
     expect(screen.getByLabelText("TVDE")).toBeTruthy();
     expect(screen.queryByLabelText("Veículo")).toBeNull();
   });
 
   it("escolher uma aba do Mais navega para ela depois de a folha sair", async () => {
     const { navigateToTab } = await montar("index");
-    await fireEvent.press(screen.getByLabelText("Mais abas"));
+    await fireEvent.press(screen.getByLabelText("Mais"));
     await fireEvent.press(screen.getByLabelText("Definições"));
     // Só navega depois de a folha sair de vez.
     expect(navigateToTab).not.toHaveBeenCalled();

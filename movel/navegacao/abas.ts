@@ -91,3 +91,10 @@ export const ROTAS_COM_MES: string[] = [
 /** Ecrãs em que o canto esquerdo é «Voltar» e não o perfil (`SUBPAGINAS` da web, mais a caixa de
  *  saída, que se abre das Definições, e o importar extrato, que se abre de Cartões). */
 export const ROTAS_SUBPAGINA: string[] = ["definicoes", "caixa", "importar"];
+
+/** Subpáginas que se abrem de outra aba: o «Voltar» leva à de origem, e a aba Mais da barra
+ *  mostra a de origem enquanto elas estão abertas. */
+export const ORIGEM_DA_SUBPAGINA: Record<string, string> = {
+  caixa: "definicoes",
+  importar: "cartoes",
+};

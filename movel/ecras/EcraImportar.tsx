@@ -620,6 +620,7 @@ export default function EcraImportar({
     <View style={{ flex: 1 }}>
       <Pagina
         titulo="Importar extrato"
+        tituloVisivel
         style={{ paddingBottom: aRever ? recuo + alturaRodape + espaco.margem : recuo }}
       >
         {algumErro && <AvisoDados mensagem={MSG_DOMINIO_COM_ERRO} />}

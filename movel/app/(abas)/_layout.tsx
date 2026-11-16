@@ -3,6 +3,7 @@ import { Redirect, Tabs } from "expo-router";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { BarraAbas } from "../../componentes/BarraAbas";
 import TopoApp from "../../componentes/TopoApp";
+import { ORIGEM_DA_SUBPAGINA } from "../../navegacao/abas";
 import { irPara } from "../../navegacao/irPara";
 import { useContaPronta } from "../../sessao/syncEstado";
 import { useTema } from "../../tema";
@@ -35,13 +36,7 @@ export default function LayoutAbas() {
             aoVoltar={() =>
               navigation.canGoBack()
                 ? navigation.goBack()
-                : navigation.navigate(
-                    route.name === "caixa"
-                      ? "definicoes"
-                      : route.name === "importar"
-                        ? "cartoes"
-                        : "index",
-                  )
+                : navigation.navigate(ORIGEM_DA_SUBPAGINA[route.name] ?? "index")
             }
           />
         ),

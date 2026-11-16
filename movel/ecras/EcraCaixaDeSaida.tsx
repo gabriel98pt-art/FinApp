@@ -117,7 +117,7 @@ export function EcraCaixaDeSaida({ recuo = 0 }: { recuo?: number }) {
   }
 
   return (
-    <Pagina titulo="Caixa de saída" style={{ paddingBottom: recuo }}>
+    <Pagina titulo="Caixa de saída" tituloVisivel style={{ paddingBottom: recuo }}>
       <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
         Os registos ficam guardados no telemóvel e seguem para a sua conta quando houver rede.
       </Text>

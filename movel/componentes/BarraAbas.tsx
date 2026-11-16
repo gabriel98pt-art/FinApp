@@ -1,6 +1,7 @@
 // A barra de abas da app (porte de `layout/MobileNav.tsx`): uma cápsula flutuante com Início,
-// Receitas, o «+» ao centro, Despesas e Mais. A aba ativa é um círculo de 44 que desliza (mola
-// crítica, sem ressalto; com movimento reduzido salta) entre os quatro destinos; o «+» nunca é
+// Receitas, o «+» ao centro, Despesas e Mais, cada aba com o nome por baixo do ícone. A aba ativa
+// é uma pílula de 44 de altura que desliza (mola crítica, sem ressalto; com movimento reduzido
+// salta) entre os quatro destinos; a aba Mais mostra a página aberta que vem do menu; o «+» nunca é
 // destino. «Mais» abre uma folha com o resto das abas, menos Veículo e TVDE se o módulo estiver
 // desligado. O «+» abre o menu do registo (Despesa, Receita e, com o módulo ligado, Veículo) e depois a folha `RegistoRapido`.
 import { useRef, useState, type ComponentProps } from "react";
@@ -12,14 +13,21 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import { useUiStore } from "@partilhado/stores/uiStore";
-import { abasDoMais, NAV_DIREITA, NAV_ESQUERDA, type AbaDef } from "../navegacao/abas";
+import {
+  abasDoMais,
+  NAV_DIREITA,
+  NAV_ESQUERDA,
+  ORIGEM_DA_SUBPAGINA,
+  type AbaDef,
+} from "../navegacao/abas";
 import type { PedidoRegisto } from "../navegacao/linkRegisto";
 import { useAbrirRegistoPorLink } from "../navegacao/useAbrirRegistoPorLink";
 import { alvo, espaco, letra, mola, raio, useTema } from "../tema";
-import { useReduzirMovimento } from "./base";
+import { comOpacidade, useReduzirMovimento } from "./base";
 import BottomSheet from "./BottomSheet";
 import CartaoDoPagamento from "./CartaoDoPagamento";
 import FundoVidro from "./FundoVidro";
+import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 import MenuRegisto from "./MenuRegisto";
 import RegistoRapido, { type TipoFolha } from "./RegistoRapido";
 
@@ -84,11 +92,15 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
   const aposRegisto = useRef<(() => void) | null>(null);
   // Ao escolher uma aba no «Mais», navega-se só depois de a folha sair (o iOS falha se não).
   const pendente = useRef<(() => void) | null>(null);
-  const [xs, setXs] = useState<Partial<Record<Destino, number>>>({});
+  const [medidas, setMedidas] = useState<Partial<Record<Destino, { x: number; w: number }>>>({});
 
   const atual = state.routes[state.index]?.name ?? "";
   const abasMais = abasDoMais(cfg);
-  const maisAtivo = abasMais.some((a) => a.rota === atual);
+  // Caixa de saída e Importar contam como a página de onde se abrem. Com o módulo desligado a
+  // página não está em `abasMais` e a aba volta a «Mais».
+  const rotaBase = ORIGEM_DA_SUBPAGINA[atual] ?? atual;
+  const abaAberta = abasMais.find((a) => a.rota === rotaBase);
+  const maisAtivo = abaAberta !== undefined;
   const fixas = [...NAV_ESQUERDA, ...NAV_DIREITA];
   const ativo: Destino | null =
     fixas.find((a) => a.rota === atual)?.id ?? (maisAtivo ? "mais" : null);
@@ -98,22 +110,44 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
     if (r) navigateToTab(r.key);
   };
 
-  const alvoX = ativo !== null ? xs[ativo] : undefined;
+  const alvoX = ativo !== null ? medidas[ativo]?.x : undefined;
+  const alvoW = ativo !== null ? medidas[ativo]?.w : undefined;
   const estiloCirculo = useAnimatedStyle(
     () => ({
       opacity: alvoX === undefined ? 0 : 1,
+      width: alvoW ?? 0,
       transform: [
         {
           translateX: reduzir ? (alvoX ?? 0) : withSpring(alvoX ?? 0, mola.padrao),
         },
       ],
     }),
-    [alvoX, reduzir],
+    [alvoX, alvoW, reduzir],
   );
 
-  const medir = (id: Destino) => (e: { nativeEvent: { layout: { x: number } } }) => {
-    const x = e.nativeEvent.layout.x;
-    setXs((anterior) => (anterior[id] === x ? anterior : { ...anterior, [id]: x }));
+  const medir = (id: Destino) => (e: { nativeEvent: { layout: { x: number; width: number } } }) => {
+    const { x, width: w } = e.nativeEvent.layout;
+    setMedidas((anterior) =>
+      anterior[id]?.x === x && anterior[id]?.w === w ? anterior : { ...anterior, [id]: { x, w } },
+    );
+  };
+
+  /** Ícone de 20 com o nome por baixo (uma linha, letra com teto de escala; encolhe em vez de cortar). */
+  const conteudo = (Icone: AbaDef["Icone"], nome: string, selecionado: boolean) => {
+    const cor = selecionado ? tema.sobreAbaAtiva : tema.textoSuave;
+    return (
+      <>
+        <Icone size={20} color={cor} />
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          maxFontSizeMultiplier={ESCALA_MAXIMA_CROMO}
+          style={{ color: cor, fontSize: letra.micro, fontWeight: "600" }}
+        >
+          {nome}
+        </Text>
+      </>
+    );
   };
 
   const item = (a: AbaDef) => {
@@ -132,7 +166,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
         }}
         style={estilos.item}
       >
-        <Icone size={20} color={selecionado ? tema.sobreAbaAtiva : tema.textoSuave} />
+        {conteudo(Icone, a.titulo, selecionado)}
       </Pressable>
     );
   };
@@ -261,7 +295,10 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
             ]}
           >
             {/* `--vidro-bg-blur`: o fundo do vidro; sólido com «Reduzir transparência» e no Android. */}
-            <FundoVidro corVidro={tema.vidro} corSolida={tema.vidroSolido} />
+            <FundoVidro
+              corVidro={comOpacidade(tema.vidroSolido, 0.9)}
+              corSolida={tema.vidroSolido}
+            />
           </View>
           <Animated.View
             pointerEvents="none"
@@ -288,16 +325,17 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
           <Pressable
             onLayout={medir("mais")}
             accessibilityRole="tab"
-            accessibilityLabel="Mais abas"
+            accessibilityLabel={abaAberta?.titulo ?? "Mais"}
             accessibilityHint="Abre as outras abas"
             accessibilityState={{ selected: ativo === "mais", expanded: maisAberto }}
             onPress={() => setMaisAberto(!maisAberto)}
             style={estilos.item}
           >
-            <MoreHorizontal
-              size={20}
-              color={ativo === "mais" ? tema.sobreAbaAtiva : tema.textoSuave}
-            />
+            {conteudo(
+              abaAberta?.Icone ?? MoreHorizontal,
+              abaAberta?.titulo ?? "Mais",
+              ativo === "mais",
+            )}
           </Pressable>
         </View>
       </View>
@@ -321,22 +359,22 @@ const estilos = {
     paddingHorizontal: PREENCHIMENTO,
     borderRadius: raio.capsula,
   },
-  // O fundo da ativa: 44, por baixo dos ícones, centrado na vertical.
+  // O fundo da ativa: pílula de 44 de altura e a largura da aba, por baixo dos ícones, centrado na vertical.
   circulo: {
     position: "absolute",
     top: (ALTURA_BARRA - 2 - alvo) / 2,
     left: 0,
-    width: alvo,
     height: alvo,
-    borderRadius: alvo / 2,
+    borderRadius: raio.capsula,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
   },
   item: {
-    width: alvo,
-    height: alvo,
-    borderRadius: alvo / 2,
+    flex: 1,
+    minHeight: alvo,
+    borderRadius: raio.capsula,
+    gap: 2,
     alignItems: "center",
     justifyContent: "center",
   },

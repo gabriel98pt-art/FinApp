@@ -9,6 +9,16 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 16/11/2026 (app nativa: barra de abas com nomes e páginas sem título)
+
+- Cada aba da barra mostra o nome por baixo do ícone, e a aba ativa é uma pílula que ocupa a largura da aba.
+- A aba Mais mostra o ícone e o nome da página aberta que vem do menu (Cartões, Planeamento, Definições...); a Caixa de saída conta como Definições e Importar como Cartões. Tocar continua a abrir o menu. Se o módulo Veículo ou TVDE for desligado, volta a Mais.
+- As páginas deixaram de ter o título grande por cima (a barra já diz onde se está; o leitor de ecrã continua a ouvi-lo). Ficam com título a Caixa de saída e o Importar extrato.
+- O fundo da barra ficou quase sólido, para os nomes se lerem sempre.
+- O seletor de mês do cabeçalho deixou de transbordar: a pílula tem 36 de altura e a zona de toque continua a chegar a 44.
+
+---
+
 ## 16/11/2026 (app nativa: folha de registo em dois blocos e correção da seta)
 
 - Erro corrigido: a seta de voltar ao menu já não aparece enquanto o registo grava nem no ecrã «Guardado no telemóvel» (antes perguntava «Descartar alterações?» sem haver nada a descartar). Para quem usa leitor de ecrã, a seta chama-se «Voltar ao menu».

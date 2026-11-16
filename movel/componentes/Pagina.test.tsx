@@ -15,22 +15,22 @@ describe("Pagina", () => {
     expect(screen.getByText("Conteúdo")).toBeTruthy();
   });
 
-  it("tituloVisivel=false esconde o título à vista mas deixa-o para o leitor de ecrã", async () => {
-    await render(<Pagina titulo="Início" tituloVisivel={false} />);
+  it("por omissão o título fica escondido à vista mas deixado ao leitor de ecrã", async () => {
+    await render(<Pagina titulo="Início" />);
     const titulo = screen.getByRole("header");
     expect(titulo).toHaveTextContent("Início");
     expect(titulo).toHaveStyle({ opacity: 0, width: 1, height: 1 });
   });
 
   it("título grande à vista, com margem lateral de 16", async () => {
-    await render(<Pagina titulo="Receitas" testID="p" />);
+    await render(<Pagina titulo="Receitas" tituloVisivel testID="p" />);
     expect(screen.getByRole("header")).toHaveStyle({ fontSize: 34, fontWeight: "700" });
     const rolagem = screen.getByTestId("p");
     expect(rolagem.props.contentContainerStyle[0]).toMatchObject({ padding: 16, gap: 24 });
   });
 
   it("o título tem o teto de escala do cromo (senão parte-se a meio da palavra com a letra no máximo)", async () => {
-    await render(<Pagina titulo="Receitas" />);
+    await render(<Pagina titulo="Receitas" tituloVisivel />);
     expect(screen.getByRole("header")).toHaveProp("maxFontSizeMultiplier", ESCALA_MAXIMA_CROMO);
   });
 });

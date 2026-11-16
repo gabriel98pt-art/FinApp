@@ -3,7 +3,7 @@
 // negativo, o «+» da barra e a aba ativa do «Mais», e os botões. Sem `coresApp` voltam ao padrão;
 // o outro tema (o claro) fica intocado; e o botão primário NÃO muda, porque `--btn-bg` não é um dos
 // 5 acentos (na web também não).
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -152,10 +152,10 @@ describe("BarraAbas", () => {
   it("a aba ativa do «Mais» leva o destaque de texto da conta", async () => {
     await comTema("light", { light: CORES.light });
     await montar("cartoes");
-    await fireEvent.press(screen.getByLabelText("Mais abas"));
+    await fireEvent.press(screen.getByHintText("Abre as outras abas"));
     const ativa = screen.getByRole("button", { name: "Cartões" });
     expect(ativa.props.accessibilityState).toMatchObject({ selected: true });
-    expect(estilo(screen.getByText("Cartões"))).toMatchObject({ color: "#5f2a09" });
+    expect(estilo(within(ativa).getByText("Cartões"))).toMatchObject({ color: "#5f2a09" });
     // As outras abas ficam com o texto normal.
     expect(estilo(screen.getByText("Definições"))).toMatchObject({ color: claro.texto });
   });

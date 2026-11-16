@@ -6,12 +6,12 @@ import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 
 /** Esqueleto de todo o ecrã (porte de `src/components/Pagina.tsx`): título em letra grande,
  *  um controlo da página por baixo (o seletor de período) e o conteúdo, tudo numa coluna que
- *  rola, com margem lateral de 16 e 24 de espaço entre secções. `tituloVisivel={false}`
- *  esconde o título à vista mas deixa-o para o leitor de ecrã (o Início). O espaço no fim
+ *  rola, com margem lateral de 16 e 24 de espaço entre secções. título escondido à vista por omissão (a barra
+ *  de abas já diz onde se está) mas deixado ao leitor de ecrã; `tituloVisivel` mostra-o. O espaço no fim
  *  (acima da barra de abas) entra por `style.paddingBottom`. */
 export default function Pagina({
   titulo,
-  tituloVisivel = true,
+  tituloVisivel = false,
   acao,
   children,
   style,
