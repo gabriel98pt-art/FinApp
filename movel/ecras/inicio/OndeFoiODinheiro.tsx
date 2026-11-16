@@ -4,6 +4,7 @@ import type { Currency, YearMonth } from "@partilhado/types";
 import type { FatiaCategoria } from "@partilhado/utils/lancamentos/despesaPorCategoria";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { numeros } from "../../componentes/base";
+import BarraCresce from "../../componentes/BarraCresce";
 import BottomSheet from "../../componentes/BottomSheet";
 import CategoriaBolha from "../../componentes/CategoriaBolha";
 import { VALOR_DISCRETO } from "../../componentes/KpiCard";
@@ -98,9 +99,9 @@ export default function OndeFoiODinheiro({
               overflow: "hidden",
             }}
           >
-            <View
+            <BarraCresce
+              pct={maior > 0 ? (f.valor / maior) * 100 : 0}
               style={{
-                width: `${maior > 0 ? (f.valor / maior) * 100 : 0}%`,
                 height: "100%",
                 borderRadius: raio.capsula,
                 backgroundColor: tema.destaque,

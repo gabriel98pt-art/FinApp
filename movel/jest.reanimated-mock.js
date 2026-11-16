@@ -7,8 +7,20 @@ const { View } = require("react-native");
 // withSpring e os withRepeat (pulsos) pedidos; `duracoes` guarda a duração de cada withTiming.
 const reduzir = { valor: false, molas: 0, repeticoes: 0, duracoes: [] };
 
-function valorPartilhado(inicial) {
-  const v = { value: inicial };
+// Mudar `.value` volta a desenhar o componente (o Reanimated real redesenha o estilo animado);
+// assim os testes veem o valor final de um `withTiming` posto num efeito.
+function valorPartilhado(inicial, redesenhar) {
+  let atual = inicial;
+  const v = {
+    get value() {
+      return atual;
+    },
+    set value(novo) {
+      if (Object.is(atual, novo)) return;
+      atual = novo;
+      redesenhar();
+    },
+  };
   v.get = () => v.value;
   v.set = (novo) => {
     v.value = novo;
@@ -19,8 +31,19 @@ function valorPartilhado(inicial) {
 module.exports = {
   __esModule: true,
   reduzir,
-  default: { View, createAnimatedComponent: (C) => C },
-  useSharedValue: (inicial) => React.useRef(valorPartilhado(inicial)).current,
+  default: {
+    View,
+    // `animatedProps` junta-se às props, como no real.
+    createAnimatedComponent: (C) =>
+      function Animado({ animatedProps, ...resto }) {
+        return React.createElement(C, { ...resto, ...animatedProps });
+      },
+  },
+  useSharedValue: (inicial) => {
+    const [, redesenhar] = React.useReducer((n) => n + 1, 0);
+    return React.useRef(valorPartilhado(inicial, redesenhar)).current;
+  },
+  Easing: { out: (f) => f, cubic: (t) => t },
   useAnimatedStyle: (fn) => fn(),
   useAnimatedProps: (fn) => fn(),
   useReducedMotion: () => reduzir.valor,

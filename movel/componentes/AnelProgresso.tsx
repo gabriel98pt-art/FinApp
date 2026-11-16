@@ -1,7 +1,11 @@
 import { Text, View } from "react-native";
+import Animated, { useAnimatedProps } from "react-native-reanimated";
 import Svg, { Circle } from "react-native-svg";
 import { letra, useTema } from "../tema";
 import { numeros } from "./base";
+import { useCrescer } from "./BarraCresce";
+
+const CirculoAnimado = Animated.createAnimatedComponent(Circle);
 
 const TAMANHO = 40;
 const RAIO = 16;
@@ -26,6 +30,10 @@ export default function AnelProgresso({
   quitada: boolean;
 }) {
   const tema = useTema();
+  const fracao = useCrescer(fracaoDoAnel(pagas, total));
+  const propsDoAnel = useAnimatedProps(() => ({
+    strokeDasharray: `${fracao.value * CIRCUNFERENCIA} ${CIRCUNFERENCIA}`,
+  }));
   return (
     <View
       accessibilityElementsHidden
@@ -34,7 +42,8 @@ export default function AnelProgresso({
     >
       <Svg width={TAMANHO} height={TAMANHO} viewBox="0 0 40 40" style={{ position: "absolute" }}>
         <Circle cx={20} cy={20} r={RAIO} fill="none" stroke={tema.separador} strokeWidth={TRACO} />
-        <Circle
+        <CirculoAnimado
+          animatedProps={propsDoAnel}
           cx={20}
           cy={20}
           r={RAIO}
@@ -42,7 +51,6 @@ export default function AnelProgresso({
           stroke={quitada ? tema.verde : tema.destaque}
           strokeWidth={TRACO}
           strokeLinecap="round"
-          strokeDasharray={`${fracaoDoAnel(pagas, total) * CIRCUNFERENCIA} ${CIRCUNFERENCIA}`}
           // Começa em cima, como o da web.
           transform="rotate(-90 20 20)"
         />

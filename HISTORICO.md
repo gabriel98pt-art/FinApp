@@ -9,6 +9,10 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 16/11/2026 (app nativa: barras e anéis crescem ao entrar)
+
+- As barras de orçamento, de metas, de «Onde foi o dinheiro» e do resultado do mês, e os anéis das parcelas e da taxa de poupança, passam a crescer de zero até ao valor em meio segundo, a desacelerar, como na versão web. Voltam a crescer só quando o valor muda. Com «Reduzir movimento» ligado aparecem já no valor final.
+
 ## 16/11/2026 (app nativa: resposta ao toque igual em toda a app)
 
 - Todo o sítio tocável passa a reagir ao dedo, com uma passagem suave de 150 ms em vez de um salto. Antes, a barra de abas, o «+», as setas e os meses do seletor, as opções de Correntes/Fixas e afins, os números dos quadros e as linhas com menu não mostravam nada ao tocar.

@@ -2,6 +2,7 @@ import { Text, View } from "react-native";
 import type { Cents, Currency } from "@partilhado/types";
 import { CURRENCY_SYMBOLS, formatCents, formatMoney } from "@partilhado/utils/dinheiro/money";
 import { comOpacidade, numeros } from "../../componentes/base";
+import BarraCresce from "../../componentes/BarraCresce";
 import QuadroResumo, { NotaDoQuadro, ValorGrande } from "../../componentes/QuadroResumo";
 import { VALOR_DISCRETO } from "../../componentes/KpiCard";
 import { espaco, letra, raio, useTema } from "../../tema";
@@ -90,9 +91,9 @@ export default function ResultadoDoMes({
             <View style={{ flex: 1, borderRadius: raio.capsula, backgroundColor: esbatido }} />
           ) : (
             <>
-              <View
+              <BarraCresce
+                pct={pctReceitas}
                 style={{
-                  width: `${pctReceitas}%`,
                   borderRadius: raio.capsula,
                   backgroundColor: tema.sobreDegrade,
                 }}

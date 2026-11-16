@@ -1,4 +1,5 @@
 import { Text, View } from "react-native";
+import Animated, { useAnimatedProps } from "react-native-reanimated";
 import Svg, { Circle } from "react-native-svg";
 import {
   leituraDoAnel,
@@ -7,6 +8,9 @@ import {
 } from "@partilhado/utils/analise/textosAnalise";
 import { letra, useTema } from "../../tema";
 import { comOpacidade, numeros } from "../base";
+import { useCrescer } from "../BarraCresce";
+
+const CirculoAnimado = Animated.createAnimatedComponent(Circle);
 
 const TAMANHO = 84;
 const RAIO = 16;
@@ -19,6 +23,10 @@ export default function AnelTaxa({ pct }: { pct: number | null }) {
   const tema = useTema();
   const cheio = preenchimentoDoAnel(pct);
   const texto = textoDoAnel(pct);
+  const fracao = useCrescer(cheio / 100);
+  const propsDoAnel = useAnimatedProps(() => ({
+    strokeDasharray: `${fracao.value * CIRCUNFERENCIA} ${CIRCUNFERENCIA}`,
+  }));
   return (
     <View
       accessible
@@ -36,7 +44,8 @@ export default function AnelTaxa({ pct }: { pct: number | null }) {
           strokeWidth={5}
         />
         {cheio > 0 && (
-          <Circle
+          <CirculoAnimado
+            animatedProps={propsDoAnel}
             cx={21}
             cy={21}
             r={RAIO}
@@ -44,7 +53,6 @@ export default function AnelTaxa({ pct }: { pct: number | null }) {
             stroke={tema.sobreDegrade}
             strokeWidth={5}
             strokeLinecap="round"
-            strokeDasharray={`${(cheio / 100) * CIRCUNFERENCIA} ${CIRCUNFERENCIA}`}
             // Começa em cima, como o da web.
             transform="rotate(-90 21 21)"
           />

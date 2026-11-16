@@ -36,6 +36,7 @@ import {
 } from "@partilhado/utils/planeamento/textosPlaneamento";
 import AvisoDados from "../../componentes/AvisoDados";
 import { estiloVidro, numeros } from "../../componentes/base";
+import BarraCresce from "../../componentes/BarraCresce";
 import EstadoVazio from "../../componentes/EstadoVazio";
 import { EsqueletoLista, EsqueletoRegiao } from "../../componentes/Esqueleto";
 import { useLetraGrande } from "../../componentes/useLetraGrande";
@@ -62,10 +63,10 @@ function Barra({ pct, verde = false }: { pct: number; verde?: boolean }) {
         overflow: "hidden",
       }}
     >
-      <View
+      <BarraCresce
         testID="barra-progresso"
+        pct={pct}
         style={{
-          width: `${pct}%`,
           height: "100%",
           borderRadius: raio.capsula,
           backgroundColor: verde ? tema.verde : tema.destaque,

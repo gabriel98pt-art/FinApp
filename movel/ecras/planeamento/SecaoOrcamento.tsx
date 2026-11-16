@@ -24,6 +24,7 @@ import {
 } from "@partilhado/utils/planeamento/textosPlaneamento";
 import AvisoDados from "../../componentes/AvisoDados";
 import { numeros } from "../../componentes/base";
+import BarraCresce from "../../componentes/BarraCresce";
 import Botao from "../../componentes/Botao";
 import CategoriaBolha from "../../componentes/CategoriaBolha";
 import QuadroResumo, { Kpis, NotaDoQuadro } from "../../componentes/QuadroResumo";
@@ -195,10 +196,10 @@ export default function SecaoOrcamento() {
                       overflow: "hidden",
                     }}
                   >
-                    <View
+                    <BarraCresce
                       testID="barra-orcamento"
+                      pct={linha.larguraBarra}
                       style={{
-                        width: `${linha.larguraBarra}%`,
                         height: "100%",
                         borderRadius: raio.capsula,
                         // Vermelho só quando estourou; senão a terracota, que é progresso.
