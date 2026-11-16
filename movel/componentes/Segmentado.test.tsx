@@ -130,6 +130,55 @@ describe("Segmentado", () => {
   });
 });
 
+describe("Segmentado: fundo que desliza", () => {
+  const reanimated = jest.requireMock("react-native-reanimated");
+  const medir = async (rotulo: string, x: number) =>
+    fireEvent(screen.getByLabelText(rotulo), "layout", {
+      nativeEvent: { layout: { x, y: 3, width: 80, height: 30 } },
+    });
+
+  beforeEach(() => {
+    reanimated.reduzir.valor = false;
+    reanimated.reduzir.molas = 0;
+  });
+
+  it("antes de medir a aba ativa pinta o seu fundo; depois de medir é o fundo único que a pinta", async () => {
+    const { rerender } = await render(
+      <Segmentado rotulo="D" opcoes={opcoes} valor="a" aoMudar={jest.fn()} />,
+    );
+    expect(screen.queryByTestId("segmentado-fundo")).toBeNull();
+    expect(screen.getByLabelText("Correntes")).toHaveStyle({ backgroundColor: claro.abaAtiva });
+    await medir("Correntes", 3);
+    await medir("Fixas", 85);
+    expect(screen.getByTestId("segmentado-fundo")).toBeTruthy();
+    expect(screen.getByLabelText("Correntes")).toHaveStyle({ backgroundColor: "transparent" });
+    // A primeira medida pousa; a troca seguinte desliza com mola.
+    expect(reanimated.reduzir.molas).toBe(0);
+    await rerender(<Segmentado rotulo="D" opcoes={opcoes} valor="b" aoMudar={jest.fn()} />);
+    expect(reanimated.reduzir.molas).toBe(2);
+    expect(screen.getByTestId("segmentado-fundo").props.style).toBeTruthy();
+  });
+
+  it("com movimento reduzido o fundo salta, sem mola", async () => {
+    reanimated.reduzir.valor = true;
+    const { rerender } = await render(
+      <Segmentado rotulo="D" opcoes={opcoes} valor="a" aoMudar={jest.fn()} />,
+    );
+    await medir("Correntes", 3);
+    await medir("Fixas", 85);
+    await rerender(<Segmentado rotulo="D" opcoes={opcoes} valor="b" aoMudar={jest.fn()} />);
+    expect(reanimated.reduzir.molas).toBe(0);
+  });
+
+  it("pílulas não têm fundo deslizante", async () => {
+    await render(
+      <Segmentado estilo="pilulas" rotulo="P" opcoes={opcoes} valor="a" aoMudar={jest.fn()} />,
+    );
+    await medir("Correntes", 0);
+    expect(screen.queryByTestId("segmentado-fundo")).toBeNull();
+  });
+});
+
 describe("SeletorVisao e SeletorSemana", () => {
   const semanas = semanasDoMes("2026-07", 1);
 

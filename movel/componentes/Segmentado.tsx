@@ -1,5 +1,8 @@
-import { ScrollView, Text, View } from "react-native";
-import { alvo, raio, useTema } from "../tema";
+import { useEffect, useState } from "react";
+import { ScrollView, Text, View, type LayoutRectangle } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+import { alvo, mola, raio, useTema } from "../tema";
+import { useReduzirMovimento } from "./base";
 import { useLetraGrande } from "./useLetraGrande";
 import { vibrarSelecao } from "./vibrar";
 import Toque from "./Toque";
@@ -7,6 +10,8 @@ import Toque from "./Toque";
 /** A aba desenha 30 de altura; o resto do alvo de 44 é folga de toque, para cima e para baixo. */
 const ALTURA_ABA = 30;
 const FOLGA_DO_ALVO = (alvo - ALTURA_ABA) / 2;
+/** A fila tem 1 de contorno; o fundo absoluto parte de dentro dele, os `onLayout` das abas não. */
+const CONTORNO_DA_FILA = 1;
 
 export interface OpcaoSegmentada<T extends string> {
   valor: T;
@@ -43,6 +48,34 @@ export default function Segmentado<T extends string>({
   // Letra muito grande: as opções não cabem lado a lado com o texto inteiro; ficam em coluna e a
   // pílula cresce com o texto (nas pílulas, que já quebram de linha, só cresce).
   const letraGrande = useLetraGrande();
+  const reduzir = useReduzirMovimento();
+  // Só as abas têm o fundo que desliza (a mesma mola da pílula da barra de abas): mede-se cada
+  // aba e um só fundo anda entre elas. Até medir a aba ativa pinta o seu próprio fundo.
+  const [medidas, setMedidas] = useState<Record<string, LayoutRectangle>>({});
+  const medida = medidas[valor];
+  const x = useSharedValue(0);
+  const y = useSharedValue(0);
+  const l = useSharedValue(0);
+  const h = useSharedValue(0);
+  const primeira = useSharedValue(true);
+  useEffect(() => {
+    if (!medida) return;
+    const destX = medida.x - CONTORNO_DA_FILA;
+    const destY = medida.y - CONTORNO_DA_FILA;
+    // A primeira medida pousa no sítio; só as seguintes deslizam.
+    const instante = reduzir || primeira.value;
+    x.value = instante ? destX : withSpring(destX, mola.padrao);
+    y.value = instante ? destY : withSpring(destY, mola.padrao);
+    l.value = medida.width;
+    h.value = medida.height;
+    primeira.value = false;
+  }, [medida, reduzir, x, y, l, h, primeira]);
+  const fundoDeslizante = useAnimatedStyle(() => ({
+    width: l.value,
+    height: h.value,
+    transform: [{ translateX: x.value }, { translateY: y.value }],
+  }));
+  const deslizar = abas && medida !== undefined;
 
   const itens = opcoes.map((o) => {
     const ativa = o.valor === valor;
@@ -50,6 +83,19 @@ export default function Segmentado<T extends string>({
       <Toque
         resposta="encolher"
         key={o.valor}
+        onLayout={(e) => {
+          const r = e.nativeEvent.layout;
+          setMedidas((a) => {
+            const antes = a[o.valor];
+            return antes &&
+              antes.x === r.x &&
+              antes.y === r.y &&
+              antes.width === r.width &&
+              antes.height === r.height
+              ? a
+              : { ...a, [o.valor]: r };
+          });
+        }}
         accessibilityRole={abas ? "tab" : "radio"}
         accessibilityLabel={o.rotulo}
         accessibilityState={{ selected: ativa, checked: ativa }}
@@ -69,10 +115,10 @@ export default function Segmentado<T extends string>({
           borderRadius: raio.capsula,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: ativa ? (abas ? tema.abaAtiva : tema.texto) : "transparent",
+          backgroundColor: ativa && !deslizar ? (abas ? tema.abaAtiva : tema.texto) : "transparent",
           borderWidth: !abas && !ativa ? 1 : 0,
           borderColor: tema.contorno,
-          ...(abas && ativa ? tema.sombraCartao : {}),
+          ...(abas && ativa && !deslizar ? tema.sombraCartao : {}),
         }}
       >
         <Text
@@ -114,6 +160,21 @@ export default function Segmentado<T extends string>({
         borderColor: tema.vidroContorno,
       }}
     >
+      {deslizar && (
+        <Animated.View
+          testID="segmentado-fundo"
+          pointerEvents="none"
+          style={[
+            {
+              position: "absolute",
+              borderRadius: raio.capsula,
+              backgroundColor: tema.abaAtiva,
+              ...tema.sombraCartao,
+            },
+            fundoDeslizante,
+          ]}
+        />
+      )}
       {itens}
     </View>
   );

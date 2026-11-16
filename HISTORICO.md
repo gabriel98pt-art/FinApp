@@ -9,6 +9,10 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 16/11/2026 (app nativa: o segmentado desliza)
+
+- Em Correntes/Fixas, Orçamento/Metas/Calendário, 3/6/12 meses e afins, o fundo claro da opção escolhida passa a deslizar de uma opção para a outra, com o mesmo movimento da bolha da barra de abas, em vez de saltar. Com «Reduzir movimento» ligado salta como antes. As pílulas soltas (Mês e Semana) ficam como estavam.
+
 ## 16/11/2026 (app nativa: barras e anéis crescem ao entrar)
 
 - As barras de orçamento, de metas, de «Onde foi o dinheiro» e do resultado do mês, e os anéis das parcelas e da taxa de poupança, passam a crescer de zero até ao valor em meio segundo, a desacelerar, como na versão web. Voltam a crescer só quando o valor muda. Com «Reduzir movimento» ligado aparecem já no valor final.
