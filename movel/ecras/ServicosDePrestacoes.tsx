@@ -16,6 +16,7 @@ import { MSG_SEM_SESSAO } from "../registo/registarLancamento";
 import { apagarServico, registarServico } from "../registo/registarParcelas";
 import { alvo, espaco, letra, peso, raio, useTema } from "../tema";
 import Toque from "../componentes/Toque";
+import Texto from "../componentes/Texto";
 
 export default function ServicosDePrestacoes() {
   const tema = useTema();
@@ -57,16 +58,16 @@ export default function ServicosDePrestacoes() {
 
   return (
     <View style={{ gap: espaco.medio }}>
-      <Text
+      <Texto
         accessibilityRole="header"
         style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio }}
       >
         Serviços de prestações
-      </Text>
-      <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+      </Texto>
+      <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
         Empresas que dividem a compra em prestações, quando o pagamento em prestações não é do
         cartão (ex.: Klarna).
-      </Text>
+      </Texto>
       {servicos.length > 0 && (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: espaco.medio }}>
           {servicos.map((s) => (

@@ -77,6 +77,7 @@ import SecaoParcelas from "./SecaoParcelas";
 import SecaoTransacoes from "./SecaoTransacoes";
 import SecaoTransferencias from "./SecaoTransferencias";
 import Toque from "../componentes/Toque";
+import Texto from "../componentes/Texto";
 
 type Aba = "transacoes" | "parcelas";
 const ABAS = [
@@ -104,7 +105,7 @@ function Selo({ texto, pago, tema }: { texto: string; pago: boolean; tema: Tema 
         backgroundColor: pago ? tema.suaveVerde : tema.suaveAmarelo,
       }}
     >
-      <Text
+      <Texto
         style={{
           fontSize: letra.micro,
           fontWeight: peso.forte,
@@ -112,7 +113,7 @@ function Selo({ texto, pago, tema }: { texto: string; pago: boolean; tema: Tema 
         }}
       >
         {texto}
-      </Text>
+      </Texto>
     </View>
   );
 }
@@ -205,7 +206,7 @@ function LinhaDaLista({
             {valor}
           </Text>
           {credito && (
-            <Text style={{ color: tema.textoSuave, fontSize: letra.micro }}>{estado}</Text>
+            <Texto style={{ color: tema.textoSuave, fontSize: letra.micro }}>{estado}</Texto>
           )}
         </View>
       </View>
@@ -312,7 +313,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
         borderTopColor: tema.separador,
       }}
     >
-      <Text style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}>{rotulo}</Text>
+      <Texto style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}>{rotulo}</Texto>
       <Text
         style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio, ...numeros }}
       >
@@ -484,9 +485,9 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
         <View style={{ alignItems: "flex-start" }}>
           <Botao variante="neutro" tamanho="pequeno" aoTocar={() => irPara("importar")}>
             <Upload size={15} color={tema.texto} />
-            <Text style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}>
+            <Texto style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}>
               Importar
-            </Text>
+            </Texto>
           </Botao>
         </View>
       }
@@ -509,9 +510,9 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
               titulo={`Cartões e contas${escondidas ? ` · ${linhas.length} escondidos` : ""}`}
             >
               <Botao variante="neutro" tamanho="pequeno" aoTocar={alternarContas}>
-                <Text style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}>
+                <Texto style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}>
                   {escondidas ? "Mostrar" : "Esconder"}
-                </Text>
+                </Texto>
                 {escondidas ? (
                   <ChevronDown size={15} color={tema.texto} />
                 ) : (
@@ -624,13 +625,13 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
                   }}
                 >
                   <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
+                    <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
                       {`Compras de ${rotuloMes(cicloDaFatura(fatura.mes))}`}
-                    </Text>
+                    </Texto>
                     {fatura.overrideManual !== null && (
-                      <Text style={{ color: tema.amarelo, fontSize: letra.rotulo }}>
+                      <Texto style={{ color: tema.amarelo, fontSize: letra.rotulo }}>
                         valor manual
-                      </Text>
+                      </Texto>
                     )}
                   </View>
                   {aberta.estado && <Selo texto={aberta.estado} pago={paga} tema={tema} />}
@@ -654,7 +655,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
                       accessibilityLabel={`${rotulo}: ${discreto ? "valor oculto" : dinheiro(valor)}`}
                       style={{ flex: 1, gap: 2 }}
                     >
-                      <Text
+                      <Texto
                         style={{
                           color: tema.textoSuave,
                           fontSize: letra.rotulo,
@@ -662,7 +663,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
                         }}
                       >
                         {rotulo}
-                      </Text>
+                      </Texto>
                       <Text
                         numberOfLines={1}
                         adjustsFontSizeToFit

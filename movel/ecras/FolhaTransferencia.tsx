@@ -7,7 +7,7 @@
 // (é o `BottomSheet`). Um só pedido por toque; sem rede, passados 2 s a folha diz que ficou guardado
 // no telemóvel. Quem decide e grava é `registo/registarTransferencias.ts`.
 import { useEffect, useRef, useState } from "react";
-import { Keyboard, Pressable, Text, TextInput, View } from "react-native";
+import { Keyboard, Pressable, TextInput, View } from "react-native";
 import { CloudUpload } from "lucide-react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -29,6 +29,7 @@ import SeletorData from "../componentes/SeletorData";
 import { MSG_SEM_SESSAO } from "../registo/registarLancamento";
 import { editarTransferencia, registarTransferencia } from "../registo/registarTransferencias";
 import { alvo, espaco, letra, raio, useTema } from "../tema";
+import Texto from "../componentes/Texto";
 
 interface Campos {
   valor: Cents | null;
@@ -189,7 +190,7 @@ export default function FolhaTransferencia({
       {guardadoNoTelemovel ? (
         <View style={{ gap: espaco.margem, paddingVertical: espaco.secao, alignItems: "center" }}>
           <CloudUpload size={32} color={tema.destaqueTexto} />
-          <Text
+          <Texto
             accessibilityRole="alert"
             style={{
               color: tema.texto,
@@ -199,7 +200,7 @@ export default function FolhaTransferencia({
             }}
           >
             {MSG_PENDENTE}
-          </Text>
+          </Texto>
           <View style={{ alignSelf: "stretch" }}>
             <Botao variante="primario" tamanho="grande" aoTocar={aoFechar}>
               Concluir
@@ -238,9 +239,9 @@ export default function FolhaTransferencia({
             />
           </View>
           <View style={{ gap: espaco.rotulo }}>
-            <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+            <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
               Descrição (opcional)
-            </Text>
+            </Texto>
             <TextInput
               accessibilityLabel="Descrição (opcional)"
               value={campos.descricao}
@@ -253,12 +254,12 @@ export default function FolhaTransferencia({
             />
           </View>
           {erro !== null ? (
-            <Text
+            <Texto
               accessibilityRole="alert"
               style={{ color: tema.vermelho, fontSize: letra.corpo, textAlign: "center" }}
             >
               {erro}
-            </Text>
+            </Texto>
           ) : null}
           <Botao
             variante="primario"

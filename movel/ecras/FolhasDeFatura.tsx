@@ -5,7 +5,7 @@
 // e fecha é o ecrã (`EcraCartoes`), que também garante um só pedido de cada vez (`ocupado`). Abrem-se
 // DEPOIS de a folha da conta sair, nunca empilhadas. Um só botão primário por folha.
 import { useState } from "react";
-import { Keyboard, Pressable, Text, View } from "react-native";
+import { Keyboard, Pressable, View } from "react-native";
 import type { Cents, IsoDate } from "@partilhado/types";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import Botao from "../componentes/Botao";
@@ -17,6 +17,7 @@ import Seletor from "../componentes/Seletor";
 import SeletorData from "../componentes/SeletorData";
 import { alvo, espaco, letra, raio, useTema } from "../tema";
 import type { FaturaVista } from "../registo/registarFaturas";
+import Texto from "../componentes/Texto";
 
 /** Estado de «a folha abriu agora»: o formulário recomeça com os valores iniciais de cada vez. */
 function useAoAbrir(aberta: boolean, aoAbrir: () => void) {
@@ -92,9 +93,9 @@ export function FolhaPagarFatura({
           onPress={Keyboard.dismiss}
           style={{ gap: espaco.margem, paddingBottom: espaco.secao }}
         >
-          <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+          <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
             {`A pagar ${dinheiro(dados.vista.devido)} · Pago ${dinheiro(dados.pago)} · Restante ${dinheiro(dados.restante)}`}
-          </Text>
+          </Texto>
           <CampoValorDestaque
             rotulo="Valor (€) — pode ser parcial"
             valor={valor}
@@ -111,9 +112,9 @@ export function FolhaPagarFatura({
             desativado={ocupado}
           />
           {dados.contasDebito.length === 0 && (
-            <Text style={{ color: tema.amarelo, fontSize: letra.corpo }}>
+            <Texto style={{ color: tema.amarelo, fontSize: letra.corpo }}>
               Adicione primeiro uma conta/cartão de débito.
-            </Text>
+            </Texto>
           )}
           <Botao
             variante="primario"
@@ -178,13 +179,13 @@ export function FolhaValorManual({
           onPress={Keyboard.dismiss}
           style={{ gap: espaco.margem, paddingBottom: espaco.secao }}
         >
-          <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+          <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
             {`Cálculo automático: ${discreto ? VALOR_DISCRETO : formatMoney(dados.devidoAutomatico, moeda)}`}
-          </Text>
+          </Texto>
           <View style={{ gap: espaco.rotulo }}>
-            <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+            <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
               Valor manual (€) — vazio volta ao automático
-            </Text>
+            </Texto>
             <View
               style={{
                 paddingHorizontal: espaco.bloco,
@@ -262,9 +263,9 @@ export function FolhaSaldo({
         onPress={Keyboard.dismiss}
         style={{ gap: espaco.margem, paddingBottom: espaco.secao }}
       >
-        <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
           {`Calculado agora: ${discreto ? VALOR_DISCRETO : formatMoney(saldoAtual, moeda)}`}
-        </Text>
+        </Texto>
         <CampoValorDestaque
           rotulo="Saldo que a conta tem hoje (€)"
           valor={valor}
@@ -272,10 +273,10 @@ export function FolhaSaldo({
           disabled={ocupado}
         />
         {/* Nota, não aviso: nada aqui corre mal, só se explica o que a gravação faz por baixo. */}
-        <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
           Os lançamentos não mudam — o que se acerta é o ponto de partida da conta, para o saldo
           bater com o do banco.
-        </Text>
+        </Texto>
         <Botao
           variante="primario"
           tamanho="grande"

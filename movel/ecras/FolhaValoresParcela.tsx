@@ -35,6 +35,7 @@ import {
   usarValorAutomatico,
 } from "../registo/registarParcelas";
 import { alvo, espaco, letra, peso, raio, useTema } from "../tema";
+import Texto from "../componentes/Texto";
 
 const NOTA_DO_MES_PAGO: Record<AvisoMesPago, string> = {
   espelho: "Já pago — ajustar aqui também corrige o lançamento em Despesas.",
@@ -132,10 +133,10 @@ export default function FolhaValoresParcela({
           onPress={Keyboard.dismiss}
           style={{ gap: espaco.bloco, paddingBottom: espaco.secao }}
         >
-          <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+          <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
             Quando o serviço cobra parcelas diferentes umas das outras, ajuste aqui o valor de cada
             mês antes de o pagar — a despesa sai com o valor certo.
-          </Text>
+          </Texto>
 
           <View style={{ gap: espaco.medio }}>
             {quadro.meses.map((m) => {
@@ -180,7 +181,7 @@ export default function FolhaValoresParcela({
                           backgroundColor: tema.suaveAmarelo,
                         }}
                       >
-                        <Text
+                        <Texto
                           style={{
                             color: tema.amarelo,
                             fontSize: letra.micro,
@@ -188,7 +189,7 @@ export default function FolhaValoresParcela({
                           }}
                         >
                           ajustado
-                        </Text>
+                        </Texto>
                       </View>
                     )}
                   </View>
@@ -230,9 +231,9 @@ export default function FolhaValoresParcela({
                     </Botao>
                   </View>
                   {m.aviso !== null && (
-                    <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
+                    <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
                       {NOTA_DO_MES_PAGO[m.aviso]}
-                    </Text>
+                    </Texto>
                   )}
                   {m.ajustado && (
                     <View
@@ -243,9 +244,9 @@ export default function FolhaValoresParcela({
                         gap: espaco.medio,
                       }}
                     >
-                      <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
+                      <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
                         {`Automático: ${dinheiro(m.automatico)}`}
-                      </Text>
+                      </Texto>
                       <Botao
                         variante="fantasma"
                         tamanho="pequeno"
@@ -273,9 +274,9 @@ export default function FolhaValoresParcela({
             <LinhaDetalhe rotulo="Soma dos meses" valor={dinheiro(quadro.soma)} />
           </View>
           {quadro.diferenca !== 0 && (
-            <Text style={{ color: tema.amarelo, fontSize: letra.rotulo }}>
+            <Texto style={{ color: tema.amarelo, fontSize: letra.rotulo }}>
               {`A soma dos meses está ${dinheiro(Math.abs(quadro.diferenca))} ${quadro.diferenca > 0 ? "acima" : "abaixo"} do total da compra. Confira se algum valor foi digitado errado.`}
-            </Text>
+            </Texto>
           )}
         </Pressable>
       ) : null}

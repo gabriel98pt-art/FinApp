@@ -25,6 +25,7 @@ import { Kpis } from "../componentes/QuadroResumo";
 import { useLetraGrande } from "../componentes/useLetraGrande";
 import { espaco, letra, raio, useTema, type Tema } from "../tema";
 import Toque from "../componentes/Toque";
+import Texto from "../componentes/Texto";
 
 /** A cor de cada tipo de compromisso (as da web: roxo, vermelho e acento). */
 function corDoTipo(tema: Tema, tipo: TipoVencimento): string {
@@ -250,14 +251,14 @@ export default function SecaoCalendario() {
       </View>
 
       <View style={{ gap: espaco.medio }}>
-        <Text
+        <Texto
           accessibilityRole="header"
           style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "700" }}
         >
           Próximos 7 dias
-        </Text>
+        </Texto>
         {r.itens7.length === 0 ? (
-          <Text
+          <Texto
             style={{
               color: tema.textoSuave,
               fontSize: letra.corpo,
@@ -266,7 +267,7 @@ export default function SecaoCalendario() {
             }}
           >
             Nada agendado nos próximos 7 dias.
-          </Text>
+          </Texto>
         ) : (
           r.itens7.map((it) => linha(it.chave, it.titulo, it.detalhe, it.valor, it.tipo, it.data))
         )}
@@ -296,7 +297,7 @@ export default function SecaoCalendario() {
             linha(`${v.tipo}-${i}`, v.titulo, v.detalhe, v.valor, v.tipo),
           )}
           {eventosDoDiaSel.length === 0 ? (
-            <Text
+            <Texto
               style={{
                 color: tema.textoSuave,
                 fontSize: letra.corpo,
@@ -307,7 +308,7 @@ export default function SecaoCalendario() {
               {vencimentosDoDia.length > 0
                 ? "Nenhum evento manual neste dia."
                 : "Nenhum evento neste dia."}
-            </Text>
+            </Texto>
           ) : (
             eventosDoDiaSel.map((e) => linha(e.id, e.titulo, e.descricao, e.valor))
           )}

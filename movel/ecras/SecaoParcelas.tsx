@@ -59,6 +59,7 @@ import FolhaEditarParcela from "./FolhaEditarParcela";
 import FolhaValoresParcela from "./FolhaValoresParcela";
 import ServicosDePrestacoes from "./ServicosDePrestacoes";
 import Toque from "../componentes/Toque";
+import Texto from "../componentes/Texto";
 
 /** Uma linha da lista: o anel, o nome, o cartão e o «por mês» e, à direita, o que falta pagar. */
 function LinhaDaParcela({
@@ -110,7 +111,7 @@ function LinhaDaParcela({
               >
                 {linha.nomeCartao}
               </Text>
-              <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}> · </Text>
+              <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}> · </Texto>
             </>
           )}
           <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}>
@@ -120,9 +121,9 @@ function LinhaDaParcela({
       </View>
       <View style={{ alignItems: "flex-end", gap: 2 }}>
         {linha.quitada ? (
-          <Text style={{ color: tema.verde, fontSize: letra.corpo, fontWeight: peso.medio }}>
+          <Texto style={{ color: tema.verde, fontSize: letra.corpo, fontWeight: peso.medio }}>
             liquidada
-          </Text>
+          </Texto>
         ) : (
           <>
             <Text
@@ -135,7 +136,7 @@ function LinhaDaParcela({
             >
               {dinheiro(linha.porPagar)}
             </Text>
-            <Text style={{ color: tema.textoSuave, fontSize: letra.micro }}>a pagar</Text>
+            <Texto style={{ color: tema.textoSuave, fontSize: letra.micro }}>a pagar</Texto>
           </>
         )}
       </View>
@@ -313,9 +314,9 @@ export default function SecaoParcelas() {
           <SeletorOrdemFolha valor={ordem} linhas={LINHAS_ORDEM_PARCELA} aoMudar={setOrdem} />
         )}
       </CabecalhoSecao>
-      <Text style={{ color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
+      <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
         {`${dinheiro(quadro.totalDoMes)}/mês · ${dinheiro(quadro.restanteTotal)} a pagar`}
-      </Text>
+      </Texto>
 
       {erro && <AvisoDados />}
 
@@ -326,9 +327,9 @@ export default function SecaoParcelas() {
           sub="Registe uma compra parcelada pelo botão +, em Nova despesa."
         />
       ) : quadro.ativas.length === 0 && quadro.liquidadas.length > 0 ? (
-        <Text style={{ color: tema.textoSuave, fontSize: letra.corpo, textAlign: "center" }}>
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo, textAlign: "center" }}>
           Tudo liquidado. Toque em Liquidadas abaixo para rever.
-        </Text>
+        </Texto>
       ) : quadro.ativas.length > 0 ? (
         <View style={[estiloVidro(tema), { paddingHorizontal: espaco.lista, paddingVertical: 2 }]}>
           <ListaDeParcelas
@@ -346,9 +347,9 @@ export default function SecaoParcelas() {
         <View style={{ alignItems: "flex-start" }}>
           <Botao variante="neutro" tamanho="pequeno" aoTocar={() => setLiquidadasAbertas(true)}>
             <History size={15} color={tema.texto} />
-            <Text style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}>
+            <Texto style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}>
               {`Liquidadas (${quadro.liquidadas.length})`}
-            </Text>
+            </Texto>
           </Botao>
         </View>
       )}
@@ -405,7 +406,7 @@ export default function SecaoParcelas() {
               />
             </View>
             {acoes && <AcoesDaParcelaBotoes acoes={acoes} pedidos={pedidos} />}
-            <Text
+            <Texto
               accessibilityRole="header"
               style={{
                 color: tema.texto,
@@ -414,7 +415,7 @@ export default function SecaoParcelas() {
               }}
             >
               Meses
-            </Text>
+            </Texto>
             <View>
               {aberta.meses.map((m, i) => (
                 <LinhaDetalhe

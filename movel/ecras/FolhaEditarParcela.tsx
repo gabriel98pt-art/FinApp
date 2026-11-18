@@ -6,7 +6,7 @@
 // pelo detalhe da parcela. A parcela é lida da conta no momento de gravar; se desapareceu, diz-se.
 import { useAcessorioConcluir } from "../componentes/AcessorioConcluir";
 import { useEffect, useRef, useState } from "react";
-import { Keyboard, Pressable, Text, TextInput, View } from "react-native";
+import { Keyboard, Pressable, TextInput, View } from "react-native";
 import { CloudUpload } from "lucide-react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -32,6 +32,7 @@ import Seletor from "../componentes/Seletor";
 import SeletorCategoria from "../componentes/SeletorCategoria";
 import SeletorMes from "../componentes/SeletorMes";
 import { alvo, espaco, letra, raio, useTema } from "../tema";
+import Texto from "../componentes/Texto";
 
 const SIM_NAO = [
   { valor: "sim", rotulo: "Sim" },
@@ -193,7 +194,7 @@ export default function FolhaEditarParcela({
       {guardadoNoTelemovel ? (
         <View style={{ gap: espaco.margem, paddingVertical: espaco.secao, alignItems: "center" }}>
           <CloudUpload size={32} color={tema.destaqueTexto} />
-          <Text
+          <Texto
             accessibilityRole="alert"
             style={{
               color: tema.texto,
@@ -203,7 +204,7 @@ export default function FolhaEditarParcela({
             }}
           >
             {MSG_PENDENTE}
-          </Text>
+          </Texto>
           <View style={{ alignSelf: "stretch" }}>
             <Botao variante="primario" tamanho="grande" aoTocar={aoFechar}>
               Concluir
@@ -224,7 +225,7 @@ export default function FolhaEditarParcela({
             disabled={salvando}
           />
           <View style={{ gap: espaco.rotulo }}>
-            <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Descrição</Text>
+            <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Descrição</Texto>
             <TextInput
               accessibilityLabel="Descrição"
               value={campos.descricao}
@@ -237,7 +238,7 @@ export default function FolhaEditarParcela({
             />
           </View>
           <View style={{ gap: espaco.rotulo }}>
-            <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Nº parcelas</Text>
+            <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Nº parcelas</Texto>
             <TextInput
               accessibilityLabel="Nº parcelas"
               value={campos.numParcelas}
@@ -252,11 +253,13 @@ export default function FolhaEditarParcela({
             {acessorio}
           </View>
           <View style={{ gap: espaco.rotulo }}>
-            <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Primeiro mês</Text>
+            <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Primeiro mês</Texto>
             <SeletorMes mes={campos.primeiroMes} aoMudar={(m) => mudar({ primeiroMes: m })} />
           </View>
           <View style={{ gap: espaco.rotulo }}>
-            <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Dia do vencimento</Text>
+            <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+              Dia do vencimento
+            </Texto>
             <TextInput
               accessibilityLabel="Dia do vencimento"
               value={campos.diaVencimento}
@@ -298,9 +301,9 @@ export default function FolhaEditarParcela({
           />
           {cartaoCredito ? (
             <View style={{ gap: espaco.rotulo }}>
-              <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+              <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                 Débito direto — entra na fatura do cartão
-              </Text>
+              </Texto>
               <Segmentado
                 rotulo="Débito direto"
                 estilo="pilulas"
@@ -311,12 +314,12 @@ export default function FolhaEditarParcela({
             </View>
           ) : null}
           {erro !== null ? (
-            <Text
+            <Texto
               accessibilityRole="alert"
               style={{ color: tema.vermelho, fontSize: letra.corpo, textAlign: "center" }}
             >
               {erro}
-            </Text>
+            </Texto>
           ) : null}
           <Botao
             variante="primario"
