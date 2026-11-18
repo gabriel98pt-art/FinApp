@@ -142,7 +142,8 @@ describe("acessibilidade estática (componentes e ecrãs)", () => {
     const texto = readFileSync(join(RAIZ, "componentes", "CampoTexto.tsx"), "utf8");
     const destaque = readFileSync(join(RAIZ, "componentes", "CampoValorDestaque.tsx"), "utf8");
     expect(texto).toMatch(/rotulo: string/);
-    expect(texto).toMatch(/accessibilityLabel=\{rotulo\}/);
+    // O rótulo passa pelo adaptador de idioma (PT-BR) antes de ir para o campo.
+    expect(texto).toMatch(/accessibilityLabel=\{adaptar\(rotulo\)\}/);
     // O destaque tem «Quanto?» por omissão, por isso nunca fica sem nome.
     expect(destaque).toMatch(/rotulo = "Quanto\?"/);
     expect(destaque).toMatch(/accessibilityLabel=\{rotulo\}/);

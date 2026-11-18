@@ -1,6 +1,7 @@
 // A que conta pertencem os espelhos guardados no MMKV. Sem esta marca, os dados de A
 // ficariam no aparelho se a sessão de A acabasse fora da app (token revogado, reinstalação
 // parcial) e B os veria até a sua própria sincronização chegar.
+import { CHAVE_IDIOMA } from "../idioma/idioma";
 import { mmkvAuth } from "../armazenamento/adaptadorMmkv";
 import { usePedidoRegistoStore } from "../navegacao/pedidoRegisto";
 import {
@@ -12,7 +13,7 @@ import { limparEspelhos } from "./espelhos";
 
 const CHAVE = "finapp-conta-uid";
 /** Preferências do aparelho que ficam no mesmo armazém e sobrevivem à saída da conta. */
-const DO_APARELHO = ["finapp-tema", "finapp-cartoes-vista"];
+const DO_APARELHO = ["finapp-tema", "finapp-cartoes-vista", CHAVE_IDIOMA];
 
 /** Limpa as stores e esvazia o armazém MMKV (com `removeItem` as chaves só ficavam marcadas). */
 function limparTudoDaConta(): void {

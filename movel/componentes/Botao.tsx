@@ -1,14 +1,9 @@
 import type { ReactNode } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  Text,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from "react-native";
+import { ActivityIndicator, Pressable, View, type StyleProp, type ViewStyle } from "react-native";
 import { alvo, letra, raio, useTema } from "../tema";
+import { useIdioma } from "../idioma/idioma";
 import { comOpacidade, useReduzirMovimento } from "./base";
+import Texto from "./Texto";
 
 /** Os 5 estilos de botão (como `src/components/Botao.tsx`):
  *  primario (cor cheia; por convenção só um por ecrã), secundario (fundo suave no acento),
@@ -58,6 +53,7 @@ export default function Botao(props: Props) {
     accessibilityLabel,
   } = props;
   const tema = useTema();
+  const { adaptar } = useIdioma();
   const reduzir = useReduzirMovimento();
   const soIcone = props.soIcone === true;
   const inativo = Boolean(desativado || carregando);
@@ -74,7 +70,7 @@ export default function Botao(props: Props) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={accessibilityLabel ? adaptar(accessibilityLabel) : undefined}
       accessibilityState={{
         disabled: inativo,
         busy: carregando || undefined,
@@ -117,7 +113,7 @@ export default function Botao(props: Props) {
         }}
       >
         {typeof children === "string" ? (
-          <Text
+          <Texto
             style={{
               color: cores.texto,
               fontSize: tamanho === "pequeno" ? letra.corpo : letra.titulo,
@@ -125,7 +121,7 @@ export default function Botao(props: Props) {
             }}
           >
             {children}
-          </Text>
+          </Texto>
         ) : (
           children
         )}

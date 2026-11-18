@@ -772,3 +772,12 @@ Passagem de segurança e qualidade feita sem conta paga e sem gerar o projeto na
 ## Por fazer
 
 `confirmarStore` e outros ficheiros que ainda não foram usados pela nativa não foram verificados no Hermes. Os testes jest correm em Node (V8) e não provam o Hermes; só o ecrã no aparelho prova.
+
+## Idioma: Português (Portugal) e Português (Brasil) (fase 1)
+
+- A base dos textos é PT-PT. Para o Brasil não há dicionário nem chaves: `idioma/adaptarPtBr.ts` é uma função pura que troca frases e palavras inteiras (registo para registro, Guardar para Salvar, ecrã para tela, «A carregar…» para «Carregando…»), respeitando maiúsculas e acentos e sem tocar em partes de outras palavras. Sem dependências.
+- Onde se escolhe: Definições > Aparência > Idioma (Automático, Português (Portugal), Português (Brasil)). Fica só no telemóvel (MMKV, chave `finapp-idioma`, que sobrevive à saída da conta); nada vai para a conta nem para o Firebase. Muda na hora, sem reiniciar.
+- Automático: só escolhe PT-BR se a primeira língua preferida do iPhone for pt-BR (lida de `AppleLanguages`, isolado e comentado em `linguasDoAparelho`, porque o `Intl` devolve a região de desenvolvimento); caso contrário PT-PT. A moeda não muda com o idioma (existe Moeda da conta).
+- `componentes/Texto.tsx` é o `Text` com adaptação: só adapta filhos string e o nome acessível; `literal` para dados da pessoa (descrições, categorias, nomes de bancos), que nunca se adaptam. Já passam pelo adaptador: `Texto`, `Botao`, `CampoTexto`, `LinhaDefinicao`, `Seletor` (o rótulo, não as opções), `Toast` e `confirmarAcao`. Fora do React: `adaptarAoIdioma(texto)`.
+- Para acrescentar: uma entrada em `PALAVRAS` (minúsculas, forma PT-PT para PT-BR) ou em `FRASES` (frases inteiras e palavras que mudam de género, com os artigos), e um par no teste. Para o gerúndio de «A + verbo…» acrescentar o verbo a `GERUNDIOS`.
+- Ficam para a fase 2: trocar `Text` por `Texto` nos ficheiros que ainda usam o `Text` direto (com `literal` nas listas de dados) e os alertas de `BottomSheet` e `RegistoRapido`. O Copiloto da nativa responde só com contas locais (sem IA nem rede), por isso não há instrução de idioma a enviar; as respostas passam a adaptar-se quando os seus ecrãs usarem `Texto`.

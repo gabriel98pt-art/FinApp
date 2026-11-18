@@ -1,8 +1,10 @@
 import { useState, type ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { Check, ChevronDown } from "lucide-react-native";
 import { espaco, letra, raio, useTema } from "../tema";
+import { useIdioma } from "../idioma/idioma";
 import BottomSheet from "./BottomSheet";
+import Texto from "./Texto";
 import Toque from "./Toque";
 
 /** Acima disto a lista já não cabe numa folha que só ajusta a altura (essa não rola). */
@@ -51,6 +53,7 @@ export default function Seletor({
   invalido?: boolean;
 }) {
   const tema = useTema();
+  const { adaptar } = useIdioma();
   const [aberta, setAberta] = useState(false);
   const texto = (v: string) => (rotuloOpcao ? rotuloOpcao(v) : v);
   const inline = variante === "inline";
@@ -61,14 +64,15 @@ export default function Seletor({
     setAberta(false);
   }
 
-  function opcao(v: string, nome: string, icone: ReactNode) {
+  // `literal`: o nome de uma opção é muitas vezes dado da pessoa (categoria, conta) e não se adapta.
+  function opcao(v: string, nome: string, icone: ReactNode, literal: boolean) {
     const ativa = v === valor;
     return (
       <Toque
         resposta="fundo"
         key={v || "__vazio"}
         accessibilityRole="button"
-        accessibilityLabel={nome}
+        accessibilityLabel={literal ? nome : adaptar(nome)}
         accessibilityState={{ selected: ativa }}
         onPress={() => escolher(v)}
         style={{
@@ -83,7 +87,8 @@ export default function Seletor({
         }}
       >
         {icone}
-        <Text
+        <Texto
+          literal={literal}
           style={{
             flex: 1,
             color: ativa ? tema.destaqueTexto : tema.texto,
@@ -91,7 +96,7 @@ export default function Seletor({
           }}
         >
           {nome}
-        </Text>
+        </Texto>
         {ativa && <Check size={16} color={tema.destaqueTexto} />}
       </Toque>
     );
@@ -100,16 +105,18 @@ export default function Seletor({
   return (
     <View style={inline ? undefined : { flex: 1, gap: 6, minWidth: 0 }}>
       {!inline && (
-        <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }} accessible={false}>
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }} accessible={false}>
           {rotulo}
-        </Text>
+        </Texto>
       )}
       <Toque
         resposta="encolher"
         accessibilityRole="button"
         // O rótulo diz de que campo é; sozinho o gatilho anunciaria só o valor.
         accessibilityLabel={
-          valor ? `${rotulo}, ${texto(valor)}` : `${rotulo}, ${textoVazio ?? "Escolher"}`
+          valor
+            ? `${adaptar(rotulo)}, ${texto(valor)}`
+            : adaptar(`${rotulo}, ${textoVazio ?? "Escolher"}`)
         }
         accessibilityState={{ disabled: desativado, expanded: aberta }}
         accessibilityHint={invalido ? "Escolha uma opção" : undefined}
@@ -135,7 +142,8 @@ export default function Seletor({
         {valor ? (
           <>
             {renderIcone?.(valor, 26)}
-            <Text
+            <Texto
+              literal
               numberOfLines={1}
               style={{
                 flexShrink: 1,
@@ -146,10 +154,10 @@ export default function Seletor({
               }}
             >
               {texto(valor)}
-            </Text>
+            </Texto>
           </>
         ) : (
-          <Text
+          <Texto
             style={{
               flex: inline ? undefined : 1,
               color: tema.textoSuave,
@@ -158,7 +166,7 @@ export default function Seletor({
             }}
           >
             {textoVazio ?? "Escolher…"}
-          </Text>
+          </Texto>
         )}
         <ChevronDown size={16} color={tema.textoSuave} />
       </Toque>
@@ -166,7 +174,7 @@ export default function Seletor({
       <BottomSheet
         aberta={aberta}
         aoFechar={() => setAberta(false)}
-        titulo={rotulo}
+        titulo={adaptar(rotulo)}
         tamanho={opcoes.length > OPCOES_PARA_FOLHA_GRANDE ? "grande" : "conteudo"}
       >
         <View style={{ gap: 2, paddingBottom: espaco.medio }}>
@@ -186,10 +194,11 @@ export default function Seletor({
                   }}
                 />
               ) : null,
+              false,
             )}
-          {opcoes.map((o) => opcao(o, texto(o), renderIcone?.(o, 30)))}
+          {opcoes.map((o) => opcao(o, texto(o), renderIcone?.(o, 30), true))}
           {opcoes.length === 0 && aviso ? (
-            <Text
+            <Texto
               style={{
                 color: tema.textoSuave,
                 fontSize: letra.corpo,
@@ -198,7 +207,7 @@ export default function Seletor({
               }}
             >
               {aviso}
-            </Text>
+            </Texto>
           ) : null}
         </View>
       </BottomSheet>

@@ -14,6 +14,7 @@ import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useThemeStore } from "@partilhado/stores/themeStore";
 import type { Theme } from "@partilhado/types";
 import { DIAS_SEMANA_NOMES, MOEDAS, OPCOES_TEMA } from "@partilhado/utils/dados/montarDefinicoes";
+import { OPCOES_IDIOMA, useIdioma, type PreferenciaIdioma } from "../idioma/idioma";
 import Botao from "../componentes/Botao";
 import LinhaDefinicao from "../componentes/LinhaDefinicao";
 import LinhaInterruptor from "../componentes/LinhaInterruptor";
@@ -60,6 +61,8 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
   // O tema é só do aparelho: não grava nada na conta.
   const temaEscolhido = useThemeStore((s) => s.theme);
   const definirTema = useThemeStore((s) => s.definirTema);
+  // O idioma é só do aparelho (MMKV): nada vai para a conta.
+  const { preferencia: idioma, definir: definirIdioma } = useIdioma();
   const [veiculoAberto, setVeiculoAberto] = useState(false);
   const [coresAberto, setCoresAberto] = useState(false);
   const [corBotaoAberto, setCorBotaoAberto] = useState(false);
@@ -108,6 +111,19 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
               opcoes={OPCOES_TEMA.map((t) => t.valor)}
               rotuloOpcao={(v) => OPCOES_TEMA.find((t) => t.valor === v)?.rotulo ?? v}
               aoMudar={(v) => definirTema(v as Theme)}
+            />
+          }
+        />
+        <LinhaDefinicao
+          titulo="Idioma"
+          controlo={
+            <Seletor
+              variante="inline"
+              rotulo="Idioma"
+              valor={idioma}
+              opcoes={OPCOES_IDIOMA.map((o) => o.valor)}
+              rotuloOpcao={(v) => OPCOES_IDIOMA.find((o) => o.valor === v)?.rotulo ?? v}
+              aoMudar={(v) => definirIdioma(v as PreferenciaIdioma)}
             />
           }
         />

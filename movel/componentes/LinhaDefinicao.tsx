@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { ChevronRight, type LucideIcon } from "lucide-react-native";
 import { altura, espaco, letra, raio, useTema } from "../tema";
+import { useIdioma } from "../idioma/idioma";
+import Texto from "./Texto";
 import { useLetraGrande } from "./useLetraGrande";
 import Toque from "./Toque";
 
@@ -30,6 +32,7 @@ export default function LinhaDefinicao({
   desativado?: boolean;
 }) {
   const tema = useTema();
+  const { adaptar } = useIdioma();
   const letraGrande = useLetraGrande();
   // Com letra muito grande o valor não cabe ao lado do título sem o partir a meio da palavra: passa
   // para baixo dele, alinhado à esquerda.
@@ -51,22 +54,22 @@ export default function LinhaDefinicao({
         </View>
       ) : null}
       <View style={{ flex: 1, flexShrink: 1 }}>
-        <Text style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "500" }}>
+        <Texto style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "500" }}>
           {titulo}
-        </Text>
+        </Texto>
         {descricao ? (
-          <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{descricao}</Text>
+          <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{descricao}</Texto>
         ) : null}
         {valorEmBaixo ? (
-          <Text style={{ color: tema.textoSuave, fontSize: letra.corpo, fontWeight: "600" }}>
+          <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo, fontWeight: "600" }}>
             {valor}
-          </Text>
+          </Texto>
         ) : null}
       </View>
       {valor && !valorEmBaixo ? (
         // Sem `numberOfLines`: com letra grande o valor («Híbrido») parte-se em duas linhas em vez
         // de ser cortado; o teto de largura deixa sempre espaço ao título.
-        <Text
+        <Texto
           style={{
             color: tema.textoSuave,
             fontSize: letra.corpo,
@@ -77,7 +80,7 @@ export default function LinhaDefinicao({
           }}
         >
           {valor}
-        </Text>
+        </Texto>
       ) : null}
       {controlo}
       {aoTocar ? <ChevronRight size={15} strokeWidth={2} color={tema.textoSuave} /> : null}
@@ -97,7 +100,7 @@ export default function LinhaDefinicao({
     <Toque
       resposta="fundo"
       accessibilityRole="button"
-      accessibilityLabel={resto ? `${titulo}, ${resto}` : titulo}
+      accessibilityLabel={adaptar(resto ? `${titulo}, ${resto}` : titulo)}
       accessibilityState={{ disabled: desativado }}
       disabled={desativado}
       onPress={aoTocar}

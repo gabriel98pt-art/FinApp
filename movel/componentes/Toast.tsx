@@ -1,5 +1,5 @@
 import { useContext, useEffect } from "react";
-import { AccessibilityInfo, Text, View } from "react-native";
+import { AccessibilityInfo, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -9,13 +9,16 @@ import Animated, {
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { useToastStore } from "@partilhado/stores/toastStore";
 import { alvo, duracao, espaco, letra, mola, raio, useTema } from "../tema";
+import { useIdioma } from "../idioma/idioma";
 import { useReduzirMovimento } from "./base";
+import Texto from "./Texto";
 
 /** Aviso em cápsula que desce do topo, por baixo do entalhe: uma linha, centrada, uma mensagem
  *  de cada vez (o `toastStore` decide quando some). No topo e não em baixo como na web, porque
  *  em baixo o teclado tapava-o. Montar uma vez, na raiz da app. */
 export default function Toast() {
   const tema = useTema();
+  const { adaptar } = useIdioma();
   const reduzir = useReduzirMovimento();
   const topo = useContext(SafeAreaInsetsContext)?.top ?? 0;
   const mensagem = useToastStore((s) => s.mensagem);
@@ -28,11 +31,11 @@ export default function Toast() {
         reduzir ? withTiming(1, { duration: duracao.rapido }) : withSpring(1, mola.padrao),
       );
       // O aviso não tem foco: o leitor de ecrã anuncia-o.
-      if (mensagem) AccessibilityInfo.announceForAccessibility(mensagem);
+      if (mensagem) AccessibilityInfo.announceForAccessibility(adaptar(mensagem));
     } else {
       progresso.set(withTiming(0, { duration: duracao.saida }));
     }
-  }, [visivel, mensagem, reduzir, progresso]);
+  }, [visivel, mensagem, reduzir, progresso, adaptar]);
 
   const animado = useAnimatedStyle(() => {
     const p = progresso.get();
@@ -74,7 +77,7 @@ export default function Toast() {
           animado,
         ]}
       >
-        <Text
+        <Texto
           accessibilityRole="alert"
           style={{
             color: tema.texto,
@@ -85,7 +88,7 @@ export default function Toast() {
           }}
         >
           {mensagem}
-        </Text>
+        </Texto>
       </Animated.View>
     </View>
   );

@@ -1,5 +1,6 @@
 import { Alert } from "react-native";
 import type { AcaoConfirmar } from "@partilhado/stores/confirmarStore";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 /** Pergunta de sim/não no alerta nativo do iOS (equivalente RN de `confirmarAcao` do
  *  `confirmarStore`, com a mesma assinatura). Alerta e não cartão desenhado: aparece por cima de
@@ -11,15 +12,15 @@ export function confirmarAcao(
   mensagem: string,
   acao: AcaoConfirmar = { verbo: "Apagar", perigo: true },
 ): Promise<boolean> {
-  const [titulo, ...resto] = mensagem.split("\n");
+  const [titulo, ...resto] = adaptarAoIdioma(mensagem).split("\n");
   return new Promise<boolean>((resolve) => {
     Alert.alert(
       titulo,
       resto.length > 0 ? resto.join("\n") : undefined,
       [
-        { text: "Cancelar", style: "cancel", onPress: () => resolve(false) },
+        { text: adaptarAoIdioma("Cancelar"), style: "cancel", onPress: () => resolve(false) },
         {
-          text: acao.verbo,
+          text: adaptarAoIdioma(acao.verbo),
           style: acao.perigo ? "destructive" : "default",
           onPress: () => resolve(true),
         },

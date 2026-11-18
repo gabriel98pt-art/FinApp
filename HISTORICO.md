@@ -9,7 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 18/11/2026 (app nativa: Português do Brasil, primeira fase)
+
+- Em Definições há agora uma linha Idioma: Automático, Português (Portugal) ou Português (Brasil). A escolha fica só no telemóvel e muda a app na hora. No Automático só passa para o Brasil se o iPhone estiver em português do Brasil.
+- Os textos continuam escritos em português de Portugal; uma camada troca as palavras e frases diferentes (registo para registro, Guardar para Salvar, ecrã para tela, «A carregar…» para «Carregando…»). Descrições, categorias e nomes de bancos nunca são trocados.
+- Já adaptados: botões, campos, linhas das Definições, seletores, avisos e perguntas de confirmação. Os restantes textos ficam para a fase 2.
+
 ## 18/11/2026 (app nativa: barra de estado segue o tema da app)
+
 - A hora e a bateria no topo ficavam pretas sobre fundo escuro quando o telemóvel estava em modo claro e a app em escuro (por exemplo no login). Agora a barra segue o tema da app, não o do telemóvel: tema escuro, letras claras; tema claro, letras escuras.
 
 ## 18/11/2026 (app nativa: volta o ícone antigo)

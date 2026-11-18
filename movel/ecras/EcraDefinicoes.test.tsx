@@ -64,3 +64,19 @@ describe("EcraDefinicoes", () => {
     expect(screen.getByLabelText(/^Caixa de saída/)).toHaveStyle({ minHeight: 56 });
   });
 });
+
+describe("EcraDefinicoes: Idioma", () => {
+  it("escolhe-se entre Automático, Português (Portugal) e Português (Brasil) e a app muda na hora", async () => {
+    const { useIdiomaStore } = jest.requireActual("../idioma/idioma");
+    useIdiomaStore.setState({ preferencia: "pt-PT" });
+    await render(<EcraDefinicoes />);
+    expect(screen.getByLabelText("Caixa de saída, Tudo enviado")).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Idioma, Português (Portugal)"));
+    expect(screen.getByLabelText("Automático")).toBeTruthy();
+    expect(screen.getByLabelText("Português (Portugal)")).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Português (Brasil)"));
+    expect(useIdiomaStore.getState().preferencia).toBe("pt-BR");
+    expect(screen.getByLabelText("Idioma, Português (Brasil)")).toBeTruthy();
+    useIdiomaStore.setState({ preferencia: "automatico" });
+  });
+});
