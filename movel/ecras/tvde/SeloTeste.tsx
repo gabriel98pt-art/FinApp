@@ -1,5 +1,6 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { espaco, letra, raio, useTema } from "../../tema";
+import Texto from "../../componentes/Texto";
 
 /** O selo «teste» de uma semana de teste (o `.badgeTeste` da web, nas cores do selo pendente). Só
  *  mostra o estado: o leitor de ecrã já o diz no rótulo da linha. */
@@ -16,7 +17,7 @@ export default function SeloTeste() {
         backgroundColor: tema.suaveAmarelo,
       }}
     >
-      <Text style={{ fontSize: letra.micro, fontWeight: "700", color: tema.amarelo }}>teste</Text>
+      <Texto style={{ fontSize: letra.micro, fontWeight: "700", color: tema.amarelo }}>teste</Texto>
     </View>
   );
 }

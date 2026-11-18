@@ -2,7 +2,7 @@
 // Semana, a lista (com Editar e Apagar) e os locais de abastecimento (pílulas com menu e o campo para
 // registar um novo, P8d). A vista e a semana vivem no ecrã (o segundo quadro do topo acompanha a
 // semana).
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { Fuel, Plus, Zap } from "lucide-react-native";
 import type { Semana } from "@partilhado/utils/datas-e-semanas/semanas";
 import type { TipoVeiculo } from "@partilhado/types";
@@ -19,6 +19,7 @@ import { espaco, letra, useTema } from "../../tema";
 import CabecalhoSecao from "../CabecalhoSecao";
 import BlocoLocais from "./BlocoLocais";
 import ListaVeiculo, { type AcoesDaLista } from "./ListaVeiculo";
+import Texto from "../../componentes/Texto";
 
 export default function SecaoAbastecimentos({
   linhas,
@@ -69,9 +70,9 @@ export default function SecaoAbastecimentos({
         </Botao>
       </CabecalhoSecao>
       {/* A motorização decide os campos do registo: aqui só se lê (escolhe-se em Definições). */}
-      <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+      <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
         {notaDoTipoVeiculo(tipoVeiculo)}
-      </Text>
+      </Texto>
       <SeletorVisao
         valor={visao}
         aoMudar={aoMudarVisao}

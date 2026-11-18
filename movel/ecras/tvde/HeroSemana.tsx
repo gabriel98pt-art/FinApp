@@ -5,6 +5,7 @@ import { Text, View } from "react-native";
 import type { DestaqueTvde } from "@partilhado/utils/tvde-e-veiculo/textosTvde";
 import { estiloVidro, numeros } from "../../componentes/base";
 import { espaco, letra, peso, raio, useTema } from "../../tema";
+import Texto from "../../componentes/Texto";
 
 export default function HeroSemana({ destaque }: { destaque: DestaqueTvde }) {
   const tema = useTema();
@@ -18,7 +19,7 @@ export default function HeroSemana({ destaque }: { destaque: DestaqueTvde }) {
         { padding: espaco.margem, alignItems: "center", gap: espaco.medio },
       ]}
     >
-      <Text
+      <Texto
         style={{
           color: tema.textoSuave,
           fontSize: letra.rotulo,
@@ -27,7 +28,7 @@ export default function HeroSemana({ destaque }: { destaque: DestaqueTvde }) {
         }}
       >
         {destaque.rotulo}
-      </Text>
+      </Texto>
       <Text
         numberOfLines={1}
         adjustsFontSizeToFit
@@ -49,7 +50,7 @@ export default function HeroSemana({ destaque }: { destaque: DestaqueTvde }) {
         }}
       >
         {destaque.chips.map((chip, i) => (
-          <Text
+          <Texto
             key={i}
             style={{
               backgroundColor: tema.superficie2,
@@ -64,7 +65,7 @@ export default function HeroSemana({ destaque }: { destaque: DestaqueTvde }) {
             }}
           >
             {chip}
-          </Text>
+          </Texto>
         ))}
       </View>
     </View>

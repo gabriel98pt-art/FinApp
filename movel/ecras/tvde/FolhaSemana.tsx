@@ -12,7 +12,7 @@
 // mantém-se (não há controlo para o mudar, como na web). Quem valida e grava é
 // `registo/registarTvde.ts`. Horas, viagens e % frota só aceitam um número escrito normalmente.
 import { useRef, useState } from "react";
-import { Keyboard, Pressable, Text, View } from "react-native";
+import { Keyboard, Pressable, View } from "react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useTvdeStore } from "@partilhado/stores/tvdeStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
@@ -32,6 +32,7 @@ import { guardarSemana } from "../../registo/registarTvde";
 import { espaco, letra, useTema } from "../../tema";
 import AvisoGuardado from "../planeamento/AvisoGuardado";
 import CampoEuros from "./CampoEuros";
+import Texto from "../../componentes/Texto";
 
 export const NOTA_RECEITA_REGISTADA = "A receita já registada não muda: desfaça e registe de novo.";
 
@@ -190,17 +191,17 @@ export default function FolhaSemana({
           ))}
           {tresCampos}
           {lancada ? (
-            <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, textAlign: "center" }}>
+            <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo, textAlign: "center" }}>
               {NOTA_RECEITA_REGISTADA}
-            </Text>
+            </Texto>
           ) : null}
           {erro !== null ? (
-            <Text
+            <Texto
               accessibilityRole="alert"
               style={{ color: tema.vermelho, fontSize: letra.corpo, textAlign: "center" }}
             >
               {erro}
-            </Text>
+            </Texto>
           ) : null}
           <Botao variante="primario" tamanho="grande" carregando={salvando} aoTocar={guardar}>
             Guardar semana

@@ -7,6 +7,7 @@ import type { LinhaTabela } from "@partilhado/utils/tvde-e-veiculo/textosTvde";
 import { numeros } from "../../componentes/base";
 import { useLetraGrande } from "../../componentes/useLetraGrande";
 import { espaco, letra, peso, raio, useTema } from "../../tema";
+import Texto from "../../componentes/Texto";
 
 export default function LinhaTabelaTvde({ linha, fio }: { linha: LinhaTabela; fio: boolean }) {
   const tema = useTema();
@@ -48,17 +49,17 @@ export default function LinhaTabelaTvde({ linha, fio }: { linha: LinhaTabela; fi
         </Text>
         <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: espaco.bloco }}>
           {outras.map((c) => (
-            <Text
+            <Texto
               key={c.rotulo}
               style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}
             >
               {`${c.rotulo} ${c.valor}`}
-            </Text>
+            </Texto>
           ))}
         </View>
       </View>
       <View style={{ alignItems: letraGrande ? "flex-start" : "flex-end", flexShrink: 0 }}>
-        <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{principal.rotulo}</Text>
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{principal.rotulo}</Texto>
         <Text
           style={{
             color: tema.verde,

@@ -7,7 +7,7 @@
 // `registo/registarVeiculo.ts`. Diferença para a web: os km só aceitam um número escrito
 // normalmente («12abc» e «1e2» recusam-se).
 import { useRef, useState } from "react";
-import { Keyboard, Pressable, Text } from "react-native";
+import { Keyboard, Pressable } from "react-native";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import type { Id, IsoDate } from "@partilhado/types";
 import { hojeIso } from "@partilhado/utils/lancamentos/calculos";
@@ -20,6 +20,7 @@ import { espaco, letra, useTema } from "../../tema";
 import AvisoGuardado from "../planeamento/AvisoGuardado";
 import CampoTexto from "../../componentes/CampoTexto";
 import { useGravacaoDaFolha } from "../../componentes/useGravacaoDaFolha";
+import Texto from "../../componentes/Texto";
 
 interface Campos {
   km: string;
@@ -123,12 +124,12 @@ export default function FolhaKm({
             editable={!salvando}
           />
           {erro !== null ? (
-            <Text
+            <Texto
               accessibilityRole="alert"
               style={{ color: tema.vermelho, fontSize: letra.corpo, textAlign: "center" }}
             >
               {erro}
-            </Text>
+            </Texto>
           ) : null}
           <Botao variante="primario" tamanho="grande" carregando={salvando} aoTocar={guardar}>
             {editandoAtual === null ? "Registar" : "Guardar alterações"}

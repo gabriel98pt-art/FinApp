@@ -1,7 +1,8 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { Check, Clock } from "lucide-react-native";
 import { alvo, espaco, letra, raio, useTema } from "../../tema";
 import Toque from "../../componentes/Toque";
+import Texto from "../../componentes/Texto";
 
 /** O selo Pago ou A pagar de uma fixa. Sem `aoTocar` só mostra o estado (a fixa em débito
  *  automático paga sozinha). Com `aoTocar` (P8c) é o botão que marca ou desmarca como paga: 44 de
@@ -35,9 +36,9 @@ export default function SeloPago({
       }}
     >
       <Icone size={letra.rotulo} color={cor} strokeWidth={2.5} />
-      <Text style={{ fontSize: letra.micro, fontWeight: "700", color: cor }}>
+      <Texto style={{ fontSize: letra.micro, fontWeight: "700", color: cor }}>
         {paga ? "Pago" : "A pagar"}
-      </Text>
+      </Texto>
     </View>
   );
   if (!aoTocar) return selo;

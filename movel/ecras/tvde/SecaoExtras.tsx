@@ -23,6 +23,7 @@ import type { ResultadoRegisto } from "../../registo/registarLancamento";
 import { altura, espaco, letra, peso, useTema } from "../../tema";
 import { FormDespesaTvde, FormSegSocial } from "./FormulariosExtras";
 import { usePedidoUnico } from "./usePedidoUnico";
+import Texto from "../../componentes/Texto";
 
 function Bloco({
   testID,
@@ -44,13 +45,13 @@ function Bloco({
         { paddingHorizontal: espaco.margem, paddingVertical: espaco.lista, gap: espaco.medio },
       ]}
     >
-      <Text
+      <Texto
         accessibilityRole="header"
         style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.forte }}
       >
         {titulo}
-      </Text>
-      <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{nota}</Text>
+      </Texto>
+      <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{nota}</Texto>
       {children}
     </View>
   );
@@ -135,7 +136,7 @@ export default function SecaoExtras({
     <View style={{ gap: espaco.bloco }}>
       <Bloco testID="tvde-conta" titulo={e.conta.titulo} nota={e.conta.nota}>
         {e.conta.aviso !== undefined ? (
-          <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{e.conta.aviso}</Text>
+          <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{e.conta.aviso}</Texto>
         ) : (
           <Seletor
             variante="inline"

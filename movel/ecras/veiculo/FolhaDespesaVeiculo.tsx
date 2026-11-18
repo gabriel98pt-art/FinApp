@@ -7,7 +7,7 @@
 // fixa paga, guardar mantém essa ligação (a web perdia-a e o espelho passava a contar duas vezes).
 // Quem decide e grava é `registo/registarVeiculo.ts`.
 import { useRef, useState } from "react";
-import { Keyboard, Pressable, Text } from "react-native";
+import { Keyboard, Pressable } from "react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import type { Cents, Id, IsoDate } from "@partilhado/types";
@@ -24,6 +24,7 @@ import { espaco, letra, useTema } from "../../tema";
 import AvisoGuardado from "../planeamento/AvisoGuardado";
 import CampoTexto from "../../componentes/CampoTexto";
 import { useGravacaoDaFolha } from "../../componentes/useGravacaoDaFolha";
+import Texto from "../../componentes/Texto";
 
 interface Campos {
   valor: Cents | null;
@@ -143,12 +144,12 @@ export default function FolhaDespesaVeiculo({
             maxLength={120}
           />
           {erro !== null ? (
-            <Text
+            <Texto
               accessibilityRole="alert"
               style={{ color: tema.vermelho, fontSize: letra.corpo, textAlign: "center" }}
             >
               {erro}
-            </Text>
+            </Texto>
           ) : null}
           <Botao variante="primario" tamanho="grande" carregando={salvando} aoTocar={guardar}>
             Guardar alterações

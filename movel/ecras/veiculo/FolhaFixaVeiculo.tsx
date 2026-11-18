@@ -9,7 +9,7 @@
 // automático nunca se tocam. Quem decide e grava é `registo/registarVeiculo.ts`. Diferença para a
 // web: o dia só aceita algarismos.
 import { useRef, useState } from "react";
-import { Keyboard, Pressable, Text } from "react-native";
+import { Keyboard, Pressable } from "react-native";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import type { Cents, Id } from "@partilhado/types";
 import { juntarDescricao } from "@partilhado/utils/tvde-e-veiculo/montarEdicaoVeiculo";
@@ -21,6 +21,7 @@ import { espaco, letra, useTema } from "../../tema";
 import AvisoGuardado from "../planeamento/AvisoGuardado";
 import CampoTexto from "../../componentes/CampoTexto";
 import { useGravacaoDaFolha } from "../../componentes/useGravacaoDaFolha";
+import Texto from "../../componentes/Texto";
 
 interface Campos {
   valor: Cents | null;
@@ -137,12 +138,12 @@ export default function FolhaFixaVeiculo({
             placeholder="1-31"
           />
           {erro !== null ? (
-            <Text
+            <Texto
               accessibilityRole="alert"
               style={{ color: tema.vermelho, fontSize: letra.corpo, textAlign: "center" }}
             >
               {erro}
-            </Text>
+            </Texto>
           ) : null}
           <Botao variante="primario" tamanho="grande" carregando={salvando} aoTocar={guardar}>
             {editandoAtual === null ? "Criar fixa" : "Guardar alterações"}

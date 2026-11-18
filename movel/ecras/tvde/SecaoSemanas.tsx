@@ -7,7 +7,7 @@
 // O «+» fica desligado enquanto o TVDE não sincronizou: a semana seguinte sairia de uma lista
 // incompleta.
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { Check, CarTaxiFront, Plus, RotateCcw } from "lucide-react-native";
 import {
   NOTA_EUR,
@@ -36,6 +36,7 @@ import CabecalhoSecao from "../CabecalhoSecao";
 import FolhaSemana from "./FolhaSemana";
 import SeloTeste from "./SeloTeste";
 import { usePedidoUnico } from "./usePedidoUnico";
+import Texto from "../../componentes/Texto";
 
 export default function SecaoSemanas({
   dados,
@@ -152,9 +153,9 @@ export default function SecaoSemanas({
         </Botao>
       </CabecalhoSecao>
       {lista}
-      <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, textAlign: "center" }}>
+      <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo, textAlign: "center" }}>
         {NOTA_EUR}
-      </Text>
+      </Texto>
       <FolhaSemana
         aberta={folha.aberta}
         n={folha.n}

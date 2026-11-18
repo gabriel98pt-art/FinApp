@@ -9,7 +9,7 @@
 // num híbrido, o que só serve para esvaziar o registo. Quem decide e grava é
 // `registo/registarVeiculo.ts`. Modo discreto: o valor que se escreve mostra-se sempre.
 import { useMemo, useRef, useState } from "react";
-import { Keyboard, Pressable, Text, View } from "react-native";
+import { Keyboard, Pressable, View } from "react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import type { Cents, Id, IsoDate } from "@partilhado/types";
@@ -36,6 +36,7 @@ import { espaco, letra, useTema } from "../../tema";
 import AvisoGuardado from "../planeamento/AvisoGuardado";
 import CampoTexto from "../../componentes/CampoTexto";
 import { useGravacaoDaFolha } from "../../componentes/useGravacaoDaFolha";
+import Texto from "../../componentes/Texto";
 
 const SIM_NAO = [
   { valor: "sim", rotulo: "Sim" },
@@ -265,7 +266,9 @@ export default function FolhaAbastecimento({
             editable={!salvando}
           />
           <View style={{ gap: espaco.rotulo }}>
-            <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Recarga da frota</Text>
+            <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+              Recarga da frota
+            </Texto>
             <Segmentado
               rotulo="Recarga da frota"
               estilo="pilulas"
@@ -275,12 +278,12 @@ export default function FolhaAbastecimento({
             />
           </View>
           {erro !== null ? (
-            <Text
+            <Texto
               accessibilityRole="alert"
               style={{ color: tema.vermelho, fontSize: letra.corpo, textAlign: "center" }}
             >
               {erro}
-            </Text>
+            </Texto>
           ) : null}
           <Botao variante="primario" tamanho="grande" carregando={salvando} aoTocar={guardar}>
             Guardar alterações

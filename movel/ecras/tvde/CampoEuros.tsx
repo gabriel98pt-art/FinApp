@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import type { Cents } from "@partilhado/types";
 import CampoMoeda from "../../componentes/CampoMoeda";
 import { alvo, espaco, letra, raio, useTema } from "../../tema";
+import Texto from "../../componentes/Texto";
 
 /** Um campo de euros com o rótulo em cima, no desenho dos campos de texto das folhas (caixa com
  *  contorno). O valor é sempre cêntimos (`CampoMoeda`). `dica` vai ao lado do rótulo («cargas da
@@ -28,10 +29,10 @@ export default function CampoEuros({
   return (
     <View style={[{ gap: espaco.rotulo }, rotuloOculto && { flex: 1 }]}>
       {rotuloOculto ? null : (
-        <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
           {rotulo}
           {dica}
-        </Text>
+        </Texto>
       )}
       <View
         style={{

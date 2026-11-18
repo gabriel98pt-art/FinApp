@@ -11,6 +11,7 @@ import MenuAcoesItem from "../../componentes/MenuAcoesItem";
 import { alvo, espaco, letra, raio, useTema } from "../../tema";
 import CampoTexto from "../../componentes/CampoTexto";
 import Toque from "../../componentes/Toque";
+import Texto from "../../componentes/Texto";
 
 /** Uma pílula de local: o nome e as reticências, tudo um botão de 44 que abre o menu. */
 function PilulaLocal({
@@ -91,12 +92,12 @@ export default function BlocoLocais({
 
   return (
     <View style={{ gap: espaco.medio }}>
-      <Text
+      <Texto
         accessibilityRole="header"
         style={{ color: tema.textoSuave, fontSize: letra.rotulo, fontWeight: "600" }}
       >
         Locais de abastecimento
-      </Text>
+      </Texto>
       {locais.length > 0 && (
         <View
           testID="locais-veiculo"

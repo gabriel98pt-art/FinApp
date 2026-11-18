@@ -1,11 +1,12 @@
 // A moldura comum das abas Meses e Períodos: um cartão de vidro com as linhas, o texto de vazio da
 // web (ou o esqueleto enquanto a conta carrega) e, em baixo, a nota da aba.
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import type { LinhaTabela } from "@partilhado/utils/tvde-e-veiculo/textosTvde";
 import { estiloVidro } from "../../componentes/base";
 import { EsqueletoLista } from "../../componentes/Esqueleto";
 import { espaco, letra, useTema } from "../../tema";
 import LinhaTabelaTvde from "./LinhaTabelaTvde";
+import Texto from "../../componentes/Texto";
 
 export default function TabelaTvde({
   testID,
@@ -34,7 +35,7 @@ export default function TabelaTvde({
           ))}
         </View>
       ) : carregado ? (
-        <Text
+        <Texto
           style={{
             color: tema.textoSuave,
             fontSize: letra.corpo,
@@ -43,14 +44,14 @@ export default function TabelaTvde({
           }}
         >
           {vazio}
-        </Text>
+        </Texto>
       ) : (
         <EsqueletoLista />
       )}
       {nota ? (
-        <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, textAlign: "center" }}>
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo, textAlign: "center" }}>
           {nota}
-        </Text>
+        </Texto>
       ) : null}
     </View>
   );
