@@ -1,4 +1,5 @@
 import { Alert, type AlertButton } from "react-native";
+import { fraseComDado, useIdiomaStore } from "../idioma/idioma";
 import { confirmarAcao } from "./ConfirmarAcao";
 
 /** Os botões e as opções do último alerta pedido. */
@@ -58,5 +59,20 @@ describe("confirmarAcao", () => {
     const resposta = confirmarAcao("Apagar?");
     ultimoAlerta(espia).opcoes.onDismiss?.();
     await expect(resposta).resolves.toBe(false);
+  });
+
+  it("PT-BR: a parte fixa adapta-se, o dado da pessoa fica intacto, título e botões adaptam-se", () => {
+    useIdiomaStore.getState().definirIdioma("pt-BR");
+    try {
+      void confirmarAcao(fraseComDado("Guardar {}?\nGuardar o resto.", "Guardar gasóleo"), {
+        verbo: "Guardar",
+      });
+      const a = ultimoAlerta(espia);
+      expect(a.titulo).toContain("Guardar gasóleo");
+      expect(a.mensagem).toBe("Salvar o resto.");
+      expect(a.botoes.map((b) => b.text)).toEqual(["Cancelar", "Salvar"]);
+    } finally {
+      useIdiomaStore.getState().definirIdioma("automatico");
+    }
   });
 });

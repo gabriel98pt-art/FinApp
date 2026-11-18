@@ -3,6 +3,7 @@
 // folha em que a pessoa estava acabar de sair (um alerta por cima de uma folha a sair falha no iOS).
 // O aviso de sucesso sai de `gravarComLimite`; recusas e «já não existe» vão para o toast, nunca em
 // silêncio.
+import { adaptarAoIdioma, fraseComDado } from "../idioma/idioma";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import type { Id } from "@partilhado/types";
@@ -20,7 +21,7 @@ function dizer(r: ResultadoRegisto) {
 
 /** Pergunta «Apagar esta transferência?» e apaga. */
 export async function excluirTransferencia(id: Id): Promise<void> {
-  if (!(await confirmarAcao("Apagar esta transferência?"))) return;
+  if (!(await confirmarAcao(adaptarAoIdioma("Apagar esta transferência?")))) return;
   const uid = useAuthStore.getState().sessao?.uid;
   if (!uid) return void mostrarToast(MSG_SEM_SESSAO);
   dizer(await apagarTransferencia(uid, id));
@@ -33,7 +34,7 @@ export async function moverCargaComPergunta(
   categoria: string,
 ): Promise<void> {
   if (
-    !(await confirmarAcao(`Mover ${titulo} para despesas comuns?`, {
+    !(await confirmarAcao(fraseComDado("Mover {} para despesas comuns?", titulo), {
       verbo: "Mover",
       perigo: false,
     }))

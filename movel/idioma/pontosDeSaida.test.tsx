@@ -7,7 +7,7 @@ import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import LinhaDefinicao from "../componentes/LinhaDefinicao";
 import Seletor from "../componentes/Seletor";
 import Toast from "../componentes/Toast";
-import { useIdiomaStore } from "./idioma";
+import { adaptarAoIdioma, useIdiomaStore } from "./idioma";
 
 const definir = (p: "pt-PT" | "pt-BR") => useIdiomaStore.setState({ preferencia: p });
 afterEach(() => definir("pt-PT"));
@@ -58,7 +58,7 @@ describe("pontos de saída com PT-BR", () => {
     expect(screen.getByText("Arquivo salvo")).toBeTruthy();
 
     const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => {});
-    void confirmarAcao("Apagar o registo?\nO ficheiro fica no ecrã", {
+    void confirmarAcao(adaptarAoIdioma("Apagar o registo?\nO ficheiro fica no ecrã"), {
       verbo: "Guardar",
       perigo: false,
     });

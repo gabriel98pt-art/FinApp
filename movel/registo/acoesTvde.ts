@@ -4,6 +4,7 @@
 // recusas que se sabem de antemão (a semana já não existe, está registada nas finanças) dizem-se
 // ANTES de perguntar, como na web. O aviso de sucesso sai de `gravarComLimite`; recusas e «já não
 // existe» vão para o toast, nunca em silêncio. As frases são as da web.
+import { adaptarAoIdioma, fraseComDado } from "../idioma/idioma";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { useTvdeStore } from "@partilhado/stores/tvdeStore";
 import type { Id } from "@partilhado/types";
@@ -38,7 +39,7 @@ export async function excluirSemana(n: number): Promise<void> {
     mostrarToast(recusa);
     return;
   }
-  if (!(await confirmarAcao(`Apagar a semana ${n}?`))) return;
+  if (!(await confirmarAcao(adaptarAoIdioma(`Apagar a semana ${n}?`)))) return;
   const uid = uidAtual();
   // `apagarSemana` volta a conferir a conta: a pergunta demora, e a semana pode ter mudado.
   if (uid) dizer(await apagarSemana(uid, n));
@@ -51,7 +52,7 @@ export async function excluirDespesaTvde(id: Id): Promise<void> {
     mostrarToast(MSG_DESPESA_TVDE_JA_NAO_EXISTE);
     return;
   }
-  if (!(await confirmarAcao(`Apagar ${despesa.descricao}?`))) return;
+  if (!(await confirmarAcao(fraseComDado("Apagar {}?", despesa.descricao)))) return;
   const uid = uidAtual();
   if (uid) dizer(await apagarDespesaTvde(uid, id));
 }
@@ -81,7 +82,8 @@ export async function lancarReceitaComPergunta(n: number): Promise<ResultadoFatu
   }
   const intervalo = rotuloDaSemana(agora.dados.cfg.inicioSemana1, n);
   const pergunta = `Registar ${eurTvde(r.valor)} como receita nas finanças?\n\nSemana ${n} (${intervalo}).`;
-  if (!(await confirmarAcao(pergunta, { verbo: "Registar", perigo: false }))) return null;
+  if (!(await confirmarAcao(adaptarAoIdioma(pergunta), { verbo: "Registar", perigo: false })))
+    return null;
   const uid = uidAtual();
   if (!uid) return null;
   const resultado = await registarReceitaSemana(uid, n, r.valor);

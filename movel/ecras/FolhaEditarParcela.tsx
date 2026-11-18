@@ -139,7 +139,9 @@ export default function FolhaEditarParcela({
       const afetados = mesesPagosAfetados(atual, antes.parcela);
       if (afetados.fora.length > 0 || afetados.deslocados.length > 0) {
         const sim = await confirmarAcao(
-          afetados.fora.length > 0 ? PERGUNTA_MESES_FORA : PERGUNTA_MESES_DESLOCADOS,
+          adaptarAoIdioma(
+            afetados.fora.length > 0 ? PERGUNTA_MESES_FORA : PERGUNTA_MESES_DESLOCADOS,
+          ),
           { verbo: "Continuar", perigo: false },
         );
         if (geracaoAtual.current !== minha) return;

@@ -1,3 +1,4 @@
+import { adaptarAoIdioma } from "../../idioma/idioma";
 import { useState } from "react";
 import { View } from "react-native";
 import { Receipt } from "lucide-react-native";
@@ -56,7 +57,7 @@ export default function SeccaoListas() {
   const tema = useTema();
   const [itens, setItens] = useState(ITENS);
   const apagar = async (id: string) => {
-    if (await confirmarAcao("Apagar este lançamento?")) {
+    if (await confirmarAcao(adaptarAoIdioma("Apagar este lançamento?"))) {
       setItens((l) => l.filter((i) => i.id !== id));
       mostrarToast("Apagado");
     }

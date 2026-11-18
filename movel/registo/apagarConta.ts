@@ -14,6 +14,7 @@
 //  - a senha nunca entra num toast, num log nem em `erros_app`: só a frase que
 //    `mensagemDeErroSenhaAtual` devolve, que não a inclui;
 //  - uma só trava, que só sai quando o pedido acabar, também depois de um «sem resposta».
+import { adaptarAoIdioma } from "../idioma/idioma";
 import { apagarConta, mensagemDeErroSenhaAtual } from "@partilhado/services/authService";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { esperarAte } from "@partilhado/utils/dados/esperarAte";
@@ -64,7 +65,7 @@ export async function apagarContaNativa(
   };
   try {
     if (
-      !(await confirmarAcao(perguntaDeApagarConta(registos), {
+      !(await confirmarAcao(adaptarAoIdioma(perguntaDeApagarConta(registos)), {
         verbo: "Apagar conta",
         perigo: true,
       }))

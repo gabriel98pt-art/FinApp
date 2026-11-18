@@ -4,6 +4,7 @@
 // conta e o «Sair». «Sair», «Trocar senha» e «Apagar a conta» fecham a «Minha conta» e só abrem a
 // pergunta ou a folha quando ela sai de vez (`pendente` + `aoFicarFechada`). Antes de sair avisa
 // se há registos por enviar: ficam guardados e seguem quando voltar a entrar nesta conta.
+import { adaptarAoIdioma } from "../idioma/idioma";
 import { useRef, useState } from "react";
 import { mensagemDeErroAuth, sair } from "@partilhado/services/authService";
 import { useAuthStore } from "@partilhado/stores/authStore";
@@ -38,7 +39,13 @@ export default function BotaoPerfil() {
   const pendente = useRef<(() => void) | null>(null);
 
   async function aoSair() {
-    if (!(await confirmarAcao(perguntaDeSair(pendentes), { verbo: "Sair", perigo: false }))) return;
+    if (
+      !(await confirmarAcao(adaptarAoIdioma(perguntaDeSair(pendentes)), {
+        verbo: "Sair",
+        perigo: false,
+      }))
+    )
+      return;
     try {
       await sair();
     } catch (e) {

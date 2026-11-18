@@ -2,6 +2,7 @@
 // e guardar um dia da fatura. A pergunta de apagar vem DEPOIS de o menu da linha sair (um alerta
 // por cima de uma folha a sair falha no iOS; o `MenuAcoesItem` espera por `aoFicarFechada`).
 // Recusas e «já não existe» vão para o toast (`dizer`), nunca em silêncio.
+import { fraseComDado } from "../idioma/idioma";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import type { TipoCartao } from "@partilhado/types";
 import {
@@ -31,7 +32,10 @@ export async function registarContaComAviso(nome: string, tipo: TipoCartao): Pro
 
 /** A pergunta de apagar. Diz o que também se apaga (a web ainda não diz: pergunta 56). */
 export const perguntaDeApagarConta = (nome: string) =>
-  `Apagar ${nome}?\nOs lançamentos que já a usam não mudam. Os pagamentos de fatura, o saldo inicial e a fatura manual desta conta são apagados.`;
+  fraseComDado(
+    "Apagar {}?\nOs lançamentos que já a usam não mudam. Os pagamentos de fatura, o saldo inicial e a fatura manual desta conta são apagados.",
+    nome,
+  );
 
 /** Pergunta e apaga. Confere ANTES de perguntar: não se pergunta «Apagar X?» para depois recusar.
  *  (Sem a conta carregada pergunta-se, e o pedido diz o que falta.) */

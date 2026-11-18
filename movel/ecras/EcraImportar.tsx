@@ -343,9 +343,12 @@ export default function EcraImportar({
     // Com a importação já pedida, limpar o rascunho não a desfaz.
     const aviso = selado ? "\nSe a importação já foi enviada, limpar não a desfaz." : "";
     if (
-      !(await confirmarAcao(`Limpar o rascunho da importação e recomeçar?${aviso}`, {
-        verbo: "Limpar",
-      }))
+      !(await confirmarAcao(
+        adaptarAoIdioma(`Limpar o rascunho da importação e recomeçar?${aviso}`),
+        {
+          verbo: "Limpar",
+        },
+      ))
     )
       return;
     resetar();

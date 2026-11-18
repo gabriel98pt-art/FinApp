@@ -410,7 +410,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
     if (!vista) return;
     depoisDeFecharConta(() => {
       void (async () => {
-        if (!(await confirmarAcao("Apagar este pagamento?"))) return;
+        if (!(await confirmarAcao(adaptarAoIdioma("Apagar este pagamento?")))) return;
         if (!uid) return void mostrarToast(MSG_SEM_SESSAO);
         await correr(() => removerPagamento(uid, vista, p));
       })();
@@ -423,7 +423,9 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
     depoisDeFecharConta(() => {
       void (async () => {
         const sim = await confirmarAcao(
-          `Reabrir a fatura de ${rotuloMes(vista.mes)}? Apaga ${vista.pagamentos.length} pagamento(s).`,
+          adaptarAoIdioma(
+            `Reabrir a fatura de ${rotuloMes(vista.mes)}? Apaga ${vista.pagamentos.length} pagamento(s).`,
+          ),
           { verbo: "Reabrir", perigo: true },
         );
         if (!sim) return;

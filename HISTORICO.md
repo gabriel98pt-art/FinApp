@@ -9,6 +9,11 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 18/11/2026 (app nativa: Português do Brasil, perguntas de confirmar sem tocar nos teus dados)
+
+- Nas perguntas de confirmar (por exemplo «Apagar Guardar gasóleo?»), o que escreveste (nomes de categorias, descrições, fundos) já não é traduzido para Português do Brasil: só a parte fixa da frase se adapta. Em Português de Portugal nada muda.
+- Mais um teste de parcelas em débito direto num mês passado.
+
 ## 18/11/2026 (app nativa: Português do Brasil, segunda fase)
 
 - Com o idioma em Português (Brasil), todos os textos fixos da app passam para o Brasil: títulos, rótulos, avisos, estados vazios, mensagens de erro, nomes lidos pelo leitor de ecrã, folhas e a pergunta «Descartar alterações?». Exemplos: Registo rápido vira Registro rápido, Definições vira Configurações, Eliminar vira Excluir.

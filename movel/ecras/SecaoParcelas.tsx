@@ -60,7 +60,7 @@ import FolhaValoresParcela from "./FolhaValoresParcela";
 import ServicosDePrestacoes from "./ServicosDePrestacoes";
 import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
-import { adaptarAoIdioma } from "../idioma/idioma";
+import { adaptarAoIdioma, fraseComDado } from "../idioma/idioma";
 
 /** Uma linha da lista: o anel, o nome, o cartão e o «por mês» e, à direita, o que falta pagar. */
 function LinhaDaParcela({
@@ -269,7 +269,10 @@ export default function SecaoParcelas() {
         if (!confirmado) return;
         const valor = formatMoney(confirmado.valor, moeda);
         const sim = await confirmarAcao(
-          `Pagar tudo de ${p.descricao} agora?\n\n${confirmado.meses} parcela(s) em aberto → ${valor} numa única despesa, registada hoje.\n\nQuita a compra inteira de uma vez e não dá para desfazer.`,
+          fraseComDado(
+            `Pagar tudo de {} agora?\n\n${confirmado.meses} parcela(s) em aberto → ${valor} numa única despesa, registada hoje.\n\nQuita a compra inteira de uma vez e não dá para desfazer.`,
+            p.descricao,
+          ),
           { verbo: "Pagar", perigo: false },
         );
         if (!sim) return;
@@ -286,7 +289,10 @@ export default function SecaoParcelas() {
         const m = acoes?.estornar;
         if (!m || !parcelaAberta) return;
         const sim = await confirmarAcao(
-          `Estornar ${rotuloMes(m)} de ${parcelaAberta.descricao}?\nO pagamento deixa de contar e o lançamento desse mês é apagado.`,
+          fraseComDado(
+            `Estornar ${rotuloMes(m)} de {}?\nO pagamento deixa de contar e o lançamento desse mês é apagado.`,
+            parcelaAberta.descricao,
+          ),
           { verbo: "Estornar", perigo: true },
         );
         if (!sim) return;
@@ -302,7 +308,10 @@ export default function SecaoParcelas() {
       depoisDeFechar(async () => {
         if (!parcelaAberta) return;
         const sim = await confirmarAcao(
-          `Apagar a parcela ${parcelaAberta.descricao}?\nOs meses já pagos continuam no histórico de despesas.`,
+          fraseComDado(
+            "Apagar a parcela {}?\nOs meses já pagos continuam no histórico de despesas.",
+            parcelaAberta.descricao,
+          ),
         );
         if (sim) await executar((u, p, d) => apagarParcela(u, p, d));
       }),

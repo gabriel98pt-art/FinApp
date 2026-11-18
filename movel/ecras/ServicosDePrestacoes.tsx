@@ -17,7 +17,7 @@ import { apagarServico, registarServico } from "../registo/registarParcelas";
 import { alvo, espaco, letra, peso, raio, useTema } from "../tema";
 import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
-import { adaptarAoIdioma } from "../idioma/idioma";
+import { adaptarAoIdioma, fraseComDado } from "../idioma/idioma";
 
 export default function ServicosDePrestacoes() {
   const tema = useTema();
@@ -45,7 +45,8 @@ export default function ServicosDePrestacoes() {
   }
 
   async function apagar(servico: string) {
-    if (!(await confirmarAcao(`Apagar ${servico}? Parcelas já criadas não mudam.`))) return;
+    if (!(await confirmarAcao(fraseComDado("Apagar {}? Parcelas já criadas não mudam.", servico))))
+      return;
     if (!uid) {
       mostrarToast(MSG_SEM_SESSAO);
       return;

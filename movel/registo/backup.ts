@@ -24,6 +24,7 @@
 // O ficheiro do backup tem todos os dados da conta: vive só em `cache/backup/`, apaga-se ANTES de
 // escrever (sobras de uma partilha interrompida) e DEPOIS de partilhar, e nem o conteúdo nem o nome
 // vão para logs ou `erros_app` (só o tipo do erro).
+import { adaptarAoIdioma } from "../idioma/idioma";
 import { Directory, File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { registrarErro } from "@partilhado/services/erroService";
@@ -249,7 +250,7 @@ function substituirConta(
 ): Promise<boolean> {
   return umPedidoDeBackup(false, async (adiar) => {
     const aviso = comAvisoDeQuarentena(pergunta, lerQuarentena(uid).length);
-    if (!(await confirmarAcao(aviso, { verbo, perigo: true }))) return false;
+    if (!(await confirmarAcao(adaptarAoIdioma(aviso), { verbo, perigo: true }))) return false;
     const recusa = await semRede(uid);
     if (recusa) {
       if (recusa.estado === "recusado") mostrarToast(recusa.erro);

@@ -6,13 +6,14 @@ import { adaptarAoIdioma } from "../idioma/idioma";
  *  `confirmarStore`, com a mesma assinatura). Alerta e não cartão desenhado: aparece por cima de
  *  qualquer folha, o leitor de ecrã e o movimento reduzido já vêm resolvidos, e não há
  *  componente para montar. A primeira linha da mensagem é o título; o resto, a explicação.
- *  O botão que aceita é vermelho só quando `perigo` (por omissão é «Apagar», vermelho).
+ *  A mensagem NÃO é adaptada aqui (pode levar dados da pessoa): o chamador passa-a por
+ *  `adaptarAoIdioma` se for fixa, ou compõe-na com `fraseComDado`. O botão que aceita é vermelho só quando `perigo` (por omissão é «Apagar», vermelho).
  *  Cancelar, tocar fora ou fechar resolve `false`. */
 export function confirmarAcao(
   mensagem: string,
   acao: AcaoConfirmar = { verbo: "Apagar", perigo: true },
 ): Promise<boolean> {
-  const [titulo, ...resto] = adaptarAoIdioma(mensagem).split("\n");
+  const [titulo, ...resto] = mensagem.split("\n");
   return new Promise<boolean>((resolve) => {
     Alert.alert(
       titulo,

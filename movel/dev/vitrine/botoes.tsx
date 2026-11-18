@@ -1,3 +1,4 @@
+import { adaptarAoIdioma } from "../../idioma/idioma";
 import { useState } from "react";
 import { View } from "react-native";
 import { Plus, Trash2 } from "lucide-react-native";
@@ -54,9 +55,9 @@ export default function SeccaoBotoes() {
       <Botao
         variante="perigo"
         aoTocar={() => {
-          void confirmarAcao("Apagar este lançamento?\nNão dá para desfazer depois.").then((ok) =>
-            mostrarToast(ok ? "Apagado" : "Cancelado"),
-          );
+          void confirmarAcao(
+            adaptarAoIdioma("Apagar este lançamento?\nNão dá para desfazer depois."),
+          ).then((ok) => mostrarToast(ok ? "Apagado" : "Cancelado"));
         }}
       >
         Confirmar apagar

@@ -91,4 +91,15 @@ describe("parcelasCobradasComoLinhas", () => {
     const linhas = parcelasCobradasComoLinhas(jan);
     expect(linhas.map((l) => [l.descricao, l.data])).toEqual([["TV (3/3)", "2027-01-31"]]);
   });
+
+  it("mês passado: débito direto sem espelho aparece como cobrada no mês certo; fora do intervalo não", () => {
+    const passado = (mes: string) => ({ ...base, mes, mesReal: "2026-11", hoje: "2026-11-18" });
+    // 2.ª parcela (dezembro não, outubro sim): primeiroMes recuado dá um mês já passado.
+    const antiga = { ...tv, primeiroMes: "2026-09", diaVencimento: 10 } as Parcela;
+    const linhas = parcelasCobradasComoLinhas({ ...passado("2026-10"), parcelas: [antiga] });
+    expect(linhas.map((l) => [l.descricao, l.data])).toEqual([["TV (2/3)", "2026-10-10"]]);
+    // Antes da 1.ª parcela e depois da última (3.ª em novembro): sem linha.
+    expect(parcelasCobradasComoLinhas({ ...passado("2026-08"), parcelas: [antiga] })).toEqual([]);
+    expect(parcelasCobradasComoLinhas({ ...passado("2026-12"), parcelas: [antiga] })).toEqual([]);
+  });
 });

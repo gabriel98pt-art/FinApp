@@ -4,6 +4,7 @@
 // folha (ou o menu) em que a pessoa estava acabar de sair (um alerta por cima de uma folha a sair
 // falha no iOS). O aviso de sucesso sai de `gravarComLimite`; recusas e «já não existe» vão para o
 // toast, nunca em silêncio. As frases são as da web.
+import { adaptarAoIdioma, fraseComDado } from "../idioma/idioma";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
@@ -39,7 +40,7 @@ export function uidAtual(): string | null {
 
 /** Pergunta «Apagar este abastecimento?» e apaga. */
 export async function excluirCarga(id: Id): Promise<void> {
-  if (!(await confirmarAcao("Apagar este abastecimento?"))) return;
+  if (!(await confirmarAcao(adaptarAoIdioma("Apagar este abastecimento?")))) return;
   const uid = uidAtual();
   if (uid) dizer(await apagarCarga(uid, id));
 }
@@ -56,14 +57,14 @@ export function perguntaDeApagarDespesa(id: Id): string {
 
 /** Pergunta «Apagar esta despesa do veículo?» e apaga. */
 export async function excluirDespesaVeiculo(id: Id): Promise<void> {
-  if (!(await confirmarAcao(perguntaDeApagarDespesa(id)))) return;
+  if (!(await confirmarAcao(adaptarAoIdioma(perguntaDeApagarDespesa(id))))) return;
   const uid = uidAtual();
   if (uid) dizer(await apagarDespesaVeiculo(uid, id));
 }
 
 /** Pergunta «Apagar este registo de km?» e apaga. */
 export async function excluirKm(id: Id): Promise<void> {
-  if (!(await confirmarAcao("Apagar este registo de km?"))) return;
+  if (!(await confirmarAcao(adaptarAoIdioma("Apagar este registo de km?")))) return;
   const uid = uidAtual();
   if (uid) dizer(await apagarKm(uid, id));
 }
@@ -86,7 +87,7 @@ export async function excluirFixa(id: Id): Promise<void> {
     mostrarToast(MSG_FIXA_ENCERRADA);
     return;
   }
-  if (!(await confirmarAcao(`Apagar ${fixa.descricao}?`))) return;
+  if (!(await confirmarAcao(fraseComDado("Apagar {}?", fixa.descricao)))) return;
   const uid = uidAtual();
   if (uid) dizer(await encerrarFixa(uid, id));
 }
@@ -103,7 +104,10 @@ export async function registarLocalComAviso(nome: string): Promise<boolean> {
 
 /** Pergunta «Apagar {local}? Abastecimentos já registados não mudam.» e apaga o local da lista. */
 export async function excluirLocal(nome: string): Promise<void> {
-  if (!(await confirmarAcao(`Apagar ${nome}? Abastecimentos já registados não mudam.`))) return;
+  if (
+    !(await confirmarAcao(fraseComDado("Apagar {}? Abastecimentos já registados não mudam.", nome)))
+  )
+    return;
   const uid = uidAtual();
   if (uid) dizer(await apagarLocal(uid, nome));
 }

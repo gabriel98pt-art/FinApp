@@ -3,6 +3,7 @@
 // «Descartar». É daqui que `MSG_RECUSADO` manda o utilizador. Nada se apaga em silêncio: descartar
 // pede confirmação, e é a única forma de uma entrada recusada sair da quarentena sem ser enviada.
 // «Exportar» (P9d) partilha a quarentena e as cópias brutas como texto, pelo `Share` do sistema.
+import { adaptarAoIdioma } from "../idioma/idioma";
 import { Share, Text, View } from "react-native";
 import { CircleCheck } from "lucide-react-native";
 import {
@@ -88,7 +89,9 @@ export function EcraCaixaDeSaida({ recuo = 0 }: { recuo?: number }) {
 
   async function descartar(e: EntradaOutbox) {
     const ok = await confirmarAcao(
-      "Descartar este registo?\nO servidor recusou-o. Ao descartar, o registo perde-se: deixa de existir no telemóvel e não volta a ser enviado.",
+      adaptarAoIdioma(
+        "Descartar este registo?\nO servidor recusou-o. Ao descartar, o registo perde-se: deixa de existir no telemóvel e não volta a ser enviado.",
+      ),
       { verbo: "Descartar", perigo: true },
     );
     if (ok) descartarDaQuarentena(uid, e.id);
@@ -100,7 +103,10 @@ export function EcraCaixaDeSaida({ recuo = 0 }: { recuo?: number }) {
   function exportar() {
     return correr(async () => {
       try {
-        const ok = await confirmarAcao(AVISO_EXPORTAR, { verbo: "Exportar", perigo: false });
+        const ok = await confirmarAcao(adaptarAoIdioma(AVISO_EXPORTAR), {
+          verbo: "Exportar",
+          perigo: false,
+        });
         if (!ok) return;
         const message = montarExportacaoCaixa({
           quarentena: lerQuarentena(uid),

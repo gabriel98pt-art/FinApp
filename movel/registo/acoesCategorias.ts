@@ -2,6 +2,7 @@
 // nome escrito e apagar com pergunta. A pergunta vem DEPOIS de o menu da linha sair (um alerta por
 // cima de uma folha a sair falha no iOS; quem chama espera por `aoFicarFechada`). As frases são as
 // da web; recusas e «já não existe» vão para o toast (`dizer`), nunca em silêncio.
+import { fraseComDado } from "../idioma/idioma";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import { dizer, uidAtual } from "./acoesVeiculo";
 import { cfgAgora } from "./registarDefinicoes";
@@ -28,7 +29,11 @@ export async function excluirItem(lista: ListaItens, nome: string): Promise<void
     mostrarToast(motivo);
     return;
   }
-  if (!(await confirmarAcao(`Apagar ${nome}? Lançamentos que já usam esse nome não mudam.`)))
+  if (
+    !(await confirmarAcao(
+      fraseComDado("Apagar {}? Lançamentos que já usam esse nome não mudam.", nome),
+    ))
+  )
     return;
   const uid = uidAtual();
   if (uid) dizer(await apagarItem(uid, lista, nome));

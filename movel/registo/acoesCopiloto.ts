@@ -7,6 +7,7 @@
 // O aviso de sucesso («X separado(s) para {fundo}») sai por `aoConcluir`, também quando o servidor
 // só responde depois do limite de 15 s. No modo discreto não diz o valor (como a contribuição da P7d).
 // Quem chama mostra os erros dentro da folha: o toast fica por baixo de uma folha aberta.
+import { fraseComDado } from "../idioma/idioma";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
@@ -30,7 +31,11 @@ export async function separarParaFundo(
   if (!uid) return { estado: "recusado", erro: MSG_SEM_SESSAO };
   const { currency, modoDiscreto } = useCfgStore.getState().cfg;
   const valor = formatMoney(acao.valor, currency);
-  if (!(await confirmarAcao(`Separar ${valor} para ${acao.nomeFundo}?`, { verbo: "Separar" }))) {
+  if (
+    !(await confirmarAcao(fraseComDado("Separar {} para {}?", valor, acao.nomeFundo), {
+      verbo: "Separar",
+    }))
+  ) {
     return { estado: "cancelado" };
   }
   const aviso = modoDiscreto

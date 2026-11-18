@@ -3,6 +3,7 @@
 // de uma folha a sair falha no iOS). A web apaga sem perguntar; aqui pergunta (decisão do advisor:
 // um toque ao lado de «Guardar alterações» não pode apagar sozinho). O aviso de sucesso sai de
 // `gravarComLimite`; recusas e «já não existe» vão para o toast, nunca em silêncio.
+import { fraseComDado } from "../idioma/idioma";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
@@ -12,7 +13,7 @@ import { apagarTeto } from "./registarOrcamento";
 
 /** Pergunta «Apagar o teto de {categoria}?» (o único vermelho) e apaga. */
 export async function excluirTeto(categoria: string): Promise<void> {
-  if (!(await confirmarAcao(`Apagar o teto de ${categoria}?`))) return;
+  if (!(await confirmarAcao(fraseComDado("Apagar o teto de {}?", categoria)))) return;
   const uid = useAuthStore.getState().sessao?.uid;
   if (!uid) return void mostrarToast(MSG_SEM_SESSAO);
   const r = await apagarTeto(uid, categoria);

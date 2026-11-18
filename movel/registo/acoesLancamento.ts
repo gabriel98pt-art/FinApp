@@ -1,6 +1,7 @@
 // Editar e apagar a partir de uma linha de lista (Início, Receitas, Despesas): as travas, a
 // confirmação e o aviso de falha. Não há componente: as listas chamam estas duas funções com o
 // tipo e o id, e a folha de edição abre-se pelo `uiStore` (a mesma chave que a web usa).
+import { fraseComDado } from "../idioma/idioma";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useDespesasStore, useReceitasStore } from "@partilhado/stores/lancamentosStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
@@ -42,7 +43,7 @@ export async function excluirLancamento(tipo: TipoLancamento, id: Id): Promise<v
     mostrarToast(bloqueio);
     return;
   }
-  if (!(await confirmarAcao(`Apagar ${item.descricao}?`))) return;
+  if (!(await confirmarAcao(fraseComDado("Apagar {}?", item.descricao)))) return;
   const uid = useAuthStore.getState().sessao?.uid;
   if (!uid) {
     mostrarToast(MSG_SEM_SESSAO);

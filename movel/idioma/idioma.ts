@@ -86,6 +86,13 @@ export function adaptarAoIdioma(texto: string): string {
   return idiomaEfetivoAgora() === "pt-BR" ? adaptarPtBr(texto) : texto;
 }
 
+/** Frase com dados da pessoa (nomes, descrições): adapta só o modelo e mete os dados intactos nos
+ *  `{}`, por ordem. O adaptador nunca toca no que a pessoa escreveu. */
+export function fraseComDado(modelo: string, ...dados: string[]): string {
+  let i = 0;
+  return adaptarAoIdioma(modelo).replace(/\{\}/g, () => dados[i++] ?? "");
+}
+
 /** Reativo: muda na hora quando a pessoa escolhe outro idioma em Definições. */
 export function useIdioma(): {
   preferencia: PreferenciaIdioma;
