@@ -2,10 +2,11 @@
 // fora · K linhas por completar» e o único primário do ecrã, «Importar N». O número do botão é
 // exatamente o que entra: o que falta completar trava a importação inteira, e por isso trava aqui o
 // botão, com o aviso de quantas faltam ao lado. Flutua por cima do conteúdo, acima da barra de abas.
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { plural } from "@partilhado/pages/importar/agrupamento";
 import Botao from "../componentes/Botao";
 import { espaco, letra, raio, useTema } from "../tema";
+import Texto from "../componentes/Texto";
 
 export default function RodapeImportacao({
   totalImportar,
@@ -52,13 +53,13 @@ export default function RodapeImportacao({
         ...tema.sombraCartao,
       }}
     >
-      <Text
+      <Texto
         accessibilityRole="summary"
         accessibilityLiveRegion="polite"
         style={{ color: tema.textoSuave, fontSize: letra.corpo }}
       >
         {texto}
-      </Text>
+      </Texto>
       <Botao
         variante="primario"
         tamanho="grande"

@@ -31,6 +31,7 @@ import {
 } from "../tema";
 import { MAX_PERGUNTA, type ConversaCopiloto, type Troca } from "./useConversaCopiloto";
 import Toque from "../componentes/Toque";
+import Texto from "../componentes/Texto";
 
 export const SUB_COPILOTO = "Pergunte sobre seus dados — as contas são feitas aqui, sempre.";
 export const EXEMPLO_COPILOTO = "Ex.: quanto gastei em mercado?";
@@ -123,7 +124,7 @@ export default function FolhaCopiloto({
     <BottomSheet aberta={aberta} aoFechar={aoFechar} titulo="Copiloto" tamanho="grande">
       <View style={{ gap: espaco.bloco, paddingBottom: espaco.margem }}>
         {erroDados ? <AvisoDados mensagem="Alguns dados não sincronizaram" /> : null}
-        <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{SUB_COPILOTO}</Text>
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{SUB_COPILOTO}</Texto>
 
         <View
           style={{

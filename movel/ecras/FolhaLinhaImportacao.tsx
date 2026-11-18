@@ -38,6 +38,7 @@ import type { OpcoesImportacao } from "./opcoesImportacao";
 import { pendenciasNativas } from "./textosImportacao";
 import type { Pendencia } from "@partilhado/pages/importar/agrupamento";
 import Toque from "../componentes/Toque";
+import Texto from "../componentes/Texto";
 
 const AVISO_CONTAS = "Nenhuma conta guardada — as contas vêm de Definições.";
 const dataLonga = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
@@ -56,14 +57,14 @@ function Campo({
   const tema = useTema();
   return (
     <View style={{ gap: espaco.rotulo }}>
-      <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }} accessible={false}>
+      <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }} accessible={false}>
         {rotulo}
-      </Text>
+      </Texto>
       {children}
       {pendencia?.mensagem ? (
-        <Text accessibilityRole="alert" style={{ color: tema.amarelo, fontSize: letra.corpo }}>
+        <Texto accessibilityRole="alert" style={{ color: tema.amarelo, fontSize: letra.corpo }}>
           {pendencia.mensagem}
-        </Text>
+        </Texto>
       ) : null}
     </View>
   );
@@ -158,12 +159,12 @@ export default function FolhaLinhaImportacao({
             </Text>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
               <Icone size={14} color={tema.textoSuave} strokeWidth={2.5} />
-              <Text
+              <Texto
                 style={{ color: tema.textoSuave, fontSize: letra.corpo }}
                 accessibilityLabel={`${ROTULO_DECISAO[l.decisao]}, ${ROTULO_CONFIANCA[l.classificacao.confianca]}`}
               >
                 {ROTULO_DECISAO[l.decisao]}
-              </Text>
+              </Texto>
             </View>
           </View>
           <Text
@@ -190,26 +191,26 @@ export default function FolhaLinhaImportacao({
             {l.duplicata.motivos.length > 0 ? (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <TriangleAlert size={14} color={tema.amarelo} strokeWidth={2.5} />
-                <Text style={{ flex: 1, color: tema.amarelo, fontSize: letra.corpo }}>
+                <Texto style={{ flex: 1, color: tema.amarelo, fontSize: letra.corpo }}>
                   {l.duplicata.motivos.join(", ")}
-                </Text>
+                </Texto>
               </View>
             ) : null}
             <View style={{ gap: 2 }}>
-              <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
+              <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
                 Novo no extrato
-              </Text>
+              </Texto>
               <Text style={{ color: tema.texto, fontSize: letra.titulo }}>{l.descricao}</Text>
               <Text style={{ color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
                 {`${dataCurta(l.data)} · ${dinheiro(l.valor)}`}
               </Text>
             </View>
             <View style={{ gap: 2 }}>
-              <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>Já registado</Text>
+              <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>Já registado</Texto>
               <Text style={{ color: tema.texto, fontSize: letra.titulo }}>{existente(dup)}</Text>
-              <Text style={{ color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
+              <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
                 {`${dataCurta(dup.data)} · ${dinheiro(Math.abs(dup.valor))} · ${ROTULO_ORIGEM[dup.origem]}`}
-              </Text>
+              </Texto>
             </View>
           </View>
         ) : null}
@@ -390,21 +391,23 @@ export default function FolhaLinhaImportacao({
               onPress={() => setOutraPontaAberta((a) => !a)}
               style={{ minHeight: alvo, justifyContent: "center" }}
             >
-              <Text style={{ color: tema.destaqueTexto, fontSize: letra.corpo, fontWeight: "600" }}>
+              <Texto
+                style={{ color: tema.destaqueTexto, fontSize: letra.corpo, fontWeight: "600" }}
+              >
                 {outraPontaAberta ? "Ocultar detalhes" : "Ver detalhes"}
-              </Text>
+              </Texto>
             </Toque>
             {outraPontaAberta ? (
               <View style={{ gap: 2 }}>
-                <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                   {`Data: ${dataLonga(l.outraPonta.correspondencia.data)}`}
-                </Text>
-                <Text style={{ color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
+                </Texto>
+                <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
                   {`Valor: ${dinheiro(Math.abs(l.outraPonta.correspondencia.valor))}`}
-                </Text>
-                <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                </Texto>
+                <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                   {`Onde está: ${ROTULO_ORIGEM[l.outraPonta.correspondencia.origem]}`}
-                </Text>
+                </Texto>
               </View>
             ) : null}
           </View>

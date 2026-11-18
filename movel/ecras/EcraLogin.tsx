@@ -10,6 +10,7 @@ import {
 } from "@partilhado/services/authService";
 import Botao from "../componentes/Botao";
 import { alvo, espaco, letra, raio, useTema } from "../tema";
+import Texto from "../componentes/Texto";
 
 type Modo = "entrar" | "recuperar";
 
@@ -29,7 +30,7 @@ function CampoTexto({
   const tema = useTema();
   return (
     <View style={{ gap: espaco.pequeno }}>
-      <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{rotulo}</Text>
+      <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{rotulo}</Texto>
       <TextInput
         ref={ref}
         accessibilityLabel={rotulo}
@@ -106,7 +107,7 @@ export function EcraLogin() {
         >
           FinApp
         </Text>
-        <Text style={{ color: tema.textoSuave, fontSize: letra.titulo }}>{SUBTITULO[modo]}</Text>
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.titulo }}>{SUBTITULO[modo]}</Texto>
       </View>
 
       <CampoTexto
@@ -137,14 +138,14 @@ export function EcraLogin() {
       )}
 
       {erro ? (
-        <Text accessibilityRole="alert" style={{ color: tema.vermelho, fontSize: letra.corpo }}>
+        <Texto accessibilityRole="alert" style={{ color: tema.vermelho, fontSize: letra.corpo }}>
           {erro}
-        </Text>
+        </Texto>
       ) : null}
       {aviso ? (
-        <Text accessibilityRole="alert" style={{ color: tema.verde, fontSize: letra.corpo }}>
+        <Texto accessibilityRole="alert" style={{ color: tema.verde, fontSize: letra.corpo }}>
           {aviso}
-        </Text>
+        </Texto>
       ) : null}
 
       <Botao

@@ -22,6 +22,7 @@ import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import { espaco, letra, useTema } from "../tema";
 import { ICONE_DECISAO } from "./iconesImportacao";
 import { MSG_DOMINIO_COM_ERRO } from "./textosImportacao";
+import Texto from "../componentes/Texto";
 
 // Acima disto a folha deixa de caber ao seu conteúdo (sem rolagem o «Importar N» sairia do ecrã) e
 // passa a `grande`, que rola.
@@ -85,12 +86,12 @@ export default function FolhaConfirmacaoImportacao({
     >
       <View style={{ gap: espaco.margem, paddingBottom: espaco.medio }}>
         <View style={{ gap: espaco.medio }}>
-          <Text
+          <Texto
             accessibilityRole="header"
             style={{ color: tema.texto, fontSize: letra.destaque, fontWeight: "700" }}
           >
             {`${totalImportar} ${totalImportar === 1 ? "lançamento entra" : "lançamentos entram"}`}
-          </Text>
+          </Texto>
           {porDecisao.map(({ decisao, n }) => {
             const Icone = ICONE_DECISAO[decisao];
             return (
@@ -101,30 +102,30 @@ export default function FolhaConfirmacaoImportacao({
                 style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
               >
                 <Icone size={14} color={tema.textoSuave} strokeWidth={2.5} />
-                <Text style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}>
+                <Texto style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}>
                   {ROTULO_DECISAO[decisao]}
-                </Text>
+                </Texto>
                 <Text style={{ color: tema.texto, fontSize: letra.corpo, ...numeros }}>{n}</Text>
               </View>
             );
           })}
-          <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+          <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
             {`${deFora} ${deFora === 1 ? "fica" : "ficam"} de fora (não ${deFora === 1 ? "será importado" : "serão importados"}).`}
-          </Text>
+          </Texto>
           {apagar > 0 ? (
-            <Text style={{ color: tema.texto, fontSize: letra.corpo }}>
+            <Texto style={{ color: tema.texto, fontSize: letra.corpo }}>
               {`${apagar === 1 ? "1 lançamento existente será apagado." : `${apagar} lançamentos existentes serão apagados.`}${temFixas ? " Nas despesas fixas, o mês volta a ficar a pagar." : ""}`}
-            </Text>
+            </Texto>
           ) : null}
         </View>
         {pagamentos.length > 0 ? (
           <View style={{ gap: espaco.medio }}>
-            <Text
+            <Texto
               accessibilityRole="header"
               style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: "600" }}
             >
               {pagamentos.length === 1 ? "Pagamento de fatura" : "Pagamentos de fatura"}
-            </Text>
+            </Texto>
             {pagamentos.map((p) => {
               const cartao = cfg ? nomeAtualDoMetodo(cfg, p.cartao) : p.cartao;
               const resto =
@@ -146,23 +147,23 @@ export default function FolhaConfirmacaoImportacao({
                       {dinheiro(p.valor)}
                     </Text>
                   </View>
-                  <Text style={{ color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
+                  <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
                     {resto}
-                  </Text>
+                  </Texto>
                 </View>
               );
             })}
           </View>
         ) : null}
         {dominioComErro ? (
-          <Text accessibilityRole="alert" style={{ color: tema.amarelo, fontSize: letra.corpo }}>
+          <Texto accessibilityRole="alert" style={{ color: tema.amarelo, fontSize: letra.corpo }}>
             {MSG_DOMINIO_COM_ERRO}
-          </Text>
+          </Texto>
         ) : null}
         {erro !== null ? (
-          <Text accessibilityRole="alert" style={{ color: tema.amarelo, fontSize: letra.corpo }}>
+          <Texto accessibilityRole="alert" style={{ color: tema.amarelo, fontSize: letra.corpo }}>
             {erro}
-          </Text>
+          </Texto>
         ) : null}
         <View style={{ gap: espaco.medio }}>
           <Botao variante="primario" tamanho="grande" carregando={enviando} aoTocar={aoImportar}>

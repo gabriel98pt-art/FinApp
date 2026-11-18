@@ -27,6 +27,7 @@ import { descreverEntrada } from "../sessao/descreverEntrada";
 import { montarExportacaoCaixa } from "../sessao/exportarCaixa";
 import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
 import { espaco, letra, useTema } from "../tema";
+import Texto from "../componentes/Texto";
 
 /** «15/07 às 09:30», pela hora do telemóvel. */
 function quando(ms: number): string {
@@ -118,9 +119,9 @@ export function EcraCaixaDeSaida({ recuo = 0 }: { recuo?: number }) {
 
   return (
     <Pagina titulo="Caixa de saída" tituloVisivel style={{ paddingBottom: recuo }}>
-      <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+      <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
         Os registos ficam guardados no telemóvel e seguem para a sua conta quando houver rede.
-      </Text>
+      </Texto>
 
       {vazia ? (
         <EstadoVazio
@@ -136,17 +137,17 @@ export function EcraCaixaDeSaida({ recuo = 0 }: { recuo?: number }) {
 
       {pendentes > 0 && (
         <View style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}>
-          <Text
+          <Texto
             accessibilityRole="header"
             style={{ color: tema.texto, fontSize: letra.cabecalho, fontWeight: "600" }}
           >
             Por enviar
-          </Text>
-          <Text style={{ color: tema.texto, fontSize: letra.titulo, ...numeros }}>
+          </Texto>
+          <Texto style={{ color: tema.texto, fontSize: letra.titulo, ...numeros }}>
             {pendentes === 1
               ? "1 registo à espera de rede"
               : `${pendentes} registos à espera de rede`}
-          </Text>
+          </Texto>
           <Botao variante="neutro" tamanho="pequeno" aoTocar={() => void tentarPendentes()}>
             Tentar de novo
           </Botao>
@@ -155,15 +156,15 @@ export function EcraCaixaDeSaida({ recuo = 0 }: { recuo?: number }) {
 
       {quarentena.length > 0 && (
         <View style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}>
-          <Text
+          <Texto
             accessibilityRole="header"
             style={{ color: tema.texto, fontSize: letra.cabecalho, fontWeight: "600" }}
           >
             Recusados pelo servidor
-          </Text>
-          <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+          </Texto>
+          <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
             Ficam guardados aqui até decidir. Pode tentar enviar de novo ou descartar.
-          </Text>
+          </Texto>
           {quarentena.map((e) => {
             const d = descreverEntrada(e, moeda);
             return (
@@ -186,9 +187,9 @@ export function EcraCaixaDeSaida({ recuo = 0 }: { recuo?: number }) {
                     </Text>
                   ))}
                   {d.resto > 0 && (
-                    <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                    <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                       e mais {d.resto}
-                    </Text>
+                    </Texto>
                   )}
                 </View>
                 <View style={{ flexDirection: "row", gap: espaco.medio }}>

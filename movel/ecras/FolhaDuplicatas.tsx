@@ -26,6 +26,7 @@ import Botao from "../componentes/Botao";
 import BottomSheet from "../componentes/BottomSheet";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import { espaco, letra, raio, useTema } from "../tema";
+import Texto from "../componentes/Texto";
 
 const dataCurta = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 
@@ -101,22 +102,24 @@ export default function FolhaDuplicatas({
               {l.duplicata.motivos.length > 0 ? (
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                   <TriangleAlert size={14} color={tema.amarelo} strokeWidth={2.5} />
-                  <Text style={{ flex: 1, color: tema.amarelo, fontSize: letra.corpo }}>
+                  <Texto style={{ flex: 1, color: tema.amarelo, fontSize: letra.corpo }}>
                     {l.duplicata.motivos.join(", ")}
-                  </Text>
+                  </Texto>
                 </View>
               ) : null}
               <View style={{ gap: 2 }}>
-                <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
+                <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
                   Novo no extrato
-                </Text>
+                </Texto>
                 <Text style={{ color: tema.texto, fontSize: letra.titulo }}>{l.descricao}</Text>
                 <Text style={{ color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
                   {`${dataCurta(l.data)} · ${dinheiro(l.valor)}`}
                 </Text>
               </View>
               <View style={{ gap: 2 }}>
-                <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>Já registado</Text>
+                <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
+                  Já registado
+                </Texto>
                 <Text style={{ color: tema.texto, fontSize: letra.titulo }}>
                   {descricaoDoExistente}
                 </Text>
@@ -129,11 +132,11 @@ export default function FolhaDuplicatas({
                 {marcada ? (
                   // Já confirmado: diz-se o que vai acontecer, e dá para voltar atrás.
                   <>
-                    <Text style={{ color: tema.texto, fontSize: letra.corpo }}>
+                    <Texto style={{ color: tema.texto, fontSize: letra.corpo }}>
                       {fixa
                         ? "O mês desta despesa fixa vai voltar a ficar por pagar."
                         : "O lançamento já registado vai ser apagado."}
-                    </Text>
+                    </Texto>
                     <Botao
                       variante="fantasma"
                       tamanho="pequeno"
@@ -148,7 +151,7 @@ export default function FolhaDuplicatas({
                     accessibilityLabel="Confirmar eliminação"
                     style={{ gap: espaco.medio, alignSelf: "stretch" }}
                   >
-                    <Text style={{ color: tema.texto, fontSize: letra.corpo }}>
+                    <Texto style={{ color: tema.texto, fontSize: letra.corpo }}>
                       {ligado
                         ? espelhoDeFixa
                           ? AVISO_ESPELHO_DE_FIXA
@@ -156,7 +159,7 @@ export default function FolhaDuplicatas({
                         : fixa
                           ? AVISO_FIXA_POR_PAGAR
                           : "Isto apaga o lançamento que já está registado. Não dá para desfazer só por aqui."}
-                    </Text>
+                    </Texto>
                     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: espaco.medio }}>
                       <Botao
                         variante="perigo"

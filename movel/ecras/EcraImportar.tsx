@@ -11,7 +11,7 @@
 // quando ela acaba de sair é que abre a confirmação. A lista só reagrupa as linhas mexidas quando
 // a folha da linha fecha (na web é o equivalente dos grupos «congelados»).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, TextInput, View } from "react-native";
 import { CircleCheck, FileText } from "lucide-react-native";
 import { getDocumentAsync } from "expo-document-picker";
 import { plural, type StatusLinha } from "@partilhado/pages/importar/agrupamento";
@@ -95,6 +95,7 @@ import {
   pendenciasNativas,
   statusNativo,
 } from "./textosImportacao";
+import Texto from "../componentes/Texto";
 
 export { MSG_DOMINIO_COM_ERRO };
 export const MSG_FALHA_CSV = "Não foi possível ler este ficheiro CSV.";
@@ -627,9 +628,9 @@ export default function EcraImportar({
         {linhas === null ? (
           <>
             <View style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}>
-              <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+              <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                 Ficheiro CSV, TXT ou PDF do banco, com data, descrição e valor.
-              </Text>
+              </Texto>
               <Botao
                 variante="primario"
                 tamanho="grande"
@@ -651,14 +652,14 @@ export default function EcraImportar({
               >
                 <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.bloco }}>
                   <ActivityIndicator color={tema.destaque} />
-                  <Text
+                  <Texto
                     style={{ flex: 1, color: tema.texto, fontSize: letra.corpo }}
                     accessibilityLiveRegion="polite"
                   >
                     {pdf.pagina && pdf.total
                       ? `A ler o PDF · página ${pdf.pagina} de ${pdf.total}`
                       : "A ler o PDF…"}
-                  </Text>
+                  </Texto>
                 </View>
                 <Botao variante="neutro" tamanho="normal" aoTocar={leitor.cancelar}>
                   Cancelar
@@ -711,7 +712,7 @@ export default function EcraImportar({
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.medio }}>
               <CircleCheck size={20} color={tema.verde} />
-              <Text
+              <Texto
                 accessibilityRole="header"
                 style={{ flex: 1, color: tema.texto, fontSize: letra.cabecalho, fontWeight: "600" }}
               >
@@ -720,20 +721,20 @@ export default function EcraImportar({
                   "lançamento importado",
                   "lançamentos importados",
                 )}
-              </Text>
+              </Texto>
             </View>
             {envio === "espera" ? (
-              <Text
+              <Texto
                 accessibilityLiveRegion="polite"
                 style={{ color: tema.textoSuave, fontSize: letra.corpo }}
               >
                 {MSG_ENVIO_NA_FILA}
-              </Text>
+              </Texto>
             ) : null}
             {comPagamentos ? (
-              <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+              <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                 {MSG_DESFAZER_COM_PAGAMENTOS}
-              </Text>
+              </Texto>
             ) : null}
             {podeDesfazer ? (
               <View style={{ alignItems: "flex-start" }}>
@@ -748,9 +749,9 @@ export default function EcraImportar({
                 </Botao>
               </View>
             ) : null}
-            <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+            <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
               Esta lista limpa sozinha em alguns minutos, ou
-            </Text>
+            </Texto>
             <View style={{ alignItems: "flex-start" }}>
               <Botao
                 variante="fantasma"
@@ -774,24 +775,24 @@ export default function EcraImportar({
               </Botao>
             </CabecalhoSecao>
             {envio === "recusada" ? (
-              <Text
+              <Texto
                 accessibilityRole="alert"
                 style={{ color: tema.amarelo, fontSize: letra.corpo }}
               >
                 {MSG_ENVIO_RECUSADO}
-              </Text>
+              </Texto>
             ) : incerta ? (
-              <Text
+              <Texto
                 accessibilityRole="alert"
                 style={{ color: tema.amarelo, fontSize: letra.corpo }}
               >
                 {MSG_ENVIO_INCERTO}
-              </Text>
+              </Texto>
             ) : selado ? (
-              <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+              <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                 Esta importação já foi pedida: as linhas só se leem. Toque em Importar para a enviar
                 de novo; o resultado é o mesmo.
-              </Text>
+              </Texto>
             ) : null}
             <FiltrosDoExtrato
               contagem={contagem ?? { atencao: 0, duplicata: 0, novo: 0, pronto: 0 }}
