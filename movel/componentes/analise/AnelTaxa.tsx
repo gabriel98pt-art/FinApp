@@ -9,6 +9,7 @@ import {
 import { letra, useTema } from "../../tema";
 import { comOpacidade, numeros } from "../base";
 import { useCrescer } from "../BarraCresce";
+import { adaptarAoIdioma } from "../../idioma/idioma";
 
 const CirculoAnimado = Animated.createAnimatedComponent(Circle);
 
@@ -31,7 +32,7 @@ export default function AnelTaxa({ pct }: { pct: number | null }) {
     <View
       accessible
       accessibilityRole="image"
-      accessibilityLabel={leituraDoAnel(pct)}
+      accessibilityLabel={adaptarAoIdioma(leituraDoAnel(pct))}
       style={{ width: TAMANHO, height: TAMANHO, alignItems: "center", justifyContent: "center" }}
     >
       <Svg width={TAMANHO} height={TAMANHO} viewBox="0 0 42 42" style={{ position: "absolute" }}>

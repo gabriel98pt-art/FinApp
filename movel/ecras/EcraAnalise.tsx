@@ -68,9 +68,9 @@ function TextoComValor({
   style: TextStyle;
 }) {
   return (
-    <Text accessibilityLabel={lido !== visivel ? lido : undefined} style={style}>
+    <Texto accessibilityLabel={lido !== visivel ? lido : undefined} style={style}>
       {visivel}
-    </Text>
+    </Texto>
   );
 }
 

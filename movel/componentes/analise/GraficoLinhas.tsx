@@ -13,6 +13,7 @@ import {
 } from "@partilhado/utils/analise/textosAnalise";
 import { espaco, letra, raio, useTema } from "../../tema";
 import { ESCALA_MAXIMA_NUMERO } from "../useLetraGrande";
+import { adaptarAoIdioma } from "../../idioma/idioma";
 
 const LARGURA_ROTULO = 36;
 /** Folga do quadro em volta do desenho, em unidades do quadro: o marcador do último mês (raio 5 mais
@@ -73,7 +74,7 @@ export default function GraficoLinhas({
       <View
         accessible
         accessibilityRole="image"
-        accessibilityLabel={resumoDoGraficoDeLinhas(meses, formatar)}
+        accessibilityLabel={adaptarAoIdioma(resumoDoGraficoDeLinhas(meses, formatar))}
         onLayout={(e) => {
           const w = Math.round(e.nativeEvent.layout.width);
           if (w > 0) setLargura((atual) => (atual === w ? atual : w));

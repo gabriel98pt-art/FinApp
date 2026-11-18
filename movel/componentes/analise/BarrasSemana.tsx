@@ -8,6 +8,7 @@ import {
 import { espaco, letra, raio, useTema } from "../../tema";
 import { comOpacidade } from "../base";
 import { ESCALA_MAXIMA_NUMERO } from "../useLetraGrande";
+import { adaptarAoIdioma } from "../../idioma/idioma";
 
 const TRILHO = 100;
 
@@ -27,7 +28,7 @@ export default function BarrasSemana({
     <View
       accessible
       accessibilityRole="image"
-      accessibilityLabel={resumoDasBarrasDeSemana(barras, formatar)}
+      accessibilityLabel={adaptarAoIdioma(resumoDasBarrasDeSemana(barras, formatar))}
       style={{ flexDirection: "row", gap: 10, paddingHorizontal: espaco.pequeno, marginTop: 14 }}
     >
       {barras.map((b, i) => (

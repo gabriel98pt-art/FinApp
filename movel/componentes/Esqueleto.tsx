@@ -10,6 +10,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { duracao, espaco, raio, useTema } from "../tema";
 import { useReduzirMovimento } from "./base";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 /** Esqueleto de carregamento: formas suaves no lugar do que ainda não chegou, com a MESMA
  *  altura do conteúdo final. Só aparece se os dados demorarem mais de ~150 ms (o atraso é da
@@ -77,7 +78,7 @@ export function EsqueletoRegiao({ rotulo, children }: { rotulo: string; children
   return (
     <View
       accessible
-      accessibilityLabel={`A carregar ${rotulo}…`}
+      accessibilityLabel={adaptarAoIdioma(`A carregar ${rotulo}…`)}
       accessibilityState={{ busy: true }}
       accessibilityLiveRegion="polite"
     >

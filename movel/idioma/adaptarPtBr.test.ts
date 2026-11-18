@@ -24,6 +24,13 @@ describe("adaptarPtBr: palavras", () => {
     ["ECRÃ", "TELA"],
     ["Portagens e gasóleo", "Pedágios e diesel"],
     ["Contactos", "Contatos"],
+    ["Registe-se", "Registre-se"],
+    ["Guarde e aceda aos dados", "Salve e acesse aos dados"],
+    ["Confirmar eliminação", "Confirmar exclusão"],
+    ["Eliminar o lançamento", "Excluir o lançamento"],
+    ["Noutro sítio", "Noutro lugar"],
+    ["Os 12 quilómetros", "Os 12 quilômetros"],
+    ["A ler o PDF · página 2 de 5", "Lendo o PDF · página 2 de 5"],
   ])("%s", (de, para) => expect(adaptarPtBr(de)).toBe(para));
 
   it("não toca em palavras que só contêm uma chave", () => {

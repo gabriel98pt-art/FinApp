@@ -1,6 +1,7 @@
 import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
 import { Alert, ScrollView, Text } from "react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { useIdiomaStore } from "../idioma/idioma";
 import BottomSheet from "./BottomSheet";
 
 // A folha nativa não existe no jest: o substituto guarda as props de cada ecrã para os testes
@@ -38,6 +39,26 @@ const pilha = () => mockPilhas.at(-1) as { onFinishTransitioning: () => void };
 beforeEach(() => {
   mockEcras.length = 0;
   mockPilhas.length = 0;
+});
+
+describe("BottomSheet: idioma", () => {
+  afterEach(() => useIdiomaStore.setState({ preferencia: "pt-PT" }));
+
+  it("com PT-BR adapta só o título fixo; o título com dados da pessoa fica como está", async () => {
+    useIdiomaStore.setState({ preferencia: "pt-BR" });
+    await render(
+      <>
+        <BottomSheet aberta aoFechar={() => {}} titulo="Registo rápido" tituloFixo>
+          <Text>a</Text>
+        </BottomSheet>
+        <BottomSheet aberta aoFechar={() => {}} titulo="Registo civil">
+          <Text>b</Text>
+        </BottomSheet>
+      </>,
+    );
+    expect(screen.getByText("Registro rápido")).toBeTruthy();
+    expect(screen.getByText("Registo civil")).toBeTruthy();
+  });
 });
 
 describe("BottomSheet", () => {

@@ -7,6 +7,7 @@ import { useLetraGrande } from "./useLetraGrande";
 import { vibrarSelecao } from "./vibrar";
 import Toque from "./Toque";
 import Texto from "./Texto";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 /** A aba desenha 30 de altura; o resto do alvo de 44 é folga de toque, para cima e para baixo. */
 const ALTURA_ABA = 30;
@@ -98,7 +99,7 @@ export default function Segmentado<T extends string>({
           });
         }}
         accessibilityRole={abas ? "tab" : "radio"}
-        accessibilityLabel={o.rotulo}
+        accessibilityLabel={adaptarAoIdioma(o.rotulo)}
         accessibilityState={{ selected: ativa, checked: ativa }}
         onPress={() => {
           // Só vibra quando o valor muda: tocar no já escolhido não faz nada.
@@ -140,7 +141,7 @@ export default function Segmentado<T extends string>({
     return (
       <View
         accessibilityRole="radiogroup"
-        accessibilityLabel={rotulo}
+        accessibilityLabel={adaptarAoIdioma(rotulo)}
         style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, alignItems: "center" }}
       >
         {itens}
@@ -150,7 +151,7 @@ export default function Segmentado<T extends string>({
   const fila = (
     <View
       accessibilityRole="tablist"
-      accessibilityLabel={rotulo}
+      accessibilityLabel={adaptarAoIdioma(rotulo)}
       style={{
         flexDirection: letraGrande && !rolavel ? "column" : "row",
         gap: 2,
