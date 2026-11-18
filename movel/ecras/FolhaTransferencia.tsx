@@ -30,6 +30,7 @@ import { MSG_SEM_SESSAO } from "../registo/registarLancamento";
 import { editarTransferencia, registarTransferencia } from "../registo/registarTransferencias";
 import { alvo, espaco, letra, raio, useTema } from "../tema";
 import Texto from "../componentes/Texto";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 interface Campos {
   valor: Cents | null;
@@ -244,7 +245,7 @@ export default function FolhaTransferencia({
               Descrição (opcional)
             </Texto>
             <TextInput
-              accessibilityLabel="Descrição (opcional)"
+              accessibilityLabel={adaptarAoIdioma("Descrição (opcional)")}
               value={campos.descricao}
               onChangeText={(descricao) => mudar({ descricao })}
               editable={!salvando}

@@ -20,6 +20,7 @@ import ItemComMenu from "../componentes/ItemComMenu";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import { espaco, useTema } from "../tema";
 import CabecalhoSecao from "./CabecalhoSecao";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 export default function SecaoTransferencias({
   aoNova,
@@ -46,7 +47,7 @@ export default function SecaoTransferencias({
           variante="secundario"
           tamanho="pequeno"
           soIcone
-          accessibilityLabel="Registar transferência"
+          accessibilityLabel={adaptarAoIdioma("Registar transferência")}
           aoTocar={aoNova}
         >
           <Plus size={18} color={tema.texto} />

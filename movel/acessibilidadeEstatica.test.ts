@@ -5,7 +5,7 @@ import { join } from "node:path";
 // Teste estático (ao jeito do `semTestesEmApp.test.ts` da TVDE Pro): lê o código dos componentes e
 // dos ecrãs e falha se um toque ficar sem papel ou sem nome para o VoiceOver. Não corre a app, por
 // isso apanha também o botão que nenhum teste de ecrã chega a tocar.
-//  - Todo o `<Pressable>` tem `accessibilityRole`, e um nome: `accessibilityLabel` ou um `<Text>`
+//  - Todo o `<Pressable>` tem `accessibilityRole`, e um nome: `accessibilityLabel` ou um `<Text>`/`<Texto>`
 //    lá dentro (o nome vem do texto). Um fundo que só fecha o teclado leva `accessible={false}`
 //    (não é um controlo) e não precisa de nada.
 //  - Todo o `<TextInput>` e `<CampoMoeda>` tem `accessibilityLabel` (o texto do rótulo que já se vê
@@ -110,7 +110,7 @@ describe("acessibilidade estática (componentes e ecrãs)", () => {
       .filter((e) => !excecao(e))
       .filter((e) => !/accessible=\{false\}/.test(e.etiqueta))
       .filter((e) => !/accessibilityLabel(ledBy)?=/.test(e.etiqueta))
-      .filter((e) => !/<Text[\s>]/.test(e.corpo))
+      .filter((e) => !/<Texto?[\s>]/.test(e.corpo))
       .map(ondeEsta);
     expect(sem).toEqual([]);
   });

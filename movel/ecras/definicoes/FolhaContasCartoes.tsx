@@ -35,6 +35,7 @@ import { alvo, espaco, letra, raio, useTema } from "../../tema";
 import FolhaRegistarMetodo, { OPCOES_TIPO_CONTA } from "./FolhaRegistarMetodo";
 import Toque from "../../componentes/Toque";
 import Texto from "../../componentes/Texto";
+import { adaptarAoIdioma } from "../../idioma/idioma";
 
 /** Um dia da fatura: o texto fica no campo enquanto se escreve e grava-se ao sair dele. Vazio apaga
  *  o dia. Numa recusa, ou com a trava ocupada, o campo volta ao valor da conta. */
@@ -130,7 +131,7 @@ function LinhaConta({
         resposta="fundo"
         accessibilityRole="button"
         accessibilityLabel={`Ações de ${nome}`}
-        accessibilityHint="Abre as ações"
+        accessibilityHint={adaptarAoIdioma("Abre as ações")}
         onPress={() => setMenuAberto(true)}
         style={{
           minHeight: alvo,

@@ -37,6 +37,7 @@ import FolhaSemana from "./FolhaSemana";
 import SeloTeste from "./SeloTeste";
 import { usePedidoUnico } from "./usePedidoUnico";
 import Texto from "../../componentes/Texto";
+import { adaptarAoIdioma } from "../../idioma/idioma";
 
 export default function SecaoSemanas({
   dados,
@@ -138,7 +139,7 @@ export default function SecaoSemanas({
           variante="secundario"
           tamanho="pequeno"
           soIcone
-          accessibilityLabel="Registar semana"
+          accessibilityLabel={adaptarAoIdioma("Registar semana")}
           desativado={!carregado || erro}
           aoTocar={() =>
             abrirFolha(

@@ -50,6 +50,7 @@ import FolhaFundo from "./FolhaFundo";
 import ResumoAnual from "./ResumoAnual";
 import TextoDinheiro from "./TextoDinheiro";
 import Texto from "../../componentes/Texto";
+import { adaptarAoIdioma } from "../../idioma/idioma";
 
 /** A barra de progresso: terracota (é progresso rumo a uma meta, não alarme); verde só quando a
  *  meta foi atingida. */
@@ -263,7 +264,7 @@ export default function SecaoMetas() {
             variante="secundario"
             tamanho="pequeno"
             soIcone
-            accessibilityLabel="Registar fundo"
+            accessibilityLabel={adaptarAoIdioma("Registar fundo")}
             aoTocar={() => setFolhaFundo(true)}
           >
             <Plus size={18} color={tema.texto} />
@@ -309,7 +310,7 @@ export default function SecaoMetas() {
                     variante="perigo"
                     tamanho="pequeno"
                     soIcone
-                    accessibilityLabel="Apagar fundo"
+                    accessibilityLabel={adaptarAoIdioma("Apagar fundo")}
                     aoTocar={() => void excluirFundo(f.id, f.nome)}
                   >
                     <X size={16} color={tema.vermelho} />

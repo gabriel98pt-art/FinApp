@@ -697,7 +697,7 @@ export default function RegistoRapido({
               <View style={{ gap: espaco.rotulo }}>
                 <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Descrição</Texto>
                 <TextInput
-                  accessibilityLabel="Descrição"
+                  accessibilityLabel={adaptarAoIdioma("Descrição")}
                   value={descricao}
                   onChangeText={setDescricao}
                   editable={!salvando}
@@ -845,7 +845,7 @@ export default function RegistoRapido({
                       Dia do vencimento (opcional)
                     </Texto>
                     <TextInput
-                      accessibilityLabel="Dia do vencimento (opcional)"
+                      accessibilityLabel={adaptarAoIdioma("Dia do vencimento (opcional)")}
                       value={diaVencimento}
                       onChangeText={setDiaVencimento}
                       editable={!salvando}

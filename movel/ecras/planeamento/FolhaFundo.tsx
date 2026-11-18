@@ -19,6 +19,7 @@ import { MSG_SEM_SESSAO } from "../../registo/registarLancamento";
 import { alvo as alvoToque, espaco, letra, raio, useTema } from "../../tema";
 import AvisoGuardado from "./AvisoGuardado";
 import Texto from "../../componentes/Texto";
+import { adaptarAoIdioma } from "../../idioma/idioma";
 
 export default function FolhaFundo({
   aberta,
@@ -122,7 +123,7 @@ export default function FolhaFundo({
           <View style={{ gap: espaco.rotulo }}>
             <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Nome</Texto>
             <TextInput
-              accessibilityLabel="Nome"
+              accessibilityLabel={adaptarAoIdioma("Nome")}
               value={nome}
               onChangeText={setNome}
               editable={!salvando}
@@ -149,7 +150,7 @@ export default function FolhaFundo({
               <Botao
                 variante="neutro"
                 desativado={salvando}
-                accessibilityLabel="Prazo (opcional), sem prazo"
+                accessibilityLabel={adaptarAoIdioma("Prazo (opcional), sem prazo")}
                 aoTocar={() => setPrazo(hojeIso())}
               >
                 Sem prazo

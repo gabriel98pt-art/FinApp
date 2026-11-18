@@ -30,6 +30,7 @@ import { alvo, entrelinha, espaco, letra, raio, useTema } from "../../tema";
 import { formatadoresDaAnalise } from "../analise/formatadores";
 import AvisoGuardado from "./AvisoGuardado";
 import Texto from "../../componentes/Texto";
+import { adaptarAoIdioma } from "../../idioma/idioma";
 
 export default function FolhaTotal({
   aberta,
@@ -162,7 +163,7 @@ export default function FolhaTotal({
               <CampoMoeda
                 valor={valor}
                 aoMudar={setValor}
-                accessibilityLabel="Quanto pretende gastar por mês"
+                accessibilityLabel={adaptarAoIdioma("Quanto pretende gastar por mês")}
                 disabled={salvando}
                 // Altura fixa de 44 e sem folga em cima e em baixo: o texto fica centrado e inteiro.
                 estilo={{ fontSize: letra.titulo, height: alvo, paddingVertical: 0 }}

@@ -96,6 +96,7 @@ import {
   statusNativo,
 } from "./textosImportacao";
 import Texto from "../componentes/Texto";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 export { MSG_DOMINIO_COM_ERRO };
 export const MSG_FALHA_CSV = "Não foi possível ler este ficheiro CSV.";
@@ -669,7 +670,7 @@ export default function EcraImportar({
               <View style={{ gap: espaco.bloco }}>
                 <CabecalhoSecao titulo="Colar extrato" />
                 <TextInput
-                  accessibilityLabel="Texto do extrato"
+                  accessibilityLabel={adaptarAoIdioma("Texto do extrato")}
                   value={texto}
                   onChangeText={setTexto}
                   multiline

@@ -60,6 +60,7 @@ import FolhaValoresParcela from "./FolhaValoresParcela";
 import ServicosDePrestacoes from "./ServicosDePrestacoes";
 import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 /** Uma linha da lista: o anel, o nome, o cartão e o «por mês» e, à direita, o que falta pagar. */
 function LinhaDaParcela({
@@ -82,7 +83,7 @@ function LinhaDaParcela({
       onPress={aoAbrir}
       accessibilityRole="button"
       accessibilityLabel={`${linha.descricao}, ${linha.pagas} de ${linha.total} pagas, ${linha.nomeCartao ? `${linha.nomeCartao}, ` : ""}${porMes}, ${falta}`}
-      accessibilityHint="Abre o detalhe"
+      accessibilityHint={adaptarAoIdioma("Abre o detalhe")}
       style={{
         minHeight: altura.linhaLista,
         flexDirection: "row",

@@ -33,6 +33,7 @@ import SeletorCategoria from "../componentes/SeletorCategoria";
 import SeletorMes from "../componentes/SeletorMes";
 import { alvo, espaco, letra, raio, useTema } from "../tema";
 import Texto from "../componentes/Texto";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 const SIM_NAO = [
   { valor: "sim", rotulo: "Sim" },
@@ -228,7 +229,7 @@ export default function FolhaEditarParcela({
           <View style={{ gap: espaco.rotulo }}>
             <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Descrição</Texto>
             <TextInput
-              accessibilityLabel="Descrição"
+              accessibilityLabel={adaptarAoIdioma("Descrição")}
               value={campos.descricao}
               onChangeText={(t) => mudar({ descricao: t })}
               editable={!salvando}
@@ -241,7 +242,7 @@ export default function FolhaEditarParcela({
           <View style={{ gap: espaco.rotulo }}>
             <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Nº parcelas</Texto>
             <TextInput
-              accessibilityLabel="Nº parcelas"
+              accessibilityLabel={adaptarAoIdioma("Nº parcelas")}
               value={campos.numParcelas}
               onChangeText={(t) => mudar({ numParcelas: t })}
               editable={!salvando}
@@ -262,7 +263,7 @@ export default function FolhaEditarParcela({
               Dia do vencimento
             </Texto>
             <TextInput
-              accessibilityLabel="Dia do vencimento"
+              accessibilityLabel={adaptarAoIdioma("Dia do vencimento")}
               value={campos.diaVencimento}
               onChangeText={(t) => mudar({ diaVencimento: t })}
               editable={!salvando}

@@ -15,6 +15,7 @@ import { useCaixaDeSaida } from "../../sessao/useCaixaDeSaida";
 import { espaco, letra, useTema } from "../../tema";
 import { usePedidoUnico } from "../tvde/usePedidoUnico";
 import Texto from "../../componentes/Texto";
+import { adaptarAoIdioma } from "../../idioma/idioma";
 
 export const NOTA_APAGAR_CONTA =
   "Apaga a conta e todos os dados guardados nela, sem volta. Se quiser ficar com uma cópia, exporte o backup antes.";
@@ -61,7 +62,7 @@ export default function FolhaApagarConta({
         <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{NOTA_APAGAR_CONTA}</Texto>
         <CampoTexto
           rotulo="Senha"
-          accessibilityLabel="Senha para apagar a conta"
+          accessibilityLabel={adaptarAoIdioma("Senha para apagar a conta")}
           value={senha}
           onChangeText={setSenha}
           editable={!emCurso}

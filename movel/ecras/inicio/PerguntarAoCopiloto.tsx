@@ -2,6 +2,7 @@ import { ChevronRight, Sparkles } from "lucide-react-native";
 import { alvo, letra, raio, useTema } from "../../tema";
 import Toque from "../../componentes/Toque";
 import Texto from "../../componentes/Texto";
+import { adaptarAoIdioma } from "../../idioma/idioma";
 
 /** A linha no fim do Início que abre o Copiloto (porte do botão «Perguntar ao Copiloto» de
  *  `pages/Inicio.tsx`): ícone, texto e seta, sem cartão. */
@@ -11,7 +12,7 @@ export default function PerguntarAoCopiloto({ aoAbrir }: { aoAbrir: () => void }
     <Toque
       resposta="fundo"
       accessibilityRole="button"
-      accessibilityLabel="Perguntar ao Copiloto"
+      accessibilityLabel={adaptarAoIdioma("Perguntar ao Copiloto")}
       onPress={aoAbrir}
       style={{
         minHeight: alvo,

@@ -14,6 +14,7 @@ import SinoNotificacoes from "./SinoNotificacoes";
 import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 import Toque from "./Toque";
 import Texto from "./Texto";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 /** Altura do cabeçalho abaixo da zona segura (`--cabecalho-alt`: 44). */
 export const ALTURA_CABECALHO = 44;
@@ -50,7 +51,7 @@ export default function CabecalhoApp({
           <Toque
             resposta="encolher"
             accessibilityRole="button"
-            accessibilityLabel="Voltar"
+            accessibilityLabel={adaptarAoIdioma("Voltar")}
             onPress={aoVoltar}
             style={{ minHeight: alvo, flexDirection: "row", alignItems: "center", marginLeft: -8 }}
           >

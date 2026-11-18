@@ -2,6 +2,7 @@ import { useId, type ReactElement } from "react";
 import { InputAccessoryView, Keyboard, Platform, View } from "react-native";
 import { espaco, useTema } from "../tema";
 import Botao from "./Botao";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 /** Só iOS: o teclado numérico do iPhone não tem tecla de concluir. Esta barra por cima dele só
  *  leva «Concluir», à direita. No Android o teclado numérico já traz essa tecla, por isso aqui
@@ -35,7 +36,7 @@ function BarraConcluir({ id }: { id: string }) {
       >
         <Botao
           variante="fantasma"
-          accessibilityLabel="Concluir e fechar o teclado"
+          accessibilityLabel={adaptarAoIdioma("Concluir e fechar o teclado")}
           aoTocar={Keyboard.dismiss}
         >
           Concluir

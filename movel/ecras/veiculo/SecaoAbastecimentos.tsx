@@ -20,6 +20,7 @@ import CabecalhoSecao from "../CabecalhoSecao";
 import BlocoLocais from "./BlocoLocais";
 import ListaVeiculo, { type AcoesDaLista } from "./ListaVeiculo";
 import Texto from "../../componentes/Texto";
+import { adaptarAoIdioma } from "../../idioma/idioma";
 
 export default function SecaoAbastecimentos({
   linhas,
@@ -63,7 +64,7 @@ export default function SecaoAbastecimentos({
           variante="secundario"
           tamanho="pequeno"
           soIcone
-          accessibilityLabel="Registar abastecimento"
+          accessibilityLabel={adaptarAoIdioma("Registar abastecimento")}
           aoTocar={aoNovo}
         >
           <Plus size={18} color={tema.texto} />

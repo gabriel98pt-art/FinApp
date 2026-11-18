@@ -32,6 +32,7 @@ import {
 import { alvo, espaco, letra, raio, useTema } from "../../tema";
 import { useAlteracao } from "./useAlteracao";
 import Toque from "../../componentes/Toque";
+import { adaptarAoIdioma } from "../../idioma/idioma";
 
 /** O item escolhido para uma folha e se ela está aberta. Fechar guarda o nome: o título não salta
  *  para o genérico enquanto a folha ainda sai. */
@@ -66,7 +67,7 @@ function LinhaItem({
         resposta="fundo"
         accessibilityRole="button"
         accessibilityLabel={`Ações de ${nome}`}
-        accessibilityHint="Abre as ações"
+        accessibilityHint={adaptarAoIdioma("Abre as ações")}
         onPress={() => setMenuAberto(true)}
         style={{
           minHeight: alvo,

@@ -39,6 +39,7 @@ import { pendenciasNativas } from "./textosImportacao";
 import type { Pendencia } from "@partilhado/pages/importar/agrupamento";
 import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 const AVISO_CONTAS = "Nenhuma conta guardada — as contas vêm de Definições.";
 const dataLonga = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
@@ -218,7 +219,7 @@ export default function FolhaLinhaImportacao({
         {/* O extrato traz nomes cifrados («COMPRA 1234 PT»): dá para corrigir aqui. */}
         <Campo rotulo="Descrição">
           <TextInput
-            accessibilityLabel="Descrição"
+            accessibilityLabel={adaptarAoIdioma("Descrição")}
             value={l.descricao}
             onChangeText={(descricao) => atualizar({ descricao })}
             returnKeyType="done"
@@ -329,7 +330,7 @@ export default function FolhaLinhaImportacao({
             {/* O extrato não traz os kWh e a app não os pode deduzir: o único campo digitado. */}
             <Campo rotulo="Energia (kWh)" pendencia={de("kwh")}>
               <TextInput
-                accessibilityLabel="Energia (kWh)"
+                accessibilityLabel={adaptarAoIdioma("Energia (kWh)")}
                 value={l.kwhCarga}
                 onChangeText={(kwhCarga) => atualizar({ kwhCarga })}
                 {...propsCampo}

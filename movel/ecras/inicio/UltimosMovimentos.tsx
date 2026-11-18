@@ -12,6 +12,7 @@ import MenuAcoesItem from "../../componentes/MenuAcoesItem";
 import { espaco, letra, useTema } from "../../tema";
 import SecaoInicio, { FioDeLinha } from "./SecaoInicio";
 import Toque from "../../componentes/Toque";
+import { adaptarAoIdioma } from "../../idioma/idioma";
 
 /** Quantos movimentos se mostram no cartão. */
 export const QUANTOS_MOVIMENTOS = 4;
@@ -88,7 +89,7 @@ function LinhaMovimento({
         resposta="fundo"
         accessibilityRole="button"
         accessibilityLabel={nome}
-        accessibilityHint="Abre as ações"
+        accessibilityHint={adaptarAoIdioma("Abre as ações")}
         onPress={() => setMenuAberto(true)}
         style={estilo}
       >

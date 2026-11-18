@@ -11,6 +11,7 @@ import Botao from "../../componentes/Botao";
 import { espaco, useTema } from "../../tema";
 import CabecalhoSecao from "../CabecalhoSecao";
 import ListaVeiculo, { type AcoesDaLista } from "./ListaVeiculo";
+import { adaptarAoIdioma } from "../../idioma/idioma";
 
 export default function SecaoDespesasVeiculo({
   aoNovo,
@@ -30,7 +31,7 @@ export default function SecaoDespesasVeiculo({
           variante="secundario"
           tamanho="pequeno"
           soIcone
-          accessibilityLabel="Registar despesa"
+          accessibilityLabel={adaptarAoIdioma("Registar despesa")}
           aoTocar={aoNovo}
         >
           <Plus size={18} color={tema.texto} />

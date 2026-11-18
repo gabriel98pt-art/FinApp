@@ -12,6 +12,7 @@ import Botao from "../../componentes/Botao";
 import { espaco, useTema } from "../../tema";
 import CabecalhoSecao from "../CabecalhoSecao";
 import ListaVeiculo, { type AcoesDaLista } from "./ListaVeiculo";
+import { adaptarAoIdioma } from "../../idioma/idioma";
 
 export default function SecaoKm({
   aoNovo,
@@ -31,7 +32,7 @@ export default function SecaoKm({
           variante="secundario"
           tamanho="pequeno"
           soIcone
-          accessibilityLabel="Registar quilometragem"
+          accessibilityLabel={adaptarAoIdioma("Registar quilometragem")}
           aoTocar={aoNovo}
         >
           <Plus size={18} color={tema.texto} />

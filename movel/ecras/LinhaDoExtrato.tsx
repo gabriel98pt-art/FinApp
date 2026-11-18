@@ -14,6 +14,7 @@ import { useLetraGrande } from "../componentes/useLetraGrande";
 import { alvo, espaco, letra, peso, raio, useTema } from "../tema";
 import { detalheDaLinha, ROTULO_ESTADO, sugestaoDaLinha } from "./textosImportacao";
 import Toque from "../componentes/Toque";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 const dataCurta = (data: string) => `${data.slice(8, 10)}/${data.slice(5, 7)}`;
 
@@ -143,7 +144,7 @@ function LinhaDoExtrato({
           resposta="fundo"
           accessibilityRole="button"
           accessibilityLabel={rotulo}
-          accessibilityHint="Abre a edição da linha"
+          accessibilityHint={adaptarAoIdioma("Abre a edição da linha")}
           onPress={() => aoAbrir(l.id)}
           style={{ flex: 1 }}
         >

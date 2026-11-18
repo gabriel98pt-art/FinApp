@@ -27,6 +27,7 @@ import BottomSheet from "../componentes/BottomSheet";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import { espaco, letra, raio, useTema } from "../tema";
 import Texto from "../componentes/Texto";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 const dataCurta = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 
@@ -149,7 +150,7 @@ export default function FolhaDuplicatas({
                 ) : aConfirmar === l.id ? (
                   <View
                     accessibilityRole="alert"
-                    accessibilityLabel="Confirmar eliminação"
+                    accessibilityLabel={adaptarAoIdioma("Confirmar eliminação")}
                     style={{ gap: espaco.medio, alignSelf: "stretch" }}
                   >
                     <Texto style={{ color: tema.texto, fontSize: letra.corpo }}>

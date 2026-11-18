@@ -17,6 +17,7 @@ import { apagarServico, registarServico } from "../registo/registarParcelas";
 import { alvo, espaco, letra, peso, raio, useTema } from "../tema";
 import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 export default function ServicosDePrestacoes() {
   const tema = useTema();
@@ -105,7 +106,7 @@ export default function ServicosDePrestacoes() {
       )}
       <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.medio }}>
         <TextInput
-          accessibilityLabel="Nome do serviço de prestações"
+          accessibilityLabel={adaptarAoIdioma("Nome do serviço de prestações")}
           value={nome}
           onChangeText={setNome}
           editable={!ocupado}

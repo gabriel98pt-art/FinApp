@@ -61,6 +61,7 @@ import { moverCargaComPergunta } from "../registo/acoesCartoes";
 import { alvo, altura, espaco, letra, peso, raio, useTema } from "../tema";
 import CabecalhoSecao from "./CabecalhoSecao";
 import Toque from "../componentes/Toque";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 /** «2026-07-03» → «03/07»: a data curta de uma opção do período. */
 const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
@@ -462,7 +463,7 @@ export default function SecaoTransacoes({
         >
           <Search size={16} color={tema.textoSuave} />
           <TextInput
-            accessibilityLabel="Pesquisar transações"
+            accessibilityLabel={adaptarAoIdioma("Pesquisar transações")}
             value={escolhidos.busca}
             onChangeText={(busca) => mudar({ busca })}
             placeholder="Pesquisar por descrição"

@@ -12,6 +12,7 @@ import KpiCard, { corDoTom, VALOR_DISCRETO, type PropsKpi } from "./KpiCard";
 import { ESCALA_MAXIMA_NUMERO } from "./useLetraGrande";
 import Toque from "./Toque";
 import Texto from "./Texto";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 // Os tamanhos do número grande são os de `QuadroResumo.module.css` (fora da escala de 6 de
 // propósito): símbolo e centavos a 26, a parte inteira a 48 e, em ecrãs estreitos, a 12% da
@@ -114,7 +115,7 @@ export function ValorGrande({
         maxFontSizeMultiplier={ESCALA_MAXIMA_NUMERO}
         accessible
         accessibilityRole="image"
-        accessibilityLabel="Valor oculto"
+        accessibilityLabel={adaptarAoIdioma("Valor oculto")}
         style={{ marginTop: 6, color: corFinal, fontSize: inteiro, fontWeight: "600" }}
       >
         {VALOR_DISCRETO}

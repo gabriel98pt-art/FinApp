@@ -15,6 +15,7 @@ import MenuAcoesItem from "./MenuAcoesItem";
 import { ESCALA_MAXIMA_CROMO, useLetraGrande } from "./useLetraGrande";
 import Toque from "./Toque";
 import Texto from "./Texto";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 /** Itens por «página». Mesmo valor da web (`DC_PGS`); aqui cada «Ver mais» acrescenta uma. */
 export const ITENS_POR_PAGINA = 15;
@@ -142,7 +143,7 @@ function LinhaLancamento({
         resposta="fundo"
         accessibilityRole="button"
         accessibilityLabel={nome}
-        accessibilityHint="Abre as ações"
+        accessibilityHint={adaptarAoIdioma("Abre as ações")}
         onPress={() => setMenuAberto(true)}
         style={estilo}
       >
@@ -277,7 +278,7 @@ export default function ListaLancamentos({
               variante="secundario"
               tamanho="pequeno"
               soIcone
-              accessibilityLabel="Registar"
+              accessibilityLabel={adaptarAoIdioma("Registar")}
               aoTocar={aoAdicionar}
             >
               <Plus size={18} color={tema.destaqueTexto} />

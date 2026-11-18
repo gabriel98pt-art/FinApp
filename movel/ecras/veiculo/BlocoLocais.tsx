@@ -12,6 +12,7 @@ import { alvo, espaco, letra, raio, useTema } from "../../tema";
 import CampoTexto from "../../componentes/CampoTexto";
 import Toque from "../../componentes/Toque";
 import Texto from "../../componentes/Texto";
+import { adaptarAoIdioma } from "../../idioma/idioma";
 
 /** Uma pílula de local: o nome e as reticências, tudo um botão de 44 que abre o menu. */
 function PilulaLocal({
@@ -31,7 +32,7 @@ function PilulaLocal({
         resposta="fundo"
         accessibilityRole="button"
         accessibilityLabel={`Ações de ${nome}`}
-        accessibilityHint="Abre as ações"
+        accessibilityHint={adaptarAoIdioma("Abre as ações")}
         onPress={() => setMenuAberto(true)}
         style={{
           minHeight: alvo,

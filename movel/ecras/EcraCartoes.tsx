@@ -78,6 +78,7 @@ import SecaoTransacoes from "./SecaoTransacoes";
 import SecaoTransferencias from "./SecaoTransferencias";
 import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 type Aba = "transacoes" | "parcelas";
 const ABAS = [
@@ -724,7 +725,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
                           variante="perigo"
                           tamanho="pequeno"
                           soIcone
-                          accessibilityLabel="Apagar pagamento"
+                          accessibilityLabel={adaptarAoIdioma("Apagar pagamento")}
                           desativado={emCurso}
                           aoTocar={() => aoApagarPagamento(aberta, p)}
                         >

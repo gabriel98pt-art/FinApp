@@ -38,6 +38,7 @@ import FolhaTotal from "./FolhaTotal";
 import TextoDinheiro from "./TextoDinheiro";
 import Toque from "../../componentes/Toque";
 import Texto from "../../componentes/Texto";
+import { adaptarAoIdioma } from "../../idioma/idioma";
 
 export default function SecaoOrcamento() {
   const tema = useTema();
@@ -109,7 +110,7 @@ export default function SecaoOrcamento() {
             variante="secundario"
             tamanho="pequeno"
             soIcone
-            accessibilityLabel="Definir teto"
+            accessibilityLabel={adaptarAoIdioma("Definir teto")}
             aoTocar={() => setFolhaTeto({ aberta: true, categoria: null })}
           >
             <Plus size={18} color={tema.texto} />

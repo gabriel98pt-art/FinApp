@@ -8,6 +8,7 @@ import { numeros } from "../componentes/base";
 import { alvo, espaco, letra, raio, useTema, type Tema } from "../tema";
 import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 /** A cor do ponto de cada estado: a mesma ideia da web (atenção, duplicata, novo, pronto). */
 const corDoPonto = (tema: Tema): Record<StatusLinha, string> => ({
@@ -31,7 +32,7 @@ export default function FiltrosDoExtrato({
   return (
     <View
       accessibilityRole="summary"
-      accessibilityLabel="Filtrar linhas por estado"
+      accessibilityLabel={adaptarAoIdioma("Filtrar linhas por estado")}
       style={{ flexDirection: "row", flexWrap: "wrap", columnGap: espaco.medio, rowGap: 4 }}
     >
       {SEGMENTOS.map((g) => {

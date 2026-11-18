@@ -24,6 +24,7 @@ import {
 } from "../../registo/backup";
 import { espaco, letra, raio, useTema } from "../../tema";
 import Texto from "../../componentes/Texto";
+import { adaptarAoIdioma } from "../../idioma/idioma";
 
 /** O que está a correr agora (para o botão certo dizer «A…» e os outros só desligarem). */
 type Acao = "exportar" | "verificar" | "restaurar" | "repor";
@@ -137,7 +138,7 @@ export default function FolhaBackup({
         {resumo !== null ? (
           <View
             accessibilityRole="summary"
-            accessibilityLabel="Confirmar restauração"
+            accessibilityLabel={adaptarAoIdioma("Confirmar restauração")}
             style={{
               gap: espaco.rotulo,
               padding: espaco.margem,

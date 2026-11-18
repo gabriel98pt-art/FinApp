@@ -8,6 +8,7 @@ import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/institui
 import Botao from "../componentes/Botao";
 import Seletor from "../componentes/Seletor";
 import { espaco } from "../tema";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 export default function AcoesEmMassa({
   cfg,
@@ -23,7 +24,10 @@ export default function AcoesEmMassa({
   aoMarcarContaParaTodas: (conta: string) => void;
 }) {
   return (
-    <View accessibilityLabel="Ações em todas as linhas" style={{ gap: espaco.medio }}>
+    <View
+      accessibilityLabel={adaptarAoIdioma("Ações em todas as linhas")}
+      style={{ gap: espaco.medio }}
+    >
       <Botao variante="secundario" tamanho="normal" aoTocar={aoAceitarAutoClassificadas}>
         Aceitar auto-classificadas
       </Botao>

@@ -18,6 +18,7 @@ import SeletorData from "../componentes/SeletorData";
 import { alvo, espaco, letra, raio, useTema } from "../tema";
 import type { FaturaVista } from "../registo/registarFaturas";
 import Texto from "../componentes/Texto";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 /** Estado de «a folha abriu agora»: o formulário recomeça com os valores iniciais de cada vez. */
 function useAoAbrir(aberta: boolean, aoAbrir: () => void) {
@@ -199,7 +200,7 @@ export function FolhaValorManual({
                 valor={valor}
                 aoMudar={setValor}
                 placeholder="automático"
-                accessibilityLabel="Valor manual"
+                accessibilityLabel={adaptarAoIdioma("Valor manual")}
                 disabled={ocupado}
                 // Altura fixa de 44 e sem folga em cima e em baixo: o texto fica centrado e inteiro.
                 estilo={{ fontSize: letra.titulo, height: alvo, paddingVertical: 0 }}

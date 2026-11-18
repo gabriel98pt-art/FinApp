@@ -6,6 +6,7 @@ import { numeros } from "./base";
 import MenuAcoesItem, { type AcaoItem } from "./MenuAcoesItem";
 import { useLetraGrande } from "./useLetraGrande";
 import Toque from "./Toque";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 type PropsComuns = {
   nome: string;
@@ -130,7 +131,7 @@ export default function ItemComMenu(props: Props) {
         resposta="fundo"
         accessibilityRole="button"
         accessibilityLabel={rotulo}
-        accessibilityHint="Abre as ações"
+        accessibilityHint={adaptarAoIdioma("Abre as ações")}
         onPress={() => setMenuAberto(true)}
         style={estiloLinha}
       >

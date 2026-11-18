@@ -32,6 +32,7 @@ import {
 import { MAX_PERGUNTA, type ConversaCopiloto, type Troca } from "./useConversaCopiloto";
 import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 export const SUB_COPILOTO = "Pergunte sobre seus dados — as contas são feitas aqui, sempre.";
 export const EXEMPLO_COPILOTO = "Ex.: quanto gastei em mercado?";
@@ -135,7 +136,7 @@ export default function FolhaCopiloto({
           }}
         >
           <TextInput
-            accessibilityLabel="Pergunta ao Copiloto"
+            accessibilityLabel={adaptarAoIdioma("Pergunta ao Copiloto")}
             value={texto}
             onChangeText={setTexto}
             onSubmitEditing={() => perguntar(texto)}

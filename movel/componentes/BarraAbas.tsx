@@ -32,6 +32,7 @@ import MenuRegisto from "./MenuRegisto";
 import RegistoRapido, { type TipoFolha } from "./RegistoRapido";
 import Toque from "./Toque";
 import Texto from "./Texto";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 type PropsBarra = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
 
@@ -290,7 +291,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
       >
         <View
           accessibilityRole="tablist"
-          accessibilityLabel="Navegação principal"
+          accessibilityLabel={adaptarAoIdioma("Navegação principal")}
           // A sombra (duas camadas) fica fora do recorte do vidro: o `overflow` cortá-la-ia.
           style={[estilos.barra, { boxShadow: tema.sombraBarra }]}
         >
@@ -331,7 +332,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
           <Toque
             resposta="encolher"
             accessibilityRole="button"
-            accessibilityLabel="Registo rápido"
+            accessibilityLabel={adaptarAoIdioma("Registo rápido")}
             onPress={() => {
               setMaisAberto(false);
               setMenuRegistoAberto(true);
@@ -358,7 +359,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
             onLayout={medir("mais")}
             accessibilityRole="tab"
             accessibilityLabel={abaAberta?.titulo ?? "Mais"}
-            accessibilityHint="Abre as outras abas"
+            accessibilityHint={adaptarAoIdioma("Abre as outras abas")}
             accessibilityState={{ selected: ativo === "mais", expanded: maisAberto }}
             onPress={() => setMaisAberto(!maisAberto)}
             style={estilos.item}
