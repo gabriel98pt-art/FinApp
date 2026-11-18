@@ -34,6 +34,7 @@ import { renomearConta, type CampoDiaFatura } from "../../registo/registarContas
 import { alvo, espaco, letra, raio, useTema } from "../../tema";
 import FolhaRegistarMetodo, { OPCOES_TIPO_CONTA } from "./FolhaRegistarMetodo";
 import Toque from "../../componentes/Toque";
+import Texto from "../../componentes/Texto";
 
 /** Um dia da fatura: o texto fica no campo enquanto se escreve e grava-se ao sair dele. Vazio apaga
  *  o dia. Numa recusa, ou com a trava ocupada, o campo volta ao valor da conta. */
@@ -78,13 +79,13 @@ function CampoDia({
   return (
     <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: espaco.medio }}>
       {/* O nome acessível do campo é o completo (rotulo do CampoTexto); este é só o rótulo à vista. */}
-      <Text
+      <Texto
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         style={{ color: tema.textoSuave, fontSize: letra.corpo }}
       >
         {fecho ? "fecha dia" : "vence dia"}
-      </Text>
+      </Texto>
       <CampoTexto
         rotulo={
           fecho
@@ -142,9 +143,9 @@ function LinhaConta({
       >
         <View style={{ flex: 1 }}>
           <Text style={{ color: tema.texto, fontSize: letra.titulo }}>{nome}</Text>
-          <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+          <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
             {credito ? "crédito" : "débito"}
-          </Text>
+          </Texto>
         </View>
         <MoreHorizontal size={16} color={tema.textoSuave} />
       </Toque>
@@ -230,10 +231,10 @@ export default function FolhaContasCartoes({
         onPress={Keyboard.dismiss}
         style={{ gap: espaco.medio, paddingBottom: espaco.margem }}
       >
-        <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
           Cada conta ou cartão fica disponível em Transações, Registo Rápido e nos filtros por
           conta.
-        </Text>
+        </Texto>
         {cfg.contasCartoes.map((id) => (
           <LinhaConta
             key={id}

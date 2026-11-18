@@ -5,7 +5,7 @@
 // sair. Os campos recomeçam vazios em cada abertura: uma senha não fica à espera num campo.
 // Um só pedido por toque: o botão fica desligado enquanto o Firebase responde.
 import { useState } from "react";
-import { Keyboard, Pressable, Text } from "react-native";
+import { Keyboard, Pressable } from "react-native";
 import { SENHA_MINIMA } from "@partilhado/services/authService";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import Botao from "../../componentes/Botao";
@@ -15,6 +15,7 @@ import { useLetraGrande } from "../../componentes/useLetraGrande";
 import { trocarSenha } from "../../registo/registarConta";
 import { espaco, letra, useTema } from "../../tema";
 import { usePedidoUnico } from "../tvde/usePedidoUnico";
+import Texto from "../../componentes/Texto";
 
 export default function FolhaSenha({
   aberta,
@@ -64,10 +65,10 @@ export default function FolhaSenha({
         onPress={Keyboard.dismiss}
         style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
       >
-        <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
           Mínimo de {SENHA_MINIMA} caracteres. Pedimos a senha atual para confirmar que é mesmo
           você.
-        </Text>
+        </Texto>
         <CampoTexto
           rotulo="Senha atual"
           value={atual}

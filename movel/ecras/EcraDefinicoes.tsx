@@ -6,7 +6,7 @@
 // despesa e as Fontes de receita (Registo). P9f: Contas e cartões (Registo, entre as categorias e as
 // fontes, como na web). P9h: Backup (Dados, antes da Caixa de saída). O resto (conta) chega na P9i.
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import Constants from "expo-constants";
 import { DatabaseBackup, Inbox } from "lucide-react-native";
 import { rotuloTipoVeiculo } from "@partilhado/constants/veiculoPadrao";
@@ -39,6 +39,7 @@ import FolhaNotificacoes from "./definicoes/FolhaNotificacoes";
 import FolhaVeiculo from "./definicoes/FolhaVeiculo";
 import SecaoDefinicoes from "./definicoes/SecaoDefinicoes";
 import { useAlteracao } from "./definicoes/useAlteracao";
+import Texto from "../componentes/Texto";
 
 /** A frase de estado da caixa de saída, no resumo da linha das Definições. */
 export function resumoDaCaixa(pendentes: number, recusados: number): string {
@@ -201,9 +202,9 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
 
       {emDesenvolvimento && (
         <View style={{ gap: espaco.medio }}>
-          <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
+          <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
             Só na versão de desenvolvimento
-          </Text>
+          </Texto>
           <Botao variante="neutro" aoTocar={() => irPara("prova")}>
             Ecrã de prova
           </Botao>

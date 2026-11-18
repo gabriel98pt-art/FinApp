@@ -8,7 +8,7 @@
 // rede e com um alerta a vermelho depois do resumo; «Repor os dados de antes», que a web não tem
 // (pergunta 58).
 import { useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { getDocumentAsync } from "expo-document-picker";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { descreverResumo } from "@partilhado/utils/dados/resumoBackup";
@@ -23,6 +23,7 @@ import {
   type EtapaRestauracao,
 } from "../../registo/backup";
 import { espaco, letra, raio, useTema } from "../../tema";
+import Texto from "../../componentes/Texto";
 
 /** O que está a correr agora (para o botão certo dizer «A…» e os outros só desligarem). */
 type Acao = "exportar" | "verificar" | "restaurar" | "repor";
@@ -99,9 +100,9 @@ export default function FolhaBackup({
       tamanho={letraGrande ? "grande" : "conteudo"}
     >
       <View style={{ gap: espaco.margem }}>
-        <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
           Exporte todos os dados desta conta, ou restaure de um ficheiro.
-        </Text>
+        </Texto>
         <View style={{ flexDirection: letraGrande ? "column" : "row", gap: espaco.medio }}>
           <Botao
             variante="neutro"
@@ -124,12 +125,12 @@ export default function FolhaBackup({
         </View>
 
         {etapa.tipo === "invalido" ? (
-          <Text
+          <Texto
             accessibilityRole="alert"
             style={{ color: tema.vermelho, fontSize: letra.corpo, fontWeight: "600" }}
           >
             {etapa.erro}
-          </Text>
+          </Texto>
         ) : null}
 
         {resumo !== null ? (
@@ -144,15 +145,15 @@ export default function FolhaBackup({
               borderColor: tema.contorno,
             }}
           >
-            <Text style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "700" }}>
+            <Texto style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "700" }}>
               {resumo.titulo}
-            </Text>
-            <Text style={{ color: tema.texto, fontSize: letra.titulo }}>{resumo.detalhe}</Text>
-            <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+            </Texto>
+            <Texto style={{ color: tema.texto, fontSize: letra.titulo }}>{resumo.detalhe}</Texto>
+            <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
               Isto substitui os dados atuais desta conta. Antes, é criada uma cópia de segurança
               automática dos dados atuais, recuperável. Se já restaurou antes, a cópia de segurança
               anterior é substituída. Exporte um backup antes, se quiser guardar os dados atuais.
-            </Text>
+            </Texto>
             <View
               style={{
                 flexDirection: letraGrande ? "column" : "row",

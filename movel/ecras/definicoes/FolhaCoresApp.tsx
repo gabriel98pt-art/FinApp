@@ -27,6 +27,7 @@ import {
   useTema,
 } from "../../tema";
 import { useAlteracao } from "./useAlteracao";
+import Texto from "../../componentes/Texto";
 
 export default function FolhaCoresApp({
   aberta,
@@ -81,7 +82,7 @@ export default function FolhaCoresApp({
             backgroundColor: tema.superficie2,
           }}
         >
-          <Text
+          <Texto
             style={{
               backgroundColor: tema.destaque,
               color: tema.sobreDestaque,
@@ -94,14 +95,14 @@ export default function FolhaCoresApp({
             }}
           >
             Selecionado
-          </Text>
+          </Texto>
           <Text style={{ color: tema.verde, fontSize: letra.corpo, fontWeight: peso.forte }}>
             + € 120,00
           </Text>
           <Text style={{ color: tema.vermelho, fontSize: letra.corpo, fontWeight: peso.forte }}>
             − € 80,00
           </Text>
-          <Text
+          <Texto
             style={{
               color: tema.amarelo,
               borderWidth: 1,
@@ -115,14 +116,14 @@ export default function FolhaCoresApp({
             }}
           >
             Atenção
-          </Text>
+          </Texto>
           <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: tema.roxo }} />
         </View>
 
-        <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
           Vale para o tema {modo === "dark" ? "escuro" : "claro"}. Para acertar o outro, troque de
           tema e abra este painel de novo.
-        </Text>
+        </Texto>
 
         <View>
           {TOKENS_COR_APP.map((token) => (
@@ -147,17 +148,17 @@ export default function FolhaCoresApp({
                   borderColor: tema.contorno,
                 }}
               />
-              <Text
+              <Texto
                 style={{ flex: 1, color: tema.texto, fontSize: letra.corpo, fontWeight: "600" }}
               >
                 {ROTULO_TOKEN[token]}
-              </Text>
+              </Texto>
               {escolhidas[token] !== undefined && (
-                <Text
+                <Texto
                   style={{ color: tema.textoSuave, fontSize: letra.rotulo, fontWeight: peso.forte }}
                 >
                   personalizada
-                </Text>
+                </Texto>
               )}
               <Botao
                 variante="neutro"

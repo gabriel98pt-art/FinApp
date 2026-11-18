@@ -16,6 +16,7 @@ import { useLetraGrande } from "../../componentes/useLetraGrande";
 import { escolherCor } from "../../registo/registarPersonalizacao";
 import { alvo, espaco, letra, useTema } from "../../tema";
 import { useAlteracao } from "./useAlteracao";
+import Texto from "../../componentes/Texto";
 
 export default function FolhaCorBotao({
   aberta,
@@ -45,10 +46,10 @@ export default function FolhaCorBotao({
       tamanho={letraGrande ? "grande" : "conteudo"}
     >
       <View style={{ gap: espaco.medio, paddingBottom: espaco.margem }}>
-        <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
           O botão de registo rápido veste esta cor quando está na página. Nas outras fica no azul do
           app.
-        </Text>
+        </Texto>
         {PAGINAS_COR_BOTAO.map((nome) => (
           <View
             key={nome}

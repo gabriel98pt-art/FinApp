@@ -2,7 +2,7 @@
 // aparecem no sino do cabeçalho. Só filtra o que o sino já mostra (`SinoNotificacoes`); não há
 // notificações push, por isso não se pede nenhuma permissão ao sistema. Ausente em `cfg` quer dizer
 // os quatro ligados.
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { tiposAtivos } from "@partilhado/utils/dados/montarDefinicoes";
 import type { TipoNotificacao } from "@partilhado/utils/dados/notificacoes";
@@ -13,6 +13,7 @@ import { POR_TIPO } from "../../componentes/SinoNotificacoes";
 import { alternarNotificacao } from "../../registo/registarPersonalizacao";
 import { espaco, letra, useTema } from "../../tema";
 import { useAlteracao } from "./useAlteracao";
+import Texto from "../../componentes/Texto";
 
 /** Os textos da web, pela ordem dela. O ícone é o do sino (`POR_TIPO`). */
 const ITENS: { tipo: TipoNotificacao; titulo: string }[] = [
@@ -57,9 +58,9 @@ export default function FolhaNotificacoes({
       tamanho={letraGrande ? "grande" : "conteudo"}
     >
       <View style={{ gap: espaco.medio, paddingBottom: espaco.secao }}>
-        <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
           Escolha o que deve aparecer no sino, no topo do app.
-        </Text>
+        </Texto>
         {ITENS.map(({ tipo, titulo }) => (
           <LinhaNotificacao key={tipo} tipo={tipo} titulo={titulo} />
         ))}

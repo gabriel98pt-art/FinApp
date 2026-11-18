@@ -2,7 +2,7 @@
 // qual KPI o quadro de resumo mostra grande. Cada página é um radiogrupo de pílulas (alvo de 44);
 // a escolha de quem nunca escolheu é a de `chaveEmDestaque` (a antiga `kpisMobile` ou o 1.º).
 // A CHAVE guardada é o `rotulo` de `KPIS_POR_PAGINA`; o texto da pílula é `textos[chave]` ou a chave.
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { KPIS_POR_PAGINA, type KpisDaPagina } from "@partilhado/constants/kpis";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { chaveEmDestaque } from "@partilhado/utils/planeamento/kpis";
@@ -11,6 +11,7 @@ import { alvo, espaco, letra, raio, useTema } from "../../tema";
 import { escolherDestaque } from "../../registo/registarPersonalizacao";
 import { useAlteracao } from "./useAlteracao";
 import Toque from "../../componentes/Toque";
+import Texto from "../../componentes/Texto";
 
 /** Uma página: o nome e as pílulas. Um pedido de cada vez POR PÁGINA (as pílulas dela desligam). */
 function GrupoDestaque({ pagina }: { pagina: KpisDaPagina }) {
@@ -20,9 +21,9 @@ function GrupoDestaque({ pagina }: { pagina: KpisDaPagina }) {
   const atual = chaveEmDestaque(pagina.id, pagina.rotulos, cfg);
   return (
     <View style={{ gap: espaco.medio }}>
-      <Text style={{ color: tema.textoSuave, fontSize: letra.corpo, fontWeight: "700" }}>
+      <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo, fontWeight: "700" }}>
         {pagina.titulo}
-      </Text>
+      </Texto>
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={pagina.titulo}
@@ -49,7 +50,7 @@ function GrupoDestaque({ pagina }: { pagina: KpisDaPagina }) {
                 opacity: gravar.emCurso ? 0.6 : 1,
               }}
             >
-              <Text
+              <Texto
                 style={{
                   color: ativo ? tema.sobreDestaque : tema.textoSuave,
                   fontSize: letra.rotulo,
@@ -57,7 +58,7 @@ function GrupoDestaque({ pagina }: { pagina: KpisDaPagina }) {
                 }}
               >
                 {texto}
-              </Text>
+              </Texto>
             </Toque>
           );
         })}
@@ -77,10 +78,10 @@ export default function FolhaKpiDestaque({
   return (
     <BottomSheet aberta={aberta} aoFechar={aoFechar} titulo="Número em destaque" tamanho="grande">
       <View style={{ gap: espaco.secao, paddingBottom: espaco.secao }}>
-        <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
           Cada página mostra todos os seus números num quadro só — escolha qual deles aparece
           grande.
-        </Text>
+        </Texto>
         {KPIS_POR_PAGINA.map((pagina) => (
           <GrupoDestaque key={pagina.id} pagina={pagina} />
         ))}

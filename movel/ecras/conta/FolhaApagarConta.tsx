@@ -5,7 +5,7 @@
 // para a caixa, para o `erros_app`, para logs nem para o toast (ver `registo/apagarConta.ts`).
 // Sem aviso de sucesso: a sessão termina e a app volta ao ecrã de entrada.
 import { useState } from "react";
-import { Keyboard, Pressable, Text } from "react-native";
+import { Keyboard, Pressable } from "react-native";
 import Botao from "../../componentes/Botao";
 import BottomSheet from "../../componentes/BottomSheet";
 import CampoTexto from "../../componentes/CampoTexto";
@@ -14,6 +14,7 @@ import { apagarContaNativa } from "../../registo/apagarConta";
 import { useCaixaDeSaida } from "../../sessao/useCaixaDeSaida";
 import { espaco, letra, useTema } from "../../tema";
 import { usePedidoUnico } from "../tvde/usePedidoUnico";
+import Texto from "../../componentes/Texto";
 
 export const NOTA_APAGAR_CONTA =
   "Apaga a conta e todos os dados guardados nela, sem volta. Se quiser ficar com uma cópia, exporte o backup antes.";
@@ -56,7 +57,7 @@ export default function FolhaApagarConta({
         onPress={Keyboard.dismiss}
         style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
       >
-        <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{NOTA_APAGAR_CONTA}</Text>
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{NOTA_APAGAR_CONTA}</Texto>
         <CampoTexto
           rotulo="Senha"
           accessibilityLabel="Senha para apagar a conta"

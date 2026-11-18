@@ -8,7 +8,7 @@
 // conteúdo já não cabe (a folha de conteúdo não rola e o tipo ficava fora de alcance, visto no
 // simulador): passa a `grande`, que rola.
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { useLetraGrande } from "../../componentes/useLetraGrande";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import type { TipoVeiculo } from "@partilhado/types";
@@ -27,6 +27,7 @@ import { alternarModuloVeiculo, mudarTipoVeiculo } from "../../registo/registarD
 import { escolherCor, escolherIconeVeiculo } from "../../registo/registarPersonalizacao";
 import { espaco, letra, useTema } from "../../tema";
 import { useAlteracao } from "./useAlteracao";
+import Texto from "../../componentes/Texto";
 
 export default function FolhaVeiculo({
   aberta,
@@ -60,14 +61,14 @@ export default function FolhaVeiculo({
           desativado={modulo.emCurso}
           aoAlternar={() => void modulo.alterar((uid) => alternarModuloVeiculo(uid))}
         />
-        <Text style={nota}>
+        <Texto style={nota}>
           Desligado, o Veículo sai da navegação e do registo rápido. Nada é apagado: voltar a ligar
           devolve tudo como estava.
-        </Text>
-        <Text style={nota}>
+        </Texto>
+        <Texto style={nota}>
           A motorização decide o que o registo de abastecimento pergunta: elétrico só kWh, combustão
           só litros, híbrido os dois (um abastecimento de cada vez).
-        </Text>
+        </Texto>
         <LinhaDefinicao
           titulo="Tipo de veículo"
           controlo={

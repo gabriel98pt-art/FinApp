@@ -3,7 +3,7 @@
 // desempata). Um só primário. O destino fixa-se ao abrir (o título não salta na saída); uma recusa
 // deixa a folha aberta com a frase e deixa repetir.
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import type { TipoCartao } from "@partilhado/types";
 import Botao from "../../componentes/Botao";
 import BottomSheet from "../../componentes/BottomSheet";
@@ -11,6 +11,7 @@ import Segmentado from "../../componentes/Segmentado";
 import { useGravacaoDaFolha } from "../../componentes/useGravacaoDaFolha";
 import { registarMetodo } from "../../registo/registarContas";
 import { espaco, letra, useTema } from "../../tema";
+import Texto from "../../componentes/Texto";
 
 export const OPCOES_TIPO_CONTA = [
   { valor: "credit", rotulo: "Crédito" },
@@ -60,12 +61,12 @@ export default function FolhaRegistarMetodo({
           aoMudar={setTipo}
         />
         {erro !== null ? (
-          <Text
+          <Texto
             accessibilityRole="alert"
             style={{ color: tema.vermelho, fontSize: letra.corpo, textAlign: "center" }}
           >
             {erro}
-          </Text>
+          </Texto>
         ) : null}
         <Botao
           variante="primario"
