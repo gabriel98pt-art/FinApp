@@ -103,6 +103,10 @@ Convenção: o estado base de um overlay usa `--ease-exit`/`--dur-exit`; o estad
 
 `prefers-reduced-motion`: não há regra global; cada componente animado tem as suas regras no próprio módulo (a folha, o menu e o toast passam a só-opacidade; o indicador do botão passa a pulsar). O arrasto direto de uma folha não é decoração e não pode ser anulado por regra genérica. `prefers-reduced-transparency`: vidro e material ficam sólidos e sem blur.
 
+### Barra de abas na app nativa
+
+Dois tokens só da nativa em `movel/tema.ts` (a web usa `--sh-vidro`): `sombraBarra` (duas camadas, contacto e larga; claro `0 1px 2px rgba(60,40,20,0.10)` + `0 6px 24px rgba(120,60,30,0.18)`, escuro `0 1px 2px rgba(0,0,0,0.40)` + `0 8px 24px rgba(0,0,0,0.50)`) e `vidroBrilho` (linha de 1 pt no topo do vidro; claro `rgba(255,255,255,0.9)`, escuro `rgba(255,235,215,0.14)`). Escolhidos a olho para dar corpo à cápsula; o escuro quase não mostra sombra, quem dá relevo é o brilho.
+
 ### Movimento e vibração na app nativa (P10)
 
 - **Vibração** (`movel/componentes/vibrar.ts`, único sítio que importa o `expo-haptics`): seleção leve ao mudar o `Segmentado`, o `SeletorMes` e os interruptores, só quando o valor muda; sucesso depois de «pedido» ou «guardado» no Registo rápido; aviso quando a quarentena da Caixa de saída sobe (um registo recusado agora, não ao abrir a app). Nunca em navegação, rolagem, abas, teclas nem no `Botao`. Sem interruptor próprio: o iOS já respeita «Sons e vibração do sistema». Vibra também com «Reduzir movimento» (vibração não é movimento).

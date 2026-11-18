@@ -289,8 +289,8 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
         <View
           accessibilityRole="tablist"
           accessibilityLabel="Navegação principal"
-          // A sombra fica fora do recorte do vidro (o `overflow` cortaria a sombra no iOS).
-          style={[estilos.barra, tema.sombraCartao]}
+          // A sombra (duas camadas) fica fora do recorte do vidro: o `overflow` cortá-la-ia.
+          style={[estilos.barra, { boxShadow: tema.sombraBarra }]}
         >
           <View
             pointerEvents="none"
@@ -299,8 +299,10 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
               {
                 overflow: "hidden",
                 borderRadius: raio.capsula,
-                borderWidth: 1,
-                borderColor: tema.vidroContorno,
+                // Linha fina por fora e brilho de 1 pt no topo por dentro (vidro).
+                borderWidth: StyleSheet.hairlineWidth,
+                borderColor: tema.contorno,
+                boxShadow: `inset 0 1px 0 ${tema.vidroBrilho}`,
               },
             ]}
           >
@@ -314,7 +316,12 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
             pointerEvents="none"
             style={[
               estilos.circulo,
-              { backgroundColor: tema.abaAtiva, shadowColor: tema.sombraCartao.shadowColor },
+              {
+                backgroundColor: tema.abaAtiva,
+                borderWidth: StyleSheet.hairlineWidth,
+                borderColor: tema.separador,
+                shadowColor: tema.sombraCartao.shadowColor,
+              },
               estiloCirculo,
             ]}
           />
@@ -328,7 +335,18 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
               setMenuRegistoAberto(true);
             }}
             hitSlop={{ top: 6, bottom: 6 }}
-            style={[estilos.central, { backgroundColor: tema.destaque }]}
+            style={[
+              estilos.central,
+              {
+                backgroundColor: tema.destaque,
+                // Pousado na barra: sombra da cor de destaque escolhida.
+                shadowColor: tema.destaque,
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.42,
+                shadowRadius: 6,
+                elevation: 3,
+              },
+            ]}
           >
             <Plus size={24} strokeWidth={2.5} color={tema.sobreDestaque} />
           </Toque>

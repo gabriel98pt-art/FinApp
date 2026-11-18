@@ -67,6 +67,10 @@ export interface Tema {
   sombraCartao: Sombra;
   /** `--destaque-sh`: a sombra do cartão terracota (igual em claro e escuro). */
   sombraDestaque: Sombra;
+  /** Só da nativa (a web usa `--sh-vidro`): a sombra da barra de abas em duas camadas (contacto e larga), como `boxShadow`. */
+  sombraBarra: string;
+  /** Só da nativa: o brilho de 1 pt no topo do vidro da barra de abas (`inset 0 1px 0`). */
+  vidroBrilho: string;
 }
 
 const sombra = (cor: string, y: number, blur: number, opacidade: number): Sombra => ({
@@ -111,6 +115,8 @@ export const claro: Tema = {
   veu: "rgba(0, 0, 0, 0.45)",
   sombraCartao: sombra("#783c1e", 10, 30, 0.1),
   sombraDestaque: sombra("#b34314", 12, 30, 0.32),
+  sombraBarra: "0 1px 2px rgba(60, 40, 20, 0.1), 0 6px 24px rgba(120, 60, 30, 0.18)",
+  vidroBrilho: "rgba(255, 255, 255, 0.9)",
 };
 
 export const escuro: Tema = {
@@ -146,6 +152,8 @@ export const escuro: Tema = {
   veu: "rgba(0, 0, 0, 0.45)",
   sombraCartao: sombra("#000000", 10, 30, 0.28),
   sombraDestaque: sombra("#b34314", 12, 30, 0.32),
+  sombraBarra: "0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5)",
+  vidroBrilho: "rgba(255, 235, 215, 0.14)",
 };
 
 /** Escala própria da nativa, à medida do iPhone (V11): texto corrente `titulo` 17, secundário `corpo` 14,

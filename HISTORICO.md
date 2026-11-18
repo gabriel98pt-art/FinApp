@@ -9,6 +9,10 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 18/11/2026 (app nativa: barra de abas com mais corpo)
+
+- A barra de abas ficava «seca»: ganhou uma sombra mais firme em duas camadas, uma linha fina por fora e um brilho de vidro no topo; o «+» fica pousado, com sombra na cor de destaque escolhida, e a pílula da aba ativa tem um contorno fino. Fundo, margem e altura iguais. Só se vê bem no iPhone.
+
 ## 18/11/2026 (app nativa: a aba Planeamento passa a chamar-se Planear)
 
 - O nome curto «Planear» substitui «Planeamento» na barra de abas, no menu Mais, no título do ecrã e no leitor de ecrã, e já cabe sem encolher. Só mudou o texto; as rotas e os dados são os mesmos.

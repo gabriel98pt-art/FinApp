@@ -233,3 +233,13 @@ describe("V6: o degradê dos cartões de destaque nasce do acento", () => {
     }
   });
 });
+
+describe("tokens da barra de abas (só da nativa)", () => {
+  it.each([
+    ["claro", claro],
+    ["escuro", escuro],
+  ])("%s tem sombraBarra e vidroBrilho", (_n, t) => {
+    expect(t.sombraBarra).toContain("0 1px 2px");
+    expect(t.vidroBrilho).toMatch(/^rgba\(/);
+  });
+});
