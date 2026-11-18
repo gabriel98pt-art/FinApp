@@ -148,12 +148,12 @@ export const escuro: Tema = {
   sombraDestaque: sombra("#b34314", 12, 30, 0.32),
 };
 
-/** Escala própria da nativa, à medida do iPhone (V11): texto corrente `titulo` 17, secundário `corpo` 15,
+/** Escala própria da nativa, à medida do iPhone (V11): texto corrente `titulo` 17, secundário `corpo` 14,
  *  terciário `rotulo` 13. `micro` fica em 11: é o nome da barra de abas e o número dos selos e anéis de tamanho fixo. */
 export const letra = {
   micro: 11,
   rotulo: 13,
-  corpo: 15,
+  corpo: 14,
   titulo: 17,
   cabecalho: 19,
   destaque: 22,

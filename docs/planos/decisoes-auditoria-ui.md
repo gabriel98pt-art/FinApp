@@ -20,7 +20,7 @@ Decididas pelo Gabriel a 16/11/2026, depois de testar no iPhone. A auditoria com
 | V5     | Sim, feito. Fundo em mesh.                                                                                  |
 | V6     | Sim: o degradê dos cartões de destaque segue a cor de destaque escolhida.                                   |
 | V10    | Sim: o ícone das linhas leva a cor da categoria.                                                            |
-| V11    | Sim, feito. Letra maior. Desfaz-se com `git revert a0e1427`.                                                |
+| V11    | Sim, feito. Letra maior: corpo 14, título 17, rótulo 13. Desfaz-se com `git revert a0e1427`.                |
 | Data   | Em caixa (cantos pequenos), como os outros campos da folha de registo, e não em cápsula. Pode mudar depois. |
 
 ## Pedidos novos (16/11)

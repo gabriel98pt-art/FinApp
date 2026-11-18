@@ -9,6 +9,11 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 18/11/2026 (app nativa: «Planeamento» cabe na barra de abas e letra secundária 14)
+
+- O nome de cada aba passou a usar quase toda a largura da aba (a pílula da aba ativa ficou igual, só o fundo), para «Planeamento» deixar de ser cortado. Num iPhone de 393 pt o nome ainda encolhe um pouco (cerca de 9 pt); em ecrãs largos fica perto do tamanho normal.
+- A letra secundária voltou a 14 (antes 15); texto principal 17 e notas 13 ficam como estavam. Decisão V11 atualizada.
+
 ## 18/11/2026 (app nativa: parcela em débito direto já cobrada aparece em Despesas)
 
 - Uma compra parcelada no cartão com débito direto, cujo dia já chegou, passa a aparecer em Despesas (aba Correntes) como linha, com a data da cobrança, o nome com (1/3) e a indicação Débito direto.
