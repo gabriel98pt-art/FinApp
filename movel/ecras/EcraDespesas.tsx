@@ -14,6 +14,7 @@ import { fixaAtivaNoMes, fixaEfetivamentePaga } from "@partilhado/utils/cartoes-
 import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
 import {
   indiceDaSemana,
+  naSemana,
   rotuloDaSemana,
   semanasDoMes,
 } from "@partilhado/utils/datas-e-semanas/semanas";
@@ -29,6 +30,7 @@ import ListaLancamentos from "../componentes/ListaLancamentos";
 import Pagina from "../componentes/Pagina";
 import { Kpis } from "../componentes/QuadroResumo";
 import Segmentado from "../componentes/Segmentado";
+import { parcelasCobradasComoLinhas } from "./parcelasCobradas";
 import SeletorOrdem from "../componentes/SeletorOrdem";
 import { AlternadorVisao, SeletorSemana, type Visao } from "../componentes/SeletorVisao";
 import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
@@ -117,6 +119,18 @@ export default function EcraDespesas({
       semana,
     ],
   );
+  // Parcelas em débito direto já cobradas, sem despesa gravada: linhas só de leitura (já contam no total).
+  const linhasDeParcelas = useMemo(() => {
+    const todas = parcelasCobradasComoLinhas({
+      despesas: itens,
+      parcelas,
+      veiculo,
+      mes,
+      mesReal,
+      hoje,
+    });
+    return porSemana && semana ? naSemana(todas, semana) : todas;
+  }, [itens, parcelas, veiculo, mes, mesReal, hoje, porSemana, semana]);
   const fixasVisiveis = despesasFixas.filter((f) => fixaAtivaNoMes(f, mes));
 
   const tomMaior =
@@ -178,23 +192,26 @@ export default function EcraDespesas({
             agruparPorDia={ordemPorData(ordem)}
             aoEditar={(id) => editarLancamento("despesa", id)}
             aoExcluir={(id) => void excluirLancamento("despesa", id)}
-            itens={[...k.doPeriodo].sort(compararPorOrdem(ordem)).map((d) => {
-              // O líquido conta contra o mês INTEIRO e não contra o período: na visão por
-              // semana o reembolso costuma cair noutra semana que não a do jantar.
-              const liq = liquidoDaDespesa(d, itens);
-              return {
-                id: d.id,
-                descricao: d.descricao,
-                valor: d.valor,
-                data: d.data,
-                etiqueta: d.nota ? `${d.categoria} · ${d.nota}` : d.categoria,
-                categoria: d.categoria,
-                foraDoTotal: !k.contamNosTotais.has(d.id),
-                sub: liq.temReembolso
-                  ? `${formatMoney(liq.bruto, moeda)} − ${formatMoney(liq.reembolsado, moeda)} reembolsado = ${formatMoney(liq.liquido, moeda)} líquido`
-                  : undefined,
-              };
-            })}
+            itens={[
+              ...linhasDeParcelas,
+              ...k.doPeriodo.map((d) => {
+                // O líquido conta contra o mês INTEIRO e não contra o período: na visão por
+                // semana o reembolso costuma cair noutra semana que não a do jantar.
+                const liq = liquidoDaDespesa(d, itens);
+                return {
+                  id: d.id,
+                  descricao: d.descricao,
+                  valor: d.valor,
+                  data: d.data,
+                  etiqueta: d.nota ? `${d.categoria} · ${d.nota}` : d.categoria,
+                  categoria: d.categoria,
+                  foraDoTotal: !k.contamNosTotais.has(d.id),
+                  sub: liq.temReembolso
+                    ? `${formatMoney(liq.bruto, moeda)} − ${formatMoney(liq.reembolsado, moeda)} reembolsado = ${formatMoney(liq.liquido, moeda)} líquido`
+                    : undefined,
+                };
+              }),
+            ].sort(compararPorOrdem(ordem))}
             carregado={carregado}
             erro={erroDespesas}
             tom="vermelho"

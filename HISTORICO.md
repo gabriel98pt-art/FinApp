@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 18/11/2026 (app nativa: parcela em débito direto já cobrada aparece em Despesas)
+
+- Uma compra parcelada no cartão com débito direto, cujo dia já chegou, passa a aparecer em Despesas (aba Correntes) como linha, com a data da cobrança, o nome com (1/3) e a indicação Débito direto.
+- É só uma linha para ver: tocar não abre editar nem apagar, porque ainda não há despesa gravada. Nada se grava e o Total do mês não muda (já a contava).
+- Quando o mês é pago à mão ou pela fatura, a despesa real já aparece e a linha de leitura desaparece, para não ficar repetida.
+
+---
+
 ## 16/11/2026 (app nativa: a data do registo em caixa)
 
 - Na folha de registo, Hoje, Ontem e Escolher data deixam de ser uma cápsula redonda e passam a uma caixa de cantos pequenos, igual à de Descrição, Categoria e Cartão. O bloco da Data com a Categoria e o Cartão fica com um só desenho.

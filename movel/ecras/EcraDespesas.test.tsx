@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import { useDespesasFixasStore, useDespesasStore } from "@partilhado/stores/lancamentosStore";
+import { useParcelasStore } from "@partilhado/stores/parcelasStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
 import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
 import { carregarContaExemplo, fixarRelogio } from "./dadosDeTeste";
@@ -194,5 +195,29 @@ describe("EcraDespesas", () => {
     expect(cab).toBeTruthy();
     expect(within(cab!).getByLabelText("Período")).toBeTruthy();
     expect(within(cab!).getByLabelText(/^Ordenar por/)).toBeTruthy();
+  });
+
+  it("parcela em débito direto já cobrada aparece como linha só de leitura", async () => {
+    useParcelasStore.setState({
+      itens: [
+        {
+          id: "pd",
+          descricao: "Frigorífico",
+          total: 30000,
+          numParcelas: 3,
+          primeiroMes: "2026-07",
+          categoria: "Casa",
+          cartao: "Visa",
+          autoDebit: true,
+          diaVencimento: 10,
+          pagoPorMes: {},
+        },
+      ],
+    });
+    await render(<EcraDespesas />);
+    const linha = screen.getByLabelText(/^Frigorífico \(1\/3\), Casa · Débito direto/);
+    expect(linha).toBeTruthy();
+    fireEvent.press(linha);
+    expect(screen.queryByText("Editar")).toBeNull();
   });
 });

@@ -32,6 +32,8 @@ export interface ItemLista {
   /** A linha aparece na lista mas não conta nos totais (pagamento de fatura, espelho de
    *  parcela). O total do dia também a deixa de fora, para bater com o do rodapé. */
   foraDoTotal?: boolean;
+  /** Sem despesa gravada por trás (parcela em débito direto): tocar não abre editar nem apagar. */
+  somenteLeitura?: boolean;
 }
 
 function dataCurta(data: IsoDate): string {
@@ -70,7 +72,7 @@ function LinhaLancamento({
   const valor = `${entrada ? "+" : ""}${formatMoney(Math.abs(item.valor), moeda)}`;
   const detalhe = `${comData ? `${dataCurta(item.data)} · ` : ""}${item.etiqueta}`;
 
-  const comMenu = aoEditar !== undefined && aoExcluir !== undefined;
+  const comMenu = aoEditar !== undefined && aoExcluir !== undefined && item.somenteLeitura !== true;
   const conteudo = (
     <>
       {/* Ícone e texto formam um bloco: com letra muito grande o valor passa para baixo dele, em
