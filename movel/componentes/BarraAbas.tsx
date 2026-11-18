@@ -39,6 +39,8 @@ export const ALTURA_BARRA = 59;
 /** Recuo lateral da pílula ativa dentro da aba: deixa 8 de folga até ao «+» (e 16 entre pílulas). */
 const RECUO_PILULA = 8;
 /** Margem lateral da barra: 14 -> 19 encolhe a cápsula cerca de 3 % da largura de um iPhone. */
+/** Recuo do nome dentro da aba: mínimo, para «Planeamento» caber. */
+const RECUO_NOME = 2;
 const MARGEM_LATERAL = 19;
 const PREENCHIMENTO = 6;
 const CENTRAL = 50;
@@ -149,6 +151,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
           numberOfLines={1}
           adjustsFontSizeToFit
           maxFontSizeMultiplier={ESCALA_MAXIMA_CROMO}
+          minimumFontScale={0.85}
           style={{ color: cor, fontSize: letra.micro, fontWeight: "600" }}
         >
           {nome}
@@ -382,8 +385,8 @@ const estilos = {
   item: {
     flex: 1,
     minHeight: alvo,
-    // O nome encolhe (adjustsFontSizeToFit) para caber dentro da pílula, que é mais estreita que a aba.
-    paddingHorizontal: RECUO_PILULA,
+    // O nome usa quase toda a largura da aba (pode passar a pílula, que é só o fundo da ativa) e encolhe só se for preciso.
+    paddingHorizontal: RECUO_NOME,
     borderRadius: raio.capsula,
     gap: 2,
     alignItems: "center",
