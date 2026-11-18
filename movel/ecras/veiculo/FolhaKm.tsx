@@ -89,6 +89,7 @@ export default function FolhaKm({
 
   return (
     <BottomSheet
+      tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
       titulo={editandoAtual === null ? "Registar quilometragem" : "Editar quilometragem"}

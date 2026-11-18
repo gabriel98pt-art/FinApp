@@ -131,6 +131,7 @@ export default function FolhaTotal({
 
   return (
     <BottomSheet
+      tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
       titulo="Total planeado por mês"

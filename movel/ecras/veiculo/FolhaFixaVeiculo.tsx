@@ -96,6 +96,7 @@ export default function FolhaFixaVeiculo({
 
   return (
     <BottomSheet
+      tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
       titulo={editandoAtual === null ? "Nova despesa fixa" : "Editar despesa fixa"}

@@ -112,6 +112,7 @@ export default function OndeFoiODinheiro({
       ))}
 
       <BottomSheet
+        tituloFixo
         aberta={aberta}
         aoFechar={() => setAberta(false)}
         titulo="Despesas por categoria"

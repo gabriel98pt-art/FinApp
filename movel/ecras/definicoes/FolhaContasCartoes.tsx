@@ -225,7 +225,13 @@ export default function FolhaContasCartoes({
   }
 
   return (
-    <BottomSheet aberta={aberta} aoFechar={aoFechar} titulo="Contas e cartões" tamanho="grande">
+    <BottomSheet
+      tituloFixo
+      aberta={aberta}
+      aoFechar={aoFechar}
+      titulo="Contas e cartões"
+      tamanho="grande"
+    >
       <Pressable
         accessible={false}
         onPress={Keyboard.dismiss}

@@ -417,7 +417,13 @@ export default function FolhaLinhaImportacao({
   })();
 
   return (
-    <BottomSheet aberta={aberta} aoFechar={aoFechar} titulo="Editar linha" tamanho="grande">
+    <BottomSheet
+      tituloFixo
+      aberta={aberta}
+      aoFechar={aoFechar}
+      titulo="Editar linha"
+      tamanho="grande"
+    >
       {corpo}
     </BottomSheet>
   );

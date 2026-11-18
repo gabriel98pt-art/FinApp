@@ -76,7 +76,13 @@ export default function FolhaKpiDestaque({
 }) {
   const tema = useTema();
   return (
-    <BottomSheet aberta={aberta} aoFechar={aoFechar} titulo="Número em destaque" tamanho="grande">
+    <BottomSheet
+      tituloFixo
+      aberta={aberta}
+      aoFechar={aoFechar}
+      titulo="Número em destaque"
+      tamanho="grande"
+    >
       <View style={{ gap: espaco.secao, paddingBottom: espaco.secao }}>
         <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
           Cada página mostra todos os seus números num quadro só — escolha qual deles aparece

@@ -79,6 +79,7 @@ export default function FolhaConfirmacaoImportacao({
 
   return (
     <BottomSheet
+      tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
       titulo="Rever antes de importar"

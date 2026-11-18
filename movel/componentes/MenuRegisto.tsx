@@ -60,6 +60,7 @@ export default function MenuRegisto({
   const opcoes = OPCOES.filter((o) => o.categoria !== "Veículo" || cfg.showVeiculo);
   return (
     <BottomSheet
+      tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
       titulo="Novo lançamento"

@@ -121,7 +121,7 @@ export default function FolhaCopiloto({
   }
 
   return (
-    <BottomSheet aberta={aberta} aoFechar={aoFechar} titulo="Copiloto" tamanho="grande">
+    <BottomSheet tituloFixo aberta={aberta} aoFechar={aoFechar} titulo="Copiloto" tamanho="grande">
       <View style={{ gap: espaco.bloco, paddingBottom: espaco.margem }}>
         {erroDados ? <AvisoDados mensagem="Alguns dados não sincronizaram" /> : null}
         <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{SUB_COPILOTO}</Texto>

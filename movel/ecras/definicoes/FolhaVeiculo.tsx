@@ -49,6 +49,7 @@ export default function FolhaVeiculo({
 
   return (
     <BottomSheet
+      tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
       titulo="Veículo"

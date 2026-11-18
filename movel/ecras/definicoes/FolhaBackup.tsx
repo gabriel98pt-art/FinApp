@@ -94,6 +94,7 @@ export default function FolhaBackup({
 
   return (
     <BottomSheet
+      tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
       titulo="Backup"

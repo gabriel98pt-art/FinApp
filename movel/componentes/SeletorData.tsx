@@ -130,7 +130,12 @@ export default function SeletorData({
         )}
       </View>
 
-      <BottomSheet aberta={aberta} aoFechar={() => setAberta(false)} titulo="Escolher data">
+      <BottomSheet
+        tituloFixo
+        aberta={aberta}
+        aoFechar={() => setAberta(false)}
+        titulo="Escolher data"
+      >
         <View style={{ paddingBottom: espaco.margem }}>
           <View
             style={{

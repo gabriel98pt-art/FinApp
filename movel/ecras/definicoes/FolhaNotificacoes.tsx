@@ -52,6 +52,7 @@ export default function FolhaNotificacoes({
   const letraGrande = useLetraGrande();
   return (
     <BottomSheet
+      tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
       titulo="Notificações"

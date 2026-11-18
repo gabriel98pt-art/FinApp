@@ -61,6 +61,7 @@ export default function FolhaCoresApp({
 
   return (
     <BottomSheet
+      tituloFixo
       aberta={aberta}
       aoFechar={fechar}
       titulo="Editar cores"

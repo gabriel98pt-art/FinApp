@@ -69,6 +69,7 @@ export default function FolhaDuplicatas({
 
   return (
     <BottomSheet
+      tituloFixo
       aberta={aberta}
       aoFechar={fechar}
       aoFicarFechada={aoFicarFechada}

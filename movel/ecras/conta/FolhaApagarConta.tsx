@@ -47,6 +47,7 @@ export default function FolhaApagarConta({
 
   return (
     <BottomSheet
+      tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
       titulo="Apagar a conta"

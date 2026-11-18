@@ -186,6 +186,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
   return (
     <>
       <BottomSheet
+        tituloFixo
         aberta={maisAberto}
         aoFechar={() => setMaisAberto(false)}
         titulo="Mais"

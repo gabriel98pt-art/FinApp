@@ -40,6 +40,7 @@ export default function FolhaCorBotao({
 
   return (
     <BottomSheet
+      tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
       titulo="Cor do botão flutuante"

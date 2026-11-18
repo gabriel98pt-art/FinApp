@@ -355,6 +355,7 @@ export default function SecaoParcelas() {
       )}
 
       <BottomSheet
+        tituloFixo
         aberta={liquidadasAbertas}
         aoFechar={() => setLiquidadasAbertas(false)}
         titulo={`Liquidadas (${quadro.liquidadas.length})`}

@@ -68,7 +68,12 @@ export default function SeletorOrdemFolha<T extends string>({
       >
         <ArrowUpDown size={18} color={tema.texto} />
       </Botao>
-      <BottomSheet aberta={aberta} aoFechar={() => setAberta(false)} titulo="Ordenar por">
+      <BottomSheet
+        tituloFixo
+        aberta={aberta}
+        aoFechar={() => setAberta(false)}
+        titulo="Ordenar por"
+      >
         <View style={{ gap: 2, paddingBottom: espaco.medio }}>
           {linhas.map((linha) => {
             if (linha.tipo === "simples") {

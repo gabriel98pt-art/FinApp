@@ -30,7 +30,12 @@ export default function SeletorOrdem({
       >
         <ArrowUpDown size={18} color={tema.texto} />
       </Botao>
-      <BottomSheet aberta={aberta} aoFechar={() => setAberta(false)} titulo="Ordenar por">
+      <BottomSheet
+        tituloFixo
+        aberta={aberta}
+        aoFechar={() => setAberta(false)}
+        titulo="Ordenar por"
+      >
         <View style={{ gap: 2, paddingBottom: 8 }}>
           {ORDENS.map((o) => {
             const ativa = o === valor;

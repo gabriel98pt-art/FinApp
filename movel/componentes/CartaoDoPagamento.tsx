@@ -90,6 +90,7 @@ export default function CartaoDoPagamento({
 
   return (
     <BottomSheet
+      tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
       titulo="Cartão deste pagamento"

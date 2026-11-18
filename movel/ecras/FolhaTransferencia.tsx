@@ -176,6 +176,7 @@ export default function FolhaTransferencia({
 
   return (
     <BottomSheet
+      tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
       titulo={editandoAtual === null ? "Nova transferência" : "Editar transferência"}

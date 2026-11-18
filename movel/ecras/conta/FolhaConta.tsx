@@ -86,6 +86,7 @@ export default function FolhaConta({
 
   return (
     <BottomSheet
+      tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
       titulo="Minha conta"

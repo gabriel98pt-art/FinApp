@@ -85,6 +85,7 @@ export default function SinoNotificacoes({ irPara }: { irPara: (rota: string) =>
       </Toque>
 
       <BottomSheet
+        tituloFixo
         aberta={aberta}
         aoFechar={() => setAberta(false)}
         titulo="Lembretes"

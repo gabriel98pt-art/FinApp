@@ -114,7 +114,12 @@ export default function SeletorMes({
         aoTocar={() => mudar(somarMeses(mes, 1))}
       />
 
-      <BottomSheet aberta={aberta} aoFechar={() => setAberta(false)} titulo="Escolher mês">
+      <BottomSheet
+        tituloFixo
+        aberta={aberta}
+        aoFechar={() => setAberta(false)}
+        titulo="Escolher mês"
+      >
         <View style={{ paddingBottom: espaco.margem }}>
           <View
             style={{
