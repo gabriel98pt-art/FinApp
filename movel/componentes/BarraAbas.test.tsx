@@ -162,10 +162,10 @@ describe("BarraAbas", () => {
     expect(navigateToTab).toHaveBeenCalledWith("k-despesas");
   });
 
-  it("o Mais lista Cartões, Planeamento, Análise, Veículo e Definições (TVDE desligado)", async () => {
+  it("o Mais lista Cartões, Planear, Análise, Veículo e Definições (TVDE desligado)", async () => {
     await montar("index");
     await fireEvent.press(screen.getByLabelText("Mais"));
-    for (const t of ["Cartões", "Planeamento", "Análise", "Veículo", "Definições"]) {
+    for (const t of ["Cartões", "Planear", "Análise", "Veículo", "Definições"]) {
       expect(screen.getByLabelText(t)).toBeTruthy();
     }
     expect(screen.queryByLabelText("TVDE")).toBeNull();

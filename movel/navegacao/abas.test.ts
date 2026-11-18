@@ -5,7 +5,7 @@ import { ABAS, ABAS_MENU_MAIS, NAV_DIREITA, NAV_ESQUERDA, ROTAS_COM_MES, abasDoM
 describe("abas da app nativa", () => {
   it("têm o mesmo id, a mesma ordem e o mesmo título que na web", () => {
     expect(ABAS.map((a) => [a.id, a.titulo])).toEqual(
-      ABAS_WEB.map((a) => [a.id, a.id === "planejamento" ? "Planeamento" : a.titulo]),
+      ABAS_WEB.map((a) => [a.id, a.id === "planejamento" ? "Planear" : a.titulo]),
     );
   });
 

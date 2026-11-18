@@ -9,6 +9,10 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 18/11/2026 (app nativa: a aba Planeamento passa a chamar-se Planear)
+
+- O nome curto «Planear» substitui «Planeamento» na barra de abas, no menu Mais, no título do ecrã e no leitor de ecrã, e já cabe sem encolher. Só mudou o texto; as rotas e os dados são os mesmos.
+
 ## 18/11/2026 (app nativa: «Planeamento» cabe na barra de abas e letra secundária 14)
 
 - O nome de cada aba passou a usar quase toda a largura da aba (a pílula da aba ativa ficou igual, só o fundo), para «Planeamento» deixar de ser cortado. Num iPhone de 393 pt o nome ainda encolhe um pouco (cerca de 9 pt); em ecrãs largos fica perto do tamanho normal.

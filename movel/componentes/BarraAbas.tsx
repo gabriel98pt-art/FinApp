@@ -39,7 +39,7 @@ export const ALTURA_BARRA = 59;
 /** Recuo lateral da pílula ativa dentro da aba: deixa 8 de folga até ao «+» (e 16 entre pílulas). */
 const RECUO_PILULA = 8;
 /** Margem lateral da barra: 14 -> 19 encolhe a cápsula cerca de 3 % da largura de um iPhone. */
-/** Recuo do nome dentro da aba: mínimo, para «Planeamento» caber. */
+/** Recuo do nome dentro da aba: mínimo, para «Planear» caber. */
 const RECUO_NOME = 2;
 const MARGEM_LATERAL = 19;
 const PREENCHIMENTO = 6;

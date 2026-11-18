@@ -43,7 +43,7 @@ export const ABAS: AbaDef[] = [
   { id: "despesas", rota: "despesas", titulo: "Despesas", Icone: TrendingDown },
   { id: "veiculo", rota: "veiculo", titulo: "Veículo", Icone: Car },
   { id: "cartoes", rota: "cartoes", titulo: "Cartões", Icone: CreditCard },
-  { id: "planejamento", rota: "planeamento", titulo: "Planeamento", Icone: ClipboardList },
+  { id: "planejamento", rota: "planeamento", titulo: "Planear", Icone: ClipboardList },
   { id: "analise", rota: "analise", titulo: "Análise", Icone: IconeAnalise },
   { id: "tvde", rota: "tvde", titulo: "TVDE", Icone: CarTaxiFront },
   { id: "definicoes", rota: "definicoes", titulo: "Definições", Icone: Settings },

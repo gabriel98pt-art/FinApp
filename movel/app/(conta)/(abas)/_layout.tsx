@@ -37,7 +37,7 @@ export default function LayoutAbas() {
       <Tabs.Screen name="receitas" options={{ title: "Receitas" }} />
       <Tabs.Screen name="despesas" options={{ title: "Despesas" }} />
       <Tabs.Screen name="cartoes" options={{ title: "Cartões" }} />
-      <Tabs.Screen name="planeamento" options={{ title: "Planeamento" }} />
+      <Tabs.Screen name="planeamento" options={{ title: "Planear" }} />
       <Tabs.Screen name="analise" options={{ title: "Análise" }} />
       <Tabs.Screen name="veiculo" options={{ title: "Veículo" }} />
       <Tabs.Screen name="tvde" options={{ title: "TVDE" }} />

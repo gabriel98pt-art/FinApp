@@ -18,8 +18,8 @@ const ABAS = [
 export default function EcraPlaneamento({ recuo = 0 }: { recuo?: number }) {
   const [aba, setAba] = useState<Aba>("orcamento");
   return (
-    <Pagina titulo="Planeamento" style={{ paddingBottom: recuo }}>
-      <Segmentado rotulo="Planeamento" opcoes={ABAS} valor={aba} aoMudar={setAba} />
+    <Pagina titulo="Planear" style={{ paddingBottom: recuo }}>
+      <Segmentado rotulo="Planear" opcoes={ABAS} valor={aba} aoMudar={setAba} />
       {aba === "orcamento" ? (
         <SecaoOrcamento />
       ) : aba === "metas" ? (
