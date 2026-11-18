@@ -337,6 +337,10 @@ export function useModoTema(): "dark" | "light" {
   return escuroAtivo ? "dark" : "light";
 }
 
+/** Estilo da barra de estado para o modo EFETIVO da app (não o do sistema): fundo escuro, texto claro. */
+export const estiloBarraDeEstado = (modo: "dark" | "light"): "light" | "dark" =>
+  modo === "dark" ? "light" : "dark";
+
 /** O tema base do modo, SEM as cores da conta (os fundos, onde se mede o contraste de uma cor). */
 export const temaBase = (modo: "dark" | "light"): Tema => (modo === "dark" ? escuro : claro);
 

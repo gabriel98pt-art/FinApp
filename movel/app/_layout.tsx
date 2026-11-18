@@ -6,10 +6,11 @@ import Toast from "../componentes/Toast";
 import { useCapturarErros } from "../sessao/useCapturarErros";
 import { useSessaoConta } from "../sessao/useSessaoConta";
 import { definirLocalAtual } from "../substitutos/localAtual.native";
-import { useTema } from "../tema";
+import { estiloBarraDeEstado, useModoTema, useTema } from "../tema";
 
 export default function Layout() {
   const tema = useTema();
+  const modo = useModoTema();
   // Liga as stores à conta com sessão (como o `useSyncConta` da web) e guarda os espelhos por conta.
   useSessaoConta();
   // Erros que ninguém tratou vão para `erros_app` da conta, com a rota em que aconteceram.
@@ -18,7 +19,7 @@ export default function Layout() {
   useEffect(() => definirLocalAtual(rota), [rota]);
   return (
     <SafeAreaProvider>
-      <StatusBar style="auto" />
+      <StatusBar style={estiloBarraDeEstado(modo)} />
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: tema.fundo } }}
       />

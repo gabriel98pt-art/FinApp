@@ -9,6 +9,9 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 18/11/2026 (app nativa: barra de estado segue o tema da app)
+- A hora e a bateria no topo ficavam pretas sobre fundo escuro quando o telemóvel estava em modo claro e a app em escuro (por exemplo no login). Agora a barra segue o tema da app, não o do telemóvel: tema escuro, letras claras; tema claro, letras escuras.
+
 ## 18/11/2026 (app nativa: volta o ícone antigo)
 
 - A app nativa passa a usar o ícone antigo da FinApp (anel de três arcos laranja, azul e verde com uma folha ao centro, sobre fundo azul-escuro). A variante Dev tem o mesmo ícone com a faixa âmbar em baixo, agora um pouco mais baixa para não tapar o anel. A parte nativa foi regenerada; para ver o ícone novo no iPhone é preciso reinstalar a app.

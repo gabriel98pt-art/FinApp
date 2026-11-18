@@ -17,6 +17,7 @@ import {
   claro,
   coresEscolhidas,
   escuro,
+  estiloBarraDeEstado,
   temaComCores,
   useModoTema,
   useTema,
@@ -241,5 +242,12 @@ describe("tokens da barra de abas (só da nativa)", () => {
   ])("%s tem sombraBarra e vidroBrilho", (_n, t) => {
     expect(t.sombraBarra).toContain("0 1px 2px");
     expect(t.vidroBrilho).toMatch(/^rgba\(/);
+  });
+});
+
+describe("estiloBarraDeEstado", () => {
+  it("tema escuro leva texto claro e tema claro leva texto escuro", () => {
+    expect(estiloBarraDeEstado("dark")).toBe("light");
+    expect(estiloBarraDeEstado("light")).toBe("dark");
   });
 });
