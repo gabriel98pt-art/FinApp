@@ -4,7 +4,7 @@
 // Enquanto uma contribuição corre, ou o servidor ainda não respondeu, o botão fica desligado (e
 // todos os «Contribuir» do ecrã): um só pedido por toque.
 import { useEffect, useRef, useState } from "react";
-import { Keyboard, Pressable, Text } from "react-native";
+import { Keyboard, Pressable } from "react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useFundosStore } from "@partilhado/stores/fundosStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
@@ -15,6 +15,7 @@ import CampoValorDestaque from "../../componentes/CampoValorDestaque";
 import { contribuirParaFundo, useContribuicaoEmCurso } from "../../registo/registarFundos";
 import { MSG_SEM_SESSAO } from "../../registo/registarLancamento";
 import { espaco, letra, useTema } from "../../tema";
+import Texto from "../../componentes/Texto";
 
 export default function FolhaContribuir({
   aberta,
@@ -104,12 +105,12 @@ export default function FolhaContribuir({
       >
         <CampoValorDestaque valor={valor} aoMudar={setValor} disabled={salvando} />
         {erro !== null ? (
-          <Text
+          <Texto
             accessibilityRole="alert"
             style={{ color: tema.vermelho, fontSize: letra.corpo, textAlign: "center" }}
           >
             {erro}
-          </Text>
+          </Texto>
         ) : null}
         <Botao
           variante="primario"

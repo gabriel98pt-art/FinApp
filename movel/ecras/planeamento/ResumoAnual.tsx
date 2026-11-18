@@ -20,6 +20,7 @@ import { comOpacidade, estiloVidro, numeros } from "../../componentes/base";
 import { VALOR_DISCRETO } from "../../componentes/KpiCard";
 import { espaco, letra, raio, useTema, type Tema } from "../../tema";
 import { formatadoresDaAnalise } from "../analise/formatadores";
+import Texto from "../../componentes/Texto";
 
 /** O fundo e a cor do valor de uma célula, pelo tom (porte de `ResumoAnual.module.css`). */
 function coresDaCelula(tema: Tema, tom: CelulaResumo["tom"]) {
@@ -63,12 +64,12 @@ export default function ResumoAnual({
   return (
     <View style={[estiloVidro(tema), { padding: 16, gap: 10 }]}>
       {titulo ? (
-        <Text
+        <Texto
           accessibilityRole="header"
           style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "700" }}
         >
           {titulo}
-        </Text>
+        </Texto>
       ) : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
         {celulas.map((c) => {
@@ -92,9 +93,9 @@ export default function ResumoAnual({
                 opacity: c.tom === "futura" ? 0.45 : 1,
               }}
             >
-              <Text style={{ color: tema.textoSuave, fontSize: letra.micro, fontWeight: "600" }}>
+              <Texto style={{ color: tema.textoSuave, fontSize: letra.micro, fontWeight: "600" }}>
                 {c.rotulo}
-              </Text>
+              </Texto>
               <Text
                 numberOfLines={1}
                 style={{
@@ -112,7 +113,7 @@ export default function ResumoAnual({
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 14, rowGap: 6 }}>
         {visiveis.map((p, i) => (
-          <Text
+          <Texto
             key={p.rotulo}
             accessibilityLabel={`${p.rotulo} ${lidas[i].valor}`}
             style={{ color: tema.textoSuave, fontSize: letra.rotulo }}
@@ -121,7 +122,7 @@ export default function ResumoAnual({
             <Text style={{ color: corDoRodape[p.tom], fontWeight: "600", ...numeros }}>
               {p.valor}
             </Text>
-          </Text>
+          </Texto>
         ))}
       </View>
     </View>

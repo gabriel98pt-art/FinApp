@@ -1,8 +1,9 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { CloudUpload } from "lucide-react-native";
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import Botao from "../../componentes/Botao";
 import { espaco, letra, useTema } from "../../tema";
+import Texto from "../../componentes/Texto";
 
 /** O que a folha mostra quando a gravação passou os 2 s sem rede: ficou guardado no telemóvel e
  *  segue sozinho. É o mesmo aviso das folhas do registo e das transferências. */
@@ -11,7 +12,7 @@ export default function AvisoGuardado({ aoConcluir }: { aoConcluir: () => void }
   return (
     <View style={{ gap: espaco.margem, paddingVertical: espaco.secao, alignItems: "center" }}>
       <CloudUpload size={32} color={tema.destaqueTexto} />
-      <Text
+      <Texto
         accessibilityRole="alert"
         style={{
           color: tema.texto,
@@ -21,7 +22,7 @@ export default function AvisoGuardado({ aoConcluir }: { aoConcluir: () => void }
         }}
       >
         {MSG_PENDENTE}
-      </Text>
+      </Texto>
       <View style={{ alignSelf: "stretch" }}>
         <Botao variante="primario" tamanho="grande" aoTocar={aoConcluir}>
           Concluir

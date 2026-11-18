@@ -29,6 +29,7 @@ import { guardarTotal } from "../../registo/registarOrcamento";
 import { alvo, entrelinha, espaco, letra, raio, useTema } from "../../tema";
 import { formatadoresDaAnalise } from "../analise/formatadores";
 import AvisoGuardado from "./AvisoGuardado";
+import Texto from "../../componentes/Texto";
 
 export default function FolhaTotal({
   aberta,
@@ -112,9 +113,9 @@ export default function FolhaTotal({
       accessibilityLabel={`${rotulo}, ${lido}`}
       style={{ flexDirection: "row", justifyContent: "space-between", gap: espaco.medio }}
     >
-      <Text style={{ color: perigo ? tema.vermelho : tema.textoSuave, fontSize: letra.corpo }}>
+      <Texto style={{ color: perigo ? tema.vermelho : tema.textoSuave, fontSize: letra.corpo }}>
         {rotulo}
-      </Text>
+      </Texto>
       <Text
         style={{
           color: perigo ? tema.vermelho : tema.texto,
@@ -145,9 +146,9 @@ export default function FolhaTotal({
           style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
         >
           <View style={{ gap: espaco.rotulo }}>
-            <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+            <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
               Quanto pretende gastar por mês
-            </Text>
+            </Texto>
             <View
               style={{
                 paddingHorizontal: espaco.bloco,
@@ -168,12 +169,12 @@ export default function FolhaTotal({
             </View>
           </View>
           {erro !== null ? (
-            <Text
+            <Texto
               accessibilityRole="alert"
               style={{ color: tema.vermelho, fontSize: letra.corpo, textAlign: "center" }}
             >
               {erro}
-            </Text>
+            </Texto>
           ) : null}
           <Botao
             variante="primario"
@@ -193,11 +194,11 @@ export default function FolhaTotal({
               borderTopColor: tema.separador,
             }}
           >
-            <Text style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: "700" }}>
+            <Texto style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: "700" }}>
               Já repartido por categoria
-            </Text>
+            </Texto>
             {status.length === 0 ? (
-              <Text
+              <Texto
                 style={{
                   color: tema.textoSuave,
                   fontSize: letra.corpo,
@@ -205,7 +206,7 @@ export default function FolhaTotal({
                 }}
               >
                 Nenhuma categoria com teto ainda — o total fica todo por alocar.
-              </Text>
+              </Texto>
             ) : (
               status.map((s) => (
                 <View

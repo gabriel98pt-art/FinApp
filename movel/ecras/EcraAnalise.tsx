@@ -52,6 +52,7 @@ import Segmentado from "../componentes/Segmentado";
 import { espaco, letra, useTema } from "../tema";
 import CartaoAnalise from "./analise/CartaoAnalise";
 import { formatadoresDaAnalise } from "./analise/formatadores";
+import Texto from "../componentes/Texto";
 
 const OPCOES_PERIODO = PERIODOS_ANALISE.map((p) => ({ valor: String(p), rotulo: `${p} meses` }));
 
@@ -183,9 +184,9 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
     return (
       <Linha key={titulo} primeira={primeira}>
         <View style={blocoNome}>
-          <Text numberOfLines={linhasDoNome} style={nome}>
+          <Texto numberOfLines={linhasDoNome} style={nome}>
             {titulo}
-          </Text>
+          </Texto>
           <TextoComValor
             visivel={subDaComparacao(c, inteiro)}
             lido={subDaComparacao(c, lidoInteiro)}
@@ -244,9 +245,9 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
               }}
             />
             {t.media !== null && (
-              <Text style={{ ...textoSobreDestaque, fontSize: letra.rotulo }}>
+              <Texto style={{ ...textoSobreDestaque, fontSize: letra.rotulo }}>
                 {notaDaMediaDaTaxa(t.media, nMeses)}
-              </Text>
+              </Texto>
             )}
           </View>
         </View>
@@ -322,7 +323,7 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
       )}
 
       {nMeses < 2 && (
-        <Text
+        <Texto
           style={{
             fontSize: letra.corpo,
             color: tema.textoSuave,
@@ -331,7 +332,7 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
           }}
         >
           Com mais um mês de histórico aparecem aqui o gráfico e as comparações com a sua média.
-        </Text>
+        </Texto>
       )}
     </Pagina>
   );

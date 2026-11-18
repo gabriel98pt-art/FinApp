@@ -30,6 +30,7 @@ import { guardarTeto } from "../../registo/registarOrcamento";
 import { espaco, letra, useTema } from "../../tema";
 import { formatadoresDaAnalise } from "../analise/formatadores";
 import AvisoGuardado from "./AvisoGuardado";
+import Texto from "../../componentes/Texto";
 
 export default function FolhaTeto({
   aberta,
@@ -191,17 +192,17 @@ export default function FolhaTeto({
                   gap: espaco.medio,
                 }}
               >
-                <Text style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: "700" }}>
+                <Texto style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: "700" }}>
                   Gastos que contam para este teto
-                </Text>
+                </Texto>
                 <Text style={{ color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
                   {exato(gastoDaLista)}
                 </Text>
               </View>
               {gastos.length === 0 ? (
-                <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                   Nada nesta categoria no mês exibido.
-                </Text>
+                </Texto>
               ) : (
                 gastos.map((t) => (
                   <View
@@ -250,12 +251,12 @@ export default function FolhaTeto({
             disabled={salvando}
           />
           {erro !== null ? (
-            <Text
+            <Texto
               accessibilityRole="alert"
               style={{ color: tema.vermelho, fontSize: letra.corpo, textAlign: "center" }}
             >
               {erro}
-            </Text>
+            </Texto>
           ) : null}
           <Botao
             variante="primario"

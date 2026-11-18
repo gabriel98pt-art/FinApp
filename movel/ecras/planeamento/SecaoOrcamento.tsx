@@ -37,6 +37,7 @@ import FolhaTeto from "./FolhaTeto";
 import FolhaTotal from "./FolhaTotal";
 import TextoDinheiro from "./TextoDinheiro";
 import Toque from "../../componentes/Toque";
+import Texto from "../../componentes/Texto";
 
 export default function SecaoOrcamento() {
   const tema = useTema();
@@ -116,7 +117,7 @@ export default function SecaoOrcamento() {
         }
       >
         {status.length === 0 ? (
-          <Text
+          <Texto
             style={{
               color: tema.textoSuave,
               fontSize: letra.corpo,
@@ -125,7 +126,7 @@ export default function SecaoOrcamento() {
             }}
           >
             {TEXTO_SEM_TETOS}
-          </Text>
+          </Texto>
         ) : (
           <View style={{ marginTop: espaco.pequeno }}>
             {status.map((s) => {
@@ -227,9 +228,11 @@ export default function SecaoOrcamento() {
                           paddingVertical: 2,
                         }}
                       >
-                        <Text style={{ color: selo.cor, fontSize: letra.micro, fontWeight: "700" }}>
+                        <Texto
+                          style={{ color: selo.cor, fontSize: letra.micro, fontWeight: "700" }}
+                        >
                           {linha.selo}
-                        </Text>
+                        </Texto>
                       </View>
                     )}
                   </View>

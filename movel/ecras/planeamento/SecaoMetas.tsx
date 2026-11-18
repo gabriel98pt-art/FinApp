@@ -49,6 +49,7 @@ import FolhaContribuir from "./FolhaContribuir";
 import FolhaFundo from "./FolhaFundo";
 import ResumoAnual from "./ResumoAnual";
 import TextoDinheiro from "./TextoDinheiro";
+import Texto from "../../componentes/Texto";
 
 /** A barra de progresso: terracota (é progresso rumo a uma meta, não alarme); verde só quando a
  *  meta foi atingida. */
@@ -153,7 +154,7 @@ export default function SecaoMetas() {
         },
       ]}
     >
-      <Text
+      <Texto
         style={{
           color: forte ? tema.texto : tema.textoSuave,
           fontSize: letra.corpo,
@@ -161,7 +162,7 @@ export default function SecaoMetas() {
         }}
       >
         {rotulo}
-      </Text>
+      </Texto>
       <TextoDinheiro
         montar={(f) => f(valor)}
         style={{ color: cor, fontSize: letra.corpo, fontWeight: forte ? "700" : "400", ...numeros }}
@@ -176,7 +177,7 @@ export default function SecaoMetas() {
 
       <View style={[estiloVidro(tema), { padding: 16, gap: 12 }]}>
         <View style={{ ...linhaAoLado, justifyContent: "space-between", gap: 10 }}>
-          <Text
+          <Texto
             accessibilityRole="header"
             style={{
               ...(letraGrande ? {} : { flex: 1 }),
@@ -187,7 +188,7 @@ export default function SecaoMetas() {
             }}
           >
             {tituloDaMeta(mes)}
-          </Text>
+          </Texto>
           <View
             accessible
             accessibilityLabel={selo.texto}
@@ -209,7 +210,7 @@ export default function SecaoMetas() {
                 })}
               </View>
             )}
-            <Text
+            <Texto
               style={{
                 color: selo.ok ? tema.verde : tema.vermelho,
                 fontSize: letra.micro,
@@ -217,7 +218,7 @@ export default function SecaoMetas() {
               }}
             >
               {selo.texto}
-            </Text>
+            </Texto>
           </View>
         </View>
         <View>
@@ -347,9 +348,9 @@ export default function SecaoMetas() {
                   </Text>
                 </View>
                 {p.atingido ? (
-                  <Text style={{ color: tema.verde, fontSize: letra.rotulo, fontWeight: "600" }}>
+                  <Texto style={{ color: tema.verde, fontSize: letra.rotulo, fontWeight: "600" }}>
                     Meta atingida!
-                  </Text>
+                  </Texto>
                 ) : (
                   <TextoDinheiro
                     montar={(fm) => textoEmFalta(p, fm)}

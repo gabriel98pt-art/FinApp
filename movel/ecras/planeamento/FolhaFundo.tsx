@@ -4,7 +4,7 @@
 // prazo» volta ao início. Um só primário, «Criar fundo». Quem valida e grava é
 // `registo/registarFundos.ts`.
 import { useEffect, useRef, useState } from "react";
-import { Keyboard, Pressable, Text, TextInput, View } from "react-native";
+import { Keyboard, Pressable, TextInput, View } from "react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import type { Cents } from "@partilhado/types";
@@ -18,6 +18,7 @@ import { criarFundoNativo } from "../../registo/registarFundos";
 import { MSG_SEM_SESSAO } from "../../registo/registarLancamento";
 import { alvo as alvoToque, espaco, letra, raio, useTema } from "../../tema";
 import AvisoGuardado from "./AvisoGuardado";
+import Texto from "../../componentes/Texto";
 
 export default function FolhaFundo({
   aberta,
@@ -118,7 +119,7 @@ export default function FolhaFundo({
             disabled={salvando}
           />
           <View style={{ gap: espaco.rotulo }}>
-            <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Nome</Text>
+            <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Nome</Texto>
             <TextInput
               accessibilityLabel="Nome"
               value={nome}
@@ -141,9 +142,9 @@ export default function FolhaFundo({
           </View>
           {prazo === "" ? (
             <View style={{ gap: espaco.rotulo }}>
-              <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+              <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                 Prazo (opcional)
-              </Text>
+              </Texto>
               <Botao
                 variante="neutro"
                 desativado={salvando}
@@ -162,12 +163,12 @@ export default function FolhaFundo({
             </View>
           )}
           {erro !== null ? (
-            <Text
+            <Texto
               accessibilityRole="alert"
               style={{ color: tema.vermelho, fontSize: letra.corpo, textAlign: "center" }}
             >
               {erro}
-            </Text>
+            </Texto>
           ) : null}
           <Botao
             variante="primario"
