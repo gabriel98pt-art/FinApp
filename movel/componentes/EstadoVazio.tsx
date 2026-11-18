@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
 import { espaco, letra, raio, useTema } from "../tema";
 import { estiloVidro } from "./base";
+import Texto from "./Texto";
 
 /** Estado vazio (porte de `EstadoVazio` em `src/components/Pagina.tsx`): ícone num quadrado
  *  suave, mensagem e, só quando o título não chega, uma linha de apoio. Sem cartão à volta,
@@ -50,7 +51,7 @@ export default function EstadoVazio({
       >
         <Icone size={26} strokeWidth={1.75} color={tema.textoSuave} />
       </View>
-      <Text
+      <Texto
         accessibilityRole="header"
         style={{
           color: tema.texto,
@@ -60,9 +61,9 @@ export default function EstadoVazio({
         }}
       >
         {mensagem}
-      </Text>
+      </Texto>
       {sub !== undefined && (
-        <Text
+        <Texto
           style={{
             color: tema.textoSuave,
             fontSize: letra.corpo,
@@ -71,7 +72,7 @@ export default function EstadoVazio({
           }}
         >
           {sub}
-        </Text>
+        </Texto>
       )}
       {acao ? <View style={{ marginTop: espaco.medio }}>{acao}</View> : null}
     </View>

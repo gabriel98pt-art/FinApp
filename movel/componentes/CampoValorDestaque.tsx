@@ -6,6 +6,7 @@ import { espaco, letra, raio, useTema } from "../tema";
 import { numeros } from "./base";
 import CampoMoeda from "./CampoMoeda";
 import { ESCALA_MAXIMA_NUMERO } from "./useLetraGrande";
+import Texto from "./Texto";
 
 const numeroGrande: TextStyle = {
   fontSize: letra.numero,
@@ -43,7 +44,7 @@ export default function CampoValorDestaque({
       onPress={() => entrada.current?.focus()}
       style={[estilos.campo, { backgroundColor: tema.superficie, borderRadius: raio.pequeno }]}
     >
-      <Text style={[estilos.rotulo, { color: tema.textoSuave }]}>{rotulo}</Text>
+      <Texto style={[estilos.rotulo, { color: tema.textoSuave }]}>{rotulo}</Texto>
       <View style={estilos.conjunto}>
         <View style={estilos.medida}>
           <Text

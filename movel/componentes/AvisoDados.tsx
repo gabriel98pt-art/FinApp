@@ -1,6 +1,7 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { CloudOff } from "lucide-react-native";
 import { espaco, letra, useTema } from "../tema";
+import Texto from "./Texto";
 
 /** Uma linha amarela, discreta, a dizer que um domínio não sincronizou (porte de
  *  `ErroSincronizacao compacto`). Os números continuam a valer: o que caiu foi a atualização. */
@@ -17,7 +18,7 @@ export default function AvisoDados({
       style={{ flexDirection: "row", alignItems: "center", gap: espaco.medio, paddingVertical: 8 }}
     >
       <CloudOff size={15} color={tema.amarelo} />
-      <Text style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}>{mensagem}</Text>
+      <Texto style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}>{mensagem}</Texto>
     </View>
   );
 }

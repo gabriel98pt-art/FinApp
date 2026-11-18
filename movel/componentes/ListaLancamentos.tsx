@@ -14,6 +14,7 @@ import IconeLinha from "./IconeLinha";
 import MenuAcoesItem from "./MenuAcoesItem";
 import { ESCALA_MAXIMA_CROMO, useLetraGrande } from "./useLetraGrande";
 import Toque from "./Toque";
+import Texto from "./Texto";
 
 /** Itens por «página». Mesmo valor da web (`DC_PGS`); aqui cada «Ver mais» acrescenta uma. */
 export const ITENS_POR_PAGINA = 15;
@@ -240,9 +241,9 @@ export default function ListaLancamentos({
       style={{ flexDirection: "row", alignItems: "center", gap: espaco.medio, paddingVertical: 8 }}
     >
       <CloudOff size={15} color={tema.amarelo} />
-      <Text style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}>
+      <Texto style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}>
         Não foi possível sincronizar. Os dados podem estar desatualizados.
-      </Text>
+      </Texto>
     </View>
   );
 
@@ -359,7 +360,7 @@ export default function ListaLancamentos({
               borderTopColor: tema.separador,
             }}
           >
-            <Text
+            <Texto
               style={{
                 flexShrink: 1,
                 color: tema.textoSuave,
@@ -368,7 +369,7 @@ export default function ListaLancamentos({
               }}
             >
               {rotuloTotal}
-            </Text>
+            </Texto>
             <Text
               style={{
                 color: tom === "verde" ? tema.verde : tema.texto,

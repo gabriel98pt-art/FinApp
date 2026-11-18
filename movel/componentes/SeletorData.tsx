@@ -16,6 +16,7 @@ import { alvo, espaco, letra, raio, useTema } from "../tema";
 import BottomSheet from "./BottomSheet";
 import { useLetraGrande } from "./useLetraGrande";
 import Toque from "./Toque";
+import Texto from "./Texto";
 
 /** Uma de 7 colunas. Um pouco abaixo de 100/7 %: com o valor exato, o arredondamento faz a
  *  7.ª célula não caber e a linha parte-se em 6. */
@@ -88,7 +89,7 @@ export default function SeletorData({
         }}
       >
         {icone && <CalendarDays size={18} color={ativo ? tema.sobreBotao : tema.textoSuave} />}
-        <Text
+        <Texto
           numberOfLines={letraGrande ? undefined : 1}
           style={{
             color: ativo ? tema.sobreBotao : tema.textoSuave,
@@ -97,14 +98,14 @@ export default function SeletorData({
           }}
         >
           {texto}
-        </Text>
+        </Texto>
       </Toque>
     );
   }
 
   return (
     <View style={{ gap: 6, minWidth: 0 }}>
-      <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{rotulo}</Text>
+      <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{rotulo}</Texto>
       <View
         style={{
           // Com letra muito grande os três atalhos ficam em coluna, com o texto inteiro.

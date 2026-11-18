@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { ArrowUpDown, Check } from "lucide-react-native";
 import { ORDENS, ROTULOS_ORDEM, type Ordem } from "@partilhado/utils/lancamentos/ordem";
 import { letra, raio, useTema } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
 import Toque from "./Toque";
+import Texto from "./Texto";
 
 /** Ordenação das listas de lançamentos (porte de `SeletorOrdem`): um botão redondo que abre a
  *  folha com as quatro opções, a atual marcada. Não persiste: sair do ecrã volta a «Mais recentes». */
@@ -54,7 +55,7 @@ export default function SeletorOrdem({
                   backgroundColor: ativa ? tema.superficie2 : "transparent",
                 }}
               >
-                <Text
+                <Texto
                   style={{
                     color: ativa ? tema.destaqueTexto : tema.texto,
                     fontSize: letra.titulo,
@@ -62,7 +63,7 @@ export default function SeletorOrdem({
                   }}
                 >
                   {ROTULOS_ORDEM[o]}
-                </Text>
+                </Texto>
                 {ativa && <Check size={16} color={tema.destaqueTexto} />}
               </Toque>
             );

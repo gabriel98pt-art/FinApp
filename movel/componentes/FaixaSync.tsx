@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { View, type StyleProp, type ViewStyle } from "react-native";
 import { CloudOff, Inbox } from "lucide-react-native";
 import { irPara } from "../navegacao/irPara";
 import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
@@ -8,6 +8,7 @@ import { espaco, letra, raio, useTema } from "../tema";
 import Botao from "./Botao";
 import { comOpacidade } from "./base";
 import { vibrarAviso } from "./vibrar";
+import Texto from "./Texto";
 
 /** A moldura amarela dos avisos: nunca vermelho, e não bloqueia nada. */
 function Aviso({ icone, children }: { icone: ReactNode; children: ReactNode }) {
@@ -61,11 +62,11 @@ export default function FaixaSync({ style }: { style?: StyleProp<ViewStyle> }) {
     <View style={[{ gap: espaco.medio }, style]}>
       {sincronizacao && (
         <Aviso icone={<CloudOff size={16} color={tema.amarelo} />}>
-          <Text style={texto}>
+          <Texto style={texto}>
             {estado === "erro"
               ? "Não foi possível sincronizar."
               : "Sem ligação. Os dados são os do último acesso."}
-          </Text>
+          </Texto>
           {estado === "erro" && (
             <Botao variante="neutro" tamanho="pequeno" aoTocar={tentarNovamente}>
               Tentar novamente
@@ -77,16 +78,16 @@ export default function FaixaSync({ style }: { style?: StyleProp<ViewStyle> }) {
         <Aviso icone={<Inbox size={16} color={tema.amarelo} />}>
           <View style={{ flex: 1, gap: 2 }}>
             {pendentes > 0 && (
-              <Text style={{ ...texto, flex: 0 }}>
+              <Texto style={{ ...texto, flex: 0 }}>
                 {pendentes === 1 ? "1 registo por enviar" : `${pendentes} registos por enviar`}
-              </Text>
+              </Texto>
             )}
             {recusados > 0 && (
-              <Text style={{ ...texto, flex: 0 }}>
+              <Texto style={{ ...texto, flex: 0 }}>
                 {recusados === 1
                   ? "1 registo recusado pelo servidor"
                   : `${recusados} registos recusados pelo servidor`}
-              </Text>
+              </Texto>
             )}
           </View>
           <Botao variante="neutro" tamanho="pequeno" aoTocar={() => irPara("caixa")}>

@@ -11,6 +11,7 @@ import { EsqueletoBloco, EsqueletoRegiao } from "./Esqueleto";
 import KpiCard, { corDoTom, VALOR_DISCRETO, type PropsKpi } from "./KpiCard";
 import { ESCALA_MAXIMA_NUMERO } from "./useLetraGrande";
 import Toque from "./Toque";
+import Texto from "./Texto";
 
 // Os tamanhos do número grande são os de `QuadroResumo.module.css` (fora da escala de 6 de
 // propósito): símbolo e centavos a 26, a parte inteira a 48 e, em ecrãs estreitos, a 12% da
@@ -73,7 +74,7 @@ export default function QuadroResumo({
           <Rect width={medida.largura} height={medida.altura} fill={`url(#${idGradiente})`} />
         </Svg>
       )}
-      <Text
+      <Texto
         accessibilityRole="header"
         style={{
           color: destaque ? tema.sobreDegrade : tema.textoSuave,
@@ -82,7 +83,7 @@ export default function QuadroResumo({
         }}
       >
         {rotulo}
-      </Text>
+      </Texto>
       {children}
     </View>
   );
@@ -109,7 +110,7 @@ export function ValorGrande({
 
   if (discreto) {
     return (
-      <Text
+      <Texto
         maxFontSizeMultiplier={ESCALA_MAXIMA_NUMERO}
         accessible
         accessibilityRole="image"
@@ -117,7 +118,7 @@ export function ValorGrande({
         style={{ marginTop: 6, color: corFinal, fontSize: inteiro, fontWeight: "600" }}
       >
         {VALOR_DISCRETO}
-      </Text>
+      </Texto>
     );
   }
   return (
@@ -310,9 +311,11 @@ export function Kpis({
                 borderTopColor: tema.separador,
               }}
             >
-              <Text style={{ color: tema.destaqueTexto, fontSize: letra.corpo, fontWeight: "600" }}>
+              <Texto
+                style={{ color: tema.destaqueTexto, fontSize: letra.corpo, fontWeight: "600" }}
+              >
                 {detalheAberto ? "Esconder detalhe" : "Ver detalhe"}
-              </Text>
+              </Texto>
               {detalheAberto ? (
                 <ChevronUp size={16} color={tema.destaqueTexto} />
               ) : (

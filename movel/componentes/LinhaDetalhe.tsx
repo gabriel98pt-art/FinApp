@@ -3,6 +3,7 @@ import { alvo, espaco, letra, peso, useTema } from "../tema";
 import { numeros } from "./base";
 import { VALOR_DISCRETO } from "./KpiCard";
 import { useLetraGrande } from "./useLetraGrande";
+import Texto from "./Texto";
 
 /** Uma linha «rótulo e valor» das folhas de detalhe: o rótulo suave à esquerda, o valor à direita,
  *  alvo de 44 e um fio por cima (menos na primeira). Para o leitor de ecrã é uma só frase; um valor
@@ -37,7 +38,7 @@ export default function LinhaDetalhe({
         borderTopColor: tema.separador,
       }}
     >
-      <Text
+      <Texto
         style={{
           ...(letraGrande ? {} : { flex: 1 }),
           color: tema.textoSuave,
@@ -45,7 +46,7 @@ export default function LinhaDetalhe({
         }}
       >
         {rotulo}
-      </Text>
+      </Texto>
       <Text
         style={{
           color: cor ?? tema.texto,

@@ -4,6 +4,7 @@ import { alvo, espaco, letra, useTema, type Tema } from "../tema";
 import { numeros } from "./base";
 import { useLetraGrande } from "./useLetraGrande";
 import Toque from "./Toque";
+import Texto from "./Texto";
 
 export type { TomKpi };
 
@@ -58,7 +59,7 @@ export default function KpiCard({
   const conteudo = (
     <>
       <View style={letraGrande ? { gap: 2 } : { flex: 1, gap: 2 }}>
-        <Text
+        <Texto
           // Letra muito grande: uma só linha que encolhe até 60%, em vez de partir uma palavra
           // comprida a meio («Abastecimento / s»).
           numberOfLines={letraGrande ? 1 : undefined}
@@ -67,7 +68,7 @@ export default function KpiCard({
           style={{ color: tema.texto, fontSize: letra.corpo }}
         >
           {rotulo}
-        </Text>
+        </Texto>
         {sub ? (
           <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}>
             {discreto ? VALOR_DISCRETO : sub}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useAcessorioConcluir } from "./AcessorioConcluir";
-import { Alert, Keyboard, Pressable, Text, TextInput, View } from "react-native";
+import { Alert, Keyboard, Pressable, TextInput, View } from "react-native";
 import { CloudUpload } from "lucide-react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -46,6 +46,8 @@ import SeletorCategoria from "./SeletorCategoria";
 import SeletorData from "./SeletorData";
 import { useLetraGrande } from "./useLetraGrande";
 import { vibrarSucesso } from "./vibrar";
+import Texto from "./Texto";
+import { adaptarAoIdioma } from "../idioma/idioma";
 
 /** O `Seletor` traz `flex: 1` (feito para estar lado a lado numa linha). Solto numa coluna, esticava
  *  e abria espaços vazios que mudavam com o teclado; esta caixa dá-lhe a altura do que tem dentro. */
@@ -359,9 +361,9 @@ export default function RegistoRapido({
       aoVoltar();
       return;
     }
-    Alert.alert("Descartar alterações?", undefined, [
-      { text: "Continuar a editar", style: "cancel" },
-      { text: "Descartar", style: "destructive", onPress: aoVoltar },
+    Alert.alert(adaptarAoIdioma("Descartar alterações?"), undefined, [
+      { text: adaptarAoIdioma("Continuar a editar"), style: "cancel" },
+      { text: adaptarAoIdioma("Descartar"), style: "destructive", onPress: aoVoltar },
     ]);
   }
 
@@ -561,6 +563,7 @@ export default function RegistoRapido({
             ? "Editar lançamento"
             : TITULOS[tipoAtual]
       }
+      tituloFixo
       aoVoltar={comVoltar && !salvando && !guardadoNoTelemovel ? voltar : undefined}
       rotuloVoltar="Voltar ao menu"
       aoFicarFechada={aoFicarFechada}
@@ -572,7 +575,7 @@ export default function RegistoRapido({
       {guardadoNoTelemovel ? (
         <View style={{ gap: espaco.margem, paddingVertical: espaco.secao, alignItems: "center" }}>
           <CloudUpload size={32} color={tema.destaqueTexto} />
-          <Text
+          <Texto
             accessibilityRole="alert"
             style={{
               color: tema.texto,
@@ -582,7 +585,7 @@ export default function RegistoRapido({
             }}
           >
             {MSG_PENDENTE}
-          </Text>
+          </Texto>
           <View style={{ alignSelf: "stretch" }}>
             <Botao variante="primario" tamanho="grande" aoTocar={aoFechar}>
               Concluir
@@ -678,9 +681,9 @@ export default function RegistoRapido({
             />
             {ehCarga ? (
               <View style={{ gap: espaco.rotulo }}>
-                <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                   Recarga da frota
-                </Text>
+                </Texto>
                 <Segmentado
                   rotulo="Recarga da frota"
                   estilo="pilulas"
@@ -692,7 +695,7 @@ export default function RegistoRapido({
             ) : null}
             {!ehCarga ? (
               <View style={{ gap: espaco.rotulo }}>
-                <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Descrição</Text>
+                <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Descrição</Texto>
                 <TextInput
                   accessibilityLabel="Descrição"
                   value={descricao}
@@ -706,9 +709,9 @@ export default function RegistoRapido({
               </View>
             ) : (
               <View style={{ gap: espaco.rotulo }}>
-                <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                   {eletrico ? "kWh" : "Litros"}
-                </Text>
+                </Texto>
                 <TextInput
                   accessibilityLabel={eletrico ? "kWh" : "Litros"}
                   value={quantidade}
@@ -780,9 +783,9 @@ export default function RegistoRapido({
                 ) : null}
               </View>
               {reembolsoAtivo && conta === "" && cartaoEl ? (
-                <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                   Um reembolso não usa cartão.
-                </Text>
+                </Texto>
               ) : null}
               {reembolsoAtivo ? (
                 <Fixo>
@@ -804,9 +807,9 @@ export default function RegistoRapido({
               {parceladaAtiva ? (
                 <View style={{ gap: espaco.margem }}>
                   <View style={{ gap: espaco.rotulo }}>
-                    <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                    <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                       Como sabe o valor
-                    </Text>
+                    </Texto>
                     <Segmentado
                       rotulo="Como sabe o valor"
                       estilo="pilulas"
@@ -816,9 +819,9 @@ export default function RegistoRapido({
                     />
                   </View>
                   <View style={{ gap: espaco.rotulo }}>
-                    <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                    <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                       Nº de parcelas
-                    </Text>
+                    </Texto>
                     <Segmentado
                       rotulo="Nº de parcelas"
                       estilo="pilulas"
@@ -838,9 +841,9 @@ export default function RegistoRapido({
                     />
                   </Fixo>
                   <View style={{ gap: espaco.rotulo }}>
-                    <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                    <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                       Dia do vencimento (opcional)
-                    </Text>
+                    </Texto>
                     <TextInput
                       accessibilityLabel="Dia do vencimento (opcional)"
                       value={diaVencimento}
@@ -856,9 +859,9 @@ export default function RegistoRapido({
                     {acessorio}
                   </View>
                   <View style={{ gap: espaco.rotulo }}>
-                    <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                    <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                       Débito direto — entra na fatura do cartão
-                    </Text>
+                    </Texto>
                     <Segmentado
                       rotulo="Débito direto"
                       estilo="pilulas"
@@ -882,7 +885,7 @@ export default function RegistoRapido({
             </View>
           ) : null}
           {erro !== null ? (
-            <Text
+            <Texto
               accessibilityRole="alert"
               style={{
                 color: tema.vermelho,
@@ -891,7 +894,7 @@ export default function RegistoRapido({
               }}
             >
               {erro}
-            </Text>
+            </Texto>
           ) : null}
           <Botao
             variante="primario"

@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { Car, ChevronRight, TrendingDown, TrendingUp, type LucideIcon } from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { corDaCategoriaVisual } from "@partilhado/utils/interface/categoriaVisual";
@@ -7,6 +7,7 @@ import { comOpacidade } from "./base";
 import BottomSheet from "./BottomSheet";
 import type { TipoFolha } from "./RegistoRapido";
 import Toque from "./Toque";
+import Texto from "./Texto";
 
 const OPCOES: {
   categoria: "Despesa" | "Receita" | "Veículo";
@@ -100,10 +101,10 @@ export default function MenuRegisto({
                 <Icone size={20} color={cor} />
               </View>
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "600" }}>
+                <Texto style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "600" }}>
                   {titulo}
-                </Text>
-                <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{subtitulo}</Text>
+                </Texto>
+                <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{subtitulo}</Texto>
               </View>
               <ChevronRight size={18} color={tema.textoSuave} />
             </Toque>

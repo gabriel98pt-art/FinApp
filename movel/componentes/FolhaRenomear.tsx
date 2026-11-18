@@ -9,13 +9,14 @@
 // Usa o `useGravacaoDaFolha` do Veículo (um só pedido por toque, a «geração» de cada abertura e os
 // desfechos); se a P9 a usar noutro sítio, esse hook sobe para uma pasta comum.
 import { useState } from "react";
-import { Keyboard, Pressable, Text } from "react-native";
+import { Keyboard, Pressable } from "react-native";
 import { useGravacaoDaFolha } from "./useGravacaoDaFolha";
 import CampoTexto from "./CampoTexto";
 import type { ResultadoRegisto } from "../registo/registarLancamento";
 import { espaco, letra, useTema } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
+import Texto from "./Texto";
 
 export default function FolhaRenomear({
   aberta,
@@ -75,14 +76,14 @@ export default function FolhaRenomear({
           editable={!salvando}
           maxLength={60}
         />
-        <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{aviso}</Text>
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{aviso}</Texto>
         {erro !== null ? (
-          <Text
+          <Texto
             accessibilityRole="alert"
             style={{ color: tema.vermelho, fontSize: letra.corpo, textAlign: "center" }}
           >
             {erro}
-          </Text>
+          </Texto>
         ) : null}
         <Botao
           variante="primario"

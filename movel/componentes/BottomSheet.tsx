@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Pressable, ScrollView, View } from "react-native";
 import { Screen, ScreenStack, ScreenStackItem } from "react-native-screens";
 import { ArrowLeft } from "lucide-react-native";
 import { alvo, espaco, letra, raio, useTema } from "../tema";
+import { adaptarAoIdioma } from "../idioma/idioma";
 import { registarFolhaAberta } from "./folhasAbertas";
+import Texto from "./Texto";
 
 /** Se o sistema não avisar que a saída acabou (`onFinishTransitioning`), a folha dá-se por fechada
  *  passado este tempo. A saída do iOS dura menos de meio segundo; sem esta rede, um aviso perdido
@@ -29,6 +31,7 @@ export default function BottomSheet({
   titulo,
   children,
   aoVoltar,
+  tituloFixo = false,
   rotuloVoltar = "Voltar",
   tamanho = "conteudo",
   temAlteracoes = false,
@@ -37,6 +40,9 @@ export default function BottomSheet({
   aberta: boolean;
   aoFechar: () => void;
   titulo: string;
+  /** O título é texto fixo da app (adapta-se ao idioma). Sem isto fica como veio: muitos títulos
+   *  levam o nome de uma conta, categoria ou descrição, que nunca se adapta. */
+  tituloFixo?: boolean;
   children: ReactNode;
   aoVoltar?: () => void;
   /** Nome acessível da seta de `aoVoltar` (diz para onde volta). */
@@ -75,9 +81,9 @@ export default function BottomSheet({
 
   // Soltar o arrasto com alterações por gravar: a folha volta e pergunta.
   const pedirDescarte = useCallback(() => {
-    Alert.alert("Descartar alterações?", undefined, [
-      { text: "Continuar a editar", style: "cancel" },
-      { text: "Descartar", style: "destructive", onPress: aoFechar },
+    Alert.alert(adaptarAoIdioma("Descartar alterações?"), undefined, [
+      { text: adaptarAoIdioma("Continuar a editar"), style: "cancel" },
+      { text: adaptarAoIdioma("Descartar"), style: "destructive", onPress: aoFechar },
     ]);
   }, [aoFechar]);
 
@@ -97,7 +103,8 @@ export default function BottomSheet({
 
   const cabecalho = (
     <View style={{ minHeight: alvo, justifyContent: "center", paddingTop: espaco.medio }}>
-      <Text
+      <Texto
+        literal={!tituloFixo}
         accessibilityRole="header"
         style={{
           color: tema.texto,
@@ -108,7 +115,7 @@ export default function BottomSheet({
         }}
       >
         {titulo}
-      </Text>
+      </Texto>
       {aoVoltar ? (
         <Pressable
           onPress={aoVoltar}

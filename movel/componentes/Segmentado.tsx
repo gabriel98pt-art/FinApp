@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { ScrollView, Text, View, type LayoutRectangle } from "react-native";
+import { ScrollView, View, type LayoutRectangle } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { alvo, letra, mola, raio, useTema } from "../tema";
 import { useReduzirMovimento } from "./base";
 import { useLetraGrande } from "./useLetraGrande";
 import { vibrarSelecao } from "./vibrar";
 import Toque from "./Toque";
+import Texto from "./Texto";
 
 /** A aba desenha 30 de altura; o resto do alvo de 44 é folga de toque, para cima e para baixo. */
 const ALTURA_ABA = 30;
@@ -121,7 +122,7 @@ export default function Segmentado<T extends string>({
           ...(abas && ativa && !deslizar ? tema.sombraCartao : {}),
         }}
       >
-        <Text
+        <Texto
           numberOfLines={letraGrande ? undefined : 1}
           style={{
             fontSize: letra.rotulo,
@@ -130,7 +131,7 @@ export default function Segmentado<T extends string>({
           }}
         >
           {o.rotulo}
-        </Text>
+        </Texto>
       </Toque>
     );
   });

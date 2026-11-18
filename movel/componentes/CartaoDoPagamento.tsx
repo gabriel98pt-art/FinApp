@@ -14,6 +14,7 @@ import { espaco, letra, useTema } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
 import Seletor from "./Seletor";
+import Texto from "./Texto";
 
 export const MSG_PAGAMENTO_JA_NAO_EXISTE = "Este lançamento já não existe.";
 
@@ -109,12 +110,12 @@ export default function CartaoDoPagamento({
             desativado={salvando}
           />
           {erro !== null && (
-            <Text
+            <Texto
               accessibilityRole="alert"
               style={{ color: tema.vermelho, fontSize: letra.corpo, textAlign: "center" }}
             >
               {erro}
-            </Text>
+            </Texto>
           )}
           <Botao
             variante="primario"

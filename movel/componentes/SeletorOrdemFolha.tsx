@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { ArrowDown, ArrowUp, ArrowUpDown, Check } from "lucide-react-native";
 import type { LinhaOrdem } from "@partilhado/utils/lancamentos/ordem";
 import { alvo, espaco, letra, raio, useTema } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
 import Toque from "./Toque";
+import Texto from "./Texto";
 
 /** Nome da ordem atual, para o botão. Num par diz também para que lado está. */
 export function rotuloDaOrdem<T extends string>(linhas: LinhaOrdem<T>[], valor: T): string {
@@ -82,7 +83,7 @@ export default function SeletorOrdemFolha<T extends string>({
                   onPress={() => escolher(linha.valor)}
                   style={estiloLinha(ativa)}
                 >
-                  <Text style={estiloTexto(ativa)}>{linha.rotulo}</Text>
+                  <Texto style={estiloTexto(ativa)}>{linha.rotulo}</Texto>
                   {ativa && <Check size={16} color={tema.destaqueTexto} />}
                 </Toque>
               );
@@ -106,7 +107,7 @@ export default function SeletorOrdemFolha<T extends string>({
                 onPress={() => escolher(valor === linha.desc ? linha.asc : linha.desc)}
                 style={estiloLinha(ativa)}
               >
-                <Text style={estiloTexto(ativa)}>{linha.rotulo}</Text>
+                <Texto style={estiloTexto(ativa)}>{linha.rotulo}</Texto>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.medio }}>
                   <Seta size={16} color={ativa ? tema.destaqueTexto : tema.textoSuave} />
                   {ativa && <Check size={16} color={tema.destaqueTexto} />}

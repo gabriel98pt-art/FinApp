@@ -5,7 +5,7 @@
 // destino. «Mais» abre uma folha com o resto das abas, menos Veículo e TVDE se o módulo estiver
 // desligado. O «+» abre o menu do registo (Despesa, Receita e, com o módulo ligado, Veículo) e depois a folha `RegistoRapido`.
 import { useRef, useState, type ComponentProps } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import type { Tabs } from "expo-router";
 import { MoreHorizontal, Plus } from "lucide-react-native";
 import Animated, { useAnimatedStyle, withSpring } from "react-native-reanimated";
@@ -31,6 +31,7 @@ import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 import MenuRegisto from "./MenuRegisto";
 import RegistoRapido, { type TipoFolha } from "./RegistoRapido";
 import Toque from "./Toque";
+import Texto from "./Texto";
 
 type PropsBarra = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
 
@@ -147,7 +148,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
     return (
       <>
         <Icone size={20} color={cor} />
-        <Text
+        <Texto
           numberOfLines={1}
           adjustsFontSizeToFit
           maxFontSizeMultiplier={ESCALA_MAXIMA_CROMO}
@@ -155,7 +156,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
           style={{ color: cor, fontSize: letra.micro, fontWeight: "600" }}
         >
           {nome}
-        </Text>
+        </Texto>
       </>
     );
   };
@@ -214,7 +215,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
                 ]}
               >
                 <a.Icone size={18} color={selecionado ? tema.destaqueTexto : tema.texto} />
-                <Text
+                <Texto
                   style={{
                     color: selecionado ? tema.destaqueTexto : tema.texto,
                     fontSize: letra.titulo,
@@ -222,7 +223,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
                   }}
                 >
                   {a.titulo}
-                </Text>
+                </Texto>
               </Toque>
             );
           })}
