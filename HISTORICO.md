@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 18/11/2026 (app nativa: Português do Brasil, segunda fase)
+
+- Com o idioma em Português (Brasil), todos os textos fixos da app passam para o Brasil: títulos, rótulos, avisos, estados vazios, mensagens de erro, nomes lidos pelo leitor de ecrã, folhas e a pergunta «Descartar alterações?». Exemplos: Registo rápido vira Registro rápido, Definições vira Configurações, Eliminar vira Excluir.
+- O que a pessoa escreveu nunca muda: descrições, notas, categorias, contas, cartões, bancos e linhas importadas ficam exatamente como foram escritos, mesmo com palavras como «Registo civil» ou «Telemóvel».
+- Mais palavras no adaptador (registe, guarde, aceda, utilize, sítio, quilómetros, câmara e outras). Novos testes percorrem os ecrãs principais em Português (Brasil) e falham se sobrar texto de Portugal, e provam que os dados da pessoa saem intactos. Em Português (Portugal) nada muda. Só se vê bem no iPhone, ecrã a ecrã.
+
 ## 18/11/2026 (app nativa: Português do Brasil, primeira fase)
 
 - Em Definições há agora uma linha Idioma: Automático, Português (Portugal) ou Português (Brasil). A escolha fica só no telemóvel e muda a app na hora. No Automático só passa para o Brasil se o iPhone estiver em português do Brasil.
