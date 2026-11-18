@@ -8,6 +8,7 @@ import { numeros } from "../../componentes/base";
 import { VALOR_DISCRETO } from "../../componentes/KpiCard";
 import { espaco, letra, raio, useTema } from "../../tema";
 import SecaoInicio, { FioDeLinha } from "./SecaoInicio";
+import Texto from "../../componentes/Texto";
 
 const ICONE: Record<TipoVencimento, LucideIcon> = {
   fixa: Repeat,
@@ -45,12 +46,12 @@ export default function APagarEsteMes({
       verTodos="Ver todos"
       aoVerTodos={aoVerTodos}
       resumo={
-        <Text style={{ marginTop: 2, color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
+        <Texto style={{ marginTop: 2, color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
           <Text style={{ color: tema.texto, fontWeight: "600" }}>
             {discreto ? VALOR_DISCRETO : formatMoney(total, moeda)}
           </Text>
           {` em ${n} ${n === 1 ? "pagamento" : "pagamentos"}`}
-        </Text>
+        </Texto>
       }
     >
       {vencimentos.slice(0, QUANTOS_A_PAGAR).map((v, i) => {

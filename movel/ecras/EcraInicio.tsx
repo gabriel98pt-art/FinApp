@@ -3,7 +3,6 @@
 // `src/utils` (nada de cálculo aqui). No fim, «Perguntar ao Copiloto» abre a folha do Copiloto local
 // (P7e); a conversa vive aqui, por isso sobrevive a fechar a folha e morre ao sair da conta.
 import { useMemo, useState } from "react";
-import { Text } from "react-native";
 import { useDadosFatura } from "@partilhado/hooks/useDadosFatura";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import {
@@ -35,6 +34,7 @@ import OndeFoiODinheiro from "./inicio/OndeFoiODinheiro";
 import PerguntarAoCopiloto from "./inicio/PerguntarAoCopiloto";
 import ResultadoDoMes from "./inicio/ResultadoDoMes";
 import UltimosMovimentos, { QUANTOS_MOVIMENTOS } from "./inicio/UltimosMovimentos";
+import Texto from "../componentes/Texto";
 
 export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
   const tema = useTema();
@@ -97,9 +97,9 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
     <Pagina titulo="Início" tituloVisivel={false} style={{ paddingBottom: recuo }}>
       {erroDados && <AvisoDados mensagem="Alguns dados não sincronizaram" />}
       {resumo.receitas === 0 && resumo.despesas === 0 && !erroDados && (
-        <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
           Ainda não registou nada neste mês.
-        </Text>
+        </Texto>
       )}
       <AvisoOrcamento status={status} aoAbrir={() => irPara("planeamento")} />
       <ResultadoDoMes

@@ -7,6 +7,7 @@ import QuadroResumo, { NotaDoQuadro, ValorGrande } from "../../componentes/Quadr
 import { VALOR_DISCRETO } from "../../componentes/KpiCard";
 import { espaco, letra, raio, useTema } from "../../tema";
 import Toque from "../../componentes/Toque";
+import Texto from "../../componentes/Texto";
 
 /** Quadro de destaque do Início (porte de `components/ResultadoDoMes.tsx`): o resultado do mês
  *  (receitas menos despesas, em fluxo de caixa; os totais chegam prontos), a proporção entre o que
@@ -56,7 +57,7 @@ export default function ResultadoDoMes({
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
         <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: cor }} />
-        <Text style={{ color: tema.sobreDegrade, fontSize: letra.rotulo }}>{rotulo}</Text>
+        <Texto style={{ color: tema.sobreDegrade, fontSize: letra.rotulo }}>{rotulo}</Texto>
       </View>
       <Text
         style={{

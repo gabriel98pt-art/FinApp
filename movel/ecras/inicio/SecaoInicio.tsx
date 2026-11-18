@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { ChevronRight } from "lucide-react-native";
 import Botao from "../../componentes/Botao";
 import { estiloVidro } from "../../componentes/base";
 import { espaco, letra, useTema } from "../../tema";
+import Texto from "../../componentes/Texto";
 
 /** Base comum das secções do Início (A pagar, Categorias, Últimos movimentos), porte de
  *  `InicioSecoes.module.css`: um cartão de vidro com título, um «Ver todos» fantasma opcional e as
@@ -44,7 +45,7 @@ export default function SecaoInicio({
           minHeight: 32,
         }}
       >
-        <Text
+        <Texto
           accessibilityRole="header"
           style={{
             color: tema.texto,
@@ -54,12 +55,12 @@ export default function SecaoInicio({
           }}
         >
           {titulo}
-        </Text>
+        </Texto>
         {verTodos && aoVerTodos ? (
           <Botao variante="fantasma" tamanho="pequeno" aoTocar={aoVerTodos}>
-            <Text style={{ color: tema.destaqueTexto, fontSize: letra.corpo, fontWeight: "600" }}>
+            <Texto style={{ color: tema.destaqueTexto, fontSize: letra.corpo, fontWeight: "600" }}>
               {verTodos}
-            </Text>
+            </Texto>
             <ChevronRight size={15} color={tema.destaqueTexto} />
           </Botao>
         ) : null}

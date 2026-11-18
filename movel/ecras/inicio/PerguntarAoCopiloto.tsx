@@ -1,7 +1,7 @@
-import { Text } from "react-native";
 import { ChevronRight, Sparkles } from "lucide-react-native";
 import { alvo, letra, raio, useTema } from "../../tema";
 import Toque from "../../componentes/Toque";
+import Texto from "../../componentes/Texto";
 
 /** A linha no fim do Início que abre o Copiloto (porte do botão «Perguntar ao Copiloto» de
  *  `pages/Inicio.tsx`): ícone, texto e seta, sem cartão. */
@@ -23,9 +23,9 @@ export default function PerguntarAoCopiloto({ aoAbrir }: { aoAbrir: () => void }
       }}
     >
       <Sparkles size={18} strokeWidth={1.75} color={tema.destaqueTexto} />
-      <Text style={{ flex: 1, color: tema.texto, fontSize: letra.titulo, fontWeight: "500" }}>
+      <Texto style={{ flex: 1, color: tema.texto, fontSize: letra.titulo, fontWeight: "500" }}>
         Perguntar ao Copiloto
-      </Text>
+      </Texto>
       <ChevronRight size={15} strokeWidth={2} color={tema.textoSuave} />
     </Toque>
   );

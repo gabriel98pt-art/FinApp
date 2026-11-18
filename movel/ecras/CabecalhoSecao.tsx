@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { ESCALA_MAXIMA_CROMO, useLetraGrande } from "../componentes/useLetraGrande";
 import { espaco, letra, useTema } from "../tema";
+import Texto from "../componentes/Texto";
 
 /** Título de uma secção de lista e, à direita, o que mexe nela (a ordem). Porte de
  *  `styles/secoes.module.css` `.cabecalho` + `.tituloSecao`. */
@@ -26,7 +27,7 @@ export default function CabecalhoSecao({
         minHeight: 32,
       }}
     >
-      <Text
+      <Texto
         accessibilityRole="header"
         maxFontSizeMultiplier={ESCALA_MAXIMA_CROMO}
         style={{
@@ -38,7 +39,7 @@ export default function CabecalhoSecao({
         }}
       >
         {titulo}
-      </Text>
+      </Texto>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>{children}</View>
     </View>
   );

@@ -37,6 +37,7 @@ import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento"
 import { espaco, letra, raio, useTema } from "../tema";
 import CabecalhoSecao from "./CabecalhoSecao";
 import { kpiContraMesAnterior, kpiMedia } from "./textosKpi";
+import Texto from "../componentes/Texto";
 
 type Aba = "correntes" | "fixas";
 const ABAS = [
@@ -319,7 +320,7 @@ export default function EcraDespesas({
                         backgroundColor: paga ? tema.suaveVerde : tema.suaveAmarelo,
                       }}
                     >
-                      <Text
+                      <Texto
                         style={{
                           fontSize: letra.micro,
                           fontWeight: "700",
@@ -327,7 +328,7 @@ export default function EcraDespesas({
                         }}
                       >
                         {paga ? "✓ Pago" : "◷ A pagar"}
-                      </Text>
+                      </Texto>
                     </View>
                   </View>
                 );

@@ -4,7 +4,7 @@
 // ainda ter de abrir o grupo seria um passo a mais. As linhas só mudam de grupo quando a pessoa
 // acaba de mexer nelas (`statusDe` pode vir «congelado»; ver `EcraImportar`).
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { ChevronDown, ChevronRight } from "lucide-react-native";
 import {
   GRUPOS,
@@ -21,6 +21,7 @@ import { ITENS_POR_PAGINA, itensVisiveis } from "../componentes/ListaLancamentos
 import { alvo, espaco, letra, useTema } from "../tema";
 import LinhaDoExtrato from "./LinhaDoExtrato";
 import Toque from "../componentes/Toque";
+import Texto from "../componentes/Texto";
 
 export default function ListaDoExtrato({
   linhas,
@@ -65,9 +66,9 @@ export default function ListaDoExtrato({
 
   if (grupos.length === 0) {
     return (
-      <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+      <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
         Nenhuma linha neste filtro.
-      </Text>
+      </Texto>
     );
   }
 
@@ -93,12 +94,12 @@ export default function ListaDoExtrato({
               }}
             >
               <Seta size={16} color={tema.textoSuave} />
-              <Text style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "600" }}>
+              <Texto style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "600" }}>
                 {g.rotulo}
-              </Text>
-              <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+              </Texto>
+              <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                 {plural(g.linhas.length, "linha", "linhas")}
-              </Text>
+              </Texto>
             </Toque>
             {aberto ? (
               <>
