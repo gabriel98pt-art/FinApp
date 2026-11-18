@@ -16,7 +16,7 @@ Escrito a partir do código das fases P0, P1, P2, P2b, P3, P4a, P4b, P4c, P4d, P
 
 ## Variantes (`APP_VARIANT`)
 
-- `development` (omissão): «FinApp Dev», `com.gabriel98pt.finapp.dev`, esquema `finapp-dev`, ícone com faixa âmbar (`assets/icon-dev.png`, gerado por `node scripts/gerar-icone-dev.mjs`). Convive no iPhone com a Capacitor (`com.gabriel98pt.finapp`).
+- `development` (omissão): «FinApp Dev», `com.gabriel98pt.finapp.dev`, esquema `finapp-dev`, ícone com faixa âmbar (`assets/icon-dev.png`, gerado por `node scripts/gerar-icone-dev.mjs` a partir de `assets/icon.png`; ambos são o ícone antigo da Capacitor, o anel de 3 arcos com a folha; sem ícone adaptativo nem splash próprios). Convive no iPhone com a Capacitor (`com.gabriel98pt.finapp`).
 - `production`: «FinApp», `com.gabriel98pt.finapp`, esquema `finapp`. Só para a troca final (P15).
 - A equipa de assinatura vem de `APPLE_TEAM_ID` e nunca entra no repositório.
 

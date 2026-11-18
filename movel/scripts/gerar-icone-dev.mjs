@@ -62,7 +62,7 @@ for (let y = 0; y < altura; y++) {
   }
 }
 
-for (let y = Math.floor(altura * 0.78); y < altura; y++) {
+for (let y = Math.floor(altura * 0.8); y < altura; y++) {
   for (let x = 0; x < largura; x++) px.set([0xff, 0xb0, 0x20], y * linha + x * bpp);
 }
 

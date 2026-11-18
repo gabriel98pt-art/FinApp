@@ -9,6 +9,10 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 18/11/2026 (app nativa: volta o ícone antigo)
+
+- A app nativa passa a usar o ícone antigo da FinApp (anel de três arcos laranja, azul e verde com uma folha ao centro, sobre fundo azul-escuro). A variante Dev tem o mesmo ícone com a faixa âmbar em baixo, agora um pouco mais baixa para não tapar o anel. A parte nativa foi regenerada; para ver o ícone novo no iPhone é preciso reinstalar a app.
+
 ## 18/11/2026 (app nativa: barra de abas com mais corpo)
 
 - A barra de abas ficava «seca»: ganhou uma sombra mais firme em duas camadas, uma linha fina por fora e um brilho de vidro no topo; o «+» fica pousado, com sombra na cor de destaque escolhida, e a pílula da aba ativa tem um contorno fino. Fundo, margem e altura iguais. Só se vê bem no iPhone.
