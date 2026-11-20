@@ -136,10 +136,10 @@ function LinhaDaLista({
   const letraGrande = useLetraGrande();
   const credito = linha.tipo === "credit";
   const sub = credito
-    ? `Fatura${linha.diaFecho ? ` · fecha dia ${linha.diaFecho}` : ""}${linha.diaVencimento ? ` · vence dia ${linha.diaVencimento}` : ""}`
+    ? `${linha.listaNaSeguinte ? "Próxima fatura" : "Fatura"}${linha.diaFecho ? ` · fecha dia ${linha.diaFecho}` : ""}${linha.diaVencimento ? ` · vence dia ${linha.diaVencimento}` : ""}`
     : "Saldo de hoje";
   const valor = discreto ? VALOR_DISCRETO : formatMoney(linha.valor, moeda);
-  const estado = linha.estado === "Pago" ? "pago" : "a pagar";
+  const estado = linha.estadoNaLista === "Pago" ? "pago" : "a pagar";
   const Icone = credito ? CreditCard : Landmark;
   return (
     <Toque

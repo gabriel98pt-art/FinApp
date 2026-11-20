@@ -37,6 +37,11 @@ export interface LinhaCartao {
   estado: EstadoFatura | null;
   /** O número da lista: o que falta pagar (crédito) ou o saldo de hoje (débito). */
   valor: Cents;
+  /** A lista mostra a fatura do mês seguinte porque a do mês de hoje já está paga por inteiro.
+   *  Só avança um mês e só quando o mês mostrado é o de hoje: nunca salta para daqui a 2 meses. */
+  listaNaSeguinte: boolean;
+  /** O selo da fatura que a lista mostra (a do mês, ou a seguinte quando `listaNaSeguinte`). */
+  estadoNaLista: EstadoFatura | null;
   diaFecho: number | null;
   diaVencimento: number | null;
   /** A data em que a fatura do mês vence. Só com dia de vencimento configurado e com valor por
@@ -78,6 +83,9 @@ export function linhasDosCartoes(p: {
             cfg.diaVencimentoFatura,
           )[0]?.dia ?? null)
         : null;
+    const listaNaSeguinte =
+      !!fatura && !!faturaSeguinte && mes === mesDe(hoje) && estadoDaFatura(fatura) === "Pago";
+    const naLista = listaNaSeguinte ? faturaSeguinte : fatura;
     return {
       id: r.conta,
       nome: nomeAtualDoMetodo(cfg, r.conta),
@@ -86,7 +94,9 @@ export function linhasDosCartoes(p: {
       faturaSeguinte,
       seguinteEmFormacao: mes >= mesDe(hoje),
       estado: fatura ? estadoDaFatura(fatura) : null,
-      valor: fatura ? fatura.restante : r.saldoAtual,
+      estadoNaLista: naLista ? estadoDaFatura(naLista) : null,
+      valor: naLista ? naLista.restante : r.saldoAtual,
+      listaNaSeguinte,
       diaFecho: cfg.diaFechamentoFatura?.[r.conta] || null,
       diaVencimento,
       vencimentoDoMes,

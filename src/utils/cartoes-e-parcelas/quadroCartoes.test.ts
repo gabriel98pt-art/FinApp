@@ -130,7 +130,29 @@ describe("linhasDosCartoes: a conta fixa de casosCartoes, mês a mês", () => {
       ],
     });
     expect([l.fatura?.devido, l.fatura?.pago, l.fatura?.restante]).toEqual([8000, 10500, 0]);
-    expect([l.estado, l.valor]).toEqual(["Pago", 0]);
+    // A fatura de julho (o mês de hoje) está paga: a lista passa à de agosto, e só a de agosto.
+    expect(l.estado).toBe("Pago");
+    expect(l.listaNaSeguinte).toBe(true);
+    expect(l.valor).toBe(l.faturaSeguinte?.restante);
+    expect(l.estadoNaLista).not.toBe("Pago");
+  });
+
+  test("fatura paga de um mês que não é o de hoje: a lista não avança", () => {
+    const l = linhasDosCartoes({
+      cfg: {
+        ...cfgCartoes,
+        faturasPagas: {
+          "Amex C": {
+            "2026-06": { pagamentos: [{ id: "a", data: "2026-06-05", valor: 99999999 }] },
+          },
+        } as never,
+      },
+      dados,
+      dadosContas,
+      mes: "2026-06",
+      hoje: HOJE_CARTOES,
+    }).find((x) => x.id === "Amex C")!;
+    expect(l.listaNaSeguinte).toBe(false);
   });
 
   test("devido negativo: A pagar sem nada em falta (como a web)", () => {

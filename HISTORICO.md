@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 20/11/2026 (app nativa: fatura paga passa para a próxima)
+
+- Na lista de Cartões, quando a fatura do mês de hoje está paga por inteiro, a linha do cartão passa a mostrar a fatura do mês seguinte («Próxima fatura»), com o valor e o selo dela, em vez de ficar a zero.
+- Só avança um mês e só no mês de hoje: nunca salta para daqui a dois meses, e meses passados continuam a mostrar a sua própria fatura.
+- A folha do cartão não muda: continua a mostrar a fatura do mês escolhido.
+
 ## 18/11/2026 (app nativa: Português do Brasil, perguntas de confirmar sem tocar nos teus dados)
 
 - Nas perguntas de confirmar (por exemplo «Apagar Guardar gasóleo?»), o que escreveste (nomes de categorias, descrições, fundos) já não é traduzido para Português do Brasil: só a parte fixa da frase se adapta. Em Português de Portugal nada muda.

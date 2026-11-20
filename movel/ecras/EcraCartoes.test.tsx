@@ -92,9 +92,13 @@ describe("EcraCartoes: os números desenhados são os da conta fixa de casosCart
           // ---- a linha da lista ----
           const linha = screen.getByLabelText(new RegExp(`^${escapar(e.nome)}, `));
           expect(within(linha).getByText(e.nome)).toBeTruthy();
-          expect(within(linha).getByText(e.sub)).toBeTruthy();
-          expect(within(linha).getByText(eur(e.valor))).toBeTruthy();
-          if (e.estado !== null) {
+          // Fatura do mês de hoje paga por inteiro: a lista já mostra a seguinte (valor e selo dela).
+          const avancou = e.estado === "Pago" && caso.mes === "2026-07";
+          expect(
+            within(linha).getByText(avancou ? e.sub.replace("Fatura", "Próxima fatura") : e.sub),
+          ).toBeTruthy();
+          if (!avancou) expect(within(linha).getByText(eur(e.valor))).toBeTruthy();
+          if (e.estado !== null && !avancou) {
             expect(within(linha).getByText(e.estado === "Pago" ? "pago" : "a pagar")).toBeTruthy();
           }
 
@@ -239,7 +243,10 @@ describe("EcraCartoes: pagamentos e faturas fora do comum", () => {
     expect(within(linhaDe("Total")).getByText(eur(8000))).toBeTruthy();
     expect(within(linhaDe("Pago")).getByText(eur(10500))).toBeTruthy();
     expect(within(linhaDe("Falta pagar")).getByText(eur(0))).toBeTruthy();
-    expect(within(screen.getByLabelText(/^Amex Platinum, /)).getByText(eur(0))).toBeTruthy();
+    // A lista, com julho (o mês de hoje) pago, já mostra a fatura de agosto.
+    expect(
+      within(screen.getByLabelText(/^Amex Platinum, /)).getByText(/Próxima fatura/),
+    ).toBeTruthy();
     expect(screen.queryAllByLabelText(/^\d\d\/\d\d, /)).toHaveLength(3);
   });
 
