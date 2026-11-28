@@ -40,7 +40,7 @@ function LinhaMovimento({
   const sub = `${t.categoria ? `${t.categoria} · ` : ""}${data}`;
   const valor = discreto
     ? VALOR_DISCRETO
-    : `${entrada ? "+" : "−"}${CURRENCY_SYMBOLS[moeda]} ${formatCents(Math.abs(t.valor))}`;
+    : `${entrada ? "+" : ""}${CURRENCY_SYMBOLS[moeda]} ${formatCents(Math.abs(t.valor))}`;
   const nome = `${t.titulo}, ${sub}, ${discreto ? "valor oculto" : valor}`;
   const tipo = t.origem === "receita" || t.origem === "despesa" ? t.origem : null;
   const editavel = tipo !== null && aoEditar !== undefined && aoExcluir !== undefined;

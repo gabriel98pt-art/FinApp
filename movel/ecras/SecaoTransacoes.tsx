@@ -80,9 +80,8 @@ function LinhaDoDia({
 }) {
   const tema = useTema();
   const [menuAberto, setMenuAberto] = useState(false);
-  // Aqui entram e saem coisas na mesma lista, por isso o sinal fica nos dois lados; só o que entra
-  // leva verde.
-  const valor = `${linha.entrada ? "+" : "−"}${dinheiro(linha.valor)}`;
+  // Só o que entra leva sinal (+) e verde; a saída fica sem sinal, como no resto da app.
+  const valor = `${linha.entrada ? "+" : ""}${dinheiro(linha.valor)}`;
   const valorOculto = valor.includes("•");
   const tipo = linha.origem === "receita" ? "receita" : "despesa";
   return (
@@ -524,7 +523,7 @@ export default function SecaoTransacoes({
             <View>
               <LinhaDetalhe
                 rotulo="Valor"
-                valor={`${detalhe.entrada ? "+" : "−"}${dinheiro(detalhe.valor)}`}
+                valor={`${detalhe.entrada ? "+" : ""}${dinheiro(detalhe.valor)}`}
                 primeira
                 cor={detalhe.entrada ? tema.verde : undefined}
               />

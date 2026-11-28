@@ -100,7 +100,7 @@ const linhas = () =>
 const rotulos = () => linhas().map((l) => l.props.accessibilityLabel as string);
 
 const rotuloLinha = (l: CasoMesExtrato["dias"][number]["linhas"][number]) =>
-  `${l.titulo}, ${l.detalhe}, ${l.entrada ? "+" : "−"}${eur(l.valor)}`;
+  `${l.titulo}, ${l.detalhe}, ${l.entrada ? "+" : ""}${eur(l.valor)}`;
 
 describe("SecaoTransacoes: os números desenhados são os da conta fixa de casosExtrato", () => {
   for (const caso of CASOS_EXTRATO) {
@@ -269,7 +269,7 @@ describe("SecaoTransacoes: tocar numa linha", () => {
 
     await fireEvent.press(screen.getByLabelText(/^Ginásio, /));
     expect(screen.getByRole("header", { name: "Ginásio" })).toBeTruthy();
-    expect(within(detalhe("Valor")).getByText(`−${eur(2000)}`)).toBeTruthy();
+    expect(within(detalhe("Valor")).getByText(eur(2000))).toBeTruthy();
     expect(within(detalhe("Data")).getByText("20/06/2026")).toBeTruthy();
     expect(within(detalhe("Categoria")).getByText("Saúde")).toBeTruthy();
     expect(within(detalhe("Conta/cartão")).getByText("Conta D")).toBeTruthy();
@@ -277,7 +277,7 @@ describe("SecaoTransacoes: tocar numa linha", () => {
 
     await fireEvent.press(screen.getByLabelText(/^Casa, Carga Elétrica/));
     expect(screen.getByRole("header", { name: "Casa" })).toBeTruthy();
-    expect(within(detalhe("Valor")).getByText(`−${eur(4500)}`)).toBeTruthy();
+    expect(within(detalhe("Valor")).getByText(eur(4500))).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Editar|Apagar|Abrir|Ver em/ })).toBeNull();
     // Desde a P5e uma carga que afinal não era recarga move-se para as despesas (ver
     // `SecaoTransacoesEscrita.test.tsx`); aqui só se confere que o detalhe o oferece.
@@ -290,7 +290,7 @@ describe("SecaoTransacoes: tocar numa linha", () => {
     await render(<SecaoTransacoes />);
     await fireEvent.press(screen.getByLabelText(/^Conta D → Mastercard B, /));
     expect(screen.getByRole("header", { name: "Conta D → Mastercard B" })).toBeTruthy();
-    expect(screen.getByLabelText(`Valor: −${eur(15000)}`)).toBeTruthy();
+    expect(screen.getByLabelText(`Valor: ${eur(15000)}`)).toBeTruthy();
     expect(screen.getByLabelText("Categoria: Transferência")).toBeTruthy();
     expect(screen.getByLabelText("Conta/cartão: Conta D")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Ver em Parcelas/ })).toBeNull();
