@@ -8,7 +8,6 @@
 import { useState } from "react";
 import { Platform, View } from "react-native";
 import Constants from "expo-constants";
-import { DatabaseBackup, Inbox, Info, LifeBuoy, ShieldCheck } from "lucide-react-native";
 import { rotuloTipoVeiculo } from "@partilhado/constants/veiculoPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useThemeStore } from "@partilhado/stores/themeStore";
@@ -188,32 +187,22 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
       </SecaoDefinicoes>
 
       <SecaoDefinicoes titulo="Dados">
-        <LinhaDefinicao
-          titulo="Backup"
-          Icone={DatabaseBackup}
-          aoTocar={() => setBackupAberto(true)}
-        />
+        <LinhaDefinicao titulo="Backup" aoTocar={() => setBackupAberto(true)} />
         <LinhaDefinicao
           titulo="Caixa de saída"
           descricao={resumoDaCaixa(pendentes, quarentena.length)}
-          Icone={Inbox}
           aoTocar={() => irPara("caixa")}
         />
       </SecaoDefinicoes>
 
       <SecaoDefinicoes titulo="Sobre">
-        <LinhaDefinicao
-          titulo="Política de privacidade"
-          Icone={ShieldCheck}
-          aoTocar={abrirPrivacidade}
-        />
+        <LinhaDefinicao titulo="Política de privacidade" aoTocar={abrirPrivacidade} />
         <LinhaDefinicao
           titulo="Ajuda e suporte"
           descricao="Resposta em 2 dias úteis"
-          Icone={LifeBuoy}
           aoTocar={abrirSuporte}
         />
-        {versao ? <LinhaDefinicao titulo="Versão" valor={versao} Icone={Info} /> : null}
+        {versao ? <LinhaDefinicao titulo="Versão" valor={versao} /> : null}
       </SecaoDefinicoes>
 
       {emDesenvolvimento && (
