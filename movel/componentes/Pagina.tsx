@@ -79,7 +79,9 @@ export default function Pagina({
         >
           {titulo}
         </Texto>
-        {acao}
+        {/* Com o título escondido, a ação fica à mesma distância do cabeçalho que o primeiro bloco
+            das abas sem ação (o espaço entre secções). */}
+        {acao && !tituloVisivel ? <View style={{ marginTop: espaco.secao }}>{acao}</View> : acao}
       </View>
       {children}
     </ScrollView>

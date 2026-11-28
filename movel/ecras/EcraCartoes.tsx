@@ -489,8 +489,8 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
       style={{ paddingBottom: recuo }}
       acao={
         // Como a web: «Importar» por baixo do título. Abre o ecrã de importar extrato (P6a).
-        // A margem de cima iguala a distância ao cabeçalho das abas sem `acao` (o espaço entre secções).
-        <View style={{ alignItems: "flex-start", marginTop: espaco.secao }}>
+        // A distância ao cabeçalho vem da `Pagina`.
+        <View style={{ alignItems: "flex-start" }}>
           <Botao variante="neutro" tamanho="pequeno" aoTocar={() => irPara("importar")}>
             <Upload size={icones.pequeno} color={tema.texto} />
             <Texto style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}>

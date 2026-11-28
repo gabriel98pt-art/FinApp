@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Text } from "react-native";
+import { espaco } from "../tema";
 import Pagina from "./Pagina";
 import { useTopoStore } from "./topoEstado";
 import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
@@ -64,6 +65,14 @@ describe("Pagina", () => {
     expect(screen.getByRole("header")).toHaveTextContent("Despesas");
     expect(screen.getByText("Seletor de mês")).toBeTruthy();
     expect(screen.getByText("Conteúdo")).toBeTruthy();
+  });
+
+  it("com o título escondido, a ação desce o espaço entre secções, como o primeiro bloco das outras abas", async () => {
+    await render(<Pagina titulo="Análise" acao={<Text>Seletor</Text>} />);
+    // Sobe da ação até à primeira vista com margem de cima.
+    let no = screen.getByText("Seletor").parent;
+    while (no && no.props.style?.marginTop === undefined) no = no.parent;
+    expect(no?.props.style).toEqual({ marginTop: espaco.secao });
   });
 
   it("por omissão o título fica escondido à vista mas deixado ao leitor de ecrã", async () => {
