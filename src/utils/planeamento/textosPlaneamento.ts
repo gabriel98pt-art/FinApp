@@ -192,8 +192,8 @@ export function seloDaMeta(
   return { texto: ok ? "Na meta" : "Fora da meta", icone: null, ok };
 }
 
-/** A taxa de poupança como texto: «—» sem receitas (não um 0% que se lê como «não poupou»). */
-export const textoDaTaxa = (taxa: number | null) => (taxa === null ? "—" : `${taxa}%`);
+/** A taxa de poupança como texto: «Sem dados» sem receitas (não um 0% que se lê como «não poupou»). */
+export const textoDaTaxa = (taxa: number | null) => (taxa === null ? "Sem dados" : `${taxa}%`);
 
 /** Os quatro KPIs das Metas, com os mesmos rótulos, chaves e tons da web. */
 export function kpisDasMetas(
@@ -315,7 +315,7 @@ export interface CelulaResumo {
   saldo: Cents;
   /** «Jan». */
   rotulo: string;
-  /** «·» no futuro, «—» a zero, ou o saldo com sinal: «+1.750,00», «−300,00» (U+2212). */
+  /** «·» no futuro, «Sem dados» a zero, ou o saldo com sinal: «+1.750,00», «−300,00» (U+2212). */
   texto: string;
   /** A célula mostra um valor em euros (mês passado ou atual com saldo diferente de zero). */
   temValor: boolean;
@@ -360,7 +360,7 @@ export function celulasDoResumo(
       texto: futuro
         ? "·"
         : saldo === 0
-          ? "—"
+          ? "Sem dados"
           : `${saldo > 0 ? "+" : "−"}${formatCents(Math.abs(saldo))}`,
       temValor,
       tom: futuro ? "futura" : saldo > 0 ? "positiva" : saldo < 0 ? "negativa" : "neutra",
@@ -369,7 +369,7 @@ export function celulasDoResumo(
 }
 
 /** O que o leitor de ecrã diz de uma célula: «Fev: +1.750,00», «Mar: valor oculto» (modo discreto),
- *  «Ago: sem saldo» (traço) ou «Set: ainda não chegou» (futuro). */
+ *  «Ago: sem saldo» (Sem dados) ou «Set: ainda não chegou» (futuro). */
 export function leituraDaCelula(c: CelulaResumo, oculto: boolean): string {
   const valor = c.futuro
     ? "ainda não chegou"

@@ -101,6 +101,8 @@ const naWeb = (s: string) =>
     .replace(/^Meta de /, "Meta — ")
     .replace(/^Fundos · /, "Fundos — ")
     .replace(/^Sem (teto|dados)$/, "—");
+const celulasNaWeb = (celulas: [string, string][]) =>
+  celulas.map(([rotulo, valor]) => [rotulo, naWeb(valor)]);
 const kpisNaWeb = <T extends { valor: string }>(kpis: T[]) =>
   kpis.map((k) => ({ ...k, valor: naWeb(k.valor) }));
 
@@ -275,7 +277,7 @@ describe("Metas (web): os textos desenhados são os da conta fixa", () => {
       }
 
       const resumo = lerResumo(container);
-      expect(resumo.celulas).toEqual(caso.resumo.celulas);
+      expect(resumo.celulas).toEqual(celulasNaWeb(caso.resumo.celulas));
       expect(resumo.rodape).toEqual(caso.resumo.rodape);
       expect(document.body.textContent).not.toMatch(/NaN|Infinity|undefined/);
       unmount();
@@ -291,7 +293,7 @@ describe("Resumo dos meses (web): as células e o rodapé são os da conta fixa"
         <ResumoAnual meses={caso.meses} ate={caso.ate} titulo="Resumo" />,
       );
       const resumo = lerGrelha(container.firstElementChild!);
-      expect(resumo.celulas).toEqual(caso.celulas);
+      expect(resumo.celulas).toEqual(celulasNaWeb(caso.celulas));
       expect(resumo.rodape).toEqual(caso.rodape);
       expect(resumo.saldoNegativo).toBe(caso.saldoNegativo);
       unmount();

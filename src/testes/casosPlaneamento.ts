@@ -168,7 +168,7 @@ export interface CasoResumo {
 }
 
 //  Janela de 12 meses até julho de 2026: ago 2025 a jul 2026. Antes de fevereiro está tudo vazio
-//  (traço). Saldos: fev 1750,00 | mar −300,00 | abr 0 (receitas 2000,00 = despesas 2000,00: traço
+//  (Sem dados). Saldos: fev 1750,00 | mar −300,00 | abr 0 (receitas 2000,00 = despesas 2000,00: Sem dados
 //  também) | mai 1500,00 | jun 1520,00 | jul 1740,00.
 //  Receitas: 5 × 2000,00 + 2250,00 = 12250,00. Despesas: 250 + 2300 + 2000 + 500 + 480 + 510 =
 //  6040,00. Saldo: 12250,00 − 6040,00 = 6210,00 (a soma dos saldos das células).
@@ -176,15 +176,15 @@ export const RESUMO_12_MESES: CasoResumo = {
   nome: "12 meses até julho, com um mês negativo e um a zero",
   meses: 12,
   celulas: [
-    ["Ago", "—"],
-    ["Set", "—"],
-    ["Out", "—"],
-    ["Nov", "—"],
-    ["Dez", "—"],
-    ["Jan", "—"],
+    ["Ago", "Sem dados"],
+    ["Set", "Sem dados"],
+    ["Out", "Sem dados"],
+    ["Nov", "Sem dados"],
+    ["Dez", "Sem dados"],
+    ["Jan", "Sem dados"],
     ["Fev", "+1.750,00"],
     ["Mar", "−300,00"],
-    ["Abr", "—"],
+    ["Abr", "Sem dados"],
     ["Mai", "+1.500,00"],
     ["Jun", "+1.520,00"],
     ["Jul", "+1.740,00"],
@@ -194,7 +194,7 @@ export const RESUMO_12_MESES: CasoResumo = {
   saldoNegativo: false,
 };
 
-//  Seis meses até setembro: abr a set. Abr 2000,00 − 2000,00 = 0 (traço); ago e set ainda não
+//  Seis meses até setembro: abr a set. Abr 2000,00 − 2000,00 = 0 (Sem dados); ago e set ainda não
 //  aconteceram (ponto, e fora dos totais). Receitas: 3 × 2000,00 + 2250,00 = 8250,00. Despesas:
 //  2000 + 500 + 480 + 510 = 3490,00. Saldo: 4760,00.
 export const RESUMO_COM_FUTURO: CasoResumo = {
@@ -202,7 +202,7 @@ export const RESUMO_COM_FUTURO: CasoResumo = {
   meses: 6,
   ate: "2026-09",
   celulas: [
-    ["Abr", "—"],
+    ["Abr", "Sem dados"],
     ["Mai", "+1.500,00"],
     ["Jun", "+1.520,00"],
     ["Jul", "+1.740,00"],
@@ -756,7 +756,7 @@ export const CASOS_METAS: CasoMetas[] = [
       fundosAlvo: 0,
       poupado12m: POUPADO_12M,
     },
-    kpis: KPIS_SEM_FUNDOS("€ 1.000,00", "—"),
+    kpis: KPIS_SEM_FUNDOS("€ 1.000,00", "Sem dados"),
     cartao: {
       titulo: "Meta de agosto 2026",
       selo: "Ainda não começou",
@@ -790,7 +790,7 @@ export const CASOS_METAS: CasoMetas[] = [
       fundosAlvo: 0,
       poupado12m: POUPADO_12M,
     },
-    kpis: KPIS_SEM_FUNDOS("€ 500,00", "—"),
+    kpis: KPIS_SEM_FUNDOS("€ 500,00", "Sem dados"),
     cartao: {
       titulo: "Meta de dezembro 2025",
       selo: "Não atingido",
