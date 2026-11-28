@@ -9,6 +9,20 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (app nativa: acabamentos do tema claro, Gate 2)
+
+- No tema claro, a aba escolhida da barra de baixo e dos seletores (Correntes e Fixas, etc.) fica uma pílula escura com letra branca, como Mês e Semana; antes, branca sobre o vidro claro, quase não se via.
+- Na Análise, quando a conta tem menos meses do que o período escolhido, o gráfico e a média dizem quantos meses têm registos (por exemplo, 5 meses com registos) em vez de últimos 5 meses com o seletor em 6.
+- No modo de demonstração, as Definições mostram o tema Sistema, que é o que a app está a seguir.
+- No Início, a barra de cada categoria fica sempre bem visível sobre a calha (cores claras como o lilás escurecem um pouco no tema claro).
+- O nome de cada aba na barra de baixo tem mais folga dentro da pílula; Definições já não toca nas bordas.
+- Na Análise, o seletor de período fica à mesma distância do topo que o primeiro bloco das outras abas.
+- Nas pílulas dos filtros dos Cartões, o leitor de ecrã diz o nome da categoria ou da conta tal como foi escrito, também em português do Brasil.
+- Ficou anotado nas pendências o interruptor desligado no tema claro, e no guia de design que o título grande saiu a 16/11.
+- A versão web não muda.
+
+---
+
 ## 28/11/2026 (app nativa: formulários e conta)
 
 - Os campos de senha (entrar, criar conta, Trocar senha e Apagar a conta) têm um olho para mostrar ou esconder o que se escreveu.
