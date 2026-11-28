@@ -5,7 +5,13 @@ import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { confirmarAcao } from "./ConfirmarAcao";
-import BotaoPerfil, { abrirApagarConta, abrirMinhaConta, perguntaDeSair } from "./BotaoPerfil";
+import LayoutConta from "../app/(conta)/_layout";
+import BotaoPerfil, {
+  abrirApagarConta,
+  abrirMinhaConta,
+  FolhasDaConta,
+  perguntaDeSair,
+} from "./BotaoPerfil";
 
 jest.mock("@partilhado/services/authService", () => ({
   sair: jest.fn(async () => {}),
@@ -17,6 +23,19 @@ jest.mock("./ConfirmarAcao", () => ({ confirmarAcao: jest.fn() }));
 const mockPendentes = { n: 0 };
 jest.mock("../sessao/useCaixaDeSaida", () => ({
   useCaixaDeSaida: () => ({ uid: "A", pendentes: mockPendentes.n, quarentena: [] }),
+}));
+
+// O layout da conta sem a pilha de ecrãs nem o fundo: só interessa o que ele monta à volta deles.
+jest.mock("expo-router", () => {
+  const Stack = () => null;
+  Stack.Screen = () => null;
+  return { Stack, Redirect: () => null, router: {} };
+});
+jest.mock("../componentes/FundoMesh", () => () => null);
+jest.mock("../sessao/syncEstado", () => ({ useContaPronta: () => true }));
+jest.mock("../sessao/modoDemo", () => ({
+  ...jest.requireActual("../sessao/modoDemo"),
+  rotaDeArranque: () => null,
 }));
 
 let aoFicarFechada: (() => void) | undefined;
@@ -52,12 +71,22 @@ describe("perguntaDeSair", () => {
 
 describe("BotaoPerfil", () => {
   it("o botão diz de quem é o perfil e tem 44 de alvo", async () => {
-    await render(<BotaoPerfil />);
+    await render(
+      <>
+        <BotaoPerfil />
+        <FolhasDaConta />
+      </>,
+    );
     expect(screen.getByLabelText("Perfil de Ana")).toHaveStyle({ width: 44, height: 44 });
   });
 
   it("a folha mostra o nome (no campo, para o mudar) e o e-mail", async () => {
-    await render(<BotaoPerfil />);
+    await render(
+      <>
+        <BotaoPerfil />
+        <FolhasDaConta />
+      </>,
+    );
     await fireEvent.press(screen.getByLabelText("Perfil de Ana"));
     expect(screen.getByText("ana@exemplo.pt")).toBeTruthy();
     expect(screen.getByDisplayValue("Ana")).toBeTruthy();
@@ -65,7 +94,12 @@ describe("BotaoPerfil", () => {
 
   it("sair pergunta primeiro, só depois de a folha fechar, e sai se confirmar", async () => {
     jest.mocked(confirmarAcao).mockResolvedValue(true);
-    await render(<BotaoPerfil />);
+    await render(
+      <>
+        <BotaoPerfil />
+        <FolhasDaConta />
+      </>,
+    );
     await fireEvent.press(screen.getByLabelText("Perfil de Ana"));
     await fireEvent.press(screen.getByText("Sair"));
     expect(confirmarAcao).not.toHaveBeenCalled();
@@ -77,7 +111,12 @@ describe("BotaoPerfil", () => {
   it("com pacotes por enviar a pergunta avisa, e cancelar não sai", async () => {
     mockPendentes.n = 2;
     jest.mocked(confirmarAcao).mockResolvedValue(false);
-    await render(<BotaoPerfil />);
+    await render(
+      <>
+        <BotaoPerfil />
+        <FolhasDaConta />
+      </>,
+    );
     await fireEvent.press(screen.getByLabelText("Perfil de Ana"));
     await fireEvent.press(screen.getByText("Sair"));
     await act(async () => aoFicarFechada?.());
@@ -88,7 +127,12 @@ describe("BotaoPerfil", () => {
   it("uma falha ao sair vai para o aviso", async () => {
     jest.mocked(confirmarAcao).mockResolvedValue(true);
     jest.mocked(sair).mockRejectedValueOnce(new Error("rede"));
-    await render(<BotaoPerfil />);
+    await render(
+      <>
+        <BotaoPerfil />
+        <FolhasDaConta />
+      </>,
+    );
     await fireEvent.press(screen.getByLabelText("Perfil de Ana"));
     await fireEvent.press(screen.getByText("Sair"));
     await act(async () => aoFicarFechada?.());
@@ -96,12 +140,25 @@ describe("BotaoPerfil", () => {
   });
 
   it("as Definições abrem a mesma Minha conta e a mesma folha de apagar a conta", async () => {
-    await render(<BotaoPerfil />);
+    await render(
+      <>
+        <BotaoPerfil />
+        <FolhasDaConta />
+      </>,
+    );
     expect(screen.queryByText("ana@exemplo.pt")).toBeNull();
     await act(async () => abrirMinhaConta());
     expect(screen.getByText("ana@exemplo.pt")).toBeTruthy();
     expect(screen.queryByLabelText("Senha para apagar a conta")).toBeNull();
     await act(async () => abrirApagarConta());
     expect(screen.getByLabelText("Senha para apagar a conta")).toBeTruthy();
+  });
+
+  it("as folhas abrem sem o avatar montado (nas Definições o topo mostra Voltar)", async () => {
+    // Com o defeito as folhas viviam no avatar do cabeçalho: sem ele, a linha não abria nada.
+    await render(<LayoutConta />);
+    expect(screen.queryByLabelText("Perfil de Ana")).toBeNull();
+    await act(async () => abrirMinhaConta());
+    expect(screen.getByText("ana@exemplo.pt")).toBeTruthy();
   });
 });

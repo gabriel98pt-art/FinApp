@@ -9,7 +9,7 @@ import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { MSG_SEM_REDE } from "@partilhado/utils/dados/erroDados";
-import BotaoPerfil from "../componentes/BotaoPerfil";
+import BotaoPerfil, { FolhasDaConta } from "../componentes/BotaoPerfil";
 import { ErroDeFoto, escolherEReduzirFoto, MSG_IMAGEM_PESADA } from "../registo/reduzirFoto";
 import { esquecerFolhas, instantaneos } from "./folhaDeTeste";
 
@@ -67,7 +67,12 @@ function carregar(nome = "Ana", foto = "") {
 }
 
 async function abrir() {
-  await render(<BotaoPerfil />);
+  await render(
+    <>
+      <BotaoPerfil />
+      <FolhasDaConta />
+    </>,
+  );
   await fireEvent.press(screen.getByLabelText(/^Perfil/));
 }
 

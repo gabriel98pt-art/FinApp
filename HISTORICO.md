@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (FinApp nativa: correções do teste de toques)
+
+- Definições: as linhas Minha conta e Apagar a conta voltam a abrir as folhas. Elas viviam dentro do avatar do topo, que não aparece nas Definições (lá o topo mostra Voltar); agora estão sempre montadas.
+
+---
+
 ## 28/11/2026 (FinApp nativa: atualizações pela internet, sem passar pela loja)
 
 - A app nativa passa a poder receber correções pela internet (o mesmo sistema da Meu TVDE): ao abrir, procura uma versão nova e usa-a na abertura seguinte, sem fazer esperar.

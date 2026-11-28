@@ -3,6 +3,7 @@ import Animated, { FadeIn } from "react-native-reanimated";
 import { Redirect, router, Stack } from "expo-router";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import FundoMesh from "../../componentes/FundoMesh";
+import { FolhasDaConta } from "../../componentes/BotaoPerfil";
 import EsqueletoArranque from "../../componentes/EsqueletoArranque";
 import TopoApp from "../../componentes/TopoApp";
 import { irPara } from "../../navegacao/irPara";
@@ -61,6 +62,8 @@ export default function LayoutConta() {
           }}
         />
       </Stack>
+      {/* Uma só vez, fora dos cabeçalhos: abrem do avatar e das Definições (sem avatar no topo). */}
+      <FolhasDaConta />
     </Animated.View>
   );
 }

@@ -1,7 +1,8 @@
 // O perfil no canto do cabeçalho (porte de `layout/BotaoPerfil.tsx`): a foto ou as iniciais e a
 // folha «Minha conta» (`ecras/conta/FolhaConta.tsx`, P9g: foto, nome, e-mail, senha, «Sair» e, desde
-// a P9i, «Apagar a conta»). Este ficheiro só tem o botão, a folha, as folhas da senha e de apagar a
-// conta e o «Sair». «Sair», «Trocar senha» e «Apagar a conta» fecham a «Minha conta» e só abrem a
+// a P9i, «Apagar a conta»). Este ficheiro só tem o botão e, em `FolhasDaConta`, a folha, as folhas
+// da senha e de apagar a conta e o «Sair». As folhas vivem no layout da conta e não no botão: nas
+// Definições o cabeçalho mostra «Voltar» e o botão não está montado. «Sair», «Trocar senha» e «Apagar a conta» fecham a «Minha conta» e só abrem a
 // pergunta ou a folha quando ela sai de vez (`pendente` + `aoFicarFechada`). Antes de sair avisa
 // se há registos por enviar: ficam guardados e seguem quando voltar a entrar nesta conta.
 import { adaptarAoIdioma } from "../idioma/idioma";
@@ -27,8 +28,8 @@ export function perguntaDeSair(pendentes: number): string {
   return `Sair da conta?\nHá ${registos}. Ficam guardados no telemóvel e seguem quando voltar a entrar nesta conta.`;
 }
 
-/** A «Minha conta» e «Apagar a conta» também abrem das Definições: o pedido passa por aqui para
- *  haver uma só folha de cada (a do cabeçalho, que trata de «Sair», da senha e de apagar). */
+/** A «Minha conta» e «Apagar a conta» abrem do avatar e das Definições: o pedido passa por aqui
+ *  para haver uma só folha de cada (a de `FolhasDaConta`, que trata de «Sair», da senha e de apagar). */
 const useFolhasDaConta = create<{ aberta: boolean; apagarAberta: boolean }>(() => ({
   aberta: false,
   apagarAberta: false,
@@ -40,13 +41,28 @@ export default function BotaoPerfil() {
   const email = useAuthStore((s) => s.sessao?.email);
   const nome = useCfgStore((s) => s.cfg.nome);
   const foto = useCfgStore((s) => s.cfg.foto);
+  return (
+    <Toque
+      resposta="encolher"
+      accessibilityRole="button"
+      accessibilityLabel={nome ? `Perfil de ${nome}` : "Perfil"}
+      onPress={abrirMinhaConta}
+      style={{ width: alvo, height: alvo, justifyContent: "center" }}
+    >
+      <Avatar foto={foto} nome={nome} email={email} tamanho={32} />
+    </Toque>
+  );
+}
+
+/** As folhas da conta, montadas uma só vez no layout de `(conta)` (fora dos cabeçalhos). */
+export function FolhasDaConta() {
   const { pendentes } = useCaixaDeSaida();
   const aberta = useFolhasDaConta((s) => s.aberta);
   const setAberta = (v: boolean) => useFolhasDaConta.setState({ aberta: v });
   const [senhaAberta, setSenhaAberta] = useState(false);
   const apagarAberta = useFolhasDaConta((s) => s.apagarAberta);
   const setApagarAberta = (v: boolean) => useFolhasDaConta.setState({ apagarAberta: v });
-  // Ao sair da conta o cabeçalho desmonta: um pedido de abrir não fica à espera da próxima sessão.
+  // Ao sair da conta o layout desmonta: um pedido de abrir não fica à espera da próxima sessão.
   useEffect(() => () => useFolhasDaConta.setState({ aberta: false, apagarAberta: false }), []);
   // O alerta e as folhas da senha e de apagar a conta só abrem depois de a «Minha conta» sair
   // (apresentar durante a saída falha no iOS).
@@ -69,16 +85,6 @@ export default function BotaoPerfil() {
 
   return (
     <>
-      <Toque
-        resposta="encolher"
-        accessibilityRole="button"
-        accessibilityLabel={nome ? `Perfil de ${nome}` : "Perfil"}
-        onPress={() => setAberta(true)}
-        style={{ width: alvo, height: alvo, justifyContent: "center" }}
-      >
-        <Avatar foto={foto} nome={nome} email={email} tamanho={32} />
-      </Toque>
-
       <FolhaConta
         aberta={aberta}
         aoFechar={() => setAberta(false)}
