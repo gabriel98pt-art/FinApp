@@ -1299,10 +1299,7 @@ export const CASOS_ANALISE: CasoAnalise[] = [
     semanas: { barras: [], media: null },
     categorias: [],
     maioresGastos: [],
-    textos: [
-      "Ainda não há dados para analisar",
-      "Registe receitas e despesas para começar",
-    ],
+    textos: ["Ainda não há dados para analisar", "Registe receitas e despesas para começar"],
     ausentes: ["Taxa de poupança", "Gasto por semana"],
     leituras: [],
   },

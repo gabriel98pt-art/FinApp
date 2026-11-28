@@ -9,6 +9,19 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (lapidação da app nativa: menos legendas, mais arrumada)
+
+- Cartões com listas: a mesma folga dos lados em todos (16); os que têm título têm a mesma folga em cima e em baixo.
+- Despesas fixas: os selos Pago e A pagar têm um ícone desenhado (visto e relógio) em vez de símbolos de texto; o título repetido Despesas fixas por baixo da aba saiu. Receitas passou a dizer Movimentos, como Despesas.
+- Definições: nenhuma linha tem ícone; Personalização e Notificações deixaram de ser secções de uma linha só (o Número em destaque foi para Aparência, as Notificações para Geral).
+- Registo de abastecimento: Recarga da frota é agora um interruptor em vez de Sim/Não. No registo parcelado as opções dizem Valor total e Valor da parcela, sem o rótulo por cima; o reembolso diz Despesa de origem (opcional) e deixou de mostrar a frase do cartão; sem locais aparece Sem locais. Adicione um em Veículo.
+- Legendas mais curtas ou cortadas: Resultado do mês diz só Não é o saldo das contas; o menu do + mostra só os títulos (a explicação fica para o leitor de ecrã); Dia a dia e Total nas listas; Há fixas noutros meses; o extrato vazio sem legenda; a Análise vazia com frases curtas; o aviso de sincronização diz sempre Alguns dados não sincronizaram; as contas de débito sem Saldo de hoje.
+- Planear: o total definido já não tem nota, nem o valor por dia; a % por baixo da barra só aparece com selo; nas Metas saiu a linha Saldo repetida e a % de cada fundo (fica a barra), Meta atingida sem ponto de exclamação; sem tetos diz Sem tetos. Toque em + para definir; a projeção diz X por mês até ao prazo.
+- Textos só da nativa que vivem em src/ (Planear e Análise) mudaram; a versão web não muda, os testes de paridade traduzem.
+- O cartão de data, categoria e cartão do registo (canto 22 com folga lateral 8) ficou como estava: o conteúdo não toca na curva.
+
+---
+
 ## 28/11/2026 (medidas certinhas na app nativa)
 
 - Letras: o mais grosso passou a ser o negrito normal; o extra-grosso fica só no número grande de quando se escreve um valor.
