@@ -79,6 +79,10 @@ const sombra = (cor: string, y: number, blur: number, opacidade: number): Sombra
   elevation: Math.round(blur / 5),
 });
 
+/** Só da nativa: opacidade das sombras coloridas (o cartão terracota e o «+» da barra), mais leve
+ *  do que o 0,32 do `--destaque-sh` da web, para a cor não manchar o fundo. */
+export const opacidadeSombraCor = 0.2;
+
 export const claro: Tema = {
   fundo: "#fbf3ea",
   fundoMesh: ["#ffe2c8", "#ffd3b0", "#f9d9bf"],
@@ -111,7 +115,7 @@ export const claro: Tema = {
   sobreAbaAtiva: "#1c1712",
   veu: "rgba(0, 0, 0, 0.45)",
   sombraCartao: sombra("#783c1e", 10, 30, 0.1),
-  sombraDestaque: sombra("#b34314", 12, 30, 0.32),
+  sombraDestaque: sombra("#b34314", 12, 30, opacidadeSombraCor),
   sombraBarra: "0 1px 2px rgba(60, 40, 20, 0.1), 0 6px 24px rgba(120, 60, 30, 0.18)",
   vidroBrilho: "rgba(255, 255, 255, 0.9)",
 };
@@ -147,7 +151,7 @@ export const escuro: Tema = {
   sobreAbaAtiva: "#1a120d",
   veu: "rgba(0, 0, 0, 0.45)",
   sombraCartao: sombra("#000000", 10, 30, 0.28),
-  sombraDestaque: sombra("#b34314", 12, 30, 0.32),
+  sombraDestaque: sombra("#b34314", 12, 30, opacidadeSombraCor),
   sombraBarra: "0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5)",
   vidroBrilho: "rgba(255, 235, 215, 0.14)",
 };
@@ -338,7 +342,7 @@ export function temaComCores(base: Tema, modo: "dark" | "light", coresApp: unkno
       modo === "dark" ? destaque : `#${rgb.map((c) => hex2(Math.round((c * 65) / 100))).join("")}`;
     // V6 (só na nativa): o cartão de destaque acompanha o acento; sem escolha fica o terracota.
     tema.degrade = degradeDoAcento(destaque);
-    tema.sombraDestaque = sombra(tema.degrade[1], 12, 30, 0.32);
+    tema.sombraDestaque = sombra(tema.degrade[1], 12, 30, opacidadeSombraCor);
   }
   return tema;
 }

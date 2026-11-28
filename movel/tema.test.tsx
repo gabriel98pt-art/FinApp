@@ -52,12 +52,12 @@ describe("useTema", () => {
     expect(Object.keys(claro).sort()).toEqual(Object.keys(escuro).sort());
   });
 
-  it("a sombra do cartão terracota é a `--destaque-sh` da web, nos dois temas", () => {
+  it("a sombra do cartão terracota é a `--destaque-sh` da web, mais leve, nos dois temas", () => {
     for (const t of [claro, escuro]) {
       expect(t.sombraDestaque).toMatchObject({
         shadowColor: "#b34314",
         shadowOffset: { width: 0, height: 12 },
-        shadowOpacity: 0.32,
+        shadowOpacity: 0.2,
         shadowRadius: 15,
       });
     }

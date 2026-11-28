@@ -22,7 +22,17 @@ import {
 } from "../navegacao/abas";
 import type { PedidoRegisto } from "../navegacao/linkRegisto";
 import { useAbrirRegistoPorLink } from "../navegacao/useAbrirRegistoPorLink";
-import { alvo, espaco, letra, mola, raio, useTema, peso, icones } from "../tema";
+import {
+  alvo,
+  espaco,
+  letra,
+  mola,
+  raio,
+  useTema,
+  peso,
+  icones,
+  opacidadeSombraCor,
+} from "../tema";
 import { comOpacidade, useReduzirMovimento } from "./base";
 import BottomSheet from "./BottomSheet";
 import CartaoDoPagamento from "./CartaoDoPagamento";
@@ -348,7 +358,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
                 // Pousado na barra: sombra da cor de destaque escolhida.
                 shadowColor: tema.destaque,
                 shadowOffset: { width: 0, height: 4 },
-                shadowOpacity: 0.42,
+                shadowOpacity: opacidadeSombraCor,
                 shadowRadius: 6,
                 elevation: 3,
               },
