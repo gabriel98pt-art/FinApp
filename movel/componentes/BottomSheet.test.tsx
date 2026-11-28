@@ -159,6 +159,49 @@ describe("BottomSheet", () => {
     alerta.mockRestore();
   });
 
+  it("o gesto de escape do VoiceOver fecha, pergunta com alterações e volta com seta", async () => {
+    const escape = () => fireEvent(screen.getByText("x"), "accessibilityEscape");
+    const aoFechar = jest.fn();
+    const { rerender } = await render(
+      <BottomSheet aberta aoFechar={aoFechar} titulo="T">
+        <Text>x</Text>
+      </BottomSheet>,
+    );
+    await escape();
+    expect(aoFechar).toHaveBeenCalledTimes(1);
+
+    // Na folha grande, tanto o título como a lista respondem.
+    await rerender(
+      <BottomSheet aberta aoFechar={aoFechar} titulo="T" tamanho="grande">
+        <Text>x</Text>
+      </BottomSheet>,
+    );
+    await escape();
+    await fireEvent(screen.getByText("T"), "accessibilityEscape");
+    expect(aoFechar).toHaveBeenCalledTimes(3);
+
+    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    await rerender(
+      <BottomSheet aberta aoFechar={aoFechar} titulo="T" temAlteracoes>
+        <Text>x</Text>
+      </BottomSheet>,
+    );
+    await escape();
+    expect(alerta).toHaveBeenCalledWith("Descartar alterações?", undefined, expect.any(Array));
+    expect(aoFechar).toHaveBeenCalledTimes(3);
+    alerta.mockRestore();
+
+    const aoVoltar = jest.fn();
+    await rerender(
+      <BottomSheet aberta aoFechar={aoFechar} titulo="T" aoVoltar={aoVoltar}>
+        <Text>x</Text>
+      </BottomSheet>,
+    );
+    await escape();
+    expect(aoVoltar).toHaveBeenCalledTimes(1);
+    expect(aoFechar).toHaveBeenCalledTimes(3);
+  });
+
   it("aoVoltar mostra a seta com o nome «Voltar»", async () => {
     const aoVoltar = jest.fn();
     await render(

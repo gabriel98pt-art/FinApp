@@ -87,6 +87,15 @@ export default function BottomSheet({
     ]);
   }, [aoFechar]);
 
+  // Gesto de escape do VoiceOver (dois dedos em Z): o formSheet do react-native-screens não o
+  // trata, por isso cada vista da folha responde-lhe. Volta um passo se houver seta, senão fecha
+  // como o arrasto (com alterações por gravar, pergunta antes).
+  const escapar = () => {
+    if (aoVoltar) aoVoltar();
+    else if (temAlteracoes) pedirDescarte();
+    else aoFechar();
+  };
+
   // Rede de segurança da saída: ver `TEMPO_MAXIMO_DA_SAIDA_MS`. `terminar` é idempotente, por isso
   // o aviso normal e este não se pisam. Usa a ref para o temporizador não recomeçar a cada desenho.
   const terminarRef = useRef(terminar);
@@ -173,10 +182,15 @@ export default function BottomSheet({
             // dois filhos (o título, sem `collapsable`, e a ScrollView) e as margens vão no
             // `contentContainerStyle`, não numa caixa de fora.
             <>
-              <View collapsable={false} style={{ paddingHorizontal: espaco.margem }}>
+              <View
+                collapsable={false}
+                onAccessibilityEscape={escapar}
+                style={{ paddingHorizontal: espaco.margem }}
+              >
                 {cabecalho}
               </View>
               <ScrollView
+                onAccessibilityEscape={escapar}
                 style={{ flex: 1 }}
                 contentContainerStyle={{
                   paddingHorizontal: espaco.margem,
@@ -193,6 +207,7 @@ export default function BottomSheet({
             // o conteúdo da ScrollView para cima do título (visto no simulador). Conteúdo que
             // pode ser longo pede `tamanho="grande"`.
             <View
+              onAccessibilityEscape={escapar}
               style={{
                 backgroundColor: tema.superficie,
                 paddingHorizontal: espaco.margem,
