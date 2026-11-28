@@ -52,6 +52,12 @@ describe("ListaLancamentos", () => {
     expect(screen.getAllByText("€ 10,00").length).toBeGreaterThan(0);
   });
 
+  it("a etiqueta igual à descrição não se repete na segunda linha", async () => {
+    await montar({ itens: [item(1, { descricao: "Salário", etiqueta: "Salário" })] }).ecra;
+    expect(screen.getAllByText("Salário")).toHaveLength(1);
+    expect(screen.getByText("10/07")).toBeTruthy();
+  });
+
   it("o rodapé soma TODOS os itens, não só os visíveis", async () => {
     const itens = Array.from({ length: 20 }, (_, i) => item(i + 1, { valor: 100 }));
     await montar({ itens, rotuloTotal: "Total julho 2026" }).ecra;

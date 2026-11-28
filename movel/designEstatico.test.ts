@@ -38,10 +38,6 @@ const EXCECOES_DE_LETRA: Record<string, { valores: string[]; porque: string }> =
     valores: ["inteiro", "SIMBOLO"],
     porque: "o número grande do quadro acompanha a largura (e tem teto na letra do sistema)",
   },
-  "componentes/CategoriaBolha.tsx": {
-    valores: ["Math.round(tamanho*0.46)"],
-    porque: "a inicial dentro de um círculo acompanha o tamanho do círculo",
-  },
   "componentes/Avatar.tsx": {
     valores: ["Math.round(tamanho*0.4)"],
     porque: "as iniciais dentro de um círculo acompanham o tamanho do círculo",

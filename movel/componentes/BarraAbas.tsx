@@ -32,6 +32,7 @@ import {
   peso,
   icones,
   opacidadeSombraCor,
+  opacidadeVidroBarra,
 } from "../tema";
 import { comOpacidade, useReduzirMovimento } from "./base";
 import BottomSheet from "./BottomSheet";
@@ -51,8 +52,9 @@ export const ALTURA_BARRA = 59;
 /** Recuo lateral da pílula ativa dentro da aba: deixa 8 de folga até ao «+» (e 16 entre pílulas). */
 const RECUO_PILULA = 8;
 /** Margem lateral da barra: 14 -> 19 encolhe a cápsula cerca de 3 % da largura de um iPhone. */
-/** Recuo do nome dentro da aba: mínimo, para «Planear» caber. */
-const RECUO_NOME = 2;
+/** Recuo do nome dentro da aba: o nome fica dentro da pílula, com 2 de folga de cada lado
+ *  (antes passava-a e «Definições» tocava nas bordas); se não couber, encolhe. */
+const RECUO_NOME = RECUO_PILULA + espaco.fino;
 const MARGEM_LATERAL = 19;
 const PREENCHIMENTO = 6;
 const CENTRAL = 50;
@@ -324,7 +326,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
           >
             {/* `--vidro-bg-blur`: o fundo do vidro; sólido com «Reduzir transparência» e no Android. */}
             <FundoVidro
-              corVidro={comOpacidade(tema.vidroSolido, 0.9)}
+              corVidro={comOpacidade(tema.vidroSolido, opacidadeVidroBarra)}
               corSolida={tema.vidroSolido}
             />
           </View>
@@ -419,7 +421,7 @@ const estilos = {
   item: {
     flex: 1,
     minHeight: alvo,
-    // O nome usa quase toda a largura da aba (pode passar a pílula, que é só o fundo da ativa) e encolhe só se for preciso.
+    // O nome usa a largura da pílula com uma folga curta e encolhe só se for preciso.
     paddingHorizontal: RECUO_NOME,
     borderRadius: raio.capsula,
     gap: espaco.fino,

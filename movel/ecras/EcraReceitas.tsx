@@ -107,6 +107,8 @@ export default function EcraReceitas({ recuo = 0 }: { recuo?: number }) {
           moeda={moeda}
           rotuloTotal="Total"
           total={k.totalPeriodo}
+          // No mês o quadro de cima já diz o total; na semana o rodapé soma só a semana mostrada.
+          comRodape={porSemana}
           vazio={
             porSemana && semana
               ? `Nenhuma receita em ${rotuloDaSemana(semana)}`

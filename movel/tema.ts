@@ -83,6 +83,10 @@ const sombra = (cor: string, y: number, blur: number, opacidade: number): Sombra
  *  do que o 0,32 do `--destaque-sh` da web, para a cor não manchar o fundo. */
 export const opacidadeSombraCor = 0.2;
 
+/** Só da nativa: opacidade do vidro da barra de abas sobre o desfoque. Alta para o conteúdo que
+ *  passa por trás não se ler meio cortado (era 0,9). */
+export const opacidadeVidroBarra = 0.96;
+
 export const claro: Tema = {
   fundo: "#fbf3ea",
   fundoMesh: ["#ffe2c8", "#ffd3b0", "#f9d9bf"],

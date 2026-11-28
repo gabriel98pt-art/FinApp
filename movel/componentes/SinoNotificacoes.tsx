@@ -59,10 +59,10 @@ export default function SinoNotificacoes({ irPara }: { irPara: (rota: string) =>
               importantForAccessibility="no-hide-descendants"
               style={{
                 position: "absolute",
-                top: -6,
-                right: -7,
-                minWidth: 14,
-                height: 14,
+                top: -7,
+                right: -8,
+                minWidth: 16,
+                height: 16,
                 paddingHorizontal: espaco.fino,
                 borderRadius: raio.capsula,
                 backgroundColor: tema.vermelho,
@@ -72,7 +72,7 @@ export default function SinoNotificacoes({ irPara }: { irPara: (rota: string) =>
                 justifyContent: "center",
               }}
             >
-              {/* O selo tem tamanho fixo (14): o número dentro não cresce com a letra do sistema. */}
+              {/* O selo tem tamanho fixo (16): o número dentro não cresce com a letra do sistema. */}
               <Text
                 allowFontScaling={false}
                 style={{

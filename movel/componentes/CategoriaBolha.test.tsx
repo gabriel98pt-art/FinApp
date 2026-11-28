@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import CategoriaBolha from "./CategoriaBolha";
+import { letra } from "../tema";
 
 const ver = { includeHiddenElements: true };
 
@@ -51,8 +52,10 @@ describe("CategoriaBolha", () => {
     expect(screen.getByText("W", ver).props.allowFontScaling).toBe(false);
   });
 
-  it("o tamanho define o círculo e o corpo da letra", async () => {
+  it("a letra é da escala: rótulo nos círculos de 28 ou mais, micro nos menores", async () => {
     await render(<CategoriaBolha categoria="Wise" tamanho={50} />);
-    expect(screen.getByText("W", ver)).toHaveStyle({ fontSize: 23 });
+    expect(screen.getByText("W", ver)).toHaveStyle({ fontSize: letra.rotulo });
+    await render(<CategoriaBolha categoria="Wise" tamanho={24} />);
+    expect(screen.getByText("W", ver)).toHaveStyle({ fontSize: letra.micro });
   });
 });

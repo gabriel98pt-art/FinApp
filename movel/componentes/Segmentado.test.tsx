@@ -92,7 +92,10 @@ describe("Segmentado", () => {
       props: { contentContainerStyle?: { paddingVertical?: number } };
     };
     expect(rolagem.type).toBe("RCTScrollView");
-    expect(rolagem.props.contentContainerStyle).toEqual({ paddingVertical: folga });
+    expect(rolagem.props.contentContainerStyle).toMatchObject({
+      paddingVertical: folga,
+      paddingHorizontal: 16,
+    });
     // 30 de aba + a folga dos dois lados são os 44; a ScrollView não os corta.
     const aba = screen.getAllByRole("tab")[0];
     expect(aba.props.hitSlop).toEqual({ top: folga, bottom: folga });

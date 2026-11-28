@@ -8,7 +8,7 @@ import {
   inicialDaCategoria,
 } from "@partilhado/utils/interface/categoriaVisual";
 import { iconePorId } from "./iconesCategoria";
-import { peso } from "../tema";
+import { letra, peso } from "../tema";
 
 /** Círculo colorido com o ícone da categoria (porte de `src/components/CategoriaBolha.tsx`).
  *  Sem ícone escolhido mostra a inicial do nome: nunca fica vazio. A cor do traço (e da letra)
@@ -43,9 +43,15 @@ export default function CategoriaBolha({
         createElement(icone, { size: Math.round(tamanho * 0.54), color: sobre })
       ) : (
         // O círculo tem tamanho fixo e não cresce: a letra também não (o nome lê-se no texto ao lado).
+        // Letra da escala (a proporcional dava 9 a 10 pt nos círculos pequenos). A cor (`sobre`) é a
+        // de maior razão de contraste com o fundo: `corDoIconeSobre` corta no ponto em que se cruzam.
         <Text
           allowFontScaling={false}
-          style={{ fontSize: Math.round(tamanho * 0.46), fontWeight: peso.forte, color: sobre }}
+          style={{
+            fontSize: tamanho >= 28 ? letra.rotulo : letra.micro,
+            fontWeight: peso.forte,
+            color: sobre,
+          }}
         >
           {inicialDaCategoria(categoria)}
         </Text>

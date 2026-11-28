@@ -305,11 +305,11 @@ describe("EcraCartoes: abas Transações e Parcelas (P5b)", () => {
       "accessibilityLabel",
       "Transações",
     );
-    expect(screen.getByRole("header", { name: /transações$/ })).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Transações" })).toBeTruthy();
     expect(screen.queryByRole("header", { name: "Parcelas" })).toBeNull();
     await fireEvent.press(within(abas).getByRole("tab", { name: "Parcelas" }));
     expect(screen.getByRole("header", { name: "Parcelas" })).toBeTruthy();
-    expect(screen.queryByRole("header", { name: /transações$/ })).toBeNull();
+    expect(screen.queryByRole("header", { name: "Transações" })).toBeNull();
     expect(screen.getByLabelText(/^Telemóvel, /)).toBeTruthy();
   });
 

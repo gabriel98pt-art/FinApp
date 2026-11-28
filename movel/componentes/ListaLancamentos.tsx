@@ -72,7 +72,13 @@ function LinhaLancamento({
   // negativo, dinheiro que VOLTOU (verde e com «+»), e o módulo evita o menos duplicado.
   const entrada = item.valor < 0 ? true : tom === "verde";
   const valor = `${entrada ? "+" : ""}${formatMoney(Math.abs(item.valor), moeda)}`;
-  const detalhe = `${comData ? `${dataCurta(item.data)} · ` : ""}${item.etiqueta}`;
+  // A etiqueta igual à descrição («Salário / Salário») não se repete na segunda linha.
+  const detalhe = [
+    comData ? dataCurta(item.data) : "",
+    item.etiqueta === item.descricao ? "" : item.etiqueta,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   const comMenu = aoEditar !== undefined && aoExcluir !== undefined && item.somenteLeitura !== true;
   const conteudo = (
@@ -95,7 +101,9 @@ function LinhaLancamento({
           >
             {item.descricao}
           </Text>
-          <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{detalhe}</Text>
+          {detalhe !== "" && (
+            <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{detalhe}</Text>
+          )}
           {item.sub !== undefined && (
             <Text style={{ color: tema.verde, fontSize: letra.rotulo, ...numeros }}>
               {item.sub}
@@ -121,7 +129,7 @@ function LinhaLancamento({
       </Text>
     </>
   );
-  const nome = `${item.descricao}, ${detalhe}, ${valor}`;
+  const nome = `${item.descricao}, ${detalhe ? `${detalhe}, ` : ""}${valor}`;
   const estilo = {
     minHeight: altura.linhaLista,
     flexDirection: letraGrande ? "column" : "row",
@@ -194,6 +202,7 @@ export default function ListaLancamentos({
   aoExcluir,
   rotuloTotal = "Total",
   total,
+  comRodape = true,
   erro = false,
   agruparPorDia: agrupar = false,
 }: {
@@ -218,6 +227,8 @@ export default function ListaLancamentos({
   rotuloTotal?: string;
   /** Total do rodapé quando não é a soma das linhas (Despesas mostra itens que não contam). */
   total?: Cents;
+  /** Sem rodapé de total: quando o quadro do ecrã já mostra o mesmo número. */
+  comRodape?: boolean;
   /** A lista está ordenada por data: separa-a em blocos de um dia, com o total do dia. */
   agruparPorDia?: boolean;
 }) {
@@ -363,38 +374,40 @@ export default function ListaLancamentos({
             </Botao>
           )}
 
-          <View
-            style={{
-              flexDirection: letraGrande ? "column" : "row",
-              alignItems: letraGrande ? "flex-start" : "center",
-              justifyContent: "space-between",
-              gap: letraGrande ? espaco.fino : espaco.bloco,
-              paddingTop: espaco.bloco,
-              borderTopWidth: 1,
-              borderTopColor: tema.separador,
-            }}
-          >
-            <Texto
+          {comRodape && (
+            <View
               style={{
-                flexShrink: 1,
-                color: tema.textoSuave,
-                fontSize: letra.corpo,
-                fontWeight: peso.medio,
+                flexDirection: letraGrande ? "column" : "row",
+                alignItems: letraGrande ? "flex-start" : "center",
+                justifyContent: "space-between",
+                gap: letraGrande ? espaco.fino : espaco.bloco,
+                paddingTop: espaco.bloco,
+                borderTopWidth: 1,
+                borderTopColor: tema.separador,
               }}
             >
-              {rotuloTotal}
-            </Texto>
-            <Text
-              style={{
-                color: tom === "verde" ? tema.verde : tema.texto,
-                fontSize: letra.titulo,
-                fontWeight: peso.medio,
-                ...numeros,
-              }}
-            >
-              {formatMoney(totalGeral, moeda)}
-            </Text>
-          </View>
+              <Texto
+                style={{
+                  flexShrink: 1,
+                  color: tema.textoSuave,
+                  fontSize: letra.corpo,
+                  fontWeight: peso.medio,
+                }}
+              >
+                {rotuloTotal}
+              </Texto>
+              <Text
+                style={{
+                  color: tom === "verde" ? tema.verde : tema.texto,
+                  fontSize: letra.titulo,
+                  fontWeight: peso.medio,
+                  ...numeros,
+                }}
+              >
+                {formatMoney(totalGeral, moeda)}
+              </Text>
+            </View>
+          )}
         </>
       )}
     </View>

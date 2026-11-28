@@ -110,6 +110,8 @@ export default function Segmentado<T extends string>({
         hitSlop={{ top: FOLGA_DO_ALVO, bottom: FOLGA_DO_ALVO }}
         style={{
           flex: abas && !rolavel && !letraGrande ? 1 : undefined,
+          // Rolável: se couberem todas, crescem até encher a fila (sem sobra à direita).
+          flexGrow: rolavel ? 1 : undefined,
           // Rolável: com letra grande a aba cresce com o texto em vez de o cortar.
           height: rolavel || letraGrande ? undefined : ALTURA_ABA,
           minHeight: ALTURA_ABA,
@@ -154,6 +156,7 @@ export default function Segmentado<T extends string>({
       accessibilityLabel={adaptarAoIdioma(rotulo)}
       style={{
         flexDirection: letraGrande && !rolavel ? "column" : "row",
+        flexGrow: rolavel ? 1 : undefined,
         gap: espaco.fino,
         padding: espaco.fino,
         borderRadius: raio.capsula,
@@ -184,11 +187,17 @@ export default function Segmentado<T extends string>({
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      style={{ flexGrow: 0 }}
+      // A fila rola até à borda do ecrã e a margem da página passa para dentro: no início e no fim
+      // a última aba não fica colada à borda.
+      style={{ flexGrow: 0, marginHorizontal: -espaco.margem }}
       // O `hitSlop` das abas fica fora dos limites da fila e a ScrollView corta o toque nesse sítio
       // (o alvo ficava em ~38): a folga passa para dentro da ScrollView. Também deixa a sombra
       // da aba ativa respirar.
-      contentContainerStyle={{ paddingVertical: FOLGA_DO_ALVO }}
+      contentContainerStyle={{
+        flexGrow: 1,
+        paddingVertical: FOLGA_DO_ALVO,
+        paddingHorizontal: espaco.margem,
+      }}
     >
       {fila}
     </ScrollView>

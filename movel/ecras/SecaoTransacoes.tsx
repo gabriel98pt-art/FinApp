@@ -344,20 +344,13 @@ export default function SecaoTransacoes({
     setDetalheAberto(false);
   };
   const t = detalhe?.transacao;
-  // «1 transação» no singular (a web diz «1 transações»: fica em PENDENCIAS.md).
-  const palavra = todas.length === 1 ? "transação" : "transações";
 
   return (
     <View style={{ gap: espaco.bloco }}>
       {/* Sem transações não há título: a aba de Cartões já diz «Transações». */}
       {todas.length > 0 && (
-        <CabecalhoSecao
-          titulo={
-            ativo
-              ? `${filtradas.length} de ${todas.length} ${palavra}`
-              : `${todas.length} ${palavra}`
-          }
-        >
+        // Título fixo: a contagem mudava com o filtro e lia-se como um número a mais.
+        <CabecalhoSecao titulo="Transações">
           {ativo && (
             <Botao
               variante="fantasma"
@@ -461,7 +454,8 @@ export default function SecaoTransacoes({
             gap: espaco.medio,
             paddingHorizontal: espaco.bloco,
             borderWidth: 1,
-            borderRadius: raio.pequeno,
+            // Cápsula, como o segmentado e o botão de filtros ao lado.
+            borderRadius: raio.capsula,
             borderColor: tema.contorno,
             backgroundColor: tema.superficie2,
           }}

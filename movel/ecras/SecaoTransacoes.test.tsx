@@ -108,9 +108,9 @@ describe("SecaoTransacoes: os números desenhados são os da conta fixa de casos
       useMesVisivelStore.setState({ mes: caso.mes });
       await render(<SecaoTransacoes />);
 
-      // Singular certo na nativa (a web diz «1 transações»).
-      const palavra = caso.contagem === 1 ? "transação" : "transações";
-      expect(screen.getByRole("header", { name: `${caso.contagem} ${palavra}` })).toBeTruthy();
+      // Título fixo, sem contagem; a contagem do caso vê-se pelas linhas.
+      expect(screen.getByRole("header", { name: "Transações" })).toBeTruthy();
+      expect(rotulos()).toHaveLength(caso.contagem);
       // As linhas todas, pela ordem do extrato.
       expect(rotulos()).toEqual(caso.dias.flatMap((d) => d.linhas.map(rotuloLinha)));
 
@@ -159,13 +159,10 @@ describe("SecaoTransacoes: filtros", () => {
       if (c.ate !== undefined) await escolher("Até", `${c.ate.slice(8)}/${c.ate.slice(5, 7)}`);
 
       expect(rotulos().map((r) => r.split(", ")[0])).toEqual(c.titulos);
-      const total = CASOS_EXTRATO.find((x) => x.mes === c.mes)?.contagem;
       if (c.titulos.length === 0) {
         expect(screen.getByText("Nenhuma transação com esse filtro")).toBeTruthy();
       } else {
-        expect(
-          screen.getByRole("header", { name: `${c.titulos.length} de ${total} transações` }),
-        ).toBeTruthy();
+        expect(screen.getByRole("header", { name: "Transações" })).toBeTruthy();
       }
     });
   }
@@ -183,7 +180,6 @@ describe("SecaoTransacoes: filtros", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Limpar tudo" }));
     expect(screen.getByLabelText("Filtrar transações")).toBeTruthy();
     expect(rotulos()).toHaveLength(15);
-    expect(screen.getByRole("header", { name: "15 transações" })).toBeTruthy();
   });
 
   it("o período só vale no mês mostrado: trocar de mês deixa de o aplicar", async () => {
@@ -193,7 +189,7 @@ describe("SecaoTransacoes: filtros", () => {
     await fireEvent.press(screen.getByRole("button", { name: "02/07" }));
     expect(rotulos()).toHaveLength(2);
     await act(async () => useMesVisivelStore.setState({ mes: "2026-06" }));
-    expect(screen.getByRole("header", { name: "13 transações" })).toBeTruthy();
+    expect(rotulos()).toHaveLength(13);
   });
 
   it("as opções do período respeitam o outro limite (De não passa de Até)", async () => {
@@ -416,7 +412,8 @@ describe("SecaoTransacoes: estados", () => {
     useCfgStore.setState({ cfg: { ...cfgCartoes, modoDiscreto: true } });
     await render(<SecaoTransacoes />);
     expect(screen.queryByText(/€/)).toBeNull();
-    expect(screen.getByRole("header", { name: "15 transações" })).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Transações" })).toBeTruthy();
+    expect(rotulos()).toHaveLength(15);
     expect(screen.getByLabelText("Jantar, Alimentação · Conta D, valor oculto")).toBeTruthy();
     await fireEvent.press(screen.getByLabelText(/^Conta D → Mastercard B, /));
     expect(screen.queryByText(/€/)).toBeNull();
