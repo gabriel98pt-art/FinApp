@@ -21,7 +21,13 @@ export default function Layout() {
     <SafeAreaProvider>
       <StatusBar style={estiloBarraDeEstado(modo)} />
       <Stack
-        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: tema.fundo } }}
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: tema.fundo },
+          // Com o Info.plist em UIViewControllerBasedStatusBarAppearance, quem manda na barra é o
+          // ecrã da pilha nativa; sem isto segue o tema do telemóvel e ignora o `StatusBar` acima.
+          statusBarStyle: estiloBarraDeEstado(modo),
+        }}
       />
       <Toast />
     </SafeAreaProvider>
