@@ -53,6 +53,8 @@ Corre em push para `main` e em pull request para `main` (não em todos os ramos)
 
 Há um segundo trabalho, `movel`, independente do primeiro: `npm ci` na raiz (o ESLint vem de lá) e em `movel/`, depois lint, tipos (`tsc --noEmit`), jest e `expo export --platform ios`. Detalhes em `movel.md`. O vitest, o ESLint e o `tsc -b` da raiz ignoram `movel/`.
 
+Um terceiro ficheiro, `.github/workflows/guarda-verificacoes.yml`, falha o push que mexa nas verificações ou salte testes; ver `verificacao.md`.
+
 ## Antes de dar algo por feito
 
 `npm test`, `npm run lint`, `npm run typecheck`, `npm run format:check` (regra 7 do `CLAUDE.md`).

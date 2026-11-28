@@ -23,6 +23,7 @@ Escrito a partir da leitura do código. Se algo divergir do código, vale o cód
 | Ficheiro                                                     | Assunto                                                                                                     |
 | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
 | [testes-e-ci.md](testes-e-ci.md)                             | Testes, cobertura, lint, CI                                                                                 |
+| [verificacao.md](verificacao.md)                             | Skill `verify`, lista protegida e guarda das verificações no CI                                             |
 | [ios-e-deploy.md](ios-e-deploy.md)                           | PWA, Capacitor/iOS, Vercel, Firebase                                                                        |
 | [scripts-e-ferramentas-dev.md](scripts-e-ferramentas-dev.md) | `scripts/`, ecrãs de desenvolvimento                                                                        |
 | [movel.md](movel.md)                                         | `movel/`: app nativa Expo, o que partilha de `src/`, variantes, PDF                                         |

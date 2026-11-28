@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (verificações protegidas)
+
+- Há agora uma receita fixa para verificar a FinApp antes de dar algo por feito (testes, regras de escrita, tipos, formatação e montagem, na web e na app nativa).
+- Os ficheiros que definem essas verificações ficaram numa lista protegida. Um controlo novo no GitHub fica vermelho se um envio mexer nessa lista ou desligar testes (saltar, isolar, repetir ou pôr esperas). Só o Gabriel muda as verificações, à mão.
+
+---
+
 ## 28/11/2026 (agentes: quadro do lançamento)
 
 - Há um ajudante novo, o finapp-lancamento, que mantém em dia a lista do que falta para pôr a FinApp na loja (`docs/planos/lancamento-1.0-topicos.md`). Só mexe nessa lista e confirma cada coisa antes de a dar por feita; nunca mexe na app.

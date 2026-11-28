@@ -1,0 +1,20 @@
+# Ficheiros que definem COMO o trabalho é verificado (lint, testes, build, CI, esta guarda).
+# Uma mudança nunca os altera: só o Gabriel, à mão (ver docs/verificacao.md).
+# Caminhos a partir da raiz do repositório. Linha a acabar em «/» = pasta inteira;
+# «*» = qualquer texto. Linhas com # são notas.
+.github/workflows/
+.github/verificacoes-protegidas.txt
+.claude/skills/verify/
+.claude/settings.json
+eslint.config.js
+vite.config.ts
+src/testes/setup.ts
+tsconfig*.json
+.prettierrc*
+.prettierignore
+movel/eslint.config.mjs
+movel/jest.config.js
+movel/jest.setup*.js
+movel/jest.reanimated-mock.js
+movel/jest.import-dinamico.js
+movel/tsconfig.json

@@ -13,7 +13,9 @@ SPEC_REESCRITA_COMPLETA.md
 # `npx impeccable install`, não fazem parte da app nem do bundle.
 .github/skills/
 .github/hooks/
-.claude/skills/
+.claude/skills/*
+# A skill verify é do projeto (docs/verificacao.md) e vai para o git.
+!.claude/skills/verify/
 .claude/settings.local.json
 .agents/
 
