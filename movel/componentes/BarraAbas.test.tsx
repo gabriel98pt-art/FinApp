@@ -111,7 +111,7 @@ describe("BarraAbas", () => {
       const texto = screen.getByText(nome);
       expect(texto).toHaveProp("numberOfLines", 1);
       expect(texto).toHaveProp("maxFontSizeMultiplier", ESCALA_MAXIMA_CROMO);
-      expect(texto).toHaveProp("minimumFontScale", 0.85);
+      expect(texto).toHaveProp("minimumFontScale", 0.8);
     }
   });
 
