@@ -50,11 +50,12 @@ jobs:
             done <<< "$entradas"
           done < <(git diff --name-only --no-renames "$BASE" "$HEAD")
           # Linhas ACRESCENTADAS a ficheiros de teste com teste saltado, isolado, repetido ou espera.
-          # setTimeout(r, 0) (deixar correr as promessas) é permitido; só um atraso real conta como espera.
-          proibido='\b(it|test|describe)(\.concurrent)?\.(skip|skipIf|only|todo)\b|\b(xit|xtest|xdescribe|fit|fdescribe)\(|\bretryTimes\b|\bretry[[:space:]]*:|\bwaitForTimeout\b|\bsleep\(|new Promise\(.*setTimeout\([^)]*,[[:space:]]*[1-9]'
+          # Só a forma exata setTimeout(r, 0) (deixar correr as promessas) é tirada antes de procurar; qualquer outro atraso conta como espera.
+          proibido='\b(it|test|describe)(\.concurrent)?\.(skip|skipIf|only|todo)\b|\b(xit|xtest|xdescribe|fit|fdescribe)\(|\bretryTimes\b|\bretry[[:space:]]*:|\bwaitForTimeout\b|\bsleep\(|new Promise\(.*setTimeout'
           achados=$(git diff -U0 --no-renames "$BASE" "$HEAD" \
             | awk '/^\+\+\+ /{f=substr($0,7); next}
-                   /^\+/ && (f ~ /\.(test|spec)\.(ts|tsx|js|jsx|mjs)$/ || f ~ /(^|\/)(__tests__|testes?)[-\/].*\.(ts|tsx|js|jsx|mjs)$/) {print f ": " substr($0,2)}' \
+                   /^\+/ && (f ~ /\.(test|spec)\.[cm]?[jt]sx?$/ || f ~ /(^|\/)(__tests__|testes?)[-\/].*\.[cm]?[jt]sx?$/) {print f ": " substr($0,2)}' \
+            | sed -E 's/setTimeout\([A-Za-z_$][A-Za-z0-9_$]*,[[:space:]]*0\)//g' \
             | grep -E "$proibido" || true)
           if [[ -n "$achados" ]]; then
             while IFS= read -r l; do echo "::error::Teste saltado, repetido ou com espera: $l"; done <<< "$achados"
