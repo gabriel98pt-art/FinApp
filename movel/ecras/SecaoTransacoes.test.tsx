@@ -30,7 +30,7 @@ import type { DespesaCorrente } from "@partilhado/types";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import { fixarRelogio } from "./dadosDeTeste";
-import SecaoTransacoes from "./SecaoTransacoes";
+import SecaoTransacoes, { rotuloDoPeriodo } from "./SecaoTransacoes";
 
 // Prova de que o ecrã só lê: nenhuma gravação passa pelo ponto de entrada da caixa de saída.
 jest.mock("@partilhado/services/outbox", () => ({
@@ -180,6 +180,28 @@ describe("SecaoTransacoes: filtros", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Limpar tudo" }));
     expect(screen.getByLabelText("Filtrar transações")).toBeTruthy();
     expect(rotulos()).toHaveLength(15);
+  });
+
+  it("com o painel fechado os filtros em uso viram pílulas, e o X de cada uma tira só esse", async () => {
+    await render(<SecaoTransacoes />);
+    await fireEvent.press(screen.getByLabelText("Filtrar transações"));
+    await fireEvent.press(screen.getByLabelText(/^Categoria, /));
+    await fireEvent.press(screen.getByRole("button", { name: "Receita" }));
+    await fireEvent.press(screen.getByLabelText(/^Até, /));
+    await fireEvent.press(screen.getByRole("button", { name: "10/07" }));
+    // Com o painel aberto não há pílulas: os próprios seletores dizem o que está escolhido.
+    expect(screen.queryByLabelText("Tirar o filtro Receita")).toBeNull();
+    await fireEvent.press(screen.getByLabelText("Filtrar transações, 2 ativos"));
+    expect(screen.getByLabelText("Tirar o filtro Até 10/07")).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Tirar o filtro Receita"));
+    expect(screen.queryByLabelText("Tirar o filtro Receita")).toBeNull();
+    expect(screen.getByLabelText("Filtrar transações, 1 ativos")).toBeTruthy();
+  });
+
+  it("o período numa pílula", () => {
+    expect(rotuloDoPeriodo("2026-07-03", "2026-07-10")).toBe("03/07 – 10/07");
+    expect(rotuloDoPeriodo("2026-07-03", "")).toBe("Desde 03/07");
+    expect(rotuloDoPeriodo("", "2026-07-10")).toBe("Até 10/07");
   });
 
   it("o período só vale no mês mostrado: trocar de mês deixa de o aplicar", async () => {

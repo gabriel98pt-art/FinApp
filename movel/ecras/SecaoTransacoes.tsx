@@ -13,7 +13,7 @@
 // (`aoFicarFechada`): nunca duas folhas empilhadas, nem um alerta por cima de uma folha a sair.
 import { useMemo, useRef, useState } from "react";
 import { Text, TextInput, View } from "react-native";
-import { ListFilter, ListTree, Pencil, Search, Trash2 } from "lucide-react-native";
+import { ListFilter, ListTree, Pencil, Search, Trash2, X } from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import {
   useDespesasFixasStore,
@@ -61,10 +61,16 @@ import { moverCargaComPergunta } from "../registo/acoesCartoes";
 import { alvo, altura, espaco, letra, peso, raio, useTema, icones } from "../tema";
 import CabecalhoSecao from "./CabecalhoSecao";
 import Toque from "../componentes/Toque";
+import Texto from "../componentes/Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
 
 /** «2026-07-03» → «03/07»: a data curta de uma opção do período. */
 const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+/** O período do filtro numa pílula: «03/07 – 10/07», «Desde 03/07» ou «Até 10/07». */
+export function rotuloDoPeriodo(de: string, ate: string): string {
+  if (de && ate) return `${ddmm(de)} – ${ddmm(ate)}`;
+  return de ? `Desde ${ddmm(de)}` : `Até ${ddmm(ate)}`;
+}
 const dataCompleta = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 
 type Dinheiro = (c: number) => string;
@@ -442,6 +448,39 @@ export default function SecaoTransacoes({
               rotuloVazio="Fim do mês"
             />
           </View>
+        </View>
+      )}
+
+      {/* Com o painel fechado, os filtros em uso ficam à vista e cada um sai com o seu X. */}
+      {!painelAberto && noPainel > 0 && todas.length > 0 && (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: espaco.medio }}>
+          {[
+            filtros.categoria && { texto: filtros.categoria, tirar: { categoria: "" } },
+            filtros.conta && { texto: nomeDaConta(filtros.conta), tirar: { conta: "" } },
+            (filtros.de || filtros.ate) && {
+              texto: rotuloDoPeriodo(filtros.de, filtros.ate),
+              tirar: { de: "", ate: "" } as Partial<FiltrosExtrato>,
+            },
+          ]
+            .filter((p) => !!p)
+            .map((p) => (
+              <Botao
+                key={p.texto}
+                variante="neutro"
+                tamanho="pequeno"
+                accessibilityLabel={`Tirar o filtro ${p.texto}`}
+                aoTocar={() => mudar(p.tirar)}
+              >
+                <Texto
+                  literal
+                  numberOfLines={1}
+                  style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}
+                >
+                  {p.texto}
+                </Texto>
+                <X size={icones.pequeno} color={tema.textoSuave} />
+              </Botao>
+            ))}
         </View>
       )}
 
