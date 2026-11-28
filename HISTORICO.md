@@ -9,6 +9,18 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (app nativa: toques e Análise mais calmos)
+
+- Os botões passaram a encolher de leve ao toque, suavemente, como as outras peças tocáveis; com Reduzir movimento ficam só um pouco mais claros.
+- O Perguntar ao Copiloto do Início tem um balão com ponto de interrogação em vez das estrelinhas.
+- Análise: o gráfico chama-se Receitas e despesas · últimos N meses (com o número real de meses) e saíram as legendas soltas 6 meses e últimos 6; as barras das semanas entram uma a uma (sem animação com Reduzir movimento); os chips de subida e descida e as barrinhas das categorias ficaram em cinza calmo, a seta continua a dizer o sentido e o leitor de ecrã diz se é melhor ou pior.
+- Abrir o menu de ações de uma linha dá uma vibração leve. As abas continuam sem vibrar.
+- Com VoiceOver, o gesto de escape (dois dedos em Z) fecha as folhas; numa folha com seta volta um passo e, com alterações por gravar, pergunta antes.
+- O aviso de abastecimento sem locais já não fala da versão web: diz Sem locais. Adicione um em Veículo.
+- A versão web não muda; o teste de paridade traduz o novo título.
+
+---
+
 ## 28/11/2026 (lapidação da app nativa: menos legendas, mais arrumada)
 
 - Cartões com listas: a mesma folga dos lados em todos (16); os que têm título têm a mesma folga em cima e em baixo.
