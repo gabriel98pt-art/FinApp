@@ -42,6 +42,7 @@ import { hojeIso, rotuloMes, somarMeses } from "@partilhado/utils/lancamentos/ca
 import AvisoDados from "../componentes/AvisoDados";
 import { estiloVidro, numeros } from "../componentes/base";
 import Botao from "../componentes/Botao";
+import FolhaContasCartoes from "./definicoes/FolhaContasCartoes";
 import BottomSheet from "../componentes/BottomSheet";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import EstadoVazio from "../componentes/EstadoVazio";
@@ -261,6 +262,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
   const [manualAberta, setManualAberta] = useState(false);
   const [saldo, setSaldo] = useState<{ id: string; titulo: string } | null>(null);
   const [saldoAberta, setSaldoAberta] = useState(false);
+  const [contasAberta, setContasAberta] = useState(false);
   // Um só pedido de escrita de cada vez, em todo o ecrã: os botões ficam desligados até haver
   // resposta (também depois de «sem resposta do servidor», até a escrita pendente se resolver).
   const [emCurso, setEmCurso] = useState(false);
@@ -506,6 +508,12 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
           Icone={CreditCard}
           mensagem="Nenhuma conta ou cartão"
           sub="Adicione a primeira em Definições › Contas e cartões."
+          acao={
+            // A mesma folha de Definições › Contas e cartões, aberta aqui sem mudar de aba.
+            <Botao variante="secundario" aoTocar={() => setContasAberta(true)}>
+              Adicionar conta
+            </Botao>
+          }
         />
       ) : (
         <>
@@ -808,6 +816,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
         aoGuardar={(valor) => void submeterSaldo(valor)}
         aoFechar={() => setSaldoAberta(false)}
       />
+      <FolhaContasCartoes aberta={contasAberta} aoFechar={() => setContasAberta(false)} />
     </Pagina>
   );
 }

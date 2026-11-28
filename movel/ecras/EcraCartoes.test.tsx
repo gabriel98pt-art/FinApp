@@ -335,6 +335,14 @@ describe("EcraCartoes: estados do ecrã", () => {
     expect(screen.getByText("Nenhuma conta ou cartão")).toBeTruthy();
   });
 
+  it("sem contas, Adicionar conta abre a folha Contas e cartões", async () => {
+    useCfgStore.setState({ cfg: { ...cfgCartoes, contasCartoes: [], tipoCartao: {} } });
+    await render(<EcraCartoes />);
+    expect(screen.queryByRole("header", { name: "Contas e cartões" })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Adicionar conta" }));
+    expect(screen.getByRole("header", { name: "Contas e cartões" })).toBeTruthy();
+  });
+
   it("um domínio que não sincronizou levanta o aviso, e os números continuam", async () => {
     useDespesasStore.setState({ erro: true });
     await render(<EcraCartoes />);
