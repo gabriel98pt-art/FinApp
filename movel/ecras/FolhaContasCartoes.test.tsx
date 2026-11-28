@@ -151,7 +151,7 @@ describe("a folha", () => {
   it("só os cartões de crédito têm os dois dias da fatura, com os rótulos da web", async () => {
     await abrir();
     expect(campoFecho("Nubank").props.placeholder).toBe("fim do mês");
-    expect(campoVencimento("Nubank").props.placeholder).toBe("—");
+    expect(campoVencimento("Nubank").props.placeholder).toBe("1 a 31");
     expect(campoFecho("Itaú · Crédito")).toBeTruthy();
     expect(screen.queryByLabelText(/Dia de fechamento da fatura de Itaú · Débito/)).toBeNull();
     // O teclado é o numérico.

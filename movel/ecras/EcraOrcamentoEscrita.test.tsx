@@ -451,7 +451,7 @@ describe("a folha do total", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Definir total" }));
     const f = folha("Total planeado por mês");
     expect(f.getByLabelText("Restante para alocar, sem valor")).toBeTruthy();
-    expect(f.getByText("—")).toBeTruthy();
+    expect(f.getByText("Sem valor")).toBeTruthy();
     expect(f.queryByText("Passou do total em")).toBeNull();
   });
 

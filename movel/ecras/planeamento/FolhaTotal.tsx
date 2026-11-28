@@ -247,7 +247,7 @@ export default function FolhaTotal({
               {linhaTotal("Soma dos tetos", exato(somaTetos), lidoExato(somaTetos))}
               {linhaTotal(
                 resto.rotulo,
-                resto.valor === null ? "—" : exato(resto.valor),
+                resto.valor === null ? "Sem valor" : exato(resto.valor),
                 resto.valor === null ? "sem valor" : lidoExato(resto.valor),
                 resto.passou,
               )}

@@ -94,7 +94,7 @@ function CampoDia({
             : `Dia de vencimento da fatura de ${nome}`
         }
         rotuloOculto
-        placeholder={fecho ? "fim do mês" : "—"}
+        placeholder={fecho ? "fim do mês" : "1 a 31"}
         keyboardType="number-pad"
         maxLength={2}
         value={texto ?? guardado}

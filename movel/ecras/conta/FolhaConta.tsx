@@ -160,7 +160,7 @@ export default function FolhaConta({
         <View style={{ gap: espaco.rotulo }}>
           <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>E-mail</Text>
           <Text selectable style={{ color: tema.texto, fontSize: letra.titulo }}>
-            {email ?? "—"}
+            {email ?? "Sem e-mail"}
           </Text>
         </View>
 
