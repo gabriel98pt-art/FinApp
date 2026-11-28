@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (agentes: quadro do lançamento)
+
+- Há um ajudante novo, o finapp-lancamento, que mantém em dia a lista do que falta para pôr a FinApp na loja (`docs/planos/lancamento-1.0-topicos.md`). Só mexe nessa lista e confirma cada coisa antes de a dar por feita; nunca mexe na app.
+
+---
+
 ## 28/11/2026 (app nativa: textos da entrada e do apagar conta)
 
 - Ao criar conta, o campo Senha já diz quantos caracteres precisa, no próprio campo.

@@ -90,4 +90,5 @@ Mesmo modelo da TVDE Pro. A sessão principal fala com o Gabriel e delega; só o
 - `finapp-advisor` (Opus): decisões grandes e zonas frágeis (faturas, importação, migrações, `renomear.ts`, gestos, PWA, rumo nativo); nunca edita.
 - `explorer` (Haiku): procurar no código, resposta até 200 palavras com `caminho:linha`.
 - `finapp-visual-qa`: testa a app a sério no navegador.
+- `finapp-lancamento` (Sonnet): mantém o quadro `docs/planos/lancamento-1.0-topicos.md`; só edita esse ficheiro, nunca código.
 - Relatórios de subagentes até 10 linhas. Testes silenciosos durante o trabalho; o `npm test` completo uma vez antes do merge. Capturas só quando a UI muda.
