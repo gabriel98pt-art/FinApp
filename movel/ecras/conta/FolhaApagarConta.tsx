@@ -3,7 +3,8 @@
 // botão primário: vermelho só para apagar. A senha limpa-se ao abrir, ao fechar e depois de
 // qualquer resposta que não seja «nada pedido» (alerta cancelado, senha vazia); nunca sai daqui
 // para a caixa, para o `erros_app`, para logs nem para o toast (ver `registo/apagarConta.ts`).
-// Sem aviso de sucesso: a sessão termina e a app volta ao ecrã de entrada.
+// Com `feito` avisa no toast (o `<Toast />` vive na raiz e sobrevive à saída da sessão) e a app
+// volta ao ecrã de entrada.
 import { useState } from "react";
 import { Keyboard, Pressable } from "react-native";
 import Botao from "../../componentes/Botao";
@@ -16,6 +17,9 @@ import { espaco, letra, useTema } from "../../tema";
 import { usePedidoUnico } from "../../componentes/usePedidoUnico";
 import Texto from "../../componentes/Texto";
 import { adaptarAoIdioma } from "../../idioma/idioma";
+import { mostrarToast } from "@partilhado/stores/toastStore";
+
+export const MSG_CONTA_APAGADA = "A conta e todos os dados foram apagados.";
 
 export const NOTA_APAGAR_CONTA =
   "Apaga a conta e todos os dados guardados nela, sem volta. Se quiser ficar com uma cópia, exporte o backup antes.";
@@ -44,6 +48,7 @@ export default function FolhaApagarConta({
   async function apagar() {
     const r = await correr(() => apagarContaNativa(senha, pendentes + quarentena.length));
     if (r && r !== "nada") setSenha("");
+    if (r === "feito") mostrarToast(MSG_CONTA_APAGADA);
   }
 
   return (

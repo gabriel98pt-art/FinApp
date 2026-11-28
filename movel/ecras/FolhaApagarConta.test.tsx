@@ -3,7 +3,9 @@
 // `registo/apagarConta.test.ts`; aqui `apagarContaNativa` é simulada e só se vê o que a folha faz.
 import { StyleSheet } from "react-native";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { useToastStore } from "@partilhado/stores/toastStore";
 import { apagarContaNativa, type ResultadoApagarConta } from "../registo/apagarConta";
+import { esquecerConta } from "../sessao/contaAtiva";
 import { claro, escuro } from "../tema";
 import FolhaApagarConta from "./conta/FolhaApagarConta";
 
@@ -28,6 +30,7 @@ beforeEach(() => {
   mockCaixa.pendentes = 3;
   mockCaixa.quarentena = [];
   jest.mocked(apagarContaNativa).mockResolvedValue("recusado");
+  useToastStore.setState({ mensagem: "", visivel: false });
 });
 
 describe("FolhaApagarConta", () => {
@@ -122,4 +125,37 @@ describe("FolhaApagarConta", () => {
     await rerender(<FolhaApagarConta aberta aoFechar={() => {}} />);
     expect(campo().props.value).toBe("");
   });
+
+  it("com «feito» avisa que a conta foi apagada, sem a senha, e o aviso sobrevive à saída da sessão", async () => {
+    jest.mocked(apagarContaNativa).mockResolvedValue("feito");
+    await render(<FolhaApagarConta aberta aoFechar={() => {}} />);
+    await fireEvent.changeText(campo(), SENHA);
+    await fireEvent.press(apagar());
+    await waitFor(() =>
+      expect(useToastStore.getState()).toMatchObject({
+        mensagem: "A conta e todos os dados foram apagados.",
+        visivel: true,
+      }),
+    );
+    expect(useToastStore.getState().mensagem).not.toContain(SENHA);
+    // O que corre quando o Firebase termina a sessão não apaga o aviso.
+    esquecerConta();
+    expect(useToastStore.getState()).toMatchObject({
+      mensagem: "A conta e todos os dados foram apagados.",
+      visivel: true,
+    });
+  });
+
+  it.each<ResultadoApagarConta>(["recusado", "semResposta", "nada"])(
+    "com «%s» não há aviso de conta apagada",
+    async (resultado) => {
+      jest.mocked(apagarContaNativa).mockResolvedValue(resultado);
+      await render(<FolhaApagarConta aberta aoFechar={() => {}} />);
+      await fireEvent.changeText(campo(), SENHA);
+      await fireEvent.press(apagar());
+      await waitFor(() => expect(apagarContaNativa).toHaveBeenCalled());
+      await waitFor(() => expect(apagar()).toBeEnabled());
+      expect(useToastStore.getState().mensagem).toBe("");
+    },
+  );
 });

@@ -19,6 +19,7 @@ import Toque from "../componentes/Toque";
 import { abrirPrivacidade } from "../conta/ligacoes";
 import { alvo, espaco, letra, raio, useTema } from "../tema";
 import Texto from "../componentes/Texto";
+import { useIdioma } from "../idioma/idioma";
 
 type Modo = "entrar" | "criar" | "recuperar";
 
@@ -83,6 +84,7 @@ function CampoTexto({
 
 export function EcraLogin() {
   const tema = useTema();
+  const { adaptar } = useIdioma();
   const [modo, setModo] = useState<Modo>("entrar");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -125,7 +127,9 @@ export function EcraLogin() {
       } else {
         await enviarRecuperacaoSenha(email.trim());
         // Igual exista ou não a conta: não revela quem é cliente.
-        setAviso("Se esse e-mail tiver conta, enviámos um link para redefinir a senha.");
+        setAviso(
+          "Se esse e-mail tiver conta, enviámos um link para redefinir a senha. Abra o link, escolha a nova senha e volte aqui para entrar.",
+        );
       }
       // Entrar ou criar com êxito: o authStore observa a sessão e a rota troca sozinha.
     } catch (e) {
@@ -179,6 +183,7 @@ export function EcraLogin() {
           value={senha}
           onChangeText={setSenha}
           secureTextEntry
+          placeholder={novaSenha ? adaptar(`Pelo menos ${SENHA_MINIMA} caracteres`) : undefined}
           textContentType={novaSenha ? "newPassword" : "password"}
           autoComplete={novaSenha ? "new-password" : "current-password"}
           returnKeyType={novaSenha ? "next" : "go"}

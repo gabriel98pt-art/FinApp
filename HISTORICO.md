@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (app nativa: textos da entrada e do apagar conta)
+
+- Ao criar conta, o campo Senha já diz quantos caracteres precisa, no próprio campo.
+- Depois de pedir o link para recuperar a senha, a frase explica o resto: abrir o link, escolher a nova senha e voltar para entrar.
+- Quando a conta é apagada, aparece o aviso de que a conta e todos os dados foram apagados (antes a app só voltava ao ecrã de entrada).
+- Os e-mails que o Firebase envia (como o de recuperar a senha) passam a vir em português, de Portugal ou do Brasil conforme o idioma escolhido na app.
+
+---
+
 ## 28/11/2026 (loja: nota para a revisão da Apple)
 
 - A nota para quem revê a app na Apple foi reescrita em inglês e posta em dia: já diz que se pode criar conta no ecrã de entrada, já não fala do TVDE, e dá os nomes exatos dos botões em português (com tradução) para criar conta, recuperar a senha, apagar a conta, a política de privacidade e o suporte.

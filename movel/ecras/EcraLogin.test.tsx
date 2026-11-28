@@ -105,7 +105,7 @@ describe("EcraLogin", () => {
     await waitFor(() => expect(mockRecuperar).toHaveBeenCalledWith("a@b.pt"));
     expect(
       await screen.findByText(
-        "Se esse e-mail tiver conta, enviámos um link para redefinir a senha.",
+        "Se esse e-mail tiver conta, enviámos um link para redefinir a senha. Abra o link, escolha a nova senha e volte aqui para entrar.",
       ),
     ).toBeTruthy();
     expect(mockEntrar).not.toHaveBeenCalled();
@@ -133,6 +133,13 @@ describe("EcraLogin", () => {
     await fireEvent.press(screen.getByText("Já tenho conta"));
     expect(screen.getByText("Entre na sua conta")).toBeTruthy();
     expect(screen.queryByLabelText("Confirmar senha")).toBeNull();
+  });
+
+  it("só ao criar conta o campo Senha diz o mínimo de caracteres", async () => {
+    await render(<EcraLogin />);
+    expect(screen.getByLabelText("Senha").props.placeholder).toBeUndefined();
+    await fireEvent.press(screen.getByText("Criar conta"));
+    expect(screen.getByLabelText("Senha").props.placeholder).toBe("Pelo menos 8 caracteres");
   });
 
   it("criar conta recusa senha curta sem ir ao Firebase", async () => {
