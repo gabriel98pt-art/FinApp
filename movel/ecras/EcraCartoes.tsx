@@ -137,7 +137,7 @@ function LinhaDaLista({
   const credito = linha.tipo === "credit";
   const sub = credito
     ? `${linha.listaNaSeguinte ? "Próxima fatura" : "Fatura"}${linha.diaFecho ? ` · fecha dia ${linha.diaFecho}` : ""}${linha.diaVencimento ? ` · vence dia ${linha.diaVencimento}` : ""}`
-    : "Saldo de hoje";
+    : null;
   const valor = discreto ? VALOR_DISCRETO : formatMoney(linha.valor, moeda);
   const estado = linha.estadoNaLista === "Pago" ? "pago" : "a pagar";
   const Icone = credito ? CreditCard : Landmark;
@@ -146,7 +146,7 @@ function LinhaDaLista({
       resposta="fundo"
       onPress={aoAbrir}
       accessibilityRole="button"
-      accessibilityLabel={`${linha.nome}, ${sub}, ${discreto ? "valor oculto" : valor}${credito ? `, ${estado}` : ""}`}
+      accessibilityLabel={`${linha.nome}, ${sub ? `${sub}, ` : ""}${discreto ? "valor oculto" : valor}${credito ? `, ${estado}` : ""}`}
       style={{
         minHeight: altura.linhaLista,
         flexDirection: "row",
@@ -186,12 +186,14 @@ function LinhaDaLista({
           >
             {linha.nome}
           </Text>
-          <Text
-            numberOfLines={letraGrande ? undefined : 1}
-            style={{ color: tema.textoSuave, fontSize: letra.rotulo }}
-          >
-            {sub}
-          </Text>
+          {sub && (
+            <Text
+              numberOfLines={letraGrande ? undefined : 1}
+              style={{ color: tema.textoSuave, fontSize: letra.rotulo }}
+            >
+              {sub}
+            </Text>
+          )}
         </View>
         <View style={{ alignItems: letraGrande ? "flex-start" : "flex-end", gap: espaco.fino }}>
           <Text
@@ -495,9 +497,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
         </View>
       }
     >
-      {erroValores && (
-        <AvisoDados />
-      )}
+      {erroValores && <AvisoDados />}
 
       {cfgCarregada && cfg.contasCartoes.length === 0 ? (
         <EstadoVazio

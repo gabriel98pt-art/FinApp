@@ -433,8 +433,9 @@ export interface ContaEsperada {
   valor: number;
   /** O selo da folha: «Pago», «Parcial» ou «A pagar». Só no crédito. */
   estado: "Pago" | "Parcial" | "A pagar" | null;
-  /** O texto por baixo do nome, na lista. */
-  sub: string;
+  /** O texto por baixo do nome, na lista. `null`: a conta de débito não tem (a nativa cortou o
+   *  «Saldo de hoje» a 28/11/2026; a web, congelada, ainda o mostra). */
+  sub: string | null;
   fatura: FaturaEsperada | null;
   pagamentos: PagamentoEsperado[];
   despesas: number;
@@ -459,7 +460,6 @@ export interface CasoMesCartoes {
 const SUB_A = "Fatura · fecha dia 10 · vence dia 25";
 const SUB_B = "Fatura · vence dia 8";
 const SUB_C = "Fatura · vence dia 20";
-const SALDO = "Saldo de hoje";
 
 // O saldo de D, igual em todos os meses (é o de hoje):
 //   inicial 100000
@@ -476,7 +476,7 @@ const contaD = (despesas: number, receitas: number): ContaEsperada => ({
   tipo: "debit",
   valor: SALDO_D,
   estado: null,
-  sub: SALDO,
+  sub: null,
   fatura: null,
   pagamentos: [],
   despesas,
@@ -489,7 +489,7 @@ const contaE: ContaEsperada = {
   tipo: "debit",
   valor: 0,
   estado: null,
-  sub: SALDO,
+  sub: null,
   fatura: null,
   pagamentos: [],
   despesas: 0,

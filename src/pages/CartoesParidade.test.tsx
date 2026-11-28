@@ -92,7 +92,9 @@ describe("Cartões (web): os números desenhados são os da conta fixa", () => {
           // ---- a linha da lista ----
           const linha = screen
             .getAllByRole("button")
-            .find((b) => b.textContent?.startsWith(esperado.nome + esperado.sub));
+            .find((b) =>
+              b.textContent?.startsWith(esperado.nome + (esperado.sub ?? "Saldo de hoje")),
+            );
           if (!linha) throw new Error(`Sem linha para ${esperado.nome}`);
           expect(within(linha).getByText(eur(esperado.valor))).toBeTruthy();
           if (esperado.estado !== null) {

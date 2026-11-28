@@ -94,9 +94,11 @@ describe("EcraCartoes: os números desenhados são os da conta fixa de casosCart
           expect(within(linha).getByText(e.nome)).toBeTruthy();
           // Fatura do mês de hoje paga por inteiro: a lista já mostra a seguinte (valor e selo dela).
           const avancou = e.estado === "Pago" && caso.mes === "2026-07";
-          expect(
-            within(linha).getByText(avancou ? e.sub.replace("Fatura", "Próxima fatura") : e.sub),
-          ).toBeTruthy();
+          if (e.sub === null) expect(within(linha).queryByText("Saldo de hoje")).toBeNull();
+          else
+            expect(
+              within(linha).getByText(avancou ? e.sub.replace("Fatura", "Próxima fatura") : e.sub),
+            ).toBeTruthy();
           if (!avancou) expect(within(linha).getByText(eur(e.valor))).toBeTruthy();
           if (e.estado !== null && !avancou) {
             expect(within(linha).getByText(e.estado === "Pago" ? "pago" : "a pagar")).toBeTruthy();
@@ -397,7 +399,7 @@ describe("EcraCartoes: a linha da lista com letra muito grande (P13a)", () => {
     await render(<EcraCartoes />);
     expect(contentor()).toHaveStyle({ flexDirection: "row", alignItems: "center" });
     expect(within(linhaDe()).getByText(conta.nome).props.numberOfLines).toBe(1);
-    expect(within(linhaDe()).getByText(conta.sub).props.numberOfLines).toBe(1);
+    expect(within(linhaDe()).queryByText("Saldo de hoje")).toBeNull();
     expect(within(linhaDe()).getByText(eur(conta.valor)).props.numberOfLines).toBe(1);
     expect(paiDoValor()).toHaveStyle({ alignItems: "flex-end" });
   });
@@ -407,7 +409,7 @@ describe("EcraCartoes: a linha da lista com letra muito grande (P13a)", () => {
     await render(<EcraCartoes />);
     expect(contentor()).not.toHaveStyle({ flexDirection: "row" });
     expect(within(linhaDe()).getByText(conta.nome).props.numberOfLines).toBeUndefined();
-    expect(within(linhaDe()).getByText(conta.sub).props.numberOfLines).toBeUndefined();
+    expect(within(linhaDe()).queryByText("Saldo de hoje")).toBeNull();
     expect(within(linhaDe()).getByText(eur(conta.valor)).props.numberOfLines).toBeUndefined();
     expect(paiDoValor()).toHaveStyle({ alignItems: "flex-start" });
   });
