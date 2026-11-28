@@ -62,7 +62,7 @@ import { alvo, altura, espaco, letra, peso, raio, useTema, icones } from "../tem
 import CabecalhoSecao from "./CabecalhoSecao";
 import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
-import { adaptarAoIdioma } from "../idioma/idioma";
+import { adaptarAoIdioma, fraseComDado } from "../idioma/idioma";
 
 /** «2026-07-03» → «03/07»: a data curta de uma opção do período. */
 const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
@@ -468,7 +468,9 @@ export default function SecaoTransacoes({
                 key={p.texto}
                 variante="neutro"
                 tamanho="pequeno"
-                accessibilityLabel={`Tirar o filtro ${p.texto}`}
+                // A categoria e a conta são da pessoa: vão intactas, só o modelo se adapta.
+                rotuloLiteral
+                accessibilityLabel={fraseComDado("Tirar o filtro {}", p.texto)}
                 aoTocar={() => mudar(p.tirar)}
               >
                 <Texto

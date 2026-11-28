@@ -28,6 +28,8 @@ interface PropsBase {
   aoTocar?: () => void;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  /** O `accessibilityLabel` já vem pronto com dados da pessoa (`fraseComDado`): não se adapta outra vez. */
+  rotuloLiteral?: boolean;
   children: ReactNode;
 }
 
@@ -52,6 +54,7 @@ export default function Botao(props: Props) {
     testID,
     children,
     accessibilityLabel,
+    rotuloLiteral,
   } = props;
   const tema = useTema();
   const { adaptar } = useIdioma();
@@ -72,7 +75,9 @@ export default function Botao(props: Props) {
     <Toque
       resposta="encolher"
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ? adaptar(accessibilityLabel) : undefined}
+      accessibilityLabel={
+        accessibilityLabel && !rotuloLiteral ? adaptar(accessibilityLabel) : accessibilityLabel
+      }
       accessibilityState={{
         disabled: inativo,
         busy: carregando || undefined,

@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { Text } from "react-native";
 import { claro, escuro } from "../tema";
 import { useThemeStore } from "@partilhado/stores/themeStore";
+import { fraseComDado, useIdiomaStore } from "../idioma/idioma";
 import Botao, { type VarianteBotao } from "./Botao";
 
 const movimento = jest.requireMock("react-native-reanimated").reduzir as { valor: boolean };
@@ -180,5 +181,27 @@ describe("Botao", () => {
     );
     expect(screen.getByText("Registar", { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByText("Registar").parent).toHaveStyle({ opacity: 0 });
+  });
+
+  it("rotuloLiteral: em PT-BR o nome acessível não volta a passar pelo adaptador (dados da pessoa)", async () => {
+    useIdiomaStore.setState({ preferencia: "pt-BR" });
+    await render(
+      <>
+        <Botao variante="neutro" accessibilityLabel="Guardar o ficheiro" testID="a">
+          <Text>A</Text>
+        </Botao>
+        <Botao
+          variante="neutro"
+          rotuloLiteral
+          accessibilityLabel={fraseComDado("Guardar o ficheiro {}", "Registo civil")}
+          testID="b"
+        >
+          <Text>B</Text>
+        </Botao>
+      </>,
+    );
+    expect(screen.getByTestId("a").props.accessibilityLabel).toBe("Salvar o arquivo");
+    expect(screen.getByTestId("b").props.accessibilityLabel).toBe("Salvar o arquivo Registo civil");
+    useIdiomaStore.setState({ preferencia: "automatico" });
   });
 });
