@@ -344,7 +344,7 @@ export default function SecaoParcelas() {
         <View
           style={[
             estiloVidro(tema),
-            { paddingHorizontal: espaco.lista, paddingVertical: espaco.fino },
+            { paddingHorizontal: espaco.margem, paddingVertical: espaco.fino },
           ]}
         >
           <ListaDeParcelas

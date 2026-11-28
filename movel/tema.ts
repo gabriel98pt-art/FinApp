@@ -187,8 +187,6 @@ export const espaco = {
   bloco: 12,
   margem: 16,
   secao: 24,
-  /** Margem lateral do cartão de vidro com linhas por dentro (as listas de Cartões). */
-  lista: 14,
   /** Margem lateral de um selo (Pago, A pagar...). */
   selo: 10,
   /** Margem de cima e de baixo do balão de uma resposta do Copiloto. */

@@ -270,7 +270,7 @@ export default function FolhaValoresParcela({
           <View
             style={[
               estiloVidro(tema),
-              { paddingHorizontal: espaco.lista, paddingVertical: espaco.fino },
+              { paddingHorizontal: espaco.margem, paddingVertical: espaco.fino },
             ]}
           >
             <LinhaDetalhe rotulo="Total da compra" valor={dinheiro(quadro.total)} primeira />

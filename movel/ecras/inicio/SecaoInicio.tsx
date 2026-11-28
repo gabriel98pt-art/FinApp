@@ -31,9 +31,7 @@ export default function SecaoInicio({
       style={[
         estiloVidro(tema),
         {
-          paddingTop: espaco.margem,
-          paddingHorizontal: espaco.margem,
-          paddingBottom: espaco.medio,
+          padding: espaco.margem,
         },
       ]}
     >

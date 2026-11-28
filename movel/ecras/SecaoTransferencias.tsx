@@ -67,7 +67,7 @@ export default function SecaoTransferencias({
         <View
           style={[
             estiloVidro(tema),
-            { paddingHorizontal: espaco.lista, paddingVertical: espaco.fino },
+            { paddingHorizontal: espaco.margem, paddingVertical: espaco.fino },
           ]}
         >
           {noMes.map((t, i) => (

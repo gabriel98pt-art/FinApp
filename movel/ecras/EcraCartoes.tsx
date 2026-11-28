@@ -527,7 +527,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
               <View
                 style={[
                   estiloVidro(tema),
-                  { paddingHorizontal: espaco.lista, paddingVertical: espaco.fino },
+                  { paddingHorizontal: espaco.margem, paddingVertical: espaco.fino },
                 ]}
               >
                 {linhas.map((l, i) => (

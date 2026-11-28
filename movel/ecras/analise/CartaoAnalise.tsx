@@ -27,9 +27,7 @@ export default function CartaoAnalise({
       style={[
         estiloVidro(tema),
         {
-          paddingHorizontal: espaco.margem,
-          paddingTop: espaco.margem,
-          paddingBottom: espaco.medio,
+          padding: espaco.margem,
         },
       ]}
     >

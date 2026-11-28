@@ -242,7 +242,7 @@ export default function EcraDespesas({
           <View
             style={[
               estiloVidro(tema),
-              { paddingHorizontal: espaco.margem, paddingVertical: espaco.medio },
+              { paddingHorizontal: espaco.margem, paddingVertical: espaco.pequeno },
             ]}
           >
             {erroFixas && <AvisoDados />}
