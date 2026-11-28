@@ -235,7 +235,7 @@ describe("SecaoParcelas: estados", () => {
   it("falha de sincronização levanta o aviso e os números continuam", async () => {
     useParcelasStore.setState({ erro: true });
     await render(<SecaoParcelas />);
-    expect(screen.getByText(/Não foi possível sincronizar/)).toBeTruthy();
+    expect(screen.getByText("Alguns dados não sincronizaram")).toBeTruthy();
     expect(linhaDe("Sofá")).toBeTruthy();
   });
 

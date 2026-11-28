@@ -256,7 +256,7 @@ export default function ListaLancamentos({
     >
       <CloudOff size={icones.pequeno} color={tema.amarelo} />
       <Texto style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}>
-        Não foi possível sincronizar. Os dados podem estar desatualizados.
+        Alguns dados não sincronizaram
       </Texto>
     </View>
   );

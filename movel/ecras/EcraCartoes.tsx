@@ -496,7 +496,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
       }
     >
       {erroValores && (
-        <AvisoDados mensagem="Alguns valores não sincronizaram. Os dados podem estar desatualizados." />
+        <AvisoDados />
       )}
 
       {cfgCarregada && cfg.contasCartoes.length === 0 ? (

@@ -108,6 +108,6 @@ describe("EcraReceitas", () => {
     expect(screen.getByLabelText("A carregar Total do mês…")).toBeTruthy();
     await act(async () => useReceitasStore.setState({ carregado: true, erro: true }));
     await rerender(<EcraReceitas />);
-    expect(screen.getByText(/Não foi possível sincronizar/)).toBeTruthy();
+    expect(screen.getByText("Alguns dados não sincronizaram")).toBeTruthy();
   });
 });

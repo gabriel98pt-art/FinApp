@@ -408,7 +408,7 @@ describe("SecaoTransacoes: estados", () => {
   it("falha de sincronização com linhas à vista levanta o aviso e as linhas ficam", async () => {
     useDespesasStore.setState({ itens: despesasExtrato, carregado: true, erro: true });
     await render(<SecaoTransacoes />);
-    expect(screen.getByText(/Não foi possível sincronizar/)).toBeTruthy();
+    expect(screen.getByText("Alguns dados não sincronizaram")).toBeTruthy();
     expect(rotulos()).toHaveLength(15);
   });
 

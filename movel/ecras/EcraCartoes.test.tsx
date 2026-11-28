@@ -336,7 +336,7 @@ describe("EcraCartoes: estados do ecrã", () => {
   it("um domínio que não sincronizou levanta o aviso, e os números continuam", async () => {
     useDespesasStore.setState({ erro: true });
     await render(<EcraCartoes />);
-    expect(screen.getByText(/Alguns valores não sincronizaram/)).toBeTruthy();
+    expect(screen.getAllByText("Alguns dados não sincronizaram").length).toBeGreaterThan(0);
     expect(screen.getByLabelText(/^Visa A, /)).toBeTruthy();
   });
 

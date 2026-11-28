@@ -99,7 +99,7 @@ describe("SecaoTransferencias", () => {
   it("vazio e com erro de sincronização", async () => {
     useTransferenciasStore.setState({ itens: [], erro: true });
     await render(<SecaoTransferencias {...props()} />);
-    expect(screen.getByText(/Não foi possível sincronizar/)).toBeTruthy();
+    expect(screen.getByText("Alguns dados não sincronizaram")).toBeTruthy();
     expect(screen.queryByText("Toque em + para registar.")).toBeNull();
   });
 

@@ -6,7 +6,7 @@ import Texto from "./Texto";
 /** Uma linha amarela, discreta, a dizer que um domínio não sincronizou (porte de
  *  `ErroSincronizacao compacto`). Os números continuam a valer: o que caiu foi a atualização. */
 export default function AvisoDados({
-  mensagem = "Não foi possível sincronizar. Os dados podem estar desatualizados.",
+  mensagem = "Alguns dados não sincronizaram",
 }: {
   mensagem?: string;
 }) {

@@ -117,7 +117,7 @@ describe("ListaLancamentos", () => {
   it("erro sem itens ocupa o lugar do estado vazio, que mentiria", async () => {
     await montar({ itens: [], erro: true }).ecra;
     expect(screen.getByRole("alert")).toBeTruthy();
-    expect(screen.getByText(/Não foi possível sincronizar/)).toBeTruthy();
+    expect(screen.getByText("Alguns dados não sincronizaram")).toBeTruthy();
     expect(screen.queryByText("Nenhuma despesa")).toBeNull();
   });
 
