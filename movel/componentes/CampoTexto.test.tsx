@@ -1,4 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
+import { claro, escuro } from "../tema";
 import CampoTexto from "./CampoTexto";
 
 describe("CampoTexto", () => {
@@ -53,5 +55,23 @@ describe("CampoTexto", () => {
   it("campo sem senha não tem olho", async () => {
     await render(<CampoTexto rotulo="Nome" value="" onChangeText={() => {}} />);
     expect(screen.queryByLabelText("Mostrar senha")).toBeNull();
+  });
+
+  it("com erro diz o que está mal por baixo, pinta a borda e o leitor de ecrã ouve-o", async () => {
+    await render(
+      <CampoTexto rotulo="Nome" value="" onChangeText={() => {}} erro="Nome obrigatório." />,
+    );
+    const campo = screen.getByLabelText("Nome");
+    expect(screen.getByRole("alert")).toHaveTextContent("Nome obrigatório.");
+    expect(campo.props.accessibilityHint).toBe("Nome obrigatório.");
+    expect([claro.vermelho, escuro.vermelho]).toContain(
+      StyleSheet.flatten(campo.props.style).borderColor,
+    );
+  });
+
+  it("sem erro não há texto de erro", async () => {
+    await render(<CampoTexto rotulo="Nome" value="" onChangeText={() => {}} />);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByLabelText("Nome").props.accessibilityHint).toBeUndefined();
   });
 });

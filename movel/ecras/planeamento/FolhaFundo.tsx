@@ -4,19 +4,21 @@
 // prazo» volta ao início. Um só primário, «Criar fundo». Quem valida e grava é
 // `registo/registarFundos.ts`.
 import { useEffect, useRef, useState } from "react";
-import { Keyboard, Pressable, TextInput, View } from "react-native";
+import { Keyboard, Pressable, View } from "react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import type { Cents } from "@partilhado/types";
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import { hojeIso } from "@partilhado/utils/lancamentos/calculos";
+import { MSG_NOME_OBRIGATORIO } from "@partilhado/utils/planeamento/montarFundo";
 import Botao from "../../componentes/Botao";
 import BottomSheet from "../../componentes/BottomSheet";
+import CampoTexto from "../../componentes/CampoTexto";
 import CampoValorDestaque from "../../componentes/CampoValorDestaque";
 import SeletorData from "../../componentes/SeletorData";
 import { criarFundoNativo } from "../../registo/registarFundos";
 import { MSG_SEM_SESSAO } from "../../registo/registarLancamento";
-import { alvo as alvoToque, espaco, letra, raio, useTema } from "../../tema";
+import { espaco, letra, useTema } from "../../tema";
 import AvisoGuardado from "./AvisoGuardado";
 import Texto from "../../componentes/Texto";
 import { adaptarAoIdioma } from "../../idioma/idioma";
@@ -120,28 +122,18 @@ export default function FolhaFundo({
             aoMudar={setAlvo}
             disabled={salvando}
           />
-          <View style={{ gap: espaco.rotulo }}>
-            <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Nome</Texto>
-            <TextInput
-              accessibilityLabel={adaptarAoIdioma("Nome")}
-              value={nome}
-              onChangeText={setNome}
-              editable={!salvando}
-              maxLength={120}
-              returnKeyType="done"
-              placeholderTextColor={tema.textoSuave}
-              style={{
-                minHeight: alvoToque,
-                borderWidth: 1,
-                borderRadius: raio.pequeno,
-                paddingHorizontal: espaco.bloco,
-                fontSize: letra.titulo,
-                backgroundColor: tema.superficie2,
-                color: tema.texto,
-                borderColor: tema.contorno,
-              }}
-            />
-          </View>
+          <CampoTexto
+            rotulo="Nome"
+            value={nome}
+            onChangeText={(t) => {
+              setNome(t);
+              // Escrever o nome resolve o erro dele: não fica a acusar o que já se corrigiu.
+              if (erro === MSG_NOME_OBRIGATORIO) setErro(null);
+            }}
+            editable={!salvando}
+            maxLength={120}
+            erro={erro === MSG_NOME_OBRIGATORIO ? erro : undefined}
+          />
           {prazo === "" ? (
             <View style={{ gap: espaco.rotulo }}>
               <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
@@ -164,7 +156,7 @@ export default function FolhaFundo({
               </Botao>
             </View>
           )}
-          {erro !== null ? (
+          {erro !== null && erro !== MSG_NOME_OBRIGATORIO ? (
             <Texto
               accessibilityRole="alert"
               style={{ color: tema.vermelho, fontSize: letra.corpo, textAlign: "center" }}

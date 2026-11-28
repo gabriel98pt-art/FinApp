@@ -333,6 +333,18 @@ describe("a folha de registar um fundo", () => {
     expect(screen.getByLabelText("Nome").props.maxLength).toBe(120);
   });
 
+  it("sem nome o erro fica por baixo do campo e sai ao escrever", async () => {
+    carregar();
+    await abrirMetas();
+    await fireEvent.press(screen.getByRole("button", { name: "Registar fundo" }));
+    await digitar("Quanto quer juntar?", "1000");
+    await fireEvent.press(folha("Novo fundo").getByRole("button", { name: "Criar fundo" }));
+    expect(screen.getByLabelText("Nome").props.accessibilityHint).toBe("Nome obrigatório.");
+    expect(screen.getAllByText("Nome obrigatório.")).toHaveLength(1);
+    await fireEvent.changeText(screen.getByLabelText("Nome"), "V");
+    expect(screen.queryByText("Nome obrigatório.")).toBeNull();
+  });
+
   it("fechar com dados escritos pergunta «Descartar alterações?»; sem mexer, não", async () => {
     carregar();
     await abrirMetas();

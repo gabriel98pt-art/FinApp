@@ -40,8 +40,14 @@ export function OlhoSenha({ visivel, aoTocar }: { visivel: boolean; aoTocar: () 
 export default function CampoTexto({
   rotulo,
   rotuloOculto = false,
+  erro,
   ...props
-}: { rotulo: string; rotuloOculto?: boolean } & Pick<
+}: {
+  rotulo: string;
+  rotuloOculto?: boolean;
+  /** O que está mal neste campo: aparece por baixo, a borda fica vermelha e o leitor de ecrã diz. */
+  erro?: string;
+} & Pick<
   TextInputProps,
   | "value"
   | "onChangeText"
@@ -84,12 +90,13 @@ export default function CampoTexto({
             fontSize: letra.titulo,
             backgroundColor: tema.superficie2,
             color: tema.texto,
-            borderColor: tema.contorno,
+            borderColor: erro ? tema.vermelho : tema.contorno,
             ...(senha ? { paddingRight: alvo } : {}),
           }}
           {...(numerico ? propsCampo : {})}
           {...props}
           secureTextEntry={senha && !senhaVisivel}
+          accessibilityHint={erro ? adaptar(erro) : undefined}
           placeholder={props.placeholder ? adaptar(props.placeholder) : undefined}
           {...(props.accessibilityLabel
             ? { accessibilityLabel: adaptar(props.accessibilityLabel) }
@@ -99,6 +106,11 @@ export default function CampoTexto({
           <OlhoSenha visivel={senhaVisivel} aoTocar={() => setSenhaVisivel((v) => !v)} />
         ) : null}
       </View>
+      {erro ? (
+        <Texto accessibilityRole="alert" style={{ color: tema.vermelho, fontSize: letra.corpo }}>
+          {erro}
+        </Texto>
+      ) : null}
       {numerico ? acessorio : null}
     </View>
   );
