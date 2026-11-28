@@ -45,3 +45,18 @@ Confirmação de e-mail; Entrar com Apple e com Google (têm de sair juntos); no
 3. B1 e B2, com B3 antes de abrir.
 4. Compilação 2 no TestFlight (B4) e prova A5.
 5. App Store Connect: criar a app, A6, capturas, nota de revisão, enviar.
+
+## Plano da 1.1 (manual do Meu TVDE, decidido pelo advisor a 28/11/2026)
+
+Feito antes do envio: nota de revisão em inglês, auditoria checklist-design de Login, Sign up, Resetting password, Empty State, Settings e Deleting account, e as correções simples (ajuda na senha, frase da recuperação, aviso ao apagar a conta, e-mails do Firebase em português).
+
+Para depois do envio, por esta ordem:
+
+1. Skill `verify` e proteção das verificações (lista protegida e job no CI em `push`). O hook em `.claude/settings.json` só com o Gabriel presente.
+2. Atualizações OTA com fingerprint (`expo-updates`): auditoria de dependência antes; precisa de login do Gabriel na Expo e de prova no iPhone.
+3. Unslop e auditor de cara de IA e animação (Fable audita, advisor corta, finapp-dev aplica, revisor confere com capturas). O vidro + terracota fica.
+4. Checklist-design completa (cerca de 50 listas, no máximo 2 auditores de cada vez).
+5. Modo demo para capturas (só `__DEV__` e variante dev, sem escrever no banco).
+6. Design system por páginas em `docs/design-system/`, com teste que falha se faltar uma página.
+7. Agente do quadro de lançamento.
+8. Da auditoria: mostrar senha, botão no Cartões vazio para Contas e cartões, Minha conta em Definições e ligação para apagar a conta em Ajuda e suporte. Entrar com Apple e confirmação de e-mail só junto com Google. Face ID só com o OK do Gabriel (dependência nova). Termos e motivo de saída: não fazer.
