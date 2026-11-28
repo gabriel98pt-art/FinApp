@@ -40,6 +40,7 @@ import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
 import CampoValorDestaque from "./CampoValorDestaque";
+import LinhaInterruptor from "./LinhaInterruptor";
 import Segmentado from "./Segmentado";
 import Seletor from "./Seletor";
 import SeletorCategoria from "./SeletorCategoria";
@@ -680,18 +681,12 @@ export default function RegistoRapido({
               disabled={salvando}
             />
             {ehCarga ? (
-              <View style={{ gap: espaco.rotulo }}>
-                <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-                  Recarga da frota
-                </Texto>
-                <Segmentado
-                  rotulo="Recarga da frota"
-                  estilo="pilulas"
-                  opcoes={SIM_NAO}
-                  valor={frota ? "sim" : "nao"}
-                  aoMudar={(v) => setFrota(v === "sim")}
-                />
-              </View>
+              <LinhaInterruptor
+                titulo="Recarga da frota"
+                ligado={frota}
+                aoAlternar={() => setFrota((f) => !f)}
+                desativado={salvando}
+              />
             ) : null}
             {!ehCarga ? (
               <View style={{ gap: espaco.rotulo }}>

@@ -1203,7 +1203,7 @@ async function registarVeiculo(c: CasoVeiculo) {
       c.modo === "unidade" ? `Preço por ${eletrico ? "kWh" : "litro"} (€)` : "Quanto?",
       c.digitos,
     );
-    if (c.frota) await fireEvent.press(screen.getByLabelText("Sim"));
+    if (c.frota) await fireEvent.press(screen.getByRole("switch", { name: "Recarga da frota" }));
     if (c.quantidade) await escrever(eletrico ? "kWh" : "Litros", c.quantidade);
   } else {
     await fireEvent.press(screen.getByLabelText("Despesa"));
