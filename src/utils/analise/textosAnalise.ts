@@ -58,9 +58,14 @@ export function fraseDaTaxa(
 export const notaDaMediaDaTaxa = (media: number, nMeses: number) =>
   `Média dos ${nMeses} ${nMeses === 1 ? "mês" : "meses"}: ${rotuloPct(media)}`;
 
+/** O período do gráfico de linhas (2 meses ou mais): "últimos 5 meses". A nativa mostra-o numa
+ *  segunda linha, por baixo de "Receitas e despesas". */
+export const periodoDasLinhas = (nMeses: number) => `últimos ${nMeses} meses`;
+
 /** O título do gráfico de linhas com o período que mostra (2 meses ou mais):
  *  "Receitas e despesas · últimos 5 meses". */
-export const tituloDasLinhas = (nMeses: number) => `Receitas e despesas · últimos ${nMeses} meses`;
+export const tituloDasLinhas = (nMeses: number) =>
+  `Receitas e despesas · ${periodoDasLinhas(nMeses)}`;
 
 /** "Julho vs a sua média". */
 export function tituloVsMedia(mes: YearMonth): string {

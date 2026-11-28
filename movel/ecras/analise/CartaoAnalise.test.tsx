@@ -29,4 +29,14 @@ describe("CartaoAnalise", () => {
     );
     expect(screen.queryByText("média")).toBeNull();
   });
+
+  it("o subtítulo aparece numa segunda linha, fora do cabeçalho", async () => {
+    await render(
+      <CartaoAnalise titulo="Receitas e despesas" subtitulo="últimos 6 meses">
+        <Text>x</Text>
+      </CartaoAnalise>,
+    );
+    expect(screen.getByRole("header", { name: "Receitas e despesas" })).toBeTruthy();
+    expect(screen.getByText("últimos 6 meses")).toBeTruthy();
+  });
 });

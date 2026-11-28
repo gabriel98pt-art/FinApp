@@ -86,16 +86,19 @@ function nos(tipo: string): Record<string, unknown>[] {
   return achados;
 }
 
-/** Só na nativa (Gate 2): com menos meses que o período escolhido, o título das linhas e a média
- *  dizem quantos meses têm registos em vez de «últimos N meses». */
-function textoDaNativa(caso: CasoAnalise, t: string): string {
-  if (caso.meses.length >= caso.periodo) return t;
-  return t
-    .replace(
-      /^Receitas e despesas · últimos (\d+) meses$/,
-      "Receitas e despesas · $1 meses com registos",
-    )
-    .replace(/^(Média dos \d+ m[eê]s(?:es)?):/, "$1 com registos:");
+/** Só na nativa (Gate 2): com menos meses que o período escolhido, o período das linhas e a média
+ *  dizem quantos meses têm registos em vez de «últimos N meses». O título das linhas parte-se em
+ *  duas: «Receitas e despesas» e o período por baixo (28/11). */
+function textosDaNativa(caso: CasoAnalise, t: string): string[] {
+  const curto = caso.meses.length < caso.periodo;
+  const linhas = /^Receitas e despesas · últimos (\d+) meses$/.exec(t);
+  if (linhas) {
+    return [
+      "Receitas e despesas",
+      curto ? `${linhas[1]} meses com registos` : `últimos ${linhas[1]} meses`,
+    ];
+  }
+  return curto ? [t.replace(/^(Média dos \d+ m[eê]s(?:es)?):/, "$1 com registos:")] : [t];
 }
 
 describe("Análise (nativa): os textos desenhados são os da conta fixa", () => {
@@ -104,7 +107,7 @@ describe("Análise (nativa): os textos desenhados são os da conta fixa", () => 
       await desenhar(caso);
       // Cada lista tem de dar [] (o que falta ou o que sobra), para o erro dizer o texto.
       const faltam = caso.textos
-        .map((t) => textoDaNativa(caso, t))
+        .flatMap((t) => textosDaNativa(caso, t))
         .filter((t) => screen.queryAllByText(t).length === 0);
       const sobram = caso.ausentes.filter((t) => screen.queryAllByText(t).length > 0);
       // O anel, os gráficos e os chips dizem-se pelo `accessibilityLabel`.

@@ -32,7 +32,7 @@ import {
   subDaComparacao,
   subDoMaiorGasto,
   textoDoChip,
-  tituloDasLinhas,
+  periodoDasLinhas,
   tituloVsMedia,
 } from "@partilhado/utils/analise/textosAnalise";
 import { hojeIso, mesAtual } from "@partilhado/utils/lancamentos/calculos";
@@ -267,9 +267,8 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
 
       {nMeses >= 2 && (
         <CartaoAnalise
-          titulo={
-            curto ? `Receitas e despesas · ${nMeses} meses com registos` : tituloDasLinhas(nMeses)
-          }
+          titulo="Receitas e despesas"
+          subtitulo={curto ? `${nMeses} meses com registos` : periodoDasLinhas(nMeses)}
         >
           <GraficoLinhas meses={a.meses} formatar={lidoInteiro} />
         </CartaoAnalise>

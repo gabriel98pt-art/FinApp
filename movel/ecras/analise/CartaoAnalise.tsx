@@ -9,12 +9,15 @@ import Texto from "../../componentes/Texto";
  *  (porte do `.cartao` de `Analise.module.css`). */
 export default function CartaoAnalise({
   titulo,
+  subtitulo,
   apoio,
   apoioLido,
   acao,
   children,
 }: {
   titulo: string;
+  /** Segunda linha por baixo do título (o período do gráfico de linhas), em rótulo secundário. */
+  subtitulo?: string;
   apoio?: string | null;
   apoioLido?: string;
   /** O que mexe no cartão, ao lado do título (o «+» do Orçamento). */
@@ -42,6 +45,9 @@ export default function CartaoAnalise({
         ) : null}
         {acao}
       </CabecalhoSecao>
+      {subtitulo ? (
+        <Texto style={{ fontSize: letra.rotulo, color: tema.textoSuave }}>{subtitulo}</Texto>
+      ) : null}
       {children}
     </View>
   );
