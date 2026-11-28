@@ -272,7 +272,7 @@ describe("a lista «Transferências entre contas»", () => {
     carregar(contaDoCasoTransferencias());
     useTransferenciasStore.setState({ erro: true });
     await render(<EcraCartoes />);
-    expect(screen.getAllByText(/Alguns valores não sincronizaram/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Alguns dados não sincronizaram").length).toBeGreaterThan(0);
     expect(screen.getByLabelText(/^Conta D ⇄ Mastercard B, /)).toBeTruthy();
   });
 
