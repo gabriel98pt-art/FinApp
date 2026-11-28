@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (design system: todas as páginas)
+
+- Todos os componentes da app nativa têm agora a sua página curta em `docs/design-system/` (eram 4, passam a 50), e a lista dos que faltavam ficou vazia.
+- A página do interruptor anota que a cor terracota de ligado tem pouco contraste com o fundo (cerca de 2,81 para 1); fica assim por decisão do Gabriel, e o estado também se vê pela posição.
+- O `DESIGN.md` diz agora o nível de acessibilidade a cumprir: WCAG 2.2 AA mais as regras da Apple (HIG).
+
+---
+
 ## 28/11/2026 (design system por páginas)
 
 - Os componentes mais usados da app nativa (o botão, o campo de texto, a folha que sobe de baixo e o aviso do topo) têm agora uma página curta cada um em `docs/design-system/`: para que servem, como se usam e que regras seguem.

@@ -17,6 +17,7 @@ Direção: «vidro + terracota». Fundo quente em mesh, superfícies de vidro, t
 9. Nativo: o gesto e o toque têm de parecer iOS (e depois Android). O que for específico de uma plataforma fica isolado e comentado.
 10. Nativo, vibração: só em poucos momentos, por `movel/componentes/vibrar.ts` (seleção ao mudar Segmentado, mês ou interruptor; sucesso ao guardar um registo; aviso quando o servidor recusa um). Nunca em navegação, rolagem, teclas nem no `Botao`. Trocar de aba não anima; só o círculo da barra desliza.
 11. Nativo: `movel/designEstatico.test.ts` falha com uma cor solta ou um tamanho de letra fora de `letra.*` em `componentes/` e `ecras/`; as poucas exceções estão escritas lá, com o porquê.
+12. Acessibilidade: o nível alvo é a WCAG 2.2 AA mais as HIG da Apple.
 
 ## Onde ver
 
