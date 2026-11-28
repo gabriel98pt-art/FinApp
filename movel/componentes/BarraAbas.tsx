@@ -53,9 +53,10 @@ export const ALTURA_BARRA = 59;
 /** Recuo lateral da pílula ativa dentro da aba: deixa 8 de folga até ao «+» (e 16 entre pílulas). */
 const RECUO_PILULA = 8;
 /** Margem lateral da barra: 14 -> 19 encolhe a cápsula cerca de 3 % da largura de um iPhone. */
-/** Recuo do nome dentro da aba: o nome fica dentro da pílula, com 6 de folga de cada lado
- *  (com 2 «Definições» ainda tocava nas bordas, Gate 2); se não couber, encolhe até 80 %. */
-const RECUO_NOME = RECUO_PILULA + espaco.rotulo;
+/** Recuo do nome dentro da aba: o nome fica dentro da pílula, com 12 de folga de cada lado
+ *  (com 6 «Definições» e «Despesas» ainda encostavam à curva da pílula, 28/11); se não couber,
+ *  encolhe até 80 %. */
+const RECUO_NOME = RECUO_PILULA + 12;
 const MARGEM_LATERAL = 19;
 const PREENCHIMENTO = 6;
 const CENTRAL = 50;
