@@ -225,8 +225,8 @@ export default function SecaoOrcamento() {
                         style={{
                           backgroundColor: selo.fundo,
                           borderRadius: raio.capsula,
-                          paddingHorizontal: espaco.medio,
-                          paddingVertical: espaco.fino,
+                          paddingHorizontal: espaco.selo,
+                          paddingVertical: espaco.pequeno,
                         }}
                       >
                         <Texto

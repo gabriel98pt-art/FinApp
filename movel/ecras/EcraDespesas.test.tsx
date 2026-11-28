@@ -128,7 +128,7 @@ describe("EcraDespesas", () => {
     expect(screen.getByRole("header", { name: "Despesas fixas" })).toBeTruthy();
     expect(screen.getByLabelText(/^Renda, .*pago$/)).toBeTruthy();
     expect(screen.getByLabelText(/^Ginásio, .*a pagar$/)).toBeTruthy();
-    expect(screen.getByText("✓ Pago")).toBeTruthy();
+    expect(screen.getByText("Pago")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Ginásio/ })).toBeNull();
   });
 

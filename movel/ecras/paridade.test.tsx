@@ -318,7 +318,7 @@ describe("paridade: Despesas", () => {
       const linha = screen.getByLabelText(
         new RegExp(`^${f.descricao},.*${paga ? "pago" : "a pagar"}$`),
       );
-      expect(within(linha).getByText(paga ? "✓ Pago" : "◷ A pagar")).toBeTruthy();
+      expect(within(linha).getByText(paga ? "Pago" : "A pagar")).toBeTruthy();
     }
   });
 });

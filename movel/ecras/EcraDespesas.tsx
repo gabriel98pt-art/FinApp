@@ -4,7 +4,7 @@
 // continuam só de leitura (o selo Pago ou A pagar só mostra o estado) até à sua fase.
 import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
-import { Repeat, RotateCw, TrendingDown } from "lucide-react-native";
+import { Check, Clock, Repeat, RotateCw, TrendingDown } from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasFixasStore, useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
@@ -316,12 +316,20 @@ export default function EcraDespesas({
                     </Text>
                     <View
                       style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: espaco.pequeno,
                         paddingHorizontal: espaco.selo,
                         paddingVertical: espaco.pequeno,
                         borderRadius: raio.capsula,
                         backgroundColor: paga ? tema.suaveVerde : tema.suaveAmarelo,
                       }}
                     >
+                      {paga ? (
+                        <Check size={letra.micro} color={tema.verde} />
+                      ) : (
+                        <Clock size={letra.micro} color={tema.amarelo} />
+                      )}
                       <Texto
                         style={{
                           fontSize: letra.micro,
@@ -329,7 +337,7 @@ export default function EcraDespesas({
                           color: paga ? tema.verde : tema.amarelo,
                         }}
                       >
-                        {paga ? "✓ Pago" : "◷ A pagar"}
+                        {paga ? "Pago" : "A pagar"}
                       </Texto>
                     </View>
                   </View>
