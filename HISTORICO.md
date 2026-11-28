@@ -9,6 +9,21 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (app nativa: últimos acertos antes da versão 1.0)
+
+- As barras das Categorias no Início e do Orçamento usam a cor de cada categoria; quando um teto estoura, a barra continua vermelha.
+- Nas listas, só o dinheiro que entra leva + e verde; o que sai aparece sem sinal. Os totais que podem ficar negativos mantêm o sinal.
+- Os subtítulos começam com maiúscula: A pagar este mês (Parcela 3/6, Vencimento do cartão), Quanto pretende gastar por mês e Inclui fixas, parcelas e veículo.
+- Os traços soltos deram lugar a texto: Sem valor, Sem e-mail e 1 a 31 no dia de vencimento.
+- O número do sino ficou maior e legível; o nome Definições já não toca nas bordas da pílula da barra; a barra de baixo ficou mais opaca.
+- Cartões: o Importar começa à mesma distância do topo que as outras abas; o título da lista é sempre Transações, sem contagem; a pesquisa tem cantos redondos.
+- Receitas: quando o nome repete a fonte (Salário, Salário) a segunda linha não o repete; o rodapé Total só aparece na vista Semana.
+- As bolinhas de categoria usam letra da escala; as abas do Veículo enchem a fila e já não ficam coladas à borda.
+- No modo de demonstração a app segue o tema do telemóvel (claro ou escuro) e as categorias têm ícone.
+- A versão web não muda.
+
+---
+
 ## 28/11/2026 (app nativa: toques e Análise mais calmos)
 
 - Os botões passaram a encolher de leve ao toque, suavemente, como as outras peças tocáveis; com Reduzir movimento ficam só um pouco mais claros.
