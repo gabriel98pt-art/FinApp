@@ -1,0 +1,242 @@
+// As despesas fixas de Despesas SEM REDE, de ponta a ponta: marcar e desmarcar como paga e encerrar.
+// Os serviços de lançamentos, o `historicoStore` e a caixa de saída verdadeiros sobre um «disco» que
+// sobrevive a fechar a app (reimportar os módulos); só o banco é simulado, como uma árvore. Prova
+// que cada pedido fica guardado no telemóvel como UM pacote com as chaves todas, que nada chega a
+// meio e que reabrir com rede grava uma só vez.
+import type * as Outbox from "@partilhado/services/outbox";
+import type * as Hist from "@partilhado/stores/historicoStore";
+import type * as Lancamentos from "@partilhado/stores/lancamentosStore";
+import type { DespesaCorrente, DespesaFixa } from "@partilhado/types";
+import type * as Registar from "./registarDespesaFixa";
+
+const mockDiscos = new Map<string, Map<string, string>>();
+const mockDisco = (id: string) => {
+  if (!mockDiscos.has(id)) mockDiscos.set(id, new Map());
+  return mockDiscos.get(id)!;
+};
+jest.mock("react-native-mmkv", () => ({
+  createMMKV: ({ id }: { id: string }) => {
+    const d = mockDisco(id);
+    return {
+      set: (k: string, v: string) => void d.set(k, String(v)),
+      getString: (k: string) => d.get(k),
+      remove: (k: string) => d.delete(k),
+      clearAll: () => d.clear(),
+    };
+  },
+}));
+
+type Arvore = { [k: string]: unknown };
+const mockBanco = {
+  servidor: {} as Arvore,
+  chamadas: [] as { patch: Record<string, unknown> }[],
+  rede: true,
+};
+jest.mock("@partilhado/services/firebase", () => ({
+  db: {},
+  auth: { currentUser: { uid: "A" } },
+}));
+jest.mock("@partilhado/services/erroService", () => ({ registrarErro: jest.fn(async () => {}) }));
+jest.mock("@partilhado/stores/toastStore", () => ({ mostrarToast: jest.fn() }));
+jest.mock("firebase/database", () => ({
+  ref: (_db: unknown, caminho: string) => ({ caminho }),
+  push: () => ({ key: "NOVO" }),
+  update: (r: { caminho: string }, patch: Record<string, unknown>) => {
+    mockBanco.chamadas.push({ patch });
+    // Sem rede o RTDB deixa a promessa pendente; com rede aplica e confirma.
+    if (!mockBanco.rede) return new Promise<void>(() => {});
+    for (const [k, v] of Object.entries(patch)) {
+      const partes = `${r.caminho}/${k}`.split("/");
+      const ultima = partes.pop()!;
+      let no = mockBanco.servidor;
+      for (const p of partes) {
+        if (typeof no[p] !== "object" || no[p] === null) no[p] = {};
+        no = no[p] as Arvore;
+      }
+      if (v === null) delete no[ultima];
+      else no[ultima] = v;
+    }
+    return Promise.resolve();
+  },
+  onValue: () => () => {},
+  goOffline: jest.fn(),
+  goOnline: jest.fn(),
+}));
+
+const banco = mockBanco;
+let outbox: typeof Outbox;
+let registar: typeof Registar;
+
+// A conta (fictícia): a Luz por pagar e a Água paga em julho, com o seu espelho.
+const FIXAS: DespesaFixa[] = [
+  { id: "fL", descricao: "Luz", valor: 4000, categoria: "Casa", pagoPorMes: {} },
+  { id: "fA", descricao: "Água", valor: 2000, categoria: "Casa", pagoPorMes: { "2026-07": true } },
+];
+const DESPESAS: DespesaCorrente[] = [
+  {
+    id: "dA",
+    descricao: "Água",
+    valor: 2000,
+    data: "2026-07-03",
+    categoria: "Casa",
+    origem: "fixa",
+    fixaId: "fA",
+    fixaMes: "2026-07",
+  },
+];
+
+const semId = <T extends { id: string }>(r: T) => {
+  const resto: Partial<T> = structuredClone(r);
+  delete resto.id;
+  return resto;
+};
+const doServidor = <T extends { id: string }>(lista: T[]) =>
+  Object.fromEntries(lista.map((r) => [r.id, semId(r)]));
+
+function reabrir() {
+  jest.resetModules();
+  /* eslint-disable @typescript-eslint/no-require-imports */
+  outbox = require("@partilhado/services/outbox");
+  registar = require("./registarDespesaFixa");
+  const historico: typeof Hist = require("@partilhado/stores/historicoStore");
+  const lanc: typeof Lancamentos = require("@partilhado/stores/lancamentosStore");
+  /* eslint-enable @typescript-eslint/no-require-imports */
+  historico.useHistoricoStore.getState().iniciar("A");
+  lanc.useDespesasFixasStore.setState({
+    itens: structuredClone(FIXAS),
+    carregado: true,
+    erro: false,
+  });
+  lanc.useDespesasStore.setState({
+    itens: structuredClone(DESPESAS),
+    carregado: true,
+    erro: false,
+  });
+}
+const assentar = () => new Promise((r) => setTimeout(r, 0));
+const noServidor = (caminho: string): unknown =>
+  `users/A/fin_v5/${caminho}`
+    .split("/")
+    .reduce<unknown>((no, p) => (no as Arvore | undefined)?.[p], banco.servidor);
+const filaDoDisco = () =>
+  JSON.parse(mockDisco("finapp-outbox").get("finapp_outbox_A") ?? "[]") as {
+    patch: Record<string, unknown>;
+  }[];
+
+beforeAll(() =>
+  jest.useFakeTimers({
+    now: new Date(2026, 6, 15, 12),
+    doNotFake: [
+      "setTimeout",
+      "setInterval",
+      "setImmediate",
+      "clearTimeout",
+      "clearInterval",
+      "clearImmediate",
+      "nextTick",
+      "queueMicrotask",
+      "requestAnimationFrame",
+      "cancelAnimationFrame",
+      "performance",
+    ],
+  }),
+);
+afterAll(() => jest.useRealTimers());
+beforeEach(() => {
+  mockDiscos.clear();
+  banco.servidor = {
+    users: {
+      A: {
+        fin_v5: { despesasFixas: doServidor(FIXAS), despesasCorrentes: doServidor(DESPESAS) },
+      },
+    },
+  };
+  banco.chamadas = [];
+  banco.rede = true;
+  reabrir();
+});
+
+const OPERACOES: {
+  nome: string;
+  pedir: () => Promise<unknown>;
+  chaves: string[];
+  depois: () => void;
+}[] = [
+  {
+    nome: "marcar a Luz como paga: o espelho e a marca juntos",
+    pedir: () => registar.alternarPagoDespesaFixaGeral("A", "fL", "2026-07"),
+    chaves: ["despesasCorrentes/NOVO", "despesasFixas/fL/pagoPorMes/2026-07"],
+    depois: () => {
+      expect(noServidor("despesasFixas/fL/pagoPorMes/2026-07")).toBe(true);
+      expect(noServidor("despesasCorrentes/NOVO")).toEqual({
+        descricao: "Luz",
+        valor: 4000,
+        data: "2026-07-15",
+        categoria: "Casa",
+        origem: "fixa",
+        fixaId: "fL",
+        fixaMes: "2026-07",
+      });
+    },
+  },
+  {
+    nome: "desmarcar a Água: a marca e o espelho saem juntos",
+    pedir: () => registar.alternarPagoDespesaFixaGeral("A", "fA", "2026-07"),
+    chaves: ["despesasCorrentes/dA", "despesasFixas/fA/pagoPorMes/2026-07"],
+    depois: () => {
+      expect(noServidor("despesasFixas/fA/pagoPorMes/2026-07")).toBeUndefined();
+      expect(noServidor("despesasCorrentes/dA")).toBeUndefined();
+    },
+  },
+  {
+    nome: "encerrar a Água: fim em julho, os meses pagos ficam",
+    pedir: () => registar.encerrarDespesaFixa("A", "fA"),
+    chaves: ["despesasFixas/fA"],
+    depois: () => {
+      expect(noServidor("despesasFixas/fA/fim")).toBe("2026-07");
+      expect(noServidor("despesasFixas/fA/pagoPorMes/2026-07")).toBe(true);
+    },
+  },
+];
+
+describe("cada operação sem rede é UM pacote na caixa, e chega uma só vez", () => {
+  it.each(OPERACOES.map((o) => [o.nome, o] as const))(
+    "%s",
+    async (_nome, op) => {
+      banco.rede = false;
+      const antes = JSON.stringify(banco.servidor);
+      void op.pedir();
+      await assentar();
+
+      const fila = filaDoDisco();
+      expect(fila).toHaveLength(1);
+      expect(Object.keys(fila[0]!.patch).sort()).toEqual([...op.chaves].sort());
+      expect(JSON.stringify(banco.servidor)).toBe(antes);
+
+      banco.rede = true;
+      banco.chamadas = [];
+      reabrir();
+      expect(outbox.contarPendentes("A")).toBe(1);
+      await outbox.reenviarPendentes("A");
+      await outbox.reenviarPendentes("A");
+      expect(banco.chamadas).toHaveLength(1);
+      op.depois();
+      expect(outbox.contarPendentes("A")).toBe(0);
+    },
+    15000,
+  );
+
+  it("uma fixa em débito direto não se marca e nada entra na caixa", async () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const stores: typeof Lancamentos = require("@partilhado/stores/lancamentosStore");
+    stores.useDespesasFixasStore.setState({
+      itens: [{ ...FIXAS[0]!, autoDebit: true }],
+    });
+    banco.rede = false;
+    expect(await registar.alternarPagoDespesaFixaGeral("A", "fL", "2026-07")).toEqual({
+      estado: "invalido",
+      erro: "Esta fixa paga sozinha (débito automático).",
+    });
+    expect(filaDoDisco()).toHaveLength(0);
+  });
+});

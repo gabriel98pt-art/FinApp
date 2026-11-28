@@ -122,14 +122,15 @@ describe("EcraDespesas", () => {
     expect(excluirLancamento).toHaveBeenCalledWith("despesa", expect.any(String));
   });
 
-  it("a aba Fixas mostra cada fixa com o estado pago ou a pagar, sem botão para o mudar", async () => {
+  it("a aba Fixas mostra cada fixa com o estado pago ou a pagar; a linha abre as ações", async () => {
     await render(<EcraDespesas />);
     await fireEvent.press(screen.getByLabelText("Fixas"));
     expect(screen.queryByRole("header", { name: "Despesas fixas" })).toBeNull();
     expect(screen.getByLabelText(/^Renda, .*pago$/)).toBeTruthy();
     expect(screen.getByLabelText(/^Ginásio, .*a pagar$/)).toBeTruthy();
     expect(screen.getByText("Pago")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /Ginásio/ })).toBeNull();
+    // Desde 28/11/2026 a linha é um botão que abre o menu (ver `EcraDespesasFixasEscrita.test.tsx`).
+    expect(screen.getByRole("button", { name: /^Ginásio, / })).toBeTruthy();
   });
 
   it("uma fixa em débito direto mostra o selo e diz-o ao leitor de ecrã", async () => {

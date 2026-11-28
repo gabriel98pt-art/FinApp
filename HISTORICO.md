@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (FinApp nativa: pagar as despesas fixas)
+
+- Em Despesas, aba Fixas, tocar numa fixa abre agora as ações: Marcar como paga (ou Desmarcar paga) no mês que está à vista, e Apagar. Antes tocar não fazia nada.
+- Faz o mesmo que a versão web: marcar cria o lançamento do pagamento com a data de hoje e marca o mês como pago, tudo de uma vez; desmarcar tira os dois. Apagar não apaga: encerra a fixa a partir deste mês, e os meses já pagos ficam.
+- As fixas em débito direto continuam a pagar-se sozinhas, sem botão de marcar.
+- Funciona sem rede: fica guardado no telemóvel e segue quando houver ligação.
+
+---
+
 ## 28/11/2026 (FinApp nativa: correções do teste de toques)
 
 - Definições: as linhas Minha conta e Apagar a conta voltam a abrir as folhas. Elas viviam dentro do avatar do topo, que não aparece nas Definições (lá o topo mostra Voltar); agora estão sempre montadas.

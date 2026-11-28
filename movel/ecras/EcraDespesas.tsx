@@ -1,10 +1,21 @@
 // Despesas (P3; editar e apagar as correntes na P4b): porte de `pages/Despesas.tsx`. As abas
 // Correntes e Fixas; os quadros vêm de `kpisDeDespesas` (a mesma conta da web). Tocar numa despesa
-// corrente abre Editar e Apagar (`registo/acoesLancamento`, com as travas da web). As fixas
-// continuam só de leitura (o selo Pago ou A pagar só mostra o estado) até à sua fase.
+// corrente abre Editar e Apagar (`registo/acoesLancamento`, com as travas da web). Tocar numa fixa
+// (28/11/2026) abre o menu: Marcar como paga ou Desmarcar paga no mês visível (não na fixa em
+// débito direto, que paga sozinha, como na web) e Apagar, que só a encerra
+// (`registo/acoesDespesaFixa`, com os serviços da web). O selo Pago ou A pagar mostra o estado.
+// Ainda sem Editar nem criar fixas: a nativa não tem a folha de fixa geral.
 import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
-import { Check, Clock, Repeat, RotateCw, TrendingDown } from "lucide-react-native";
+import {
+  Check,
+  Clock,
+  Repeat,
+  RotateCcw,
+  RotateCw,
+  Trash2,
+  TrendingDown,
+} from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasFixasStore, useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
@@ -27,6 +38,8 @@ import AvisoDados from "../componentes/AvisoDados";
 import { estiloVidro, numeros } from "../componentes/base";
 import EstadoVazio from "../componentes/EstadoVazio";
 import ListaLancamentos from "../componentes/ListaLancamentos";
+import MenuAcoesItem, { type AcaoItem } from "../componentes/MenuAcoesItem";
+import Toque from "../componentes/Toque";
 import Pagina from "../componentes/Pagina";
 import { Kpis } from "../componentes/QuadroResumo";
 import Segmentado from "../componentes/Segmentado";
@@ -34,6 +47,8 @@ import { parcelasCobradasComoLinhas } from "./parcelasCobradas";
 import SeletorOrdem from "../componentes/SeletorOrdem";
 import { AlternadorVisao, SeletorSemana, type Visao } from "../componentes/SeletorVisao";
 import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
+import { alternarPagoFixaComAviso, excluirDespesaFixa } from "../registo/acoesDespesaFixa";
+import { adaptarAoIdioma } from "../idioma/idioma";
 import { espaco, letra, raio, useTema, peso, icones, altura } from "../tema";
 import CabecalhoSecao from "./CabecalhoSecao";
 import { kpiContraMesAnterior, kpiMedia } from "./textosKpi";
@@ -133,6 +148,37 @@ export default function EcraDespesas({
     return porSemana && semana ? naSemana(todas, semana) : todas;
   }, [itens, parcelas, veiculo, mes, mesReal, hoje, porSemana, semana]);
   const fixasVisiveis = despesasFixas.filter((f) => fixaAtivaNoMes(f, mes));
+  // Um só menu para a lista toda. A fixa fica guardada ao fechar: o título não some na saída.
+  const [menuFixaId, setMenuFixaId] = useState<string | null>(null);
+  const [menuFixaAberto, setMenuFixaAberto] = useState(false);
+  const fixaDoMenu = despesasFixas.find((f) => f.id === menuFixaId);
+  const acoesDaFixa: AcaoItem[] = fixaDoMenu
+    ? [
+        ...(fixaDoMenu.autoDebit
+          ? []
+          : fixaEfetivamentePaga(fixaDoMenu, mes, mesReal, hoje)
+            ? [
+                {
+                  rotulo: "Desmarcar paga",
+                  Icone: RotateCcw,
+                  aoTocar: () => void alternarPagoFixaComAviso(fixaDoMenu.id, mes),
+                },
+              ]
+            : [
+                {
+                  rotulo: "Marcar como paga",
+                  Icone: Check,
+                  aoTocar: () => void alternarPagoFixaComAviso(fixaDoMenu.id, mes),
+                },
+              ]),
+        {
+          rotulo: "Apagar",
+          Icone: Trash2,
+          aoTocar: () => void excluirDespesaFixa(fixaDoMenu.id),
+          tom: "perigo",
+        },
+      ]
+    : [];
 
   const tomMaior =
     k.tetoMaiorCategoria === "estourou"
@@ -269,10 +315,16 @@ export default function EcraDespesas({
                   .join(" · ");
                 const valor = formatMoney(f.valor, moeda);
                 return (
-                  <View
+                  <Toque
                     key={f.id}
-                    accessible
+                    resposta="fundo"
+                    accessibilityRole="button"
                     accessibilityLabel={`${f.descricao}, ${detalhe}${f.autoDebit ? ", débito direto" : ""}, ${valor}, ${paga ? "pago" : "a pagar"}`}
+                    accessibilityHint={adaptarAoIdioma("Abre as ações")}
+                    onPress={() => {
+                      setMenuFixaId(f.id);
+                      setMenuFixaAberto(true);
+                    }}
                     style={{
                       minHeight: altura.linhaLista,
                       flexDirection: "row",
@@ -335,11 +387,17 @@ export default function EcraDespesas({
                         {paga ? "Pago" : "A pagar"}
                       </Texto>
                     </View>
-                  </View>
+                  </Toque>
                 );
               })
             )}
           </View>
+          <MenuAcoesItem
+            aberta={menuFixaAberto && fixaDoMenu !== undefined}
+            aoFechar={() => setMenuFixaAberto(false)}
+            titulo={fixaDoMenu?.descricao ?? ""}
+            acoes={acoesDaFixa}
+          />
         </View>
       )}
     </Pagina>
