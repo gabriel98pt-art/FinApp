@@ -80,7 +80,7 @@ export default function SecaoOrcamento() {
         ) : (
           // Sem total não há números a mostrar: um convite curto em vez de «Definir» e três traços.
           <QuadroResumo rotulo="Total dos tetos">
-            <NotaDoQuadro>quanto pretende gastar por mês</NotaDoQuadro>
+            <NotaDoQuadro>Quanto pretende gastar por mês</NotaDoQuadro>
             <View style={{ marginTop: espaco.bloco, alignItems: "flex-start" }}>
               <Botao variante="secundario" aoTocar={() => setFolhaTotal(true)}>
                 Definir total

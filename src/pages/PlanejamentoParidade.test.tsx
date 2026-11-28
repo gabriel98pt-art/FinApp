@@ -118,7 +118,10 @@ const kpisNaWeb = <T extends { rotulo: string; valor: string; sub?: string }>(
         ? "planeado por mês"
         : k.rotulo === "Valor/dia" && definido
           ? `${diasDoMes(mes)} dias no mês`
-          : k.sub;
+          : // A nativa escreve o sub com maiúscula inicial (28/11/2026); a web continua em minúscula.
+            k.sub === "Quanto pretende gastar por mês"
+            ? "quanto pretende gastar por mês"
+            : k.sub;
     return { ...k, valor: naWeb(k.valor), sub };
   });
 const VAZIO_NA_WEB: Record<string, string> = {

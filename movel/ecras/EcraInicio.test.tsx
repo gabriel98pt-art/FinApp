@@ -74,6 +74,12 @@ describe("EcraInicio", () => {
     expect(screen.getByLabelText(/categorias perto ou acima do limite/)).toBeTruthy();
   });
 
+  it("A pagar: o detalhe começa com maiúscula (o util partilhado devolve-o em minúscula)", async () => {
+    await render(<EcraInicio />);
+    expect(screen.getAllByText(/^(Parcela \d|Vencimento do cartão)/).length).toBeGreaterThan(0);
+    expect(screen.queryAllByText(/^(parcela \d|vencimento do cartão)/)).toHaveLength(0);
+  });
+
   it("o título da página fica só para o leitor de ecrã", async () => {
     await render(<EcraInicio />);
     expect(screen.getByRole("header", { name: "Início" })).toBeTruthy();

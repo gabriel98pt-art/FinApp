@@ -64,7 +64,12 @@ export default function APagarEsteMes({
       {vencimentos.slice(0, QUANTOS_A_PAGAR).map((v, i) => {
         const Icone = ICONE[v.tipo];
         const dia = rotuloDoVencimento(v.dia, hoje);
-        const sub = `${v.tipo === "fixa" ? "Despesa fixa" : v.detalhe} · ${dia.texto}`;
+        // `vencimentos.ts` (partilhado com a web) devolve o detalhe em minúscula; a maiúscula é só daqui.
+        const detalhe =
+          v.tipo === "fixa"
+            ? "Despesa fixa"
+            : `${v.detalhe?.charAt(0).toUpperCase() ?? ""}${v.detalhe?.slice(1) ?? ""}`;
+        const sub = `${detalhe} · ${dia.texto}`;
         const valor = discreto ? VALOR_DISCRETO : formatMoney(v.valor, moeda);
         return (
           <View key={`${v.tipo}-${v.titulo}-${v.dia}`}>
@@ -101,7 +106,7 @@ export default function APagarEsteMes({
                 <Text
                   style={{ color: tema.textoSuave, fontSize: letra.rotulo, marginTop: espaco.fino }}
                 >
-                  {v.tipo === "fixa" ? "Despesa fixa" : v.detalhe} {"· "}
+                  {detalhe} {"· "}
                   <Text
                     style={dia.perto ? { color: tema.amarelo, fontWeight: peso.leve } : undefined}
                   >

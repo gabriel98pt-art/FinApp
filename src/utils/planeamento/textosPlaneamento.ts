@@ -91,7 +91,7 @@ export function kpisDoOrcamento(r: ResumoOrcamento, formatar: Formatar): KpiText
       chave: "Total",
       valor: r.definido ? formatar(r.total) : "Definir",
       // Com o teto definido o número já diz tudo; sem ele, o convite fica.
-      sub: r.definido ? undefined : "quanto pretende gastar por mês",
+      sub: r.definido ? undefined : "Quanto pretende gastar por mês",
       tom: "acento",
       semEuros: !r.definido,
     },

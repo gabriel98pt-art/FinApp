@@ -154,7 +154,7 @@ export default function EcraDespesas({
             valor: formatMoney(k.totalKpi, moeda),
             // O cartão soma quatro coisas (correntes, fixas, parcelas e veículo) e o rodapé da
             // lista só as correntes: o sub diz o que entra.
-            sub: porSemana && semana ? rotuloDaSemana(semana) : "inclui fixas, parcelas e veículo",
+            sub: porSemana && semana ? rotuloDaSemana(semana) : "Inclui fixas, parcelas e veículo",
             tom: "vermelho",
           },
           {

@@ -48,7 +48,7 @@ describe("EcraDespesas", () => {
       "accessibilityLabel",
       "Correntes",
     );
-    expect(screen.getByText("inclui fixas, parcelas e veículo")).toBeTruthy();
+    expect(screen.getByText("Inclui fixas, parcelas e veículo")).toBeTruthy();
     expect(screen.getByText("Dia a dia")).toBeTruthy();
   });
 
@@ -56,7 +56,7 @@ describe("EcraDespesas", () => {
     useDespesasStore.setState({ carregado: false });
     await render(<EcraDespesas />);
     expect(screen.getByLabelText("A carregar Total do mês…")).toBeTruthy();
-    expect(screen.queryByText("inclui fixas, parcelas e veículo")).toBeNull();
+    expect(screen.queryByText("Inclui fixas, parcelas e veículo")).toBeNull();
   });
 
   it("abre já em Fixas quando o «Ver em Despesas» do extrato o pede", async () => {

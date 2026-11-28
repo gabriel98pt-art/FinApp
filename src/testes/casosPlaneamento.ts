@@ -333,7 +333,7 @@ export const CASOS_ORCAMENTO: CasoOrcamento[] = [
       diasNoMes: 31,
     },
     kpis: [
-      { rotulo: "Total dos tetos", valor: "Definir", sub: "quanto pretende gastar por mês" },
+      { rotulo: "Total dos tetos", valor: "Definir", sub: "Quanto pretende gastar por mês" },
       { rotulo: "Restam", valor: "Sem teto" },
       { rotulo: "% usado", valor: "Sem teto" },
       { rotulo: "Valor/dia", valor: "Sem teto" },
