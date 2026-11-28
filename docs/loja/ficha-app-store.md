@@ -4,11 +4,11 @@
 
 ## Identificação
 
-- **Nome (30 máx.):** FinApp. O nome pode já estar usado por outra app; só se sabe ao reservá-lo. Alternativa: «FinApp Finanças».
-- **Subtítulo (30 máx.):** Finanças pessoais e carro (25).
+- **Nome (30 máx.):** **FinApp - Controle Financeiro** (reservado no App Store Connect a 28/11/2026; «FinApp» estava ocupado). No ecrã do iPhone a app continua a chamar-se FinApp. App criada para iOS (a plataforma macOS também ficou criada, sem uso). SKU `finapp-ios`.
+- **Subtítulo (30 máx.):** Despesas, cartões e faturas (28). O TVDE saiu da 1.0.
 - **Identificador (bundle id):** `com.gabriel98pt.finapp`, o mesmo da versão Capacitor (a nativa entra por cima dela).
 - **Categoria principal:** Finanças. Secundária: opcional (Produtividade).
-- **Preço e o que é pago:** `<por decidir>` (pergunta 15). Sem compras na app nesta versão.
+- **Preço:** grátis na 1.0, sem compras na app.
 - **Plataformas:** iPhone apenas (`supportsTablet: false`).
 
 ## Texto promocional (170 máx.)
@@ -31,8 +31,8 @@ Defina tetos por categoria, acompanhe o orçamento do mês, crie fundos para os 
 ANÁLISE
 Para onde vai o dinheiro, mês a mês: categorias, receitas e taxa de poupança.
 
-VEÍCULO E TVDE
-Abastecimentos, despesas fixas e quilómetros do carro. Para motoristas de TVDE, as semanas de receita e despesa e o que sobra.
+VEÍCULO
+Abastecimentos, despesas fixas e quilómetros do carro, para saber quanto custa o carro por mês.
 
 OS SEUS DADOS, SÓ SEUS
 Inicie sessão com e-mail e senha, e só a sua conta lê os seus dados. Funciona também sem rede: o que registar fica guardado no telemóvel e segue quando houver ligação. Modo discreto para esconder os valores. Exporte um backup quando quiser e apague a conta dentro da app.
@@ -41,7 +41,7 @@ Sem publicidade e sem rastreio.
 
 ## Palavras-chave (100 caracteres, separadas por vírgula, sem espaços)
 
-finanças,orçamento,despesas,cartão,fatura,parcelas,poupança,TVDE,veículo,extrato,planeamento
+finanças,orçamento,despesas,cartão,fatura,parcelas,poupança,veículo,extrato,planeamento
 
 (92 caracteres, conferir ao colar.)
 
