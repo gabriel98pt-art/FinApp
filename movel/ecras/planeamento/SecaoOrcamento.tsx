@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { Plus } from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { corDaCategoriaVisual } from "@partilhado/utils/interface/categoriaVisual";
 import { useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
 import { useParcelasStore } from "@partilhado/stores/parcelasStore";
@@ -204,8 +205,10 @@ export default function SecaoOrcamento() {
                       style={{
                         height: "100%",
                         borderRadius: raio.capsula,
-                        // Vermelho só quando estourou; senão a terracota, que é progresso.
-                        backgroundColor: linha.estourou ? tema.vermelho : tema.destaque,
+                        // Vermelho só quando estourou; senão a cor da categoria.
+                        backgroundColor: linha.estourou
+                          ? tema.vermelho
+                          : corDaCategoriaVisual(cfg, s.categoria),
                       }}
                     />
                   </View>

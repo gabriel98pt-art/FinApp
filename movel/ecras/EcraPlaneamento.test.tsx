@@ -36,6 +36,7 @@ import {
   ESCALA_GRANDE,
   ESCALA_NORMAL,
 } from "../componentes/escalaDeLetraDeTeste";
+import { corDaCategoriaVisual } from "@partilhado/utils/interface/categoriaVisual";
 import { claro } from "../tema";
 import { carregarContaExemplo, fixarRelogio } from "./dadosDeTeste";
 import EcraPlaneamento from "./EcraPlaneamento";
@@ -194,10 +195,12 @@ describe("Orçamento (nativa): os textos desenhados são os da conta fixa", () =
           expect(dentro.queryByText("Estourou")).toBeNull();
           expect(dentro.queryByText("Perto do limite")).toBeNull();
         }
-        // A barra: tanto quanto a percentagem (no máximo toda) e vermelha só se estourou.
+        // A barra: tanto quanto a percentagem (no máximo toda); vermelha se estourou, senão a cor da categoria.
         expect(dentro.getByTestId("barra-orcamento")).toHaveStyle({
           width: `${esperada.larguraBarra}%`,
-          backgroundColor: esperada.estourou ? claro.vermelho : claro.destaque,
+          backgroundColor: esperada.estourou
+            ? claro.vermelho
+            : corDaCategoriaVisual(useCfgStore.getState().cfg, esperada.categoria),
         });
       });
       if (caso.vazio) expect(screen.getByText(caso.vazio)).toBeTruthy();

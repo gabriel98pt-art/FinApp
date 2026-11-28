@@ -3,6 +3,8 @@ import { Text, View } from "react-native";
 import type { Currency, YearMonth } from "@partilhado/types";
 import type { FatiaCategoria } from "@partilhado/utils/lancamentos/despesaPorCategoria";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { corDaCategoriaVisual } from "@partilhado/utils/interface/categoriaVisual";
 import { numeros } from "../../componentes/base";
 import BarraCresce from "../../componentes/BarraCresce";
 import BottomSheet from "../../componentes/BottomSheet";
@@ -48,6 +50,7 @@ export default function OndeFoiODinheiro({
   discreto: boolean;
 }) {
   const tema = useTema();
+  const cfg = useCfgStore((s) => s.cfg);
   const [aberta, setAberta] = useState(false);
   const [ordem, setOrdem] = useState<OrdemFatias>("maiorValor");
   if (fatias.length === 0) return null;
@@ -104,7 +107,7 @@ export default function OndeFoiODinheiro({
               style={{
                 height: "100%",
                 borderRadius: raio.capsula,
-                backgroundColor: tema.destaque,
+                backgroundColor: corDaCategoriaVisual(cfg, f.categoria),
               }}
             />
           </View>
