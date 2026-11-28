@@ -16,6 +16,7 @@ import { auth } from "@partilhado/services/firebase";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import Botao from "../componentes/Botao";
 import Toque from "../componentes/Toque";
+import { OlhoSenha } from "../componentes/CampoTexto";
 import { abrirPrivacidade } from "../conta/ligacoes";
 import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
 import Texto from "../componentes/Texto";
@@ -59,25 +60,34 @@ function CampoTexto({
   ...resto
 }: TextInputProps & { rotulo: string; ref?: Ref<CampoRef> }) {
   const tema = useTema();
+  const [senhaVisivel, setSenhaVisivel] = useState(false);
+  const senha = resto.secureTextEntry === true;
   return (
     <View style={{ gap: espaco.pequeno }}>
       <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{rotulo}</Texto>
-      <TextInput
-        ref={ref}
-        accessibilityLabel={rotulo}
-        placeholderTextColor={tema.textoSuave}
-        style={{
-          minHeight: alvo + 4,
-          borderWidth: 1,
-          borderRadius: raio.pequeno + 3,
-          paddingHorizontal: espaco.margem,
-          fontSize: letra.cabecalho,
-          backgroundColor: tema.superficie,
-          color: tema.texto,
-          borderColor: tema.contorno,
-        }}
-        {...resto}
-      />
+      <View>
+        <TextInput
+          ref={ref}
+          accessibilityLabel={rotulo}
+          placeholderTextColor={tema.textoSuave}
+          style={{
+            minHeight: alvo + 4,
+            borderWidth: 1,
+            borderRadius: raio.pequeno + 3,
+            paddingHorizontal: espaco.margem,
+            fontSize: letra.cabecalho,
+            backgroundColor: tema.superficie,
+            color: tema.texto,
+            borderColor: tema.contorno,
+            ...(senha ? { paddingRight: alvo } : {}),
+          }}
+          {...resto}
+          secureTextEntry={senha && !senhaVisivel}
+        />
+        {senha ? (
+          <OlhoSenha visivel={senhaVisivel} aoTocar={() => setSenhaVisivel((v) => !v)} />
+        ) : null}
+      </View>
     </View>
   );
 }

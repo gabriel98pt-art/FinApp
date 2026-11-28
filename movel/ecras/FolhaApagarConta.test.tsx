@@ -59,7 +59,10 @@ describe("FolhaApagarConta", () => {
     await render(<FolhaApagarConta aberta aoFechar={() => {}} />);
     const botoes = screen
       .getAllByRole("button")
-      .filter((b) => b.props.accessibilityLabel !== "Fechar Apagar a conta");
+      // O fechar da folha e o olho da senha não são ações da folha.
+      .filter(
+        (b) => !["Fechar Apagar a conta", "Mostrar senha"].includes(b.props.accessibilityLabel),
+      );
     expect(botoes).toHaveLength(1);
     expect([claro.botao, escuro.botao]).not.toContain(fundo(apagar()));
     expect(screen.getAllByLabelText(/./).filter((n) => n.type === "TextInput")).toHaveLength(1);

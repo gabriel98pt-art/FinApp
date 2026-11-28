@@ -1,8 +1,38 @@
+import { useState } from "react";
 import { TextInput, View, type TextInputProps } from "react-native";
+import { Eye, EyeOff } from "lucide-react-native";
 import { useAcessorioConcluir } from "./AcessorioConcluir";
 import { useIdioma } from "../idioma/idioma";
 import Texto from "./Texto";
-import { alvo, espaco, letra, raio, useTema } from "../tema";
+import Toque from "./Toque";
+import { alvo, espaco, icones, letra, raio, useTema } from "../tema";
+
+/** O olho dos campos de senha: mostra ou esconde o que se escreveu. Fica por cima do campo, à
+ *  direita (quem o usa reserva `alvo` de espaço à direita do texto). Usado aqui e no login. */
+export function OlhoSenha({ visivel, aoTocar }: { visivel: boolean; aoTocar: () => void }) {
+  const tema = useTema();
+  const { adaptar } = useIdioma();
+  const Icone = visivel ? EyeOff : Eye;
+  return (
+    <Toque
+      resposta="encolher"
+      accessibilityRole="button"
+      accessibilityLabel={adaptar(visivel ? "Esconder senha" : "Mostrar senha")}
+      onPress={aoTocar}
+      style={{
+        position: "absolute",
+        right: 0,
+        top: 0,
+        bottom: 0,
+        width: alvo,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Icone size={icones.grande} color={tema.textoSuave} />
+    </Toque>
+  );
+}
 
 /** Um campo de texto da folha, com o rótulo em cima (o desenho dos campos do registo rápido).
  *  `rotuloOculto` (P8d, o campo de um local novo ao lado do botão) não escreve o rótulo mas
@@ -32,6 +62,8 @@ export default function CampoTexto({
   const tema = useTema();
   const { adaptar } = useIdioma();
   const { propsCampo, acessorio } = useAcessorioConcluir();
+  const [senhaVisivel, setSenhaVisivel] = useState(false);
+  const senha = props.secureTextEntry === true;
   // Só os teclados numéricos precisam da barra (o de texto já tem «ok»).
   const numerico = props.keyboardType === "number-pad" || props.keyboardType === "decimal-pad";
   return (
@@ -39,27 +71,34 @@ export default function CampoTexto({
       {rotuloOculto ? null : (
         <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{rotulo}</Texto>
       )}
-      <TextInput
-        accessibilityLabel={adaptar(rotulo)}
-        returnKeyType="done"
-        placeholderTextColor={tema.textoSuave}
-        style={{
-          minHeight: alvo,
-          borderWidth: 1,
-          borderRadius: raio.pequeno,
-          paddingHorizontal: espaco.bloco,
-          fontSize: letra.titulo,
-          backgroundColor: tema.superficie2,
-          color: tema.texto,
-          borderColor: tema.contorno,
-        }}
-        {...(numerico ? propsCampo : {})}
-        {...props}
-        placeholder={props.placeholder ? adaptar(props.placeholder) : undefined}
-        {...(props.accessibilityLabel
-          ? { accessibilityLabel: adaptar(props.accessibilityLabel) }
-          : {})}
-      />
+      <View>
+        <TextInput
+          accessibilityLabel={adaptar(rotulo)}
+          returnKeyType="done"
+          placeholderTextColor={tema.textoSuave}
+          style={{
+            minHeight: alvo,
+            borderWidth: 1,
+            borderRadius: raio.pequeno,
+            paddingHorizontal: espaco.bloco,
+            fontSize: letra.titulo,
+            backgroundColor: tema.superficie2,
+            color: tema.texto,
+            borderColor: tema.contorno,
+            ...(senha ? { paddingRight: alvo } : {}),
+          }}
+          {...(numerico ? propsCampo : {})}
+          {...props}
+          secureTextEntry={senha && !senhaVisivel}
+          placeholder={props.placeholder ? adaptar(props.placeholder) : undefined}
+          {...(props.accessibilityLabel
+            ? { accessibilityLabel: adaptar(props.accessibilityLabel) }
+            : {})}
+        />
+        {senha ? (
+          <OlhoSenha visivel={senhaVisivel} aoTocar={() => setSenhaVisivel((v) => !v)} />
+        ) : null}
+      </View>
       {numerico ? acessorio : null}
     </View>
   );

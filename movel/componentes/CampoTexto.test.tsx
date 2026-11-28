@@ -40,4 +40,18 @@ describe("CampoTexto", () => {
     expect(screen.getByLabelText("Senha para apagar a conta")).toBeTruthy();
     expect(screen.queryByLabelText("Senha")).toBeNull();
   });
+
+  it("campo de senha: o olho mostra e volta a esconder o que se escreveu", async () => {
+    await render(<CampoTexto rotulo="Senha" value="x" onChangeText={() => {}} secureTextEntry />);
+    expect(screen.getByLabelText("Senha").props.secureTextEntry).toBe(true);
+    await fireEvent.press(screen.getByLabelText("Mostrar senha"));
+    expect(screen.getByLabelText("Senha").props.secureTextEntry).toBe(false);
+    await fireEvent.press(screen.getByLabelText("Esconder senha"));
+    expect(screen.getByLabelText("Senha").props.secureTextEntry).toBe(true);
+  });
+
+  it("campo sem senha não tem olho", async () => {
+    await render(<CampoTexto rotulo="Nome" value="" onChangeText={() => {}} />);
+    expect(screen.queryByLabelText("Mostrar senha")).toBeNull();
+  });
 });
