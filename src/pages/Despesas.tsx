@@ -270,7 +270,7 @@ export default function Despesas() {
       return;
     }
     if (item?.origem === "parc") {
-      mostrarToast("Lançamento de parcela — gerencie no ecrã Parcelas.");
+      mostrarToast("Lançamento de parcela: gerencie no ecrã Parcelas.");
       return;
     }
     if (!item) return;

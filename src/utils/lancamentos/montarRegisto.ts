@@ -113,7 +113,7 @@ export const MSG_BLOQUEIO_APAGAR_CARTOES = MSG_BLOQUEIO_EDITAR_CARTOES;
  *  pela parcela, na aba Parcelas de Cartões (a web diz «no ecrã Parcelas»). */
 export const MSG_BLOQUEIO_EDITAR_PARCELA = "O pagamento de uma parcela só deixa mudar o cartão.";
 export const MSG_BLOQUEIO_APAGAR_PARCELA =
-  "Lançamento de parcela — gerencie na aba Parcelas, em Cartões.";
+  "Lançamento de parcela: gerencie na aba Parcelas, em Cartões.";
 
 /** O que NÃO se edita nem apaga a partir de uma linha da lista (texto a mostrar), ou `null` se
  *  pode. Pagamentos de fatura e de parcela pertencem a Cartões: mexer-lhes aqui desalinharia o

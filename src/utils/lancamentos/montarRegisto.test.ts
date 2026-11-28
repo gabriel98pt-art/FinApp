@@ -303,7 +303,7 @@ describe("bloqueioDeAcao", () => {
       "O pagamento de uma parcela só deixa mudar o cartão.",
     );
     expect(bloqueioDeAcao({ origem: "parc" }, "apagar")).toBe(
-      "Lançamento de parcela — gerencie na aba Parcelas, em Cartões.",
+      "Lançamento de parcela: gerencie na aba Parcelas, em Cartões.",
     );
   });
 
