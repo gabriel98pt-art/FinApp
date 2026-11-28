@@ -47,3 +47,6 @@ movel/node_modules/
 # Prévias só locais (CLAUDE.md: fora do git)
 src/dev/dev-botoes.tsx
 src/dev/dev-captura.tsx
+
+# Capturas locais (podem ter dados reais): nunca no git.
+FinApp-capturas/
