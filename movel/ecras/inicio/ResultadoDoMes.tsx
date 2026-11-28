@@ -80,7 +80,7 @@ export default function ResultadoDoMes({
         discreto={discreto}
         sobreDestaque
       />
-      <NotaDoQuadro sobreDestaque>Receitas menos despesas · não é o saldo das contas</NotaDoQuadro>
+      <NotaDoQuadro sobreDestaque>Não é o saldo das contas</NotaDoQuadro>
 
       <View style={{ paddingTop: espaco.margem }}>
         <View

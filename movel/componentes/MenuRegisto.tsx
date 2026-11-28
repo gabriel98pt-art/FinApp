@@ -101,14 +101,17 @@ export default function MenuRegisto({
               >
                 <Icone size={icones.grande} color={cor} />
               </View>
-              <View style={{ flex: 1, gap: espaco.fino }}>
-                <Texto
-                  style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio }}
-                >
-                  {titulo}
-                </Texto>
-                <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{subtitulo}</Texto>
-              </View>
+              {/* O subtítulo só se ouve (accessibilityHint): no ecrã o título já chega. */}
+              <Texto
+                style={{
+                  flex: 1,
+                  color: tema.texto,
+                  fontSize: letra.titulo,
+                  fontWeight: peso.medio,
+                }}
+              >
+                {titulo}
+              </Texto>
               <ChevronRight size={icones.medio} color={tema.textoSuave} />
             </Toque>
           );
