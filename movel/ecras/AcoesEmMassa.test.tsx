@@ -36,7 +36,7 @@ describe("AcoesEmMassa", () => {
     await fireEvent.press(
       screen.getByRole("button", { name: "Conta de todas as linhas, Conta de todas…" }),
     );
-    expect(screen.getByText("Nenhuma conta guardada — as contas vêm de Definições.")).toBeTruthy();
+    expect(screen.getByText("Nenhuma conta guardada. As contas vêm de Definições.")).toBeTruthy();
   });
 
   it("mostra a conta escolhida pelo nome atual", async () => {

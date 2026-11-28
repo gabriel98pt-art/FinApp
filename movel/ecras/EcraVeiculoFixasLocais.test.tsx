@@ -290,7 +290,7 @@ describe("as fixas: o «+», o menu e a folha", () => {
   it("o selo continua a marcar e desmarcar, fora do menu: o pacote é o de sempre", async () => {
     carregar();
     await render(<EcraVeiculo abaInicial="fixas" pedidoDeAba="1" />);
-    await fireEvent.press(screen.getByRole("button", { name: "Lavagem — pendente" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Lavagem: pendente" }));
     await waitFor(() => expect(mockPacotes).toHaveLength(1));
     expect(Object.keys(mockPacotes[0]).sort()).toEqual([
       "veiculo/despesas/ID_1",

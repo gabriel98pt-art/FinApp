@@ -207,7 +207,12 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
           Icone={ShieldCheck}
           aoTocar={abrirPrivacidade}
         />
-        <LinhaDefinicao titulo="Ajuda e suporte" Icone={LifeBuoy} aoTocar={abrirSuporte} />
+        <LinhaDefinicao
+          titulo="Ajuda e suporte"
+          descricao="gc982020@gmail.com · Resposta em 2 dias úteis"
+          Icone={LifeBuoy}
+          aoTocar={abrirSuporte}
+        />
         {versao ? <LinhaDefinicao titulo="Versão" valor={versao} Icone={Info} /> : null}
       </SecaoDefinicoes>
 

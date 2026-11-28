@@ -35,7 +35,7 @@ function useAoAbrir(aberta: boolean, aoAbrir: () => void) {
 
 export interface DadosDoPagamento {
   vista: FaturaVista;
-  /** O título: «Pagar fatura — {cartão} · {mês}». */
+  /** O título: «Pagar fatura · {cartão} · {mês}». */
   titulo: string;
   pago: Cents;
   restante: Cents;
@@ -98,7 +98,7 @@ export function FolhaPagarFatura({
             {`A pagar ${dinheiro(dados.vista.devido)} · Pago ${dinheiro(dados.pago)} · Restante ${dinheiro(dados.restante)}`}
           </Texto>
           <CampoValorDestaque
-            rotulo="Valor (€) — pode ser parcial"
+            rotulo="Valor (€), pode ser parcial"
             valor={valor}
             aoMudar={setValor}
             disabled={ocupado}
@@ -185,7 +185,7 @@ export function FolhaValorManual({
           </Texto>
           <View style={{ gap: espaco.rotulo }}>
             <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-              Valor manual (€) — vazio volta ao automático
+              Valor manual (€), vazio volta ao automático
             </Texto>
             <View
               style={{
@@ -275,7 +275,7 @@ export function FolhaSaldo({
         />
         {/* Nota, não aviso: nada aqui corre mal, só se explica o que a gravação faz por baixo. */}
         <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-          Os lançamentos não mudam — o que se acerta é o ponto de partida da conta, para o saldo
+          Os lançamentos não mudam: o que se acerta é o ponto de partida da conta, para o saldo
           bater com o do banco.
         </Texto>
         <Botao

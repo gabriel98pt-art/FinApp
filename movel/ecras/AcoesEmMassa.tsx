@@ -46,7 +46,7 @@ export default function AcoesEmMassa({
         opcoes={cfg.contasCartoes}
         rotuloOpcao={(c) => nomeAtualDoMetodo(cfg, c)}
         rotuloVazio="Conta de todas…"
-        aviso="Nenhuma conta guardada — as contas vêm de Definições."
+        aviso="Nenhuma conta guardada. As contas vêm de Definições."
         aoMudar={aoMarcarContaParaTodas}
       />
     </View>

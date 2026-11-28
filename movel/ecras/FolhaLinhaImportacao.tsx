@@ -41,7 +41,7 @@ import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
 
-const AVISO_CONTAS = "Nenhuma conta guardada — as contas vêm de Definições.";
+const AVISO_CONTAS = "Nenhuma conta guardada. As contas vêm de Definições.";
 const dataLonga = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
 const dataCurta = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 
@@ -249,7 +249,7 @@ export default function FolhaLinhaImportacao({
                 opcoes={opcoes.cartoesCredito}
                 rotuloOpcao={nomeConta}
                 rotuloVazio="Escolher cartão"
-                aviso="Nenhum cartão de crédito guardado — os cartões vêm de Definições."
+                aviso="Nenhum cartão de crédito guardado. Os cartões vêm de Definições."
                 aoMudar={(v) => atualizar({ fatCartaoEscolhido: v })}
                 {...erroDe("cartaoFatura")}
               />
@@ -316,7 +316,7 @@ export default function FolhaLinhaImportacao({
                 valor={l.localCarga}
                 opcoes={cfg.locaisCarregamento}
                 rotuloVazio="Escolher local"
-                aviso="Nenhum local de carregamento guardado — os locais vêm da aba Veículo."
+                aviso="Nenhum local de carregamento guardado. Os locais vêm da aba Veículo."
                 aoMudar={(v) =>
                   atualizar({
                     localCarga: v,
@@ -383,7 +383,7 @@ export default function FolhaLinhaImportacao({
             }}
           >
             <Text style={{ color: tema.texto, fontSize: letra.corpo }}>
-              {`O outro lado desta transferência já pode estar registado como "${existente(l.outraPonta.correspondencia)}" — ${l.outraPonta.motivos.join(", ")}. Se for a mesma, desmarque esta linha para não contar o dinheiro duas vezes.`}
+              {`O outro lado desta transferência já pode estar registado como "${existente(l.outraPonta.correspondencia)}": ${l.outraPonta.motivos.join(", ")}. Se for a mesma, desmarque esta linha para não contar o dinheiro duas vezes.`}
             </Text>
             <Toque
               resposta="encolher"

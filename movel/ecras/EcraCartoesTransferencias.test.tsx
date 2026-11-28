@@ -498,7 +498,7 @@ describe("o detalhe do extrato: Editar, Apagar, Ver em Despesas, Ver em Veículo
     await abrirDetalhe(conta, /^Casa, Carga Elétrica/, "2026-06");
     const detalhe = folha("Casa");
     expect(
-      detalhe.getByRole("button", { name: "Não foi uma recarga — mover para despesas" }),
+      detalhe.getByRole("button", { name: "Não foi uma recarga: mover para despesas" }),
     ).toBeTruthy();
     await fireEvent.press(detalhe.getByRole("button", { name: "Ver em Veículo" }));
     expect(irPara).not.toHaveBeenCalled();
@@ -542,7 +542,7 @@ describe("o detalhe do extrato: Editar, Apagar, Ver em Despesas, Ver em Veículo
     expect(carga.queryByRole("button", { name: "Ver em Veículo" })).toBeNull();
     // Mover a carga para despesas continua a existir.
     expect(
-      carga.getByRole("button", { name: "Não foi uma recarga — mover para despesas" }),
+      carga.getByRole("button", { name: "Não foi uma recarga: mover para despesas" }),
     ).toBeTruthy();
   });
 });
@@ -561,7 +561,7 @@ async function moverPeloEcra(c: CasoMoverCarga) {
   await abrirCarga(c);
   const detalhe = () => folha(c.carga.local);
   await fireEvent.press(
-    detalhe().getByRole("button", { name: "Não foi uma recarga — mover para despesas" }),
+    detalhe().getByRole("button", { name: "Não foi uma recarga: mover para despesas" }),
   );
   if (c.categoria !== undefined) {
     await fireEvent.press(detalhe().getByRole("button", { name: /^Categoria,/ }));
@@ -598,7 +598,7 @@ describe("EcraCartoes: mover uma carga dá o pacote único da web (as duas escri
     expect(screen.queryByRole("button", { name: "Mover para despesas" })).toBeNull();
     await fireEvent.press(
       folha(c.carga.local).getByRole("button", {
-        name: "Não foi uma recarga — mover para despesas",
+        name: "Não foi uma recarga: mover para despesas",
       }),
     );
     expect(screen.getByRole("button", { name: "Categoria, Outros" })).toBeTruthy();

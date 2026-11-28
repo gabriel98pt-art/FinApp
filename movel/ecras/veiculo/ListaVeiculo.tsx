@@ -22,7 +22,7 @@ export function rotuloDaLinha(l: LinhaVeiculo): string {
 
 /** O nome do botão do selo (o da web): a descrição e o estado. */
 export function nomeDoSelo(l: LinhaVeiculo): string {
-  return `${l.nome} — ${l.paga ? "pago" : "pendente"}`;
+  return `${l.nome}: ${l.paga ? "pago" : "pendente"}`;
 }
 
 /** Ações das linhas. Sem elas a lista só se lê. */

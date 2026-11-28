@@ -132,9 +132,7 @@ describe("conta nova vazia", () => {
   it("Início diz que não há registos e como começar", async () => {
     await render(<EcraInicio />);
     semValoresPartidos();
-    expect(
-      screen.getByText("Ainda não registou nada neste mês. Toque em + para registar."),
-    ).toBeTruthy();
+    expect(screen.getByText("Ainda não registou nada neste mês")).toBeTruthy();
   });
 
   it.each([

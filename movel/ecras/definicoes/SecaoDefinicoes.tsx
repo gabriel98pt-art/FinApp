@@ -24,8 +24,6 @@ export default function SecaoDefinicoes({
           color: tema.textoSuave,
           fontSize: letra.rotulo,
           fontWeight: "700",
-          letterSpacing: 0.7,
-          textTransform: "uppercase",
           paddingHorizontal: espaco.pequeno,
         }}
       >

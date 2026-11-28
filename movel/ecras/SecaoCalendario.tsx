@@ -266,7 +266,7 @@ export default function SecaoCalendario() {
               padding: 18,
             }}
           >
-            Nada agendado nos próximos 7 dias.
+            Nada agendado nos próximos 7 dias
           </Texto>
         ) : (
           r.itens7.map((it) => linha(it.chave, it.titulo, it.detalhe, it.valor, it.tipo, it.data))
@@ -306,8 +306,8 @@ export default function SecaoCalendario() {
               }}
             >
               {vencimentosDoDia.length > 0
-                ? "Nenhum evento manual neste dia."
-                : "Nenhum evento neste dia."}
+                ? "Nenhum evento manual neste dia"
+                : "Nenhum evento neste dia"}
             </Texto>
           ) : (
             eventosDoDiaSel.map((e) => linha(e.id, e.titulo, e.descricao, e.valor))

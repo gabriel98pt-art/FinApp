@@ -283,7 +283,7 @@ export default function FolhaEditarParcela({
             opcoes={cfg.categoriasDespesa}
             aoMudar={(c) => mudar({ categoria: c })}
             rotuloVazio="Parcelas"
-            aviso="Nenhuma categoria ainda — crie em Definições."
+            aviso="Nenhuma categoria ainda. Crie em Definições."
           />
           <Seletor
             rotulo="Cartão (opcional)"
@@ -300,13 +300,13 @@ export default function FolhaEditarParcela({
             opcoes={cfg.intermediadoresParcelamento}
             aoMudar={(i) => mudar({ intermediador: i })}
             rotuloVazio="Nenhum serviço"
-            aviso="Nenhum serviço guardado ainda — adicione um na lista no fim do ecrã."
+            aviso="Nenhum serviço guardado ainda. Adicione um na lista no fim do ecrã."
             desativado={salvando}
           />
           {cartaoCredito ? (
             <View style={{ gap: espaco.rotulo }}>
               <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-                Débito direto — entra na fatura do cartão
+                Débito direto: entra na fatura do cartão
               </Texto>
               <Segmentado
                 rotulo="Débito direto"

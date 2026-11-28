@@ -94,7 +94,7 @@ export default function FolhaContribuir({
     <BottomSheet
       aberta={aberta}
       aoFechar={aoFechar}
-      titulo={`Contribuir — ${fundoAtual?.nome ?? ""}`}
+      titulo={`Contribuir · ${fundoAtual?.nome ?? ""}`}
       temAlteracoes={aberta && valor !== null && !salvando}
     >
       {/* O teclado numérico não tem tecla de concluir: um toque no espaço livre fecha-o. */}

@@ -204,7 +204,7 @@ async function escolher(gatilho: RegExp, opcao: string) {
   await fireEvent.press(screen.getByRole("button", { name: opcao }));
 }
 
-const tituloPagar = (c: CasoFatura) => `Pagar fatura — ${nomeDe(c)} · ${rotuloMes(c.mes)}`;
+const tituloPagar = (c: CasoFatura) => `Pagar fatura · ${nomeDe(c)} · ${rotuloMes(c.mes)}`;
 
 /** Faz no ecrã o que a pessoa faz. */
 async function fazer(c: CasoFatura) {
@@ -214,7 +214,7 @@ async function fazer(c: CasoFatura) {
     case "pagar": {
       await tocar(c, "Pagar");
       expect(screen.getByRole("header", { name: tituloPagar(c) })).toBeTruthy();
-      if (op.digitos !== undefined) await digitar("Valor (€) — pode ser parcial", op.digitos);
+      if (op.digitos !== undefined) await digitar("Valor (€), pode ser parcial", op.digitos);
       if (op.data === "ontem") await fireEvent.press(screen.getByRole("button", { name: "Ontem" }));
       if (op.de !== undefined)
         await escolher(/^Sai de/, nomeAtualDoMetodo(contaDoCaso().cfg, op.de));
@@ -237,14 +237,14 @@ async function fazer(c: CasoFatura) {
     case "valorManual":
       await tocar(c, "Ajustar valor");
       expect(
-        screen.getByRole("header", { name: `Fatura — ${nomeDe(c)} · ${rotuloMes(c.mes)}` }),
+        screen.getByRole("header", { name: `Fatura · ${nomeDe(c)} · ${rotuloMes(c.mes)}` }),
       ).toBeTruthy();
       await digitar("Valor manual", op.digitos);
       await fireEvent.press(screen.getByRole("button", { name: "Guardar" }));
       return;
     case "saldo":
       await tocar(c, "Ajustar saldo");
-      expect(screen.getByRole("header", { name: `Saldo — ${nomeDe(c)}` })).toBeTruthy();
+      expect(screen.getByRole("header", { name: `Saldo · ${nomeDe(c)}` })).toBeTruthy();
       await digitar("Saldo que a conta tem hoje (€)", op.digitos);
       await fireEvent.press(screen.getByRole("button", { name: "Guardar" }));
       return;
@@ -593,7 +593,7 @@ describe("as folhas de escrita: o que mostram e protegem", () => {
     expect(screen.getByRole("header", { name: tituloPagar(c) })).toBeTruthy();
     expect(screen.queryByRole("header", { name: nomeDe(c) })).toBeNull();
     // O que falta pagar vem preenchido e o resumo é o da web.
-    expect(screen.getByLabelText("Valor (€) — pode ser parcial").props.value).toBe("525,00");
+    expect(screen.getByLabelText("Valor (€), pode ser parcial").props.value).toBe("525,00");
     expect(screen.getByText("A pagar € 525,00 · Pago € 0,00 · Restante € 525,00")).toBeTruthy();
     // Um só botão primário por folha.
     expect(screen.getByRole("button", { name: "Registar pagamento" })).toBeTruthy();

@@ -22,7 +22,7 @@ describe("SeletorCategoria", () => {
   it("sem categorias manda criar em Definições", async () => {
     await render(<SeletorCategoria valor="" opcoes={[]} aoMudar={() => {}} />);
     await fireEvent.press(screen.getByRole("button", { name: /Categoria/ }));
-    expect(screen.getByText("Nenhuma categoria ainda — crie em Definições.")).toBeTruthy();
+    expect(screen.getByText("Nenhuma categoria ainda. Crie em Definições.")).toBeTruthy();
   });
 
   it("com outro aviso (as fontes de receita), a lista vazia diz esse", async () => {
@@ -32,12 +32,12 @@ describe("SeletorCategoria", () => {
         valor=""
         opcoes={[]}
         aoMudar={() => {}}
-        aviso="Nenhuma fonte ainda — crie em Definições."
+        aviso="Nenhuma fonte ainda. Crie em Definições."
       />,
     );
     await fireEvent.press(screen.getByRole("button", { name: /Fonte/ }));
-    expect(screen.getByText("Nenhuma fonte ainda — crie em Definições.")).toBeTruthy();
-    expect(screen.queryByText("Nenhuma categoria ainda — crie em Definições.")).toBeNull();
+    expect(screen.getByText("Nenhuma fonte ainda. Crie em Definições.")).toBeTruthy();
+    expect(screen.queryByText("Nenhuma categoria ainda. Crie em Definições.")).toBeNull();
   });
 
   it("cada opção leva a bolha da categoria (inicial quando não há ícone)", async () => {

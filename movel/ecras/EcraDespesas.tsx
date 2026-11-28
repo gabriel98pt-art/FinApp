@@ -163,9 +163,9 @@ export default function EcraDespesas({
             sub: k.maiorCategoria
               ? `${k.maiorCategoria.categoria}${
                   k.tetoMaiorCategoria === "estourou"
-                    ? " — estourou o teto"
+                    ? " · estourou o teto"
                     : k.tetoMaiorCategoria === "perto"
-                      ? " — perto do teto"
+                      ? " · perto do teto"
                       : ""
                 }`
               : undefined,

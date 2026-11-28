@@ -282,7 +282,7 @@ describe("SecaoTransacoes: tocar numa linha", () => {
     // Desde a P5e uma carga que afinal não era recarga move-se para as despesas (ver
     // `SecaoTransacoesEscrita.test.tsx`); aqui só se confere que o detalhe o oferece.
     expect(
-      screen.getByRole("button", { name: "Não foi uma recarga — mover para despesas" }),
+      screen.getByRole("button", { name: "Não foi uma recarga: mover para despesas" }),
     ).toBeTruthy();
   });
 

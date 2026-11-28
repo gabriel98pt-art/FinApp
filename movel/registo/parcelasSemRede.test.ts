@@ -311,7 +311,7 @@ describe("o pedido pelo caminho verdadeiro da nativa", () => {
     const avisos: string[] = [];
     const r = await registar.pagarMes("A", parcelaDe("pH"), "2026-07", (m) => avisos.push(m));
     expect(r).toEqual({ estado: "pedido" });
-    expect(avisos).toEqual(["Frigorífico — julho 2026 paga"]);
+    expect(avisos).toEqual(["Frigorífico · julho 2026 paga"]);
     expect(banco.chamadas).toHaveLength(1);
     expect(outbox.contarPendentes("A")).toBe(0);
   });

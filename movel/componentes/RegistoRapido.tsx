@@ -511,8 +511,8 @@ export default function RegistoRapido({
       aoMudar={setEtiqueta}
       aviso={
         ehReceita
-          ? "Nenhuma fonte ainda — crie em Definições."
-          : "Nenhuma categoria ainda — crie em Definições."
+          ? "Nenhuma fonte ainda. Crie em Definições."
+          : "Nenhuma categoria ainda. Crie em Definições."
       }
     />
   ) : null;
@@ -620,7 +620,7 @@ export default function RegistoRapido({
                     valor={local}
                     opcoes={locaisPorUso}
                     aoMudar={mudarLocal}
-                    aviso="Ainda não há locais guardados — adicione um no Veículo, em Carregamentos (por agora, na versão web)."
+                    aviso="Ainda não há locais guardados. Adicione um no Veículo, em Carregamentos (por agora, na versão web)."
                   />
                 </Fixo>
               ) : null}
@@ -860,7 +860,7 @@ export default function RegistoRapido({
                   </View>
                   <View style={{ gap: espaco.rotulo }}>
                     <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-                      Débito direto — entra na fatura do cartão
+                      Débito direto: entra na fatura do cartão
                     </Texto>
                     <Segmentado
                       rotulo="Débito direto"

@@ -85,8 +85,7 @@ export default function FolhaKpiDestaque({
     >
       <View style={{ gap: espaco.secao, paddingBottom: espaco.secao }}>
         <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-          Cada página mostra todos os seus números num quadro só — escolha qual deles aparece
-          grande.
+          Cada página mostra todos os seus números num quadro só: escolha qual deles aparece grande.
         </Texto>
         {KPIS_POR_PAGINA.map((pagina) => (
           <GrupoDestaque key={pagina.id} pagina={pagina} />

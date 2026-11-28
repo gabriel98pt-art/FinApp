@@ -92,11 +92,11 @@ describe("EcraDespesas", () => {
   it("a categoria que passou o teto fica marcada no quadro", async () => {
     await render(<EcraDespesas />);
     // As linhas secundárias ficam atrás de «Ver detalhe» e aparecem com os mesmos valores.
-    expect(screen.queryByText("Alimentação — estourou o teto")).toBeNull();
+    expect(screen.queryByText("Alimentação · estourou o teto")).toBeNull();
     await fireEvent.press(screen.getByLabelText("Ver detalhe"));
-    expect(screen.getByText("Alimentação — estourou o teto")).toBeTruthy();
+    expect(screen.getByText("Alimentação · estourou o teto")).toBeTruthy();
     await fireEvent.press(screen.getByLabelText("Esconder detalhe"));
-    expect(screen.queryByText("Alimentação — estourou o teto")).toBeNull();
+    expect(screen.queryByText("Alimentação · estourou o teto")).toBeNull();
   });
 
   it("tocar numa despesa corrente abre o menu com Editar e Apagar, sem «+» na lista", async () => {

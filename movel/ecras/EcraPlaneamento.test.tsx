@@ -220,10 +220,10 @@ describe("Orçamento (nativa): os textos desenhados são os da conta fixa", () =
     expect(within(screen.getByTestId("folha")).getByText("Total planeado por mês")).toBeTruthy();
   });
 
-  it("tocar numa linha abre a folha «Teto — categoria»", async () => {
+  it("tocar numa linha abre a folha «Teto · categoria»", async () => {
     await desenhar("orcamento", CASOS_ORCAMENTO[1]);
     await fireEvent.press(screen.getAllByTestId("linha-orcamento")[0]);
-    expect(within(screen.getByTestId("folha")).getByText(/^Teto — /)).toBeTruthy();
+    expect(within(screen.getByTestId("folha")).getByText(/^Teto · /)).toBeTruthy();
   });
 
   it("se despesas ou parcelas não sincronizaram, avisa", async () => {
@@ -488,7 +488,7 @@ describe("Calendário", () => {
   it("um dia sem nada diz que não há eventos", async () => {
     await abrirCalendario();
     await fireEvent.press(screen.getByLabelText(/^Dia 1$/));
-    expect(screen.getByText("Nenhum evento neste dia.")).toBeTruthy();
+    expect(screen.getByText("Nenhum evento neste dia")).toBeTruthy();
   });
 
   it("mudar de mês fecha o detalhe do dia", async () => {

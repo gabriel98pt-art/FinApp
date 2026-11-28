@@ -67,7 +67,7 @@ export default function ListaDoExtrato({
   if (grupos.length === 0) {
     return (
       <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-        Nenhuma linha neste filtro.
+        Nenhuma linha neste filtro
       </Texto>
     );
   }

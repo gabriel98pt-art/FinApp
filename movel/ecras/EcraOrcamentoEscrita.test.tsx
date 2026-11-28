@@ -168,7 +168,7 @@ async function fazer(c: CasoOrcamento) {
   } else {
     await fireEvent.press(linha(op.categoria));
   }
-  const titulo = op.tipo === "criarTeto" ? "Definir teto" : `Teto — ${op.categoria}`;
+  const titulo = op.tipo === "criarTeto" ? "Definir teto" : `Teto · ${op.categoria}`;
   expect(screen.getByRole("header", { name: titulo })).toBeTruthy();
   if (op.tipo === "apagarTeto") {
     await fireEvent.press(folha(titulo).getByRole("button", { name: "Apagar teto" }));
@@ -224,7 +224,7 @@ describe("a folha do teto", () => {
     carregar(contaDoCasoOrcamento());
     await render(<EcraPlaneamento />);
     await fireEvent.press(linha("Alimentação"));
-    const f = folha("Teto — Alimentação");
+    const f = folha("Teto · Alimentação");
     expect(f.getByText("Gastos que contam para este teto")).toBeTruthy();
     expect(f.getByText("€ 204,50")).toBeTruthy();
     const itens = f.getAllByTestId("gasto-do-teto").map((e) => e.props.accessibilityLabel);
@@ -240,7 +240,7 @@ describe("a folha do teto", () => {
     useDespesasStore.setState(lista([]));
     await render(<EcraPlaneamento />);
     await fireEvent.press(linha("Lazer"));
-    expect(folha("Teto — Lazer").getByText("Nada nesta categoria no mês exibido.")).toBeTruthy();
+    expect(folha("Teto · Lazer").getByText("Nada nesta categoria no mês exibido")).toBeTruthy();
   });
 
   it("ao definir só oferece as categorias que ainda não têm teto", async () => {
@@ -264,9 +264,9 @@ describe("a folha do teto", () => {
     carregar(contaDoCasoOrcamento());
     await render(<EcraPlaneamento />);
     await fireEvent.press(linha("Lazer"));
-    expect(alteracoes["Teto — Lazer"]).toBe(false);
+    expect(alteracoes["Teto · Lazer"]).toBe(false);
     await digitar("Quanto por mês?", "999");
-    expect(alteracoes["Teto — Lazer"]).toBe(true);
+    expect(alteracoes["Teto · Lazer"]).toBe(true);
   });
 
   it("um segundo toque enquanto grava não grava outra vez (e o botão fica ocupado)", async () => {
@@ -276,13 +276,13 @@ describe("a folha do teto", () => {
     await render(<EcraPlaneamento />);
     await fireEvent.press(linha("Lazer"));
     await digitar("Quanto por mês?", "5000");
-    const guardar = folha("Teto — Lazer").getByRole("button", { name: "Guardar alterações" });
+    const guardar = folha("Teto · Lazer").getByRole("button", { name: "Guardar alterações" });
     await fireEvent.press(guardar);
     await fireEvent.press(guardar);
     await fireEvent.press(guardar);
     expect(mockPacotes).toEqual([{ "cfg/orcamentos/Lazer": 5000 }]);
     expect(
-      folha("Teto — Lazer").getByRole("button", { name: "Apagar teto" }).props.accessibilityState,
+      folha("Teto · Lazer").getByRole("button", { name: "Apagar teto" }).props.accessibilityState,
     ).toMatchObject({ disabled: true });
     await act(async () => acabar());
   });
@@ -297,7 +297,7 @@ describe("a folha do teto", () => {
       useCfgStore.setState({ cfg: { ...cfg, orcamentos: { Alimentação: 50000 } } });
     });
     await fireEvent.press(
-      folha("Teto — Lazer").getByRole("button", { name: "Guardar alterações" }),
+      folha("Teto · Lazer").getByRole("button", { name: "Guardar alterações" }),
     );
     await waitFor(() => expect(screen.getByText("Este teto já não existe.")).toBeTruthy());
     expect(mockPacotes).toEqual([]);
@@ -314,7 +314,7 @@ describe("a folha do teto", () => {
       });
     });
     await fireEvent.press(
-      folha("Teto — Lazer").getByRole("button", { name: "Guardar alterações" }),
+      folha("Teto · Lazer").getByRole("button", { name: "Guardar alterações" }),
     );
     await waitFor(() => expect(screen.getByText("Este teto já não existe.")).toBeTruthy());
     expect(mockPacotes).toEqual([]);
@@ -345,7 +345,7 @@ describe("a folha do teto", () => {
     await digitar("Quanto por mês?", "5000");
     await act(async () => useCfgStore.setState({ carregado: false }));
     await fireEvent.press(
-      folha("Teto — Lazer").getByRole("button", { name: "Guardar alterações" }),
+      folha("Teto · Lazer").getByRole("button", { name: "Guardar alterações" }),
     );
     await waitFor(() => expect(screen.getByText(/Alguns valores não sincronizaram/)).toBeTruthy());
     expect(mockPacotes).toEqual([]);
@@ -358,7 +358,7 @@ describe("a folha do teto", () => {
     await digitar("Quanto por mês?", "5000");
     await act(async () => useAuthStore.setState({ sessao: null }));
     await fireEvent.press(
-      folha("Teto — Lazer").getByRole("button", { name: "Guardar alterações" }),
+      folha("Teto · Lazer").getByRole("button", { name: "Guardar alterações" }),
     );
     expect(mostrarToast).toHaveBeenCalledWith("A sessão terminou. Entre de novo para guardar.");
     expect(mockPacotes).toEqual([]);
@@ -371,13 +371,13 @@ describe("a folha do teto", () => {
     await fireEvent.press(linha("Lazer"));
     await digitar("Quanto por mês?", "5000");
     await fireEvent.press(
-      folha("Teto — Lazer").getByRole("button", { name: "Guardar alterações" }),
+      folha("Teto · Lazer").getByRole("button", { name: "Guardar alterações" }),
     );
     await waitFor(() => expect(screen.getByText("Nome de teste recusado.")).toBeTruthy());
     expect(mockRegistarErro).toHaveBeenCalled();
     mockEscrita.resposta = () => Promise.resolve();
     await fireEvent.press(
-      folha("Teto — Lazer").getByRole("button", { name: "Guardar alterações" }),
+      folha("Teto · Lazer").getByRole("button", { name: "Guardar alterações" }),
     );
     await waitFor(() => expect(mockPacotes.length).toBe(2));
   });
@@ -389,8 +389,8 @@ describe("apagar o teto pergunta primeiro", () => {
     carregar(contaDoCasoOrcamento());
     await render(<EcraPlaneamento />);
     await fireEvent.press(linha("Lazer"));
-    await fireEvent.press(folha("Teto — Lazer").getByRole("button", { name: "Apagar teto" }));
-    await sair("Teto — Lazer");
+    await fireEvent.press(folha("Teto · Lazer").getByRole("button", { name: "Apagar teto" }));
+    await sair("Teto · Lazer");
     expect(mockConfirmar).toHaveBeenCalledWith("Apagar o teto de Lazer?", undefined);
     expect(mockPacotes).toEqual([]);
     expect(mockSnapshot).not.toHaveBeenCalled();
@@ -400,9 +400,9 @@ describe("apagar o teto pergunta primeiro", () => {
     carregar(contaDoCasoOrcamento());
     await render(<EcraPlaneamento />);
     await fireEvent.press(linha("Lazer"));
-    await fireEvent.press(folha("Teto — Lazer").getByRole("button", { name: "Apagar teto" }));
+    await fireEvent.press(folha("Teto · Lazer").getByRole("button", { name: "Apagar teto" }));
     expect(mockConfirmar).not.toHaveBeenCalled();
-    await sair("Teto — Lazer");
+    await sair("Teto · Lazer");
     expect(mockConfirmar).toHaveBeenCalledTimes(1);
   });
 
@@ -410,12 +410,12 @@ describe("apagar o teto pergunta primeiro", () => {
     carregar(contaDoCasoOrcamento());
     await render(<EcraPlaneamento />);
     await fireEvent.press(linha("Lazer"));
-    await fireEvent.press(folha("Teto — Lazer").getByRole("button", { name: "Apagar teto" }));
+    await fireEvent.press(folha("Teto · Lazer").getByRole("button", { name: "Apagar teto" }));
     await act(async () => {
       const cfg = useCfgStore.getState().cfg;
       useCfgStore.setState({ cfg: { ...cfg, orcamentos: { Alimentação: 50000 } } });
     });
-    await sair("Teto — Lazer");
+    await sair("Teto · Lazer");
     await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("Este teto já não existe."));
     expect(mockPacotes).toEqual([]);
   });
@@ -462,7 +462,7 @@ describe("a folha do total", () => {
     await fireEvent.press(screen.getByLabelText(/^Total dos tetos: /));
     expect(
       folha("Total planeado por mês").getByText(
-        "Nenhuma categoria com teto ainda — o total fica todo por alocar.",
+        "Nenhuma categoria com teto ainda: o total fica todo por alocar.",
       ),
     ).toBeTruthy();
   });
@@ -487,7 +487,7 @@ describe("modo discreto", () => {
     carregar(contaDoCasoOrcamento(), { modoDiscreto: true });
     await render(<EcraPlaneamento />);
     await fireEvent.press(linha("Alimentação"));
-    const f = folha("Teto — Alimentação");
+    const f = folha("Teto · Alimentação");
     // O campo mostra o teto (a folha existe para o editar).
     expect(screen.getByLabelText("Quanto por mês?").props.value).toBe("500,00");
     // O total dos gastos e cada linha escondem-se, e o leitor de ecrã diz «valor oculto».
@@ -518,12 +518,12 @@ describe("sem rede: a gravação passa os 2 s e a folha diz que ficou guardado",
     await fireEvent.press(linha("Lazer"));
     await digitar("Quanto por mês?", "5000");
     await fireEvent.press(
-      folha("Teto — Lazer").getByRole("button", { name: "Guardar alterações" }),
+      folha("Teto · Lazer").getByRole("button", { name: "Guardar alterações" }),
     );
     await waitFor(() => expect(screen.getByText(MSG_PENDENTE)).toBeTruthy(), { timeout: 4000 });
     expect(mockPacotes).toEqual([{ "cfg/orcamentos/Lazer": 5000 }]);
-    await fireEvent.press(folha("Teto — Lazer").getByRole("button", { name: "Concluir" }));
-    expect(screen.queryByTestId("folha:Teto — Lazer")).toBeNull();
+    await fireEvent.press(folha("Teto · Lazer").getByRole("button", { name: "Concluir" }));
+    expect(screen.queryByTestId("folha:Teto · Lazer")).toBeNull();
   });
 });
 

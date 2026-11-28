@@ -191,7 +191,7 @@ describe("FolhaCopiloto: o campo, as sugestões e a conversa", () => {
     await render(<Folha />);
     expect(screen.getByRole("header", { name: "Copiloto" })).toBeTruthy();
     expect(
-      screen.getByText("Pergunte sobre seus dados — as contas são feitas aqui, sempre."),
+      screen.getByText("Pergunte sobre seus dados. As contas são feitas aqui, sempre."),
     ).toBeTruthy();
     expect(campo().props.placeholder).toBe("Ex.: quanto gastei em mercado?");
     expect(campo().props.maxLength).toBe(200);

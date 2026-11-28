@@ -156,7 +156,7 @@ async function fazer(c: CasoVeiculoEscrita) {
   if (op.tipo === "alternarPaga") {
     await fireEvent.press(screen.getByRole("tab", { name: "Fixas" }));
     const f = dados.despesasFixas.find((x) => x.id === op.fixaId)!;
-    await fireEvent.press(screen.getByRole("button", { name: new RegExp(`^${f.descricao} — `) }));
+    await fireEvent.press(screen.getByRole("button", { name: new RegExp(`^${f.descricao}: `) }));
     return;
   }
   if (op.tipo === "apagarCarga") {
@@ -385,7 +385,7 @@ describe("o selo das fixas", () => {
   it("a fixa em débito automático não oferece botão", async () => {
     carregar();
     await render(<EcraVeiculo abaInicial="fixas" pedidoDeAba="1" />);
-    expect(screen.queryByRole("button", { name: /^Leasing — / })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Leasing: / })).toBeNull();
     // Leasing (dia 10, já vencido em julho): o selo «Pago» está na mesma linha, ao lado do bloco lido.
     expect(within(screen.getByLabelText(/^Leasing, /).parent!).getByText("Pago")).toBeTruthy();
     expect(FIXA_AUTOMATICA).toBe("fxE");
@@ -394,10 +394,10 @@ describe("o selo das fixas", () => {
   it("o botão do selo tem 44 de alvo e o nome com a descrição e o estado", async () => {
     carregar();
     await render(<EcraVeiculo abaInicial="fixas" pedidoDeAba="1" />);
-    const botao = screen.getByRole("button", { name: "Lavagem — pendente" });
+    const botao = screen.getByRole("button", { name: "Lavagem: pendente" });
     expect(botao).toHaveStyle({ minHeight: 44, minWidth: 44 });
     expect(within(botao).getByText("A pagar")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Seguro auto — pago" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Seguro auto: pago" })).toBeTruthy();
   });
 
   it("dois toques seguidos gravam uma só vez, e o botão fica desligado até acabar", async () => {
@@ -405,15 +405,15 @@ describe("o selo das fixas", () => {
     let responder: () => void = () => {};
     mockEscrita.resposta = () => new Promise<void>((r) => (responder = r));
     await render(<EcraVeiculo abaInicial="fixas" pedidoDeAba="1" />);
-    const botao = screen.getByRole("button", { name: "Lavagem — pendente" });
+    const botao = screen.getByRole("button", { name: "Lavagem: pendente" });
     await fireEvent.press(botao);
     await fireEvent.press(botao);
     await waitFor(() => expect(mockPacotes).toHaveLength(1));
-    expect(screen.getByRole("button", { name: "Lavagem — pendente" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Seguro auto — pago" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Lavagem: pendente" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Seguro auto: pago" })).toBeDisabled();
     await act(async () => responder());
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Lavagem — pendente" })).toBeEnabled(),
+      expect(screen.getByRole("button", { name: "Lavagem: pendente" })).toBeEnabled(),
     );
     expect(mockPacotes).toHaveLength(1);
   });
@@ -422,17 +422,17 @@ describe("o selo das fixas", () => {
     carregar();
     useVeiculoStore.setState({ carregado: false });
     await render(<EcraVeiculo abaInicial="fixas" pedidoDeAba="1" />);
-    expect(screen.getByRole("button", { name: "Lavagem — pendente" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Lavagem: pendente" })).toBeDisabled();
     await act(async () => useVeiculoStore.setState({ carregado: true, erro: true }));
-    expect(screen.getByRole("button", { name: "Lavagem — pendente" })).toBeDisabled();
-    await fireEvent.press(screen.getByRole("button", { name: "Lavagem — pendente" }));
+    expect(screen.getByRole("button", { name: "Lavagem: pendente" })).toBeDisabled();
+    await fireEvent.press(screen.getByRole("button", { name: "Lavagem: pendente" }));
     expect(mockPacotes).toEqual([]);
   });
 
   it("marcar e desmarcar seguidos dão dois pacotes, cada um com o seu ponto de desfazer", async () => {
     carregar();
     await render(<EcraVeiculo abaInicial="fixas" pedidoDeAba="1" />);
-    await fireEvent.press(screen.getByRole("button", { name: "Lavagem — pendente" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Lavagem: pendente" }));
     await waitFor(() => expect(mockPacotes).toHaveLength(1));
     // A lista local ainda não tem o espelho (o servidor é simulado): marcar a mão na loja.
     await act(async () => {
@@ -451,7 +451,7 @@ describe("o selo das fixas", () => {
       });
       useVeiculoStore.setState({ dados: d });
     });
-    await fireEvent.press(screen.getByRole("button", { name: "Lavagem — pago" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Lavagem: pago" }));
     await waitFor(() => expect(mockPacotes).toHaveLength(2));
     expect(canonico(mockPacotes[1])).toBe(
       canonico({

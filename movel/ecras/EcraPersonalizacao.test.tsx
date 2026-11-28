@@ -428,7 +428,7 @@ describe("notificações: o estado dos interruptores", () => {
     expect(mockTamanhos["Número em destaque"]).toBe("grande");
     expect(
       f.getByText(
-        "Cada página mostra todos os seus números num quadro só — escolha qual deles aparece grande.",
+        "Cada página mostra todos os seus números num quadro só: escolha qual deles aparece grande.",
       ),
     ).toBeTruthy();
   });

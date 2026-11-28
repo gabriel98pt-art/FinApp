@@ -133,7 +133,7 @@ describe("EcraDefinicoes: Política de privacidade", () => {
     const { Linking } = jest.requireActual("react-native");
     const abrir = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
     await render(<EcraDefinicoes />);
-    await fireEvent.press(screen.getByLabelText("Ajuda e suporte"));
+    await fireEvent.press(screen.getByLabelText(/^Ajuda e suporte,/));
     expect(abrir).toHaveBeenCalledWith(URL_SUPORTE);
     abrir.mockRestore();
   });

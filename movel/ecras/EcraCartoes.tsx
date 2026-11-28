@@ -383,7 +383,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
     depoisDeFecharConta(() => {
       setPagar({
         vista,
-        titulo: `Pagar fatura — ${l.nome} · ${rotuloMes(vista.mes)}`,
+        titulo: `Pagar fatura · ${l.nome} · ${rotuloMes(vista.mes)}`,
         pago: l.fatura?.pago ?? 0,
         restante: l.fatura?.restante ?? 0,
         contasDebito,
@@ -442,7 +442,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
       setManual({
         cartao: l.id,
         mes: f.mes,
-        titulo: `Fatura — ${l.nome} · ${rotuloMes(f.mes)}`,
+        titulo: `Fatura · ${l.nome} · ${rotuloMes(f.mes)}`,
         devidoAutomatico: f.devidoAutomatico,
         valorInicial: f.overrideManual,
       });
@@ -461,7 +461,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
 
   const aoAjustarSaldo = (l: LinhaCartao) =>
     depoisDeFecharConta(() => {
-      setSaldo({ id: l.id, titulo: `Saldo — ${l.nome}` });
+      setSaldo({ id: l.id, titulo: `Saldo · ${l.nome}` });
       setSaldoAberta(true);
     });
 

@@ -212,7 +212,7 @@ async function fazer(c: CasoParcelaEscrita) {
       await abrirDetalhe(id);
       await tocar(id, "Ajustar valores por mês");
       expect(
-        screen.getByRole("header", { name: `Valores por mês — ${descricaoDe(id)}` }),
+        screen.getByRole("header", { name: `Valores por mês · ${descricaoDe(id)}` }),
       ).toBeTruthy();
       if (op.tipo === "usarAutomatico") {
         await fireEvent.press(
@@ -315,7 +315,7 @@ describe("SecaoParcelas: confirmações, avisos e travas", () => {
     // Pagar não é apagar: o botão da pergunta não é vermelho.
     expect(acao).toEqual({ verbo: "Pagar", perigo: false });
     await waitFor(() => expect(mockPacotes).toHaveLength(1));
-    expect(mostrarToast).toHaveBeenCalledWith(expect.stringMatching(/^Sofá liquidada — .*300,00/));
+    expect(mostrarToast).toHaveBeenCalledWith(expect.stringMatching(/^Sofá liquidada: .*300,00/));
   });
 
   it.each([
@@ -345,7 +345,7 @@ describe("SecaoParcelas: confirmações, avisos e travas", () => {
   it("os avisos de sucesso são os da web", async () => {
     await abrirDetalhe("pH");
     await tocar("pH", /^Pagar (?!tudo)/);
-    await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("Frigorífico — julho 2026 paga"));
+    await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("Frigorífico · julho 2026 paga"));
   });
 
   it("sem rede o pagamento fica guardado no telemóvel e o aviso diz isso, sem nada a meio", async () => {
@@ -632,7 +632,7 @@ describe("FolhaValoresParcela: o quadro dos meses", () => {
   it("diz onde o acerto de um mês pago se reflete", async () => {
     await abrirValores("pB");
     expect(
-      screen.getAllByText("Já pago — ajustar aqui também corrige o lançamento em Despesas."),
+      screen.getAllByText("Já pago. Ajustar aqui também corrige o lançamento em Despesas."),
     ).toHaveLength(3);
   });
 

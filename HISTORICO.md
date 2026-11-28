@@ -9,6 +9,17 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (textos da app nativa)
+
+- Os textos da app deixam de usar travessões: passam a ponto, dois pontos ou vírgula, e os títulos das folhas usam um ponto ao meio (por exemplo, Pagar fatura · Visa · julho).
+- Avisos curtos de uma frase (como Nenhuma linha neste filtro) ficam sem ponto final.
+- Os títulos das secções das Definições aparecem em letra normal, sem maiúsculas forçadas.
+- O Início sem nada registado no mês mostra o mesmo quadro de vazio das outras páginas.
+- Em Definições › Sobre, Ajuda e suporte mostra o e-mail de contacto e o prazo de resposta (2 dias úteis); a página de suporte diz o mesmo prazo e o que mandar no e-mail.
+- O `DESIGN.md` ganhou a regra: sem travessões nos textos da interface.
+
+---
+
 ## 28/11/2026 (design system: todas as páginas)
 
 - Todos os componentes da app nativa têm agora a sua página curta em `docs/design-system/` (eram 4, passam a 50), e a lista dos que faltavam ficou vazia.

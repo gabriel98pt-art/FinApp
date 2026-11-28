@@ -8,7 +8,7 @@
 // transferência, carga e despesa do veículo) abrem um detalhe que só lê, com o botão «Abrir em...»
 // que a web tem quando faz sentido (P5e): a parcela vai a Parcelas, a fixa a Despesas (aba Fixas) e a
 // transferência traz Editar e Apagar, que fecham o detalhe e abrem a folha e a pergunta de
-// Cartões. A carga traz «Não foi uma recarga — mover para despesas». A carga e a despesa do veículo
+// Cartões. A carga traz «Não foi uma recarga: mover para despesas». A carga e a despesa do veículo
 // têm «Ver em Veículo» (P8a), que abre o Veículo já na aba Abastecimentos ou Despesas. Cada ação espera que o detalhe saia
 // (`aoFicarFechada`): nunca duas folhas empilhadas, nem um alerta por cima de uma folha a sair.
 import { useMemo, useRef, useState } from "react";
@@ -589,7 +589,7 @@ export default function SecaoTransacoes({
             {detalhe.origem === "carga" &&
               (categoriaMover === null ? (
                 <Botao variante="neutro" aoTocar={() => setCategoriaMover("Outros")}>
-                  Não foi uma recarga — mover para despesas
+                  Não foi uma recarga: mover para despesas
                 </Botao>
               ) : (
                 // Na mesma folha: a escolha da categoria é o único passo que falta.

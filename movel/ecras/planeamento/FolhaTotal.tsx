@@ -207,7 +207,7 @@ export default function FolhaTotal({
                   lineHeight: entrelinha.corpo,
                 }}
               >
-                Nenhuma categoria com teto ainda — o total fica todo por alocar.
+                Nenhuma categoria com teto ainda: o total fica todo por alocar.
               </Texto>
             ) : (
               status.map((s) => (

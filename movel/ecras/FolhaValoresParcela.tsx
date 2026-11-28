@@ -38,11 +38,11 @@ import { alvo, espaco, letra, peso, raio, useTema } from "../tema";
 import Texto from "../componentes/Texto";
 
 const NOTA_DO_MES_PAGO: Record<AvisoMesPago, string> = {
-  espelho: "Já pago — ajustar aqui também corrige o lançamento em Despesas.",
+  espelho: "Já pago. Ajustar aqui também corrige o lançamento em Despesas.",
   debitoDireto:
-    "Já pago via débito direto — ajustar aqui só muda o cálculo da parcela, não a fatura do cartão.",
+    "Já pago via débito direto. Ajustar aqui só muda o cálculo da parcela, não a fatura do cartão.",
   semEspelho:
-    "Já pago, sem lançamento ligado em Despesas — ajustar aqui só muda o cálculo da parcela.",
+    "Já pago, sem lançamento ligado em Despesas. Ajustar aqui só muda o cálculo da parcela.",
 };
 
 export default function FolhaValoresParcela({
@@ -123,7 +123,7 @@ export default function FolhaValoresParcela({
     <BottomSheet
       aberta={aberta}
       aoFechar={aoFechar}
-      titulo={p ? `Valores por mês — ${p.descricao}` : "Valores por mês"}
+      titulo={p ? `Valores por mês · ${p.descricao}` : "Valores por mês"}
       tamanho="grande"
     >
       {p && quadro ? (
@@ -135,7 +135,7 @@ export default function FolhaValoresParcela({
         >
           <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
             Quando o serviço cobra parcelas diferentes umas das outras, ajuste aqui o valor de cada
-            mês antes de o pagar — a despesa sai com o valor certo.
+            mês antes de o pagar: a despesa sai com o valor certo.
           </Texto>
 
           <View style={{ gap: espaco.medio }}>

@@ -10,7 +10,7 @@ export default function SeletorCategoria({
   opcoes,
   aoMudar,
   rotuloVazio,
-  aviso = "Nenhuma categoria ainda — crie em Definições.",
+  aviso = "Nenhuma categoria ainda. Crie em Definições.",
 }: {
   rotulo?: string;
   valor: string;

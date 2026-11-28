@@ -240,7 +240,7 @@ export default function FolhaAbastecimento({
               setQuantidadeTocada(false);
               mudar({ local, ...palpite(campos.custo, local) });
             }}
-            aviso="Ainda não há locais guardados — adicione um no Veículo, em Carregamentos (por agora, na versão web)."
+            aviso="Ainda não há locais guardados. Adicione um no Veículo, em Carregamentos (por agora, na versão web)."
             desativado={salvando}
           />
           {cfg.contasCartoes.length > 0 ? (

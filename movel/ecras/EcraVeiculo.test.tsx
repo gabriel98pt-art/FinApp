@@ -109,7 +109,7 @@ function rotuloEsperado(l: LinhaEsperada): string {
 const nomeDoSeloEsperado = (l: LinhaEsperada) =>
   l.selo === undefined || ehAutomatica(l)
     ? undefined
-    : `${l.nome} — ${l.selo === "Pago" ? "pago" : "pendente"}`;
+    : `${l.nome}: ${l.selo === "Pago" ? "pago" : "pendente"}`;
 
 /** Os nomes acessíveis de uma linha pela ordem do ecrã: o bloco lido e, se houver, o botão do selo. */
 const rotulosEsperados = (l: LinhaEsperada) =>
@@ -275,8 +275,8 @@ describe("EcraVeiculo: estrutura", () => {
         .map((b) => (b.props.accessibilityLabel as string | undefined) ?? "");
       expect(nomes.filter((n) => n.startsWith("Registar"))).toEqual(registar[aba]);
       // Os botões do selo só existem nas Fixas (duas não pagam sozinhas em julho).
-      expect(nomes.filter((n) => /— (pago|pendente)$/.test(n))).toEqual(
-        aba === "fixas" ? ["Seguro auto — pago", "Lavagem — pendente"] : [],
+      expect(nomes.filter((n) => /: (pago|pendente)$/.test(n))).toEqual(
+        aba === "fixas" ? ["Seguro auto: pago", "Lavagem: pendente"] : [],
       );
       // O campo de um local novo só existe nos Abastecimentos.
       expect(screen.queryByPlaceholderText(/Nome \(ex\./) !== null).toBe(aba === "cargas");
@@ -296,7 +296,7 @@ describe("EcraVeiculo: estrutura", () => {
   it("ligar e desligar o modo discreto com as Fixas abertas redesenha a lista ao vivo, sem a desmontar", async () => {
     carregar({ mes: "2026-07" });
     await render(<EcraVeiculo abaInicial="fixas" pedidoDeAba="1" />);
-    const soLinhas0 = () => rotulosDasLinhas().filter((r) => !/— (pago|pendente)$/.test(r));
+    const soLinhas0 = () => rotulosDasLinhas().filter((r) => !/: (pago|pendente)$/.test(r));
     const antes = soLinhas0();
     expect(antes.length).toBeGreaterThan(0);
     expect(antes.join("|")).not.toContain("valor oculto");
@@ -305,11 +305,11 @@ describe("EcraVeiculo: estrutura", () => {
     const cfgAtual = useCfgStore.getState().cfg;
     await act(async () => useCfgStore.setState({ cfg: { ...cfgAtual, modoDiscreto: true } }));
     // Cada linha passa a dizer «valor oculto» e a ver `••••`; o selo mantém o nome e o estado.
-    const soLinhas = () => rotulosDasLinhas().filter((r) => !/— (pago|pendente)$/.test(r));
+    const soLinhas = () => rotulosDasLinhas().filter((r) => !/: (pago|pendente)$/.test(r));
     expect(soLinhas().every((r) => r.endsWith("valor oculto"))).toBe(true);
     expect(screen.getAllByText("••••").length).toBeGreaterThanOrEqual(antes.length);
-    expect(screen.getByRole("button", { name: "Lavagem — pendente" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Seguro auto — pago" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Lavagem: pendente" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Seguro auto: pago" })).toBeTruthy();
 
     await act(async () => useCfgStore.setState({ cfg: { ...cfgAtual, modoDiscreto: false } }));
     expect(soLinhas0()).toEqual(antes);
@@ -320,9 +320,9 @@ describe("EcraVeiculo: estrutura", () => {
     carregar({ mes: "2026-07" });
     await render(<EcraVeiculo abaInicial="fixas" pedidoDeAba="1" />);
     // A linha abre o menu, mas o selo (pago ou pendente) não é um botão.
-    expect(screen.queryByRole("button", { name: /^Leasing — / })).toBeNull();
-    expect(screen.queryByRole("button", { name: /^Portagem mensal — / })).toBeNull();
-    expect(screen.getByRole("button", { name: "Lavagem — pendente" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Leasing: / })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Portagem mensal: / })).toBeNull();
+    expect(screen.getByRole("button", { name: "Lavagem: pendente" })).toBeTruthy();
     // O selo de uma fixa automática é um texto ao lado da linha, que o leitor de ecrã lê a seguir.
     // O selo está na MESMA linha (o irmão do bloco lido), não numa vizinha: Leasing (dia 10, já
     // vencido) mostra «Pago» e Portagem mensal (dia 27) mostra «A pagar».

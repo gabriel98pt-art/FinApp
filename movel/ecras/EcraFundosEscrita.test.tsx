@@ -205,7 +205,7 @@ async function fazer(c: CasoFundo) {
     return;
   }
 
-  const titulo = `Contribuir — ${nomeDoFundo(op.id)}`;
+  const titulo = `Contribuir · ${nomeDoFundo(op.id)}`;
   for (const [i, digitos] of op.valores.entries()) {
     await fireEvent.press(botoesContribuir()[indiceDoFundo(op.id)]);
     expect(screen.getByRole("header", { name: titulo })).toBeTruthy();
@@ -273,7 +273,7 @@ describe("os avisos de cada operação", () => {
     await abrirMetas();
     await fireEvent.press(botoesContribuir()[0]);
     await digitar("Quanto?", "2500");
-    await fireEvent.press(folha("Contribuir — Viagem").getByRole("button", { name: "Contribuir" }));
+    await fireEvent.press(folha("Contribuir · Viagem").getByRole("button", { name: "Contribuir" }));
     await waitFor(() => expect(mostrarToast).toHaveBeenCalled());
     expect(mostrarToast).toHaveBeenLastCalledWith("Contribuição registada em Viagem");
   });
@@ -455,7 +455,7 @@ describe("contribuir só com rede, um pedido de cada vez", () => {
     await fireEvent.press(botoesContribuir()[indice]);
     await digitar("Quanto?", digitos);
   };
-  const submeter = (titulo = "Contribuir — Viagem") =>
+  const submeter = (titulo = "Contribuir · Viagem") =>
     folha(titulo).getByRole("button", { name: "Contribuir" });
 
   it("sem rede: a frase fica na folha, nada é gravado, nem ponto de desfazer nem erro registado", async () => {
@@ -532,7 +532,7 @@ describe("contribuir só com rede, um pedido de cada vez", () => {
     await fireEvent.press(submeter());
     await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith(MSG_SEM_RESPOSTA_FUNDO));
     // A folha continua aberta e a gravar; nenhum outro «Contribuir» deixa pedir.
-    expect(screen.getByTestId("folha:Contribuir — Viagem")).toBeTruthy();
+    expect(screen.getByTestId("folha:Contribuir · Viagem")).toBeTruthy();
     expect(submeter().props.accessibilityState).toMatchObject({ busy: true });
     const cartoes = screen.getAllByRole("button", { name: "Contribuir" });
     for (const b of cartoes.filter((x) => x !== submeter())) {
@@ -540,7 +540,7 @@ describe("contribuir só com rede, um pedido de cada vez", () => {
     }
     // O servidor responde: soma, aviso tardio e a folha fecha.
     await act(async () => mockServidor.libertar());
-    await waitFor(() => expect(screen.queryByTestId("folha:Contribuir — Viagem")).toBeNull());
+    await waitFor(() => expect(screen.queryByTestId("folha:Contribuir · Viagem")).toBeNull());
     expect(mostrarToast).toHaveBeenLastCalledWith("€ 25,00 registado(s) em Viagem");
     expect(mockServidor.valores["fundos/F1/atual"]).toBe(12500);
     for (const b of screen.getAllByRole("button", { name: "Contribuir" })) {
@@ -569,7 +569,7 @@ describe("contribuir só com rede, um pedido de cada vez", () => {
     await abrirMetas();
     await fireEvent.press(botoesContribuir()[0]);
     expect(screen.getByLabelText("Quanto?")).toBeTruthy();
-    expect(folha("Contribuir — Viagem").queryByText(/€/)).toBeNull();
+    expect(folha("Contribuir · Viagem").queryByText(/€/)).toBeNull();
   });
 });
 

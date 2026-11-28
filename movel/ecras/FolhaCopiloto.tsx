@@ -34,7 +34,7 @@ import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
 
-export const SUB_COPILOTO = "Pergunte sobre seus dados — as contas são feitas aqui, sempre.";
+export const SUB_COPILOTO = "Pergunte sobre seus dados. As contas são feitas aqui, sempre.";
 export const EXEMPLO_COPILOTO = "Ex.: quanto gastei em mercado?";
 
 function Resposta({

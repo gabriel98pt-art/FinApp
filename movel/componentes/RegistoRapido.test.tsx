@@ -188,14 +188,14 @@ describe("RegistoRapido: formulário", () => {
     definirConta({ categoriasDespesa: [] });
     await montar();
     await fireEvent.press(screen.getByRole("button", { name: /^Categoria/ }));
-    expect(screen.getByText("Nenhuma categoria ainda — crie em Definições.")).toBeTruthy();
+    expect(screen.getByText("Nenhuma categoria ainda. Crie em Definições.")).toBeTruthy();
   });
 
   it("sem fontes (lista vazia) o aviso fala de fontes, não de categorias", async () => {
     definirConta({ fontesReceita: [] });
     await montar("receita");
     await fireEvent.press(screen.getByRole("button", { name: /^Fonte/ }));
-    expect(screen.getByText("Nenhuma fonte ainda — crie em Definições.")).toBeTruthy();
+    expect(screen.getByText("Nenhuma fonte ainda. Crie em Definições.")).toBeTruthy();
   });
 
   it("abrir de novo recomeça com o formulário vazio", async () => {

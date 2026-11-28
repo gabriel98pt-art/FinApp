@@ -59,7 +59,7 @@ describe("ListaDoExtrato", () => {
     expect(screen.getByLabelText(/^Pronta,/)).toBeTruthy();
     expect(screen.queryByLabelText(/^Sem conta,/)).toBeNull();
     await rerender(<ListaDoExtrato {...props} filtro="pronto" />);
-    expect(screen.getByText("Nenhuma linha neste filtro.")).toBeTruthy();
+    expect(screen.getByText("Nenhuma linha neste filtro")).toBeTruthy();
   });
 
   it("15 de cada vez em cada grupo, com «Ver mais»", async () => {

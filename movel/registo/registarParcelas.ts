@@ -57,7 +57,7 @@ export function pagarMes(
   return gravar(
     uid,
     () => pagarMesParcela(uid, p, mes),
-    `${p.descricao} — ${rotuloMes(mes)} paga`,
+    `${p.descricao} · ${rotuloMes(mes)} paga`,
     avisar,
     MSG_ERRO_GRAVAR,
   );
@@ -76,7 +76,7 @@ export function pagarTudo(
   return gravar(
     uid,
     () => quitarParcela(uid, p, mesRef, hoje),
-    `${p.descricao} liquidada — ${formatMoney(valorQuitacao(p, mesRef, hoje), moeda)}`,
+    `${p.descricao} liquidada: ${formatMoney(valorQuitacao(p, mesRef, hoje), moeda)}`,
     avisar,
     MSG_ERRO_GRAVAR,
   );
@@ -100,7 +100,7 @@ export function estornarMes(
         mes,
         despesas.filter((d) => !d.fatPagId),
       ),
-    `${p.descricao} — ${rotuloMes(mes)} estornada`,
+    `${p.descricao} · ${rotuloMes(mes)} estornada`,
     avisar,
     MSG_ERRO_GRAVAR,
   );

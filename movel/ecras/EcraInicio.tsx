@@ -21,11 +21,12 @@ import { despesaPorCategoriaRegistradaMes } from "@partilhado/utils/lancamentos/
 import { resultadoDoMes } from "@partilhado/utils/lancamentos/resumoMensal";
 import { transacoesDoMes } from "@partilhado/utils/lancamentos/transacoes";
 import { statusOrcamentoMes } from "@partilhado/utils/planeamento/orcamento";
+import { Wallet } from "lucide-react-native";
 import AvisoDados from "../componentes/AvisoDados";
+import EstadoVazio from "../componentes/EstadoVazio";
 import Pagina from "../componentes/Pagina";
 import { irPara } from "../navegacao/irPara";
 import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
-import { letra, useTema } from "../tema";
 import FolhaCopiloto from "./FolhaCopiloto";
 import { useConversaCopiloto } from "./useConversaCopiloto";
 import APagarEsteMes from "./inicio/APagarEsteMes";
@@ -34,10 +35,8 @@ import OndeFoiODinheiro from "./inicio/OndeFoiODinheiro";
 import PerguntarAoCopiloto from "./inicio/PerguntarAoCopiloto";
 import ResultadoDoMes from "./inicio/ResultadoDoMes";
 import UltimosMovimentos, { QUANTOS_MOVIMENTOS } from "./inicio/UltimosMovimentos";
-import Texto from "../componentes/Texto";
 
 export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
-  const tema = useTema();
   const cfg = useCfgStore((s) => s.cfg);
   const receitas = useReceitasStore((s) => s.itens);
   const despesas = useDespesasStore((s) => s.itens);
@@ -97,9 +96,11 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
     <Pagina titulo="Início" tituloVisivel={false} style={{ paddingBottom: recuo }}>
       {erroDados && <AvisoDados mensagem="Alguns dados não sincronizaram" />}
       {resumo.receitas === 0 && resumo.despesas === 0 && !erroDados && (
-        <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-          Ainda não registou nada neste mês. Toque em + para registar.
-        </Texto>
+        <EstadoVazio
+          Icone={Wallet}
+          mensagem="Ainda não registou nada neste mês"
+          sub="Toque em + para registar"
+        />
       )}
       <AvisoOrcamento status={status} aoAbrir={() => irPara("planeamento")} />
       <ResultadoDoMes

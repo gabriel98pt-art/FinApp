@@ -162,7 +162,7 @@ export default function FolhaTeto({
     <BottomSheet
       aberta={aberta}
       aoFechar={aoFechar}
-      titulo={editando ? `Teto — ${editandoAtual}` : "Definir teto"}
+      titulo={editando ? `Teto · ${editandoAtual}` : "Definir teto"}
       tamanho={editando ? "grande" : "conteudo"}
       temAlteracoes={aberta && sujo && !salvando && !guardadoNoTelemovel}
       aoFicarFechada={() => {
@@ -201,7 +201,7 @@ export default function FolhaTeto({
               </View>
               {gastos.length === 0 ? (
                 <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-                  Nada nesta categoria no mês exibido.
+                  Nada nesta categoria no mês exibido
                 </Texto>
               ) : (
                 gastos.map((t) => (
