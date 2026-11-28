@@ -4,7 +4,7 @@ import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { PALETA_CATEGORIA } from "@partilhado/utils/interface/coresCategoria";
 import { razaoContraste } from "@partilhado/utils/interface/categoriaVisual";
 import { claro, escuro } from "../tema";
-import IconeLinha, { coresDoIconeDaCategoria } from "./IconeLinha";
+import IconeLinha, { coresDoIconeDaCategoria, corComContraste } from "./IconeLinha";
 
 describe("IconeLinha", () => {
   beforeEach(() => {
@@ -48,6 +48,16 @@ describe("IconeLinha", () => {
       for (const cor of PALETA_CATEGORIA) {
         const { fundo, icone } = coresDoIconeDaCategoria(cor, t.superficie, t.texto);
         expect(razaoContraste(icone, fundo)).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
+  it("a barra da categoria dá 3:1 sobre a calha em toda a paleta, nos dois temas (Gate 2)", () => {
+    for (const t of [claro, escuro]) {
+      for (const cor of PALETA_CATEGORIA) {
+        expect(
+          razaoContraste(corComContraste(cor, t.superficie2, t.texto), t.superficie2),
+        ).toBeGreaterThanOrEqual(3);
       }
     }
   });

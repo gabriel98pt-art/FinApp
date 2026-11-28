@@ -23,10 +23,16 @@ const juntar = (a: string, b: string, parteB: number) => {
  *  ícone aproxima-se do texto do tema, em passos de 15 %, até dar. */
 export function coresDoIconeDaCategoria(cor: string, superficie: string, texto: string) {
   const fundo = juntar(superficie, cor, 0.15);
-  let icone = cor;
-  for (let i = 0; i < 8 && razaoContraste(icone, fundo) < 3; i++)
-    icone = juntar(icone, texto, 0.15);
-  return { fundo, icone };
+  return { fundo, icone: corComContraste(cor, fundo, texto) };
+}
+
+/** A cor aproxima-se do texto do tema, em passos de 15 %, até dar 3:1 sobre o fundo
+ *  (também as barras das categorias sobre a calha, Gate 2). */
+export function corComContraste(cor: string, fundo: string, texto: string) {
+  let resultado = cor;
+  for (let i = 0; i < 8 && razaoContraste(resultado, fundo) < 3; i++)
+    resultado = juntar(resultado, texto, 0.15);
+  return resultado;
 }
 
 /** O ícone de 32 das linhas de movimentos (porte de `src/components/IconeLinha.tsx`): o da

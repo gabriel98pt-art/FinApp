@@ -9,6 +9,7 @@ import { numeros } from "../../componentes/base";
 import BarraCresce from "../../componentes/BarraCresce";
 import BottomSheet from "../../componentes/BottomSheet";
 import CategoriaBolha from "../../componentes/CategoriaBolha";
+import { corComContraste } from "../../componentes/IconeLinha";
 import { VALOR_DISCRETO } from "../../componentes/KpiCard";
 import Segmentado from "../../componentes/Segmentado";
 import { rotuloMes } from "@partilhado/utils/lancamentos/calculos";
@@ -107,7 +108,11 @@ export default function OndeFoiODinheiro({
               style={{
                 height: "100%",
                 borderRadius: raio.capsula,
-                backgroundColor: corDaCategoriaVisual(cfg, f.categoria),
+                backgroundColor: corComContraste(
+                  corDaCategoriaVisual(cfg, f.categoria),
+                  tema.superficie2,
+                  tema.texto,
+                ),
               }}
             />
           </View>
