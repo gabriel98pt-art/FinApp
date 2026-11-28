@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import { View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
 import { espaco, letra, raio, useTema, peso, icones, alvo } from "../tema";
@@ -52,28 +52,42 @@ export default function MenuAcoesItem({
       aoFicarFechada={aoFicarFechada}
     >
       <View style={{ gap: espaco.fino, paddingBottom: espaco.medio }}>
-        {acoes.map((acao) => {
-          const cor = acao.tom === "perigo" ? tema.vermelho : tema.texto;
+        {acoes.map((acao, i) => {
+          const perigo = acao.tom === "perigo";
+          const cor = perigo ? tema.vermelho : tema.texto;
+          // Um fio fino separa a ação destrutiva das outras (só antes da primeira, e nunca no topo).
+          const separar = perigo && i > 0 && acoes[i - 1]?.tom !== "perigo";
           return (
-            <Toque
-              resposta="fundo"
-              key={acao.rotulo}
-              accessibilityRole="button"
-              onPress={() => escolher(acao)}
-              style={{
-                minHeight: alvo,
-                flexDirection: "row",
-                alignItems: "center",
-                gap: espaco.bloco,
-                paddingHorizontal: espaco.bloco,
-                borderRadius: raio.pequeno,
-              }}
-            >
-              <acao.Icone size={icones.medio} color={cor} />
-              <Texto style={{ color: cor, fontSize: letra.corpo, fontWeight: peso.medio }}>
-                {acao.rotulo}
-              </Texto>
-            </Toque>
+            <Fragment key={acao.rotulo}>
+              {separar && (
+                <View
+                  testID="separador-perigo"
+                  style={{
+                    height: 1,
+                    marginVertical: espaco.pequeno,
+                    backgroundColor: tema.separador,
+                  }}
+                />
+              )}
+              <Toque
+                resposta="fundo"
+                accessibilityRole="button"
+                onPress={() => escolher(acao)}
+                style={{
+                  minHeight: alvo,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: espaco.bloco,
+                  paddingHorizontal: espaco.bloco,
+                  borderRadius: raio.pequeno,
+                }}
+              >
+                <acao.Icone size={icones.medio} color={cor} />
+                <Texto style={{ color: cor, fontSize: letra.corpo, fontWeight: peso.medio }}>
+                  {acao.rotulo}
+                </Texto>
+              </Toque>
+            </Fragment>
           );
         })}
       </View>

@@ -476,6 +476,8 @@ export default function SecaoTransacoes({
             placeholderTextColor={tema.textoSuave}
             returnKeyType="search"
             autoCorrect={false}
+            // Só iOS (o Android ignora): o x de limpar enquanto se escreve.
+            clearButtonMode="while-editing"
             style={{ flex: 1, minHeight: alvo, color: tema.texto, fontSize: letra.titulo }}
           />
         </View>

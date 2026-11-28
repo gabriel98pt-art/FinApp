@@ -91,6 +91,23 @@ describe("MenuAcoesItem", () => {
     expect(cor("Apagar")).not.toBe(cor("Editar"));
   });
 
+  it("um fio separa a ação que apaga das outras", async () => {
+    await montar().ecra;
+    expect(screen.getAllByTestId("separador-perigo")).toHaveLength(1);
+  });
+
+  it("sem outras ações antes, a que apaga não leva fio", async () => {
+    await render(
+      <MenuAcoesItem
+        aberta
+        aoFechar={jest.fn()}
+        titulo="Continente"
+        acoes={[{ rotulo: "Apagar", Icone: Trash2, aoTocar: jest.fn(), tom: "perigo" }]}
+      />,
+    );
+    expect(screen.queryByTestId("separador-perigo")).toBeNull();
+  });
+
   it("fechado não mostra as ações", async () => {
     await montar(false).ecra;
     expect(screen.queryByRole("button", { name: "Editar" })).toBeNull();
