@@ -140,38 +140,20 @@ export default function SecaoMetas() {
   );
   const selo = seloDaMeta(meta, mes, real);
   const corSaldo = meta.atingiu ? tema.verde : tema.vermelho;
-  const linhaValor = (rotulo: string, valor: number, cor: string, forte = false) => (
+  const linhaValor = (rotulo: string, valor: number, cor: string) => (
     <View
-      style={[
-        {
-          flexDirection: letraGrande ? "column" : "row",
-          justifyContent: "space-between",
-          gap: letraGrande ? espaco.fino : espaco.bloco,
-        },
-        forte && {
-          borderTopWidth: 1,
-          borderTopColor: tema.separador,
-          paddingTop: espaco.rotulo,
-        },
-      ]}
+      style={{
+        flexDirection: letraGrande ? "column" : "row",
+        justifyContent: "space-between",
+        gap: letraGrande ? espaco.fino : espaco.bloco,
+      }}
     >
-      <Texto
-        style={{
-          color: forte ? tema.texto : tema.textoSuave,
-          fontSize: letra.corpo,
-          fontWeight: forte ? peso.forte : peso.normal,
-        }}
-      >
+      <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo, fontWeight: peso.normal }}>
         {rotulo}
       </Texto>
       <TextoDinheiro
         montar={(f) => f(valor)}
-        style={{
-          color: cor,
-          fontSize: letra.corpo,
-          fontWeight: forte ? peso.forte : peso.normal,
-          ...numeros,
-        }}
+        style={{ color: cor, fontSize: letra.corpo, fontWeight: peso.normal, ...numeros }}
       />
     </View>
   );
