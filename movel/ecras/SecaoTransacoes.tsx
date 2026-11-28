@@ -497,14 +497,12 @@ export default function SecaoTransacoes({
           emQuadro
           Icone={ListTree}
           mensagem={`Nada movimentado em ${rotuloMes(mes)}`}
-          sub="Receitas, despesas, parcelas, transferências e o veículo aparecem aqui juntos."
         />
       ) : filtradas.length === 0 ? (
         <EstadoVazio
           emQuadro
           Icone={ListTree}
           mensagem="Nenhuma transação com esse filtro"
-          sub="Tente outra pesquisa ou filtro, ou use Limpar tudo."
         />
       ) : (
         <ExtratoLista
