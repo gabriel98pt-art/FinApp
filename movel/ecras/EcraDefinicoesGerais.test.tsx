@@ -33,6 +33,7 @@ import {
   ESCALA_GRANDE,
   ESCALA_NORMAL,
 } from "../componentes/escalaDeLetraDeTeste";
+import * as modoDemo from "../sessao/modoDemo";
 import EcraDefinicoes from "./EcraDefinicoes";
 
 const mockPacotes: Record<string, unknown>[] = [];
@@ -241,6 +242,15 @@ describe("o ecrã", () => {
     expect(screen.getByRole("button", { name: "Moeda da conta, Euro (€)" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Início da semana, Segunda-feira" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Caixa de saída, Tudo enviado" })).toBeTruthy();
+  });
+
+  it("no modo demo o tema diz Sistema, mesmo com Escuro guardado (a app segue o aparelho)", async () => {
+    const demo = jest.spyOn(modoDemo, "demoLigado").mockReturnValue(true);
+    carregar();
+    useThemeStore.setState({ theme: "dark" });
+    await render(<EcraDefinicoes />);
+    expect(screen.getByRole("button", { name: "Tema, Sistema" })).toBeTruthy();
+    demo.mockRestore();
   });
 
   it("os interruptores dizem o estado e têm alvo de pelo menos 44", async () => {

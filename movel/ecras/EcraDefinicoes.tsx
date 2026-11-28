@@ -11,6 +11,7 @@ import Constants from "expo-constants";
 import { rotuloTipoVeiculo } from "@partilhado/constants/veiculoPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useThemeStore } from "@partilhado/stores/themeStore";
+import { demoLigado } from "../sessao/modoDemo";
 import type { Theme } from "@partilhado/types";
 import { DIAS_SEMANA_NOMES, MOEDAS, OPCOES_TEMA } from "@partilhado/utils/dados/montarDefinicoes";
 import { OPCOES_IDIOMA, useIdioma, type PreferenciaIdioma } from "../idioma/idioma";
@@ -67,7 +68,9 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
   const { pendentes, quarentena } = useCaixaDeSaida();
   const cfg = useCfgStore((s) => s.cfg);
   // O tema é só do aparelho: não grava nada na conta.
-  const temaEscolhido = useThemeStore((s) => s.theme);
+  const temaGuardado = useThemeStore((s) => s.theme);
+  // No demo a app segue o aparelho (ver `useModoTema`): o seletor diz o mesmo, não o tema guardado.
+  const temaEscolhido = demoLigado() ? "system" : temaGuardado;
   const definirTema = useThemeStore((s) => s.definirTema);
   // O idioma é só do aparelho (MMKV): nada vai para a conta.
   const { preferencia: idioma, definir: definirIdioma } = useIdioma();
