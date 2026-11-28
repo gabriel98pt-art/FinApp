@@ -190,8 +190,10 @@ describe("Análise (nativa): as formas dos gráficos", () => {
     const visitar = (n: unknown) => {
       if (!n || typeof n !== "object") return;
       const no = n as { props?: { style?: unknown }; children?: unknown };
-      const st = no.props?.style;
-      if (st && typeof st === "object" && !Array.isArray(st)) estilos.push(st as never);
+      // As barras das semanas animam a altura: o estilo vem em matriz (base + animado).
+      const cru = no.props?.style;
+      const st = Array.isArray(cru) ? Object.assign({}, ...(cru.flat(3) as object[])) : cru;
+      if (st && typeof st === "object") estilos.push(st as never);
       for (const f of Array.isArray(no.children) ? no.children : []) visitar(f);
     };
     const raiz = screen.toJSON();

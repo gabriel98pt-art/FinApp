@@ -4,8 +4,9 @@ const React = require("react");
 const { View } = require("react-native");
 
 // Controlo dos testes: `valor` liga o reduzir movimento; `molas` e `repeticoes` contam os
-// withSpring e os withRepeat (pulsos) pedidos; `duracoes` guarda a duração de cada withTiming.
-const reduzir = { valor: false, molas: 0, repeticoes: 0, duracoes: [] };
+// withSpring e os withRepeat (pulsos) pedidos; `duracoes` guarda a duração de cada withTiming e
+// `atrasos` o de cada withDelay.
+const reduzir = { valor: false, molas: 0, repeticoes: 0, duracoes: [], atrasos: [] };
 
 // Mudar `.value` volta a desenhar o componente (o Reanimated real redesenha o estilo animado);
 // assim os testes veem o valor final de um `withTiming` posto num efeito.
@@ -57,7 +58,10 @@ module.exports = {
     reduzir.duracoes.push(opcoes?.duration);
     return valor;
   },
-  withDelay: (_atraso, valor) => valor,
+  withDelay: (atraso, valor) => {
+    reduzir.atrasos.push(atraso);
+    return valor;
+  },
   withSequence: (...valores) => valores[valores.length - 1],
   withRepeat: (valor) => {
     reduzir.repeticoes += 1;

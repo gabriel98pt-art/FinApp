@@ -266,6 +266,9 @@ export const duracao = {
   /** Meio ciclo do pulso do esqueleto. A web não tem esqueleto no CSS (`motion.css` não o define):
    *  900 ms é o que se escolheu na nativa, devagar para não cansar a vista. */
   pulso: 900,
+  /** Atraso entre barras vizinhas a entrar (uma de cada vez, da esquerda para a direita). Só da
+   *  nativa: a web não escalona. */
+  escalonar: 60,
 } as const;
 
 /** `motion.css`: mola crítica de resposta 0,35 s (rigidez (2π/0,35)², amortecimento

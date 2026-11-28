@@ -4,6 +4,7 @@ import Animated, {
   Easing,
   useAnimatedStyle,
   useSharedValue,
+  withDelay,
   withTiming,
 } from "react-native-reanimated";
 import { duracao } from "../tema";
@@ -11,17 +12,24 @@ import { useReduzirMovimento } from "./base";
 
 /** O valor que cresce de 0 até `alvo` ao entrar e que desliza para o novo valor quando `alvo` muda
  *  (`duracao.entradaGrande`, a desacelerar; como as barras e anéis da web). Não anima a cada
- *  re-render: só quando o alvo é outro. Com movimento reduzido fica logo no valor final. */
-export function useCrescer(alvo: number) {
+ *  re-render: só quando o alvo é outro. Com movimento reduzido fica logo no valor final.
+ *  `indice` escalona barras vizinhas: cada uma parte `duracao.escalonar` depois da anterior. */
+export function useCrescer(alvo: number, indice = 0) {
   const reduzir = useReduzirMovimento();
   const v = useSharedValue(reduzir ? alvo : 0);
   useEffect(() => {
     v.set(
       reduzir
         ? alvo
-        : withTiming(alvo, { duration: duracao.entradaGrande, easing: Easing.out(Easing.cubic) }),
+        : withDelay(
+            indice * duracao.escalonar,
+            withTiming(alvo, {
+              duration: duracao.entradaGrande,
+              easing: Easing.out(Easing.cubic),
+            }),
+          ),
     );
-  }, [alvo, reduzir, v]);
+  }, [alvo, indice, reduzir, v]);
   return v;
 }
 

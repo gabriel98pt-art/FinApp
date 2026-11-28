@@ -1,4 +1,5 @@
-import { Text, View } from "react-native";
+import { Text, View, type ViewStyle } from "react-native";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import type { BarraSemana } from "@partilhado/utils/analise/analise";
 import {
   alturasDasBarrasDeSemana,
@@ -9,8 +10,16 @@ import { espaco, letra, raio, useTema, peso } from "../../tema";
 import { comOpacidade } from "../base";
 import { ESCALA_MAXIMA_NUMERO } from "../useLetraGrande";
 import { adaptarAoIdioma } from "../../idioma/idioma";
+import { useCrescer } from "../BarraCresce";
 
 const TRILHO = 100;
+
+/** Uma barra que cresce de baixo até `altura`, `indice` barras depois da primeira. */
+function Barra({ altura, indice, style }: { altura: number; indice: number; style: ViewStyle }) {
+  const v = useCrescer(altura, indice);
+  const animado = useAnimatedStyle(() => ({ height: v.value }));
+  return <Animated.View style={[style, animado]} />;
+}
 
 /** Uma barra por semana do mês (porte de `BarrasSemana`): a atual cheia, as passadas esbatidas, as
  *  que ainda não começaram só com o contorno a tracejado. O resumo em texto (`formatar` devolve o
@@ -39,10 +48,11 @@ export default function BarrasSemana({
       {barras.map((b, i) => (
         <View key={b.rotulo} style={{ flex: 1, alignItems: "center", gap: espaco.rotulo }}>
           <View style={{ width: "100%", height: TRILHO, justifyContent: "flex-end" }}>
-            <View
+            <Barra
+              altura={Math.max(4, (alturas[i] / 100) * TRILHO)}
+              indice={i}
               style={{
                 width: "100%",
-                height: Math.max(4, (alturas[i] / 100) * TRILHO),
                 borderRadius: raio.pequeno,
                 backgroundColor:
                   b.estado === "atual"

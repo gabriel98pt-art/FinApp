@@ -1,7 +1,13 @@
 import { render, screen } from "@testing-library/react-native";
 import type { BarraSemana } from "@partilhado/utils/analise/analise";
 import { ESCALA_MAXIMA_NUMERO } from "../useLetraGrande";
+import { duracao } from "../../tema";
 import BarrasSemana from "./BarrasSemana";
+
+const reanimated = jest.requireMock("react-native-reanimated").reduzir as {
+  valor: boolean;
+  atrasos: number[];
+};
 
 const barras: BarraSemana[] = [
   { rotulo: "S1", intervalo: "01/06 – 07/06", valor: 20000, estado: "passada" },
@@ -26,12 +32,24 @@ describe("BarrasSemana", () => {
     const json = JSON.stringify(screen.toJSON());
     expect(json).toContain('"height":88');
     expect(json).toContain('"height":44');
-    expect(json).toContain('"height":4,'); // sem gasto: o mínimo visível
+    expect(json).toMatch(/"height":4[,}]/); // sem gasto: o mínimo visível
     expect(json).toContain('"borderStyle":"dashed"');
   });
 
   it("o rótulo da semana leva o teto da escala dos números, para não partir em duas linhas", async () => {
     await render(<BarrasSemana barras={barras} formatar={eur} />);
     expect(screen.getByText("S1")).toHaveProp("maxFontSizeMultiplier", ESCALA_MAXIMA_NUMERO);
+  });
+
+  it("as barras entram uma a uma; com movimento reduzido não há atraso", async () => {
+    reanimated.atrasos = [];
+    await render(<BarrasSemana barras={barras} formatar={eur} />);
+    expect(reanimated.atrasos).toEqual([0, duracao.escalonar, 2 * duracao.escalonar]);
+    await screen.unmount();
+    reanimated.atrasos = [];
+    reanimated.valor = true;
+    await render(<BarrasSemana barras={barras} formatar={eur} />);
+    expect(reanimated.atrasos).toEqual([]);
+    reanimated.valor = false;
   });
 });
