@@ -70,8 +70,8 @@ const LADOS = [
   { valor: "receita", rotulo: "Receita" },
 ] as const;
 const MODOS_VALOR = [
-  { valor: "total", rotulo: "Sei o valor total" },
-  { valor: "parcela", rotulo: "Sei o valor da parcela" },
+  { valor: "total", rotulo: "Valor total" },
+  { valor: "parcela", rotulo: "Valor da parcela" },
 ] as const;
 const SIM_NAO = [
   { valor: "sim", rotulo: "Sim" },
@@ -621,7 +621,7 @@ export default function RegistoRapido({
                     valor={local}
                     opcoes={locaisPorUso}
                     aoMudar={mudarLocal}
-                    aviso="Ainda não há locais guardados. Adicione um no Veículo, em Carregamentos (por agora, na versão web)."
+                    aviso="Sem locais. Adicione um em Veículo"
                   />
                 </Fixo>
               ) : null}
@@ -777,15 +777,10 @@ export default function RegistoRapido({
                   </Botao>
                 ) : null}
               </View>
-              {reembolsoAtivo && conta === "" && cartaoEl ? (
-                <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-                  Um reembolso não usa cartão.
-                </Texto>
-              ) : null}
               {reembolsoAtivo ? (
                 <Fixo>
                   <Seletor
-                    rotulo="Reembolso de qual despesa? (opcional)"
+                    rotulo="Despesa de origem (opcional)"
                     valor={reembolsoDe}
                     opcoes={candidatas.map((d) => d.id)}
                     aoMudar={setReembolsoDe}
@@ -801,18 +796,14 @@ export default function RegistoRapido({
               ) : null}
               {parceladaAtiva ? (
                 <View style={{ gap: espaco.margem }}>
-                  <View style={{ gap: espaco.rotulo }}>
-                    <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-                      Como sabe o valor
-                    </Texto>
-                    <Segmentado
-                      rotulo="Como sabe o valor"
-                      estilo="pilulas"
-                      opcoes={MODOS_VALOR}
-                      valor={modoValor}
-                      aoMudar={setModoValor}
-                    />
-                  </View>
+                  {/* Sem rótulo à vista: as duas opções já dizem o que escolhem. */}
+                  <Segmentado
+                    rotulo="Como sabe o valor"
+                    estilo="pilulas"
+                    opcoes={MODOS_VALOR}
+                    valor={modoValor}
+                    aoMudar={setModoValor}
+                  />
                   <View style={{ gap: espaco.rotulo }}>
                     <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                       Nº de parcelas
