@@ -5,7 +5,7 @@
 // pergunta ou a folha quando ela sai de vez (`pendente` + `aoFicarFechada`). Antes de sair avisa
 // se há registos por enviar: ficam guardados e seguem quando voltar a entrar nesta conta.
 import { adaptarAoIdioma } from "../idioma/idioma";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { create } from "zustand";
 import { mensagemDeErroAuth, sair } from "@partilhado/services/authService";
 import { useAuthStore } from "@partilhado/stores/authStore";
@@ -46,6 +46,8 @@ export default function BotaoPerfil() {
   const [senhaAberta, setSenhaAberta] = useState(false);
   const apagarAberta = useFolhasDaConta((s) => s.apagarAberta);
   const setApagarAberta = (v: boolean) => useFolhasDaConta.setState({ apagarAberta: v });
+  // Ao sair da conta o cabeçalho desmonta: um pedido de abrir não fica à espera da próxima sessão.
+  useEffect(() => () => useFolhasDaConta.setState({ aberta: false, apagarAberta: false }), []);
   // O alerta e as folhas da senha e de apagar a conta só abrem depois de a «Minha conta» sair
   // (apresentar durante a saída falha no iOS).
   const pendente = useRef<(() => void) | null>(null);
