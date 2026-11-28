@@ -230,14 +230,14 @@ describe("EcraDefinicoes: a escrita dá os pacotes da web, byte a byte, em cada 
 });
 
 describe("o ecrã", () => {
-  it("tem as secções na ordem da web: Aparência com a cor do botão, Personalização e Notificações", async () => {
+  it("tem as secções Geral (com Notificações) e Aparência (com a cor do botão e o Número em destaque)", async () => {
     carregar();
     await render(<EcraDefinicoes />);
     const titulos = screen.getAllByRole("header").map((h) => h.props.children);
-    expect(titulos).toEqual(
-      expect.arrayContaining(["Geral", "Aparência", "Registo", "Personalização", "Notificações"]),
-    );
-    const ordem = ["Geral", "Aparência", "Registo", "Personalização", "Notificações", "Dados"];
+    // Personalização e Notificações eram secções de uma linha: juntaram-se a Aparência e Geral.
+    expect(titulos).not.toContain("Personalização");
+    expect(titulos).not.toContain("Notificações");
+    const ordem = ["Geral", "Aparência", "Registo", "Dados"];
     expect(titulos.filter((t) => ordem.includes(t))).toEqual(ordem);
     expect(screen.getByRole("button", { name: "Cor do botão flutuante" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Número em destaque" })).toBeTruthy();

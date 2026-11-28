@@ -1,8 +1,8 @@
 // Definições. P3: a porta da Caixa de saída (a quarentena tem de se ver FORA do modo de
 // desenvolvimento) e, na variante development, as ferramentas de prova. P9a: Geral (Modo discreto,
 // Veículo; o Módulo TVDE saiu a 28/11/2026), Aparência (Tema) e Registo (Moeda da conta, Início
-// da semana). P9b: a Cor do botão flutuante (Aparência), Personalização (Número em destaque) e Notificações, na ordem
-// da web. P9c: as Cores do aplicativo (Aparência, antes da cor do botão). P9e: as Categorias de
+// da semana). P9b: a Cor do botão flutuante e o Número em destaque (Aparência) e as Notificações
+// (Geral; eram secções de uma linha, juntadas a 28/11/2026). P9c: as Cores do aplicativo (Aparência, antes da cor do botão). P9e: as Categorias de
 // despesa e as Fontes de receita (Registo). P9f: Contas e cartões (Registo, entre as categorias e as
 // fontes, como na web). P9h: Backup (Dados, antes da Caixa de saída). O resto (conta) chega na P9i.
 import { useState } from "react";
@@ -99,6 +99,7 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
           valor={rotuloTipoVeiculo(cfg.tipoVeiculo)}
           aoTocar={() => setVeiculoAberto(true)}
         />
+        <LinhaDefinicao titulo="Notificações" aoTocar={() => setNotificacoesAberto(true)} />
       </SecaoDefinicoes>
 
       <SecaoDefinicoes titulo="Aparência">
@@ -130,6 +131,7 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
         />
         <LinhaDefinicao titulo="Cores do aplicativo" aoTocar={() => setCoresAberto(true)} />
         <LinhaDefinicao titulo="Cor do botão flutuante" aoTocar={() => setCorBotaoAberto(true)} />
+        <LinhaDefinicao titulo="Número em destaque" aoTocar={() => setDestaqueAberto(true)} />
       </SecaoDefinicoes>
 
       <SecaoDefinicoes titulo="Registo">
@@ -176,14 +178,6 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
             />
           }
         />
-      </SecaoDefinicoes>
-
-      <SecaoDefinicoes titulo="Personalização">
-        <LinhaDefinicao titulo="Número em destaque" aoTocar={() => setDestaqueAberto(true)} />
-      </SecaoDefinicoes>
-
-      <SecaoDefinicoes titulo="Notificações">
-        <LinhaDefinicao titulo="Notificações" aoTocar={() => setNotificacoesAberto(true)} />
       </SecaoDefinicoes>
 
       <SecaoDefinicoes titulo="Dados">
