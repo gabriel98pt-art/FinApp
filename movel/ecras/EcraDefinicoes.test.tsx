@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { irPara } from "../navegacao/irPara";
+import { abrirApagarConta, abrirMinhaConta } from "../componentes/BotaoPerfil";
 import { URL_PRIVACIDADE, URL_SUPORTE } from "../conta/ligacoes";
 import EcraDefinicoes, { resumoDaCaixa, versaoDaApp } from "./EcraDefinicoes";
 
@@ -8,6 +9,10 @@ jest.mock("../sessao/useCaixaDeSaida", () => ({
   useCaixaDeSaida: () => ({ uid: "A", ...mockCaixa }),
 }));
 jest.mock("../navegacao/irPara", () => ({ irPara: jest.fn() }));
+jest.mock("../componentes/BotaoPerfil", () => ({
+  abrirMinhaConta: jest.fn(),
+  abrirApagarConta: jest.fn(),
+}));
 jest.mock("expo-constants", () => ({ __esModule: true, default: { expoConfig: { extra: {} } } }));
 const variante = (v: string) => {
   jest.requireMock("expo-constants").default.expoConfig.extra = { variante: v };
@@ -136,5 +141,13 @@ describe("EcraDefinicoes: Política de privacidade", () => {
     await fireEvent.press(screen.getByLabelText(/^Ajuda e suporte,/));
     expect(abrir).toHaveBeenCalledWith(URL_SUPORTE);
     abrir.mockRestore();
+  });
+
+  it("Minha conta e Apagar a conta abrem as folhas da conta", async () => {
+    await render(<EcraDefinicoes />);
+    await fireEvent.press(screen.getByLabelText("Minha conta"));
+    expect(abrirMinhaConta).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByLabelText("Apagar a conta"));
+    expect(abrirApagarConta).toHaveBeenCalledTimes(1);
   });
 });

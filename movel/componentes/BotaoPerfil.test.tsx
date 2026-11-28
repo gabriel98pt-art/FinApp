@@ -5,7 +5,7 @@ import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { confirmarAcao } from "./ConfirmarAcao";
-import BotaoPerfil, { perguntaDeSair } from "./BotaoPerfil";
+import BotaoPerfil, { abrirApagarConta, abrirMinhaConta, perguntaDeSair } from "./BotaoPerfil";
 
 jest.mock("@partilhado/services/authService", () => ({
   sair: jest.fn(async () => {}),
@@ -93,5 +93,15 @@ describe("BotaoPerfil", () => {
     await fireEvent.press(screen.getByText("Sair"));
     await act(async () => aoFicarFechada?.());
     expect(mostrarToast).toHaveBeenCalledWith("Não foi possível concluir. Tente de novo.");
+  });
+
+  it("as Definições abrem a mesma Minha conta e a mesma folha de apagar a conta", async () => {
+    await render(<BotaoPerfil />);
+    expect(screen.queryByText("ana@exemplo.pt")).toBeNull();
+    await act(async () => abrirMinhaConta());
+    expect(screen.getByText("ana@exemplo.pt")).toBeTruthy();
+    expect(screen.queryByLabelText("Senha para apagar a conta")).toBeNull();
+    await act(async () => abrirApagarConta());
+    expect(screen.getByLabelText("Senha para apagar a conta")).toBeTruthy();
   });
 });

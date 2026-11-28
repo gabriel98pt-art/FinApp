@@ -6,6 +6,7 @@
 // se há registos por enviar: ficam guardados e seguem quando voltar a entrar nesta conta.
 import { adaptarAoIdioma } from "../idioma/idioma";
 import { useRef, useState } from "react";
+import { create } from "zustand";
 import { mensagemDeErroAuth, sair } from "@partilhado/services/authService";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -26,14 +27,25 @@ export function perguntaDeSair(pendentes: number): string {
   return `Sair da conta?\nHá ${registos}. Ficam guardados no telemóvel e seguem quando voltar a entrar nesta conta.`;
 }
 
+/** A «Minha conta» e «Apagar a conta» também abrem das Definições: o pedido passa por aqui para
+ *  haver uma só folha de cada (a do cabeçalho, que trata de «Sair», da senha e de apagar). */
+const useFolhasDaConta = create<{ aberta: boolean; apagarAberta: boolean }>(() => ({
+  aberta: false,
+  apagarAberta: false,
+}));
+export const abrirMinhaConta = () => useFolhasDaConta.setState({ aberta: true });
+export const abrirApagarConta = () => useFolhasDaConta.setState({ apagarAberta: true });
+
 export default function BotaoPerfil() {
   const email = useAuthStore((s) => s.sessao?.email);
   const nome = useCfgStore((s) => s.cfg.nome);
   const foto = useCfgStore((s) => s.cfg.foto);
   const { pendentes } = useCaixaDeSaida();
-  const [aberta, setAberta] = useState(false);
+  const aberta = useFolhasDaConta((s) => s.aberta);
+  const setAberta = (v: boolean) => useFolhasDaConta.setState({ aberta: v });
   const [senhaAberta, setSenhaAberta] = useState(false);
-  const [apagarAberta, setApagarAberta] = useState(false);
+  const apagarAberta = useFolhasDaConta((s) => s.apagarAberta);
+  const setApagarAberta = (v: boolean) => useFolhasDaConta.setState({ apagarAberta: v });
   // O alerta e as folhas da senha e de apagar a conta só abrem depois de a «Minha conta» sair
   // (apresentar durante a saída falha no iOS).
   const pendente = useRef<(() => void) | null>(null);

@@ -15,6 +15,7 @@ import type { Theme } from "@partilhado/types";
 import { DIAS_SEMANA_NOMES, MOEDAS, OPCOES_TEMA } from "@partilhado/utils/dados/montarDefinicoes";
 import { OPCOES_IDIOMA, useIdioma, type PreferenciaIdioma } from "../idioma/idioma";
 import Botao from "../componentes/Botao";
+import { abrirApagarConta, abrirMinhaConta } from "../componentes/BotaoPerfil";
 import LinhaDefinicao from "../componentes/LinhaDefinicao";
 import LinhaInterruptor from "../componentes/LinhaInterruptor";
 import Pagina from "../componentes/Pagina";
@@ -88,6 +89,7 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
   return (
     <Pagina titulo="Definições" style={{ paddingBottom: recuo }}>
       <SecaoDefinicoes titulo="Geral">
+        <LinhaDefinicao titulo="Minha conta" aoTocar={abrirMinhaConta} />
         <LinhaInterruptor
           titulo="Modo discreto"
           ligado={cfg.modoDiscreto}
@@ -197,6 +199,7 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
           aoTocar={abrirSuporte}
         />
         {versao ? <LinhaDefinicao titulo="Versão" valor={versao} /> : null}
+        <LinhaDefinicao titulo="Apagar a conta" aoTocar={abrirApagarConta} />
       </SecaoDefinicoes>
 
       {emDesenvolvimento && (
