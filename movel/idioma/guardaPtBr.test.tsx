@@ -2,7 +2,7 @@
 // principais pode ficar em português de Portugal, e nenhum DADO da pessoa pode ser alterado.
 // «Texto em PT-PT» é qualquer texto que `adaptarPtBr` ainda mudaria: usa as listas do próprio
 // adaptador, por isso uma palavra nova no adaptador passa a ser vigiada aqui sem mexer no teste.
-import { render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { ReactTestRendererJSON } from "react-test-renderer";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -20,6 +20,7 @@ import EcraCartoes from "../ecras/EcraCartoes";
 import EcraDefinicoes from "../ecras/EcraDefinicoes";
 import EcraDespesas from "../ecras/EcraDespesas";
 import EcraInicio from "../ecras/EcraInicio";
+import { EcraLogin } from "../ecras/EcraLogin";
 import EcraPlaneamento from "../ecras/EcraPlaneamento";
 import EcraAnalise from "../ecras/EcraAnalise";
 import EcraReceitas from "../ecras/EcraReceitas";
@@ -140,6 +141,13 @@ describe("guarda PT-BR: nenhum texto fixo fica em PT-PT", () => {
     ],
   ])("%s", async (_nome, ecra) => {
     await render(ecra());
+    expect(aindaEmPtPt()).toEqual([]);
+  });
+
+  it("Login (entrar e criar conta)", async () => {
+    await render(<EcraLogin />);
+    expect(aindaEmPtPt()).toEqual([]);
+    await fireEvent.press(screen.getByText("Criar conta"));
     expect(aindaEmPtPt()).toEqual([]);
   });
 });

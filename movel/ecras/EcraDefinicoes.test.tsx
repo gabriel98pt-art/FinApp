@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { irPara } from "../navegacao/irPara";
-import EcraDefinicoes, { resumoDaCaixa, URL_PRIVACIDADE } from "./EcraDefinicoes";
+import { URL_PRIVACIDADE, URL_SUPORTE } from "../conta/ligacoes";
+import EcraDefinicoes, { resumoDaCaixa } from "./EcraDefinicoes";
 
 const mockCaixa = { pendentes: 0, quarentena: [] as unknown[] };
 jest.mock("../sessao/useCaixaDeSaida", () => ({
@@ -88,6 +89,15 @@ describe("EcraDefinicoes: Política de privacidade", () => {
     await render(<EcraDefinicoes />);
     await fireEvent.press(screen.getByLabelText("Política de privacidade"));
     expect(abrir).toHaveBeenCalledWith(URL_PRIVACIDADE);
+    abrir.mockRestore();
+  });
+
+  it("Ajuda e suporte abre a página de suporte", async () => {
+    const { Linking } = jest.requireActual("react-native");
+    const abrir = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    await render(<EcraDefinicoes />);
+    await fireEvent.press(screen.getByLabelText("Ajuda e suporte"));
+    expect(abrir).toHaveBeenCalledWith(URL_SUPORTE);
     abrir.mockRestore();
   });
 });

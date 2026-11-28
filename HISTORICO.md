@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (app nativa: criar conta dentro da app)
+
+- O ecrã de entrada da app nativa passa a ter Criar conta: e-mail, senha e confirmar a senha. A senha tem de ter pelo menos 8 caracteres e as duas têm de ser iguais; a app avisa antes de tentar.
+- Por baixo do botão aparece a ligação para a Política de privacidade, que abre a página pública.
+- Uma conta nova começa com o módulo Veículo desligado (pode ligar-se nas Definições). As contas que já existem não mudam. Se essa gravação falhar, a conta fica criada na mesma e a app avisa.
+- O botão de voltar da recuperação da senha chama-se agora Já tenho conta.
+- Definições › Sobre ganhou a linha Ajuda e suporte, que abre a página de suporte.
+- A versão web, congelada, não mudou.
+
 ## 28/11/2026 (app nativa: o TVDE sai da app)
 
 - A app nativa do iPhone deixa de ter o TVDE: sem a aba, sem o ecrã, sem o interruptor Módulo TVDE nas Definições e sem a palavra TVDE no menu do +. O TVDE fica na app própria (Meu TVDE).

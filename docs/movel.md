@@ -50,7 +50,7 @@ Escrito a partir do código das fases P0, P1, P2, P2b, P3, P4a, P4b, P4c, P4d, P
 
 - `app/`: rotas. `login`, `vitrine` e `prova` ficam na raiz; o resto vive em `app/(conta)/` e `app/(conta)/(abas)/` (ver «Estrutura e ecrãs de leitura»). Nunca pôr `*.test.*` aqui (o `expo export` falha). `app/+native-intent.ts` é o ponto de entrada dos links profundos (ver «Link do registo e Atalhos (P4g)»); a lógica e os testes ficam em `navegacao/`.
 - `ecras/`: ecrãs definitivos (`EcraLogin`, `EcraInicio`, `EcraReceitas`, `EcraDespesas`, `EcraPlaneamento` com `SecaoCalendario`, `EcraDefinicoes`, `EcraCaixaDeSaida`, `EcraEmBreve`; as abas de Cartões `SecaoTransacoes` e `SecaoParcelas`). `prova/`: ecrã de prova das fases P0 a P2b (dados reais da conta, estado da sincronização, fatura de cada cartão, leitura de PDF, botões de teste da caixa de saída); desde a P3 só se abre na variante development, a partir das Definições, e o Metro não o põe na produção.
-- `sessao/`: ligação à conta (ver «Sessão e sincronização»). `registo/`: o que a folha do registo chama para gravar (`registarLancamento`).
+- `sessao/`: ligação à conta (ver «Sessão e sincronização»). `registo/`: o que a folha do registo chama para gravar (`registarLancamento`). `conta/ligacoes.ts`: as páginas públicas (privacidade e suporte), abertas pelo login (criar conta) e por Definições › Sobre.
 - `importacao/` (ler o ficheiro escolhido na importação, P6a), `pdf/`, `armazenamento/` (adaptador MMKV do Auth e fila adiada), `substitutos/`, `tipos/`, `tema.ts` (tokens de `tokens.css` e `motion.css`, claro e escuro, `useTema()` com as cores da conta, `useModoTema()`, `temaComCores`).
 - Dependências todas com versão fixa; para atualizar, `npx expo install <pacote>` e voltar a fixar.
 
