@@ -238,7 +238,6 @@ export default function EcraDespesas({
 
       {aba === "fixas" && (
         <View style={{ gap: espaco.bloco }}>
-          <CabecalhoSecao titulo="Despesas fixas" />
           <View
             style={[
               estiloVidro(tema),

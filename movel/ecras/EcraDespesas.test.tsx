@@ -125,7 +125,7 @@ describe("EcraDespesas", () => {
   it("a aba Fixas mostra cada fixa com o estado pago ou a pagar, sem botão para o mudar", async () => {
     await render(<EcraDespesas />);
     await fireEvent.press(screen.getByLabelText("Fixas"));
-    expect(screen.getByRole("header", { name: "Despesas fixas" })).toBeTruthy();
+    expect(screen.queryByRole("header", { name: "Despesas fixas" })).toBeNull();
     expect(screen.getByLabelText(/^Renda, .*pago$/)).toBeTruthy();
     expect(screen.getByLabelText(/^Ginásio, .*a pagar$/)).toBeTruthy();
     expect(screen.getByText("Pago")).toBeTruthy();
