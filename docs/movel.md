@@ -27,6 +27,19 @@ Abre a FinApp Dev sem login, com uma conta inventada (receitas, despesas, fixas,
 - **Só na variante development.** A guarda é `sessao/modoDemo.ts` (`extra.variante`, como a vitrine). Os dados vivem em `dev/demo/demo.ts`; com `APP_VARIANT=production` o Metro troca esse ficheiro por um módulo vazio (teste em `metro.config.test.ts`).
 - **Nada sai para o Firebase.** No demo o banco liga-se a `127.0.0.1:9` (onde nada responde), a sessão do Auth fica só em memória (a sessão real guardada não é lida nem apagada), não há caixa de saída e a sincronização não arranca. Os dados entram direto nas stores (`carregarDadosDemo`). Ao sair, a próxima conta a entrar apaga os espelhos do demo (marca de conta `demo`).
 - **Ligar e desligar:** os links `finapp-dev://demo` e `finapp-dev://sair-demo` (`navegacao/redirecionarLink.ts`). A escolha fica guardada no aparelho. Com o Metro (Debug) a app recarrega sozinha; numa compilação Release vale na próxima abertura (fechar e abrir).
+- **Sem link (simulador, sem toques):** o `openurl` mostra o aviso do iOS para abrir a FinApp Dev, que pede um toque. Em vez disso, arrancar com os argumentos `-finappDemo 1` (liga o demo só nesse arranque, nada fica guardado) e, se quiser, `-finappRota <rota>` (despesas, receitas, cartoes, planeamento, analise, veiculo, definicoes, importar, caixa; abre esse ecrã uma vez, ao entrar). Lidos com o `Settings` do `react-native` (NSUserDefaults, só iOS; no Android não se chama) em `sessao/modoDemo.ts`, com a mesma guarda da variante.
+
+```sh
+SIM=booted; APP=com.gabriel98pt.finapp.dev
+xcrun simctl terminate $SIM $APP
+xcrun simctl launch $SIM $APP -finappDemo 1 -finappRota despesas
+for r in despesas receitas cartoes planeamento analise veiculo importar definicoes caixa; do
+  xcrun simctl terminate $SIM $APP; xcrun simctl launch $SIM $APP -finappDemo 1 -finappRota $r
+  sleep 3; xcrun simctl io $SIM screenshot "captura-$r.png"
+done
+```
+
+Com os links:
 
 ```sh
 SIM=booted; APP=com.gabriel98pt.finapp.dev

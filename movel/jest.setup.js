@@ -42,3 +42,14 @@ jest.mock("expo-haptics", () => ({
   notificationAsync: jest.fn(async () => {}),
   NotificationFeedbackType: { Success: "success", Warning: "warning", Error: "error" },
 }));
+
+// O `Settings` do iOS (NSUserDefaults, onde chegam os argumentos de arranque do modo demo) é
+// nativo e não existe no jest: um armazém vazio. Quem precisa de valores espia `Settings.get`.
+jest.mock("react-native/Libraries/Settings/NativeSettingsManager", () => ({
+  __esModule: true,
+  default: {
+    getConstants: () => ({ settings: {} }),
+    setValues: jest.fn(),
+    deleteValues: jest.fn(),
+  },
+}));

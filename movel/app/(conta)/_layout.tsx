@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { Redirect, router, Stack } from "expo-router";
 import { useAuthStore } from "@partilhado/stores/authStore";
@@ -5,6 +6,7 @@ import FundoMesh from "../../componentes/FundoMesh";
 import EsqueletoArranque from "../../componentes/EsqueletoArranque";
 import TopoApp from "../../componentes/TopoApp";
 import { irPara } from "../../navegacao/irPara";
+import { rotaDeArranque } from "../../sessao/modoDemo";
 import { useContaPronta } from "../../sessao/syncEstado";
 import { duracao, useTema } from "../../tema";
 
@@ -25,6 +27,12 @@ export default function LayoutConta() {
   const tema = useTema();
   const status = useAuthStore((s) => s.status);
   const pronta = useContaPronta();
+  const dentro = pronta && status !== "deslogado";
+  // Modo demo com `-finappRota` (ver `sessao/modoDemo.ts`): abre esse ecrã quando a conta aparece.
+  useEffect(() => {
+    const rota = dentro ? rotaDeArranque() : null;
+    if (rota) irPara(rota);
+  }, [dentro]);
   if (!pronta) return <EsqueletoArranque />;
   if (status === "deslogado") return <Redirect href="/login" />;
   return (

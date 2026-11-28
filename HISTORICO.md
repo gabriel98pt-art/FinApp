@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (modo demo sem link)
+
+- O modo demo da FinApp Dev passa a poder ligar-se ao abrir a app no simulador, sem o link e sem o aviso do iOS que pedia um toque. Também se pode escolher o ecrã que abre logo (Despesas, Cartões, Planear e os outros). Vale só para esse arranque e só na FinApp Dev; a FinApp normal ignora.
+
+---
+
 ## 28/11/2026 (textos e contraste na app nativa)
 
 - A nota pequena por baixo dos quadros de resumo deixou de ser meio transparente: lê-se melhor (contraste passou de 4,15 para 6,64).
