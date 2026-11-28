@@ -7,7 +7,10 @@ import { join } from "node:path";
 //  (a) nenhuma cor solta (`#abc`, `rgb(`, `rgba(`, `hsl(`, ou um nome como `"red"` dentro de uma
 //      propriedade `...Color`): as cores vêm do tema (`tema.ts`); `"transparent"` não é cor desenhada;
 //  (b) nenhum `fontSize` fora da escala `letra.*` (um número, uma constante ou uma conta), escrito
-//      na mesma linha, na seguinte ou abreviado (`{ fontSize }`, que esconde de onde vem o valor).
+//      na mesma linha, na seguinte ou abreviado (`{ fontSize }`, que esconde de onde vem o valor);
+//  (c) nenhum número solto em `gap`, `padding*` e `margin*` (vêm de `espaco.*`; o 0 e um fator de
+//      `* n` ou `/ n` sobre um token contam como token), nenhum `fontWeight` fora de `peso.*` e
+//      nenhum tamanho de ícone escrito à mão (`size={16}`: vem de `icones.*`).
 // Limite conhecido: o valor de uma propriedade lê-se até à primeira vírgula, por isso um nome de cor
 // depois de uma vírgula dentro de uma chamada não se apanha.
 // Os cantos ficam de fora de propósito: os `borderRadius` numéricos são círculos (metade do lado) e
@@ -71,6 +74,13 @@ const LETRA_DA_ESCALA = /^(letra\.\w+|[^?]+ \? letra\.\w+ : letra\.\w+)$/;
 const FONTSIZE_COM_VALOR = /fontSize\s*:\s*([^,}]+)/g;
 const FONTSIZE_ABREVIADO = /(?<![\w.])fontSize\s*(?=[,}])/g;
 
+const ESPACO_COM_VALOR = /\b((?:gap|rowGap|columnGap|padding\w*|margin\w*))\s*:\s*([^,}]+)/g;
+/** Um número que não é parte de um nome nem fator de uma conta com um token (`espaco.margem * 2`). */
+const NUMERO_SOLTO = /(?<![\w.*/]\s*)(?<![\w.])\d+(?:\.\d+)?(?![\w.])/g;
+const PESO_DO_TOKEN = /^(peso\.\w+|[^?]+ \? peso\.\w+ : peso\.\w+)$/;
+const FONTWEIGHT_COM_VALOR = /fontWeight\s*:\s*([^,}]+)/g;
+const TAMANHO_DE_ICONE_SOLTO = /\bsize(?:=\{|\s*:)\s*-?\d/g;
+
 /** O número da linha (a partir de 1) onde começa o índice `i` do código. */
 const linhaDe = (codigo: string, i: number) => codigo.slice(0, i).split("\n").length;
 
@@ -98,6 +108,23 @@ function letrasForaDaEscala(codigo: string, valoresAceites: string[] = []): [num
   return fora;
 }
 
+/** Espaços, pesos e tamanhos de ícone fora dos tokens: `[linha, descrição]`. */
+function foraDosTokens(codigo: string): [number, string][] {
+  const fora: [number, string][] = [];
+  for (const m of codigo.matchAll(ESPACO_COM_VALOR)) {
+    const v = (m[2] ?? "").replace(/\s+/g, " ").trim();
+    const soltos = [...v.matchAll(NUMERO_SOLTO)].filter((n) => Number(n[0]) !== 0);
+    if (soltos.length > 0) fora.push([linhaDe(codigo, m.index), `${m[1]} ${v}`]);
+  }
+  for (const m of codigo.matchAll(FONTWEIGHT_COM_VALOR)) {
+    const v = (m[1] ?? "").replace(/\s+/g, " ").trim();
+    if (!PESO_DO_TOKEN.test(v)) fora.push([linhaDe(codigo, m.index), `fontWeight ${v}`]);
+  }
+  for (const m of codigo.matchAll(TAMANHO_DE_ICONE_SOLTO))
+    fora.push([linhaDe(codigo, m.index), m[0].trim()]);
+  return fora;
+}
+
 describe("design estático (componentes e ecrãs)", () => {
   it("encontra o código (o teste não está a olhar para o vazio)", () => {
     expect(todos.length).toBeGreaterThan(100);
@@ -117,6 +144,30 @@ describe("design estático (componentes e ecrãs)", () => {
       letrasForaDaEscala(codigo, EXCECOES_DE_LETRA[f]?.valores).map(([n, d]) => `${f}:${n}: ${d}`),
     );
     expect(fora).toEqual([]);
+  });
+
+  it("espaços, pesos e tamanhos de ícone só pelos tokens (espaco.*, peso.*, icones.*)", () => {
+    const fora = todos.flatMap(({ f, codigo }) =>
+      foraDosTokens(codigo).map(([n, d]) => `${f}:${n}: ${d}`),
+    );
+    expect(fora).toEqual([]);
+  });
+
+  it("o leitor de tokens apanha o número solto e deixa o token, o 0 e o fator", () => {
+    expect(foraDosTokens("{ gap: 10 }")).toEqual([[1, "gap 10"]]);
+    expect(foraDosTokens("{ paddingHorizontal:\n  12 }")).toHaveLength(1);
+    expect(foraDosTokens("{ marginLeft: -8 }")).toHaveLength(1);
+    expect(foraDosTokens("{ gap: letraGrande ? 2 : espaco.bloco }")).toHaveLength(1);
+    expect(foraDosTokens("{ gap: espaco.medio + 2 }")).toHaveLength(1);
+    expect(foraDosTokens('{ fontWeight: "700" }')).toHaveLength(1);
+    expect(foraDosTokens("<Plus size={18} />")).toHaveLength(1);
+    expect(foraDosTokens("createElement(I, { size: 17 })")).toHaveLength(1);
+    expect(foraDosTokens("{ padding: 0, marginTop: espaco.fino }")).toEqual([]);
+    expect(foraDosTokens("{ paddingVertical: c ? espaco.margem * 2 : espaco.margem * 2 }")).toEqual(
+      [],
+    );
+    expect(foraDosTokens("{ fontWeight: ativa ? peso.medio : peso.normal }")).toEqual([]);
+    expect(foraDosTokens("<Plus size={icones.medio} />")).toEqual([]);
   });
 
   it("as exceções ainda existem (nenhuma ficou a mais)", () => {
