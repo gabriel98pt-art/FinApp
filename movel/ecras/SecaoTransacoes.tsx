@@ -493,17 +493,9 @@ export default function SecaoTransacoes({
           <EsqueletoLista />
         </EsqueletoRegiao>
       ) : todas.length === 0 ? (
-        <EstadoVazio
-          emQuadro
-          Icone={ListTree}
-          mensagem={`Nada movimentado em ${rotuloMes(mes)}`}
-        />
+        <EstadoVazio emQuadro Icone={ListTree} mensagem={`Nada movimentado em ${rotuloMes(mes)}`} />
       ) : filtradas.length === 0 ? (
-        <EstadoVazio
-          emQuadro
-          Icone={ListTree}
-          mensagem="Nenhuma transação com esse filtro"
-        />
+        <EstadoVazio emQuadro Icone={ListTree} mensagem="Nenhuma transação com esse filtro" />
       ) : (
         <ExtratoLista
           // Outro mês ou outro filtro é outra lista: volta ao princípio.

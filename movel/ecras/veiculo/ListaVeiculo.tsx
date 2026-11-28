@@ -62,7 +62,10 @@ export default function ListaVeiculo({
   return (
     <View
       testID="lista-veiculo"
-      style={[estiloVidro(tema), { paddingHorizontal: espaco.margem, paddingVertical: espaco.fino }]}
+      style={[
+        estiloVidro(tema),
+        { paddingHorizontal: espaco.margem, paddingVertical: espaco.fino },
+      ]}
     >
       {linhas.map((l, i) => {
         // O selo Pago ou A pagar das fixas fica fora da área tocável da linha (o menu): é um botão
