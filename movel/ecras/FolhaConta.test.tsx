@@ -141,6 +141,19 @@ describe("Minha conta: o nome", () => {
     expect(screen.getByLabelText("Nome (opcional)").props.value).toBe("Ana Silva");
   });
 
+  it("enquanto o nome grava, «Guardar» mostra que está a trabalhar e não aceita outro toque", async () => {
+    let largar = () => {};
+    mockSegurar.espera = new Promise<void>((r) => (largar = r));
+    await abrir();
+    await fireEvent.changeText(screen.getByLabelText("Nome (opcional)"), "Bia");
+    await fireEvent.press(botao("Guardar"));
+    await waitFor(() => expect(botao("Guardar").props.accessibilityState.busy).toBe(true));
+    await fireEvent.press(botao("Guardar"));
+    expect(mockPacotes).toHaveLength(1);
+    await act(async () => largar());
+    await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("Nome guardado"));
+  });
+
   it("apagar o nome (campo vazio) grava vazio", async () => {
     await abrir();
     await fireEvent.changeText(screen.getByLabelText("Nome (opcional)"), "");

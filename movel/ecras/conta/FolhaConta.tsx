@@ -149,7 +149,8 @@ export default function FolhaConta({
             <Botao
               variante="neutro"
               tamanho="pequeno"
-              desativado={guardar.emCurso || !nomeAlterado}
+              carregando={guardar.emCurso}
+              desativado={!nomeAlterado}
               aoTocar={() => void guardarOMeuNome()}
             >
               Guardar
