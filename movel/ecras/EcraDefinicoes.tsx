@@ -6,9 +6,9 @@
 // despesa e as Fontes de receita (Registo). P9f: Contas e cartões (Registo, entre as categorias e as
 // fontes, como na web). P9h: Backup (Dados, antes da Caixa de saída). O resto (conta) chega na P9i.
 import { useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import Constants from "expo-constants";
-import { DatabaseBackup, Inbox, LifeBuoy, ShieldCheck } from "lucide-react-native";
+import { DatabaseBackup, Inbox, Info, LifeBuoy, ShieldCheck } from "lucide-react-native";
 import { rotuloTipoVeiculo } from "@partilhado/constants/veiculoPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useThemeStore } from "@partilhado/stores/themeStore";
@@ -46,6 +46,17 @@ export function resumoDaCaixa(pendentes: number, recusados: number): string {
   return partes.join(" · ");
 }
 
+/** «1.0.0 (2)»: a versão e o número da compilação de cada sistema, como estão no `app.config.ts`.
+ *  Sem versão devolve "" (a linha não aparece). */
+export function versaoDaApp(
+  config: typeof Constants.expoConfig,
+  sistema: typeof Platform.OS,
+): string {
+  if (!config?.version) return "";
+  const compilacao = sistema === "android" ? config.android?.versionCode : config.ios?.buildNumber;
+  return compilacao ? `${config.version} (${compilacao})` : config.version;
+}
+
 const OPCOES_INICIO_SEMANA = DIAS_SEMANA_NOMES.map((_, i) => String(i));
 
 /** «N ativas» (a web diz «1 ativas»; aqui concorda-se, e como o último item não se apaga pode haver 1). */
@@ -74,6 +85,7 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
   const moeda = useAlteracao();
   const semana = useAlteracao();
   const emDesenvolvimento = Constants.expoConfig?.extra?.variante === "development";
+  const versao = versaoDaApp(Constants.expoConfig, Platform.OS);
   return (
     <Pagina titulo="Definições" style={{ paddingBottom: recuo }}>
       <SecaoDefinicoes titulo="Geral">
@@ -196,6 +208,7 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
           aoTocar={abrirPrivacidade}
         />
         <LinhaDefinicao titulo="Ajuda e suporte" Icone={LifeBuoy} aoTocar={abrirSuporte} />
+        {versao ? <LinhaDefinicao titulo="Versão" valor={versao} Icone={Info} /> : null}
       </SecaoDefinicoes>
 
       {emDesenvolvimento && (

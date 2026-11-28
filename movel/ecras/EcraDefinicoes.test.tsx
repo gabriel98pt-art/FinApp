@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { irPara } from "../navegacao/irPara";
 import { URL_PRIVACIDADE, URL_SUPORTE } from "../conta/ligacoes";
-import EcraDefinicoes, { resumoDaCaixa } from "./EcraDefinicoes";
+import EcraDefinicoes, { resumoDaCaixa, versaoDaApp } from "./EcraDefinicoes";
 
 const mockCaixa = { pendentes: 0, quarentena: [] as unknown[] };
 jest.mock("../sessao/useCaixaDeSaida", () => ({
@@ -30,7 +30,44 @@ describe("resumoDaCaixa", () => {
   });
 });
 
+describe("versaoDaApp", () => {
+  it("junta a versão e a compilação do sistema", () => {
+    const config = {
+      name: "FinApp",
+      slug: "finapp",
+      version: "1.0.0",
+      ios: { buildNumber: "2" },
+      android: { versionCode: 5 },
+    };
+    expect(versaoDaApp(config, "ios")).toBe("1.0.0 (2)");
+    expect(versaoDaApp(config, "android")).toBe("1.0.0 (5)");
+    expect(versaoDaApp({ name: "FinApp", slug: "finapp", version: "1.0.0" }, "ios")).toBe("1.0.0");
+    expect(versaoDaApp(null, "ios")).toBe("");
+  });
+});
+
 describe("EcraDefinicoes", () => {
+  it("mostra a versão por baixo de Ajuda e suporte, só de leitura", async () => {
+    const constantes = jest.requireMock("expo-constants").default;
+    constantes.expoConfig = {
+      ...constantes.expoConfig,
+      version: "1.0.0",
+      ios: { buildNumber: "2" },
+    };
+    try {
+      await render(<EcraDefinicoes />);
+      const textos = screen.getAllByText(/^(Ajuda e suporte|Versão|1\.0\.0 \(2\))$/);
+      expect(textos.map((t) => t.props.children)).toEqual([
+        "Ajuda e suporte",
+        "Versão",
+        "1.0.0 (2)",
+      ]);
+      expect(screen.queryByRole("button", { name: /Versão/ })).toBeNull();
+    } finally {
+      constantes.expoConfig = { extra: {} };
+    }
+  });
+
   it("tem a porta da Caixa de saída, também fora do modo de desenvolvimento", async () => {
     mockCaixa.pendentes = 2;
     await render(<EcraDefinicoes />);

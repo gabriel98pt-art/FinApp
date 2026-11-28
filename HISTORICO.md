@@ -9,6 +9,10 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (app nativa: versão nas Definições)
+
+- Definições › Sobre mostra agora, por baixo de Ajuda e suporte, a linha Versão com o número da app e da compilação (hoje 1.0.0 (2)). Só se lê, não se toca.
+
 ## 28/11/2026 (app nativa: hora legível no ecrã de entrada)
 
 - No ecrã de entrada, com a app em escuro e o telemóvel em claro, a hora e a bateria no topo saíam escuras sobre o fundo escuro. A correção de 18/11 não chegava a esses ecrãs: quem decide a cor da barra é cada ecrã, e eles seguiam o tema do telemóvel. Agora todos os ecrãs seguem o tema da app.
