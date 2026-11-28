@@ -9,6 +9,10 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (loja: nota para a revisão da Apple)
+
+- A nota para quem revê a app na Apple foi reescrita em inglês e posta em dia: já diz que se pode criar conta no ecrã de entrada, já não fala do TVDE, e dá os nomes exatos dos botões em português (com tradução) para criar conta, recuperar a senha, apagar a conta, a política de privacidade e o suporte.
+
 ## 28/11/2026 (app nativa: versão nas Definições)
 
 - Definições › Sobre mostra agora, por baixo de Ajuda e suporte, a linha Versão com o número da app e da compilação (hoje 1.0.0 (2)). Só se lê, não se toca.

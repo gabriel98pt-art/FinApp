@@ -1,24 +1,46 @@
-# Nota para a revisão da Apple (rascunho)
+Nota para a revisão da Apple (campo Notas da revisão do App Store Connect), em inglês; a conta de demonstração escreve-se só nos campos de início de sessão do App Store Connect, nunca aqui.
 
-> **RASCUNHO, NÃO ENVIADO.** Vai no campo «Notas da revisão» do App Store Connect. A conta de demonstração ainda não existe: `<por criar pelo Gabriel>` (pergunta 68). A conta e a senha escrevem-se só no App Store Connect, nunca no git.
+---
 
-**O que a app faz.** A FinApp é uma app de finanças pessoais: registo de receitas e despesas, cartões e faturas, parcelas, planeamento (orçamento e fundos), análise e acompanhamento do veículo e de semanas de TVDE. Não vende nada, não tem anúncios nem compras na app e não faz rastreio.
+FinApp is a free personal finance app: expenses, income, cards and card statements, instalments, planning (budget and savings funds), analysis and an optional vehicle module. There are no in-app purchases, no ads and no tracking.
 
-**Precisa de conta.** A app abre num ecrã de entrada com e-mail e senha (Firebase Authentication). Para a revisão, use a conta de demonstração:
+ACCOUNT
+The app opens on a sign-in screen (email and password). You can either:
 
-- E-mail: `<por criar pelo Gabriel>`
-- Senha: `<por criar pelo Gabriel>`
+- create a new account on that screen: tap "Criar conta" (Create account), fill in email, password and "Confirmar senha" (Confirm password), then tap "Criar conta" again; or
+- use the demo account whose credentials are in the Sign-In Information fields of App Store Connect.
 
-A conta tem dados de exemplo inventados. Não há registo de contas dentro da app.
+Password reset: on the sign-in screen tap "Esqueci a senha" (Forgot password), enter the email and tap "Enviar link" (Send link).
 
-**Onde se apaga a conta (diretriz 5.1.1(v)).** Toque na foto ou na inicial do perfil, no topo do ecrã, abra «Minha conta» e escolha «Apagar a conta» (a vermelho, no fim). A app pede a senha e apaga a conta e todos os dados. Se a revisão apagar a conta de demonstração, escreva para `<contacto>` para a repor.
+LANGUAGE
+The interface is in Portuguese. Button names below are given exactly as they appear, with the English translation in brackets.
 
-**Dados e privacidade.** Os dados ficam na conta do utilizador e só ele os lê. Declarados no manifesto de privacidade, todos ligados à conta e só para o funcionamento da app: e-mail, nome, identificador da conta, informação financeira, foto de perfil, outro conteúdo escrito pelo utilizador e outros dados de diagnóstico (o registo dos erros da app, na própria conta). Sem rastreio.
+DELETING THE ACCOUNT (guideline 5.1.1(v))
 
-**Permissões.** Só a galeria de fotos, quando se escolhe a foto de perfil. Não pede localização, câmara nem notificações.
+1. Tap the profile photo or initials in the top-left corner of the screen.
+2. The "Minha conta" (My account) sheet opens. At the bottom tap "Apagar a conta" (Delete the account).
+3. Enter the password and tap "Apagar conta" (Delete account).
 
-**Rede.** Os dados vivem no Firebase (Europa). Sem rede a app abre com a última cópia e envia os registos quando a ligação volta.
+This deletes the account and all its data. If the demo account is deleted during review, please contact us and we will restore it.
 
-**Inteligência artificial.** `<por decidir>` (fase P7f). Nesta versão, o Copiloto corre no telemóvel e não envia dados.
+PRIVACY POLICY AND SUPPORT
+In the bottom bar tap "Mais" (More), then "Definições" (Settings). In the "Sobre" (About) section:
 
-**Contacto para a revisão:** `<contacto>`
+- "Política de privacidade" (Privacy policy)
+- "Ajuda e suporte" (Help and support)
+
+The privacy policy is also linked on the sign-in screen when creating an account.
+
+DATA AND PRIVACY
+
+- All data is linked to the user's account and stored in Firebase (Google). Only the account owner can read it.
+- The only permission requested is photo library access, used solely to choose a profile photo. No location, camera or notifications.
+- The "Copiloto" assistant runs on the device. It does not send data to any AI service.
+
+OFFLINE
+The app works without a network connection. Entries are saved on the phone and sent when the connection returns.
+
+CONTACT
+Email: gc982020@gmail.com
+Support: https://finapp-brown.vercel.app/suporte.html
+Privacy policy: https://finapp-brown.vercel.app/privacidade.html
