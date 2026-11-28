@@ -9,6 +9,7 @@ import { useThemeStore } from "@partilhado/stores/themeStore";
 import type { TokenCorApp } from "@partilhado/types";
 import { TOKENS_COR_APP } from "@partilhado/utils/dados/montarDefinicoes";
 import { hexParaRgb, razaoContraste } from "@partilhado/utils/interface/categoriaVisual";
+import { demoLigado } from "./sessao/modoDemo";
 
 /** Sombra no formato do RN (o `blur` do CSS passa a raio = blur / 2; sem spread). */
 export interface Sombra {
@@ -353,9 +354,11 @@ export function temaComCores(base: Tema, modo: "dark" | "light", coresApp: unkno
 }
 
 /** Que tema está em uso: a escolha manual (themeStore) manda; "system" segue o aparelho (claro por
- *  omissão). Para quem precisa de saber o modo (o desfoque, o painel das cores). */
+ *  omissão). Para quem precisa de saber o modo (o desfoque, o painel das cores). No modo demo segue
+ *  sempre o aparelho: a escolha guardada no telemóvel não pode fixar as capturas num só tema. */
 export function useModoTema(): "dark" | "light" {
-  const escolha = useThemeStore((s) => s.theme);
+  const guardada = useThemeStore((s) => s.theme);
+  const escolha = demoLigado() ? "system" : guardada;
   const aparelho = useColorScheme();
   const escuroAtivo = escolha === "system" ? aparelho === "dark" : escolha === "dark";
   return escuroAtivo ? "dark" : "light";

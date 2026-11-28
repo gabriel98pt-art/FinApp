@@ -336,6 +336,7 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
     orcamentos: { Alimentação: 35000, Lazer: 12000, Transporte: 8000, Compras: 10000 },
     metaPoupanca: 40000,
     locaisCarregamento: ["Casa", "Posto rápido"],
+    theme: "system",
     // Ícones escolhidos, como numa conta real: sem eles as linhas caem no ícone genérico.
     categoriaIcone: {
       Alimentação: "utensils",

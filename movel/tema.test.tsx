@@ -12,6 +12,7 @@ import {
 import { ROTULO_TOKEN, TOKENS_COR_APP } from "@partilhado/utils/dados/montarDefinicoes";
 import { razaoContraste } from "@partilhado/utils/interface/categoriaVisual";
 import { comOpacidade } from "./componentes/base";
+import * as modoDemo from "./sessao/modoDemo";
 import {
   CAMPO_DO_TOKEN,
   claro,
@@ -205,6 +206,14 @@ describe("useTema e useModoTema com as cores da conta", () => {
     expect(await ler(() => useModoTema())).toBe("dark");
     useThemeStore.setState({ theme: "light" });
     expect(await ler(() => useModoTema())).toBe("light");
+  });
+
+  it("no modo demo segue o aparelho, mesmo com um tema guardado no telemóvel", async () => {
+    const demo = jest.spyOn(modoDemo, "demoLigado").mockReturnValue(true);
+    mockEsquema.mockReturnValue("light");
+    useThemeStore.setState({ theme: "dark" });
+    expect(await ler(() => useModoTema())).toBe("light");
+    demo.mockRestore();
   });
 });
 
