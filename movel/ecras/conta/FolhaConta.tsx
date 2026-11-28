@@ -24,7 +24,7 @@ import { dizer, uidAtual } from "../../registo/acoesVeiculo";
 import { apagarFotoComAviso, escolherEGuardarFoto } from "../../registo/acoesConta";
 import { guardarNome } from "../../registo/registarConta";
 import { alvo, espaco, letra, useTema } from "../../tema";
-import { usePedidoUnico } from "../tvde/usePedidoUnico";
+import { usePedidoUnico } from "../../componentes/usePedidoUnico";
 
 export default function FolhaConta({
   aberta,

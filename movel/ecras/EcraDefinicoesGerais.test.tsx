@@ -1,6 +1,6 @@
-// A escrita das Definições gerais na app nativa (P9a): Módulo TVDE, Modo discreto, Veículo (módulo e
-// tipo), Moeda da conta, Início da semana e Tema. Os casos são os de
-// `testes/casosDefinicoesGerais.ts` (conta fictícia, pacote e aviso escritos à mão): o pacote que o
+// A escrita das Definições gerais na app nativa (P9a): Modo discreto, Veículo (módulo e tipo), Moeda
+// da conta, Início da semana e Tema (o Módulo TVDE saiu da nativa, ver `CASOS` abaixo). Os casos são
+// os de `testes/casosDefinicoesGerais.ts` (conta fictícia, pacote e aviso escritos à mão): o pacote que o
 // ecrã grava e o aviso que a pessoa vê têm de ser IGUAIS, byte a byte, aos da web
 // (`pages/DefinicoesGeraisParidade.test.tsx`) e aos que os serviços dão sozinhos
 // (`services/definicoesGerais.test.ts`). Só o ponto de escrita e o servidor são simulados: o serviço
@@ -23,7 +23,6 @@ import { DIAS_SEMANA_NOMES, MOEDAS } from "@partilhado/utils/dados/montarDefinic
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import {
   alternarModoDiscreto,
-  alternarModuloTvde,
   alternarModuloVeiculo,
   mudarInicioSemana,
   mudarMoeda,
@@ -150,9 +149,6 @@ async function fazer(c: CasoDefinicoes) {
   if (c.forcado) return;
 
   switch (op.tipo) {
-    case "tvde":
-      await fireEvent.press(screen.getByRole("switch", { name: "Módulo TVDE" }));
-      return;
     case "discreto":
       await fireEvent.press(screen.getByRole("switch", { name: "Modo discreto" }));
       return;
@@ -197,8 +193,11 @@ function pedirForcado(c: CasoDefinicoes) {
   throw new Error(`Caso forçado sem registo: ${c.nome}`);
 }
 
+// O TVDE saiu da nativa (tem app própria); os casos dele ficam só para a web.
+const CASOS = CASOS_DEFINICOES_GERAIS.filter((c) => c.operacao.tipo !== "tvde");
+
 describe("EcraDefinicoes: a escrita dá os pacotes e os avisos da web, byte a byte, em cada caso", () => {
-  it.each(CASOS_DEFINICOES_GERAIS.map((c) => [c.nome, c] as const))("%s", async (_nome, c) => {
+  it.each(CASOS.map((c) => [c.nome, c] as const))("%s", async (_nome, c) => {
     await fazer(c);
     if ("recusado" in c.esperado) {
       const r = await pedirForcado(c);
@@ -235,7 +234,7 @@ describe("o ecrã", () => {
       expect(screen.getByRole("header", { name: t })).toBeTruthy();
     }
     expect(screen.queryByText(/Em breve/i)).toBeNull();
-    expect(screen.getByRole("switch", { name: "Módulo TVDE" })).toBeTruthy();
+    expect(screen.queryByRole("switch", { name: "Módulo TVDE" })).toBeNull();
     expect(screen.getByRole("switch", { name: "Modo discreto" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Veículo, Elétrico" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Tema, Escuro" })).toBeTruthy();
@@ -245,14 +244,11 @@ describe("o ecrã", () => {
   });
 
   it("os interruptores dizem o estado e têm alvo de pelo menos 44", async () => {
-    carregar({ showTvde: true });
+    carregar({ modoDiscreto: true });
     await render(<EcraDefinicoes />);
-    const tvde = screen.getByRole("switch", { name: "Módulo TVDE" });
-    expect(tvde.props.accessibilityState).toMatchObject({ checked: true });
-    expect(tvde).toHaveStyle({ minHeight: 56 });
-    expect(
-      screen.getByRole("switch", { name: "Modo discreto" }).props.accessibilityState,
-    ).toMatchObject({ checked: false });
+    const discreto = screen.getByRole("switch", { name: "Modo discreto" });
+    expect(discreto.props.accessibilityState).toMatchObject({ checked: true });
+    expect(discreto).toHaveStyle({ minHeight: 56 });
   });
 
   it("mostra o valor que a conta tem (domingo, dólar, híbrido)", async () => {
@@ -264,23 +260,20 @@ describe("o ecrã", () => {
   });
 
   it("o interruptor grava o contrário do que a CONFIGURAÇÃO tem agora, não do que o ecrã mostrava", async () => {
-    carregar({ showTvde: false });
+    carregar({ modoDiscreto: false });
     await render(<EcraDefinicoes />);
     // Outro aparelho ligou-o entretanto e a store já o sabe.
     await act(async () => {
-      useCfgStore.setState({ cfg: { ...useCfgStore.getState().cfg, showTvde: true } });
+      useCfgStore.setState({ cfg: { ...useCfgStore.getState().cfg, modoDiscreto: true } });
     });
-    await fireEvent.press(screen.getByRole("switch", { name: "Módulo TVDE" }));
-    await waitFor(() => expect(mockPacotes).toEqual([{ "cfg/showTvde": false }]));
+    await fireEvent.press(screen.getByRole("switch", { name: "Modo discreto" }));
+    await waitFor(() => expect(mockPacotes).toEqual([{ "cfg/modoDiscreto": false }]));
   });
 
   // Os interruptores NÃO podem gravar o que o ecrã viu: gravam o contrário do que a store tem no
   // instante do toque. O toque de um redesenho atrasado (a função de antes da mudança) é o que
   // distingue o ecrã da store: com a mutação «o interruptor lê o valor do ecrã» este falha.
-  it.each([
-    ["Módulo TVDE", "showTvde", "cfg/showTvde", false],
-    ["Modo discreto", "modoDiscreto", "cfg/modoDiscreto", false],
-  ] as const)(
+  it.each([["Modo discreto", "modoDiscreto", "cfg/modoDiscreto", false]] as const)(
     "%s: um toque com o redesenho atrasado grava o contrário da STORE, não do ecrã",
     async (nome, campo, chave, inicial) => {
       carregar({ [campo]: inicial });
@@ -352,7 +345,6 @@ describe("o ecrã", () => {
 
 describe("os interruptores do registo leem a store NO INSTANTE da chamada, sem ecrã", () => {
   it.each([
-    ["Módulo TVDE", alternarModuloTvde, "showTvde", "cfg/showTvde"],
     ["Modo discreto", alternarModoDiscreto, "modoDiscreto", "cfg/modoDiscreto"],
     ["Módulo Veículo", alternarModuloVeiculo, "showVeiculo", "cfg/showVeiculo"],
   ] as const)(
@@ -380,7 +372,7 @@ describe("recusas", () => {
     carregar();
     await render(<EcraDefinicoes />);
     await act(async () => useCfgStore.setState({ carregado: false }));
-    await fireEvent.press(screen.getByRole("switch", { name: "Módulo TVDE" }));
+    await fireEvent.press(screen.getByRole("switch", { name: "Modo discreto" }));
     await waitFor(() =>
       expect(mostrarToast).toHaveBeenCalledWith(
         expect.stringMatching(/Alguns valores não sincronizaram/),
@@ -390,7 +382,6 @@ describe("recusas", () => {
   });
 
   it.each([
-    ["Módulo TVDE", () => alternarModuloTvde("A")],
     ["Modo discreto", () => alternarModoDiscreto("A")],
     ["Módulo Veículo", () => alternarModuloVeiculo("A")],
     ["Moeda", () => mudarMoeda("A", "BRL")],
@@ -409,7 +400,7 @@ describe("recusas", () => {
     carregar();
     await render(<EcraDefinicoes />);
     await act(async () => useAuthStore.setState({ sessao: null }));
-    await fireEvent.press(screen.getByRole("switch", { name: "Módulo TVDE" }));
+    await fireEvent.press(screen.getByRole("switch", { name: "Modo discreto" }));
     expect(mostrarToast).toHaveBeenCalledWith("A sessão terminou. Entre de novo para guardar.");
     expect(mockPacotes).toEqual([]);
   });
@@ -418,11 +409,11 @@ describe("recusas", () => {
     mockEscrita.resposta = () => Promise.reject(new Error("Nome de teste recusado."));
     carregar();
     await render(<EcraDefinicoes />);
-    await fireEvent.press(screen.getByRole("switch", { name: "Módulo TVDE" }));
+    await fireEvent.press(screen.getByRole("switch", { name: "Modo discreto" }));
     await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("Nome de teste recusado."));
     expect(mockRegistarErro).toHaveBeenCalled();
     mockEscrita.resposta = () => Promise.resolve();
-    await fireEvent.press(screen.getByRole("switch", { name: "Módulo TVDE" }));
+    await fireEvent.press(screen.getByRole("switch", { name: "Modo discreto" }));
     await waitFor(() => expect(mockPacotes.length).toBe(2));
   });
 
@@ -464,18 +455,18 @@ describe("um pedido de cada vez por controlo", () => {
     mockEscrita.resposta = () => new Promise<void>((r) => acabar.push(r));
     carregar();
     await render(<EcraDefinicoes />);
-    const tvde = screen.getByRole("switch", { name: "Módulo TVDE" });
-    await fireEvent.press(tvde);
-    await fireEvent.press(tvde);
-    await fireEvent.press(tvde);
-    expect(mockPacotes).toEqual([{ "cfg/showTvde": true }]);
+    const discreto = screen.getByRole("switch", { name: "Modo discreto" });
+    await fireEvent.press(discreto);
+    await fireEvent.press(discreto);
+    await fireEvent.press(discreto);
+    expect(mockPacotes).toEqual([{ "cfg/modoDiscreto": true }]);
     expect(
-      screen.getByRole("switch", { name: "Módulo TVDE" }).props.accessibilityState,
+      screen.getByRole("switch", { name: "Modo discreto" }).props.accessibilityState,
     ).toMatchObject({ disabled: true });
     await act(async () => acabar.forEach((f) => f()));
     await waitFor(() =>
       expect(
-        screen.getByRole("switch", { name: "Módulo TVDE" }).props.accessibilityState,
+        screen.getByRole("switch", { name: "Modo discreto" }).props.accessibilityState,
       ).toMatchObject({ disabled: false }),
     );
   });
@@ -485,9 +476,10 @@ describe("um pedido de cada vez por controlo", () => {
     mockEscrita.resposta = () => new Promise<void>((r) => acabar.push(r));
     carregar();
     await render(<EcraDefinicoes />);
-    await fireEvent.press(screen.getByRole("switch", { name: "Módulo TVDE" }));
     await fireEvent.press(screen.getByRole("switch", { name: "Modo discreto" }));
-    expect(mockPacotes).toEqual([{ "cfg/showTvde": true }, { "cfg/modoDiscreto": true }]);
+    await fireEvent.press(screen.getByRole("button", { name: /^Moeda da conta, / }));
+    await fireEvent.press(folha("Moeda da conta").getByRole("button", { name: "Real (R$)" }));
+    expect(mockPacotes).toEqual([{ "cfg/modoDiscreto": true }, { "cfg/currency": "BRL" }]);
     await act(async () => acabar.forEach((f) => f()));
   });
 

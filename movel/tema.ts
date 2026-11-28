@@ -49,8 +49,6 @@ export interface Tema {
   /** `--destaque-grad` (150 graus) e o texto sobre ele. */
   degrade: readonly [string, string];
   sobreDegrade: string;
-  /** `--tvde`: azul da aba TVDE. */
-  tvde: string;
   /** `--vidro-bg`, `--vidro-solido`, `--vidro-brd`. */
   vidro: string;
   vidroSolido: string;
@@ -103,7 +101,6 @@ export const claro: Tema = {
   roxo: "#6d42c4",
   degrade: ["#c94e1a", "#b34314"],
   sobreDegrade: "#ffffff",
-  tvde: "#3f5ef0",
   vidro: "rgba(255, 255, 255, 0.74)",
   vidroSolido: "#fffaf5",
   vidroContorno: "rgba(255, 255, 255, 0.75)",
@@ -140,7 +137,6 @@ export const escuro: Tema = {
   roxo: "#b08dfc",
   degrade: ["#c94e1a", "#b34314"],
   sobreDegrade: "#ffffff",
-  tvde: "#8fa2ff",
   vidro: "rgba(48, 36, 29, 0.62)",
   vidroSolido: "#2a201a",
   vidroContorno: "rgba(255, 235, 215, 0.08)",
@@ -172,8 +168,6 @@ export const letra = {
   /** O valor que não é número no quadro de resumo (o nome de uma categoria): `clamp(26px, 8vw, 34px)`
    *  do CSS, aqui um tamanho só. */
   valorTexto: 30,
-  /** O valor do destaque do TVDE: `2rem` do `.heroValor` do CSS (a web também o põe fora da escala). */
-  heroTvde: 32,
 } as const;
 
 /** Espaçamentos que o CSS repete: margem lateral da página (16), espaço entre secções

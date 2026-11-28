@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (app nativa: o TVDE sai da app)
+
+- A app nativa do iPhone deixa de ter o TVDE: sem a aba, sem o ecrã, sem o interruptor Módulo TVDE nas Definições e sem a palavra TVDE no menu do +. O TVDE fica na app própria (Meu TVDE).
+- Os dados não foram tocados: as semanas, a Segurança Social e as despesas do TVDE, e as receitas que ele lançou, continuam na conta como estavam.
+- Registos do TVDE que ainda estejam à espera na caixa de saída continuam a ser enviados e a aparecer lá.
+- A versão web, congelada, não mudou.
+
 ## 20/11/2026 (app nativa: fatura paga passa para a próxima)
 
 - Na lista de Cartões, quando a fatura do mês de hoje está paga por inteiro, a linha do cartão passa a mostrar a fatura do mês seguinte («Próxima fatura»), com o valor e o selo dela, em vez de ficar a zero.

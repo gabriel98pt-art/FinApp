@@ -148,7 +148,8 @@ describe("acessibilidade estática (componentes e ecrãs)", () => {
     expect(destaque).toMatch(/rotulo = "Quanto\?"/);
     expect(destaque).toMatch(/accessibilityLabel=\{rotulo\}/);
     const usos = todos.flatMap(({ f, codigo }) => elementos(f, codigo, "CampoTexto"));
-    expect(usos.length).toBeGreaterThan(20);
+    // Só prova que a procura encontra campos (baixou de 20 quando o TVDE saiu da nativa).
+    expect(usos.length).toBeGreaterThan(15);
     const sem = usos.filter((e) => !/\brotulo=/.test(e.etiqueta)).map(ondeEsta);
     expect(sem).toEqual([]);
   });

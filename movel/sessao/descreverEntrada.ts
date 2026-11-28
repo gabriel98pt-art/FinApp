@@ -14,6 +14,7 @@ const NOMES: Record<string, string> = {
   fundos: "Fundo",
   cfg: "Configuração",
   veiculo: "Veículo",
+  // O TVDE saiu da nativa, mas pacotes antigos na caixa de saída ainda se mostram com este nome.
   tvde: "TVDE",
 };
 

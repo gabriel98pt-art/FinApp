@@ -1,5 +1,5 @@
-// Gravar na nativa as definições gerais (P9a): Módulo TVDE, Modo discreto, Módulo Veículo, Tipo de
-// veículo, Moeda da conta e Início da semana. Cada uma é UM valor absoluto em `cfg/{chave}` pelo
+// Gravar na nativa as definições gerais (P9a): Modo discreto, Módulo Veículo, Tipo de veículo,
+// Moeda da conta e Início da semana. Cada uma é UM valor absoluto em `cfg/{chave}` pelo
 // `atualizarConfig` da web, sem mudanças, e vai pelo mesmo caminho do registo (`gravar`: caixa de
 // saída e limite de 2 s), SEM ponto de desfazer (o `atualizarConfig` não chama o
 // `snapshotHistorico`, como na web). Reenviar é idempotente. Nunca se grava a `cfg` inteira.
@@ -48,19 +48,6 @@ function alterar(
     if (mensagem !== "") (avisar ?? mostrarToast)(mensagem);
   };
   return gravar(uid, () => atualizarConfig(uid, mudanca), ok, aviso, MSG_ERRO_ALTERAR);
-}
-
-/** Liga ou desliga o Módulo TVDE: grava o contrário do que a store tem agora. */
-export function alternarModuloTvde(uid: string, avisar?: Avisar): Promise<ResultadoRegisto> {
-  const cfg = cfgAgora();
-  if (cfg === null) return semSincronizar();
-  const ligar = !cfg.showTvde;
-  return alterar(
-    uid,
-    { showTvde: ligar },
-    ligar ? "Módulo TVDE ligado" : "Módulo TVDE desligado",
-    avisar,
-  );
 }
 
 /** Liga ou desliga o Modo discreto (sem aviso de sucesso, como na web). */

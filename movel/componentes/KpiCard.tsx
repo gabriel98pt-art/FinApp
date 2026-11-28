@@ -33,7 +33,8 @@ export function corDoTom(tema: Tema, tom: TomKpi): string {
     verde: tema.verde,
     vermelho: tema.vermelho,
     amarelo: tema.amarelo,
-    tvde: tema.tvde,
+    // O tom do TVDE ainda existe no tipo partilhado (a web usa-o); a nativa já não o produz.
+    tvde: tema.texto,
   }[tom];
 }
 

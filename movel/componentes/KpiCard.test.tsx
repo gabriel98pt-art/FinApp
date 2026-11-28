@@ -12,7 +12,6 @@ describe("corDoTom", () => {
       expect(corDoTom(t, "verde")).toBe(t.verde);
       expect(corDoTom(t, "vermelho")).toBe(t.vermelho);
       expect(corDoTom(t, "amarelo")).toBe(t.amarelo);
-      expect(corDoTom(t, "tvde")).toBe(t.tvde);
     }
   });
 });

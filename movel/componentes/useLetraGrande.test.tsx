@@ -1,6 +1,5 @@
 import { Text } from "react-native";
 import { render, screen } from "@testing-library/react-native";
-import LinhaTabelaTvde from "../ecras/tvde/LinhaTabelaTvde";
 import ItemComMenu from "./ItemComMenu";
 import KpiCard from "./KpiCard";
 import {
@@ -56,22 +55,5 @@ describe("com letra muito grande o valor fica por baixo do nome", () => {
     expect(botao()).toHaveStyle({ flexDirection: "row", alignItems: "center" });
     await definirEscala(ESCALA_GRANDE);
     expect(botao()).toHaveStyle({ flexDirection: "column", alignItems: "flex-start" });
-  });
-
-  it("LinhaTabelaTvde: o valor principal fica ao lado do nome e passa para baixo dele", async () => {
-    const linha = {
-      id: "m1",
-      nome: "novembro 2026",
-      destacada: false,
-      colunas: [
-        { rotulo: "Lucro", valor: "€ 100,00", lido: "100 euros" },
-        { rotulo: "Líquido", valor: "€ 81,07", lido: "81 euros" },
-      ],
-    };
-    await render(<LinhaTabelaTvde linha={linha} fio={false} />);
-    const bloco = () => screen.getByLabelText(/novembro 2026/);
-    expect(bloco()).toHaveStyle({ flexDirection: "row", alignItems: "center" });
-    await definirEscala(ESCALA_GRANDE);
-    expect(bloco()).toHaveStyle({ flexDirection: "column", alignItems: "stretch" });
   });
 });

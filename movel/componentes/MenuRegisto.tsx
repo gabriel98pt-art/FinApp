@@ -27,7 +27,7 @@ const OPCOES: {
     categoria: "Receita",
     tipo: "receita",
     titulo: "Nova receita",
-    subtitulo: "Salário, TVDE ou outra entrada",
+    subtitulo: "Salário ou outra entrada",
     Icone: TrendingUp,
   },
   {

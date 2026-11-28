@@ -1,7 +1,7 @@
 // As Definições gerais SEM REDE de ponta a ponta (P9a): o serviço de configuração verdadeiro, o
 // `historicoStore` e a caixa de saída verdadeiros sobre um «disco» que sobrevive a fechar a app
 // (reimportar os módulos); só o banco é simulado, como uma árvore (um caminho com várias partes
-// escreve a folha certa, como o RTDB). Prova, em cada mudança (Módulo TVDE, Modo discreto, Módulo
+// escreve a folha certa, como o RTDB). Prova, em cada mudança (Modo discreto, Módulo
 // Veículo, Tipo de veículo, Moeda e Início da semana), que o pedido fica guardado no telemóvel como
 // UM pacote com UM valor, que nada chega a meio, que reabrir com rede grava uma só vez (sem
 // duplicar) e que as contas A e B não se misturam. `atualizarConfig` não faz ponto de desfazer
@@ -144,12 +144,6 @@ const OPERACOES: {
   depois: unknown;
 }[] = [
   {
-    nome: "ligar o Módulo TVDE",
-    pedir: () => definicoes.alternarModuloTvde("A"),
-    chave: "cfg/showTvde",
-    depois: true,
-  },
-  {
     nome: "ligar o Modo discreto",
     pedir: () => definicoes.alternarModoDiscreto("A"),
     chave: "cfg/modoDiscreto",
@@ -242,7 +236,7 @@ describe("o pedido pelo caminho verdadeiro da nativa", () => {
   it("sem rede o aviso chega passado o limite e o pacote fica guardado", async () => {
     banco.rede = false;
     const avisos: string[] = [];
-    await definicoes.alternarModuloTvde("A", (m) => avisos.push(m));
+    await definicoes.alternarModuloVeiculo("A", (m) => avisos.push(m));
     expect(avisos).toHaveLength(1);
     expect(filaDoDisco()).toHaveLength(1);
   }, 15000);
@@ -271,23 +265,23 @@ describe("o pedido pelo caminho verdadeiro da nativa", () => {
   it("a configuração por carregar não grava nem entra na caixa", async () => {
     banco.rede = false;
     cfgStore.useCfgStore.setState({ carregado: false });
-    expect(await definicoes.alternarModuloTvde("A")).toMatchObject({ estado: "invalido" });
+    expect(await definicoes.alternarModoDiscreto("A")).toMatchObject({ estado: "invalido" });
     expect(filaDoDisco()).toEqual([]);
   });
 });
 
 describe("duas mudanças seguidas sem rede entram por ordem e nunca se misturam", () => {
-  it("ligar e desligar o Módulo TVDE: o interruptor lê o eco local e acaba desligado", async () => {
+  it("ligar e desligar o Modo discreto: o interruptor lê o eco local e acaba desligado", async () => {
     banco.rede = false;
-    void definicoes.alternarModuloTvde("A");
+    void definicoes.alternarModoDiscreto("A");
     await assentar();
-    // O eco local: o módulo já aparece ligado.
-    cfgStore.useCfgStore.setState({ cfg: { ...CFG, showTvde: true } });
-    void definicoes.alternarModuloTvde("A");
+    // O eco local: o modo já aparece ligado.
+    cfgStore.useCfgStore.setState({ cfg: { ...CFG, modoDiscreto: true } });
+    void definicoes.alternarModoDiscreto("A");
     await assentar();
     expect(filaDoDisco().map((e) => e.patch)).toEqual([
-      { "cfg/showTvde": true },
-      { "cfg/showTvde": false },
+      { "cfg/modoDiscreto": true },
+      { "cfg/modoDiscreto": false },
     ]);
 
     banco.rede = true;
@@ -296,7 +290,7 @@ describe("duas mudanças seguidas sem rede entram por ordem e nunca se misturam"
     await outbox.reenviarPendentes("A");
     await outbox.reenviarPendentes("A");
     expect(banco.chamadas).toHaveLength(2);
-    expect(noServidor("cfg/showTvde")).toBe(false);
+    expect(noServidor("cfg/modoDiscreto")).toBe(false);
     expect(outbox.contarPendentes("A")).toBe(0);
   });
 

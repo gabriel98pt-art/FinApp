@@ -40,7 +40,7 @@ export default function Seletor({
   /** Desenho à esquerda de cada opção (o círculo da categoria, por exemplo). */
   renderIcone?: (valor: string, tamanho: number) => ReactNode;
   /** O que o gatilho diz enquanto não há escolha, SEM acrescentar à lista uma opção que a limpe
-   *  (o «Escolher conta…» do TVDE: a web não deixa voltar a não escolher). `rotuloVazio` manda. */
+   *  (um «Escolher conta…» que não deixa voltar a não escolher). `rotuloVazio` manda. */
   semEscolha?: string;
   /** Texto mostrado na folha quando não há nenhuma opção. */
   aviso?: string;

@@ -1,9 +1,8 @@
 // As abas da app (porte de `src/constants/abas.ts`, que usa componentes da web): o mesmo id, a
-// mesma ordem e os mesmos títulos. `abas.test.ts` confere-os com a web. Os nomes das rotas são os
-// ficheiros de `app/(conta)/(abas)/`.
+// mesma ordem e os mesmos títulos, menos o TVDE, que saiu da nativa (28/11/2026: tem app própria).
+// `abas.test.ts` confere-os com a web. Os nomes das rotas são os ficheiros de `app/(conta)/(abas)/`.
 import {
   Car,
-  CarTaxiFront,
   ClipboardList,
   CreditCard,
   House,
@@ -24,7 +23,6 @@ export type AbaId =
   | "cartoes"
   | "planejamento"
   | "analise"
-  | "tvde"
   | "definicoes";
 
 export type IconeAba = LucideIcon | ComponentType<{ size?: number; color?: string }>;
@@ -45,7 +43,6 @@ export const ABAS: AbaDef[] = [
   { id: "cartoes", rota: "cartoes", titulo: "Cartões", Icone: CreditCard },
   { id: "planejamento", rota: "planeamento", titulo: "Planear", Icone: ClipboardList },
   { id: "analise", rota: "analise", titulo: "Análise", Icone: IconeAnalise },
-  { id: "tvde", rota: "tvde", titulo: "TVDE", Icone: CarTaxiFront },
   { id: "definicoes", rota: "definicoes", titulo: "Definições", Icone: Settings },
 ];
 
@@ -65,15 +62,12 @@ export const ABAS_MENU_MAIS: AbaDef[] = [
   aba("planejamento"),
   aba("analise"),
   aba("veiculo"),
-  aba("tvde"),
   aba("definicoes"),
 ];
 
-/** Veículo e TVDE só aparecem com o módulo ligado (`cfg.showVeiculo`, `cfg.showTvde`). */
-export function abasDoMais(cfg: Pick<ConfigConta, "showVeiculo" | "showTvde">): AbaDef[] {
-  return ABAS_MENU_MAIS.filter(
-    (a) => (a.id !== "tvde" || cfg.showTvde) && (a.id !== "veiculo" || cfg.showVeiculo),
-  );
+/** O Veículo só aparece com o módulo ligado (`cfg.showVeiculo`). */
+export function abasDoMais(cfg: Pick<ConfigConta, "showVeiculo">): AbaDef[] {
+  return ABAS_MENU_MAIS.filter((a) => a.id !== "veiculo" || cfg.showVeiculo);
 }
 
 /** Ecrãs em que o seletor de mês aparece (`ROTAS_COM_MES` do Header da web). */
@@ -85,7 +79,6 @@ export const ROTAS_COM_MES: string[] = [
   "veiculo",
   "planeamento",
   "analise",
-  "tvde",
 ];
 
 /** Ecrãs em que o canto esquerdo é «Voltar» e não o perfil (`SUBPAGINAS` da web, mais a caixa de

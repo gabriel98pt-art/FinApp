@@ -23,7 +23,7 @@ import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import { estiloVidro, numeros } from "../componentes/base";
 import EstadoVazio from "../componentes/EstadoVazio";
 import Pagina from "../componentes/Pagina";
-import { usePedidoUnico } from "./tvde/usePedidoUnico";
+import { usePedidoUnico } from "../componentes/usePedidoUnico";
 import { descreverEntrada } from "../sessao/descreverEntrada";
 import { montarExportacaoCaixa } from "../sessao/exportarCaixa";
 import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";

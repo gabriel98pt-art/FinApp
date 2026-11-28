@@ -55,7 +55,6 @@ const nomes = [
   "planeamento",
   "analise",
   "veiculo",
-  "tvde",
   "definicoes",
 ];
 
@@ -80,7 +79,7 @@ describe("BarraAbas", () => {
   afterEach(() => jest.restoreAllMocks());
 
   beforeEach(() => {
-    useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showTvde: false, showVeiculo: true } });
+    useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showVeiculo: true } });
     usePedidoRegistoStore.setState({ pedido: null, recebidoEm: 0 });
     useToastStore.setState({ mensagem: "", visivel: false });
   });
@@ -134,12 +133,12 @@ describe("BarraAbas", () => {
         "Cartões",
       );
     } finally {
-      nomes.length = 9;
+      nomes.length = 8;
     }
   });
 
   it("com o Veículo desligado e a página aberta, a aba volta a Mais", async () => {
-    useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showTvde: false, showVeiculo: false } });
+    useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showVeiculo: false } });
     await montar("veiculo");
     expect(screen.getByHintText("Abre as outras abas")).toHaveProp("accessibilityLabel", "Mais");
   });
@@ -162,7 +161,8 @@ describe("BarraAbas", () => {
     expect(navigateToTab).toHaveBeenCalledWith("k-despesas");
   });
 
-  it("o Mais lista Cartões, Planear, Análise, Veículo e Definições (TVDE desligado)", async () => {
+  it("o Mais lista Cartões, Planear, Análise, Veículo e Definições (o TVDE saiu da nativa)", async () => {
+    useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showTvde: true, showVeiculo: true } });
     await montar("index");
     await fireEvent.press(screen.getByLabelText("Mais"));
     for (const t of ["Cartões", "Planear", "Análise", "Veículo", "Definições"]) {
@@ -171,11 +171,10 @@ describe("BarraAbas", () => {
     expect(screen.queryByLabelText("TVDE")).toBeNull();
   });
 
-  it("com o TVDE ligado e o Veículo desligado, o Mais troca um pelo outro", async () => {
-    useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showTvde: true, showVeiculo: false } });
+  it("com o Veículo desligado, o Mais não o mostra", async () => {
+    useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showVeiculo: false } });
     await montar("index");
     await fireEvent.press(screen.getByLabelText("Mais"));
-    expect(screen.getByLabelText("TVDE")).toBeTruthy();
     expect(screen.queryByLabelText("Veículo")).toBeNull();
   });
 
@@ -201,7 +200,7 @@ describe("BarraAbas", () => {
   });
 
   it("com o módulo Veículo desligado o menu só tem Despesa e Receita", async () => {
-    useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showTvde: false, showVeiculo: false } });
+    useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showVeiculo: false } });
     await montar("index");
     await fireEvent.press(screen.getByLabelText("Registo rápido"));
     expect(screen.getByLabelText("Nova despesa")).toBeTruthy();
@@ -407,7 +406,7 @@ describe("BarraAbas", () => {
     });
 
     it("com o Veículo desligado, carga e despesaVeiculo avisam e não abrem", async () => {
-      useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showTvde: false, showVeiculo: false } });
+      useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showVeiculo: false } });
       await montar("index");
       await chegaLink("finapp-dev://registo/carga?valor=20");
       expect(screen.queryByLabelText("Quanto?")).toBeNull();

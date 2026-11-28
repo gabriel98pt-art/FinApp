@@ -13,7 +13,7 @@ import { useLetraGrande } from "../../componentes/useLetraGrande";
 import { apagarContaNativa } from "../../registo/apagarConta";
 import { useCaixaDeSaida } from "../../sessao/useCaixaDeSaida";
 import { espaco, letra, useTema } from "../../tema";
-import { usePedidoUnico } from "../tvde/usePedidoUnico";
+import { usePedidoUnico } from "../../componentes/usePedidoUnico";
 import Texto from "../../componentes/Texto";
 import { adaptarAoIdioma } from "../../idioma/idioma";
 

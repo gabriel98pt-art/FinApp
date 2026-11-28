@@ -55,6 +55,9 @@ const ESPELHOS: Espelho[] = [
   espelho(useParcelasStore),
   espelho(useEventosStore),
   espelho(useFundosStore),
+  // O TVDE saiu da nativa (28/11/2026), mas o `syncService` partilhado continua a ler o nó `tvde`
+  // e o desfazer compara-o: o espelho fica para o MMKV se limpar ao trocar de conta e para o
+  // estado de carregado não mentir. Nada aqui o mostra nem o grava.
   espelho(useTvdeStore),
   espelho(useVeiculoStore),
 ];

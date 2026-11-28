@@ -2,7 +2,7 @@ import type { ResultadoRegisto } from "../../registo/registarLancamento";
 // Para a P13: `dizer` e `uidAtual` vivem em `acoesVeiculo` por história, mas servem a todo o registo
 // nativo; o nome do ficheiro engana. Mover para um módulo neutro é refactor, não se faz agora.
 import { dizer, uidAtual } from "../../registo/acoesVeiculo";
-import { usePedidoUnico } from "../tvde/usePedidoUnico";
+import { usePedidoUnico } from "../../componentes/usePedidoUnico";
 
 /** Uma alteração de Definições de cada vez POR CONTROLO: um segundo toque antes de o primeiro
  *  acabar não pede outra vez (`emCurso` desliga o controlo). Sem sessão diz-o; recusas e «guardado

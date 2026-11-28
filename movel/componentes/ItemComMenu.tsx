@@ -38,7 +38,7 @@ type Props = PropsComuns &
         extraTocavel?: never;
         aoEditar: () => void;
         aoExcluir: () => void;
-        /** Uma ação a mais no menu, ENTRE Editar e Apagar (ex.: «Registar receita» do TVDE). */
+        /** Uma ação a mais no menu, ENTRE Editar e Apagar (ex.: «Registar receita»). */
         acaoExtra?: AcaoItem;
       }
   );

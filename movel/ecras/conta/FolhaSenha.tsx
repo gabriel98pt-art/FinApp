@@ -14,7 +14,7 @@ import CampoTexto from "../../componentes/CampoTexto";
 import { useLetraGrande } from "../../componentes/useLetraGrande";
 import { trocarSenha } from "../../registo/registarConta";
 import { espaco, letra, useTema } from "../../tema";
-import { usePedidoUnico } from "../tvde/usePedidoUnico";
+import { usePedidoUnico } from "../../componentes/usePedidoUnico";
 import Texto from "../../componentes/Texto";
 
 export default function FolhaSenha({

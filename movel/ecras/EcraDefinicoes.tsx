@@ -1,7 +1,7 @@
 // Definições. P3: a porta da Caixa de saída (a quarentena tem de se ver FORA do modo de
-// desenvolvimento) e, na variante development, as ferramentas de prova. P9a: Geral (Módulo TVDE,
-// Modo discreto, Veículo), Aparência (Tema) e Registo (Moeda da conta, Início da semana). P9b: a
-// Cor do botão flutuante (Aparência), Personalização (Número em destaque) e Notificações, na ordem
+// desenvolvimento) e, na variante development, as ferramentas de prova. P9a: Geral (Modo discreto,
+// Veículo; o Módulo TVDE saiu a 28/11/2026), Aparência (Tema) e Registo (Moeda da conta, Início
+// da semana). P9b: a Cor do botão flutuante (Aparência), Personalização (Número em destaque) e Notificações, na ordem
 // da web. P9c: as Cores do aplicativo (Aparência, antes da cor do botão). P9e: as Categorias de
 // despesa e as Fontes de receita (Registo). P9f: Contas e cartões (Registo, entre as categorias e as
 // fontes, como na web). P9h: Backup (Dados, antes da Caixa de saída). O resto (conta) chega na P9i.
@@ -22,12 +22,7 @@ import LinhaInterruptor from "../componentes/LinhaInterruptor";
 import Pagina from "../componentes/Pagina";
 import Seletor from "../componentes/Seletor";
 import { irPara } from "../navegacao/irPara";
-import {
-  alternarModoDiscreto,
-  alternarModuloTvde,
-  mudarInicioSemana,
-  mudarMoeda,
-} from "../registo/registarDefinicoes";
+import { alternarModoDiscreto, mudarInicioSemana, mudarMoeda } from "../registo/registarDefinicoes";
 import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
 import { espaco, letra, useTema } from "../tema";
 import FolhaBackup from "./definicoes/FolhaBackup";
@@ -85,7 +80,6 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
   const [fontesAberto, setFontesAberto] = useState(false);
   const [backupAberto, setBackupAberto] = useState(false);
   // Um pedido de cada vez por controlo.
-  const tvde = useAlteracao();
   const discreto = useAlteracao();
   const moeda = useAlteracao();
   const semana = useAlteracao();
@@ -93,12 +87,6 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
   return (
     <Pagina titulo="Definições" style={{ paddingBottom: recuo }}>
       <SecaoDefinicoes titulo="Geral">
-        <LinhaInterruptor
-          titulo="Módulo TVDE"
-          ligado={cfg.showTvde}
-          desativado={tvde.emCurso}
-          aoAlternar={() => void tvde.alterar((uid) => alternarModuloTvde(uid))}
-        />
         <LinhaInterruptor
           titulo="Modo discreto"
           ligado={cfg.modoDiscreto}

@@ -2,7 +2,7 @@
 // Receitas, o «+» ao centro, Despesas e Mais, cada aba com o nome por baixo do ícone. A aba ativa
 // é uma pílula de 44 de altura que desliza (mola crítica, sem ressalto; com movimento reduzido
 // salta) entre os quatro destinos; a aba Mais mostra a página aberta que vem do menu; o «+» nunca é
-// destino. «Mais» abre uma folha com o resto das abas, menos Veículo e TVDE se o módulo estiver
+// destino. «Mais» abre uma folha com o resto das abas, menos o Veículo se o módulo estiver
 // desligado. O «+» abre o menu do registo (Despesa, Receita e, com o módulo ligado, Veículo) e depois a folha `RegistoRapido`.
 import { useRef, useState, type ComponentProps } from "react";
 import { StyleSheet, View } from "react-native";
