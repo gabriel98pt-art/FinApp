@@ -86,12 +86,26 @@ function nos(tipo: string): Record<string, unknown>[] {
   return achados;
 }
 
+/** Só na nativa (Gate 2): com menos meses que o período escolhido, o título das linhas e a média
+ *  dizem quantos meses têm registos em vez de «últimos N meses». */
+function textoDaNativa(caso: CasoAnalise, t: string): string {
+  if (caso.meses.length >= caso.periodo) return t;
+  return t
+    .replace(
+      /^Receitas e despesas · últimos (\d+) meses$/,
+      "Receitas e despesas · $1 meses com registos",
+    )
+    .replace(/^(Média dos \d+ m[eê]s(?:es)?):/, "$1 com registos:");
+}
+
 describe("Análise (nativa): os textos desenhados são os da conta fixa", () => {
   for (const caso of CASOS_ANALISE) {
     it(caso.nome, async () => {
       await desenhar(caso);
       // Cada lista tem de dar [] (o que falta ou o que sobra), para o erro dizer o texto.
-      const faltam = caso.textos.filter((t) => screen.queryAllByText(t).length === 0);
+      const faltam = caso.textos
+        .map((t) => textoDaNativa(caso, t))
+        .filter((t) => screen.queryAllByText(t).length === 0);
       const sobram = caso.ausentes.filter((t) => screen.queryAllByText(t).length > 0);
       // O anel, os gráficos e os chips dizem-se pelo `accessibilityLabel`.
       const semLeitura = caso.leituras.filter((l) => screen.queryAllByLabelText(l).length === 0);

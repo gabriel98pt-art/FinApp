@@ -28,6 +28,7 @@ import {
   apoioDasSemanas,
   fraseDaTaxa,
   notaDaMediaDaTaxa,
+  rotuloPct,
   subDaComparacao,
   subDoMaiorGasto,
   textoDoChip,
@@ -222,6 +223,9 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
   }
 
   const nMeses = a.meses.length;
+  // Conta com menos meses que o período escolhido: dizer quantos há de facto, em vez de
+  // «últimos 3 meses» com o seletor em 6 (Gate 2).
+  const curto = nMeses < periodo;
   const t = a.taxa;
   const apoioSemanas = apoioDasSemanas(a.semanas.media, inteiro);
   const textoSobreDestaque = { color: tema.sobreDegrade } as const;
@@ -252,7 +256,9 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
             />
             {t.media !== null && (
               <Texto style={{ ...textoSobreDestaque, fontSize: letra.rotulo }}>
-                {notaDaMediaDaTaxa(t.media, nMeses)}
+                {curto
+                  ? `Média dos ${nMeses} ${nMeses === 1 ? "mês" : "meses"} com registos: ${rotuloPct(t.media)}`
+                  : notaDaMediaDaTaxa(t.media, nMeses)}
               </Texto>
             )}
           </View>
@@ -260,7 +266,11 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
       </QuadroResumo>
 
       {nMeses >= 2 && (
-        <CartaoAnalise titulo={tituloDasLinhas(nMeses)}>
+        <CartaoAnalise
+          titulo={
+            curto ? `Receitas e despesas · ${nMeses} meses com registos` : tituloDasLinhas(nMeses)
+          }
+        >
           <GraficoLinhas meses={a.meses} formatar={lidoInteiro} />
         </CartaoAnalise>
       )}
