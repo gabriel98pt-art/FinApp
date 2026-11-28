@@ -1,4 +1,4 @@
-import { ChevronRight, Sparkles } from "lucide-react-native";
+import { ChevronRight, MessageCircleQuestion } from "lucide-react-native";
 import { alvo, letra, raio, useTema, peso, icones, espaco } from "../../tema";
 import Toque from "../../componentes/Toque";
 import Texto from "../../componentes/Texto";
@@ -23,7 +23,8 @@ export default function PerguntarAoCopiloto({ aoAbrir }: { aoAbrir: () => void }
         borderRadius: raio.pequeno,
       }}
     >
-      <Sparkles size={icones.medio} color={tema.destaqueTexto} />
+      {/* Pergunta, não brilho: o Copiloto responde a perguntas com contas sobre os teus dados. */}
+      <MessageCircleQuestion size={icones.medio} color={tema.destaqueTexto} />
       <Texto style={{ flex: 1, color: tema.texto, fontSize: letra.titulo, fontWeight: peso.leve }}>
         Perguntar ao Copiloto
       </Texto>
