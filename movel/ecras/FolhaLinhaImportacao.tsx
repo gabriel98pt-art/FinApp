@@ -32,7 +32,7 @@ import { numeros } from "../componentes/base";
 import BottomSheet from "../componentes/BottomSheet";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import Seletor from "../componentes/Seletor";
-import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
 import { ICONE_DECISAO } from "./iconesImportacao";
 import type { OpcoesImportacao } from "./opcoesImportacao";
 import { pendenciasNativas } from "./textosImportacao";
@@ -159,7 +159,7 @@ export default function FolhaLinhaImportacao({
               {dataLonga(l.data)}
             </Text>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-              <Icone size={14} color={tema.textoSuave} strokeWidth={2.5} />
+              <Icone size={icones.pequeno} color={tema.textoSuave} />
               <Texto
                 style={{ color: tema.textoSuave, fontSize: letra.corpo }}
                 accessibilityLabel={`${ROTULO_DECISAO[l.decisao]}, ${ROTULO_CONFIANCA[l.classificacao.confianca]}`}
@@ -191,7 +191,7 @@ export default function FolhaLinhaImportacao({
           >
             {l.duplicata.motivos.length > 0 ? (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <TriangleAlert size={14} color={tema.amarelo} strokeWidth={2.5} />
+                <TriangleAlert size={icones.pequeno} color={tema.amarelo} />
                 <Texto style={{ flex: 1, color: tema.amarelo, fontSize: letra.corpo }}>
                   {l.duplicata.motivos.join(", ")}
                 </Texto>

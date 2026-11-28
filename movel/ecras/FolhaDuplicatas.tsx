@@ -25,7 +25,7 @@ import { numeros } from "../componentes/base";
 import Botao from "../componentes/Botao";
 import BottomSheet from "../componentes/BottomSheet";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
-import { espaco, letra, raio, useTema } from "../tema";
+import { espaco, letra, raio, useTema, icones } from "../tema";
 import Texto from "../componentes/Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
 
@@ -103,7 +103,7 @@ export default function FolhaDuplicatas({
               {/* O porquê, por cima dos dois lados: diz onde olhar ao comparar. */}
               {l.duplicata.motivos.length > 0 ? (
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                  <TriangleAlert size={14} color={tema.amarelo} strokeWidth={2.5} />
+                  <TriangleAlert size={icones.pequeno} color={tema.amarelo} />
                   <Texto style={{ flex: 1, color: tema.amarelo, fontSize: letra.corpo }}>
                     {l.duplicata.motivos.join(", ")}
                   </Texto>

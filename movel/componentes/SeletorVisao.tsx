@@ -1,7 +1,7 @@
 import { Text, View } from "react-native";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { rotuloDaSemana, type Semana } from "@partilhado/utils/datas-e-semanas/semanas";
-import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
 import Segmentado from "./Segmentado";
 import Toque from "./Toque";
 
@@ -38,7 +38,11 @@ export function SeletorSemana({
         onPress={() => aoMudar(indice + sentido)}
         style={{ width: alvo, height: alvo, alignItems: "center", justifyContent: "center" }}
       >
-        <Icone size={18} color={tema.textoSuave} style={{ opacity: desligada ? 0.35 : 1 }} />
+        <Icone
+          size={icones.medio}
+          color={tema.textoSuave}
+          style={{ opacity: desligada ? 0.35 : 1 }}
+        />
       </Toque>
     );
   };

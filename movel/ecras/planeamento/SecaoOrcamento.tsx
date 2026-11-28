@@ -30,7 +30,7 @@ import CategoriaBolha from "../../componentes/CategoriaBolha";
 import QuadroResumo, { Kpis, NotaDoQuadro } from "../../componentes/QuadroResumo";
 import { useLetraGrande } from "../../componentes/useLetraGrande";
 import { excluirTeto } from "../../registo/acoesOrcamento";
-import { entrelinha, espaco, letra, raio, useTema, peso } from "../../tema";
+import { entrelinha, espaco, letra, raio, useTema, peso, icones } from "../../tema";
 import CartaoAnalise from "../analise/CartaoAnalise";
 import { formatadoresDaAnalise } from "../analise/formatadores";
 import FolhaTeto from "./FolhaTeto";
@@ -113,7 +113,7 @@ export default function SecaoOrcamento() {
             accessibilityLabel={adaptarAoIdioma("Definir teto")}
             aoTocar={() => setFolhaTeto({ aberta: true, categoria: null })}
           >
-            <Plus size={18} color={tema.texto} />
+            <Plus size={icones.medio} color={tema.texto} />
           </Botao>
         }
       >

@@ -223,6 +223,16 @@ export const peso = {
   extra: "800",
 } as const;
 
+/** Ícones Lucide: 3 tamanhos e um traço único (posto uma vez, no `LucideProvider` de `app/_layout.tsx`).
+ *  `mais` (24) é só o «+» da barra de abas. */
+export const icones = {
+  pequeno: 16,
+  medio: 18,
+  grande: 20,
+  mais: 24,
+  traco: 1.75,
+} as const;
+
 /** Raios `--r-*`. */
 export const raio = {
   cartao: 22,

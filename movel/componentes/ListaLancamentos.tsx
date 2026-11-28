@@ -5,7 +5,7 @@ import type { Cents, Currency, Id, IsoDate } from "@partilhado/types";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { agruparPorDia, rotuloDoDia } from "@partilhado/utils/lancamentos/agruparPorDia";
 import { total as somar } from "@partilhado/utils/lancamentos/calculos";
-import { espaco, letra, useTema, peso } from "../tema";
+import { espaco, letra, useTema, peso, icones } from "../tema";
 import { estiloVidro, numeros } from "./base";
 import Botao from "./Botao";
 import EstadoVazio from "./EstadoVazio";
@@ -241,7 +241,7 @@ export default function ListaLancamentos({
       accessibilityRole="alert"
       style={{ flexDirection: "row", alignItems: "center", gap: espaco.medio, paddingVertical: 8 }}
     >
-      <CloudOff size={15} color={tema.amarelo} />
+      <CloudOff size={icones.pequeno} color={tema.amarelo} />
       <Texto style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}>
         Não foi possível sincronizar. Os dados podem estar desatualizados.
       </Texto>
@@ -281,7 +281,7 @@ export default function ListaLancamentos({
               accessibilityLabel={adaptarAoIdioma("Registar")}
               aoTocar={aoAdicionar}
             >
-              <Plus size={18} color={tema.destaqueTexto} />
+              <Plus size={icones.medio} color={tema.destaqueTexto} />
             </Botao>
           )}
         </View>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { Alert, Pressable, ScrollView, View } from "react-native";
 import { Screen, ScreenStack, ScreenStackItem } from "react-native-screens";
 import { ArrowLeft } from "lucide-react-native";
-import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
 import { adaptarAoIdioma } from "../idioma/idioma";
 import { registarFolhaAberta } from "./folhasAbertas";
 import Texto from "./Texto";
@@ -132,7 +132,7 @@ export default function BottomSheet({
             borderRadius: alvo / 2,
           }}
         >
-          <ArrowLeft size={18} color={tema.textoSuave} />
+          <ArrowLeft size={icones.medio} color={tema.textoSuave} />
         </Pressable>
       ) : null}
     </View>

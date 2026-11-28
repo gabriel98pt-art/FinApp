@@ -47,7 +47,7 @@ import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import EstadoVazio from "../componentes/EstadoVazio";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import Pagina from "../componentes/Pagina";
-import { alvo, altura, espaco, letra, peso, raio, useTema, type Tema } from "../tema";
+import { alvo, altura, espaco, letra, peso, raio, useTema, type Tema, icones } from "../tema";
 import Segmentado from "../componentes/Segmentado";
 import { useLetraGrande } from "../componentes/useLetraGrande";
 import { irPara } from "../navegacao/irPara";
@@ -168,7 +168,7 @@ function LinhaDaLista({
           justifyContent: "center",
         }}
       >
-        <Icone size={16} color={tema.textoSuave} />
+        <Icone size={icones.pequeno} color={tema.textoSuave} />
       </View>
       {/* Com letra muito grande o nome e o valor não cabem lado a lado: o valor passa para baixo.
           É a mesma árvore nos dois casos; só muda o estilo do contentor. */}
@@ -487,7 +487,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
         // Como a web: «Importar» por baixo do título. Abre o ecrã de importar extrato (P6a).
         <View style={{ alignItems: "flex-start" }}>
           <Botao variante="neutro" tamanho="pequeno" aoTocar={() => irPara("importar")}>
-            <Upload size={15} color={tema.texto} />
+            <Upload size={icones.pequeno} color={tema.texto} />
             <Texto style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}>
               Importar
             </Texto>
@@ -517,9 +517,9 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
                   {escondidas ? "Mostrar" : "Esconder"}
                 </Texto>
                 {escondidas ? (
-                  <ChevronDown size={15} color={tema.texto} />
+                  <ChevronDown size={icones.pequeno} color={tema.texto} />
                 ) : (
-                  <ChevronUp size={15} color={tema.texto} />
+                  <ChevronUp size={icones.pequeno} color={tema.texto} />
                 )}
               </Botao>
             </CabecalhoSecao>
@@ -731,7 +731,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
                           desativado={emCurso}
                           aoTocar={() => aoApagarPagamento(aberta, p)}
                         >
-                          <X size={15} color={tema.vermelho} />
+                          <X size={icones.pequeno} color={tema.vermelho} />
                         </Botao>
                       </View>
                     ))}

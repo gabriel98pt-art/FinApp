@@ -6,7 +6,7 @@ import type { TipoVencimento, Vencimento } from "@partilhado/utils/cartoes-e-par
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { numeros } from "../../componentes/base";
 import { VALOR_DISCRETO } from "../../componentes/KpiCard";
-import { espaco, letra, raio, useTema, peso } from "../../tema";
+import { espaco, letra, raio, useTema, peso, icones } from "../../tema";
 import SecaoInicio, { FioDeLinha } from "./SecaoInicio";
 import Texto from "../../componentes/Texto";
 
@@ -82,7 +82,7 @@ export default function APagarEsteMes({
                   justifyContent: "center",
                 }}
               >
-                <Icone size={17} strokeWidth={1.75} color={tema.textoSuave} />
+                <Icone size={icones.medio} color={tema.textoSuave} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text

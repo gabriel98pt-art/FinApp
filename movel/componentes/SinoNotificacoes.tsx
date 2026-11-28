@@ -8,7 +8,7 @@ import { useNotificacoes } from "@partilhado/hooks/useNotificacoes";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import type { Notificacao, TipoNotificacao } from "@partilhado/utils/dados/notificacoes";
-import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
 import { numeros } from "./base";
 import BottomSheet from "./BottomSheet";
 import EstadoVazio from "./EstadoVazio";
@@ -52,7 +52,7 @@ export default function SinoNotificacoes({ irPara }: { irPara: (rota: string) =>
         style={{ width: alvo, height: alvo, alignItems: "center", justifyContent: "center" }}
       >
         <View>
-          <Bell size={20} strokeWidth={1.75} color={tema.textoSuave} />
+          <Bell size={icones.grande} color={tema.textoSuave} />
           {n > 0 && (
             <View
               accessibilityElementsHidden
@@ -148,7 +148,7 @@ export default function SinoNotificacoes({ irPara }: { irPara: (rota: string) =>
                       justifyContent: "center",
                     }}
                   >
-                    <Icone size={16} color={tema.vermelho} />
+                    <Icone size={icones.pequeno} color={tema.vermelho} />
                   </View>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text

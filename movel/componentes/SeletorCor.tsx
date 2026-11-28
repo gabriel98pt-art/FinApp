@@ -2,7 +2,7 @@ import { View } from "react-native";
 import { Check } from "lucide-react-native";
 import { CONTRASTE_MINIMO_COR_APP, CORES_GRELHA } from "@partilhado/utils/dados/montarDefinicoes";
 import { corDoIconeSobre, razaoContraste } from "@partilhado/utils/interface/categoriaVisual";
-import { useTema } from "../tema";
+import { useTema, icones } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
 import { nomeDaCor } from "./nomesAcessiveis";
@@ -112,12 +112,7 @@ export default function SeletorCor({
                     }}
                   >
                     {ativa && (
-                      <Check
-                        testID="cor-marca"
-                        size={16}
-                        strokeWidth={3}
-                        color={corDoIconeSobre(c)}
-                      />
+                      <Check testID="cor-marca" size={icones.pequeno} color={corDoIconeSobre(c)} />
                     )}
                   </View>
                   {emUso && (

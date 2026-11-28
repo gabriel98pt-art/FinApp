@@ -22,7 +22,7 @@ import {
 } from "../navegacao/abas";
 import type { PedidoRegisto } from "../navegacao/linkRegisto";
 import { useAbrirRegistoPorLink } from "../navegacao/useAbrirRegistoPorLink";
-import { alvo, espaco, letra, mola, raio, useTema, peso } from "../tema";
+import { alvo, espaco, letra, mola, raio, useTema, peso, icones } from "../tema";
 import { comOpacidade, useReduzirMovimento } from "./base";
 import BottomSheet from "./BottomSheet";
 import CartaoDoPagamento from "./CartaoDoPagamento";
@@ -148,7 +148,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
     const cor = selecionado ? tema.sobreAbaAtiva : tema.textoSuave;
     return (
       <>
-        <Icone size={20} color={cor} />
+        <Icone size={icones.grande} color={cor} />
         <Texto
           numberOfLines={1}
           adjustsFontSizeToFit
@@ -216,7 +216,10 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
                   { backgroundColor: selecionado ? tema.superficie2 : "transparent" },
                 ]}
               >
-                <a.Icone size={18} color={selecionado ? tema.destaqueTexto : tema.texto} />
+                <a.Icone
+                  size={icones.medio}
+                  color={selecionado ? tema.destaqueTexto : tema.texto}
+                />
                 <Texto
                   style={{
                     color: selecionado ? tema.destaqueTexto : tema.texto,
@@ -351,7 +354,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
               },
             ]}
           >
-            <Plus size={24} strokeWidth={2.5} color={tema.sobreDestaque} />
+            <Plus size={icones.mais} color={tema.sobreDestaque} />
           </Toque>
           {NAV_DIREITA.map(item)}
           <Toque

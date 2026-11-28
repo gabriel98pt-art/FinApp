@@ -14,7 +14,7 @@ import Botao from "../componentes/Botao";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import { MSG_SEM_SESSAO } from "../registo/registarLancamento";
 import { apagarServico, registarServico } from "../registo/registarParcelas";
-import { alvo, espaco, letra, peso, raio, useTema } from "../tema";
+import { alvo, espaco, letra, peso, raio, useTema, icones } from "../tema";
 import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
 import { adaptarAoIdioma, fraseComDado } from "../idioma/idioma";
@@ -99,7 +99,7 @@ export default function ServicosDePrestacoes() {
                   justifyContent: "center",
                 }}
               >
-                <X size={16} color={tema.textoSuave} />
+                <X size={icones.pequeno} color={tema.textoSuave} />
               </Toque>
             </View>
           ))}

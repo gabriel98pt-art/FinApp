@@ -1,6 +1,6 @@
 import { Switch, View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
-import { altura, espaco, letra, raio, useTema, peso } from "../tema";
+import { altura, espaco, letra, raio, useTema, peso, icones } from "../tema";
 import { vibrarSelecao } from "./vibrar";
 import Toque from "./Toque";
 import Texto from "./Texto";
@@ -62,7 +62,7 @@ export default function LinhaInterruptor({
             justifyContent: "center",
           }}
         >
-          <Icone size={17} strokeWidth={1.75} color={tema.textoSuave} />
+          <Icone size={icones.medio} color={tema.textoSuave} />
         </View>
       ) : null}
       <Texto style={{ flex: 1, color: tema.texto, fontSize: letra.titulo, fontWeight: peso.leve }}>

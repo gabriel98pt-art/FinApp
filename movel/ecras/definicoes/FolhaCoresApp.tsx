@@ -25,6 +25,7 @@ import {
   temaBase,
   useModoTema,
   useTema,
+  icones,
 } from "../../tema";
 import { useAlteracao } from "./useAlteracao";
 import Texto from "../../componentes/Texto";
@@ -175,7 +176,7 @@ export default function FolhaCoresApp({
                 accessibilityLabel={`Cor de ${ROTULO_TOKEN[token]}`}
                 aoTocar={() => setEditando(token)}
               >
-                <Palette size={16} color={tema.texto} />
+                <Palette size={icones.pequeno} color={tema.texto} />
               </Botao>
             </View>
           ))}

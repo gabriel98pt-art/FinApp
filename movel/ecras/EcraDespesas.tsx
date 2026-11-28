@@ -34,7 +34,7 @@ import { parcelasCobradasComoLinhas } from "./parcelasCobradas";
 import SeletorOrdem from "../componentes/SeletorOrdem";
 import { AlternadorVisao, SeletorSemana, type Visao } from "../componentes/SeletorVisao";
 import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
-import { espaco, letra, raio, useTema, peso } from "../tema";
+import { espaco, letra, raio, useTema, peso, icones } from "../tema";
 import CabecalhoSecao from "./CabecalhoSecao";
 import { kpiContraMesAnterior, kpiMedia } from "./textosKpi";
 import Texto from "../componentes/Texto";
@@ -299,7 +299,7 @@ export default function EcraDespesas({
                         >
                           {detalhe}
                         </Text>
-                        {f.autoDebit && <RotateCw size={12} color={tema.textoSuave} />}
+                        {f.autoDebit && <RotateCw size={icones.pequeno} color={tema.textoSuave} />}
                       </View>
                     </View>
                     <Text

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { ChevronRight, type LucideIcon } from "lucide-react-native";
-import { altura, espaco, letra, raio, useTema, peso } from "../tema";
+import { altura, espaco, letra, raio, useTema, peso, icones } from "../tema";
 import { useIdioma } from "../idioma/idioma";
 import Texto from "./Texto";
 import { useLetraGrande } from "./useLetraGrande";
@@ -50,7 +50,7 @@ export default function LinhaDefinicao({
             justifyContent: "center",
           }}
         >
-          <Icone size={17} strokeWidth={1.75} color={tema.textoSuave} />
+          <Icone size={icones.medio} color={tema.textoSuave} />
         </View>
       ) : null}
       <View style={{ flex: 1, flexShrink: 1 }}>
@@ -83,7 +83,7 @@ export default function LinhaDefinicao({
         </Texto>
       ) : null}
       {controlo}
-      {aoTocar ? <ChevronRight size={15} strokeWidth={2} color={tema.textoSuave} /> : null}
+      {aoTocar ? <ChevronRight size={icones.pequeno} color={tema.textoSuave} /> : null}
     </>
   );
   const estilo = {

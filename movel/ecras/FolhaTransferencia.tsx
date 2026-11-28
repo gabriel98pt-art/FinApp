@@ -28,7 +28,7 @@ import Seletor from "../componentes/Seletor";
 import SeletorData from "../componentes/SeletorData";
 import { MSG_SEM_SESSAO } from "../registo/registarLancamento";
 import { editarTransferencia, registarTransferencia } from "../registo/registarTransferencias";
-import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
 import Texto from "../componentes/Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
 
@@ -191,7 +191,7 @@ export default function FolhaTransferencia({
     >
       {guardadoNoTelemovel ? (
         <View style={{ gap: espaco.margem, paddingVertical: espaco.secao, alignItems: "center" }}>
-          <CloudUpload size={32} color={tema.destaqueTexto} />
+          <CloudUpload size={icones.grande} color={tema.destaqueTexto} />
           <Texto
             accessibilityRole="alert"
             style={{

@@ -31,7 +31,7 @@ import Segmentado from "../componentes/Segmentado";
 import Seletor from "../componentes/Seletor";
 import SeletorCategoria from "../componentes/SeletorCategoria";
 import SeletorMes from "../componentes/SeletorMes";
-import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
 import Texto from "../componentes/Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
 
@@ -197,7 +197,7 @@ export default function FolhaEditarParcela({
     >
       {guardadoNoTelemovel ? (
         <View style={{ gap: espaco.margem, paddingVertical: espaco.secao, alignItems: "center" }}>
-          <CloudUpload size={32} color={tema.destaqueTexto} />
+          <CloudUpload size={icones.grande} color={tema.destaqueTexto} />
           <Texto
             accessibilityRole="alert"
             style={{

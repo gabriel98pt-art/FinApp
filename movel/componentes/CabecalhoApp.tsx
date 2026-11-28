@@ -7,7 +7,7 @@ import { ChevronLeft } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
 import { ROTAS_COM_MES, ROTAS_SUBPAGINA } from "../navegacao/abas";
-import { alvo, espaco, letra, useTema, peso } from "../tema";
+import { alvo, espaco, letra, useTema, peso, icones } from "../tema";
 import BotaoPerfil from "./BotaoPerfil";
 import SeletorMes from "./SeletorMes";
 import SinoNotificacoes from "./SinoNotificacoes";
@@ -55,7 +55,7 @@ export default function CabecalhoApp({
             onPress={aoVoltar}
             style={{ minHeight: alvo, flexDirection: "row", alignItems: "center", marginLeft: -8 }}
           >
-            <ChevronLeft size={22} color={tema.destaqueTexto} />
+            <ChevronLeft size={icones.grande} color={tema.destaqueTexto} />
             <Texto
               // O cabeçalho tem altura fixa: a letra não cresce sem limite (senão o «Voltar» corta).
               maxFontSizeMultiplier={ESCALA_MAXIMA_CROMO}

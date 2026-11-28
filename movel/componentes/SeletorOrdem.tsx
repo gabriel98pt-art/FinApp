@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { ArrowUpDown, Check } from "lucide-react-native";
 import { ORDENS, ROTULOS_ORDEM, type Ordem } from "@partilhado/utils/lancamentos/ordem";
-import { letra, raio, useTema, peso } from "../tema";
+import { letra, raio, useTema, peso, icones } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
 import Toque from "./Toque";
@@ -28,7 +28,7 @@ export default function SeletorOrdem({
         accessibilityLabel={`Ordenar por, atual: ${ROTULOS_ORDEM[valor]}`}
         aoTocar={() => setAberta(true)}
       >
-        <ArrowUpDown size={18} color={tema.texto} />
+        <ArrowUpDown size={icones.medio} color={tema.texto} />
       </Botao>
       <BottomSheet
         tituloFixo
@@ -69,7 +69,7 @@ export default function SeletorOrdem({
                 >
                   {ROTULOS_ORDEM[o]}
                 </Texto>
-                {ativa && <Check size={16} color={tema.destaqueTexto} />}
+                {ativa && <Check size={icones.pequeno} color={tema.destaqueTexto} />}
               </Toque>
             );
           })}

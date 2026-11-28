@@ -8,7 +8,7 @@ import {
   type Vazio,
 } from "@partilhado/utils/tvde-e-veiculo/textosVeiculo";
 import Botao from "../../componentes/Botao";
-import { espaco, useTema } from "../../tema";
+import { espaco, useTema, icones } from "../../tema";
 import CabecalhoSecao from "../CabecalhoSecao";
 import ListaVeiculo, { type AcoesDaLista } from "./ListaVeiculo";
 import { adaptarAoIdioma } from "../../idioma/idioma";
@@ -34,7 +34,7 @@ export default function SecaoDespesasVeiculo({
           accessibilityLabel={adaptarAoIdioma("Registar despesa")}
           aoTocar={aoNovo}
         >
-          <Plus size={18} color={tema.texto} />
+          <Plus size={icones.medio} color={tema.texto} />
         </Botao>
       </CabecalhoSecao>
       <ListaVeiculo {...props} Icone={Wrench} />

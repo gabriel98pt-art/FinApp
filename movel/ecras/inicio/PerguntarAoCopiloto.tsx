@@ -1,5 +1,5 @@
 import { ChevronRight, Sparkles } from "lucide-react-native";
-import { alvo, letra, raio, useTema, peso } from "../../tema";
+import { alvo, letra, raio, useTema, peso, icones } from "../../tema";
 import Toque from "../../componentes/Toque";
 import Texto from "../../componentes/Texto";
 import { adaptarAoIdioma } from "../../idioma/idioma";
@@ -23,11 +23,11 @@ export default function PerguntarAoCopiloto({ aoAbrir }: { aoAbrir: () => void }
         borderRadius: raio.pequeno,
       }}
     >
-      <Sparkles size={18} strokeWidth={1.75} color={tema.destaqueTexto} />
+      <Sparkles size={icones.medio} color={tema.destaqueTexto} />
       <Texto style={{ flex: 1, color: tema.texto, fontSize: letra.titulo, fontWeight: peso.leve }}>
         Perguntar ao Copiloto
       </Texto>
-      <ChevronRight size={15} strokeWidth={2} color={tema.textoSuave} />
+      <ChevronRight size={icones.pequeno} color={tema.textoSuave} />
     </Toque>
   );
 }

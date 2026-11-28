@@ -11,7 +11,7 @@ import {
   type Vazio,
 } from "@partilhado/utils/tvde-e-veiculo/textosVeiculo";
 import Botao from "../../componentes/Botao";
-import { espaco, useTema } from "../../tema";
+import { espaco, useTema, icones } from "../../tema";
 import CabecalhoSecao from "../CabecalhoSecao";
 import ListaVeiculo, { type AcoesDaLista } from "./ListaVeiculo";
 import { adaptarAoIdioma } from "../../idioma/idioma";
@@ -37,7 +37,7 @@ export default function SecaoFixasVeiculo({
           accessibilityLabel={adaptarAoIdioma("Registar despesa fixa")}
           aoTocar={aoNovo}
         >
-          <Plus size={18} color={tema.texto} />
+          <Plus size={icones.medio} color={tema.texto} />
         </Botao>
       </CabecalhoSecao>
       {/* Mesmo ícone das fixas gerais em Despesas: é o mesmo conceito. */}

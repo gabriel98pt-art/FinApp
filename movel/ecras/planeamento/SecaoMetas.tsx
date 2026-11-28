@@ -44,7 +44,7 @@ import Botao from "../../componentes/Botao";
 import { Kpis } from "../../componentes/QuadroResumo";
 import { excluirFundo } from "../../registo/acoesFundos";
 import { useContribuicaoEmCurso } from "../../registo/registarFundos";
-import { espaco, letra, raio, useTema, peso } from "../../tema";
+import { espaco, letra, raio, useTema, peso, icones } from "../../tema";
 import FolhaContribuir from "./FolhaContribuir";
 import FolhaFundo from "./FolhaFundo";
 import ResumoAnual from "./ResumoAnual";
@@ -211,7 +211,7 @@ export default function SecaoMetas() {
             {selo.icone && (
               <View testID={`icone-${selo.icone}`}>
                 {createElement(selo.icone === "atingido" ? Check : XCircle, {
-                  size: 13,
+                  size: icones.pequeno,
                   color: selo.ok ? tema.verde : tema.vermelho,
                 })}
               </View>
@@ -277,7 +277,7 @@ export default function SecaoMetas() {
             accessibilityLabel={adaptarAoIdioma("Registar fundo")}
             aoTocar={() => setFolhaFundo(true)}
           >
-            <Plus size={18} color={tema.texto} />
+            <Plus size={icones.medio} color={tema.texto} />
           </Botao>
         </View>
         {fundosErro && fundos.length > 0 && <AvisoDados />}
@@ -323,7 +323,7 @@ export default function SecaoMetas() {
                     accessibilityLabel={adaptarAoIdioma("Apagar fundo")}
                     aoTocar={() => void excluirFundo(f.id, f.nome)}
                   >
-                    <X size={16} color={tema.vermelho} />
+                    <X size={icones.pequeno} color={tema.vermelho} />
                   </Botao>
                 </View>
                 <Barra pct={p.pct} />

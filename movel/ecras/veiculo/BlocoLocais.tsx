@@ -8,7 +8,7 @@ import { Text, View } from "react-native";
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react-native";
 import Botao from "../../componentes/Botao";
 import MenuAcoesItem from "../../componentes/MenuAcoesItem";
-import { alvo, espaco, letra, raio, useTema, peso } from "../../tema";
+import { alvo, espaco, letra, raio, useTema, peso, icones } from "../../tema";
 import CampoTexto from "../../componentes/CampoTexto";
 import Toque from "../../componentes/Toque";
 import Texto from "../../componentes/Texto";
@@ -46,7 +46,7 @@ function PilulaLocal({
         }}
       >
         <Text style={{ color: tema.texto, fontSize: letra.corpo }}>{nome}</Text>
-        <MoreHorizontal size={16} color={tema.textoSuave} />
+        <MoreHorizontal size={icones.pequeno} color={tema.textoSuave} />
       </Toque>
       <MenuAcoesItem
         aberta={menuAberto}

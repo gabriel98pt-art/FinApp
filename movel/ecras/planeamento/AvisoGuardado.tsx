@@ -2,7 +2,7 @@ import { View } from "react-native";
 import { CloudUpload } from "lucide-react-native";
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import Botao from "../../componentes/Botao";
-import { espaco, letra, useTema, peso } from "../../tema";
+import { espaco, letra, useTema, peso, icones } from "../../tema";
 import Texto from "../../componentes/Texto";
 
 /** O que a folha mostra quando a gravação passou os 2 s sem rede: ficou guardado no telemóvel e
@@ -11,7 +11,7 @@ export default function AvisoGuardado({ aoConcluir }: { aoConcluir: () => void }
   const tema = useTema();
   return (
     <View style={{ gap: espaco.margem, paddingVertical: espaco.secao, alignItems: "center" }}>
-      <CloudUpload size={32} color={tema.destaqueTexto} />
+      <CloudUpload size={icones.grande} color={tema.destaqueTexto} />
       <Texto
         accessibilityRole="alert"
         style={{

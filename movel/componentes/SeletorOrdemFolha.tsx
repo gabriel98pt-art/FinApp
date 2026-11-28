@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { ArrowDown, ArrowUp, ArrowUpDown, Check } from "lucide-react-native";
 import type { LinhaOrdem } from "@partilhado/utils/lancamentos/ordem";
-import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
 import Toque from "./Toque";
@@ -66,7 +66,7 @@ export default function SeletorOrdemFolha<T extends string>({
         accessibilityLabel={`Ordenar por, atual: ${rotuloDaOrdem(linhas, valor)}`}
         aoTocar={() => setAberta(true)}
       >
-        <ArrowUpDown size={18} color={tema.texto} />
+        <ArrowUpDown size={icones.medio} color={tema.texto} />
       </Botao>
       <BottomSheet
         tituloFixo
@@ -89,7 +89,7 @@ export default function SeletorOrdemFolha<T extends string>({
                   style={estiloLinha(ativa)}
                 >
                   <Texto style={estiloTexto(ativa)}>{linha.rotulo}</Texto>
-                  {ativa && <Check size={16} color={tema.destaqueTexto} />}
+                  {ativa && <Check size={icones.pequeno} color={tema.destaqueTexto} />}
                 </Toque>
               );
             }
@@ -114,8 +114,11 @@ export default function SeletorOrdemFolha<T extends string>({
               >
                 <Texto style={estiloTexto(ativa)}>{linha.rotulo}</Texto>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.medio }}>
-                  <Seta size={16} color={ativa ? tema.destaqueTexto : tema.textoSuave} />
-                  {ativa && <Check size={16} color={tema.destaqueTexto} />}
+                  <Seta
+                    size={icones.pequeno}
+                    color={ativa ? tema.destaqueTexto : tema.textoSuave}
+                  />
+                  {ativa && <Check size={icones.pequeno} color={tema.destaqueTexto} />}
                 </View>
               </Toque>
             );

@@ -12,7 +12,7 @@ import {
   somarDias,
   somarMeses,
 } from "@partilhado/utils/lancamentos/calculos";
-import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
 import BottomSheet from "./BottomSheet";
 import { useLetraGrande } from "./useLetraGrande";
 import Toque from "./Toque";
@@ -88,7 +88,9 @@ export default function SeletorData({
           backgroundColor: ativo ? tema.botao : "transparent",
         }}
       >
-        {icone && <CalendarDays size={18} color={ativo ? tema.sobreBotao : tema.textoSuave} />}
+        {icone && (
+          <CalendarDays size={icones.medio} color={ativo ? tema.sobreBotao : tema.textoSuave} />
+        )}
         <Texto
           numberOfLines={letraGrande ? undefined : 1}
           style={{
@@ -266,7 +268,7 @@ function SetaMes({
         backgroundColor: tema.superficie2,
       }}
     >
-      <Seta size={18} color={tema.texto} />
+      <Seta size={icones.medio} color={tema.texto} />
     </Toque>
   );
 }

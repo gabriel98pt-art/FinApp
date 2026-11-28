@@ -31,7 +31,7 @@ import {
   registarContaComAviso,
 } from "../../registo/acoesContas";
 import { renomearConta, type CampoDiaFatura } from "../../registo/registarContas";
-import { alvo, espaco, letra, raio, useTema } from "../../tema";
+import { alvo, espaco, letra, raio, useTema, icones } from "../../tema";
 import FolhaRegistarMetodo, { OPCOES_TIPO_CONTA } from "./FolhaRegistarMetodo";
 import Toque from "../../componentes/Toque";
 import Texto from "../../componentes/Texto";
@@ -148,7 +148,7 @@ function LinhaConta({
             {credito ? "crédito" : "débito"}
           </Texto>
         </View>
-        <MoreHorizontal size={16} color={tema.textoSuave} />
+        <MoreHorizontal size={icones.pequeno} color={tema.textoSuave} />
       </Toque>
       {/* Só o cartão de crédito tem fatura. */}
       {credito ? (

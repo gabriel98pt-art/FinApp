@@ -29,7 +29,7 @@ import {
   renomearItem,
   type ListaItens,
 } from "../../registo/registarCategorias";
-import { alvo, espaco, letra, raio, useTema } from "../../tema";
+import { alvo, espaco, letra, raio, useTema, icones } from "../../tema";
 import { useAlteracao } from "./useAlteracao";
 import Toque from "../../componentes/Toque";
 import { adaptarAoIdioma } from "../../idioma/idioma";
@@ -82,7 +82,7 @@ function LinhaItem({
       >
         <CategoriaBolha categoria={nome} />
         <Text style={{ flex: 1, color: tema.texto, fontSize: letra.titulo }}>{nome}</Text>
-        <MoreHorizontal size={16} color={tema.textoSuave} />
+        <MoreHorizontal size={icones.pequeno} color={tema.textoSuave} />
       </Toque>
       <MenuAcoesItem
         aberta={menuAberto}

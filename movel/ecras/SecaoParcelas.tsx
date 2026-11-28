@@ -52,7 +52,7 @@ import {
   pagarMes,
   pagarTudo,
 } from "../registo/registarParcelas";
-import { altura, espaco, letra, peso, useTema } from "../tema";
+import { altura, espaco, letra, peso, useTema, icones } from "../tema";
 import AcoesDaParcelaBotoes from "./AcoesDaParcela";
 import CabecalhoSecao from "./CabecalhoSecao";
 import FolhaEditarParcela from "./FolhaEditarParcela";
@@ -356,7 +356,7 @@ export default function SecaoParcelas() {
       {quadro.liquidadas.length > 0 && (
         <View style={{ alignItems: "flex-start" }}>
           <Botao variante="neutro" tamanho="pequeno" aoTocar={() => setLiquidadasAbertas(true)}>
-            <History size={15} color={tema.texto} />
+            <History size={icones.pequeno} color={tema.texto} />
             <Texto style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}>
               {`Liquidadas (${quadro.liquidadas.length})`}
             </Texto>

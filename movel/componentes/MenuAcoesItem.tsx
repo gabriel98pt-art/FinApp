@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
-import { espaco, letra, raio, useTema, peso } from "../tema";
+import { espaco, letra, raio, useTema, peso, icones } from "../tema";
 import BottomSheet from "./BottomSheet";
 import Toque from "./Toque";
 import Texto from "./Texto";
@@ -69,7 +69,7 @@ export default function MenuAcoesItem({
                 borderRadius: raio.pequeno,
               }}
             >
-              <acao.Icone size={17} color={cor} />
+              <acao.Icone size={icones.medio} color={cor} />
               <Texto style={{ color: cor, fontSize: letra.corpo, fontWeight: peso.medio }}>
                 {acao.rotulo}
               </Texto>

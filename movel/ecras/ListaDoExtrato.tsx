@@ -18,7 +18,7 @@ import type { Currency, LinhaAnalisada } from "@partilhado/types";
 import { estiloVidro } from "../componentes/base";
 import Botao from "../componentes/Botao";
 import { ITENS_POR_PAGINA, itensVisiveis } from "../componentes/ListaLancamentos";
-import { alvo, espaco, letra, useTema, peso } from "../tema";
+import { alvo, espaco, letra, useTema, peso, icones } from "../tema";
 import LinhaDoExtrato from "./LinhaDoExtrato";
 import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
@@ -93,7 +93,7 @@ export default function ListaDoExtrato({
                 gap: espaco.medio,
               }}
             >
-              <Seta size={16} color={tema.textoSuave} />
+              <Seta size={icones.pequeno} color={tema.textoSuave} />
               <Texto style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio }}>
                 {g.rotulo}
               </Texto>

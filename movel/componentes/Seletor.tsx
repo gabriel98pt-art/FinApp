@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { Check, ChevronDown } from "lucide-react-native";
-import { espaco, letra, raio, useTema, peso } from "../tema";
+import { espaco, letra, raio, useTema, peso, icones } from "../tema";
 import { useIdioma } from "../idioma/idioma";
 import BottomSheet from "./BottomSheet";
 import Texto from "./Texto";
@@ -97,7 +97,7 @@ export default function Seletor({
         >
           {nome}
         </Texto>
-        {ativa && <Check size={16} color={tema.destaqueTexto} />}
+        {ativa && <Check size={icones.pequeno} color={tema.destaqueTexto} />}
       </Toque>
     );
   }
@@ -168,7 +168,7 @@ export default function Seletor({
             {textoVazio ?? "Escolher…"}
           </Texto>
         )}
-        <ChevronDown size={16} color={tema.textoSuave} />
+        <ChevronDown size={icones.pequeno} color={tema.textoSuave} />
       </Toque>
 
       <BottomSheet

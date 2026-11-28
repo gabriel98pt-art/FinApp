@@ -5,7 +5,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { partirValor } from "@partilhado/utils/dinheiro/partirValor";
 import { chaveEmDestaque } from "@partilhado/utils/planeamento/kpis";
-import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
 import { estiloVidro, numeros } from "./base";
 import { EsqueletoBloco, EsqueletoRegiao } from "./Esqueleto";
 import KpiCard, { corDoTom, VALOR_DISCRETO, type PropsKpi } from "./KpiCard";
@@ -322,9 +322,9 @@ export function Kpis({
                 {detalheAberto ? "Esconder detalhe" : "Ver detalhe"}
               </Texto>
               {detalheAberto ? (
-                <ChevronUp size={16} color={tema.destaqueTexto} />
+                <ChevronUp size={icones.pequeno} color={tema.destaqueTexto} />
               ) : (
-                <ChevronDown size={16} color={tema.destaqueTexto} />
+                <ChevronDown size={icones.pequeno} color={tema.destaqueTexto} />
               )}
             </Toque>
           )}

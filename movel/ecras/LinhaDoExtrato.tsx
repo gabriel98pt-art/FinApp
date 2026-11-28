@@ -11,7 +11,7 @@ import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { numeros } from "../componentes/base";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import { useLetraGrande } from "../componentes/useLetraGrande";
-import { alvo, espaco, letra, peso, raio, useTema } from "../tema";
+import { alvo, espaco, letra, peso, raio, useTema, icones } from "../tema";
 import { detalheDaLinha, ROTULO_ESTADO, sugestaoDaLinha } from "./textosImportacao";
 import Toque from "../componentes/Toque";
 import { adaptarAoIdioma } from "../idioma/idioma";
@@ -131,7 +131,7 @@ function LinhaDoExtrato({
               justifyContent: "center",
             }}
           >
-            {marcada ? <Check size={16} color={tema.sobreBotao} strokeWidth={3} /> : null}
+            {marcada ? <Check size={icones.pequeno} color={tema.sobreBotao} /> : null}
           </View>
         </Toque>
       )}

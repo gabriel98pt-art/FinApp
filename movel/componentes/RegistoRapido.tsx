@@ -36,7 +36,7 @@ import {
   trocarLadoLancamento,
   type ResultadoRegisto,
 } from "../registo/registarLancamento";
-import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
 import CampoValorDestaque from "./CampoValorDestaque";
@@ -574,7 +574,7 @@ export default function RegistoRapido({
     >
       {guardadoNoTelemovel ? (
         <View style={{ gap: espaco.margem, paddingVertical: espaco.secao, alignItems: "center" }}>
-          <CloudUpload size={32} color={tema.destaqueTexto} />
+          <CloudUpload size={icones.grande} color={tema.destaqueTexto} />
           <Texto
             accessibilityRole="alert"
             style={{

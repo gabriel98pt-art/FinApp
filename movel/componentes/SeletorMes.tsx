@@ -10,7 +10,7 @@ import {
   rotuloMes,
   somarMeses,
 } from "@partilhado/utils/lancamentos/calculos";
-import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
 import BottomSheet from "./BottomSheet";
 import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 import { vibrarSelecao } from "./vibrar";
@@ -221,7 +221,7 @@ function Seta({
         justifyContent: "center",
       }}
     >
-      <Icone size={18} color={tema.textoSuave} />
+      <Icone size={icones.medio} color={tema.textoSuave} />
     </Toque>
   );
 }

@@ -19,7 +19,7 @@ import Botao from "../componentes/Botao";
 import BottomSheet from "../componentes/BottomSheet";
 import { numeros } from "../componentes/base";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
-import { espaco, letra, useTema, peso } from "../tema";
+import { espaco, letra, useTema, peso, icones } from "../tema";
 import { ICONE_DECISAO } from "./iconesImportacao";
 import { MSG_DOMINIO_COM_ERRO } from "./textosImportacao";
 import Texto from "../componentes/Texto";
@@ -102,7 +102,7 @@ export default function FolhaConfirmacaoImportacao({
                 accessibilityLabel={`${ROTULO_DECISAO[decisao]}: ${n}`}
                 style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
               >
-                <Icone size={14} color={tema.textoSuave} strokeWidth={2.5} />
+                <Icone size={icones.pequeno} color={tema.textoSuave} />
                 <Texto style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}>
                   {ROTULO_DECISAO[decisao]}
                 </Texto>

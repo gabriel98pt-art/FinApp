@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { View } from "react-native";
-import { alvo, raio, useTema } from "../tema";
+import { alvo, raio, useTema, icones } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
 import { ICONES_CATEGORIA } from "./iconesCategoria";
@@ -62,7 +62,7 @@ export default function SeletorIcone({
                   }}
                 >
                   {createElement(Icone, {
-                    size: 20,
+                    size: icones.grande,
                     color: ativo ? tema.destaqueTexto : tema.texto,
                   })}
                 </View>

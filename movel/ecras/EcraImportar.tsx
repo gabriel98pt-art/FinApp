@@ -77,7 +77,7 @@ import {
 import { MSG_SEM_SINCRONIZAR, lerConta } from "../registo/registarFaturas";
 import { MSG_SEM_SESSAO } from "../registo/registarLancamento";
 import { useHistorico } from "../sessao/useHistorico";
-import { altura, espaco, letra, raio, useTema, peso } from "../tema";
+import { altura, espaco, letra, raio, useTema, peso, icones } from "../tema";
 import AcoesEmMassa from "./AcoesEmMassa";
 import CabecalhoSecao from "./CabecalhoSecao";
 import FiltrosDoExtrato from "./FiltrosDoExtrato";
@@ -715,7 +715,7 @@ export default function EcraImportar({
             style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.medio }}>
-              <CircleCheck size={20} color={tema.verde} />
+              <CircleCheck size={icones.grande} color={tema.verde} />
               <Texto
                 accessibilityRole="header"
                 style={{

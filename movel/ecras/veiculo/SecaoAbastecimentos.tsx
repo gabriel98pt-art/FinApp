@@ -15,7 +15,7 @@ import {
 } from "@partilhado/utils/tvde-e-veiculo/textosVeiculo";
 import Botao from "../../componentes/Botao";
 import SeletorVisao from "../../componentes/SeletorVisao";
-import { espaco, letra, useTema } from "../../tema";
+import { espaco, letra, useTema, icones } from "../../tema";
 import CabecalhoSecao from "../CabecalhoSecao";
 import BlocoLocais from "./BlocoLocais";
 import ListaVeiculo, { type AcoesDaLista } from "./ListaVeiculo";
@@ -67,7 +67,7 @@ export default function SecaoAbastecimentos({
           accessibilityLabel={adaptarAoIdioma("Registar abastecimento")}
           aoTocar={aoNovo}
         >
-          <Plus size={18} color={tema.texto} />
+          <Plus size={icones.medio} color={tema.texto} />
         </Botao>
       </CabecalhoSecao>
       {/* A motorização decide os campos do registo: aqui só se lê (escolhe-se em Definições). */}

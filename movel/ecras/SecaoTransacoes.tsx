@@ -58,7 +58,7 @@ import Seletor from "../componentes/Seletor";
 import SeletorCategoria from "../componentes/SeletorCategoria";
 import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
 import { moverCargaComPergunta } from "../registo/acoesCartoes";
-import { alvo, altura, espaco, letra, peso, raio, useTema } from "../tema";
+import { alvo, altura, espaco, letra, peso, raio, useTema, icones } from "../tema";
 import CabecalhoSecao from "./CabecalhoSecao";
 import Toque from "../componentes/Toque";
 import { adaptarAoIdioma } from "../idioma/idioma";
@@ -374,7 +374,7 @@ export default function SecaoTransacoes({
               }
               aoTocar={() => setPainelAberto(!painelAberto)}
             >
-              <ListFilter size={18} color={tema.texto} />
+              <ListFilter size={icones.medio} color={tema.texto} />
             </Botao>
             {noPainel > 0 && (
               <View
@@ -461,7 +461,7 @@ export default function SecaoTransacoes({
             backgroundColor: tema.superficie2,
           }}
         >
-          <Search size={16} color={tema.textoSuave} />
+          <Search size={icones.pequeno} color={tema.textoSuave} />
           <TextInput
             accessibilityLabel={adaptarAoIdioma("Pesquisar transações")}
             value={escolhidos.busca}

@@ -18,7 +18,7 @@ import Botao from "../componentes/Botao";
 import EstadoVazio from "../componentes/EstadoVazio";
 import ItemComMenu from "../componentes/ItemComMenu";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
-import { espaco, useTema } from "../tema";
+import { espaco, useTema, icones } from "../tema";
 import CabecalhoSecao from "./CabecalhoSecao";
 import { adaptarAoIdioma } from "../idioma/idioma";
 
@@ -50,7 +50,7 @@ export default function SecaoTransferencias({
           accessibilityLabel={adaptarAoIdioma("Registar transferência")}
           aoTocar={aoNova}
         >
-          <Plus size={18} color={tema.texto} />
+          <Plus size={icones.medio} color={tema.texto} />
         </Botao>
       </CabecalhoSecao>
 

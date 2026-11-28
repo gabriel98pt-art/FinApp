@@ -8,7 +8,7 @@ import {
   iconeDaCategoria,
   razaoContraste,
 } from "@partilhado/utils/interface/categoriaVisual";
-import { raio, useTema } from "../tema";
+import { raio, useTema, icones } from "../tema";
 import { iconePorId } from "./iconesCategoria";
 
 const hex2 = (n: number) => Math.round(n).toString(16).padStart(2, "0");
@@ -61,8 +61,7 @@ export default function IconeLinha({
       }}
     >
       {createElement(Icone, {
-        size: 17,
-        strokeWidth: 1.75,
+        size: icones.medio,
         color: cores?.icone ?? (entrada ? tema.verde : tema.textoSuave),
       })}
     </View>

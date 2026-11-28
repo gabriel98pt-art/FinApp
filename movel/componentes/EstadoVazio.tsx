@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
-import { espaco, letra, raio, useTema, peso } from "../tema";
+import { espaco, letra, raio, useTema, peso, icones } from "../tema";
 import { estiloVidro } from "./base";
 import Texto from "./Texto";
 
@@ -49,7 +49,7 @@ export default function EstadoVazio({
           justifyContent: "center",
         }}
       >
-        <Icone size={26} strokeWidth={1.75} color={tema.textoSuave} />
+        <Icone size={icones.grande} color={tema.textoSuave} />
       </View>
       <Texto
         accessibilityRole="header"

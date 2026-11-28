@@ -40,7 +40,7 @@ export default function CategoriaBolha({
       }}
     >
       {icone ? (
-        createElement(icone, { size: Math.round(tamanho * 0.54), strokeWidth: 2, color: sobre })
+        createElement(icone, { size: Math.round(tamanho * 0.54), color: sobre })
       ) : (
         // O círculo tem tamanho fixo e não cresce: a letra também não (o nome lê-se no texto ao lado).
         <Text

@@ -1,12 +1,12 @@
 import Svg, { Path } from "react-native-svg";
-import { useTema } from "../tema";
+import { icones, useTema } from "../tema";
 
 /** O ícone da aba Análise: três barras a subir (porte de `src/components/IconeAnalise.tsx`), com
  *  a mesma interface dos ícones Lucide para entrar nas listas de abas. */
 export default function IconeAnalise({
   size = 24,
   color,
-  strokeWidth = 2,
+  strokeWidth = icones.traco,
 }: {
   size?: number;
   color?: string;

@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { ChevronRight } from "lucide-react-native";
 import Botao from "../../componentes/Botao";
 import { estiloVidro } from "../../componentes/base";
-import { espaco, letra, useTema, peso } from "../../tema";
+import { espaco, letra, useTema, peso, icones } from "../../tema";
 import Texto from "../../componentes/Texto";
 
 /** Base comum das secções do Início (A pagar, Categorias, Últimos movimentos), porte de
@@ -63,7 +63,7 @@ export default function SecaoInicio({
             >
               {verTodos}
             </Texto>
-            <ChevronRight size={15} color={tema.destaqueTexto} />
+            <ChevronRight size={icones.pequeno} color={tema.destaqueTexto} />
           </Botao>
         ) : null}
       </View>

@@ -14,7 +14,7 @@ import BottomSheet from "../../componentes/BottomSheet";
 import SeletorCor from "../../componentes/SeletorCor";
 import { useLetraGrande } from "../../componentes/useLetraGrande";
 import { escolherCor } from "../../registo/registarPersonalizacao";
-import { alvo, espaco, letra, useTema, peso } from "../../tema";
+import { alvo, espaco, letra, useTema, peso, icones } from "../../tema";
 import { useAlteracao } from "./useAlteracao";
 import Texto from "../../componentes/Texto";
 
@@ -87,7 +87,7 @@ export default function FolhaCorBotao({
               accessibilityLabel={`Cor do botão em ${nome}`}
               aoTocar={() => setCorDe(nome)}
             >
-              <Palette size={16} color={tema.texto} />
+              <Palette size={icones.pequeno} color={tema.texto} />
             </Botao>
           </View>
         ))}

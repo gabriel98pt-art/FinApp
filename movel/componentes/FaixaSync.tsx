@@ -4,7 +4,7 @@ import { CloudOff, Inbox } from "lucide-react-native";
 import { irPara } from "../navegacao/irPara";
 import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
 import { useEstadoSync, useSyncEstadoStore } from "../sessao/syncEstado";
-import { espaco, letra, raio, useTema, peso } from "../tema";
+import { espaco, letra, raio, useTema, peso, icones } from "../tema";
 import Botao from "./Botao";
 import { comOpacidade } from "./base";
 import { vibrarAviso } from "./vibrar";
@@ -66,7 +66,7 @@ export default function FaixaSync({ style }: { style?: StyleProp<ViewStyle> }) {
   return (
     <View style={[{ gap: espaco.medio }, style]}>
       {sincronizacao && (
-        <Aviso icone={<CloudOff size={16} color={tema.amarelo} />}>
+        <Aviso icone={<CloudOff size={icones.pequeno} color={tema.amarelo} />}>
           <Texto style={texto}>
             {estado === "erro"
               ? "Não foi possível sincronizar."
@@ -80,7 +80,7 @@ export default function FaixaSync({ style }: { style?: StyleProp<ViewStyle> }) {
         </Aviso>
       )}
       {(pendentes > 0 || recusados > 0) && (
-        <Aviso icone={<Inbox size={16} color={tema.amarelo} />}>
+        <Aviso icone={<Inbox size={icones.pequeno} color={tema.amarelo} />}>
           <View style={{ flex: 1, gap: 2 }}>
             {pendentes > 0 && (
               <Texto style={{ ...texto, flex: 0 }}>
