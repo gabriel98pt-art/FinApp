@@ -72,7 +72,11 @@ const NA_WEB: Record<string, string> = {
   "Registe receitas e despesas para começar":
     "Registe receitas e despesas e a Análise compara cada mês com os anteriores.",
 };
-const naWeb = (s: string) => NA_WEB[s] ?? s;
+// O título do gráfico da nativa leva o período (28/11/2026); a web mostra o título e o período à parte.
+const naWeb = (s: string): string[] => {
+  const linhas = /^Receitas e despesas · últimos (\d+) meses$/.exec(s);
+  return linhas ? ["Receitas vs despesas", `${linhas[1]} meses`] : [NA_WEB[s] ?? s];
+};
 
 describe("Análise (web): os textos desenhados são os da conta fixa", () => {
   for (const caso of CASOS_ANALISE) {
@@ -92,7 +96,9 @@ describe("Análise (web): os textos desenhados são os da conta fixa", () => {
 
       const textos = textosDoEcra(container);
       const rotulos = rotulosDoEcra(container);
-      for (const t of caso.textos) expect(textos.has(naWeb(t)), `texto: ${t}`).toBe(true);
+      for (const t of caso.textos) {
+        for (const w of naWeb(t)) expect(textos.has(w), `texto: ${w}`).toBe(true);
+      }
       for (const t of caso.ausentes) expect(textos.has(t), `ausente: ${t}`).toBe(false);
       // O anel, os gráficos e os nomes dos períodos são `aria-label`; o chip diz-se em texto.
       for (const l of caso.leituras) {

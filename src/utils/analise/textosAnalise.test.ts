@@ -2,7 +2,6 @@ import { describe, expect, test } from "vitest";
 import {
   alturasDasBarrasDeSemana,
   alturasDasMiniBarras,
-  apoioDasCategorias,
   apoioDasSemanas,
   diaCurto,
   fechoDaArea,
@@ -14,6 +13,7 @@ import {
   rotulosDoEixo,
   rotuloPct,
   subDaComparacao,
+  tituloDasLinhas,
   subDoMaiorGasto,
   textoDoAnel,
   textoDoChip,
@@ -63,8 +63,7 @@ describe("textosAnalise", () => {
   test("a média da taxa, o apoio e o título no singular e no plural", () => {
     expect(notaDaMediaDaTaxa(27, 1)).toBe("Média dos 1 mês: 27%");
     expect(notaDaMediaDaTaxa(-3, 5)).toBe("Média dos 5 meses: −3%");
-    expect(apoioDasCategorias(1)).toBe("este mês");
-    expect(apoioDasCategorias(5)).toBe("últimos 5");
+    expect(tituloDasLinhas(5)).toBe("Receitas e despesas · últimos 5 meses");
     expect(apoioDasSemanas(null, eur)).toBeNull();
     expect(apoioDasSemanas(4400, eur)).toBe("média €44");
     expect(subDaComparacao({ media: null }, eur)).toBe("sem média");

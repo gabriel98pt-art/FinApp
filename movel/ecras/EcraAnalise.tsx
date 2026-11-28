@@ -25,14 +25,13 @@ import {
   type Variacao,
 } from "@partilhado/utils/analise/analise";
 import {
-  apoioDasCategorias,
-  apoioDasLinhas,
   apoioDasSemanas,
   fraseDaTaxa,
   notaDaMediaDaTaxa,
   subDaComparacao,
   subDoMaiorGasto,
   textoDoChip,
+  tituloDasLinhas,
   tituloVsMedia,
 } from "@partilhado/utils/analise/textosAnalise";
 import { hojeIso, mesAtual } from "@partilhado/utils/lancamentos/calculos";
@@ -261,7 +260,7 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
       </QuadroResumo>
 
       {nMeses >= 2 && (
-        <CartaoAnalise titulo="Receitas vs despesas" apoio={apoioDasLinhas(nMeses)}>
+        <CartaoAnalise titulo={tituloDasLinhas(nMeses)}>
           <GraficoLinhas meses={a.meses} formatar={lidoInteiro} />
         </CartaoAnalise>
       )}
@@ -286,7 +285,7 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
       </CartaoAnalise>
 
       {a.categorias.length > 0 && (
-        <CartaoAnalise titulo="Categorias mês a mês" apoio={apoioDasCategorias(nMeses)}>
+        <CartaoAnalise titulo="Categorias mês a mês">
           <View style={{ marginTop: espaco.rotulo }}>
             {a.categorias.map((c, i) => (
               <Linha key={c.categoria} primeira={i === 0}>

@@ -16,8 +16,6 @@ import { analisarMes } from "./analise";
 import {
   alturasDasBarrasDeSemana,
   alturasDasMiniBarras,
-  apoioDasCategorias,
-  apoioDasLinhas,
   apoioDasSemanas,
   fraseDaTaxa,
   leituraDoAnel,
@@ -31,6 +29,7 @@ import {
   textoDoAnel,
   textoDoChip,
   textoVisivelDoChip,
+  tituloDasLinhas,
   tituloVsMedia,
 } from "./textosAnalise";
 
@@ -167,14 +166,11 @@ describe("Análise: a lógica dá os números escritos à mão", () => {
         expect(c.leituras).toContain(leituraDoAnel(t.atual));
         if (a.meses.length >= 2) {
           expect(c.leituras).toContain(resumoDoGraficoDeLinhas(a.meses, inteiro));
-          expect(c.textos).toContain(apoioDasLinhas(a.meses.length));
+          expect(c.textos).toContain(tituloDasLinhas(a.meses.length));
         }
         expect(c.leituras).toContain(resumoDasBarrasDeSemana(a.semanas.barras, inteiro));
         const apoio = apoioDasSemanas(a.semanas.media, inteiro);
         if (apoio) expect(c.textos).toContain(apoio);
-        if (a.categorias.length > 0) {
-          expect(c.textos).toContain(apoioDasCategorias(a.meses.length));
-        }
         if (a.mesesNaMedia > 0) expect(c.textos).toContain(tituloVsMedia(c.mes));
       });
 

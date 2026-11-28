@@ -58,8 +58,9 @@ export function fraseDaTaxa(
 export const notaDaMediaDaTaxa = (media: number, nMeses: number) =>
   `Média dos ${nMeses} ${nMeses === 1 ? "mês" : "meses"}: ${rotuloPct(media)}`;
 
-/** O texto à direita do título do gráfico de linhas: "5 meses". */
-export const apoioDasLinhas = (nMeses: number) => `${nMeses} meses`;
+/** O título do gráfico de linhas com o período que mostra (2 meses ou mais):
+ *  "Receitas e despesas · últimos 5 meses". */
+export const tituloDasLinhas = (nMeses: number) => `Receitas e despesas · últimos ${nMeses} meses`;
 
 /** "Julho vs a sua média". */
 export function tituloVsMedia(mes: YearMonth): string {
@@ -74,10 +75,6 @@ export const subDaComparacao = (c: Pick<Comparacao, "media">, formatar: Formatar
 /** O apoio do cartão das semanas, ou `null` sem média. */
 export const apoioDasSemanas = (media: Cents | null, formatar: Formatar) =>
   media === null ? null : `média ${formatar(media)}`;
-
-/** O apoio do cartão das categorias: "este mês" ou "últimos 5". */
-export const apoioDasCategorias = (nMeses: number) =>
-  nMeses === 1 ? "este mês" : `últimos ${nMeses}`;
 
 /** "5 jul · Casa" (sem categoria, só a data). */
 export const subDoMaiorGasto = (g: { data: IsoDate; categoria: string | undefined }) =>
