@@ -43,13 +43,18 @@ export default function Toque({
   const progresso = useSharedValue(0);
 
   const estilo = typeof style === "function" ? style({ pressed, hovered: false }) : style;
-  const raioDoFundo = StyleSheet.flatten(estilo)?.borderRadius;
+  const plano = StyleSheet.flatten(estilo);
+  const raioDoFundo = plano?.borderRadius;
+  // A opacidade do próprio estilo (ex.: botão desativado) fica; o toque só a baixa mais.
+  const opacidadeBase = typeof plano?.opacity === "number" ? plano.opacity : 1;
 
   const animado = useAnimatedStyle(() => {
     const p = progresso.value;
     if (resposta !== "encolher") return {};
-    return reduzir ? { opacity: 1 - 0.3 * p } : { transform: [{ scale: 1 - 0.03 * p }] };
-  }, [resposta, reduzir]);
+    return reduzir
+      ? { opacity: opacidadeBase * (1 - 0.3 * p) }
+      : { transform: [{ scale: 1 - 0.03 * p }] };
+  }, [resposta, reduzir, opacidadeBase]);
   const fundoAnimado = useAnimatedStyle(() => ({ opacity: progresso.value }), []);
 
   const mudar = (premido: boolean) => {

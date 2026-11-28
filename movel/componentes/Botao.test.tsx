@@ -97,6 +97,29 @@ describe("Botao", () => {
     expect(estilo("b").opacity).toBe(0.5);
   });
 
+  it("ao premir encolhe como o Toque; com movimento reduzido só baixa a opacidade", async () => {
+    await render(
+      <Botao variante="primario" testID="b">
+        Guardar
+      </Botao>,
+    );
+    await act(async () => fireEvent(screen.getByTestId("b"), "pressIn"));
+    expect(estilo("b").transform).toEqual([{ scale: 0.97 }]);
+    await act(async () => fireEvent(screen.getByTestId("b"), "pressOut"));
+    expect(estilo("b").transform).toEqual([{ scale: 1 }]);
+  });
+
+  it("com movimento reduzido o desativado mantém a meia opacidade", async () => {
+    movimento.valor = true;
+    await render(
+      <Botao variante="neutro" desativado testID="b">
+        Guardar
+      </Botao>,
+    );
+    expect(estilo("b").transform).toBeUndefined();
+    expect(estilo("b").opacity).toBe(0.5);
+  });
+
   it("só ícone usa o rótulo acessível e é redondo", async () => {
     await render(
       <Botao variante="fantasma" soIcone accessibilityLabel="Registar abastecimento" testID="i">

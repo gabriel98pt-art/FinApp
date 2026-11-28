@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
-import { ActivityIndicator, Pressable, View, type StyleProp, type ViewStyle } from "react-native";
+import { ActivityIndicator, View, type StyleProp, type ViewStyle } from "react-native";
 import { alvo, letra, raio, useTema, peso, espaco } from "../tema";
 import { useIdioma } from "../idioma/idioma";
-import { comOpacidade, useReduzirMovimento } from "./base";
+import { comOpacidade } from "./base";
 import Texto from "./Texto";
+import Toque from "./Toque";
 
 /** Os 5 estilos de botão (como `src/components/Botao.tsx`):
  *  primario (cor cheia; por convenção só um por ecrã), secundario (fundo suave no acento),
@@ -54,7 +55,6 @@ export default function Botao(props: Props) {
   } = props;
   const tema = useTema();
   const { adaptar } = useIdioma();
-  const reduzir = useReduzirMovimento();
   const soIcone = props.soIcone === true;
   const inativo = Boolean(desativado || carregando);
 
@@ -68,7 +68,9 @@ export default function Botao(props: Props) {
   const altura = ALTURA[tamanho];
 
   return (
-    <Pressable
+    // Resposta ao toque pelo Toque: encolhe em 150 ms (opacidade com movimento reduzido).
+    <Toque
+      resposta="encolher"
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ? adaptar(accessibilityLabel) : undefined}
       accessibilityState={{
@@ -85,7 +87,7 @@ export default function Botao(props: Props) {
           ? { top: 5, bottom: 5, left: soIcone ? 5 : 0, right: soIcone ? 5 : 0 }
           : undefined
       }
-      style={({ pressed }) => [
+      style={[
         {
           minHeight: altura,
           minWidth: soIcone ? altura : undefined,
@@ -97,8 +99,6 @@ export default function Botao(props: Props) {
           alignItems: "center",
           justifyContent: "center",
           opacity: desativado && !carregando ? 0.5 : carregando ? 0.8 : 1,
-          // `:active` da web: 0,97, e sem escala com movimento reduzido.
-          transform: [{ scale: pressed && !reduzir ? 0.97 : 1 }],
         },
         style,
       ]}
@@ -131,6 +131,6 @@ export default function Botao(props: Props) {
           <ActivityIndicator size="small" color={cores.texto} />
         </View>
       ) : null}
-    </Pressable>
+    </Toque>
   );
 }
