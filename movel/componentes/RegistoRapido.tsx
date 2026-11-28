@@ -47,6 +47,7 @@ import SeletorCategoria from "./SeletorCategoria";
 import SeletorData from "./SeletorData";
 import { useLetraGrande } from "./useLetraGrande";
 import { vibrarSucesso } from "./vibrar";
+import { haMudancas } from "./registoMudancas";
 import Texto from "./Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
 
@@ -324,13 +325,7 @@ export default function RegistoRapido({
       : (tipoAtual === "receita" ? receitas : despesas).find((i) => i.id === editandoAtual);
   const emEdicao = editandoAtual !== null;
   const sujo =
-    descricao !== inicial.descricao ||
-    valor !== inicial.valor ||
-    data !== inicial.data ||
-    etiqueta !== inicial.etiqueta ||
-    conta !== inicial.conta ||
-    reembolso !== inicial.reembolso ||
-    reembolsoDe !== inicial.reembolsoDe ||
+    haMudancas(inicial, { descricao, valor, data, etiqueta, conta, reembolso, reembolsoDe }) ||
     parcelada ||
     lado !== tipoAtual ||
     local !== "" ||
@@ -339,6 +334,35 @@ export default function RegistoRapido({
     precoKwh !== null ||
     precoLitro !== null ||
     frota;
+  // O erro fala do que estava escrito ao tocar em Registar: mexer num campo apaga-o (ajustar estado
+  // durante o render). A assinatura junta todos os campos da folha.
+  const assinatura = JSON.stringify([
+    descricao,
+    valor,
+    data,
+    etiqueta,
+    conta,
+    reembolso,
+    reembolsoDe,
+    lado,
+    tipoAtual,
+    parcelada,
+    numParcelas,
+    modoValor,
+    diaVencimento,
+    debitoEscolhido,
+    intermediador,
+    local,
+    dimensaoCarga,
+    modoCusto,
+    kwh,
+    litros,
+    precoKwh,
+    precoLitro,
+    frota,
+  ]);
+  const [assinaturaDoErro, setAssinaturaDoErro] = useState("");
+  if (erro !== null && assinatura !== assinaturaDoErro) setErro(null);
   const reembolsoAtivo = lado === "despesa" && reembolso;
   // Um reembolso não se parcela (dinheiro que volta), e uma edição não cria parcelas.
   const podeParcelar = !emEdicao && lado === "despesa" && !reembolso;
@@ -494,6 +518,7 @@ export default function RegistoRapido({
     if (resultado.estado === "invalido" || resultado.estado === "recusado") {
       emCurso.current = false;
       setSalvando(false);
+      setAssinaturaDoErro(assinatura);
       setErro(resultado.erro);
     } else {
       vibrarSucesso();
@@ -886,6 +911,8 @@ export default function RegistoRapido({
             variante="primario"
             tamanho="grande"
             carregando={salvando}
+            // Numa edição, sem nada mudado não há o que guardar.
+            desativado={emEdicao && !sujo}
             aoTocar={() => void registar()}
           >
             {emEdicao ? "Guardar alterações" : "Registar"}

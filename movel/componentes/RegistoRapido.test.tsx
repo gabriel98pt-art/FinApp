@@ -332,6 +332,15 @@ describe("RegistoRapido: validação (nada se grava e a folha fica aberta)", () 
     expect(screen.queryByText("Valor inválido — use por exemplo 12,50.")).toBeNull();
     expect(mockEscrita.chamadas).toBe(1);
   });
+
+  it("mexer num campo apaga a mensagem logo, antes de voltar a registar", async () => {
+    await montar();
+    await digitar("250");
+    await registar();
+    expect(await screen.findByText("Escreva uma descrição.")).toBeTruthy();
+    await escrever("Descrição", "C");
+    expect(screen.queryByText("Escreva uma descrição.")).toBeNull();
+  });
 });
 
 describe("RegistoRapido: gravar", () => {
@@ -587,6 +596,9 @@ async function montarEdicao(tipo: TipoRegisto = "despesa") {
 
 const guardarAlteracoes = () =>
   fireEvent.press(screen.getByRole("button", { name: "Guardar alterações" }));
+// Sem mudanças o «Guardar alterações» fica desativado: os testes de gravar mudam a descrição.
+const mudarDescricao = () =>
+  fireEvent.changeText(screen.getByLabelText("Descrição"), "Café da manhã");
 
 describe("RegistoRapido: editar", () => {
   it("arranca com o que está guardado, com o título e o botão da edição", async () => {
@@ -610,21 +622,38 @@ describe("RegistoRapido: editar", () => {
     expect(screen.getByRole("button", { name: "Fonte, TVDE" })).toBeTruthy();
   });
 
-  it("guardar sem mexer regrava o registo igual, no mesmo caminho, e fecha", async () => {
+  it("sem mexer, Guardar alterações fica desativado e não grava", async () => {
+    guardar("despesa", despesaGuardada);
+    await montarEdicao();
+    const botao = screen.getByRole("button", { name: "Guardar alterações" });
+    expect(botao.props.accessibilityState.disabled).toBe(true);
+    await guardarAlteracoes();
+    expect(mockEscrita.chamadas).toBe(0);
+    // Mudar e voltar ao que estava também não conta como mudança.
+    await mudarDescricao();
+    await fireEvent.changeText(screen.getByLabelText("Descrição"), despesaGuardada.descricao);
+    expect(botao.props.accessibilityState.disabled).toBe(true);
+  });
+
+  it("com uma mudança grava no mesmo caminho, fecha e avisa", async () => {
     guardar("despesa", despesaGuardada);
     const { aoFechar } = await montarEdicao();
+    await mudarDescricao();
     await guardarAlteracoes();
     await waitFor(() => expect(aoFechar).toHaveBeenCalledTimes(1));
     expect(mostrarToast).toHaveBeenCalledWith("Alterações guardadas");
     expect(mockEscrita.chamadas).toBe(1);
     const { id, ...resto } = despesaGuardada;
-    expect(canonico(mockGravado)).toBe(canonico({ [`despesasCorrentes/${id}`]: resto }));
+    expect(canonico(mockGravado)).toBe(
+      canonico({ [`despesasCorrentes/${id}`]: { ...resto, descricao: "Café da manhã" } }),
+    );
   });
 
   it("o registo apagado entretanto não é criado de novo: avisa e nada se grava", async () => {
     guardar("despesa", despesaGuardada);
     const { aoFechar } = await montarEdicao();
     await act(async () => useDespesasStore.setState({ itens: [] }));
+    await mudarDescricao();
     await guardarAlteracoes();
     expect(await screen.findByText(MSG_JA_NAO_EXISTE)).toBeTruthy();
     expect(mockEscrita.chamadas).toBe(0);
@@ -637,6 +666,7 @@ describe("RegistoRapido: editar", () => {
     await act(async () =>
       useDespesasStore.setState({ itens: [{ ...despesaGuardada, nota: "Posta noutro aparelho" }] }),
     );
+    await mudarDescricao();
     await guardarAlteracoes();
     await waitFor(() => expect(mockEscrita.chamadas).toBe(1));
     expect(mockGravado[`despesasCorrentes/${ID_EDITADO}`]).toMatchObject({
@@ -653,6 +683,7 @@ describe("RegistoRapido: editar", () => {
     ] as const) {
       guardar("despesa", { ...despesaGuardada, origem });
       const { unmount } = await montarEdicao();
+      await mudarDescricao();
       await guardarAlteracoes();
       expect(await screen.findByText(frase)).toBeTruthy();
       expect(mockEscrita.chamadas).toBe(0);
