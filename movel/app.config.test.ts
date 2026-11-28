@@ -76,7 +76,7 @@ describe("app.config", () => {
     }
   });
 
-  it("o ecrã de arranque usa o fundo do tema claro e escuro", () => {
+  it("o ecrã de arranque usa o fundo do tema e, no claro, o ícone completo", () => {
     expect(FUNDO_ARRANQUE).toEqual({ claro: claro.fundo, escuro: escuro.fundo });
     const plugin = criarConfig("production", undefined).plugins?.find(
       (p) => Array.isArray(p) && p[0] === "expo-splash-screen",
@@ -84,8 +84,12 @@ describe("app.config", () => {
     expect(plugin).toEqual([
       "expo-splash-screen",
       expect.objectContaining({
+        image: "./assets/icon.png",
         backgroundColor: claro.fundo,
-        dark: expect.objectContaining({ backgroundColor: escuro.fundo }),
+        dark: expect.objectContaining({
+          image: "./assets/splash-icon.png",
+          backgroundColor: escuro.fundo,
+        }),
       }),
     ]);
   });

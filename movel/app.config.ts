@@ -50,6 +50,8 @@ export const MANIFESTO_DE_PRIVACIDADE = {
 
 // Ecrã de arranque: o logótipo sobre o fundo do tema (`claro.fundo` e `escuro.fundo` de `tema.ts`,
 // que não se pode importar aqui por puxar o React Native; o teste garante que coincidem).
+// No claro vai o ícone completo (com o quadrado escuro): a folha branca do `splash-icon.png` sumia
+// no creme. No escuro fica o logótipo sem quadrado.
 export const FUNDO_ARRANQUE = { claro: "#fbf3ea", escuro: "#15100c" };
 
 export function criarConfig(variante: Variante, equipaApple: string | undefined): ExpoConfig {
@@ -83,7 +85,7 @@ export function criarConfig(variante: Variante, equipaApple: string | undefined)
       [
         "expo-splash-screen",
         {
-          image: "./assets/splash-icon.png",
+          image: "./assets/icon.png",
           imageWidth: 200,
           resizeMode: "contain",
           backgroundColor: FUNDO_ARRANQUE.claro,
