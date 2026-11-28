@@ -20,6 +20,28 @@ Escrito a partir do código das fases P0, P1, P2, P2b, P3, P4a, P4b, P4c, P4d, P
 - `production`: «FinApp», `com.gabriel98pt.finapp`, esquema `finapp`. Só para a troca final (P15).
 - A equipa de assinatura vem de `APPLE_TEAM_ID` e nunca entra no repositório.
 
+## Modo demo para capturas
+
+Abre a FinApp Dev sem login, com uma conta inventada (receitas, despesas, fixas, duas parcelas, uma delas em débito direto no cartão, conta à ordem e cartão de crédito com fatura, orçamento com tetos, metas, eventos e veículo com cargas), com datas à volta de hoje. Serve para capturas e para o revisor ver a app a sério.
+
+- **Só na variante development.** A guarda é `sessao/modoDemo.ts` (`extra.variante`, como a vitrine). Os dados vivem em `dev/demo/demo.ts`; com `APP_VARIANT=production` o Metro troca esse ficheiro por um módulo vazio (teste em `metro.config.test.ts`).
+- **Nada sai para o Firebase.** No demo o banco liga-se a `127.0.0.1:9` (onde nada responde), a sessão do Auth fica só em memória (a sessão real guardada não é lida nem apagada), não há caixa de saída e a sincronização não arranca. Os dados entram direto nas stores (`carregarDadosDemo`). Ao sair, a próxima conta a entrar apaga os espelhos do demo (marca de conta `demo`).
+- **Ligar e desligar:** os links `finapp-dev://demo` e `finapp-dev://sair-demo` (`navegacao/redirecionarLink.ts`). A escolha fica guardada no aparelho. Com o Metro (Debug) a app recarrega sozinha; numa compilação Release vale na próxima abertura (fechar e abrir).
+
+```sh
+SIM=booted; APP=com.gabriel98pt.finapp.dev
+xcrun simctl openurl $SIM finapp-dev://demo
+xcrun simctl terminate $SIM $APP; xcrun simctl launch $SIM $APP   # só em Release
+for r in "" despesas receitas cartoes planeamento analise veiculo importar definicoes caixa; do
+  xcrun simctl openurl $SIM "finapp-dev://$r"; sleep 2
+  xcrun simctl io $SIM screenshot "captura-${r:-inicio}.png"
+done
+xcrun simctl ui $SIM appearance dark    # ou light; o tema da app segue o do sistema
+xcrun simctl openurl $SIM finapp-dev://sair-demo
+```
+
+As capturas não vão para o git.
+
 ## Como se partilha `src/`
 
 - `@partilhado/x` aponta para `../src/x` (Metro em `metro.config.js`, `tsconfig.json` e `jest.config.js`). Só código puro: `utils/`, `types/`, `constants/`, `services/` e `stores/` sem APIs do browser. Nunca componentes, hooks de DOM nem CSS. **Exceção documentada (P6a):** `@partilhado/pages/importar/agrupamento` (estado de cada linha do extrato, `contarStatus`, `pendenciasDaLinha`, `plural`) vive em `pages/` mas é puro (só importa tipos e `importacaoService`); é o único ficheiro de `pages/` que a nativa importa. O resto de `pages/importar/` (componentes, o que sobra de `constantes.ts` com ícones e CSS, `useImportacao`) continua só da web.

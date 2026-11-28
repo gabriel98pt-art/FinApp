@@ -44,8 +44,8 @@ describe("historico (desfazer e refazer) na nativa", () => {
     jest.useFakeTimers();
     mockUpdate.mockClear();
     // A caixa de saída é do aparelho (MMKV): cada teste começa com ela vazia.
-    armazem().removeItem("finapp_outbox_A");
-    armazem().removeItem("finapp_outbox_quarentena_A");
+    armazem()?.removeItem("finapp_outbox_A");
+    armazem()?.removeItem("finapp_outbox_quarentena_A");
     limparEspelhos();
     useToastStore.setState({ mensagem: "", visivel: false });
   });

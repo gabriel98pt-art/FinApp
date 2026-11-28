@@ -1,0 +1,373 @@
+// Os dados inventados do modo demo (ver `sessao/modoDemo.ts`). Na produção o Metro esvazia esta
+// pasta, por isso nada daqui entra no bundle. Só mexe nas stores: não chama serviços nem o banco.
+// Descrições genéricas, sem marcas nem pessoas; datas à volta de hoje; valores em cêntimos.
+import { LogBox } from "react-native";
+import { useAuthStore } from "@partilhado/stores/authStore";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { useEventosStore } from "@partilhado/stores/eventosStore";
+import { useFundosStore } from "@partilhado/stores/fundosStore";
+import {
+  useDespesasFixasStore,
+  useDespesasStore,
+  useReceitasStore,
+  useTransferenciasStore,
+} from "@partilhado/stores/lancamentosStore";
+import { useParcelasStore } from "@partilhado/stores/parcelasStore";
+import { useTvdeStore } from "@partilhado/stores/tvdeStore";
+import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
+import { normalizarConfig } from "@partilhado/services/cfgService";
+import type {
+  ConfigConta,
+  DadosVeiculo,
+  DespesaCorrente,
+  DespesaFixa,
+  EventoCalendario,
+  Fundo,
+  IsoDate,
+  Parcela,
+  Receita,
+  Transferencia,
+} from "@partilhado/types";
+import { hojeIso, mesDe, somarDias, somarMeses } from "@partilhado/utils/lancamentos/calculos";
+import { CATEGORIA_DESPESA_VEICULO } from "@partilhado/utils/tvde-e-veiculo/montarVeiculo";
+import { UID_DEMO } from "../../sessao/modoDemo";
+
+const CONTA = "Conta à ordem";
+const VISA = "Cartão Visa";
+
+export interface DadosDemo {
+  cfg: ConfigConta;
+  receitas: Receita[];
+  despesas: DespesaCorrente[];
+  fixas: DespesaFixa[];
+  parcelas: Parcela[];
+  transferencias: Transferencia[];
+  eventos: EventoCalendario[];
+  fundos: Fundo[];
+  veiculo: DadosVeiculo;
+}
+
+/** A conta de exemplo, com as datas contadas a partir de `hoje`. Nunca cai no futuro, a não ser
+ *  os eventos, o prazo da meta e as fixas e parcelas, que são do mês. */
+export function dadosDemo(hoje: IsoDate): DadosDemo {
+  const mes = mesDe(hoje);
+  const antes = (dias: number) => somarDias(hoje, -dias);
+  const meses = [somarMeses(mes, -2), somarMeses(mes, -1), mes];
+
+  const receitas: Receita[] = meses.flatMap((m, i) => [
+    {
+      id: `demo-sal-${i}`,
+      descricao: "Salário",
+      valor: 185000,
+      data: `${m}-01`,
+      fonte: "Salário",
+      conta: CONTA,
+    },
+  ]);
+  receitas.push({
+    id: "demo-extra",
+    descricao: "Trabalho extra",
+    valor: 32000,
+    data: antes(9),
+    fonte: "Extra",
+    conta: CONTA,
+  });
+
+  const despesas: DespesaCorrente[] = [
+    {
+      id: "demo-d1",
+      descricao: "Supermercado",
+      valor: 4235,
+      data: antes(1),
+      categoria: "Alimentação",
+      contaCartao: CONTA,
+    },
+    {
+      id: "demo-d2",
+      descricao: "Farmácia",
+      valor: 1290,
+      data: antes(3),
+      categoria: "Saúde",
+      contaCartao: CONTA,
+    },
+    {
+      id: "demo-d3",
+      descricao: "Restaurante",
+      valor: 3650,
+      data: antes(5),
+      categoria: "Lazer",
+      contaCartao: VISA,
+    },
+    {
+      id: "demo-d4",
+      descricao: "Cinema",
+      valor: 1800,
+      data: antes(8),
+      categoria: "Lazer",
+      contaCartao: VISA,
+    },
+    {
+      id: "demo-d5",
+      descricao: "Supermercado",
+      valor: 6120,
+      data: antes(12),
+      categoria: "Alimentação",
+      contaCartao: VISA,
+    },
+    {
+      id: "demo-d6",
+      descricao: "Roupa",
+      valor: 4999,
+      data: antes(18),
+      categoria: "Compras",
+      contaCartao: VISA,
+    },
+    {
+      id: "demo-d7",
+      descricao: "Transportes públicos",
+      valor: 4000,
+      data: antes(24),
+      categoria: "Transporte",
+      contaCartao: CONTA,
+    },
+    {
+      id: "demo-d8",
+      descricao: "Supermercado",
+      valor: 5480,
+      data: antes(33),
+      categoria: "Alimentação",
+      contaCartao: CONTA,
+    },
+    {
+      id: "demo-d9",
+      descricao: "Padaria",
+      valor: 870,
+      data: antes(40),
+      categoria: "Alimentação",
+      contaCartao: CONTA,
+    },
+    {
+      id: "demo-d10",
+      descricao: "Livraria",
+      valor: 2390,
+      data: antes(47),
+      categoria: "Compras",
+      contaCartao: VISA,
+    },
+    {
+      id: "demo-d11",
+      descricao: "Supermercado",
+      valor: 7015,
+      data: antes(63),
+      categoria: "Alimentação",
+      contaCartao: CONTA,
+    },
+    {
+      id: "demo-d12",
+      descricao: "Jantar",
+      valor: 4200,
+      data: antes(70),
+      categoria: "Lazer",
+      contaCartao: VISA,
+    },
+  ];
+
+  const pagoAte = (m: number) => Object.fromEntries(meses.slice(0, m).map((x) => [x, true]));
+  const fixas: DespesaFixa[] = [
+    {
+      id: "demo-f1",
+      descricao: "Renda",
+      valor: 65000,
+      categoria: "Casa",
+      contaCartao: CONTA,
+      diaVencimento: 5,
+      pagoPorMes: pagoAte(3),
+    },
+    {
+      id: "demo-f2",
+      descricao: "Internet",
+      valor: 3999,
+      categoria: "Casa",
+      contaCartao: CONTA,
+      diaVencimento: 12,
+      pagoPorMes: pagoAte(2),
+    },
+    {
+      id: "demo-f3",
+      descricao: "Ginásio",
+      valor: 3500,
+      categoria: "Saúde",
+      contaCartao: CONTA,
+      diaVencimento: 20,
+      pagoPorMes: pagoAte(2),
+    },
+    {
+      id: "demo-f4",
+      descricao: "Streaming",
+      valor: 999,
+      categoria: "Assinaturas",
+      contaCartao: VISA,
+      diaVencimento: 15,
+      autoDebit: true,
+      pagoPorMes: {},
+    },
+  ];
+
+  const parcelas: Parcela[] = [
+    {
+      id: "demo-p1",
+      descricao: "Telemóvel",
+      total: 60000,
+      numParcelas: 6,
+      primeiroMes: meses[0],
+      categoria: "Compras",
+      cartao: CONTA,
+      diaVencimento: 18,
+      pagoPorMes: pagoAte(2),
+    },
+    {
+      // Cobrada por débito direto no cartão de crédito: entra na fatura.
+      id: "demo-p2",
+      descricao: "Sofá",
+      total: 89900,
+      numParcelas: 10,
+      primeiroMes: meses[1],
+      categoria: "Casa",
+      cartao: VISA,
+      autoDebit: true,
+      pagoPorMes: {},
+    },
+  ];
+
+  const transferencias: Transferencia[] = [
+    {
+      id: "demo-t1",
+      data: antes(6),
+      de: CONTA,
+      para: VISA,
+      valor: 20000,
+      descricao: "Reforço do cartão",
+    },
+  ];
+
+  const eventos: EventoCalendario[] = [
+    { id: "demo-e1", titulo: "Dentista", data: somarDias(hoje, 3), valor: 4500 },
+    { id: "demo-e2", titulo: "Revisão do carro", data: somarDias(hoje, 11), valor: 12000 },
+    { id: "demo-e3", titulo: "Aniversário", data: somarDias(hoje, 19) },
+  ];
+
+  const fundos: Fundo[] = [
+    { id: "demo-m1", nome: "Fundo de emergência", alvo: 300000, atual: 125000 },
+    { id: "demo-m2", nome: "Férias", alvo: 150000, atual: 42000, prazo: somarDias(hoje, 180) },
+  ];
+
+  const veiculo: DadosVeiculo = {
+    cargas: [
+      {
+        id: "demo-c1",
+        data: antes(2),
+        kwh: 38,
+        precoKwh: 15,
+        custo: 570,
+        local: "Casa",
+        contaCartao: CONTA,
+      },
+      {
+        id: "demo-c2",
+        data: antes(9),
+        kwh: 30,
+        precoKwh: 49,
+        custo: 1470,
+        local: "Posto rápido",
+        contaCartao: VISA,
+      },
+      {
+        id: "demo-c3",
+        data: antes(16),
+        kwh: 40,
+        precoKwh: 15,
+        custo: 600,
+        local: "Casa",
+        contaCartao: CONTA,
+      },
+      {
+        id: "demo-c4",
+        data: antes(38),
+        kwh: 35,
+        precoKwh: 15,
+        custo: 525,
+        local: "Casa",
+        contaCartao: CONTA,
+      },
+    ],
+    despesas: [
+      {
+        id: "demo-v1",
+        data: antes(7),
+        valor: 1200,
+        categoria: CATEGORIA_DESPESA_VEICULO,
+        descricao: "Lavagem",
+        contaCartao: VISA,
+      },
+      {
+        id: "demo-v2",
+        data: antes(27),
+        valor: 32000,
+        categoria: CATEGORIA_DESPESA_VEICULO,
+        descricao: "Seguro",
+        contaCartao: CONTA,
+      },
+    ],
+    despesasFixas: [],
+    quilometragem: [
+      { id: "demo-k1", data: antes(4), km: 180 },
+      { id: "demo-k2", data: antes(11), km: 145 },
+      { id: "demo-k3", data: antes(35), km: 210 },
+    ],
+  };
+
+  // Passa pela mesma leitura da conta vinda do banco: as instituições saem dos campos antigos.
+  const cfg = normalizarConfig({
+    contasCartoes: [CONTA, VISA],
+    tipoCartao: { [CONTA]: "debit", [VISA]: "credit" },
+    diaFechamentoFatura: { [VISA]: 20 },
+    diaVencimentoFatura: { [VISA]: 25 },
+    saldosIniciais: { [CONTA]: 150000 },
+    orcamentos: { Alimentação: 35000, Lazer: 12000, Transporte: 8000, Compras: 10000 },
+    metaPoupanca: 40000,
+    locaisCarregamento: ["Casa", "Posto rápido"],
+  });
+
+  return { cfg, receitas, despesas, fixas, parcelas, transferencias, eventos, fundos, veiculo };
+}
+
+/** Põe os dados de exemplo nas stores, todas marcadas como carregadas (sem esqueletos). */
+export function carregarDadosDemo(hoje: IsoDate = hojeIso()): void {
+  const d = dadosDemo(hoje);
+  const pronto = { carregado: true, erro: false };
+  useCfgStore.setState({ cfg: d.cfg, ...pronto });
+  useReceitasStore.setState({ itens: d.receitas, ...pronto });
+  useDespesasStore.setState({ itens: d.despesas, ...pronto });
+  useDespesasFixasStore.setState({ itens: d.fixas, ...pronto });
+  useParcelasStore.setState({ itens: d.parcelas, ...pronto });
+  useTransferenciasStore.setState({ itens: d.transferencias, ...pronto });
+  useEventosStore.setState({ itens: d.eventos, ...pronto });
+  useFundosStore.setState({ itens: d.fundos, ...pronto });
+  useVeiculoStore.setState({ dados: d.veiculo, ...pronto });
+  useTvdeStore.setState(pronto);
+}
+
+const SESSAO_DEMO = { uid: UID_DEMO, email: "demo@exemplo.invalid" };
+
+/** Sessão inventada, sem Firebase. O Auth (só em memória no demo) anuncia «sem sessão» ao
+ *  arrancar; a sessão do demo volta logo a pôr-se. Sem avisos do LogBox por cima das capturas. */
+export function entrarNoDemo(): void {
+  LogBox.ignoreAllLogs();
+  const fixar = () => {
+    const s = useAuthStore.getState();
+    if (s.status !== "autenticado" || s.sessao?.uid !== UID_DEMO)
+      useAuthStore.setState({ status: "autenticado", sessao: SESSAO_DEMO });
+  };
+  fixar();
+  useAuthStore.subscribe(fixar);
+}

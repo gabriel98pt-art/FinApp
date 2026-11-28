@@ -4,6 +4,10 @@
 // segue para o router tal como veio (inclui o arranque do dev client).
 import { lerLinkRegisto } from "./linkRegisto";
 import { usePedidoRegistoStore } from "./pedidoRegisto";
+import { pedirDemo } from "../sessao/modoDemo";
+
+/** `finapp-dev://demo` e `finapp-dev://sair-demo` (ver `sessao/modoDemo.ts`). */
+const LINK_DEMO = /^(?:[a-z][a-z0-9+.-]*:)?\/*(demo|sair-demo)\/?$/i;
 
 export function redirecionarLink({
   path,
@@ -12,6 +16,9 @@ export function redirecionarLink({
   path: string;
   initial: boolean;
 }): string | null {
+  const demo = LINK_DEMO.exec(path)?.[1]?.toLowerCase();
+  // Fora da FinApp Dev o link do demo não faz nada e segue como qualquer outro.
+  if (demo && pedirDemo(demo === "demo")) return "/";
   const leitura = lerLinkRegisto(path);
   if (!leitura.ehRegisto) return path;
   if (leitura.pedido) usePedidoRegistoStore.getState().guardar(leitura.pedido, Date.now());

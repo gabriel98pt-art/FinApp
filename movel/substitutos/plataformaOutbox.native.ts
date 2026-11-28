@@ -5,14 +5,16 @@
 import { AppState } from "react-native";
 import { createMMKV } from "react-native-mmkv";
 import { armazemOutbox, retomarAoAtivar, type ArmazemOutbox } from "../armazenamento/armazemOutbox";
+import { demoLigado } from "../sessao/modoDemo";
 
 const mmkv = createMMKV({ id: "finapp-outbox" });
 const armazemUnico = armazemOutbox(mmkv);
 
 export type { ArmazemOutbox };
 
-export function armazem(): ArmazemOutbox {
-  return armazemUnico;
+/** No modo demo não há caixa: o que se gravar fica só no banco desligado e nunca no aparelho. */
+export function armazem(): ArmazemOutbox | null {
+  return demoLigado() ? null : armazemUnico;
 }
 
 /** Sem rede-evento no nativo (sem NetInfo): a ligação vem do `.info/connected` do banco e o

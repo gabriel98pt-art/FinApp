@@ -1,5 +1,6 @@
 import { redirecionarLink } from "./redirecionarLink";
 import { usePedidoRegistoStore } from "./pedidoRegisto";
+import * as modoDemo from "../sessao/modoDemo";
 
 beforeEach(() => usePedidoRegistoStore.setState({ pedido: null, recebidoEm: 0 }));
 const pendente = () => usePedidoRegistoStore.getState().pedido;
@@ -37,5 +38,22 @@ describe("redirecionarLink (o que o expo-router chama com cada URL)", () => {
       expect(redirecionarLink({ path, initial: true })).toBe(path);
     }
     expect(pendente()).toBeNull();
+  });
+});
+
+describe("redirecionarLink: links do modo demo", () => {
+  it("demo e sair-demo vão à raiz quando o dev client os aceita; fora dele seguem como vieram", () => {
+    const pedir = jest.spyOn(modoDemo, "pedirDemo");
+    pedir.mockReturnValue(true);
+    expect(redirecionarLink({ path: "finapp-dev://demo", initial: true })).toBe("/");
+    expect(pedir).toHaveBeenLastCalledWith(true);
+    expect(redirecionarLink({ path: "finapp-dev://sair-demo", initial: false })).toBe("/");
+    expect(pedir).toHaveBeenLastCalledWith(false);
+    pedir.mockReturnValue(false);
+    expect(redirecionarLink({ path: "finapp://demo", initial: true })).toBe("finapp://demo");
+    pedir.mockClear();
+    redirecionarLink({ path: "finapp-dev://demonstracao", initial: true });
+    expect(pedir).not.toHaveBeenCalled();
+    pedir.mockRestore();
   });
 });

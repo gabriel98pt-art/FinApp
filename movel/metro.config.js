@@ -54,6 +54,8 @@ const substitutos = {
 // `.pdfjs`: o pdf.js copiado por `scripts/copiar-pdfjs.mjs`, lido como texto e entregue à WebView.
 config.resolver.assetExts = [...config.resolver.assetExts, "pdfjs"];
 
+const pastaDemo = path.resolve(raiz, "dev", "demo") + path.sep;
+
 config.resolver.resolveRequest = (contexto, nome, plataforma) => {
   // `extrairExtratoPdf.ts` importa o pdf.js (e o worker com `?url`, só do Vite) para a leitura na
   // web. Na app nativa essa função nunca corre (o pdf.js corre dentro da WebView), mas o Metro
@@ -64,6 +66,14 @@ config.resolver.resolveRequest = (contexto, nome, plataforma) => {
     ? path.join(src, nome.slice("@partilhado/".length))
     : nome;
   const resultado = contexto.resolveRequest(contexto, pedido, plataforma);
+  // Os dados do modo demo (`dev/demo/`) não entram na produção: o módulo fica vazio. Não se
+  // bloqueia como a vitrine porque o layout e a sessão o importam (e só o chamam no dev client).
+  if (
+    process.env.APP_VARIANT === "production" &&
+    resultado.type === "sourceFile" &&
+    resultado.filePath.startsWith(pastaDemo)
+  )
+    return { type: "empty" };
   if (resultado.type === "sourceFile") {
     const relativo = path.relative(src, resultado.filePath).split(path.sep).join("/");
     const troca = substitutos[relativo];

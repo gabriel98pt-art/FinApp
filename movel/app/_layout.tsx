@@ -3,10 +3,15 @@ import { Stack, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import Toast from "../componentes/Toast";
+import { entrarNoDemo } from "../dev/demo/demo";
+import { demoLigado } from "../sessao/modoDemo";
 import { useCapturarErros } from "../sessao/useCapturarErros";
 import { useSessaoConta } from "../sessao/useSessaoConta";
 import { definirLocalAtual } from "../substitutos/localAtual.native";
 import { estiloBarraDeEstado, useModoTema, useTema } from "../tema";
+
+// Modo demo (só na FinApp Dev, ver `sessao/modoDemo.ts`): sessão inventada antes do primeiro ecrã.
+if (demoLigado()) entrarNoDemo();
 
 export default function Layout() {
   const tema = useTema();

@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (modo demo para capturas na app nativa)
+
+- A FinApp Dev ganhou um modo demo: com o link `finapp-dev://demo` abre sem login, com uma conta inventada (salário, supermercado, renda, ginásio, um cartão de crédito com fatura, uma compra a prestações paga por débito direto, orçamento, metas, eventos e carro com cargas). O link `finapp-dev://sair-demo` volta ao normal.
+- Serve para tirar capturas de todos os ecrãs, em claro e em escuro, e para a revisão ver a app com dados. Cada ecrã abre-se por link, sem toques.
+- Nada do demo vai para a conta real: o banco fica apontado para o próprio telemóvel, a sessão verdadeira fica guardada e não é tocada, e a caixa de saída fica desligada. Na app da loja (produção) o demo não existe. Comandos em `docs/movel.md`.
+
+---
+
 ## 28/11/2026 (textos da app nativa)
 
 - Os textos da app deixam de usar travessões: passam a ponto, dois pontos ou vírgula, e os títulos das folhas usam um ponto ao meio (por exemplo, Pagar fatura · Visa · julho).

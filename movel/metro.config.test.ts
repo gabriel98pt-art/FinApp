@@ -82,3 +82,42 @@ describe("metro.config: a caixa de saída só se liga na nativa", () => {
     expect(r.filePath).toBe(path.join(src, "services/outbox.ts"));
   });
 });
+
+describe("metro.config: os dados do modo demo ficam fora da produção", () => {
+  const resolverDemo = (variante: string | undefined) => {
+    const antes = process.env.APP_VARIANT;
+    if (variante === undefined) delete process.env.APP_VARIANT;
+    else process.env.APP_VARIANT = variante;
+    try {
+      let r: (c: unknown, nome: string, p: string) => { type: string } = () => {
+        throw new Error("sem resolver");
+      };
+      jest.isolateModules(() => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        r = require("./metro.config.js").resolver.resolveRequest;
+      });
+      const contexto = {
+        resolveRequest: (_c: unknown, nome: string) => ({
+          type: "sourceFile",
+          filePath: path.resolve(__dirname, nome),
+        }),
+      };
+      return {
+        demo: r(contexto, "dev/demo/demo.ts", "ios").type,
+        guarda: r(contexto, "sessao/modoDemo.ts", "ios").type,
+      };
+    } finally {
+      if (antes === undefined) delete process.env.APP_VARIANT;
+      else process.env.APP_VARIANT = antes;
+    }
+  };
+
+  it("na produção `dev/demo/` resolve para um módulo vazio; a guarda fica", () => {
+    expect(resolverDemo("production")).toEqual({ demo: "empty", guarda: "sourceFile" });
+  });
+
+  it("em development (ou sem variante) existe", () => {
+    for (const v of ["development", undefined])
+      expect(resolverDemo(v)).toEqual({ demo: "sourceFile", guarda: "sourceFile" });
+  });
+});
