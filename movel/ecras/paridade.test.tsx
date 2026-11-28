@@ -49,7 +49,6 @@ import {
   mediaMensal,
   mesesRecentes,
   receitasNosTotais,
-  rotuloMes,
   rotuloVariacao,
   somarDias,
   somarMeses,
@@ -239,7 +238,7 @@ describe("paridade: Receitas", () => {
     expect(media!.meses).toBe(2);
 
     // 14. Rodapé da lista: a mesma soma do mês.
-    expect(screen.getByText(`Total ${rotuloMes(mes)}`)).toBeTruthy();
+    expect(screen.getByText("Total")).toBeTruthy();
     expect(
       screen.getAllByText(eur(total(receitasNosTotais(doMes(receitasExemplo, mes))))),
     ).not.toHaveLength(0);
@@ -307,7 +306,7 @@ describe("paridade: Despesas", () => {
     const soma = total(despesasNosTotais(doMes(despesasExemplo, mes)));
     expect(soma).toBe(57500);
     expect(screen.getByText(eur(soma))).toBeTruthy();
-    expect(screen.getByText(`Soma das despesas do dia a dia · ${rotuloMes(mes)}`)).toBeTruthy();
+    expect(screen.getByText("Dia a dia")).toBeTruthy();
   });
 
   it("20. as fixas: quais estão pagas e quais por pagar", async () => {

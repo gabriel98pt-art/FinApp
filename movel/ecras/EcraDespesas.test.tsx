@@ -49,7 +49,7 @@ describe("EcraDespesas", () => {
       "Correntes",
     );
     expect(screen.getByText("inclui fixas, parcelas e veículo")).toBeTruthy();
-    expect(screen.getByText("Soma das despesas do dia a dia · julho 2026")).toBeTruthy();
+    expect(screen.getByText("Dia a dia")).toBeTruthy();
   });
 
   it("antes de os dados chegarem o quadro mostra formas e não um total a zero", async () => {
@@ -184,7 +184,7 @@ describe("EcraDespesas", () => {
     // Semana de 13 a 19: só o jantar de dia 14.
     expect(screen.getByText("Total da semana")).toBeTruthy();
     expect(screen.getByLabelText("€ 80,00")).toBeTruthy();
-    expect(screen.getByText("Soma das despesas do dia a dia · 13/07 – 19/07")).toBeTruthy();
+    expect(screen.getByText("Dia a dia")).toBeTruthy();
     await fireEvent.press(screen.getByLabelText("Ver detalhe"));
     expect(screen.getByLabelText(/^Maior categoria: /)).toBeTruthy();
   });

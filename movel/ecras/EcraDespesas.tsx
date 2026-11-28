@@ -219,11 +219,7 @@ export default function EcraDespesas({
             moeda={moeda}
             // Soma só das despesas do dia a dia do período: não é o «Total do mês» de cima, que
             // soma também fixas, parcelas e veículo.
-            rotuloTotal={
-              visao === "semana" && semana
-                ? `Soma das despesas do dia a dia · ${rotuloDaSemana(semana)}`
-                : `Soma das despesas do dia a dia · ${rotuloMes(mes)}`
-            }
+            rotuloTotal="Dia a dia"
             total={k.totalLista}
             vazio={
               visao === "semana" && semana
@@ -256,7 +252,7 @@ export default function EcraDespesas({
                 sub={
                   despesasFixas.length === 0
                     ? "Toque em + para registar."
-                    : "As já criadas começam ou terminam em outros meses."
+                    : "Há fixas noutros meses"
                 }
               />
             ) : (

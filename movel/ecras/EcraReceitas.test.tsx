@@ -45,7 +45,7 @@ describe("EcraReceitas", () => {
     expect(screen.getByRole("header", { name: "Receitas" })).toBeTruthy();
     expect(screen.getByLabelText("€ 2.450,00")).toBeTruthy();
     expect(screen.getAllByText("Projeto").length).toBeGreaterThan(0);
-    expect(screen.getByText("Total julho 2026")).toBeTruthy();
+    expect(screen.getByText("Total")).toBeTruthy();
   });
 
   it("tocar numa receita abre o menu e Editar e Apagar chamam as ações; não há «+» na lista", async () => {

@@ -105,9 +105,7 @@ export default function EcraReceitas({ recuo = 0 }: { recuo?: number }) {
           aoExcluir={(id) => void excluirLancamento("receita", id)}
           tom="verde"
           moeda={moeda}
-          rotuloTotal={
-            porSemana && semana ? `Total ${rotuloDaSemana(semana)}` : `Total ${rotuloMes(mes)}`
-          }
+          rotuloTotal="Total"
           total={k.totalPeriodo}
           vazio={
             porSemana && semana
