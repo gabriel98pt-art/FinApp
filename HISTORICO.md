@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (design system por páginas)
+
+- Os componentes mais usados da app nativa (o botão, o campo de texto, a folha que sobe de baixo e o aviso do topo) têm agora uma página curta cada um em `docs/design-system/`: para que servem, como se usam e que regras seguem.
+- Um teste novo avisa se aparecer um componente sem página, se uma página apontar para um ficheiro que já não existe, ou se um componente da lista dos que ainda faltam já tiver página. Essa lista só pode encolher.
+
+---
+
 ## 28/11/2026 (verificações protegidas)
 
 - Há agora uma receita fixa para verificar a FinApp antes de dar algo por feito (testes, regras de escrita, tipos, formatação e montagem, na web e na app nativa).
