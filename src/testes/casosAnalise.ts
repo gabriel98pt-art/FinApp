@@ -1273,7 +1273,7 @@ export const CASOS_ANALISE: CasoAnalise[] = [
       "Mercado",
       "Restaurante",
       "11 jul · Alimentação",
-      "Com mais um mês de histórico aparecem aqui o gráfico e as comparações com a sua média.",
+      "As comparações aparecem com 2 meses de registos",
     ],
     ausentes: ["Receitas vs despesas", "Julho vs a sua média"],
     leituras: [
@@ -1301,7 +1301,7 @@ export const CASOS_ANALISE: CasoAnalise[] = [
     maioresGastos: [],
     textos: [
       "Ainda não há dados para analisar",
-      "Registe receitas e despesas e a Análise compara cada mês com os anteriores.",
+      "Registe receitas e despesas para começar",
     ],
     ausentes: ["Taxa de poupança", "Gasto por semana"],
     leituras: [],

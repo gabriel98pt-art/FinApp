@@ -64,6 +64,16 @@ const textosDoEcra = (raiz: HTMLElement) =>
 const rotulosDoEcra = (raiz: HTMLElement) =>
   new Set(Array.from(raiz.querySelectorAll("[aria-label]"), (e) => e.getAttribute("aria-label")));
 
+// A web está congelada (15/11/2026) e mantém as legendas longas; os casos guardam os textos da
+// nativa (encurtados a 28/11/2026), aqui traduzidos para o que a web desenha.
+const NA_WEB: Record<string, string> = {
+  "As comparações aparecem com 2 meses de registos":
+    "Com mais um mês de histórico aparecem aqui o gráfico e as comparações com a sua média.",
+  "Registe receitas e despesas para começar":
+    "Registe receitas e despesas e a Análise compara cada mês com os anteriores.",
+};
+const naWeb = (s: string) => NA_WEB[s] ?? s;
+
 describe("Análise (web): os textos desenhados são os da conta fixa", () => {
   for (const caso of CASOS_ANALISE) {
     test(caso.nome, () => {
@@ -82,7 +92,7 @@ describe("Análise (web): os textos desenhados são os da conta fixa", () => {
 
       const textos = textosDoEcra(container);
       const rotulos = rotulosDoEcra(container);
-      for (const t of caso.textos) expect(textos.has(t), `texto: ${t}`).toBe(true);
+      for (const t of caso.textos) expect(textos.has(naWeb(t)), `texto: ${t}`).toBe(true);
       for (const t of caso.ausentes) expect(textos.has(t), `ausente: ${t}`).toBe(false);
       // O anel, os gráficos e os nomes dos períodos são `aria-label`; o chip diz-se em texto.
       for (const l of caso.leituras) {

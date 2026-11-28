@@ -216,7 +216,7 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
         <EstadoVazio
           Icone={ChartColumn}
           mensagem="Ainda não há dados para analisar"
-          sub="Registe receitas e despesas e a Análise compara cada mês com os anteriores."
+          sub="Registe receitas e despesas para começar"
         />
       </Pagina>
     );
@@ -338,7 +338,7 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
             paddingHorizontal: espaco.medio,
           }}
         >
-          Com mais um mês de histórico aparecem aqui o gráfico e as comparações com a sua média.
+          As comparações aparecem com 2 meses de registos
         </Texto>
       )}
     </Pagina>
