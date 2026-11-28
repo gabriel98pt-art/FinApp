@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (FinApp nativa: atualizações pela internet, sem passar pela loja)
+
+- A app nativa passa a poder receber correções pela internet (o mesmo sistema da Meu TVDE): ao abrir, procura uma versão nova e usa-a na abertura seguinte, sem fazer esperar.
+- Só servem para mudanças de ecrãs, textos e lógica; mudanças no ícone, permissões ou peças nativas continuam a pedir uma build nova.
+- Novo comando para publicar, que mostra a impressão digital da build e pede confirmação antes de enviar.
+- Regra: nada é publicado enquanto uma versão estiver em revisão na Apple. Ainda nada foi publicado; só chega a builds feitas a partir de agora.
+
+---
+
 ## 28/11/2026 (textos sem travessão; exceção autorizada pelo Gabriel: só texto, na web congelada)
 
 - Cinco avisos perderam o travessão, na app nativa e na web: valor inválido («Valor inválido. Use por exemplo 12,50»), número de parcelas («Escolha pelo menos 2 parcelas»), pagamento de fatura («Pagamento de fatura: gerencie…»), a falha da cópia de segurança antes de restaurar («… dados atuais. Nada foi alterado.») e o aviso de despesa fixa encerrada («Despesa fixa encerrada: …»).

@@ -54,16 +54,33 @@ export const MANIFESTO_DE_PRIVACIDADE = {
 // no creme. No escuro fica o logótipo sem quadrado.
 export const FUNDO_ARRANQUE = { claro: "#fbf3ea", escuro: "#15100c" };
 
-export function criarConfig(variante: Variante, equipaApple: string | undefined): ExpoConfig {
+export function criarConfig(
+  variante: Variante,
+  equipaApple: string | undefined,
+  // Projeto do EAS Update (vem do .env); sem ele as atualizações OTA ficam desligadas.
+  idProjetoEas?: string,
+): ExpoConfig {
   const dev = variante === "development";
   const id = dev ? `${ID_PRODUCAO}.dev` : ID_PRODUCAO;
   return {
     name: dev ? "FinApp Dev" : "FinApp",
     slug: "finapp",
+    owner: "gcastilho",
     // O esquema do link interno (`finapp://registo/...`, P4); o da variante dev difere para não colidir.
     scheme: dev ? "finapp-dev" : "finapp",
     // 1.0.0 grátis na App Store (28/11/2026). `buildNumber` sobe a cada envio para a Apple.
     version: "1.0.0",
+    // O fingerprint inclui esta config: build e update têm de usar o mesmo ambiente (APP_VARIANT, APPLE_TEAM_ID).
+    runtimeVersion: { policy: "fingerprint" },
+    // Procura a atualização ao abrir, sem esperar por ela: arranca com o que tem e a nova entra na abertura seguinte.
+    updates: idProjetoEas
+      ? {
+          url: `https://u.expo.dev/${idProjetoEas}`,
+          requestHeaders: { "expo-channel-name": dev ? "development" : "production" },
+          checkAutomatically: "ON_LOAD",
+          fallbackToCacheTimeout: 0,
+        }
+      : { enabled: false },
     orientation: "portrait",
     icon: dev ? "./assets/icon-dev.png" : "./assets/icon.png",
     userInterfaceStyle: "automatic",
@@ -105,9 +122,13 @@ export function criarConfig(variante: Variante, equipaApple: string | undefined)
     ],
     platforms: ["ios", "android"],
     // Lido no ecrã de prova para mostrar os botões de teste só na variante dev (não usar __DEV__).
-    extra: { variante },
+    extra: { variante, ...(idProjetoEas ? { eas: { projectId: idProjetoEas } } : {}) },
   };
 }
 
 export default (): ExpoConfig =>
-  criarConfig(lerVariante(process.env.APP_VARIANT), process.env.APPLE_TEAM_ID || undefined);
+  criarConfig(
+    lerVariante(process.env.APP_VARIANT),
+    process.env.APPLE_TEAM_ID || undefined,
+    process.env.EAS_PROJECT_ID || undefined,
+  );
