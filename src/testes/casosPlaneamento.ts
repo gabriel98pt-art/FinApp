@@ -909,7 +909,6 @@ export const CASOS_DISCRETO: CasoDiscretoPlaneamento[] = [
       "145%",
       "360%",
       "80%",
-      "0%",
       "Estourou",
       "Perto do limite",
       "Lazer",
@@ -917,6 +916,8 @@ export const CASOS_DISCRETO: CasoDiscretoPlaneamento[] = [
       "Transporte",
     ],
     ausentes: [
+      // A linha sem selo (Transporte, 0%) não desenha a % na nativa.
+      "0%",
       "€ 400,00",
       "−€ 180,00",
       "€ 12,90",

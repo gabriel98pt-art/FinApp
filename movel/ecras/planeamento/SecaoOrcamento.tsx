@@ -209,18 +209,19 @@ export default function SecaoOrcamento() {
                       }}
                     />
                   </View>
-                  <View
-                    style={{
-                      flexDirection: letraGrande ? "column" : "row",
-                      alignItems: letraGrande ? "flex-start" : "center",
-                      justifyContent: "space-between",
-                      gap: espaco.medio,
-                    }}
-                  >
-                    <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}>
-                      {linha.pct}
-                    </Text>
-                    {linha.selo && (
+                  {/* A % só aparece ao lado de um selo; sem ele a barra já diz o mesmo. */}
+                  {linha.selo && (
+                    <View
+                      style={{
+                        flexDirection: letraGrande ? "column" : "row",
+                        alignItems: letraGrande ? "flex-start" : "center",
+                        justifyContent: "space-between",
+                        gap: espaco.medio,
+                      }}
+                    >
+                      <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}>
+                        {linha.pct}
+                      </Text>
                       <View
                         style={{
                           backgroundColor: selo.fundo,
@@ -235,8 +236,8 @@ export default function SecaoOrcamento() {
                           {linha.selo}
                         </Texto>
                       </View>
-                    )}
-                  </View>
+                    </View>
+                  )}
                 </Toque>
               );
             })}

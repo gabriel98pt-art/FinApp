@@ -185,9 +185,12 @@ describe("Orçamento (nativa): os textos desenhados são os da conta fixa", () =
         expect(linha).toHaveProp("accessibilityLabel", esperada.leitura);
         expect(dentro.getByText(esperada.categoria)).toBeTruthy();
         expect(dentro.getByText(esperada.valores)).toBeTruthy();
-        expect(dentro.getByText(esperada.pct)).toBeTruthy();
-        if (esperada.selo) expect(dentro.getByText(esperada.selo)).toBeTruthy();
-        else {
+        // A % só se desenha ao lado de um selo (a leitura diz-a sempre).
+        if (esperada.selo) {
+          expect(dentro.getByText(esperada.pct)).toBeTruthy();
+          expect(dentro.getByText(esperada.selo)).toBeTruthy();
+        } else {
+          expect(dentro.queryByText(esperada.pct)).toBeNull();
           expect(dentro.queryByText("Estourou")).toBeNull();
           expect(dentro.queryByText("Perto do limite")).toBeNull();
         }
