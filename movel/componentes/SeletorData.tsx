@@ -33,6 +33,20 @@ export function rotuloDiaCompleto(iso: IsoDate): string {
   return `${Number(iso.slice(8, 10))} de ${nomeDoMes(mesDe(iso))} de ${iso.slice(0, 4)}`;
 }
 
+/** A data mais antiga que se escolhe no calendário. */
+export const DATA_MINIMA: IsoDate = "2000-01-01";
+
+/** A data mais distante que se escolhe: hoje daqui a 5 anos. Um 29 de fevereiro dá um dia que não
+ *  existe, mas a comparação de textos ISO continua certa (o 28 entra, o 1 de março não). */
+export function dataMaxima(hoje: IsoDate): IsoDate {
+  return `${Number(hoje.slice(0, 4)) + 5}${hoje.slice(4)}`;
+}
+
+/** O dia está fora do que o calendário deixa escolher (antes de 2000 ou depois de hoje + 5 anos)? */
+export function foraDosLimites(data: IsoDate, hoje: IsoDate): boolean {
+  return data < DATA_MINIMA || data > dataMaxima(hoje);
+}
+
 /** Escolha de data (porte de `src/components/SeletorData.tsx`): «Hoje» e «Ontem» num toque e
  *  «Escolher data» a abrir um calendário em grelha numa folha. A data de hoje só entra por
  *  `hojeIso`. */
@@ -151,6 +165,7 @@ export default function SeletorData({
             <SetaMes
               sentido={-1}
               rotulo="Mês anterior"
+              desativada={mesGrid <= mesDe(DATA_MINIMA)}
               aoTocar={() => setMesGrid(somarMeses(mesGrid, -1))}
             />
             <Text
@@ -169,6 +184,7 @@ export default function SeletorData({
             <SetaMes
               sentido={1}
               rotulo="Próximo mês"
+              desativada={mesGrid >= mesDe(dataMaxima(hoje))}
               aoTocar={() => setMesGrid(somarMeses(mesGrid, 1))}
             />
           </View>
@@ -195,13 +211,17 @@ export default function SeletorData({
           <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
             {diasDoGrid(mesGrid, diaInicioSemana).map(({ data, foraDoMes }) => {
               const escolhido = data === valor;
+              const fora = foraDosLimites(data, hoje);
               return (
                 <View key={data} style={{ width: COLUNA, padding: espaco.fino }}>
                   <Toque
                     resposta="encolher"
                     accessibilityRole="button"
-                    accessibilityLabel={rotuloDiaCompleto(data)}
-                    accessibilityState={{ selected: escolhido }}
+                    accessibilityLabel={
+                      fora ? `${rotuloDiaCompleto(data)}, indisponível` : rotuloDiaCompleto(data)
+                    }
+                    accessibilityState={{ selected: escolhido, disabled: fora }}
+                    disabled={fora}
                     onPress={() => {
                       aoMudar(data);
                       setAberta(false);
@@ -219,6 +239,8 @@ export default function SeletorData({
                       // O dia de hoje leva contorno; o acento fica para o escolhido.
                       borderWidth: data === hoje && !escolhido ? 1 : 0,
                       borderColor: tema.textoSuave,
+                      // Fora dos limites: à vista, apagado como um botão desativado.
+                      opacity: fora ? 0.5 : 1,
                     }}
                   >
                     <Text
@@ -248,10 +270,12 @@ export default function SeletorData({
 function SetaMes({
   sentido,
   rotulo,
+  desativada,
   aoTocar,
 }: {
   sentido: -1 | 1;
   rotulo: string;
+  desativada: boolean;
   aoTocar: () => void;
 }) {
   const tema = useTema();
@@ -261,8 +285,11 @@ function SetaMes({
       resposta="encolher"
       accessibilityRole="button"
       accessibilityLabel={rotulo}
+      accessibilityState={{ disabled: desativada }}
+      disabled={desativada}
       onPress={aoTocar}
       style={{
+        opacity: desativada ? 0.5 : 1,
         width: alvo,
         height: alvo,
         alignItems: "center",

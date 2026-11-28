@@ -3,7 +3,12 @@ import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { definirEscalaDeLetra, ESCALA_GRANDE, ESCALA_NORMAL } from "./escalaDeLetraDeTeste";
 import { raio } from "../tema";
-import SeletorData, { rotuloCurto, rotuloDiaCompleto } from "./SeletorData";
+import SeletorData, {
+  dataMaxima,
+  foraDosLimites,
+  rotuloCurto,
+  rotuloDiaCompleto,
+} from "./SeletorData";
 
 // Quarta, 15 de julho de 2026.
 const AGORA = new Date(2026, 6, 15, 12, 0, 0);
@@ -15,6 +20,20 @@ describe("rótulos de data", () => {
   it("rotuloDiaCompleto escreve o dia por extenso, sem zero à esquerda", () => {
     expect(rotuloDiaCompleto("2026-07-04")).toBe("4 de julho de 2026");
     expect(rotuloDiaCompleto("2026-12-31")).toBe("31 de dezembro de 2026");
+  });
+});
+
+describe("limites do calendário", () => {
+  it("vai de 01/01/2000 a hoje daqui a 5 anos, inclusive", () => {
+    expect(dataMaxima("2026-11-28")).toBe("2031-11-28");
+    expect(foraDosLimites("1999-12-31", "2026-11-28")).toBe(true);
+    expect(foraDosLimites("2000-01-01", "2026-11-28")).toBe(false);
+    expect(foraDosLimites("2031-11-28", "2026-11-28")).toBe(false);
+    expect(foraDosLimites("2031-11-29", "2026-11-28")).toBe(true);
+  });
+  it("a partir de 29 de fevereiro o último dia é 28 de fevereiro", () => {
+    expect(foraDosLimites("2033-02-28", "2028-02-29")).toBe(false);
+    expect(foraDosLimites("2033-03-01", "2028-02-29")).toBe(true);
   });
 });
 
@@ -131,5 +150,27 @@ describe("SeletorData", () => {
     const largura = parseFloat(String(cabecalho.props.style.width));
     expect(largura * 7).toBeLessThanOrEqual(100);
     expect(largura).toBeGreaterThan(14);
+  });
+
+  it("os dias fora dos limites ficam desativados, com o rótulo a dizê-lo, e a seta para lá também", async () => {
+    const aoMudar = jest.fn();
+    await render(<SeletorData valor="2000-01-05" aoMudar={aoMudar} />);
+    await fireEvent.press(screen.getByRole("button", { name: "05/01/2000" }));
+    const antes = screen.getByRole("button", { name: "31 de dezembro de 1999, indisponível" });
+    expect(antes).toBeDisabled();
+    await fireEvent.press(antes);
+    expect(aoMudar).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Mês anterior" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "1 de janeiro de 2000" })).toBeEnabled();
+  });
+
+  it("no mês de hoje + 5 anos a seta seguinte desliga e os dias depois de hoje + 5 anos também", async () => {
+    await render(<SeletorData valor="2031-07-10" aoMudar={() => {}} />);
+    await fireEvent.press(screen.getByRole("button", { name: "10/07/2031" }));
+    expect(screen.getByRole("button", { name: "Próximo mês" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "15 de julho de 2031" })).toBeEnabled();
+    expect(
+      screen.getByRole("button", { name: "16 de julho de 2031, indisponível" }),
+    ).toBeDisabled();
   });
 });
