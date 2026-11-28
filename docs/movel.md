@@ -16,7 +16,7 @@ Escrito a partir do código das fases P0, P1, P2, P2b, P3, P4a, P4b, P4c, P4d, P
 
 ## Variantes (`APP_VARIANT`)
 
-- `development` (omissão): «FinApp Dev», `com.gabriel98pt.finapp.dev`, esquema `finapp-dev`, ícone com faixa âmbar (`assets/icon-dev.png`, gerado por `node scripts/gerar-icone-dev.mjs` a partir de `assets/icon.png`; ambos são o ícone antigo da Capacitor, o anel de 3 arcos com a folha; sem ícone adaptativo nem splash próprios). Convive no iPhone com a Capacitor (`com.gabriel98pt.finapp`).
+- `development` (omissão): «FinApp Dev», `com.gabriel98pt.finapp.dev`, esquema `finapp-dev`, ícone com faixa âmbar (`assets/icon-dev.png`, gerado por `node scripts/gerar-icone-dev.mjs` a partir de `assets/icon.png`; ambos são o ícone antigo da Capacitor, o anel de 3 arcos com a folha; sem ícone adaptativo próprio). **Ecrã de arranque** (28/11/2026): plugin `expo-splash-screen` 58.0.15 no `app.config.ts`, igual nas duas variantes: `assets/splash-icon.png` (o desenho do ícone sem o fundo quadrado, 600 px, mostrado a 200 pt) sobre `FUNDO_ARRANQUE` (claro `#fbf3ea`, escuro `#15100c`; o teste garante que são o `fundo` de `claro` e `escuro` em `tema.ts`). Só aparece depois de um prebuild. Convive no iPhone com a Capacitor (`com.gabriel98pt.finapp`).
 - `production`: «FinApp», `com.gabriel98pt.finapp`, esquema `finapp`. Só para a troca final (P15).
 - A equipa de assinatura vem de `APPLE_TEAM_ID` e nunca entra no repositório.
 

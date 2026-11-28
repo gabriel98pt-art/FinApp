@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (app nativa: ecrã de arranque)
+
+- Ao abrir a app nativa aparece o logótipo da FinApp (o anel de três cores com a folha, sem o quadrado escuro do ícone) sobre o fundo da app: creme no tema claro e castanho-escuro no escuro. Antes o iOS mostrava um ecrã vazio, porque faltava a imagem.
+- Entrou o pacote oficial da Expo para o ecrã de arranque (autorizado). Só fica visível depois de refazer o projeto iOS.
+- A versão web não muda.
+
+---
+
 ## 28/11/2026 (app nativa: acabamentos do tema claro, Gate 2)
 
 - No tema claro, a aba escolhida da barra de baixo e dos seletores (Correntes e Fixas, etc.) fica uma pílula escura com letra branca, como Mês e Semana; antes, branca sobre o vidro claro, quase não se via.

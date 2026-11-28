@@ -1,4 +1,5 @@
-import config, { criarConfig, lerVariante } from "./app.config";
+import config, { criarConfig, FUNDO_ARRANQUE, lerVariante } from "./app.config";
+import { claro, escuro } from "./tema";
 
 describe("app.config", () => {
   it("desenvolvimento usa o id .dev e o nome Dev", () => {
@@ -62,11 +63,31 @@ describe("app.config", () => {
       const c = criarConfig(v, undefined);
       // O plugin do `expo-sharing` serve só para RECEBER partilhas, que a FinApp não quer.
       const nomes = (c.plugins ?? []).map((p) => (Array.isArray(p) ? p[0] : p));
-      expect(nomes).toEqual(["expo-router", "expo-status-bar", "expo-asset", "expo-image-picker"]);
+      expect(nomes).toEqual([
+        "expo-router",
+        "expo-status-bar",
+        "expo-asset",
+        "expo-splash-screen",
+        "expo-image-picker",
+      ]);
       // Nenhuma chave de permissão escrita à mão: a única é a da galeria, do plugin da foto.
       expect(c.ios).not.toHaveProperty("infoPlist");
       expect(c.android).not.toHaveProperty("permissions");
     }
+  });
+
+  it("o ecrã de arranque usa o fundo do tema claro e escuro", () => {
+    expect(FUNDO_ARRANQUE).toEqual({ claro: claro.fundo, escuro: escuro.fundo });
+    const plugin = criarConfig("production", undefined).plugins?.find(
+      (p) => Array.isArray(p) && p[0] === "expo-splash-screen",
+    );
+    expect(plugin).toEqual([
+      "expo-splash-screen",
+      expect.objectContaining({
+        backgroundColor: claro.fundo,
+        dark: expect.objectContaining({ backgroundColor: escuro.fundo }),
+      }),
+    ]);
   });
 
   it("declara só a criptografia do sistema (HTTPS) nas duas variantes", () => {

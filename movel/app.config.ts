@@ -48,6 +48,10 @@ export const MANIFESTO_DE_PRIVACIDADE = {
   ],
 };
 
+// Ecrã de arranque: o logótipo sobre o fundo do tema (`claro.fundo` e `escuro.fundo` de `tema.ts`,
+// que não se pode importar aqui por puxar o React Native; o teste garante que coincidem).
+export const FUNDO_ARRANQUE = { claro: "#fbf3ea", escuro: "#15100c" };
+
 export function criarConfig(variante: Variante, equipaApple: string | undefined): ExpoConfig {
   const dev = variante === "development";
   const id = dev ? `${ID_PRODUCAO}.dev` : ID_PRODUCAO;
@@ -76,6 +80,16 @@ export function criarConfig(variante: Variante, equipaApple: string | undefined)
       "expo-router",
       "expo-status-bar",
       "expo-asset",
+      [
+        "expo-splash-screen",
+        {
+          image: "./assets/splash-icon.png",
+          imageWidth: 200,
+          resizeMode: "contain",
+          backgroundColor: FUNDO_ARRANQUE.claro,
+          dark: { image: "./assets/splash-icon.png", backgroundColor: FUNDO_ARRANQUE.escuro },
+        },
+      ],
       // Só a galeria, para a foto de perfil. Câmara e microfone ficam de fora (nem entram no
       // Info.plist, e no Android o plugin bloqueia as permissões).
       [
