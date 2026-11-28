@@ -9,6 +9,16 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (textos e contraste na app nativa)
+
+- A nota pequena por baixo dos quadros de resumo deixou de ser meio transparente: lê-se melhor (contraste passou de 4,15 para 6,64).
+- Onde aparecia só um traço como valor vazio, agora há palavras: Maior categoria e Maior fonte dizem Nenhuma; vs mês passado e Média dizem Sem dados; no Orçamento sem teto, Restam, % usado e Valor/dia dizem Sem teto.
+- O título da meta passou a Meta de julho 2026 e o dos fundos a Fundos · € 400,00 / € 790,00 (sem travessão).
+- Em Ajuda e suporte a linha diz só Resposta em 2 dias úteis; o e-mail continua na página de suporte.
+- Os textos do Orçamento e das Metas são textos só da nativa que vivem em src/; a web congelada não muda.
+
+---
+
 ## 28/11/2026 (modo demo para capturas na app nativa)
 
 - A FinApp Dev ganhou um modo demo: com o link `finapp-dev://demo` abre sem login, com uma conta inventada (salário, supermercado, renda, ginásio, um cartão de crédito com fatura, uma compra a prestações paga por débito direto, orçamento, metas, eventos e carro com cargas). O link `finapp-dev://sair-demo` volta ao normal.

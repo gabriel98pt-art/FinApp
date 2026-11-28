@@ -94,6 +94,16 @@ function montar() {
   );
 }
 
+// A web está congelada (15/11/2026) e mantém o travessão; os casos guardam os textos da nativa
+// («Meta de», «Fundos ·», «Sem teto», «Sem dados»), aqui traduzidos para o que a web desenha.
+const naWeb = (s: string) =>
+  s
+    .replace(/^Meta de /, "Meta — ")
+    .replace(/^Fundos · /, "Fundos — ")
+    .replace(/^Sem (teto|dados)$/, "—");
+const kpisNaWeb = <T extends { valor: string }>(kpis: T[]) =>
+  kpis.map((k) => ({ ...k, valor: naWeb(k.valor) }));
+
 /** Os KPIs do quadro de resumo: o de destaque (o primeiro, sem escolha guardada) e as linhas. */
 function lerKpis(container: HTMLElement) {
   const quadro = container.querySelector("section section");
@@ -140,7 +150,7 @@ describe("Orçamento (web): os textos desenhados são os da conta fixa", () => {
     test(caso.nome, () => {
       configurar(caso);
       const { container, unmount } = montar();
-      expect(lerKpis(container)).toEqual(caso.kpis);
+      expect(lerKpis(container)).toEqual(kpisNaWeb(caso.kpis));
       const aviso = container.querySelector('p[role="status"]');
       expect(aviso ? texto(aviso) : null).toBe(caso.aviso);
       expect(lerLinhasOrcamento(container)).toEqual(
@@ -241,14 +251,14 @@ describe("Metas (web): os textos desenhados são os da conta fixa", () => {
       const { container, unmount } = montar();
       await userEvent.click(screen.getByRole("tab", { name: "Metas" }));
 
-      expect(lerKpis(container)).toEqual(caso.kpis);
+      expect(lerKpis(container)).toEqual(kpisNaWeb(caso.kpis));
 
       const { saldoDaLinha, ...cartao } = lerCartaoMeta(container);
-      expect(cartao).toEqual(caso.cartao);
+      expect(cartao).toEqual({ ...caso.cartao, titulo: naWeb(caso.cartao.titulo) });
       expect(saldoDaLinha).toBe(caso.cartao.saldo);
 
       const f = lerFundos(container);
-      expect(f.titulo).toBe(caso.fundosTitulo);
+      expect(f.titulo).toBe(naWeb(caso.fundosTitulo));
       expect(f.cartoes).toEqual(
         caso.fundosLinhas.map((l) => ({
           nome: l.nome,

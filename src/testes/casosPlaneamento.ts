@@ -334,9 +334,9 @@ export const CASOS_ORCAMENTO: CasoOrcamento[] = [
     },
     kpis: [
       { rotulo: "Total dos tetos", valor: "Definir", sub: "quanto pretende gastar por mês" },
-      { rotulo: "Restam", valor: "—" },
-      { rotulo: "% usado", valor: "—" },
-      { rotulo: "Valor/dia", valor: "—" },
+      { rotulo: "Restam", valor: "Sem teto" },
+      { rotulo: "% usado", valor: "Sem teto" },
+      { rotulo: "Valor/dia", valor: "Sem teto" },
     ],
     aviso: null,
     linhas: LINHAS_JULHO,
@@ -622,7 +622,7 @@ export const CASOS_METAS: CasoMetas[] = [
     },
     kpis: KPIS_SEM_FUNDOS("€ 1.000,00", "76%"),
     cartao: {
-      titulo: "Meta — junho 2026",
+      titulo: "Meta de junho 2026",
       selo: "Atingido",
       icone: "atingido",
       saldo: "€ 1.520,00",
@@ -656,7 +656,7 @@ export const CASOS_METAS: CasoMetas[] = [
     },
     kpis: KPIS_SEM_FUNDOS("€ 1.000,00", "0%"),
     cartao: {
-      titulo: "Meta — março 2026",
+      titulo: "Meta de março 2026",
       selo: "Não atingido",
       icone: "nao-atingido",
       saldo: "−€ 300,00",
@@ -691,7 +691,7 @@ export const CASOS_METAS: CasoMetas[] = [
     },
     kpis: KPIS_SEM_FUNDOS("€ 1.000,00", "77%"),
     cartao: {
-      titulo: "Meta — julho 2026",
+      titulo: "Meta de julho 2026",
       selo: "Na meta",
       icone: null,
       saldo: "€ 1.740,00",
@@ -724,7 +724,7 @@ export const CASOS_METAS: CasoMetas[] = [
     },
     kpis: KPIS_SEM_FUNDOS("€ 2.000,00", "77%"),
     cartao: {
-      titulo: "Meta — julho 2026",
+      titulo: "Meta de julho 2026",
       selo: "Fora da meta",
       icone: null,
       saldo: "€ 1.740,00",
@@ -758,7 +758,7 @@ export const CASOS_METAS: CasoMetas[] = [
     },
     kpis: KPIS_SEM_FUNDOS("€ 1.000,00", "—"),
     cartao: {
-      titulo: "Meta — agosto 2026",
+      titulo: "Meta de agosto 2026",
       selo: "Ainda não começou",
       icone: null,
       saldo: "€ 0,00",
@@ -792,7 +792,7 @@ export const CASOS_METAS: CasoMetas[] = [
     },
     kpis: KPIS_SEM_FUNDOS("€ 500,00", "—"),
     cartao: {
-      titulo: "Meta — dezembro 2025",
+      titulo: "Meta de dezembro 2025",
       selo: "Não atingido",
       icone: "nao-atingido",
       saldo: "€ 0,00",
@@ -809,7 +809,7 @@ export const CASOS_METAS: CasoMetas[] = [
     mes: "2026-07",
     cfg: { metaPoupanca: 100000 },
     fundos: fundosPlaneamento,
-    fundosTitulo: "Fundos — € 4.000,01 / € 7.900,00",
+    fundosTitulo: "Fundos · € 4.000,01 / € 7.900,00",
     fundosLinhas: FUNDOS_ESPERADOS,
     fundosVazio: false,
     numeros: {
@@ -832,7 +832,7 @@ export const CASOS_METAS: CasoMetas[] = [
       { rotulo: "Poupado (12m)", valor: "€ 6.510,00" },
     ],
     cartao: {
-      titulo: "Meta — julho 2026",
+      titulo: "Meta de julho 2026",
       selo: "Na meta",
       icone: null,
       saldo: "€ 1.740,00",
@@ -850,7 +850,7 @@ export const CASOS_METAS: CasoMetas[] = [
     mes: "2026-07",
     cfg: { metaPoupanca: 100000 },
     fundos: [fundosPlaneamento[4]],
-    fundosTitulo: "Fundos — € 0,00",
+    fundosTitulo: "Fundos · € 0,00",
     fundosLinhas: [FUNDOS_ESPERADOS[4]],
     fundosVazio: false,
     numeros: {
@@ -868,7 +868,7 @@ export const CASOS_METAS: CasoMetas[] = [
     },
     kpis: KPIS_SEM_FUNDOS("€ 1.000,00", "77%"),
     cartao: {
-      titulo: "Meta — julho 2026",
+      titulo: "Meta de julho 2026",
       selo: "Na meta",
       icone: null,
       saldo: "€ 1.740,00",
@@ -940,7 +940,7 @@ export const CASOS_DISCRETO: CasoDiscretoPlaneamento[] = [
     visiveis: [
       "77%",
       "Na meta",
-      "Meta — julho 2026",
+      "Meta de julho 2026",
       "25%",
       "33%",
       "100%",
@@ -955,7 +955,7 @@ export const CASOS_DISCRETO: CasoDiscretoPlaneamento[] = [
       "€ 6.510,00",
       "Em falta: € 1.499,99 · 31/12",
       "≈ € 250,00/mês necessários",
-      "Fundos — € 4.000,01 / € 7.900,00",
+      "Fundos · € 4.000,01 / € 7.900,00",
       "+1.750,00",
       "−300,00",
       "Receitas € 12.250,00",
@@ -964,7 +964,7 @@ export const CASOS_DISCRETO: CasoDiscretoPlaneamento[] = [
       "de •••• · 100%",
       "Em falta: •••• · 31/12",
       "≈ ••••/mês necessários",
-      "Fundos — •••• / ••••",
+      "Fundos · •••• / ••••",
       "Receitas ••••",
     ],
     leituras: [

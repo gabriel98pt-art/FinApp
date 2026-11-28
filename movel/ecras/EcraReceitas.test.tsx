@@ -77,12 +77,12 @@ describe("EcraReceitas", () => {
     expect(screen.getByLabelText("€ 450,00")).toBeTruthy();
   });
 
-  it("um mês sem receitas diz-o, e o «vs» diz «Novo» ou «—» em vez de ∞", async () => {
+  it("um mês sem receitas diz-o, e o «vs» diz «Novo» ou «Sem dados» em vez de ∞", async () => {
     useMesVisivelStore.setState({ mes: "2026-01" });
     await render(<EcraReceitas />);
     expect(screen.getByText("Nenhuma receita em janeiro 2026")).toBeTruthy();
     await fireEvent.press(screen.getByLabelText("Ver detalhe"));
-    expect(screen.getByLabelText("vs dezembro: —")).toBeTruthy();
+    expect(screen.getByLabelText("vs dezembro: Sem dados")).toBeTruthy();
   });
 
   it("uma receita num mês sem história anterior é «Novo»", async () => {

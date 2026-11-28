@@ -25,7 +25,7 @@ import type { TomKpi } from "./kpis";
 import type { MetaMensal, TotalFundos } from "./metas";
 import { LIMIAR_PERTO_ORCAMENTO, type StatusOrcamento } from "./orcamento";
 
-/** Um KPI como a web o desenha (`KpiCard`). `semEuros`: o valor não é dinheiro («—», «Definir», uma
+/** Um KPI como a web o desenha (`KpiCard`). `semEuros`: o valor não é dinheiro («Sem teto», «Definir», uma
  *  percentagem), por isso o modo discreto não o esconde. */
 export interface KpiTexto {
   rotulo: string;
@@ -82,7 +82,7 @@ export function resumoDoOrcamento(
 }
 
 /** Os quatro KPIs do Orçamento, com os mesmos rótulos, chaves e tons da web. Sem total definido, os
- *  três que dependem dele ficam no travessão e o primeiro convida a definir. */
+ *  três que dependem dele dizem «Sem teto» e o primeiro convida a definir. */
 export function kpisDoOrcamento(r: ResumoOrcamento, formatar: Formatar): KpiTexto[] {
   const passou = r.definido && r.restam < 0;
   return [
@@ -96,20 +96,21 @@ export function kpisDoOrcamento(r: ResumoOrcamento, formatar: Formatar): KpiText
     },
     {
       rotulo: "Restam",
-      valor: r.definido ? formatar(r.restam) : "—",
+      valor: r.definido ? formatar(r.restam) : "Sem teto",
       sub: passou ? "passou do plano" : undefined,
       tom: passou ? "vermelho" : "verde",
       semEuros: !r.definido,
     },
     {
       rotulo: "% usado",
-      valor: r.definido ? `${r.pctUsado}%` : "—",
+      valor: r.definido ? `${r.pctUsado}%` : "Sem teto",
       tom: r.definido && r.pctUsado > 100 ? "vermelho" : "neutro",
       semEuros: true,
     },
     {
       rotulo: "Valor/dia",
-      valor: r.valorPorDia === null ? "—" : formatar(r.valorPorDia),
+      valor:
+        r.valorPorDia === null ? (r.definido ? "Sem dados" : "Sem teto") : formatar(r.valorPorDia),
       sub: r.definido ? `${r.diasNoMes} dias no mês` : undefined,
       tom: "neutro",
       semEuros: !r.definido,
@@ -226,8 +227,8 @@ export function kpisDasMetas(
   ];
 }
 
-/** «Meta — julho 2026». O ecrã põe as iniciais em maiúscula (a web faz-o com CSS). */
-export const tituloDaMeta = (ym: YearMonth) => `Meta — ${rotuloMes(ym)}`;
+/** «Meta de julho 2026». O ecrã põe as iniciais em maiúscula (a web faz-o com CSS). */
+export const tituloDaMeta = (ym: YearMonth) => `Meta de ${rotuloMes(ym)}`;
 
 /** «de € 1.000,00 · 100%». */
 export const subDaMeta = (meta: Pick<MetaMensal, "meta" | "pct">, formatar: Formatar) =>
@@ -237,11 +238,11 @@ export const subDaMeta = (meta: Pick<MetaMensal, "meta" | "pct">, formatar: Form
 // Fundos
 // ---------------------------------------------------------------------------------------------
 
-/** O título do cartão dos fundos: «Fundos» e, havendo fundos, «Fundos — € 400,00 / € 790,00» (sem
+/** O título do cartão dos fundos: «Fundos» e, havendo fundos, «Fundos · € 400,00 / € 790,00» (sem
  *  «/ alvo» quando os alvos somam zero). */
 export function tituloDosFundos(totais: TotalFundos, quantos: number, formatar: Formatar): string {
   if (quantos === 0) return "Fundos";
-  return `Fundos — ${formatar(totais.atual)}${totais.alvo > 0 ? ` / ${formatar(totais.alvo)}` : ""}`;
+  return `Fundos · ${formatar(totais.atual)}${totais.alvo > 0 ? ` / ${formatar(totais.alvo)}` : ""}`;
 }
 
 /** O texto de quando ainda não há fundos. */

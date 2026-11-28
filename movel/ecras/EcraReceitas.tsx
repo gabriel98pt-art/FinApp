@@ -68,7 +68,7 @@ export default function EcraReceitas({ recuo = 0 }: { recuo?: number }) {
           },
           {
             rotulo: "Maior fonte",
-            valor: k.maiorFonte ? formatMoney(k.maiorFonte.valor, moeda) : "—",
+            valor: k.maiorFonte ? formatMoney(k.maiorFonte.valor, moeda) : "Nenhuma",
             sub: k.maiorFonte
               ? `${k.maiorFonte.nome} · ${k.maiorFonte.pct}%`
               : "sem receitas no mês",

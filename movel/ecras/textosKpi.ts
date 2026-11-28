@@ -26,7 +26,7 @@ export function kpiContraMesAnterior(p: {
     rotulo: `vs ${nomeDoMes(p.mesAnterior)}`,
     chave: "vs mês passado",
     // Sem base de comparação (mês anterior a zero) diz-se em palavras, nunca «∞%».
-    valor: variacao === null ? (p.totalMes > 0 ? "Novo" : "—") : rotuloVariacao(variacao),
+    valor: variacao === null ? (p.totalMes > 0 ? "Novo" : "Sem dados") : rotuloVariacao(variacao),
     sub: semQuebra(`era ${formatMoney(p.totalMesAnterior, p.moeda)}`),
     tom:
       variacao === null || variacao === 0 ? "neutro" : variacao > 0 === bom ? "verde" : "vermelho",
@@ -37,7 +37,7 @@ export function kpiContraMesAnterior(p: {
 export function kpiMedia(media: MediaMensal | null, moeda: Currency): PropsKpi {
   return {
     rotulo: "Média (3 meses)",
-    valor: media ? formatMoney(media.media, moeda) : "—",
+    valor: media ? formatMoney(media.media, moeda) : "Sem dados",
     sub: media
       ? media.meses < 3
         ? `só ${media.meses} ${media.meses === 1 ? "mês" : "meses"} de dados`

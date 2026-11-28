@@ -159,7 +159,7 @@ export default function EcraDespesas({
           },
           {
             rotulo: "Maior categoria",
-            valor: k.maiorCategoria ? formatMoney(k.maiorCategoria.valor, moeda) : "—",
+            valor: k.maiorCategoria ? formatMoney(k.maiorCategoria.valor, moeda) : "Nenhuma",
             sub: k.maiorCategoria
               ? `${k.maiorCategoria.categoria}${
                   k.tetoMaiorCategoria === "estourou"

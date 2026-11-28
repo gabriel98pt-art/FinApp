@@ -209,7 +209,7 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
         />
         <LinhaDefinicao
           titulo="Ajuda e suporte"
-          descricao="gc982020@gmail.com · Resposta em 2 dias úteis"
+          descricao="Resposta em 2 dias úteis"
           Icone={LifeBuoy}
           aoTocar={abrirSuporte}
         />
