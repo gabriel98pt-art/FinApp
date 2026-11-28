@@ -47,8 +47,8 @@ finanças,orçamento,despesas,cartão,fatura,parcelas,poupança,veículo,extrato
 
 ## Endereços
 
-- **Suporte:** `<por publicar>`
-- **Privacidade:** `<por publicar>` (a política está em `docs/loja/politica-de-privacidade.md`; só entra na app depois de haver URL)
+- **Suporte:** https://finapp-brown.vercel.app/suporte.html (no ar desde 28/11/2026)
+- **Privacidade:** https://finapp-brown.vercel.app/privacidade.html (no ar; ligada em Definições › Sobre)
 - **Marketing:** opcional, vazio.
 
 ## Classificação etária
