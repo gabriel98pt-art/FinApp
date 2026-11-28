@@ -9,6 +9,10 @@ Entrada mais recente no topo.
 
 ---
 
+## Interruptor desligado no tema claro com pouco contraste (28/11/2026)
+
+Gate 2, ponto 8: na nativa, o interruptor desligado no claro fica perto de 2:1 contra o fundo. É o desenho do iOS; prioridade baixa, ver depois da 1.0.
+
 ## Copiloto IA da web dá erro 500 (28/11/2026)
 
 `POST /api/copiloto-ia` falha em produção (`req.headers.get is not a function`): a Vercel passou a chamar a função com o pedido Node, não com o `Request` da web. Já estava assim antes do push de 28/11 (o `api/` não mudou). Veredito do advisor: deixar como está (falha antes do token e do Gemini, não gasta a chave nem toca em dados; a nativa não usa isto; a web está congelada). Correção mínima, se o Gabriel ainda usar o Copiloto na web: `export default { fetch: handler }` em `api/copiloto-ia.ts` e o teste a usar `.default.fetch`; provar com um preview e um POST sem token (tem de dar 401). A frase do `CLAUDE.md` «a Vercel tem de continuar por causa de `api/copiloto-ia.ts`» deixou de valer na prática: agora a Vercel serve também as páginas de privacidade e suporte da App Store.
