@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { irPara } from "../navegacao/irPara";
-import EcraDefinicoes, { resumoDaCaixa } from "./EcraDefinicoes";
+import EcraDefinicoes, { resumoDaCaixa, URL_PRIVACIDADE } from "./EcraDefinicoes";
 
 const mockCaixa = { pendentes: 0, quarentena: [] as unknown[] };
 jest.mock("../sessao/useCaixaDeSaida", () => ({
@@ -78,5 +78,16 @@ describe("EcraDefinicoes: Idioma", () => {
     expect(useIdiomaStore.getState().preferencia).toBe("pt-BR");
     expect(screen.getByLabelText("Idioma, Português (Brasil)")).toBeTruthy();
     useIdiomaStore.setState({ preferencia: "automatico" });
+  });
+});
+
+describe("EcraDefinicoes: Política de privacidade", () => {
+  it("abre a página pública da política", async () => {
+    const { Linking } = jest.requireActual("react-native");
+    const abrir = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    await render(<EcraDefinicoes />);
+    await fireEvent.press(screen.getByLabelText("Política de privacidade"));
+    expect(abrir).toHaveBeenCalledWith(URL_PRIVACIDADE);
+    abrir.mockRestore();
   });
 });

@@ -6,9 +6,10 @@
 // despesa e as Fontes de receita (Registo). P9f: Contas e cartões (Registo, entre as categorias e as
 // fontes, como na web). P9h: Backup (Dados, antes da Caixa de saída). O resto (conta) chega na P9i.
 import { useState } from "react";
-import { View } from "react-native";
+import { Linking, View } from "react-native";
 import Constants from "expo-constants";
-import { DatabaseBackup, Inbox } from "lucide-react-native";
+import { DatabaseBackup, Inbox, ShieldCheck } from "lucide-react-native";
+import { mostrarToast } from "@partilhado/stores/toastStore";
 import { rotuloTipoVeiculo } from "@partilhado/constants/veiculoPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useThemeStore } from "@partilhado/stores/themeStore";
@@ -40,6 +41,16 @@ import FolhaVeiculo from "./definicoes/FolhaVeiculo";
 import SecaoDefinicoes from "./definicoes/SecaoDefinicoes";
 import { useAlteracao } from "./definicoes/useAlteracao";
 import Texto from "../componentes/Texto";
+
+/** A política de privacidade pública (exigida pela App Store), servida pela Vercel a partir de
+ *  `public/privacidade.html`. */
+export const URL_PRIVACIDADE = "https://finapp-brown.vercel.app/privacidade.html";
+
+function abrirPrivacidade() {
+  Linking.openURL(URL_PRIVACIDADE).catch(() =>
+    mostrarToast("Não foi possível abrir a política de privacidade."),
+  );
+}
 
 /** A frase de estado da caixa de saída, no resumo da linha das Definições. */
 export function resumoDaCaixa(pendentes: number, recusados: number): string {
@@ -197,6 +208,14 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
           descricao={resumoDaCaixa(pendentes, quarentena.length)}
           Icone={Inbox}
           aoTocar={() => irPara("caixa")}
+        />
+      </SecaoDefinicoes>
+
+      <SecaoDefinicoes titulo="Sobre">
+        <LinhaDefinicao
+          titulo="Política de privacidade"
+          Icone={ShieldCheck}
+          aoTocar={abrirPrivacidade}
         />
       </SecaoDefinicoes>
 
