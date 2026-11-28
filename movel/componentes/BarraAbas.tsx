@@ -29,6 +29,7 @@ import {
   mola,
   raio,
   useTema,
+  useModoTema,
   peso,
   icones,
   opacidadeSombraCor,
@@ -74,6 +75,7 @@ type Destino = AbaDef["id"] | "mais";
 
 export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
   const tema = useTema();
+  const claro = useModoTema() === "light";
   const reduzir = useReduzirMovimento();
   const cfg = useCfgStore((s) => s.cfg);
   const [maisAberto, setMaisAberto] = useState(false);
@@ -339,6 +341,8 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
                 borderWidth: StyleSheet.hairlineWidth,
                 borderColor: tema.separador,
                 shadowColor: tema.sombraCartao.shadowColor,
+                // No claro a pílula é escura e dispensa sombra.
+                shadowOpacity: claro ? 0 : estilos.circulo.shadowOpacity,
               },
               estiloCirculo,
             ]}

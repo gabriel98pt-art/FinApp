@@ -116,8 +116,9 @@ export const claro: Tema = {
   suaveVerde: "#ddf3ee",
   suaveVermelho: "#fbe3ea",
   suaveAmarelo: "#fbefd6",
-  abaAtiva: "#ffffff",
-  sobreAbaAtiva: "#1c1712",
+  // Pílula ativa escura no claro (como Mês/Semana): branca sobre o vidro claro quase não se via (1,04:1).
+  abaAtiva: "#1c1712",
+  sobreAbaAtiva: "#ffffff",
   veu: "rgba(0, 0, 0, 0.45)",
   sombraCartao: sombra("#783c1e", 10, 30, 0.1),
   sombraDestaque: sombra("#b34314", 12, 30, opacidadeSombraCor),

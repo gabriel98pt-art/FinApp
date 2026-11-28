@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ScrollView, View, type LayoutRectangle } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
-import { alvo, letra, mola, raio, useTema, peso, espaco } from "../tema";
+import { alvo, letra, mola, raio, useTema, useModoTema, peso, espaco } from "../tema";
 import { useReduzirMovimento } from "./base";
 import { useLetraGrande } from "./useLetraGrande";
 import { vibrarSelecao } from "./vibrar";
@@ -46,6 +46,7 @@ export default function Segmentado<T extends string>({
   rolavel?: boolean;
 }) {
   const tema = useTema();
+  const claro = useModoTema() === "light";
   const abas = estilo === "abas";
   // Letra muito grande: as opções não cabem lado a lado com o texto inteiro; ficam em coluna e a
   // pílula cresce com o texto (nas pílulas, que já quebram de linha, só cresce).
@@ -122,7 +123,7 @@ export default function Segmentado<T extends string>({
           backgroundColor: ativa && !deslizar ? (abas ? tema.abaAtiva : tema.texto) : "transparent",
           borderWidth: !abas && !ativa ? 1 : 0,
           borderColor: tema.contorno,
-          ...(abas && ativa && !deslizar ? tema.sombraCartao : {}),
+          ...(abas && ativa && !deslizar && !claro ? tema.sombraCartao : {}),
         }}
       >
         <Texto
@@ -174,7 +175,8 @@ export default function Segmentado<T extends string>({
               position: "absolute",
               borderRadius: raio.capsula,
               backgroundColor: tema.abaAtiva,
-              ...tema.sombraCartao,
+              // No claro a pílula é escura e dispensa sombra.
+              ...(claro ? {} : tema.sombraCartao),
             },
             fundoDeslizante,
           ]}
