@@ -206,7 +206,6 @@ export function NotaDoQuadro({
         marginTop: espaco.medio,
         color: sobreDestaque ? tema.sobreDegrade : tema.textoSuave,
         fontSize: letra.rotulo,
-        opacity: sobreDestaque ? 1 : 0.8,
       }}
     >
       {children}
