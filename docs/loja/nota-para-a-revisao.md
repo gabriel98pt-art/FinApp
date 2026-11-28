@@ -19,7 +19,7 @@ DELETING THE ACCOUNT (guideline 5.1.1(v))
 
 1. Tap the profile photo or initials in the top-left corner of the screen.
 2. The "Minha conta" (My account) sheet opens. At the bottom tap "Apagar a conta" (Delete the account).
-3. Enter the password and tap "Apagar conta" (Delete account).
+3. Enter the password, tap "Apagar conta" (Delete account) and confirm with "Apagar conta" again in the alert.
 
 This deletes the account and all its data. If the demo account is deleted during review, please contact us and we will restore it.
 
