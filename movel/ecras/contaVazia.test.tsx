@@ -175,7 +175,7 @@ describe("conta nova vazia", () => {
   it("Planear: orçamento explica o próximo passo, metas e calendário vazios", async () => {
     await render(<EcraPlaneamento />);
     semValoresPartidos();
-    expect(screen.getByText(/Defina um teto mensal por categoria/)).toBeTruthy();
+    expect(screen.getByText("Sem tetos. Toque em + para definir")).toBeTruthy();
     await fireEvent.press(screen.getByLabelText("Metas"));
     semValoresPartidos();
     expect(screen.getByText("Ainda não há fundos")).toBeTruthy();

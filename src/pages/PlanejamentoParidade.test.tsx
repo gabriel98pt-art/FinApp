@@ -103,8 +103,30 @@ const naWeb = (s: string) =>
     .replace(/^Sem (teto|dados)$/, "—");
 const celulasNaWeb = (celulas: [string, string][]) =>
   celulas.map(([rotulo, valor]) => [rotulo, naWeb(valor)]);
-const kpisNaWeb = <T extends { valor: string }>(kpis: T[]) =>
-  kpis.map((k) => ({ ...k, valor: naWeb(k.valor) }));
+// A nativa também cortou (28/11/2026) as notas do total definido e dos dias do mês, encurtou o
+// estado vazio e a projeção dos fundos; a web continua a desenhá-las.
+const diasDoMes = (ym: string) =>
+  new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate();
+const kpisNaWeb = <T extends { rotulo: string; valor: string; sub?: string }>(
+  kpis: T[],
+  mes = "",
+) =>
+  kpis.map((k) => {
+    const definido = k.valor !== "Definir" && k.valor !== "Sem teto";
+    const sub =
+      k.rotulo === "Total dos tetos" && definido
+        ? "planeado por mês"
+        : k.rotulo === "Valor/dia" && definido
+          ? `${diasDoMes(mes)} dias no mês`
+          : k.sub;
+    return { ...k, valor: naWeb(k.valor), sub };
+  });
+const VAZIO_NA_WEB: Record<string, string> = {
+  "Sem tetos. Toque em + para definir":
+    "Defina um teto mensal por categoria para acompanhar o gasto aqui.",
+};
+const projecaoNaWeb = (s: string | null) =>
+  s === null ? null : s.replace(/^(.*) por mês até ao prazo$/, "≈ $1/mês necessários");
 
 /** Os KPIs do quadro de resumo: o de destaque (o primeiro, sem escolha guardada) e as linhas. */
 function lerKpis(container: HTMLElement) {
@@ -152,7 +174,7 @@ describe("Orçamento (web): os textos desenhados são os da conta fixa", () => {
     test(caso.nome, () => {
       configurar(caso);
       const { container, unmount } = montar();
-      expect(lerKpis(container)).toEqual(kpisNaWeb(caso.kpis));
+      expect(lerKpis(container)).toEqual(kpisNaWeb(caso.kpis, caso.mes));
       const aviso = container.querySelector('p[role="status"]');
       expect(aviso ? texto(aviso) : null).toBe(caso.aviso);
       expect(lerLinhasOrcamento(container)).toEqual(
@@ -165,7 +187,8 @@ describe("Orçamento (web): os textos desenhados são os da conta fixa", () => {
           estourou: l.estourou,
         })),
       );
-      if (caso.vazio) expect(screen.getByText(caso.vazio)).toBeInTheDocument();
+      if (caso.vazio)
+        expect(screen.getByText(VAZIO_NA_WEB[caso.vazio] ?? caso.vazio)).toBeInTheDocument();
       unmount();
     });
   }
@@ -269,7 +292,7 @@ describe("Metas (web): os textos desenhados são os da conta fixa", () => {
           pct: l.pct,
           emFalta: l.emFalta,
           atingido: l.atingido,
-          projecao: l.projecao,
+          projecao: projecaoNaWeb(l.projecao),
         })),
       );
       if (caso.fundosVazio) {

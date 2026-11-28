@@ -90,7 +90,8 @@ export function kpisDoOrcamento(r: ResumoOrcamento, formatar: Formatar): KpiText
       rotulo: "Total dos tetos",
       chave: "Total",
       valor: r.definido ? formatar(r.total) : "Definir",
-      sub: r.definido ? "planeado por mês" : "quanto pretende gastar por mês",
+      // Com o teto definido o número já diz tudo; sem ele, o convite fica.
+      sub: r.definido ? undefined : "quanto pretende gastar por mês",
       tom: "acento",
       semEuros: !r.definido,
     },
@@ -111,7 +112,6 @@ export function kpisDoOrcamento(r: ResumoOrcamento, formatar: Formatar): KpiText
       rotulo: "Valor/dia",
       valor:
         r.valorPorDia === null ? (r.definido ? "Sem dados" : "Sem teto") : formatar(r.valorPorDia),
-      sub: r.definido ? `${r.diasNoMes} dias no mês` : undefined,
       tom: "neutro",
       semEuros: !r.definido,
     },
@@ -161,7 +161,7 @@ export function leituraDaLinhaOrcamento(
 }
 
 /** O texto de quando nenhuma categoria tem teto. */
-export const TEXTO_SEM_TETOS = "Defina um teto mensal por categoria para acompanhar o gasto aqui.";
+export const TEXTO_SEM_TETOS = "Sem tetos. Toque em + para definir";
 
 // ---------------------------------------------------------------------------------------------
 // Metas
@@ -283,9 +283,9 @@ export function progressoDoFundo(f: Fundo, hoje: IsoDate): ProgressoFundo {
 export const textoEmFalta = (p: Pick<ProgressoFundo, "falta" | "prazoCurto">, formatar: Formatar) =>
   `Em falta: ${formatar(p.falta)}${p.prazoCurto ? ` · ${p.prazoCurto}` : ""}`;
 
-/** «≈ € 250,00/mês necessários», ou `null` sem projeção. */
+/** «€ 250,00 por mês até ao prazo», ou `null` sem projeção. */
 export const textoDaProjecao = (p: Pick<ProgressoFundo, "projecaoMensal">, formatar: Formatar) =>
-  p.projecaoMensal === null ? null : `≈ ${formatar(p.projecaoMensal)}/mês necessários`;
+  p.projecaoMensal === null ? null : `${formatar(p.projecaoMensal)} por mês até ao prazo`;
 
 // ---------------------------------------------------------------------------------------------
 // Resumo dos últimos meses

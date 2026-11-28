@@ -148,9 +148,6 @@ export default function FolhaTotal({
           style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
         >
           <View style={{ gap: espaco.rotulo }}>
-            <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-              Quanto pretende gastar por mês
-            </Texto>
             <View
               style={{
                 paddingHorizontal: espaco.bloco,

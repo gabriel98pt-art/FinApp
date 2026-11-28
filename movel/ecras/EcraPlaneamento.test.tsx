@@ -198,7 +198,7 @@ describe("Orçamento (nativa): os textos desenhados são os da conta fixa", () =
         });
       });
       if (caso.vazio) expect(screen.getByText(caso.vazio)).toBeTruthy();
-      else expect(screen.queryByText(/Defina um teto mensal/)).toBeNull();
+      else expect(screen.queryByText("Sem tetos. Toque em + para definir")).toBeNull();
     });
   }
 
