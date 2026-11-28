@@ -352,7 +352,7 @@ describe("o pedido pelo caminho verdadeiro da nativa", () => {
     const avisos: string[] = [];
     const r = await registar.encerrarFixa("A", "fxA", (m) => avisos.push(m));
     expect(r).toEqual({ estado: "pedido" });
-    expect(avisos).toEqual(["Despesa fixa encerrada — o histórico de meses pagos continua ali"]);
+    expect(avisos).toEqual(["Despesa fixa encerrada: o histórico de meses pagos continua ali"]);
     expect(banco.chamadas).toHaveLength(1);
     expect(outbox.contarPendentes("A")).toBe(0);
   });

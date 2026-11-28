@@ -238,7 +238,7 @@ export async function importarBackup(uid: string, json: string): Promise<void> {
     await salvarSnapshotDeSeguranca(uid);
   } catch {
     throw new Error(
-      "Não foi possível criar a cópia de segurança dos dados atuais — nada foi alterado.",
+      "Não foi possível criar a cópia de segurança dos dados atuais. Nada foi alterado.",
     );
   }
 

@@ -369,7 +369,7 @@ export default function RegistroRapido() {
       setErro(
         ehCargaPorUnidade
           ? `Preço/${dimensao === "eletrico" ? "kWh" : "litro"} inválido.`
-          : "Valor inválido — use por exemplo 12,50.",
+          : "Valor inválido. Use por exemplo 12,50",
       );
       return;
     }
@@ -441,7 +441,7 @@ export default function RegistroRapido() {
       } else if (ehParcelada) {
         const n = parseInt(numParcelas, 10);
         if (!Number.isInteger(n) || n < 2) {
-          setErro("Escolha em quantas parcelas — pelo menos 2.");
+          setErro("Escolha pelo menos 2 parcelas");
           setSalvando(false);
           return;
         }

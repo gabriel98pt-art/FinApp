@@ -53,7 +53,7 @@ export function validarCampos(e: {
   contasCartoes: string[];
 }): { valor: Cents } | { erro: string } {
   if (e.valor === null || !Number.isInteger(e.valor) || e.valor <= 0) {
-    return { erro: "Valor inválido — use por exemplo 12,50." };
+    return { erro: "Valor inválido. Use por exemplo 12,50" };
   }
   if (e.descricao.trim() === "") return { erro: "Escreva uma descrição." };
   if (!dataValida(e.data)) return { erro: "Escolha uma data válida." };
@@ -107,7 +107,7 @@ export type ResultadoEdicao =
 /** Pagamento de fatura: desde a P5d gere-se na folha do cartão, em Cartões (apagar o pagamento ou
  *  reabrir a fatura). A web diz «gerencie no ecrã Cartões». */
 export const MSG_BLOQUEIO_EDITAR_CARTOES =
-  "Pagamento de fatura — gerencie na folha do cartão, em Cartões.";
+  "Pagamento de fatura: gerencie na folha do cartão, em Cartões.";
 export const MSG_BLOQUEIO_APAGAR_CARTOES = MSG_BLOQUEIO_EDITAR_CARTOES;
 /** Pagamento de parcela: o formulário não o edita (só se muda o cartão, noutra folha) e apaga-se
  *  pela parcela, na aba Parcelas de Cartões (a web diz «no ecrã Parcelas»). */

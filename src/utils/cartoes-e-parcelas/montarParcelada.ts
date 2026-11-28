@@ -65,7 +65,7 @@ export function montarParcelada(e: EntradaParcelada): ResultadoParcelada {
   const v = validarCampos(e);
   if ("erro" in v) return { ok: false, erro: v.erro };
   if (!Number.isInteger(e.numParcelas) || e.numParcelas < MIN_PARCELAS) {
-    return { ok: false, erro: "Escolha em quantas parcelas — pelo menos 2." };
+    return { ok: false, erro: "Escolha pelo menos 2 parcelas" };
   }
   if (e.numParcelas > MAX_PARCELAS) {
     return { ok: false, erro: `No máximo ${MAX_PARCELAS} parcelas.` };

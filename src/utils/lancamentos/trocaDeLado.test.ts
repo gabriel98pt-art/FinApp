@@ -107,7 +107,7 @@ describe("montarTrocaDeLado", () => {
     });
     expect(montarTrocaDeLado(despesa, { ...paraReceita, valor: 0 }, "N", [])).toEqual({
       ok: false,
-      erro: "Valor inválido — use por exemplo 12,50.",
+      erro: "Valor inválido. Use por exemplo 12,50",
     });
   });
 

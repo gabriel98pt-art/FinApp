@@ -9,6 +9,11 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (textos sem travessão; exceção autorizada pelo Gabriel: só texto, na web congelada)
+
+- Cinco avisos perderam o travessão, na app nativa e na web: valor inválido («Valor inválido. Use por exemplo 12,50»), número de parcelas («Escolha pelo menos 2 parcelas»), pagamento de fatura («Pagamento de fatura: gerencie…»), a falha da cópia de segurança antes de restaurar («… dados atuais. Nada foi alterado.») e o aviso de despesa fixa encerrada («Despesa fixa encerrada: …»).
+- Nada mais mudou na web. Os testes passam a comparar as frases novas.
+
 ## 28/11/2026 (app nativa: retoques finais antes da 1.0)
 
 - Na barra de baixo, o nome de cada aba ficou um pouco mais pequeno e afastado das pontas da pílula: «Definições» e «Despesas» já não encostam à curva.

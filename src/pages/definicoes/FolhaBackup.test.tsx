@@ -187,9 +187,7 @@ describe("FolhaBackup — validar antes de confirmar", () => {
 
   test("erro ao restaurar: mostra o motivo e mantém o resumo para tentar de novo", async () => {
     importarBackup.mockRejectedValueOnce(
-      new Error(
-        "Não foi possível criar a cópia de segurança dos dados atuais — nada foi alterado.",
-      ),
+      new Error("Não foi possível criar a cópia de segurança dos dados atuais. Nada foi alterado."),
     );
     render(<FolhaBackup uid="u1" aberta aoFechar={() => {}} />);
 

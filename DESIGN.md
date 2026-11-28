@@ -23,7 +23,6 @@ Direção: «vidro + terracota». Fundo quente em mesh, superfícies de vidro, t
 11. Nativo: `movel/designEstatico.test.ts` falha com uma cor solta ou um tamanho de letra fora de `letra.*` em `componentes/` e `ecras/`; as poucas exceções estão escritas lá, com o porquê.
 12. Acessibilidade: o nível alvo é a WCAG 2.2 AA mais as HIG da Apple.
 13. Sem travessões nos textos da interface: ponto, dois pontos, vírgula ou · nos títulos de folha.
-    Exceção: o aviso de despesa fixa encerrada do veículo (`movel/registo/registarVeiculo.ts`) mantém o travessão para igualar a web, até ela sair.
 14. Nativo: sem título grande de 34 nos ecrãs das abas (saiu a 16/11, V11). O nome do ecrã vive na barra de abas; o título fica só para o leitor de ecrã (`Pagina`).
 
 ## Onde ver

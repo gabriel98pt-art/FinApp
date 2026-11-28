@@ -139,7 +139,7 @@ describe("montarCarga: o dinheiro e as unidades", () => {
     for (const mau of [null, NaN, -1, 12.5, Infinity]) {
       expect(montarCarga(carga({ valor: mau }))).toEqual({
         ok: false,
-        erro: "Valor inválido — use por exemplo 12,50.",
+        erro: "Valor inválido. Use por exemplo 12,50",
       });
     }
   });
@@ -158,7 +158,7 @@ describe("montarCarga: o dinheiro e as unidades", () => {
   test("um custo que não cabe em cêntimos inteiros seguros é recusado", () => {
     expect(
       montarCarga(carga({ modo: "unidade", valor: 99999999, quantidade: "9999999999" })),
-    ).toEqual({ ok: false, erro: "Valor inválido — use por exemplo 12,50." });
+    ).toEqual({ ok: false, erro: "Valor inválido. Use por exemplo 12,50" });
   });
 
   test("data que não existe é recusada", () => {
@@ -200,7 +200,7 @@ describe("montarDespesaVeiculo", () => {
   ])("valor %s é recusado", (_nome, valor) => {
     expect(montarDespesaVeiculo(despesa({ valor }))).toEqual({
       ok: false,
-      erro: "Valor inválido — use por exemplo 12,50.",
+      erro: "Valor inválido. Use por exemplo 12,50",
     });
   });
 

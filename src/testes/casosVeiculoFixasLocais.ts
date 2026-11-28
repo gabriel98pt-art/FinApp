@@ -181,7 +181,7 @@ const camposEditados = (
   },
 });
 
-const AVISO_ENCERRADA = "Despesa fixa encerrada — o histórico de meses pagos continua ali";
+const AVISO_ENCERRADA = "Despesa fixa encerrada: o histórico de meses pagos continua ali";
 const FRASE_DIA = "Dia do vencimento deve ser entre 1 e 31.";
 const FRASE_NOME_PROIBIDO = "O nome não pode ter . # $ [ ] nem barra.";
 const FRASE_REPETIDO = "Já existe um item com esse nome.";

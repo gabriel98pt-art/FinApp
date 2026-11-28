@@ -310,7 +310,7 @@ export function encerrarFixa(uid: string, id: Id, avisar?: Avisar): Promise<Resu
   return gravar(
     uid,
     () => gravarCamposFixaVeiculo(uid, id, montarEncerrarFixa(mesAtual())),
-    "Despesa fixa encerrada — o histórico de meses pagos continua ali",
+    "Despesa fixa encerrada: o histórico de meses pagos continua ali",
     avisar,
     MSG_ERRO_APAGAR,
   );

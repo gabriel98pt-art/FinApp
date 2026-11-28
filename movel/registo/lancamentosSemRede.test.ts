@@ -319,7 +319,7 @@ describe("compra parcelada sem rede", () => {
     const r = await registar.registarParcelada("A", { ...entrada, numParcelas: 1 });
     expect(r).toEqual({
       estado: "invalido",
-      erro: "Escolha em quantas parcelas — pelo menos 2.",
+      erro: "Escolha pelo menos 2 parcelas",
     });
     expect(mockDisco("finapp-outbox").get("finapp_outbox_A")).toBeUndefined();
     expect(banco.chamadas).toHaveLength(0);
@@ -435,7 +435,7 @@ describe("veículo sem rede", () => {
     });
     expect(await registar.registarDespesaVeiculo("A", { ...despesa, valor: 0 })).toEqual({
       estado: "invalido",
-      erro: "Valor inválido — use por exemplo 12,50.",
+      erro: "Valor inválido. Use por exemplo 12,50",
     });
     expect(mockDisco("finapp-outbox").get("finapp_outbox_A")).toBeUndefined();
     expect(banco.chamadas).toHaveLength(0);

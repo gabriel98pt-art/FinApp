@@ -632,7 +632,7 @@ export default function Veiculo() {
   async function encerrarFixa(f: DespesaFixa) {
     await agir(
       () => atualizarFixaVeiculo(uid, { ...f, fim: mesAtual() }),
-      "Despesa fixa encerrada — o histórico de meses pagos continua ali",
+      "Despesa fixa encerrada: o histórico de meses pagos continua ali",
     );
   }
 

@@ -83,7 +83,7 @@ describe("montarRegisto", () => {
   ])("valor %s é recusado", (_nome, valor) => {
     expect(montarRegisto(entrada({ valor }))).toEqual({
       ok: false,
-      erro: "Valor inválido — use por exemplo 12,50.",
+      erro: "Valor inválido. Use por exemplo 12,50",
     });
   });
 
@@ -225,7 +225,7 @@ describe("montarEdicao", () => {
   test("valida como o registo novo e não devolve nada quando recusa", () => {
     expect(montarEdicao(despesa, doRegisto({ valor: 0 }))).toEqual({
       ok: false,
-      erro: "Valor inválido — use por exemplo 12,50.",
+      erro: "Valor inválido. Use por exemplo 12,50",
     });
     expect(montarEdicao(despesa, doRegisto({ descricao: " " }))).toMatchObject({ ok: false });
     expect(montarEdicao(despesa, doRegisto({ conta: "" }))).toEqual({
@@ -291,10 +291,10 @@ describe("montarEdicao", () => {
 describe("bloqueioDeAcao", () => {
   test("pagamento de fatura: nem editar nem apagar, com o verbo certo", () => {
     expect(bloqueioDeAcao({ origem: "fat" }, "editar")).toBe(
-      "Pagamento de fatura — gerencie na folha do cartão, em Cartões.",
+      "Pagamento de fatura: gerencie na folha do cartão, em Cartões.",
     );
     expect(bloqueioDeAcao({ origem: "fat" }, "apagar")).toBe(
-      "Pagamento de fatura — gerencie na folha do cartão, em Cartões.",
+      "Pagamento de fatura: gerencie na folha do cartão, em Cartões.",
     );
   });
 

@@ -306,8 +306,8 @@ describe("RegistoRapido: pré-preenchido pelo link do registo (P4g)", () => {
 
 describe("RegistoRapido: validação (nada se grava e a folha fica aberta)", () => {
   it.each([
-    ["valor vazio", "", "Café", "Valor inválido — use por exemplo 12,50."],
-    ["valor zero", "0", "Café", "Valor inválido — use por exemplo 12,50."],
+    ["valor vazio", "", "Café", "Valor inválido. Use por exemplo 12,50"],
+    ["valor zero", "0", "Café", "Valor inválido. Use por exemplo 12,50"],
     ["descrição vazia", "250", "", "Escreva uma descrição."],
     ["descrição só com espaços", "250", "   ", "Escreva uma descrição."],
   ])("%s", async (_nome, digitos, descricao, mensagem) => {
@@ -325,11 +325,11 @@ describe("RegistoRapido: validação (nada se grava e a folha fica aberta)", () 
     const { aoFechar } = await montar();
     await escrever("Descrição", "Café");
     await registar();
-    expect(await screen.findByText("Valor inválido — use por exemplo 12,50.")).toBeTruthy();
+    expect(await screen.findByText("Valor inválido. Use por exemplo 12,50")).toBeTruthy();
     await digitar("250");
     await registar();
     await waitFor(() => expect(aoFechar).toHaveBeenCalledTimes(1));
-    expect(screen.queryByText("Valor inválido — use por exemplo 12,50.")).toBeNull();
+    expect(screen.queryByText("Valor inválido. Use por exemplo 12,50")).toBeNull();
     expect(mockEscrita.chamadas).toBe(1);
   });
 
@@ -468,7 +468,7 @@ describe("RegistoRapido: vibração (P10)", () => {
     await montar();
     await digitar("0");
     await registar();
-    expect(await screen.findByText("Valor inválido — use por exemplo 12,50.")).toBeTruthy();
+    expect(await screen.findByText("Valor inválido. Use por exemplo 12,50")).toBeTruthy();
     expect(Haptics.notificationAsync).not.toHaveBeenCalled();
   });
 

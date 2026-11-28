@@ -109,7 +109,7 @@ export function montarCarga(e: EntradaCarga): ResultadoCarga {
       erro:
         e.modo === "unidade"
           ? `Preço/${unidade} inválido.`
-          : "Valor inválido — use por exemplo 12,50.",
+          : "Valor inválido. Use por exemplo 12,50",
     };
   }
   if (!dataValida(e.data)) return { ok: false, erro: "Escolha uma data válida." };
@@ -124,7 +124,7 @@ export function montarCarga(e: EntradaCarga): ResultadoCarga {
   const custo = e.modo === "total" ? e.valor : Math.round(qtd * e.valor);
   const preco = e.modo === "total" ? Math.round(e.valor / qtd) : e.valor;
   if (!Number.isSafeInteger(custo) || !Number.isSafeInteger(preco)) {
-    return { ok: false, erro: "Valor inválido — use por exemplo 12,50." };
+    return { ok: false, erro: "Valor inválido. Use por exemplo 12,50" };
   }
   const campos =
     e.dimensao === "eletrico" ? { kwh: qtd, precoKwh: preco } : { litros: qtd, precoLitro: preco };

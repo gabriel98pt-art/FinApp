@@ -47,7 +47,7 @@ export interface CasoRegisto {
 const CATEGORIAS = ["Alimentação", "Transporte", "Outros", "Lazer"];
 const FONTES = ["Salário", "TVDE", "Outros"];
 const CONTAS = ["Nubank", "Carteira"];
-const ERRO_VALOR = "Valor inválido — use por exemplo 12,50.";
+const ERRO_VALOR = "Valor inválido. Use por exemplo 12,50";
 const ERRO_CONTA = "Escolha o cartão ou conta.";
 
 const base = {

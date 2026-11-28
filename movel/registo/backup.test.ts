@@ -532,7 +532,7 @@ describe("restaurar", () => {
     expect(mockBanco.chamadas).not.toContain(`set ${FIN}`);
     expect(noBanco(FIN)).toEqual(CONTA);
     expect(mostrarToast).toHaveBeenCalledWith(
-      "Não foi possível criar a cópia de segurança dos dados atuais — nada foi alterado.",
+      "Não foi possível criar a cópia de segurança dos dados atuais. Nada foi alterado.",
     );
     expect(mockIniciar).not.toHaveBeenCalled();
   });

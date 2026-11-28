@@ -112,7 +112,7 @@ describe("montarParcelada: o dinheiro", () => {
   ])("valor %s é recusado", (_nome, valor) => {
     expect(montarParcelada(entrada({ valor }))).toEqual({
       ok: false,
-      erro: "Valor inválido — use por exemplo 12,50.",
+      erro: "Valor inválido. Use por exemplo 12,50",
     });
   });
 });
@@ -121,7 +121,7 @@ describe("montarParcelada: o número de parcelas", () => {
   test.each([0, 1, -3, 2.5, NaN, Infinity])("%s é recusado: pelo menos 2", (n) => {
     expect(montarParcelada(entrada({ numParcelas: n }))).toEqual({
       ok: false,
-      erro: "Escolha em quantas parcelas — pelo menos 2.",
+      erro: "Escolha pelo menos 2 parcelas",
     });
   });
 

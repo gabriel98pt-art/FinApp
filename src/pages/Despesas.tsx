@@ -228,7 +228,7 @@ export default function Despesas() {
   function editar(id: string) {
     const item = itens.find((d) => d.id === id);
     if (item?.origem === "fat") {
-      mostrarToast("Pagamento de fatura — gerencie no ecrã Cartões.");
+      mostrarToast("Pagamento de fatura: gerencie no ecrã Cartões.");
       return;
     }
     // Valor, data e descrição de um pagamento de parcela ficam travados (têm
@@ -266,7 +266,7 @@ export default function Despesas() {
   async function excluirDespesa(id: string) {
     const item = itens.find((d) => d.id === id);
     if (item?.origem === "fat") {
-      mostrarToast("Pagamento de fatura — gerencie no ecrã Cartões.");
+      mostrarToast("Pagamento de fatura: gerencie no ecrã Cartões.");
       return;
     }
     if (item?.origem === "parc") {
@@ -367,7 +367,7 @@ export default function Despesas() {
   async function encerrarFixa(f: DespesaFixa) {
     await agir(
       () => atualizarDespesaFixa(uid, { ...f, fim: mesAtual() }),
-      "Despesa fixa encerrada — o histórico de meses pagos continua ali",
+      "Despesa fixa encerrada: o histórico de meses pagos continua ali",
     );
   }
 
