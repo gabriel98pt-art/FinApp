@@ -9,6 +9,18 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (medidas certinhas na app nativa)
+
+- Letras: o mais grosso passou a ser o negrito normal; o extra-grosso fica só no número grande de quando se escreve um valor.
+- Ícones: só 3 tamanhos (pequeno, médio, grande; o + da barra é maior) e todos com o mesmo traço, mais fino.
+- Espaços: todos vêm da mesma régua. Os quadros de resumo, as margens e o fundo das folhas ficaram todos com a mesma folga; as linhas das listas têm todas a mesma altura; o quadrado dos ícones, o espaço entre ícone e texto e entre o título e a linha de baixo são iguais em toda a app; as barras de progresso têm duas grossuras (fina e normal); os títulos dos cartões das Metas ficaram do tamanho dos outros.
+- As sombras cor de terracota (cartão de destaque e botão +) ficaram mais leves.
+- No menu de ações de um item há um fio fino antes de Apagar. A pesquisa do extrato tem o x para limpar enquanto se escreve.
+- Um teste automático passou a avisar se alguém escrever um espaço, um peso de letra ou um tamanho de ícone fora da régua.
+- O DESIGN.md ganhou a leitura da app (calma e exata), os níveis de energia, ritmo e movimento, e o porquê dos ícones Lucide.
+
+---
+
 ## 28/11/2026 (modo demo sem link)
 
 - O modo demo da FinApp Dev passa a poder ligar-se ao abrir a app no simulador, sem o link e sem o aviso do iOS que pedia um toque. Também se pode escolher o ecrã que abre logo (Despesas, Cartões, Planear e os outros). Vale só para esse arranque e só na FinApp Dev; a FinApp normal ignora.
