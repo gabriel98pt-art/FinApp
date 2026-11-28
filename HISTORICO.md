@@ -12,6 +12,7 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 ## 28/11/2026 (FinApp nativa: correções do teste de toques)
 
 - Definições: as linhas Minha conta e Apagar a conta voltam a abrir as folhas. Elas viviam dentro do avatar do topo, que não aparece nas Definições (lá o topo mostra Voltar); agora estão sempre montadas.
+- Modo demonstração: gravar (nova despesa, teto do Planear, interruptores das Definições) já não fica a carregar sem fim. Fecha logo com o aviso Modo demonstração: nada foi gravado. Era também por isso que o Modo discreto ficava cinzento no demo; fora do demo nunca acontecia.
 
 ---
 

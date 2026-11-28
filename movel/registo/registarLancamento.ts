@@ -23,6 +23,8 @@ import {
   removerReceita,
 } from "@partilhado/services/lancamentosService";
 import { localAtual } from "@partilhado/services/localAtual";
+import { mostrarToast } from "@partilhado/stores/toastStore";
+import { demoLigado } from "../sessao/modoDemo";
 import { criarParcela } from "@partilhado/services/parcelasService";
 import { criarCarga, criarDespesaVeiculo } from "@partilhado/services/veiculoService";
 import {
@@ -47,6 +49,7 @@ export const MSG_ERRO_GRAVAR = "Não foi possível guardar. Tente de novo.";
 /** Exportado para o teste. */
 export const MSG_SEM_SESSAO = "A sessão terminou. Entre de novo para guardar.";
 export const MSG_ERRO_APAGAR = "Não foi possível apagar. Tente de novo.";
+export const MSG_DEMO = "Modo demonstração: nada foi gravado";
 
 export type ResultadoRegisto =
   /** Pedido ao servidor; `avisar` já recebeu «Despesa registada» ou «Guardado no telemóvel...». */
@@ -70,6 +73,13 @@ export async function gravar(
   avisar: ((mensagem: string) => void) | undefined,
   mensagemErro: string,
 ): Promise<ResultadoRegisto> {
+  // Modo demo: o banco aponta para uma porta morta e a escrita nunca responde. Pede-se na mesma (a
+  // mudança aparece só em memória, nada sai) mas não se espera por ela: a folha fecha logo.
+  if (demoLigado()) {
+    escrita().catch((e: unknown) => mostrarToast(mensagemDeErroDados(e, mensagemErro)));
+    mostrarToast(MSG_DEMO);
+    return { estado: "pedido" };
+  }
   try {
     await gravarComLimite(uid, escrita(), ok, avisar);
     return { estado: "pedido" };
