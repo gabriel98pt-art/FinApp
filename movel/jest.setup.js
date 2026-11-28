@@ -40,6 +40,8 @@ jest.mock("expo-blur", () => {
 jest.mock("expo-haptics", () => ({
   selectionAsync: jest.fn(async () => {}),
   notificationAsync: jest.fn(async () => {}),
+  impactAsync: jest.fn(async () => {}),
+  ImpactFeedbackStyle: { Light: "light", Medium: "medium", Heavy: "heavy" },
   NotificationFeedbackType: { Success: "success", Warning: "warning", Error: "error" },
 }));
 

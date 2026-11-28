@@ -109,7 +109,7 @@ Dois tokens só da nativa em `movel/tema.ts` (a web usa `--sh-vidro`): `sombraBa
 
 ### Movimento e vibração na app nativa (P10)
 
-- **Vibração** (`movel/componentes/vibrar.ts`, único sítio que importa o `expo-haptics`): seleção leve ao mudar o `Segmentado`, o `SeletorMes` e os interruptores, só quando o valor muda; sucesso depois de «pedido» ou «guardado» no Registo rápido; aviso quando a quarentena da Caixa de saída sobe (um registo recusado agora, não ao abrir a app). Nunca em navegação, rolagem, abas, teclas nem no `Botao`. Sem interruptor próprio: o iOS já respeita «Sons e vibração do sistema». Vibra também com «Reduzir movimento» (vibração não é movimento).
+- **Vibração** (`movel/componentes/vibrar.ts`, único sítio que importa o `expo-haptics`): seleção leve ao mudar o `Segmentado`, o `SeletorMes` e os interruptores, só quando o valor muda; toque leve (`vibrarLeve`, impacto leve) ao abrir o `MenuAcoesItem`; sucesso depois de «pedido» ou «guardado» no Registo rápido; aviso quando a quarentena da Caixa de saída sobe (um registo recusado agora, não ao abrir a app). Nunca em navegação, rolagem, abas, teclas nem no `Botao`. Sem interruptor próprio: o iOS já respeita «Sons e vibração do sistema». Vibra também com «Reduzir movimento» (vibração não é movimento).
 - **Abas:** trocar de aba não anima (`animation: "none"`): faz-se dezenas de vezes por dia, entre ecrãs iguais. O círculo da barra continua a deslizar e respeita o movimento reduzido.
 - **Tempos:** só `duracao` e `mola` de `movel/tema.ts` (espelham o `motion.css`); o pulso do esqueleto é `duracao.pulso` (a web não tem esqueleto no CSS).
 

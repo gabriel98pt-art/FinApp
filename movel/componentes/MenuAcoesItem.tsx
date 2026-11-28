@@ -1,10 +1,11 @@
-import { Fragment, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
 import { espaco, letra, raio, useTema, peso, icones, alvo } from "../tema";
 import BottomSheet from "./BottomSheet";
 import Toque from "./Toque";
 import Texto from "./Texto";
+import { vibrarLeve } from "./vibrar";
 
 export interface AcaoItem {
   rotulo: string;
@@ -32,6 +33,11 @@ export default function MenuAcoesItem({
 }) {
   const tema = useTema();
   const pendente = useRef<(() => void) | null>(null);
+
+  // Um toque leve confirma que o menu abriu (só ao abrir, não ao fechar).
+  useEffect(() => {
+    if (aberta) vibrarLeve();
+  }, [aberta]);
 
   function escolher(acao: AcaoItem) {
     pendente.current = acao.aoTocar;

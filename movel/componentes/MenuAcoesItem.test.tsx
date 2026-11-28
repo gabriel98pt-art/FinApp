@@ -1,6 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Pencil, Trash2 } from "lucide-react-native";
 import MenuAcoesItem from "./MenuAcoesItem";
+import { vibrarLeve } from "./vibrar";
+
+jest.mock("./vibrar", () => ({ vibrarLeve: jest.fn() }));
 
 // O sistema avisa que a folha saiu de vez com `onDisappear`; aqui captura-se a prop.
 let aoFicarFechada: (() => void) | undefined;
@@ -106,6 +109,20 @@ describe("MenuAcoesItem", () => {
       />,
     );
     expect(screen.queryByTestId("separador-perigo")).toBeNull();
+  });
+
+  it("vibra de leve ao abrir, e só ao abrir", async () => {
+    jest.mocked(vibrarLeve).mockClear();
+    const { ecra } = montar(false);
+    const { rerender } = await ecra;
+    expect(vibrarLeve).not.toHaveBeenCalled();
+    const menu = (aberta: boolean) => (
+      <MenuAcoesItem aberta={aberta} aoFechar={jest.fn()} titulo="Continente" acoes={[]} />
+    );
+    await rerender(menu(true));
+    expect(vibrarLeve).toHaveBeenCalledTimes(1);
+    await rerender(menu(false));
+    expect(vibrarLeve).toHaveBeenCalledTimes(1);
   });
 
   it("fechado não mostra as ações", async () => {
