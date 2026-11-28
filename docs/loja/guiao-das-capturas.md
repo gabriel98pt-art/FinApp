@@ -5,7 +5,7 @@
 ## Regras
 
 - **Tamanho:** o maior iPhone que a Apple pede. [G] Hoje são 6,9 polegadas (1320×2868 px, p. ex. o simulador «iPhone 17 Pro Max»); confirmar no App Store Connect, que reduz sozinho para os tamanhos menores. A app é só iPhone.
-- **Conta:** a conta de TESTE, nunca a do Gabriel. Antes de capturar, abrir a conta e ver se os dados parecem reais (nomes de comerciantes, valores, descrições). Se parecerem, não capturar: primeiro criar dados de exemplo inventados (ou usar a conta de demonstração da pergunta 68).
+- **Conta:** a conta de TESTE, nunca a do Gabriel. Antes de capturar, abrir a conta e ver se os dados parecem reais (nomes de comerciantes, valores, descrições). Se parecerem, não capturar: primeiro criar dados de exemplo inventados (ou usar a conta de demonstração, que já tem dados inventados desde 28/11/2026).
 - **Aspeto:** tema claro; Modo discreto desligado; letra normal; sem avisos nem faixas amarelas (com rede).
 - **Barra de estado limpa:** `xcrun simctl status_bar <simulador> override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4`; no fim, `xcrun simctl status_bar <simulador> clear`.
 - **Captura:** `xcrun simctl io <simulador> screenshot movel/build/capturas-loja/NN-nome.png`.
