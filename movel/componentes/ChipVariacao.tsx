@@ -4,9 +4,9 @@ import { letra, raio, useTema, peso, espaco } from "../tema";
 import { comOpacidade, numeros } from "./base";
 
 /** Chip de variação contra uma referência (porte de `src/components/ChipVariacao.tsx`): ▲/▼ e o
- *  valor, na cor de quem vê se é boa ou má notícia (vermelho suave = pior, verde suave = melhor,
- *  cinza = sem veredicto). O sinal vai além da cor (a seta) e o leitor de ecrã lê a frase inteira
- *  (`leituraDoChip`). `textoLido` é o que o leitor diz no lugar do texto (no modo discreto, «valor
+ *  valor, sempre em cinza calmo (a web pinta de verde e vermelho; a nativa deixou de o fazer a
+ *  28/11/2026 para não gritar em todas as linhas). O sentido diz-se pela seta e o leitor de ecrã
+ *  lê a frase inteira, com o pior ou melhor (`leituraDoChip`). `textoLido` é o que o leitor diz no lugar do texto (no modo discreto, «valor
  *  oculto»). Sem `sentido` (nenhuma base de comparação) não desenha nada. */
 export default function ChipVariacao({
   sentido,
@@ -21,12 +21,8 @@ export default function ChipVariacao({
 }) {
   const tema = useTema();
   if (sentido === null) return null;
-  const [fundo, tinta] =
-    pior === null
-      ? [comOpacidade(tema.textoSuave, 0.14), tema.textoSuave]
-      : pior
-        ? [tema.suaveVermelho, tema.vermelho]
-        : [tema.suaveVerde, tema.verde];
+  const fundo = comOpacidade(tema.textoSuave, 0.14);
+  const tinta = tema.textoSuave;
   return (
     <View
       accessible

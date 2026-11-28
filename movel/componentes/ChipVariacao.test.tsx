@@ -15,14 +15,18 @@ describe("ChipVariacao", () => {
     expect(screen.toJSON()).toBeNull();
   });
 
-  it("pior é vermelho suave, melhor é verde suave, e a seta mostra o lado", async () => {
+  it("pior e melhor ficam no mesmo cinza calmo: a seta mostra o lado e o leitor diz o veredicto", async () => {
     await render(<ChipVariacao sentido={1} texto="24%" pior />);
     expect(screen.getByText("▲ 24%")).toBeTruthy();
-    expect(estilo("24% acima da média, pior").backgroundColor).toBe(escuro.suaveVermelho);
+    expect(estilo("24% acima da média, pior").backgroundColor).toBe(
+      comOpacidade(escuro.textoSuave, 0.14),
+    );
     await screen.unmount();
     await render(<ChipVariacao sentido={-1} texto="19%" pior={false} />);
     expect(screen.getByText("▼ 19%")).toBeTruthy();
-    expect(estilo("19% abaixo da média, melhor").backgroundColor).toBe(escuro.suaveVerde);
+    expect(estilo("19% abaixo da média, melhor").backgroundColor).toBe(
+      comOpacidade(escuro.textoSuave, 0.14),
+    );
   });
 
   it("sem veredicto é cinza; igual à média não leva seta", async () => {
