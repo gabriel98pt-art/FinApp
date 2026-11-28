@@ -9,6 +9,20 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (app nativa: formulários e conta)
+
+- Os campos de senha (entrar, criar conta, Trocar senha e Apagar a conta) têm um olho para mostrar ou esconder o que se escreveu.
+- Cartões sem nenhuma conta tem o botão Adicionar conta, que abre Contas e cartões ali mesmo.
+- Minha conta também abre das Definições (em Geral), e Apagar a conta aparece em Definições › Sobre.
+- No Novo fundo, se falta o nome, o aviso aparece por baixo do campo, com a borda vermelha, e sai quando se escreve.
+- No registo rápido o erro desaparece assim que se mexe num campo; ao editar, Guardar alterações só fica ativo quando algo mudou.
+- O Guardar do nome em Minha conta mostra que está a gravar.
+- O calendário só deixa escolher de 1 de janeiro de 2000 até hoje mais 5 anos; os dias fora disso ficam apagados.
+- Na lista de transações dos Cartões, com o painel de filtros fechado, os filtros em uso aparecem como pílulas, cada uma com um X para o tirar.
+- A versão web não muda.
+
+---
+
 ## 28/11/2026 (app nativa: últimos acertos antes da versão 1.0)
 
 - As barras das Categorias no Início e do Orçamento usam a cor de cada categoria; quando um teto estoura, a barra continua vermelha.
