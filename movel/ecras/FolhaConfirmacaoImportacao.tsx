@@ -19,7 +19,7 @@ import Botao from "../componentes/Botao";
 import BottomSheet from "../componentes/BottomSheet";
 import { numeros } from "../componentes/base";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
-import { espaco, letra, useTema } from "../tema";
+import { espaco, letra, useTema, peso } from "../tema";
 import { ICONE_DECISAO } from "./iconesImportacao";
 import { MSG_DOMINIO_COM_ERRO } from "./textosImportacao";
 import Texto from "../componentes/Texto";
@@ -89,7 +89,7 @@ export default function FolhaConfirmacaoImportacao({
         <View style={{ gap: espaco.medio }}>
           <Texto
             accessibilityRole="header"
-            style={{ color: tema.texto, fontSize: letra.destaque, fontWeight: "700" }}
+            style={{ color: tema.texto, fontSize: letra.destaque, fontWeight: peso.forte }}
           >
             {`${totalImportar} ${totalImportar === 1 ? "lançamento entra" : "lançamentos entram"}`}
           </Texto>
@@ -123,7 +123,7 @@ export default function FolhaConfirmacaoImportacao({
           <View style={{ gap: espaco.medio }}>
             <Texto
               accessibilityRole="header"
-              style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: "600" }}
+              style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}
             >
               {pagamentos.length === 1 ? "Pagamento de fatura" : "Pagamentos de fatura"}
             </Texto>

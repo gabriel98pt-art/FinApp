@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
-import { espaco, letra, raio, useTema } from "../tema";
+import { espaco, letra, raio, useTema, peso } from "../tema";
 import { estiloVidro } from "./base";
 import Texto from "./Texto";
 
@@ -56,7 +56,7 @@ export default function EstadoVazio({
         style={{
           color: tema.texto,
           fontSize: letra.titulo,
-          fontWeight: "600",
+          fontWeight: peso.medio,
           textAlign: "center",
         }}
       >

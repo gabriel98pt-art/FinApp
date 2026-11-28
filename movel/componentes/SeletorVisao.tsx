@@ -1,7 +1,7 @@
 import { Text, View } from "react-native";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { rotuloDaSemana, type Semana } from "@partilhado/utils/datas-e-semanas/semanas";
-import { alvo, espaco, letra, raio, useTema } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
 import Segmentado from "./Segmentado";
 import Toque from "./Toque";
 
@@ -56,7 +56,9 @@ export function SeletorSemana({
       }}
     >
       {seta(-1, "Semana anterior", indice <= 0)}
-      <Text style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: "700", minWidth: 96 }}>
+      <Text
+        style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.forte, minWidth: 96 }}
+      >
         {rotuloDaSemana(semana)}
       </Text>
       {seta(1, "Próxima semana", indice >= semanas.length - 1)}

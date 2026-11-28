@@ -10,7 +10,7 @@ import {
   rotuloMes,
   somarMeses,
 } from "@partilhado/utils/lancamentos/calculos";
-import { alvo, espaco, letra, raio, useTema } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
 import BottomSheet from "./BottomSheet";
 import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 import { vibrarSelecao } from "./vibrar";
@@ -100,7 +100,7 @@ export default function SeletorMes({
             textAlign: "center",
             color: tema.texto,
             fontSize: compacto ? letra.rotulo : letra.corpo,
-            fontWeight: "700",
+            fontWeight: peso.forte,
             textTransform: "capitalize",
           }}
         >
@@ -138,7 +138,7 @@ export default function SeletorMes({
                 textAlign: "center",
                 color: tema.texto,
                 fontSize: letra.cabecalho,
-                fontWeight: "700",
+                fontWeight: peso.forte,
               }}
             >
               {ano}
@@ -177,7 +177,7 @@ export default function SeletorMes({
                             ? tema.textoSuave
                             : tema.texto,
                         fontSize: letra.titulo,
-                        fontWeight: "700",
+                        fontWeight: peso.forte,
                         textTransform: "capitalize",
                       }}
                     >

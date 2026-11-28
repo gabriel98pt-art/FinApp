@@ -5,7 +5,7 @@ import type { Cents, Currency, Id, IsoDate } from "@partilhado/types";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { agruparPorDia, rotuloDoDia } from "@partilhado/utils/lancamentos/agruparPorDia";
 import { total as somar } from "@partilhado/utils/lancamentos/calculos";
-import { espaco, letra, useTema } from "../tema";
+import { espaco, letra, useTema, peso } from "../tema";
 import { estiloVidro, numeros } from "./base";
 import Botao from "./Botao";
 import EstadoVazio from "./EstadoVazio";
@@ -91,7 +91,7 @@ function LinhaLancamento({
         <View style={{ flex: 1, gap: 1 }}>
           <Text
             numberOfLines={letraGrande ? undefined : 2}
-            style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "500" }}
+            style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.leve }}
           >
             {item.descricao}
           </Text>
@@ -112,7 +112,7 @@ function LinhaLancamento({
         style={{
           color: entrada ? tema.verde : tema.texto,
           fontSize: letra.titulo,
-          fontWeight: "600",
+          fontWeight: peso.medio,
           ...(letraGrande ? { alignSelf: "flex-start" } : {}),
           ...numeros,
         }}
@@ -267,7 +267,7 @@ export default function ListaLancamentos({
               flexShrink: 1,
               color: tema.texto,
               fontSize: letra.cabecalho,
-              fontWeight: "600",
+              fontWeight: peso.medio,
               letterSpacing: -0.25,
             }}
           >
@@ -319,7 +319,7 @@ export default function ListaLancamentos({
                         style={{
                           color: tema.textoSuave,
                           fontSize: letra.rotulo,
-                          fontWeight: "600",
+                          fontWeight: peso.medio,
                         }}
                       >
                         {rotuloDoDia(g.dia)}
@@ -366,7 +366,7 @@ export default function ListaLancamentos({
                 flexShrink: 1,
                 color: tema.textoSuave,
                 fontSize: letra.corpo,
-                fontWeight: "600",
+                fontWeight: peso.medio,
               }}
             >
               {rotuloTotal}
@@ -375,7 +375,7 @@ export default function ListaLancamentos({
               style={{
                 color: tom === "verde" ? tema.verde : tema.texto,
                 fontSize: letra.titulo,
-                fontWeight: "600",
+                fontWeight: peso.medio,
                 ...numeros,
               }}
             >

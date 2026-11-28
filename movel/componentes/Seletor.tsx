@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { Check, ChevronDown } from "lucide-react-native";
-import { espaco, letra, raio, useTema } from "../tema";
+import { espaco, letra, raio, useTema, peso } from "../tema";
 import { useIdioma } from "../idioma/idioma";
 import BottomSheet from "./BottomSheet";
 import Texto from "./Texto";
@@ -150,7 +150,7 @@ export default function Seletor({
                 flex: inline ? undefined : 1,
                 color: tema.texto,
                 fontSize: inline ? letra.corpo : letra.titulo,
-                fontWeight: "600",
+                fontWeight: peso.medio,
               }}
             >
               {texto(valor)}
@@ -162,7 +162,7 @@ export default function Seletor({
               flex: inline ? undefined : 1,
               color: tema.textoSuave,
               fontSize: inline ? letra.corpo : letra.titulo,
-              fontWeight: "600",
+              fontWeight: peso.medio,
             }}
           >
             {textoVazio ?? "Escolher…"}

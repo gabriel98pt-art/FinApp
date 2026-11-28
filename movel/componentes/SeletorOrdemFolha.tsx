@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { ArrowDown, ArrowUp, ArrowUpDown, Check } from "lucide-react-native";
 import type { LinhaOrdem } from "@partilhado/utils/lancamentos/ordem";
-import { alvo, espaco, letra, raio, useTema } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
 import Toque from "./Toque";
@@ -54,7 +54,7 @@ export default function SeletorOrdemFolha<T extends string>({
   const estiloTexto = (ativa: boolean) => ({
     color: ativa ? tema.destaqueTexto : tema.texto,
     fontSize: letra.titulo,
-    fontWeight: ativa ? ("600" as const) : ("400" as const),
+    fontWeight: ativa ? peso.medio : peso.normal,
   });
 
   return (

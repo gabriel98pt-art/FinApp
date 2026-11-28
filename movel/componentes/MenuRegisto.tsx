@@ -2,7 +2,7 @@ import { View } from "react-native";
 import { Car, ChevronRight, TrendingDown, TrendingUp, type LucideIcon } from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { corDaCategoriaVisual } from "@partilhado/utils/interface/categoriaVisual";
-import { alvo, espaco, letra, raio, useTema } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
 import { comOpacidade } from "./base";
 import BottomSheet from "./BottomSheet";
 import type { TipoFolha } from "./RegistoRapido";
@@ -102,7 +102,9 @@ export default function MenuRegisto({
                 <Icone size={20} color={cor} />
               </View>
               <View style={{ flex: 1, gap: 2 }}>
-                <Texto style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "600" }}>
+                <Texto
+                  style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio }}
+                >
                   {titulo}
                 </Texto>
                 <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{subtitulo}</Texto>

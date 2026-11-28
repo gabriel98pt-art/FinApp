@@ -26,7 +26,7 @@ import CategoriaBolha from "../../componentes/CategoriaBolha";
 import { numeros } from "../../componentes/base";
 import { MSG_SEM_SESSAO } from "../../registo/registarLancamento";
 import { guardarTotal } from "../../registo/registarOrcamento";
-import { alvo, entrelinha, espaco, letra, raio, useTema } from "../../tema";
+import { alvo, entrelinha, espaco, letra, raio, useTema, peso } from "../../tema";
 import { formatadoresDaAnalise } from "../analise/formatadores";
 import AvisoGuardado from "./AvisoGuardado";
 import Texto from "../../componentes/Texto";
@@ -121,7 +121,7 @@ export default function FolhaTotal({
         style={{
           color: perigo ? tema.vermelho : tema.texto,
           fontSize: letra.corpo,
-          fontWeight: "600",
+          fontWeight: peso.medio,
           ...numeros,
         }}
       >
@@ -196,7 +196,7 @@ export default function FolhaTotal({
               borderTopColor: tema.separador,
             }}
           >
-            <Texto style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: "700" }}>
+            <Texto style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.forte }}>
               Já repartido por categoria
             </Texto>
             {status.length === 0 ? (

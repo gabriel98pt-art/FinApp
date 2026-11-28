@@ -12,7 +12,7 @@ import {
   somarDias,
   somarMeses,
 } from "@partilhado/utils/lancamentos/calculos";
-import { alvo, espaco, letra, raio, useTema } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
 import BottomSheet from "./BottomSheet";
 import { useLetraGrande } from "./useLetraGrande";
 import Toque from "./Toque";
@@ -94,7 +94,7 @@ export default function SeletorData({
           style={{
             color: ativo ? tema.sobreBotao : tema.textoSuave,
             fontSize: letra.corpo,
-            fontWeight: "700",
+            fontWeight: peso.forte,
           }}
         >
           {texto}
@@ -158,7 +158,7 @@ export default function SeletorData({
                 textAlign: "center",
                 color: tema.texto,
                 fontSize: letra.titulo,
-                fontWeight: "700",
+                fontWeight: peso.forte,
                 textTransform: "capitalize",
               }}
             >
@@ -180,7 +180,7 @@ export default function SeletorData({
                   textAlign: "center",
                   color: tema.textoSuave,
                   fontSize: letra.rotulo,
-                  fontWeight: "700",
+                  fontWeight: peso.forte,
                 }}
               >
                 {d}
@@ -224,7 +224,7 @@ export default function SeletorData({
                             ? tema.textoSuave
                             : tema.texto,
                         fontSize: letra.corpo,
-                        fontWeight: "600",
+                        fontWeight: peso.medio,
                       }}
                     >
                       {Number(data.slice(8, 10))}

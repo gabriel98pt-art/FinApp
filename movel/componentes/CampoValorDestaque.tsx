@@ -2,7 +2,7 @@ import { useRef, type ComponentRef } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View, type TextStyle } from "react-native";
 import type { Cents } from "@partilhado/types";
 import { formatCents } from "@partilhado/utils/dinheiro/money";
-import { espaco, letra, raio, useTema } from "../tema";
+import { espaco, letra, raio, useTema, peso } from "../tema";
 import { numeros } from "./base";
 import CampoMoeda from "./CampoMoeda";
 import { ESCALA_MAXIMA_NUMERO } from "./useLetraGrande";
@@ -11,7 +11,7 @@ import Texto from "./Texto";
 const numeroGrande: TextStyle = {
   fontSize: letra.numero,
   lineHeight: 48,
-  fontWeight: "800",
+  fontWeight: peso.extra,
   textAlign: "center",
   ...numeros,
 };
@@ -79,7 +79,7 @@ const estilos = StyleSheet.create({
     paddingBottom: espaco.medio,
     paddingHorizontal: espaco.margem,
   },
-  rotulo: { fontSize: letra.rotulo, lineHeight: 16, fontWeight: "600" },
+  rotulo: { fontSize: letra.rotulo, lineHeight: 16, fontWeight: peso.medio },
   conjunto: {
     flexDirection: "row",
     alignItems: "center",

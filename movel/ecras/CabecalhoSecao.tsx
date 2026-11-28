@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { ESCALA_MAXIMA_CROMO, useLetraGrande } from "../componentes/useLetraGrande";
-import { espaco, letra, useTema } from "../tema";
+import { espaco, letra, useTema, peso } from "../tema";
 import Texto from "../componentes/Texto";
 
 /** Título de uma secção de lista e, à direita, o que mexe nela (a ordem). Porte de
@@ -34,7 +34,7 @@ export default function CabecalhoSecao({
           flexShrink: 1,
           color: tema.texto,
           fontSize: letra.cabecalho,
-          fontWeight: "600",
+          fontWeight: peso.medio,
           letterSpacing: -0.25,
         }}
       >

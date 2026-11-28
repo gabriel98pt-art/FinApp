@@ -5,7 +5,7 @@ import {
   resumoDasBarrasDeSemana,
   type Formatar,
 } from "@partilhado/utils/analise/textosAnalise";
-import { espaco, letra, raio, useTema } from "../../tema";
+import { espaco, letra, raio, useTema, peso } from "../../tema";
 import { comOpacidade } from "../base";
 import { ESCALA_MAXIMA_NUMERO } from "../useLetraGrande";
 import { adaptarAoIdioma } from "../../idioma/idioma";
@@ -56,7 +56,7 @@ export default function BarrasSemana({
             maxFontSizeMultiplier={ESCALA_MAXIMA_NUMERO}
             style={{
               fontSize: letra.micro,
-              fontWeight: b.estado === "atual" ? "700" : "400",
+              fontWeight: b.estado === "atual" ? peso.forte : peso.normal,
               color: b.estado === "atual" ? tema.texto : tema.textoSuave,
             }}
           >

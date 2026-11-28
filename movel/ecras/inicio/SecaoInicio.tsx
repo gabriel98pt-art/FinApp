@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { ChevronRight } from "lucide-react-native";
 import Botao from "../../componentes/Botao";
 import { estiloVidro } from "../../componentes/base";
-import { espaco, letra, useTema } from "../../tema";
+import { espaco, letra, useTema, peso } from "../../tema";
 import Texto from "../../componentes/Texto";
 
 /** Base comum das secções do Início (A pagar, Categorias, Últimos movimentos), porte de
@@ -50,7 +50,7 @@ export default function SecaoInicio({
           style={{
             color: tema.texto,
             fontSize: letra.cabecalho,
-            fontWeight: "600",
+            fontWeight: peso.medio,
             letterSpacing: -0.25,
           }}
         >
@@ -58,7 +58,9 @@ export default function SecaoInicio({
         </Texto>
         {verTodos && aoVerTodos ? (
           <Botao variante="fantasma" tamanho="pequeno" aoTocar={aoVerTodos}>
-            <Texto style={{ color: tema.destaqueTexto, fontSize: letra.corpo, fontWeight: "600" }}>
+            <Texto
+              style={{ color: tema.destaqueTexto, fontSize: letra.corpo, fontWeight: peso.medio }}
+            >
               {verTodos}
             </Texto>
             <ChevronRight size={15} color={tema.destaqueTexto} />

@@ -1,6 +1,6 @@
 import { View } from "react-native";
 import { Check, Clock } from "lucide-react-native";
-import { alvo, espaco, letra, raio, useTema } from "../../tema";
+import { alvo, espaco, letra, raio, useTema, peso } from "../../tema";
 import Toque from "../../componentes/Toque";
 import Texto from "../../componentes/Texto";
 
@@ -36,7 +36,7 @@ export default function SeloPago({
       }}
     >
       <Icone size={letra.rotulo} color={cor} strokeWidth={2.5} />
-      <Texto style={{ fontSize: letra.micro, fontWeight: "700", color: cor }}>
+      <Texto style={{ fontSize: letra.micro, fontWeight: peso.forte, color: cor }}>
         {paga ? "Pago" : "A pagar"}
       </Texto>
     </View>

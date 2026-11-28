@@ -8,7 +8,7 @@ import { useNotificacoes } from "@partilhado/hooks/useNotificacoes";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import type { Notificacao, TipoNotificacao } from "@partilhado/utils/dados/notificacoes";
-import { alvo, espaco, letra, raio, useTema } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
 import { numeros } from "./base";
 import BottomSheet from "./BottomSheet";
 import EstadoVazio from "./EstadoVazio";
@@ -75,7 +75,12 @@ export default function SinoNotificacoes({ irPara }: { irPara: (rota: string) =>
               {/* O selo tem tamanho fixo (14): o número dentro não cresce com a letra do sistema. */}
               <Text
                 allowFontScaling={false}
-                style={{ color: tema.fundo, fontSize: letra.micro, fontWeight: "800", ...numeros }}
+                style={{
+                  color: tema.fundo,
+                  fontSize: letra.micro,
+                  fontWeight: peso.forte,
+                  ...numeros,
+                }}
               >
                 {n}
               </Text>
@@ -148,7 +153,7 @@ export default function SinoNotificacoes({ irPara }: { irPara: (rota: string) =>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text
                       numberOfLines={1}
-                      style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "700" }}
+                      style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.forte }}
                     >
                       {nt.titulo}
                     </Text>
@@ -160,7 +165,7 @@ export default function SinoNotificacoes({ irPara }: { irPara: (rota: string) =>
                     style={{
                       color: tema.texto,
                       fontSize: letra.titulo,
-                      fontWeight: "600",
+                      fontWeight: peso.medio,
                       ...numeros,
                     }}
                   >

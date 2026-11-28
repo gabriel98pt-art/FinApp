@@ -22,7 +22,7 @@ import {
   restaurar,
   type EtapaRestauracao,
 } from "../../registo/backup";
-import { espaco, letra, raio, useTema } from "../../tema";
+import { espaco, letra, raio, useTema, peso } from "../../tema";
 import Texto from "../../componentes/Texto";
 import { adaptarAoIdioma } from "../../idioma/idioma";
 
@@ -129,7 +129,7 @@ export default function FolhaBackup({
         {etapa.tipo === "invalido" ? (
           <Texto
             accessibilityRole="alert"
-            style={{ color: tema.vermelho, fontSize: letra.corpo, fontWeight: "600" }}
+            style={{ color: tema.vermelho, fontSize: letra.corpo, fontWeight: peso.medio }}
           >
             {etapa.erro}
           </Texto>
@@ -147,7 +147,7 @@ export default function FolhaBackup({
               borderColor: tema.contorno,
             }}
           >
-            <Texto style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "700" }}>
+            <Texto style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.forte }}>
               {resumo.titulo}
             </Texto>
             <Texto style={{ color: tema.texto, fontSize: letra.titulo }}>{resumo.detalhe}</Texto>

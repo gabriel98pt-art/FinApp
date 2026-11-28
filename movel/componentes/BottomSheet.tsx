@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { Alert, Pressable, ScrollView, View } from "react-native";
 import { Screen, ScreenStack, ScreenStackItem } from "react-native-screens";
 import { ArrowLeft } from "lucide-react-native";
-import { alvo, espaco, letra, raio, useTema } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
 import { adaptarAoIdioma } from "../idioma/idioma";
 import { registarFolhaAberta } from "./folhasAbertas";
 import Texto from "./Texto";
@@ -109,7 +109,7 @@ export default function BottomSheet({
         style={{
           color: tema.texto,
           fontSize: letra.cabecalho,
-          fontWeight: "700",
+          fontWeight: peso.forte,
           textAlign: "center",
           paddingHorizontal: aoVoltar ? alvo : 0,
         }}

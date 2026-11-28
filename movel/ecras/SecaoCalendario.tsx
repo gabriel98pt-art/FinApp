@@ -23,7 +23,7 @@ import { estiloVidro, numeros } from "../componentes/base";
 import EstadoVazio from "../componentes/EstadoVazio";
 import { Kpis } from "../componentes/QuadroResumo";
 import { useLetraGrande } from "../componentes/useLetraGrande";
-import { espaco, letra, raio, useTema, type Tema } from "../tema";
+import { espaco, letra, raio, useTema, type Tema, peso } from "../tema";
 import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
 
@@ -107,7 +107,12 @@ export default function SecaoCalendario() {
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
           {tipo && <Ponto cor={corDoTipo(tema, tipo)} />}
           <Text
-            style={{ flexShrink: 1, color: tema.texto, fontSize: letra.titulo, fontWeight: "700" }}
+            style={{
+              flexShrink: 1,
+              color: tema.texto,
+              fontSize: letra.titulo,
+              fontWeight: peso.forte,
+            }}
           >
             {titulo}
           </Text>
@@ -121,7 +126,9 @@ export default function SecaoCalendario() {
         )}
       </View>
       {valor !== undefined && (
-        <Text style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "800", ...numeros }}>
+        <Text
+          style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.forte, ...numeros }}
+        >
           {formatMoney(valor, moeda)}
         </Text>
       )}
@@ -162,7 +169,7 @@ export default function SecaoCalendario() {
                 textAlign: "center",
                 color: tema.textoSuave,
                 fontSize: letra.micro,
-                fontWeight: "700",
+                fontWeight: peso.forte,
               }}
             >
               {d}
@@ -219,7 +226,7 @@ export default function SecaoCalendario() {
                             ? tema.textoSuave
                             : tema.texto,
                         fontSize: letra.corpo,
-                        fontWeight: ehHoje ? "800" : "600",
+                        fontWeight: ehHoje ? peso.forte : peso.medio,
                       }}
                     >
                       {numero}
@@ -253,7 +260,7 @@ export default function SecaoCalendario() {
       <View style={{ gap: espaco.medio }}>
         <Texto
           accessibilityRole="header"
-          style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "700" }}
+          style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.forte }}
         >
           Próximos 7 dias
         </Texto>

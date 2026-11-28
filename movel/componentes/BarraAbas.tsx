@@ -22,7 +22,7 @@ import {
 } from "../navegacao/abas";
 import type { PedidoRegisto } from "../navegacao/linkRegisto";
 import { useAbrirRegistoPorLink } from "../navegacao/useAbrirRegistoPorLink";
-import { alvo, espaco, letra, mola, raio, useTema } from "../tema";
+import { alvo, espaco, letra, mola, raio, useTema, peso } from "../tema";
 import { comOpacidade, useReduzirMovimento } from "./base";
 import BottomSheet from "./BottomSheet";
 import CartaoDoPagamento from "./CartaoDoPagamento";
@@ -154,7 +154,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
           adjustsFontSizeToFit
           maxFontSizeMultiplier={ESCALA_MAXIMA_CROMO}
           minimumFontScale={0.85}
-          style={{ color: cor, fontSize: letra.micro, fontWeight: "600" }}
+          style={{ color: cor, fontSize: letra.micro, fontWeight: peso.medio }}
         >
           {nome}
         </Texto>
@@ -221,7 +221,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
                   style={{
                     color: selecionado ? tema.destaqueTexto : tema.texto,
                     fontSize: letra.titulo,
-                    fontWeight: "600",
+                    fontWeight: peso.medio,
                   }}
                 >
                   {a.titulo}

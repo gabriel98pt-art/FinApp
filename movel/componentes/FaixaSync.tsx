@@ -4,7 +4,7 @@ import { CloudOff, Inbox } from "lucide-react-native";
 import { irPara } from "../navegacao/irPara";
 import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
 import { useEstadoSync, useSyncEstadoStore } from "../sessao/syncEstado";
-import { espaco, letra, raio, useTema } from "../tema";
+import { espaco, letra, raio, useTema, peso } from "../tema";
 import Botao from "./Botao";
 import { comOpacidade } from "./base";
 import { vibrarAviso } from "./vibrar";
@@ -57,7 +57,12 @@ export default function FaixaSync({ style }: { style?: StyleProp<ViewStyle> }) {
   const sincronizacao = estado === "erro" || estado === "offline";
   if (!sincronizacao && pendentes === 0 && recusados === 0) return null;
 
-  const texto = { flex: 1, color: tema.texto, fontSize: letra.corpo, fontWeight: "600" } as const;
+  const texto = {
+    flex: 1,
+    color: tema.texto,
+    fontSize: letra.corpo,
+    fontWeight: peso.medio,
+  } as const;
   return (
     <View style={[{ gap: espaco.medio }, style]}>
       {sincronizacao && (

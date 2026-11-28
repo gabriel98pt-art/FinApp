@@ -1,7 +1,7 @@
 import { Children, type ReactNode } from "react";
 import { View } from "react-native";
 import { estiloVidro } from "../../componentes/base";
-import { espaco, letra, useTema } from "../../tema";
+import { espaco, letra, useTema, peso } from "../../tema";
 import Texto from "../../componentes/Texto";
 
 /** Um grupo de linhas de Definições (porte de `SettingsSection`): título discreto por cima e um
@@ -23,7 +23,7 @@ export default function SecaoDefinicoes({
         style={{
           color: tema.textoSuave,
           fontSize: letra.rotulo,
-          fontWeight: "700",
+          fontWeight: peso.forte,
           paddingHorizontal: espaco.pequeno,
         }}
       >

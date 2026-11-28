@@ -36,7 +36,7 @@ import {
   trocarLadoLancamento,
   type ResultadoRegisto,
 } from "../registo/registarLancamento";
-import { alvo, espaco, letra, raio, useTema } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
 import CampoValorDestaque from "./CampoValorDestaque";
@@ -580,7 +580,7 @@ export default function RegistoRapido({
             style={{
               color: tema.texto,
               fontSize: letra.titulo,
-              fontWeight: "600",
+              fontWeight: peso.medio,
               textAlign: "center",
             }}
           >

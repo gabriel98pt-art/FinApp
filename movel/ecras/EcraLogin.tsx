@@ -17,7 +17,7 @@ import { mostrarToast } from "@partilhado/stores/toastStore";
 import Botao from "../componentes/Botao";
 import Toque from "../componentes/Toque";
 import { abrirPrivacidade } from "../conta/ligacoes";
-import { alvo, espaco, letra, raio, useTema } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
 import Texto from "../componentes/Texto";
 import { useIdioma } from "../idioma/idioma";
 
@@ -156,7 +156,7 @@ export function EcraLogin() {
       <View style={{ gap: espaco.pequeno, marginBottom: espaco.bloco }}>
         <Text
           accessibilityRole="header"
-          style={{ color: tema.texto, fontSize: letra.pagina, fontWeight: "700" }}
+          style={{ color: tema.texto, fontSize: letra.pagina, fontWeight: peso.forte }}
         >
           FinApp
         </Text>

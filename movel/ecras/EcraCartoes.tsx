@@ -673,7 +673,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
                         style={{
                           color: cor,
                           fontSize: letra.titulo,
-                          fontWeight: peso.extra,
+                          fontWeight: peso.forte,
                           ...numeros,
                         }}
                       >

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { ArrowUpDown, Check } from "lucide-react-native";
 import { ORDENS, ROTULOS_ORDEM, type Ordem } from "@partilhado/utils/lancamentos/ordem";
-import { letra, raio, useTema } from "../tema";
+import { letra, raio, useTema, peso } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
 import Toque from "./Toque";
@@ -64,7 +64,7 @@ export default function SeletorOrdem({
                   style={{
                     color: ativa ? tema.destaqueTexto : tema.texto,
                     fontSize: letra.titulo,
-                    fontWeight: ativa ? "600" : "400",
+                    fontWeight: ativa ? peso.medio : peso.normal,
                   }}
                 >
                   {ROTULOS_ORDEM[o]}

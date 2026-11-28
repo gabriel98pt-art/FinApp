@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
 import type { TomKpi } from "@partilhado/utils/planeamento/kpis";
-import { alvo, espaco, letra, useTema, type Tema } from "../tema";
+import { alvo, espaco, letra, useTema, type Tema, peso } from "../tema";
 import { numeros } from "./base";
 import { useLetraGrande } from "./useLetraGrande";
 import Toque from "./Toque";
@@ -84,7 +84,7 @@ export default function KpiCard({
         style={{
           color: corDoTom(tema, tom),
           fontSize: letra.titulo,
-          fontWeight: "600",
+          fontWeight: peso.medio,
           ...numeros,
         }}
       >

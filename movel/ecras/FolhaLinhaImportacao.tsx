@@ -32,7 +32,7 @@ import { numeros } from "../componentes/base";
 import BottomSheet from "../componentes/BottomSheet";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import Seletor from "../componentes/Seletor";
-import { alvo, espaco, letra, raio, useTema } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
 import { ICONE_DECISAO } from "./iconesImportacao";
 import type { OpcoesImportacao } from "./opcoesImportacao";
 import { pendenciasNativas } from "./textosImportacao";
@@ -172,7 +172,7 @@ export default function FolhaLinhaImportacao({
             style={{
               color: l.valor >= 0 ? tema.verde : tema.texto,
               fontSize: letra.cabecalho,
-              fontWeight: "700",
+              fontWeight: peso.forte,
               ...numeros,
             }}
           >
@@ -393,7 +393,7 @@ export default function FolhaLinhaImportacao({
               style={{ minHeight: alvo, justifyContent: "center" }}
             >
               <Texto
-                style={{ color: tema.destaqueTexto, fontSize: letra.corpo, fontWeight: "600" }}
+                style={{ color: tema.destaqueTexto, fontSize: letra.corpo, fontWeight: peso.medio }}
               >
                 {outraPontaAberta ? "Ocultar detalhes" : "Ver detalhes"}
               </Texto>

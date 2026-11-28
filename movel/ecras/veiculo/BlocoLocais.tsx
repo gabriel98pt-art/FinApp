@@ -8,7 +8,7 @@ import { Text, View } from "react-native";
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react-native";
 import Botao from "../../componentes/Botao";
 import MenuAcoesItem from "../../componentes/MenuAcoesItem";
-import { alvo, espaco, letra, raio, useTema } from "../../tema";
+import { alvo, espaco, letra, raio, useTema, peso } from "../../tema";
 import CampoTexto from "../../componentes/CampoTexto";
 import Toque from "../../componentes/Toque";
 import Texto from "../../componentes/Texto";
@@ -95,7 +95,7 @@ export default function BlocoLocais({
     <View style={{ gap: espaco.medio }}>
       <Texto
         accessibilityRole="header"
-        style={{ color: tema.textoSuave, fontSize: letra.rotulo, fontWeight: "600" }}
+        style={{ color: tema.textoSuave, fontSize: letra.rotulo, fontWeight: peso.medio }}
       >
         Locais de abastecimento
       </Texto>

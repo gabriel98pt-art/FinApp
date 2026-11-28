@@ -27,7 +27,7 @@ import { usePedidoUnico } from "../componentes/usePedidoUnico";
 import { descreverEntrada } from "../sessao/descreverEntrada";
 import { montarExportacaoCaixa } from "../sessao/exportarCaixa";
 import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
-import { espaco, letra, useTema } from "../tema";
+import { espaco, letra, useTema, peso } from "../tema";
 import Texto from "../componentes/Texto";
 
 /** «15/07 às 09:30», pela hora do telemóvel. */
@@ -145,7 +145,7 @@ export function EcraCaixaDeSaida({ recuo = 0 }: { recuo?: number }) {
         <View style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}>
           <Texto
             accessibilityRole="header"
-            style={{ color: tema.texto, fontSize: letra.cabecalho, fontWeight: "600" }}
+            style={{ color: tema.texto, fontSize: letra.cabecalho, fontWeight: peso.medio }}
           >
             Por enviar
           </Texto>
@@ -164,7 +164,7 @@ export function EcraCaixaDeSaida({ recuo = 0 }: { recuo?: number }) {
         <View style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}>
           <Texto
             accessibilityRole="header"
-            style={{ color: tema.texto, fontSize: letra.cabecalho, fontWeight: "600" }}
+            style={{ color: tema.texto, fontSize: letra.cabecalho, fontWeight: peso.medio }}
           >
             Recusados pelo servidor
           </Texto>

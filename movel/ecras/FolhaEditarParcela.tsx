@@ -31,7 +31,7 @@ import Segmentado from "../componentes/Segmentado";
 import Seletor from "../componentes/Seletor";
 import SeletorCategoria from "../componentes/SeletorCategoria";
 import SeletorMes from "../componentes/SeletorMes";
-import { alvo, espaco, letra, raio, useTema } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
 import Texto from "../componentes/Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
 
@@ -203,7 +203,7 @@ export default function FolhaEditarParcela({
             style={{
               color: tema.texto,
               fontSize: letra.titulo,
-              fontWeight: "600",
+              fontWeight: peso.medio,
               textAlign: "center",
             }}
           >

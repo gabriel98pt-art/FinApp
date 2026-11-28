@@ -8,7 +8,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { useToastStore } from "@partilhado/stores/toastStore";
-import { alvo, duracao, espaco, letra, mola, raio, useTema } from "../tema";
+import { alvo, duracao, espaco, letra, mola, raio, useTema, peso } from "../tema";
 import { useIdioma } from "../idioma/idioma";
 import { useReduzirMovimento } from "./base";
 import Texto from "./Texto";
@@ -82,7 +82,7 @@ export default function Toast() {
           style={{
             color: tema.texto,
             fontSize: letra.corpo,
-            fontWeight: "600",
+            fontWeight: peso.medio,
             textAlign: "center",
             paddingVertical: 11,
           }}

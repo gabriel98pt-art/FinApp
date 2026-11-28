@@ -9,7 +9,7 @@ import { numeros } from "../../componentes/base";
 import IconeLinha from "../../componentes/IconeLinha";
 import { VALOR_DISCRETO } from "../../componentes/KpiCard";
 import MenuAcoesItem from "../../componentes/MenuAcoesItem";
-import { espaco, letra, useTema } from "../../tema";
+import { espaco, letra, useTema, peso } from "../../tema";
 import SecaoInicio, { FioDeLinha } from "./SecaoInicio";
 import Toque from "../../componentes/Toque";
 import { adaptarAoIdioma } from "../../idioma/idioma";
@@ -51,7 +51,7 @@ function LinhaMovimento({
       <View style={{ flex: 1 }}>
         <Text
           numberOfLines={1}
-          style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "500" }}
+          style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.leve }}
         >
           {t.titulo}
         </Text>
@@ -61,7 +61,7 @@ function LinhaMovimento({
         style={{
           color: entrada ? tema.verde : tema.texto,
           fontSize: letra.titulo,
-          fontWeight: "600",
+          fontWeight: peso.medio,
           ...numeros,
         }}
       >

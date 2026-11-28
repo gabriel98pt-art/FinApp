@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { ChevronRight, type LucideIcon } from "lucide-react-native";
-import { altura, espaco, letra, raio, useTema } from "../tema";
+import { altura, espaco, letra, raio, useTema, peso } from "../tema";
 import { useIdioma } from "../idioma/idioma";
 import Texto from "./Texto";
 import { useLetraGrande } from "./useLetraGrande";
@@ -54,14 +54,14 @@ export default function LinhaDefinicao({
         </View>
       ) : null}
       <View style={{ flex: 1, flexShrink: 1 }}>
-        <Texto style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "500" }}>
+        <Texto style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.leve }}>
           {titulo}
         </Texto>
         {descricao ? (
           <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{descricao}</Texto>
         ) : null}
         {valorEmBaixo ? (
-          <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo, fontWeight: "600" }}>
+          <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo, fontWeight: peso.medio }}>
             {valor}
           </Texto>
         ) : null}
@@ -73,7 +73,7 @@ export default function LinhaDefinicao({
           style={{
             color: tema.textoSuave,
             fontSize: letra.corpo,
-            fontWeight: "600",
+            fontWeight: peso.medio,
             flexShrink: 1,
             maxWidth: "50%",
             textAlign: "right",

@@ -44,7 +44,7 @@ import Botao from "../../componentes/Botao";
 import { Kpis } from "../../componentes/QuadroResumo";
 import { excluirFundo } from "../../registo/acoesFundos";
 import { useContribuicaoEmCurso } from "../../registo/registarFundos";
-import { espaco, letra, raio, useTema } from "../../tema";
+import { espaco, letra, raio, useTema, peso } from "../../tema";
 import FolhaContribuir from "./FolhaContribuir";
 import FolhaFundo from "./FolhaFundo";
 import ResumoAnual from "./ResumoAnual";
@@ -159,14 +159,19 @@ export default function SecaoMetas() {
         style={{
           color: forte ? tema.texto : tema.textoSuave,
           fontSize: letra.corpo,
-          fontWeight: forte ? "700" : "400",
+          fontWeight: forte ? peso.forte : peso.normal,
         }}
       >
         {rotulo}
       </Texto>
       <TextoDinheiro
         montar={(f) => f(valor)}
-        style={{ color: cor, fontSize: letra.corpo, fontWeight: forte ? "700" : "400", ...numeros }}
+        style={{
+          color: cor,
+          fontSize: letra.corpo,
+          fontWeight: forte ? peso.forte : peso.normal,
+          ...numeros,
+        }}
       />
     </View>
   );
@@ -184,7 +189,7 @@ export default function SecaoMetas() {
               ...(letraGrande ? {} : { flex: 1 }),
               color: tema.texto,
               fontSize: letra.titulo,
-              fontWeight: "700",
+              fontWeight: peso.forte,
               textTransform: "capitalize",
             }}
           >
@@ -215,7 +220,7 @@ export default function SecaoMetas() {
               style={{
                 color: selo.ok ? tema.verde : tema.vermelho,
                 fontSize: letra.micro,
-                fontWeight: "700",
+                fontWeight: peso.forte,
               }}
             >
               {selo.texto}
@@ -226,7 +231,12 @@ export default function SecaoMetas() {
           <TextoDinheiro
             testID="saldo-meta"
             montar={(f) => f(meta.saldo)}
-            style={{ color: corSaldo, fontSize: letra.valorTexto, fontWeight: "800", ...numeros }}
+            style={{
+              color: corSaldo,
+              fontSize: letra.valorTexto,
+              fontWeight: peso.forte,
+              ...numeros,
+            }}
           />
           <TextoDinheiro
             montar={(f) => subDaMeta(meta, f)}
@@ -255,7 +265,7 @@ export default function SecaoMetas() {
               style={{
                 color: tema.texto,
                 fontSize: letra.cabecalho,
-                fontWeight: "600",
+                fontWeight: peso.medio,
                 letterSpacing: -0.25,
               }}
             />
@@ -301,7 +311,7 @@ export default function SecaoMetas() {
                       ...(letraGrande ? {} : { flex: 1 }),
                       color: tema.texto,
                       fontSize: letra.titulo,
-                      fontWeight: "700",
+                      fontWeight: peso.forte,
                     }}
                   >
                     {f.nome}
@@ -325,7 +335,7 @@ export default function SecaoMetas() {
                     style={{
                       color: tema.texto,
                       fontSize: letra.titulo,
-                      fontWeight: "800",
+                      fontWeight: peso.forte,
                       ...numeros,
                     }}
                   />
@@ -349,7 +359,9 @@ export default function SecaoMetas() {
                   </Text>
                 </View>
                 {p.atingido ? (
-                  <Texto style={{ color: tema.verde, fontSize: letra.rotulo, fontWeight: "600" }}>
+                  <Texto
+                    style={{ color: tema.verde, fontSize: letra.rotulo, fontWeight: peso.medio }}
+                  >
                     Meta atingida!
                   </Texto>
                 ) : (

@@ -34,7 +34,7 @@ import { parcelasCobradasComoLinhas } from "./parcelasCobradas";
 import SeletorOrdem from "../componentes/SeletorOrdem";
 import { AlternadorVisao, SeletorSemana, type Visao } from "../componentes/SeletorVisao";
 import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
-import { espaco, letra, raio, useTema } from "../tema";
+import { espaco, letra, raio, useTema, peso } from "../tema";
 import CabecalhoSecao from "./CabecalhoSecao";
 import { kpiContraMesAnterior, kpiMedia } from "./textosKpi";
 import Texto from "../componentes/Texto";
@@ -289,7 +289,7 @@ export default function EcraDespesas({
                   >
                     <View style={{ flex: 1, gap: 1 }}>
                       <Text
-                        style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "500" }}
+                        style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.leve }}
                       >
                         {f.descricao}
                       </Text>
@@ -306,7 +306,7 @@ export default function EcraDespesas({
                       style={{
                         color: tema.texto,
                         fontSize: letra.titulo,
-                        fontWeight: "600",
+                        fontWeight: peso.medio,
                         ...numeros,
                       }}
                     >
@@ -323,7 +323,7 @@ export default function EcraDespesas({
                       <Texto
                         style={{
                           fontSize: letra.micro,
-                          fontWeight: "700",
+                          fontWeight: peso.forte,
                           color: paga ? tema.verde : tema.amarelo,
                         }}
                       >

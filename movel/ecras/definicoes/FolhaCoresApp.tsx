@@ -150,7 +150,12 @@ export default function FolhaCoresApp({
                 }}
               />
               <Texto
-                style={{ flex: 1, color: tema.texto, fontSize: letra.corpo, fontWeight: "600" }}
+                style={{
+                  flex: 1,
+                  color: tema.texto,
+                  fontSize: letra.corpo,
+                  fontWeight: peso.medio,
+                }}
               >
                 {ROTULO_TOKEN[token]}
               </Texto>

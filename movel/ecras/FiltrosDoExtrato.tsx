@@ -5,7 +5,7 @@ import { View } from "react-native";
 import { SEGMENTOS, type StatusLinha } from "@partilhado/pages/importar/agrupamento";
 import type { FiltroImportacao } from "@partilhado/pages/importar/rotulos";
 import { numeros } from "../componentes/base";
-import { alvo, espaco, letra, raio, useTema, type Tema } from "../tema";
+import { alvo, espaco, letra, raio, useTema, type Tema, peso } from "../tema";
 import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
@@ -63,7 +63,7 @@ export default function FiltrosDoExtrato({
               style={{
                 color: ativo ? tema.sobreBotao : tema.texto,
                 fontSize: letra.corpo,
-                fontWeight: "600",
+                fontWeight: peso.medio,
                 ...numeros,
               }}
             >

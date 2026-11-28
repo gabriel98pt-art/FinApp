@@ -5,7 +5,7 @@ import { comOpacidade, numeros } from "../../componentes/base";
 import BarraCresce from "../../componentes/BarraCresce";
 import QuadroResumo, { NotaDoQuadro, ValorGrande } from "../../componentes/QuadroResumo";
 import { VALOR_DISCRETO } from "../../componentes/KpiCard";
-import { espaco, letra, raio, useTema } from "../../tema";
+import { espaco, letra, raio, useTema, peso } from "../../tema";
 import Toque from "../../componentes/Toque";
 import Texto from "../../componentes/Texto";
 
@@ -64,7 +64,7 @@ export default function ResultadoDoMes({
           marginTop: 3,
           color: tema.sobreDegrade,
           fontSize: letra.titulo,
-          fontWeight: "600",
+          fontWeight: peso.medio,
           ...numeros,
         }}
       >

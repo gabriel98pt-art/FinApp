@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
 import { leituraDoChip, textoVisivelDoChip } from "@partilhado/utils/analise/textosAnalise";
-import { letra, raio, useTema } from "../tema";
+import { letra, raio, useTema, peso } from "../tema";
 import { comOpacidade, numeros } from "./base";
 
 /** Chip de variação contra uma referência (porte de `src/components/ChipVariacao.tsx`): ▲/▼ e o
@@ -43,7 +43,7 @@ export default function ChipVariacao({
     >
       <Text
         numberOfLines={1}
-        style={{ color: tinta, fontSize: letra.rotulo, fontWeight: "600", ...numeros }}
+        style={{ color: tinta, fontSize: letra.rotulo, fontWeight: peso.medio, ...numeros }}
       >
         {textoVisivelDoChip(sentido, texto)}
       </Text>

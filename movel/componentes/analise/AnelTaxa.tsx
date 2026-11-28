@@ -6,7 +6,7 @@ import {
   preenchimentoDoAnel,
   textoDoAnel,
 } from "@partilhado/utils/analise/textosAnalise";
-import { letra, useTema } from "../../tema";
+import { letra, useTema, peso } from "../../tema";
 import { comOpacidade, numeros } from "../base";
 import { useCrescer } from "../BarraCresce";
 import { adaptarAoIdioma } from "../../idioma/idioma";
@@ -65,7 +65,7 @@ export default function AnelTaxa({ pct }: { pct: number | null }) {
         style={{
           color: tema.sobreDegrade,
           fontSize: texto.length > 3 ? letra.titulo : letra.destaque,
-          fontWeight: "600",
+          fontWeight: peso.medio,
           ...numeros,
         }}
       >

@@ -1,7 +1,7 @@
 import { Text, View } from "react-native";
 import Animated, { useAnimatedProps } from "react-native-reanimated";
 import Svg, { Circle } from "react-native-svg";
-import { letra, useTema } from "../tema";
+import { letra, useTema, peso } from "../tema";
 import { numeros } from "./base";
 import { useCrescer } from "./BarraCresce";
 
@@ -58,7 +58,7 @@ export default function AnelProgresso({
       {/* O anel tem tamanho fixo: o número dentro não cresce com a letra do sistema. */}
       <Text
         allowFontScaling={false}
-        style={{ color: tema.texto, fontSize: letra.micro, fontWeight: "700", ...numeros }}
+        style={{ color: tema.texto, fontSize: letra.micro, fontWeight: peso.forte, ...numeros }}
       >
         {pagas}/{total}
       </Text>

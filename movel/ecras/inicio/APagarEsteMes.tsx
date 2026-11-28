@@ -6,7 +6,7 @@ import type { TipoVencimento, Vencimento } from "@partilhado/utils/cartoes-e-par
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { numeros } from "../../componentes/base";
 import { VALOR_DISCRETO } from "../../componentes/KpiCard";
-import { espaco, letra, raio, useTema } from "../../tema";
+import { espaco, letra, raio, useTema, peso } from "../../tema";
 import SecaoInicio, { FioDeLinha } from "./SecaoInicio";
 import Texto from "../../componentes/Texto";
 
@@ -47,7 +47,7 @@ export default function APagarEsteMes({
       aoVerTodos={aoVerTodos}
       resumo={
         <Texto style={{ marginTop: 2, color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
-          <Text style={{ color: tema.texto, fontWeight: "600" }}>
+          <Text style={{ color: tema.texto, fontWeight: peso.medio }}>
             {discreto ? VALOR_DISCRETO : formatMoney(total, moeda)}
           </Text>
           {` em ${n} ${n === 1 ? "pagamento" : "pagamentos"}`}
@@ -87,19 +87,26 @@ export default function APagarEsteMes({
               <View style={{ flex: 1 }}>
                 <Text
                   numberOfLines={1}
-                  style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "500" }}
+                  style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.leve }}
                 >
                   {v.titulo}
                 </Text>
                 <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, marginTop: 1 }}>
                   {v.tipo === "fixa" ? "Despesa fixa" : v.detalhe} {"· "}
-                  <Text style={dia.perto ? { color: tema.amarelo, fontWeight: "500" } : undefined}>
+                  <Text
+                    style={dia.perto ? { color: tema.amarelo, fontWeight: peso.leve } : undefined}
+                  >
                     {dia.texto}
                   </Text>
                 </Text>
               </View>
               <Text
-                style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "600", ...numeros }}
+                style={{
+                  color: tema.texto,
+                  fontSize: letra.titulo,
+                  fontWeight: peso.medio,
+                  ...numeros,
+                }}
               >
                 {valor}
               </Text>

@@ -7,7 +7,7 @@ import { KPIS_POR_PAGINA, type KpisDaPagina } from "@partilhado/constants/kpis";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { chaveEmDestaque } from "@partilhado/utils/planeamento/kpis";
 import BottomSheet from "../../componentes/BottomSheet";
-import { alvo, espaco, letra, raio, useTema } from "../../tema";
+import { alvo, espaco, letra, raio, useTema, peso } from "../../tema";
 import { escolherDestaque } from "../../registo/registarPersonalizacao";
 import { useAlteracao } from "./useAlteracao";
 import Toque from "../../componentes/Toque";
@@ -21,7 +21,7 @@ function GrupoDestaque({ pagina }: { pagina: KpisDaPagina }) {
   const atual = chaveEmDestaque(pagina.id, pagina.rotulos, cfg);
   return (
     <View style={{ gap: espaco.medio }}>
-      <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo, fontWeight: "700" }}>
+      <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo, fontWeight: peso.forte }}>
         {pagina.titulo}
       </Texto>
       <View
@@ -54,7 +54,7 @@ function GrupoDestaque({ pagina }: { pagina: KpisDaPagina }) {
                 style={{
                   color: ativo ? tema.sobreDestaque : tema.textoSuave,
                   fontSize: letra.rotulo,
-                  fontWeight: "700",
+                  fontWeight: peso.forte,
                 }}
               >
                 {texto}

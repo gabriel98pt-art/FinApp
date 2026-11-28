@@ -211,8 +211,11 @@ export const altura = {
   areaTextoMax: 260,
 } as const;
 
-/** Pesos de letra usados fora dos títulos (a web usa 600, 700 e 800). */
+/** Pesos de letra (a web usa 600, 700 e 800). Teto 700: o `extra` (800) é só do número grande de
+ *  `CampoValorDestaque`. */
 export const peso = {
+  /** Texto corrido sem ênfase (o que não está escolhido num seletor). */
+  normal: "400",
   /** Texto de linha de lista (nome de um lançamento). */
   leve: "500",
   medio: "600",

@@ -10,7 +10,7 @@ import CategoriaBolha from "../../componentes/CategoriaBolha";
 import { VALOR_DISCRETO } from "../../componentes/KpiCard";
 import Segmentado from "../../componentes/Segmentado";
 import { rotuloMes } from "@partilhado/utils/lancamentos/calculos";
-import { raio, letra, espaco, useTema } from "../../tema";
+import { raio, letra, espaco, useTema, peso } from "../../tema";
 import SecaoInicio from "./SecaoInicio";
 
 /** Quantas categorias se mostram no cartão; as restantes vêm em «Ver todas». */
@@ -83,7 +83,7 @@ export default function OndeFoiODinheiro({
                 textAlign: "right",
                 color: tema.texto,
                 fontSize: letra.titulo,
-                fontWeight: "600",
+                fontWeight: peso.medio,
                 ...numeros,
               }}
             >
@@ -145,7 +145,12 @@ export default function OndeFoiODinheiro({
                 {f.pct}%
               </Text>
               <Text
-                style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "600", ...numeros }}
+                style={{
+                  color: tema.texto,
+                  fontSize: letra.titulo,
+                  fontWeight: peso.medio,
+                  ...numeros,
+                }}
               >
                 {dinheiro(f.valor)}
               </Text>

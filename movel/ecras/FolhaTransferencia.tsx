@@ -28,7 +28,7 @@ import Seletor from "../componentes/Seletor";
 import SeletorData from "../componentes/SeletorData";
 import { MSG_SEM_SESSAO } from "../registo/registarLancamento";
 import { editarTransferencia, registarTransferencia } from "../registo/registarTransferencias";
-import { alvo, espaco, letra, raio, useTema } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
 import Texto from "../componentes/Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
 
@@ -197,7 +197,7 @@ export default function FolhaTransferencia({
             style={{
               color: tema.texto,
               fontSize: letra.titulo,
-              fontWeight: "600",
+              fontWeight: peso.medio,
               textAlign: "center",
             }}
           >

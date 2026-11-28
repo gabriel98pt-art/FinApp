@@ -1,7 +1,7 @@
 import { useCallback, useRef, type ReactNode } from "react";
 import { useFocusEffect } from "expo-router";
 import { ScrollView, View, type StyleProp, type ViewStyle } from "react-native";
-import { espaco, letra, useTema } from "../tema";
+import { espaco, letra, useTema, peso } from "../tema";
 import { LIMITE_ROLADO, useTopoStore } from "./topoEstado";
 import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 import Texto from "./Texto";
@@ -70,7 +70,7 @@ export default function Pagina({
               ? {
                   color: tema.texto,
                   fontSize: letra.pagina,
-                  fontWeight: "700",
+                  fontWeight: peso.forte,
                   letterSpacing: -0.85,
                   lineHeight: 38,
                 }

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, View, type StyleProp, type ViewStyle } from "react-native";
-import { alvo, letra, raio, useTema } from "../tema";
+import { alvo, letra, raio, useTema, peso } from "../tema";
 import { useIdioma } from "../idioma/idioma";
 import { comOpacidade, useReduzirMovimento } from "./base";
 import Texto from "./Texto";
@@ -117,7 +117,7 @@ export default function Botao(props: Props) {
             style={{
               color: cores.texto,
               fontSize: tamanho === "pequeno" ? letra.corpo : letra.titulo,
-              fontWeight: tamanho === "grande" ? "700" : "600",
+              fontWeight: tamanho === "grande" ? peso.forte : peso.medio,
             }}
           >
             {children}

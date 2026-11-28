@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { Pencil, Trash2 } from "lucide-react-native";
-import { letra, espaco, useTema } from "../tema";
+import { letra, espaco, useTema, peso } from "../tema";
 import { numeros } from "./base";
 import MenuAcoesItem, { type AcaoItem } from "./MenuAcoesItem";
 import { useLetraGrande } from "./useLetraGrande";
@@ -60,7 +60,9 @@ export default function ItemComMenu(props: Props) {
   const texto = (
     <>
       <View style={letraGrande ? { gap: 1 } : { flex: 1, gap: 1 }}>
-        <Text style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "500" }}>{nome}</Text>
+        <Text style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.leve }}>
+          {nome}
+        </Text>
         {typeof detalhe === "string" ? (
           <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{detalhe}</Text>
         ) : (
@@ -70,7 +72,9 @@ export default function ItemComMenu(props: Props) {
         )}
       </View>
       {valor !== undefined && (
-        <Text style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "600", ...numeros }}>
+        <Text
+          style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio, ...numeros }}
+        >
           {valor}
         </Text>
       )}

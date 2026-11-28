@@ -5,7 +5,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { partirValor } from "@partilhado/utils/dinheiro/partirValor";
 import { chaveEmDestaque } from "@partilhado/utils/planeamento/kpis";
-import { alvo, espaco, letra, raio, useTema } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
 import { estiloVidro, numeros } from "./base";
 import { EsqueletoBloco, EsqueletoRegiao } from "./Esqueleto";
 import KpiCard, { corDoTom, VALOR_DISCRETO, type PropsKpi } from "./KpiCard";
@@ -80,7 +80,7 @@ export default function QuadroResumo({
         style={{
           color: destaque ? tema.sobreDegrade : tema.textoSuave,
           fontSize: letra.corpo,
-          fontWeight: "500",
+          fontWeight: peso.leve,
         }}
       >
         {rotulo}
@@ -116,7 +116,7 @@ export function ValorGrande({
         accessible
         accessibilityRole="image"
         accessibilityLabel={adaptarAoIdioma("Valor oculto")}
-        style={{ marginTop: 6, color: corFinal, fontSize: inteiro, fontWeight: "600" }}
+        style={{ marginTop: 6, color: corFinal, fontSize: inteiro, fontWeight: peso.medio }}
       >
         {VALOR_DISCRETO}
       </Texto>
@@ -137,7 +137,7 @@ export function ValorGrande({
               style={{
                 color: corFinal,
                 fontSize: SIMBOLO,
-                fontWeight: "600",
+                fontWeight: peso.medio,
                 marginRight: 3,
                 ...numeros,
               }}
@@ -150,7 +150,7 @@ export function ValorGrande({
             style={{
               color: corFinal,
               fontSize: inteiro,
-              fontWeight: "600",
+              fontWeight: peso.medio,
               letterSpacing: -0.04 * inteiro,
               ...numeros,
             }}
@@ -164,7 +164,7 @@ export function ValorGrande({
                 color: corFinal,
                 opacity: 0.7,
                 fontSize: SIMBOLO,
-                fontWeight: "600",
+                fontWeight: peso.medio,
                 ...numeros,
               }}
             >
@@ -172,7 +172,7 @@ export function ValorGrande({
             </Text>
           )}
           {p.sufixo !== "" && (
-            <Text style={{ color: corFinal, fontSize: SIMBOLO, fontWeight: "600" }}>
+            <Text style={{ color: corFinal, fontSize: SIMBOLO, fontWeight: peso.medio }}>
               {p.sufixo}
             </Text>
           )}
@@ -182,7 +182,12 @@ export function ValorGrande({
         <Text
           maxFontSizeMultiplier={ESCALA_MAXIMA_NUMERO}
           numberOfLines={1}
-          style={{ flexShrink: 1, color: corFinal, fontSize: letra.valorTexto, fontWeight: "600" }}
+          style={{
+            flexShrink: 1,
+            color: corFinal,
+            fontSize: letra.valorTexto,
+            fontWeight: peso.medio,
+          }}
         >
           {texto}
         </Text>
@@ -312,7 +317,7 @@ export function Kpis({
               }}
             >
               <Texto
-                style={{ color: tema.destaqueTexto, fontSize: letra.corpo, fontWeight: "600" }}
+                style={{ color: tema.destaqueTexto, fontSize: letra.corpo, fontWeight: peso.medio }}
               >
                 {detalheAberto ? "Esconder detalhe" : "Ver detalhe"}
               </Texto>

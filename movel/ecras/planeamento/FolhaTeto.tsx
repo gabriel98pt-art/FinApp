@@ -27,7 +27,7 @@ import SeletorCategoria from "../../componentes/SeletorCategoria";
 import { numeros } from "../../componentes/base";
 import { MSG_SEM_SESSAO } from "../../registo/registarLancamento";
 import { guardarTeto } from "../../registo/registarOrcamento";
-import { espaco, letra, useTema } from "../../tema";
+import { espaco, letra, useTema, peso } from "../../tema";
 import { formatadoresDaAnalise } from "../analise/formatadores";
 import AvisoGuardado from "./AvisoGuardado";
 import Texto from "../../componentes/Texto";
@@ -192,7 +192,7 @@ export default function FolhaTeto({
                   gap: espaco.medio,
                 }}
               >
-                <Texto style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: "700" }}>
+                <Texto style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.forte }}>
                   Gastos que contam para este teto
                 </Texto>
                 <Text style={{ color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>

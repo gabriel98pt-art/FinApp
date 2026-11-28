@@ -18,7 +18,7 @@ import {
 } from "@partilhado/utils/planeamento/textosPlaneamento";
 import { comOpacidade, estiloVidro, numeros } from "../../componentes/base";
 import { VALOR_DISCRETO } from "../../componentes/KpiCard";
-import { espaco, letra, raio, useTema, type Tema } from "../../tema";
+import { espaco, letra, raio, useTema, type Tema, peso } from "../../tema";
 import { formatadoresDaAnalise } from "../analise/formatadores";
 import Texto from "../../componentes/Texto";
 
@@ -66,7 +66,7 @@ export default function ResumoAnual({
       {titulo ? (
         <Texto
           accessibilityRole="header"
-          style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: "700" }}
+          style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.forte }}
         >
           {titulo}
         </Texto>
@@ -93,7 +93,9 @@ export default function ResumoAnual({
                 opacity: c.tom === "futura" ? 0.45 : 1,
               }}
             >
-              <Texto style={{ color: tema.textoSuave, fontSize: letra.micro, fontWeight: "600" }}>
+              <Texto
+                style={{ color: tema.textoSuave, fontSize: letra.micro, fontWeight: peso.medio }}
+              >
                 {c.rotulo}
               </Texto>
               <Text
@@ -101,7 +103,7 @@ export default function ResumoAnual({
                 style={{
                   color: cores.valor,
                   fontSize: letra.rotulo,
-                  fontWeight: "800",
+                  fontWeight: peso.forte,
                   ...numeros,
                 }}
               >
@@ -119,7 +121,7 @@ export default function ResumoAnual({
             style={{ color: tema.textoSuave, fontSize: letra.rotulo }}
           >
             {`${p.rotulo} `}
-            <Text style={{ color: corDoRodape[p.tom], fontWeight: "600", ...numeros }}>
+            <Text style={{ color: corDoRodape[p.tom], fontWeight: peso.medio, ...numeros }}>
               {p.valor}
             </Text>
           </Texto>

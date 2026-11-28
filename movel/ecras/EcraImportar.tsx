@@ -77,7 +77,7 @@ import {
 import { MSG_SEM_SINCRONIZAR, lerConta } from "../registo/registarFaturas";
 import { MSG_SEM_SESSAO } from "../registo/registarLancamento";
 import { useHistorico } from "../sessao/useHistorico";
-import { altura, espaco, letra, raio, useTema } from "../tema";
+import { altura, espaco, letra, raio, useTema, peso } from "../tema";
 import AcoesEmMassa from "./AcoesEmMassa";
 import CabecalhoSecao from "./CabecalhoSecao";
 import FiltrosDoExtrato from "./FiltrosDoExtrato";
@@ -718,7 +718,12 @@ export default function EcraImportar({
               <CircleCheck size={20} color={tema.verde} />
               <Texto
                 accessibilityRole="header"
-                style={{ flex: 1, color: tema.texto, fontSize: letra.cabecalho, fontWeight: "600" }}
+                style={{
+                  flex: 1,
+                  color: tema.texto,
+                  fontSize: letra.cabecalho,
+                  fontWeight: peso.medio,
+                }}
               >
                 {plural(
                   totalImportado ?? totalImportar,

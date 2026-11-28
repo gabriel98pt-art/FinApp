@@ -14,7 +14,7 @@ import BottomSheet from "../../componentes/BottomSheet";
 import SeletorCor from "../../componentes/SeletorCor";
 import { useLetraGrande } from "../../componentes/useLetraGrande";
 import { escolherCor } from "../../registo/registarPersonalizacao";
-import { alvo, espaco, letra, useTema } from "../../tema";
+import { alvo, espaco, letra, useTema, peso } from "../../tema";
 import { useAlteracao } from "./useAlteracao";
 import Texto from "../../componentes/Texto";
 
@@ -73,7 +73,9 @@ export default function FolhaCorBotao({
                 borderColor: tema.contorno,
               }}
             />
-            <Text style={{ flex: 1, color: tema.texto, fontSize: letra.titulo, fontWeight: "600" }}>
+            <Text
+              style={{ flex: 1, color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio }}
+            >
               {nome}
             </Text>
             <Botao

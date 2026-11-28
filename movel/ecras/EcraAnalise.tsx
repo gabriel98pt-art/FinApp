@@ -49,7 +49,7 @@ import IconeLinha from "../componentes/IconeLinha";
 import Pagina from "../componentes/Pagina";
 import QuadroResumo from "../componentes/QuadroResumo";
 import Segmentado from "../componentes/Segmentado";
-import { espaco, letra, useTema } from "../tema";
+import { espaco, letra, useTema, peso } from "../tema";
 import CartaoAnalise from "./analise/CartaoAnalise";
 import { formatadoresDaAnalise } from "./analise/formatadores";
 import Texto from "../componentes/Texto";
@@ -167,11 +167,11 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
     />
   );
 
-  const nome = { fontSize: letra.titulo, fontWeight: "500", color: tema.texto } as const;
+  const nome = { fontSize: letra.titulo, fontWeight: peso.leve, color: tema.texto } as const;
   const sub = { fontSize: letra.rotulo, color: tema.textoSuave, ...numeros } as const;
   const valor = {
     fontSize: letra.titulo,
-    fontWeight: "600",
+    fontWeight: peso.medio,
     color: tema.texto,
     ...numeros,
   } as const;
@@ -240,7 +240,7 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
               style={{
                 ...textoSobreDestaque,
                 fontSize: letra.titulo,
-                fontWeight: "600",
+                fontWeight: peso.medio,
                 ...numeros,
               }}
             />

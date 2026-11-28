@@ -30,7 +30,7 @@ import CategoriaBolha from "../../componentes/CategoriaBolha";
 import QuadroResumo, { Kpis, NotaDoQuadro } from "../../componentes/QuadroResumo";
 import { useLetraGrande } from "../../componentes/useLetraGrande";
 import { excluirTeto } from "../../registo/acoesOrcamento";
-import { entrelinha, espaco, letra, raio, useTema } from "../../tema";
+import { entrelinha, espaco, letra, raio, useTema, peso } from "../../tema";
 import CartaoAnalise from "../analise/CartaoAnalise";
 import { formatadoresDaAnalise } from "../analise/formatadores";
 import FolhaTeto from "./FolhaTeto";
@@ -96,7 +96,7 @@ export default function SecaoOrcamento() {
               marginTop: espaco.medio,
               color: tema.vermelho,
               fontSize: letra.rotulo,
-              fontWeight: "600",
+              fontWeight: peso.medio,
             }}
           />
         )}
@@ -170,7 +170,7 @@ export default function SecaoOrcamento() {
                           flexShrink: 1,
                           color: tema.texto,
                           fontSize: letra.corpo,
-                          fontWeight: "600",
+                          fontWeight: peso.medio,
                         }}
                       >
                         {s.categoria}
@@ -180,12 +180,12 @@ export default function SecaoOrcamento() {
                       style={{
                         color: tema.texto,
                         fontSize: letra.corpo,
-                        fontWeight: "700",
+                        fontWeight: peso.forte,
                         ...numeros,
                       }}
                     >
                       {exato(s.gasto)}
-                      <Text style={{ color: tema.textoSuave, fontWeight: "500" }}>
+                      <Text style={{ color: tema.textoSuave, fontWeight: peso.leve }}>
                         {` / ${exato(s.teto)}`}
                       </Text>
                     </Text>
@@ -230,7 +230,7 @@ export default function SecaoOrcamento() {
                         }}
                       >
                         <Texto
-                          style={{ color: selo.cor, fontSize: letra.micro, fontWeight: "700" }}
+                          style={{ color: selo.cor, fontSize: letra.micro, fontWeight: peso.forte }}
                         >
                           {linha.selo}
                         </Texto>
