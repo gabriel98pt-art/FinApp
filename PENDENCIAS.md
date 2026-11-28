@@ -9,6 +9,10 @@ Entrada mais recente no topo.
 
 ---
 
+## Copiloto IA da web dá erro 500 (28/11/2026)
+
+`POST /api/copiloto-ia` falha em produção (`req.headers.get is not a function`): a Vercel passou a chamar a função com o pedido Node, não com o `Request` da web. Já estava assim antes do push de 28/11 (o `api/` não mudou). Veredito do advisor: deixar como está (falha antes do token e do Gemini, não gasta a chave nem toca em dados; a nativa não usa isto; a web está congelada). Correção mínima, se o Gabriel ainda usar o Copiloto na web: `export default { fetch: handler }` em `api/copiloto-ia.ts` e o teste a usar `.default.fetch`; provar com um preview e um POST sem token (tem de dar 401). A frase do `CLAUDE.md` «a Vercel tem de continuar por causa de `api/copiloto-ia.ts`» deixou de valer na prática: agora a Vercel serve também as páginas de privacidade e suporte da App Store.
+
 ## P13b: polimento da nativa, só código (12/11/2026)
 
 Feito e provado no simulador (iPhone 17 e iPhone SE) o que se alcança sem toques; ver `docs/movel.md`, «Acessibilidade e ecrãs pequenos (P13a e P13b)». **Para o Gabriel, no iPhone:**
