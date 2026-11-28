@@ -54,8 +54,8 @@ export default function LinhaInterruptor({
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           style={{
-            width: 32,
-            height: 32,
+            width: icones.quadrado,
+            height: icones.quadrado,
             borderRadius: raio.pequeno,
             backgroundColor: tema.superficie2,
             alignItems: "center",

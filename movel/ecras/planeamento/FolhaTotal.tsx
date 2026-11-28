@@ -224,7 +224,14 @@ export default function FolhaTotal({
                     minHeight: 32,
                   }}
                 >
-                  <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <View
+                    style={{
+                      flex: 1,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: espaco.medio,
+                    }}
+                  >
                     <CategoriaBolha categoria={s.categoria} tamanho={22} />
                     <Text
                       numberOfLines={1}

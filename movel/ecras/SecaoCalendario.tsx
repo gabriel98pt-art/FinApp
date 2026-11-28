@@ -97,14 +97,14 @@ export default function SecaoCalendario() {
           flexDirection: letraGrande ? "column" : "row",
           alignItems: letraGrande ? "flex-start" : "center",
           justifyContent: "space-between",
-          gap: letraGrande ? 2 : 10,
-          paddingVertical: 12,
-          paddingHorizontal: 14,
+          gap: letraGrande ? espaco.fino : espaco.bloco,
+          paddingVertical: espaco.bloco,
+          paddingHorizontal: espaco.margem,
         },
       ]}
     >
       <View style={letraGrande ? undefined : { flex: 1 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.rotulo }}>
           {tipo && <Ponto cor={corDoTipo(tema, tipo)} />}
           <Text
             style={{
@@ -157,8 +157,8 @@ export default function SecaoCalendario() {
         ]}
       />
 
-      <View style={[estiloVidro(tema), { padding: 10 }]}>
-        <View style={{ flexDirection: "row", marginBottom: 6 }}>
+      <View style={[estiloVidro(tema), { padding: espaco.bloco }]}>
+        <View style={{ flexDirection: "row", marginBottom: espaco.rotulo }}>
           {rotulosDiasSemana(cfg.diaInicioSemana).map((d, i) => (
             <Text
               key={i}
@@ -176,9 +176,9 @@ export default function SecaoCalendario() {
             </Text>
           ))}
         </View>
-        <View style={{ gap: 3 }}>
+        <View style={{ gap: espaco.fino }}>
           {semanas.map((semana, s) => (
-            <View key={s} style={{ flexDirection: "row", gap: 3 }}>
+            <View key={s} style={{ flexDirection: "row", gap: espaco.fino }}>
               {semana.map(({ data, foraDoMes }) => {
                 const numero = parseInt(data.slice(8, 10), 10);
                 const temEvento = r.diasComEvento.has(data);
@@ -241,7 +241,7 @@ export default function SecaoCalendario() {
                         right: 0,
                         flexDirection: "row",
                         justifyContent: "center",
-                        gap: 2,
+                        gap: espaco.fino,
                       }}
                     >
                       {temEvento && <Ponto cor={ehHoje ? tema.fundo : tema.amarelo} />}
@@ -270,7 +270,7 @@ export default function SecaoCalendario() {
               color: tema.textoSuave,
               fontSize: letra.corpo,
               textAlign: "center",
-              padding: 18,
+              padding: espaco.margem,
             }}
           >
             Nada agendado nos próximos 7 dias
@@ -309,7 +309,7 @@ export default function SecaoCalendario() {
                 color: tema.textoSuave,
                 fontSize: letra.corpo,
                 textAlign: "center",
-                padding: 18,
+                padding: espaco.margem,
               }}
             >
               {vencimentosDoDia.length > 0

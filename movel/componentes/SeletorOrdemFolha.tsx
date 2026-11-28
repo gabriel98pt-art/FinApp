@@ -47,7 +47,7 @@ export default function SeletorOrdemFolha<T extends string>({
     flexDirection: "row" as const,
     alignItems: "center" as const,
     justifyContent: "space-between" as const,
-    paddingHorizontal: 12,
+    paddingHorizontal: espaco.bloco,
     borderRadius: raio.pequeno,
     backgroundColor: ativa ? tema.superficie2 : "transparent",
   });
@@ -74,7 +74,7 @@ export default function SeletorOrdemFolha<T extends string>({
         aoFechar={() => setAberta(false)}
         titulo="Ordenar por"
       >
-        <View style={{ gap: 2, paddingBottom: espaco.medio }}>
+        <View style={{ gap: espaco.fino, paddingBottom: espaco.medio }}>
           {linhas.map((linha) => {
             if (linha.tipo === "simples") {
               const ativa = valor === linha.valor;

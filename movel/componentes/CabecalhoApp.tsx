@@ -53,7 +53,12 @@ export default function CabecalhoApp({
             accessibilityRole="button"
             accessibilityLabel={adaptarAoIdioma("Voltar")}
             onPress={aoVoltar}
-            style={{ minHeight: alvo, flexDirection: "row", alignItems: "center", marginLeft: -8 }}
+            style={{
+              minHeight: alvo,
+              flexDirection: "row",
+              alignItems: "center",
+              marginLeft: -espaco.medio,
+            }}
           >
             <ChevronLeft size={icones.grande} color={tema.destaqueTexto} />
             <Texto

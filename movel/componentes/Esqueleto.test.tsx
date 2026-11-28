@@ -35,11 +35,11 @@ describe("Esqueleto", () => {
     expect(bloco).toHaveStyle({ width: 80, height: 12 });
   });
 
-  it("a lista tem o número de linhas pedido (54 de altura, como as reais)", async () => {
+  it("a lista tem o número de linhas pedido (56 de altura, como as reais)", async () => {
     await render(<EsqueletoLista linhas={3} />);
     const linhas = screen.getAllByTestId("esqueleto-linha");
     expect(linhas).toHaveLength(3);
-    expect(linhas[0]).toHaveStyle({ minHeight: 54 });
+    expect(linhas[0]).toHaveStyle({ minHeight: 56 });
   });
 
   it("pulsa devagar; com movimento reduzido não pulsa", async () => {

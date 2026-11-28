@@ -58,7 +58,7 @@ export default function FolhaNotificacoes({
       titulo="Notificações"
       tamanho={letraGrande ? "grande" : "conteudo"}
     >
-      <View style={{ gap: espaco.medio, paddingBottom: espaco.secao }}>
+      <View style={{ gap: espaco.medio, paddingBottom: espaco.margem }}>
         <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
           Escolha o que deve aparecer no sino, no topo do app.
         </Texto>

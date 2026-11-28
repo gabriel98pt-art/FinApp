@@ -53,13 +53,13 @@ function LinhaDoExtrato({
   const rotulo = `${l.descricao}, ${dataCurta(l.data)}, ${discreto ? "valor oculto" : valor}, ${sugestao}, ${ROTULO_ESTADO[status]}${detalhe ? `, ${detalhe}` : ""}`;
 
   const corpo = (
-    <View style={{ flex: 1, gap: 2, paddingVertical: espaco.medio }}>
+    <View style={{ flex: 1, gap: espaco.fino, paddingVertical: espaco.medio }}>
       {/* Letra muito grande: o valor passa para baixo da descrição, que assim não fica sem largura. */}
       <View
         style={{
           flexDirection: letraGrande ? "column" : "row",
           alignItems: letraGrande ? "flex-start" : "center",
-          gap: letraGrande ? 2 : espaco.bloco,
+          gap: letraGrande ? espaco.fino : espaco.bloco,
         }}
       >
         <Text

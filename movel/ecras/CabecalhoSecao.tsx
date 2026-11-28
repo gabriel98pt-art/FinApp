@@ -40,7 +40,9 @@ export default function CabecalhoSecao({
       >
         {titulo}
       </Texto>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>{children}</View>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.bloco }}>
+        {children}
+      </View>
     </View>
   );
 }

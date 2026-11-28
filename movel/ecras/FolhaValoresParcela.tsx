@@ -131,7 +131,7 @@ export default function FolhaValoresParcela({
         <Pressable
           accessible={false}
           onPress={Keyboard.dismiss}
-          style={{ gap: espaco.bloco, paddingBottom: espaco.secao }}
+          style={{ gap: espaco.bloco, paddingBottom: espaco.margem }}
         >
           <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
             Quando o serviço cobra parcelas diferentes umas das outras, ajuste aqui o valor de cada
@@ -176,7 +176,7 @@ export default function FolhaValoresParcela({
                       <View
                         style={{
                           paddingHorizontal: espaco.selo,
-                          paddingVertical: 2,
+                          paddingVertical: espaco.fino,
                           borderRadius: raio.capsula,
                           backgroundColor: tema.suaveAmarelo,
                         }}
@@ -268,7 +268,10 @@ export default function FolhaValoresParcela({
           </View>
 
           <View
-            style={[estiloVidro(tema), { paddingHorizontal: espaco.lista, paddingVertical: 2 }]}
+            style={[
+              estiloVidro(tema),
+              { paddingHorizontal: espaco.lista, paddingVertical: espaco.fino },
+            ]}
           >
             <LinhaDetalhe rotulo="Total da compra" valor={dinheiro(quadro.total)} primeira />
             <LinhaDetalhe rotulo="Soma dos meses" valor={dinheiro(quadro.soma)} />

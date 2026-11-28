@@ -57,12 +57,22 @@ export default function GraficoLinhas({
 
   return (
     <View>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 14, marginTop: espaco.medio }}>
+      <View
+        style={{
+          flexDirection: "row",
+          flexWrap: "wrap",
+          gap: espaco.bloco,
+          marginTop: espaco.medio,
+        }}
+      >
         {[
           ["Receitas", tema.verde],
           ["Despesas", tema.destaque],
         ].map(([nome, cor]) => (
-          <View key={nome} style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+          <View
+            key={nome}
+            style={{ flexDirection: "row", alignItems: "center", gap: espaco.pequeno }}
+          >
             <View
               accessibilityElementsHidden
               style={{ width: 12, height: 3, borderRadius: raio.interno, backgroundColor: cor }}
@@ -138,7 +148,7 @@ export default function GraficoLinhas({
             );
           })}
         </Svg>
-        <View style={{ height: 16, marginTop: 6 }}>
+        <View style={{ height: 16, marginTop: espaco.rotulo }}>
           {rotulosDoEixo(meses).map((r) => (
             <Text
               key={r.mes}

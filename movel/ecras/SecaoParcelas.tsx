@@ -95,7 +95,7 @@ function LinhaDaParcela({
       }}
     >
       <AnelProgresso pagas={linha.pagas} total={linha.total} quitada={linha.quitada} />
-      <View style={{ flex: 1, gap: 2 }}>
+      <View style={{ flex: 1, gap: espaco.fino }}>
         <Text
           numberOfLines={1}
           style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio }}
@@ -120,7 +120,7 @@ function LinhaDaParcela({
           </Text>
         </View>
       </View>
-      <View style={{ alignItems: "flex-end", gap: 2 }}>
+      <View style={{ alignItems: "flex-end", gap: espaco.fino }}>
         {linha.quitada ? (
           <Texto style={{ color: tema.verde, fontSize: letra.corpo, fontWeight: peso.medio }}>
             liquidada
@@ -341,7 +341,12 @@ export default function SecaoParcelas() {
           Tudo liquidado. Toque em Liquidadas abaixo para rever.
         </Texto>
       ) : quadro.ativas.length > 0 ? (
-        <View style={[estiloVidro(tema), { paddingHorizontal: espaco.lista, paddingVertical: 2 }]}>
+        <View
+          style={[
+            estiloVidro(tema),
+            { paddingHorizontal: espaco.lista, paddingVertical: espaco.fino },
+          ]}
+        >
           <ListaDeParcelas
             // Outro mês ou outra ordem é outra lista: volta ao princípio.
             key={`${mes}-${ordem}`}
@@ -376,7 +381,7 @@ export default function SecaoParcelas() {
           seguir?.();
         }}
       >
-        <View style={{ paddingBottom: espaco.secao }}>
+        <View style={{ paddingBottom: espaco.margem }}>
           <ListaDeParcelas
             linhas={quadro.liquidadas}
             dinheiro={dinheiro}
@@ -397,7 +402,7 @@ export default function SecaoParcelas() {
         }}
       >
         {aberta && (
-          <View style={{ gap: espaco.bloco, paddingBottom: espaco.secao }}>
+          <View style={{ gap: espaco.bloco, paddingBottom: espaco.margem }}>
             <View>
               <LinhaDetalhe rotulo="Cartão" valor={aberta.nomeCartao ?? "Sem cartão"} primeira />
               <LinhaDetalhe rotulo="Categoria" valor={aberta.categoria} />

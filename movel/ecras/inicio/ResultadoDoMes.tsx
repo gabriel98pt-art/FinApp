@@ -5,7 +5,7 @@ import { comOpacidade, numeros } from "../../componentes/base";
 import BarraCresce from "../../componentes/BarraCresce";
 import QuadroResumo, { NotaDoQuadro, ValorGrande } from "../../componentes/QuadroResumo";
 import { VALOR_DISCRETO } from "../../componentes/KpiCard";
-import { espaco, letra, raio, useTema, peso } from "../../tema";
+import { espaco, letra, raio, useTema, peso, alvo, altura } from "../../tema";
 import Toque from "../../componentes/Toque";
 import Texto from "../../componentes/Texto";
 
@@ -50,18 +50,18 @@ export default function ResultadoDoMes({
       onPress={aoTocar}
       style={{
         flex: 1,
-        minHeight: 44,
+        minHeight: alvo,
         justifyContent: "center",
         alignItems: direita ? "flex-end" : "flex-start",
       }}
     >
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.rotulo }}>
         <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: cor }} />
         <Texto style={{ color: tema.sobreDegrade, fontSize: letra.rotulo }}>{rotulo}</Texto>
       </View>
       <Text
         style={{
-          marginTop: 3,
+          marginTop: espaco.fino,
           color: tema.sobreDegrade,
           fontSize: letra.titulo,
           fontWeight: peso.medio,
@@ -82,11 +82,11 @@ export default function ResultadoDoMes({
       />
       <NotaDoQuadro sobreDestaque>Receitas menos despesas · não é o saldo das contas</NotaDoQuadro>
 
-      <View style={{ paddingTop: 20 }}>
+      <View style={{ paddingTop: espaco.margem }}>
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          style={{ flexDirection: "row", height: 6, gap: 3 }}
+          style={{ flexDirection: "row", height: altura.barra, gap: espaco.fino }}
         >
           {pctReceitas === null ? (
             <View style={{ flex: 1, borderRadius: raio.capsula, backgroundColor: esbatido }} />

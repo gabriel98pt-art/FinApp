@@ -62,16 +62,16 @@ export default function ResumoAnual({
   const corDoRodape = { verde: tema.verde, vermelho: tema.vermelho };
 
   return (
-    <View style={[estiloVidro(tema), { padding: 16, gap: 10 }]}>
+    <View style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}>
       {titulo ? (
         <Texto
           accessibilityRole="header"
-          style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.forte }}
+          style={{ color: tema.texto, fontSize: letra.cabecalho, fontWeight: peso.forte }}
         >
           {titulo}
         </Texto>
       ) : null}
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: espaco.rotulo }}>
         {celulas.map((c) => {
           const cores = coresDaCelula(tema, c.tom);
           return (
@@ -89,7 +89,7 @@ export default function ResumoAnual({
                 paddingVertical: espaco.medio,
                 paddingHorizontal: espaco.pequeno,
                 alignItems: "center",
-                gap: 2,
+                gap: espaco.fino,
                 opacity: c.tom === "futura" ? 0.45 : 1,
               }}
             >
@@ -113,7 +113,14 @@ export default function ResumoAnual({
           );
         })}
       </View>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 14, rowGap: 6 }}>
+      <View
+        style={{
+          flexDirection: "row",
+          flexWrap: "wrap",
+          columnGap: espaco.bloco,
+          rowGap: espaco.rotulo,
+        }}
+      >
         {visiveis.map((p, i) => (
           <Texto
             key={p.rotulo}

@@ -31,7 +31,7 @@ export default function EstadoVazio({
           alignItems: "center",
           gap: espaco.medio,
           // Em quadro soma o recuo do quadro das listas (16), para ter a mesma altura que o vazio delas.
-          paddingVertical: emQuadro ? 32 + espaco.margem : 32,
+          paddingVertical: emQuadro ? espaco.margem * 2 + espaco.margem : espaco.margem * 2,
           paddingHorizontal: espaco.secao,
         },
         emQuadro && estiloVidro(tema),

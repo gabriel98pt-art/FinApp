@@ -154,11 +154,11 @@ export default function FolhaLinhaImportacao({
         style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.bloco }}>
-          <View style={{ flex: 1, gap: 2 }}>
+          <View style={{ flex: 1, gap: espaco.fino }}>
             <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
               {dataLonga(l.data)}
             </Text>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.pequeno }}>
               <Icone size={icones.pequeno} color={tema.textoSuave} />
               <Texto
                 style={{ color: tema.textoSuave, fontSize: letra.corpo }}
@@ -190,14 +190,14 @@ export default function FolhaLinhaImportacao({
             }}
           >
             {l.duplicata.motivos.length > 0 ? (
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.rotulo }}>
                 <TriangleAlert size={icones.pequeno} color={tema.amarelo} />
                 <Texto style={{ flex: 1, color: tema.amarelo, fontSize: letra.corpo }}>
                   {l.duplicata.motivos.join(", ")}
                 </Texto>
               </View>
             ) : null}
-            <View style={{ gap: 2 }}>
+            <View style={{ gap: espaco.fino }}>
               <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
                 Novo no extrato
               </Texto>
@@ -206,7 +206,7 @@ export default function FolhaLinhaImportacao({
                 {`${dataCurta(l.data)} · ${dinheiro(l.valor)}`}
               </Text>
             </View>
-            <View style={{ gap: 2 }}>
+            <View style={{ gap: espaco.fino }}>
               <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>Já registado</Texto>
               <Text style={{ color: tema.texto, fontSize: letra.titulo }}>{existente(dup)}</Text>
               <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
@@ -399,7 +399,7 @@ export default function FolhaLinhaImportacao({
               </Texto>
             </Toque>
             {outraPontaAberta ? (
-              <View style={{ gap: 2 }}>
+              <View style={{ gap: espaco.fino }}>
                 <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                   {`Data: ${dataLonga(l.outraPonta.correspondencia.data)}`}
                 </Texto>

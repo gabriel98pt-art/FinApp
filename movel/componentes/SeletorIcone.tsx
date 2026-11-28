@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { View } from "react-native";
-import { alvo, raio, useTema, icones } from "../tema";
+import { alvo, raio, useTema, icones, espaco } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
 import { ICONES_CATEGORIA } from "./iconesCategoria";
@@ -27,7 +27,7 @@ export default function SeletorIcone({
   const tema = useTema();
   return (
     <BottomSheet aberta={aberta} aoFechar={aoFechar} titulo={titulo} tamanho="grande">
-      <View style={{ gap: 12, paddingBottom: 16 }}>
+      <View style={{ gap: espaco.bloco, paddingBottom: espaco.margem }}>
         <Botao variante="fantasma" tamanho="pequeno" aoTocar={() => aoEscolher(null)}>
           Sem ícone
         </Botao>
@@ -47,7 +47,7 @@ export default function SeletorIcone({
                   aspectRatio: 1,
                   minWidth: alvo,
                   minHeight: alvo,
-                  padding: 3,
+                  padding: espaco.fino,
                 }}
               >
                 <View

@@ -43,7 +43,7 @@ function GrupoDestaque({ pagina }: { pagina: KpisDaPagina }) {
               onPress={() => void gravar.alterar((uid) => escolherDestaque(uid, pagina.id, chave))}
               style={{
                 minHeight: alvo,
-                paddingHorizontal: 14,
+                paddingHorizontal: espaco.margem,
                 justifyContent: "center",
                 borderRadius: raio.capsula,
                 backgroundColor: ativo ? tema.destaque : tema.superficie2,
@@ -83,7 +83,7 @@ export default function FolhaKpiDestaque({
       titulo="Número em destaque"
       tamanho="grande"
     >
-      <View style={{ gap: espaco.secao, paddingBottom: espaco.secao }}>
+      <View style={{ gap: espaco.secao, paddingBottom: espaco.margem }}>
         <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
           Cada página mostra todos os seus números num quadro só: escolha qual deles aparece grande.
         </Texto>

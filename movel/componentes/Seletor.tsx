@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { Check, ChevronDown } from "lucide-react-native";
-import { espaco, letra, raio, useTema, peso, icones } from "../tema";
+import { espaco, letra, raio, useTema, peso, icones, alvo } from "../tema";
 import { useIdioma } from "../idioma/idioma";
 import BottomSheet from "./BottomSheet";
 import Texto from "./Texto";
@@ -76,12 +76,12 @@ export default function Seletor({
         accessibilityState={{ selected: ativa }}
         onPress={() => escolher(v)}
         style={{
-          minHeight: 44,
+          minHeight: alvo,
           flexDirection: "row",
           alignItems: "center",
-          gap: 12,
-          paddingHorizontal: 12,
-          paddingVertical: 7,
+          gap: espaco.bloco,
+          paddingHorizontal: espaco.bloco,
+          paddingVertical: espaco.medio,
           borderRadius: raio.pequeno,
           backgroundColor: ativa ? tema.superficie2 : "transparent",
         }}
@@ -103,7 +103,7 @@ export default function Seletor({
   }
 
   return (
-    <View style={inline ? undefined : { flex: 1, gap: 6, minWidth: 0 }}>
+    <View style={inline ? undefined : { flex: 1, gap: espaco.rotulo, minWidth: 0 }}>
       {!inline && (
         <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }} accessible={false}>
           {rotulo}
@@ -126,9 +126,9 @@ export default function Seletor({
           minHeight: inline ? 36 : 44,
           flexDirection: "row",
           alignItems: "center",
-          gap: inline ? 6 : 10,
-          paddingHorizontal: inline ? 10 : 12,
-          paddingVertical: inline ? 7 : 8,
+          gap: inline ? espaco.rotulo : espaco.bloco,
+          paddingHorizontal: espaco.bloco,
+          paddingVertical: espaco.medio,
           borderRadius: raio.pequeno,
           borderWidth: 1,
           borderColor: tema.contorno,
@@ -177,7 +177,7 @@ export default function Seletor({
         titulo={adaptar(rotulo)}
         tamanho={opcoes.length > OPCOES_PARA_FOLHA_GRANDE ? "grande" : "conteudo"}
       >
-        <View style={{ gap: 2, paddingBottom: espaco.medio }}>
+        <View style={{ gap: espaco.fino, paddingBottom: espaco.medio }}>
           {rotuloVazio !== undefined &&
             opcao(
               "",
@@ -202,7 +202,7 @@ export default function Seletor({
               style={{
                 color: tema.textoSuave,
                 fontSize: letra.corpo,
-                paddingHorizontal: 12,
+                paddingHorizontal: espaco.bloco,
                 paddingBottom: espaco.bloco,
               }}
             >

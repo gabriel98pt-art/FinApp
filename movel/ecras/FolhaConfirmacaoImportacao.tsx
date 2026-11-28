@@ -100,7 +100,7 @@ export default function FolhaConfirmacaoImportacao({
                 key={decisao}
                 accessible
                 accessibilityLabel={`${ROTULO_DECISAO[decisao]}: ${n}`}
-                style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
+                style={{ flexDirection: "row", alignItems: "center", gap: espaco.rotulo }}
               >
                 <Icone size={icones.pequeno} color={tema.textoSuave} />
                 <Texto style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}>
@@ -138,7 +138,7 @@ export default function FolhaConfirmacaoImportacao({
                   key={p.linhaId}
                   accessible
                   accessibilityLabel={`${cartao}, ${rotuloMes(p.mes)}: ${dinheiro(p.valor)}. ${resto}`}
-                  style={{ gap: 2 }}
+                  style={{ gap: espaco.fino }}
                 >
                   <View style={{ flexDirection: "row", gap: espaco.medio }}>
                     <Text style={{ flex: 1, color: tema.texto, fontSize: letra.corpo }}>

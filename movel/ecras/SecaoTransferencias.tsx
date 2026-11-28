@@ -64,7 +64,12 @@ export default function SecaoTransferencias({
           sub="Toque em + para registar."
         />
       ) : (
-        <View style={[estiloVidro(tema), { paddingHorizontal: espaco.lista, paddingVertical: 2 }]}>
+        <View
+          style={[
+            estiloVidro(tema),
+            { paddingHorizontal: espaco.lista, paddingVertical: espaco.fino },
+          ]}
+        >
           {noMes.map((t, i) => (
             <ItemComMenu
               key={t.id}

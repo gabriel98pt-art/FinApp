@@ -29,10 +29,15 @@ export default function BarrasSemana({
       accessible
       accessibilityRole="image"
       accessibilityLabel={adaptarAoIdioma(resumoDasBarrasDeSemana(barras, formatar))}
-      style={{ flexDirection: "row", gap: 10, paddingHorizontal: espaco.pequeno, marginTop: 14 }}
+      style={{
+        flexDirection: "row",
+        gap: espaco.bloco,
+        paddingHorizontal: espaco.pequeno,
+        marginTop: espaco.bloco,
+      }}
     >
       {barras.map((b, i) => (
-        <View key={b.rotulo} style={{ flex: 1, alignItems: "center", gap: 6 }}>
+        <View key={b.rotulo} style={{ flex: 1, alignItems: "center", gap: espaco.rotulo }}>
           <View style={{ width: "100%", height: TRILHO, justifyContent: "flex-end" }}>
             <View
               style={{

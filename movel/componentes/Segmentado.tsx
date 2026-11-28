@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ScrollView, View, type LayoutRectangle } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
-import { alvo, letra, mola, raio, useTema, peso } from "../tema";
+import { alvo, letra, mola, raio, useTema, peso, espaco } from "../tema";
 import { useReduzirMovimento } from "./base";
 import { useLetraGrande } from "./useLetraGrande";
 import { vibrarSelecao } from "./vibrar";
@@ -113,7 +113,7 @@ export default function Segmentado<T extends string>({
           // Rolável: com letra grande a aba cresce com o texto em vez de o cortar.
           height: rolavel || letraGrande ? undefined : ALTURA_ABA,
           minHeight: ALTURA_ABA,
-          paddingHorizontal: 12,
+          paddingHorizontal: espaco.bloco,
           borderRadius: raio.capsula,
           alignItems: "center",
           justifyContent: "center",
@@ -142,7 +142,7 @@ export default function Segmentado<T extends string>({
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={adaptarAoIdioma(rotulo)}
-        style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, alignItems: "center" }}
+        style={{ flexDirection: "row", flexWrap: "wrap", gap: espaco.rotulo, alignItems: "center" }}
       >
         {itens}
       </View>
@@ -154,8 +154,8 @@ export default function Segmentado<T extends string>({
       accessibilityLabel={adaptarAoIdioma(rotulo)}
       style={{
         flexDirection: letraGrande && !rolavel ? "column" : "row",
-        gap: 2,
-        padding: 3,
+        gap: espaco.fino,
+        padding: espaco.fino,
         borderRadius: raio.capsula,
         backgroundColor: tema.vidro,
         borderWidth: 1,

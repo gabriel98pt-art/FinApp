@@ -8,7 +8,7 @@ import { useNotificacoes } from "@partilhado/hooks/useNotificacoes";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import type { Notificacao, TipoNotificacao } from "@partilhado/utils/dados/notificacoes";
-import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso, icones, altura } from "../tema";
 import { numeros } from "./base";
 import BottomSheet from "./BottomSheet";
 import EstadoVazio from "./EstadoVazio";
@@ -63,7 +63,7 @@ export default function SinoNotificacoes({ irPara }: { irPara: (rota: string) =>
                 right: -7,
                 minWidth: 14,
                 height: 14,
-                paddingHorizontal: 3,
+                paddingHorizontal: espaco.fino,
                 borderRadius: raio.capsula,
                 backgroundColor: tema.vermelho,
                 borderWidth: 2,
@@ -109,7 +109,7 @@ export default function SinoNotificacoes({ irPara }: { irPara: (rota: string) =>
             sub="Parcelas, fixas e faturas vencidas, e categorias que estouraram o orçamento, aparecem aqui."
           />
         ) : (
-          <View style={{ gap: 6, paddingBottom: espaco.medio }}>
+          <View style={{ gap: espaco.rotulo, paddingBottom: espaco.medio }}>
             {notificacoes.map((nt) => {
               const { rota, Icone } = POR_TIPO[nt.tipo];
               const valor = `${nt.tipo === "orcamento" ? "+" : ""}${formatMoney(nt.valor, moeda)}`;
@@ -124,12 +124,12 @@ export default function SinoNotificacoes({ irPara }: { irPara: (rota: string) =>
                     setAberta(false);
                   }}
                   style={{
-                    minHeight: 54,
+                    minHeight: altura.linhaLista,
                     flexDirection: "row",
                     alignItems: "center",
                     gap: espaco.bloco,
-                    paddingVertical: 11,
-                    paddingHorizontal: 14,
+                    paddingVertical: espaco.bloco,
+                    paddingHorizontal: espaco.margem,
                     backgroundColor: tema.superficie,
                     borderWidth: 1,
                     borderColor: tema.contorno,
@@ -140,8 +140,8 @@ export default function SinoNotificacoes({ irPara }: { irPara: (rota: string) =>
                     accessibilityElementsHidden
                     importantForAccessibility="no-hide-descendants"
                     style={{
-                      width: 32,
-                      height: 32,
+                      width: icones.quadrado,
+                      height: icones.quadrado,
                       borderRadius: 16,
                       backgroundColor: tema.suaveVermelho,
                       alignItems: "center",
@@ -150,7 +150,7 @@ export default function SinoNotificacoes({ irPara }: { irPara: (rota: string) =>
                   >
                     <Icone size={icones.pequeno} color={tema.vermelho} />
                   </View>
-                  <View style={{ flex: 1, gap: 2 }}>
+                  <View style={{ flex: 1, gap: espaco.fino }}>
                     <Text
                       numberOfLines={1}
                       style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.forte }}

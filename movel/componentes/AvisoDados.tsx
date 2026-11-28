@@ -15,7 +15,12 @@ export default function AvisoDados({
     <View
       accessible
       accessibilityRole="alert"
-      style={{ flexDirection: "row", alignItems: "center", gap: espaco.medio, paddingVertical: 8 }}
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: espaco.medio,
+        paddingVertical: espaco.medio,
+      }}
     >
       <CloudOff size={icones.pequeno} color={tema.amarelo} />
       <Texto style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}>{mensagem}</Texto>

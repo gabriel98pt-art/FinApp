@@ -2,7 +2,7 @@ import { Text } from "react-native";
 import { ChevronRight, TriangleAlert } from "lucide-react-native";
 import { avisoDeOrcamento } from "@partilhado/utils/planeamento/avisoOrcamento";
 import type { StatusOrcamento } from "@partilhado/utils/planeamento/orcamento";
-import { alvo, letra, raio, useTema, peso, icones } from "../../tema";
+import { alvo, letra, raio, useTema, peso, icones, espaco } from "../../tema";
 import Toque from "../../componentes/Toque";
 
 /** Linha discreta, sem cartão, que resume o orçamento por categoria no Início (porte de
@@ -28,8 +28,8 @@ export default function AvisoOrcamento({
         minHeight: alvo,
         flexDirection: "row",
         alignItems: "center",
-        gap: 10,
-        paddingHorizontal: 4,
+        gap: espaco.bloco,
+        paddingHorizontal: espaco.pequeno,
         borderRadius: raio.pequeno,
       }}
     >

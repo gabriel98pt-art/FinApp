@@ -1,6 +1,6 @@
 import { View } from "react-native";
 import { alturasDasMiniBarras } from "@partilhado/utils/analise/textosAnalise";
-import { raio, useTema } from "../../tema";
+import { raio, useTema, espaco } from "../../tema";
 
 /** As barrinhas de uma categoria ao longo da janela (porte de `MiniBarras`): o mês atual cheio, os
  *  outros esbatidos. Só desenho: o resumo em texto vem da linha onde está, por isso fica fora do
@@ -12,7 +12,7 @@ export default function MiniBarras({ serie }: { serie: number[] }) {
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={{ flexDirection: "row", alignItems: "flex-end", gap: 2, height: 22 }}
+      style={{ flexDirection: "row", alignItems: "flex-end", gap: espaco.fino, height: 22 }}
     >
       {alturas.map((h, i) => (
         <View

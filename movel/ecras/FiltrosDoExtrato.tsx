@@ -33,7 +33,12 @@ export default function FiltrosDoExtrato({
     <View
       accessibilityRole="summary"
       accessibilityLabel={adaptarAoIdioma("Filtrar linhas por estado")}
-      style={{ flexDirection: "row", flexWrap: "wrap", columnGap: espaco.medio, rowGap: 4 }}
+      style={{
+        flexDirection: "row",
+        flexWrap: "wrap",
+        columnGap: espaco.medio,
+        rowGap: espaco.pequeno,
+      }}
     >
       {SEGMENTOS.map((g) => {
         const n = contagem[g.id];
@@ -51,7 +56,7 @@ export default function FiltrosDoExtrato({
               minHeight: alvo,
               flexDirection: "row",
               alignItems: "center",
-              gap: 6,
+              gap: espaco.rotulo,
               paddingHorizontal: espaco.bloco,
               borderRadius: raio.capsula,
               backgroundColor: ativo ? tema.botao : tema.superficie2,

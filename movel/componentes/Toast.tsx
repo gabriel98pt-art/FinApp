@@ -67,7 +67,7 @@ export default function Toast() {
             minHeight: alvo,
             maxWidth: 380,
             justifyContent: "center",
-            paddingHorizontal: 20,
+            paddingHorizontal: espaco.margem,
             borderRadius: raio.capsula,
             backgroundColor: tema.superficie3,
             borderWidth: 1,
@@ -84,7 +84,7 @@ export default function Toast() {
             fontSize: letra.corpo,
             fontWeight: peso.medio,
             textAlign: "center",
-            paddingVertical: 11,
+            paddingVertical: espaco.bloco,
           }}
         >
           {mensagem}

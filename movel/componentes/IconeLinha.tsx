@@ -52,8 +52,8 @@ export default function IconeLinha({
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       style={{
-        width: 32,
-        height: 32,
+        width: icones.quadrado,
+        height: icones.quadrado,
         borderRadius: raio.pequeno,
         backgroundColor: cores?.fundo ?? tema.superficie2,
         alignItems: "center",

@@ -1,5 +1,5 @@
 import { ChevronRight, Sparkles } from "lucide-react-native";
-import { alvo, letra, raio, useTema, peso, icones } from "../../tema";
+import { alvo, letra, raio, useTema, peso, icones, espaco } from "../../tema";
 import Toque from "../../componentes/Toque";
 import Texto from "../../componentes/Texto";
 import { adaptarAoIdioma } from "../../idioma/idioma";
@@ -18,8 +18,8 @@ export default function PerguntarAoCopiloto({ aoAbrir }: { aoAbrir: () => void }
         minHeight: alvo,
         flexDirection: "row",
         alignItems: "center",
-        gap: 10,
-        paddingHorizontal: 4,
+        gap: espaco.bloco,
+        paddingHorizontal: espaco.pequeno,
         borderRadius: raio.pequeno,
       }}
     >

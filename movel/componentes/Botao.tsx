@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, View, type StyleProp, type ViewStyle } from "react-native";
-import { alvo, letra, raio, useTema, peso } from "../tema";
+import { alvo, letra, raio, useTema, peso, espaco } from "../tema";
 import { useIdioma } from "../idioma/idioma";
 import { comOpacidade, useReduzirMovimento } from "./base";
 import Texto from "./Texto";
@@ -109,7 +109,7 @@ export default function Botao(props: Props) {
           opacity: carregando ? 0 : 1,
           flexDirection: "row",
           alignItems: "center",
-          gap: soIcone ? 0 : 6,
+          gap: soIcone ? 0 : espaco.rotulo,
         }}
       >
         {typeof children === "string" ? (

@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
-import { espaco, letra, raio, useTema, peso, icones } from "../tema";
+import { espaco, letra, raio, useTema, peso, icones, alvo } from "../tema";
 import BottomSheet from "./BottomSheet";
 import Toque from "./Toque";
 import Texto from "./Texto";
@@ -51,7 +51,7 @@ export default function MenuAcoesItem({
       titulo={titulo}
       aoFicarFechada={aoFicarFechada}
     >
-      <View style={{ gap: 2, paddingBottom: espaco.medio }}>
+      <View style={{ gap: espaco.fino, paddingBottom: espaco.medio }}>
         {acoes.map((acao) => {
           const cor = acao.tom === "perigo" ? tema.vermelho : tema.texto;
           return (
@@ -61,11 +61,11 @@ export default function MenuAcoesItem({
               accessibilityRole="button"
               onPress={() => escolher(acao)}
               style={{
-                minHeight: 44,
+                minHeight: alvo,
                 flexDirection: "row",
                 alignItems: "center",
-                gap: 10,
-                paddingHorizontal: 12,
+                gap: espaco.bloco,
+                paddingHorizontal: espaco.bloco,
                 borderRadius: raio.pequeno,
               }}
             >

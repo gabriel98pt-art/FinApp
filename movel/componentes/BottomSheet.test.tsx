@@ -113,9 +113,9 @@ describe("BottomSheet", () => {
     expect(filhos).toHaveLength(2);
     const [titulo, lista] = filhos as ReactElement<Record<string, unknown>>[];
     expect(titulo.props.collapsable).toBe(false);
-    expect(titulo.props.style).toMatchObject({ paddingHorizontal: 20 });
+    expect(titulo.props.style).toMatchObject({ paddingHorizontal: 16 });
     expect(lista.type).toBe(ScrollView);
-    expect(lista.props.contentContainerStyle).toMatchObject({ paddingHorizontal: 20 });
+    expect(lista.props.contentContainerStyle).toMatchObject({ paddingHorizontal: 16 });
     expect(lista.props.style).not.toHaveProperty("paddingHorizontal");
   });
 
@@ -127,7 +127,7 @@ describe("BottomSheet", () => {
     );
     const caixa = folha().children as ReactElement<{ style: Record<string, unknown> }>;
     expect(caixa.type).not.toBe(ScrollView);
-    expect(caixa.props.style).toMatchObject({ paddingHorizontal: 20 });
+    expect(caixa.props.style).toMatchObject({ paddingHorizontal: 16 });
   });
 
   it("arrastar para fechar chama aoFechar", async () => {

@@ -173,12 +173,15 @@ export default function BottomSheet({
             // dois filhos (o título, sem `collapsable`, e a ScrollView) e as margens vão no
             // `contentContainerStyle`, não numa caixa de fora.
             <>
-              <View collapsable={false} style={{ paddingHorizontal: 20 }}>
+              <View collapsable={false} style={{ paddingHorizontal: espaco.margem }}>
                 {cabecalho}
               </View>
               <ScrollView
                 style={{ flex: 1 }}
-                contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: espaco.margem }}
+                contentContainerStyle={{
+                  paddingHorizontal: espaco.margem,
+                  paddingBottom: espaco.margem,
+                }}
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
               >
@@ -192,7 +195,7 @@ export default function BottomSheet({
             <View
               style={{
                 backgroundColor: tema.superficie,
-                paddingHorizontal: 20,
+                paddingHorizontal: espaco.margem,
                 paddingBottom: espaco.margem,
               }}
             >

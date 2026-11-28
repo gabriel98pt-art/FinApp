@@ -34,7 +34,7 @@ import { parcelasCobradasComoLinhas } from "./parcelasCobradas";
 import SeletorOrdem from "../componentes/SeletorOrdem";
 import { AlternadorVisao, SeletorSemana, type Visao } from "../componentes/SeletorVisao";
 import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
-import { espaco, letra, raio, useTema, peso, icones } from "../tema";
+import { espaco, letra, raio, useTema, peso, icones, altura } from "../tema";
 import CabecalhoSecao from "./CabecalhoSecao";
 import { kpiContraMesAnterior, kpiMedia } from "./textosKpi";
 import Texto from "../componentes/Texto";
@@ -279,21 +279,23 @@ export default function EcraDespesas({
                     accessible
                     accessibilityLabel={`${f.descricao}, ${detalhe}${f.autoDebit ? ", débito direto" : ""}, ${valor}, ${paga ? "pago" : "a pagar"}`}
                     style={{
-                      minHeight: 54,
+                      minHeight: altura.linhaLista,
                       flexDirection: "row",
                       alignItems: "center",
-                      gap: 10,
+                      gap: espaco.bloco,
                       borderTopWidth: i > 0 ? 1 : 0,
                       borderTopColor: tema.separador,
                     }}
                   >
-                    <View style={{ flex: 1, gap: 1 }}>
+                    <View style={{ flex: 1, gap: espaco.fino }}>
                       <Text
                         style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.leve }}
                       >
                         {f.descricao}
                       </Text>
-                      <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                      <View
+                        style={{ flexDirection: "row", alignItems: "center", gap: espaco.pequeno }}
+                      >
                         <Text
                           style={{ flexShrink: 1, color: tema.textoSuave, fontSize: letra.rotulo }}
                         >
@@ -314,8 +316,8 @@ export default function EcraDespesas({
                     </Text>
                     <View
                       style={{
-                        paddingHorizontal: 10,
-                        paddingVertical: 4,
+                        paddingHorizontal: espaco.selo,
+                        paddingVertical: espaco.pequeno,
                         borderRadius: raio.capsula,
                         backgroundColor: paga ? tema.suaveVerde : tema.suaveAmarelo,
                       }}

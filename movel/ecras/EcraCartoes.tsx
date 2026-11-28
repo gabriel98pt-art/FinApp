@@ -160,8 +160,8 @@ function LinhaDaLista({
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         style={{
-          width: 34,
-          height: 34,
+          width: icones.quadrado,
+          height: icones.quadrado,
           borderRadius: raio.pequeno,
           backgroundColor: tema.superficie2,
           alignItems: "center",
@@ -179,7 +179,7 @@ function LinhaDaLista({
             : { flex: 1, flexDirection: "row", alignItems: "center", gap: espaco.bloco }
         }
       >
-        <View style={{ flex: letraGrande ? undefined : 1, gap: 2 }}>
+        <View style={{ flex: letraGrande ? undefined : 1, gap: espaco.fino }}>
           <Text
             numberOfLines={letraGrande ? undefined : 1}
             style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio }}
@@ -193,7 +193,7 @@ function LinhaDaLista({
             {sub}
           </Text>
         </View>
-        <View style={{ alignItems: letraGrande ? "flex-start" : "flex-end", gap: 2 }}>
+        <View style={{ alignItems: letraGrande ? "flex-start" : "flex-end", gap: espaco.fino }}>
           <Text
             numberOfLines={letraGrande ? undefined : 1}
             style={{
@@ -525,7 +525,10 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
             </CabecalhoSecao>
             {!escondidas && (
               <View
-                style={[estiloVidro(tema), { paddingHorizontal: espaco.lista, paddingVertical: 2 }]}
+                style={[
+                  estiloVidro(tema),
+                  { paddingHorizontal: espaco.lista, paddingVertical: espaco.fino },
+                ]}
               >
                 {linhas.map((l, i) => (
                   <LinhaDaLista
@@ -578,7 +581,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
         }}
       >
         {aberta && (
-          <View style={{ gap: espaco.bloco, paddingBottom: espaco.secao }}>
+          <View style={{ gap: espaco.bloco, paddingBottom: espaco.margem }}>
             <View>
               {linhaDetalhe("Tipo", aberta.tipo === "credit" ? "Crédito" : "Débito", true)}
               {/* A fatura do mês cobra o ciclo JÁ FECHADO do mês anterior; o que se gasta agora é
@@ -614,7 +617,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
               <View
                 style={{
                   gap: espaco.bloco,
-                  padding: espaco.bloco,
+                  padding: espaco.margem,
                   borderRadius: raio.cartao,
                   backgroundColor: tema.superficie2,
                 }}
@@ -627,7 +630,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
                     gap: espaco.medio,
                   }}
                 >
-                  <View style={{ flex: 1, gap: 2 }}>
+                  <View style={{ flex: 1, gap: espaco.fino }}>
                     <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
                       {`Compras de ${rotuloMes(cicloDaFatura(fatura.mes))}`}
                     </Texto>
@@ -656,7 +659,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
                       key={rotulo}
                       accessible
                       accessibilityLabel={`${rotulo}: ${discreto ? "valor oculto" : dinheiro(valor)}`}
-                      style={{ flex: 1, gap: 2 }}
+                      style={{ flex: 1, gap: espaco.fino }}
                     >
                       <Texto
                         style={{

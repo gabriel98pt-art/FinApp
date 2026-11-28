@@ -10,7 +10,7 @@ import CategoriaBolha from "../../componentes/CategoriaBolha";
 import { VALOR_DISCRETO } from "../../componentes/KpiCard";
 import Segmentado from "../../componentes/Segmentado";
 import { rotuloMes } from "@partilhado/utils/lancamentos/calculos";
-import { raio, letra, espaco, useTema, peso } from "../../tema";
+import { raio, letra, espaco, useTema, peso, alvo, altura } from "../../tema";
 import SecaoInicio from "./SecaoInicio";
 
 /** Quantas categorias se mostram no cartão; as restantes vêm em «Ver todas». */
@@ -64,8 +64,8 @@ export default function OndeFoiODinheiro({
           accessible
           accessibilityLabel={`${f.categoria}, ${f.pct}%, ${discreto ? "valor oculto" : dinheiro(f.valor)}`}
           style={{
-            paddingTop: 10,
-            paddingBottom: 11,
+            paddingTop: espaco.bloco,
+            paddingBottom: espaco.bloco,
             borderTopWidth: i > 0 ? 1 : 0,
             borderTopColor: tema.separador,
           }}
@@ -92,8 +92,8 @@ export default function OndeFoiODinheiro({
           </View>
           <View
             style={{
-              height: 3,
-              marginTop: 9,
+              height: altura.barraFina,
+              marginTop: espaco.medio,
               borderRadius: raio.capsula,
               backgroundColor: tema.superficie2,
               overflow: "hidden",
@@ -118,7 +118,7 @@ export default function OndeFoiODinheiro({
         titulo="Despesas por categoria"
         tamanho="grande"
       >
-        <View style={{ gap: espaco.bloco, paddingBottom: espaco.secao }}>
+        <View style={{ gap: espaco.bloco, paddingBottom: espaco.margem }}>
           <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{rotuloMes(mes)}</Text>
           <Segmentado rotulo="Ordenar por" opcoes={ORDENS} valor={ordem} aoMudar={setOrdem} />
           {ordenarFatias(fatias, ordem).map((f) => (
@@ -128,7 +128,7 @@ export default function OndeFoiODinheiro({
               accessible
               accessibilityLabel={`${f.categoria}, ${f.pct}%, ${discreto ? "valor oculto" : dinheiro(f.valor)}`}
               style={{
-                minHeight: 44,
+                minHeight: alvo,
                 flexDirection: "row",
                 alignItems: "center",
                 gap: espaco.bloco,

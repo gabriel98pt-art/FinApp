@@ -92,7 +92,7 @@ export function FolhaPagarFatura({
         <Pressable
           accessible={false}
           onPress={Keyboard.dismiss}
-          style={{ gap: espaco.margem, paddingBottom: espaco.secao }}
+          style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
         >
           <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
             {`A pagar ${dinheiro(dados.vista.devido)} · Pago ${dinheiro(dados.pago)} · Restante ${dinheiro(dados.restante)}`}
@@ -178,7 +178,7 @@ export function FolhaValorManual({
         <Pressable
           accessible={false}
           onPress={Keyboard.dismiss}
-          style={{ gap: espaco.margem, paddingBottom: espaco.secao }}
+          style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
         >
           <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
             {`Cálculo automático: ${discreto ? VALOR_DISCRETO : formatMoney(dados.devidoAutomatico, moeda)}`}
@@ -262,7 +262,7 @@ export function FolhaSaldo({
       <Pressable
         accessible={false}
         onPress={Keyboard.dismiss}
-        style={{ gap: espaco.margem, paddingBottom: espaco.secao }}
+        style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
       >
         <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
           {`Calculado agora: ${discreto ? VALOR_DISCRETO : formatMoney(saldoAtual, moeda)}`}

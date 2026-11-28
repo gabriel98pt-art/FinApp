@@ -49,7 +49,7 @@ import IconeLinha from "../componentes/IconeLinha";
 import Pagina from "../componentes/Pagina";
 import QuadroResumo from "../componentes/QuadroResumo";
 import Segmentado from "../componentes/Segmentado";
-import { espaco, letra, useTema, peso } from "../tema";
+import { espaco, letra, useTema, peso, altura } from "../tema";
 import CartaoAnalise from "./analise/CartaoAnalise";
 import { formatadoresDaAnalise } from "./analise/formatadores";
 import Texto from "../componentes/Texto";
@@ -81,12 +81,12 @@ function Linha({ primeira, children }: { primeira: boolean; children: ReactNode 
   return (
     <View
       style={{
-        minHeight: 54,
+        minHeight: altura.linhaLista,
         // Letra muito grande: o que está à direita passa para baixo do nome (o nome já não se corta).
         flexDirection: letraGrande ? "column" : "row",
         alignItems: letraGrande ? "flex-start" : "center",
-        gap: letraGrande ? 4 : 12,
-        ...(letraGrande ? { paddingVertical: 8 } : {}),
+        gap: letraGrande ? espaco.pequeno : espaco.bloco,
+        ...(letraGrande ? { paddingVertical: espaco.medio } : {}),
         borderTopWidth: primeira ? 0 : 1,
         borderTopColor: tema.separador,
       }}
@@ -190,14 +190,14 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
           <TextoComValor
             visivel={subDaComparacao(c, inteiro)}
             lido={subDaComparacao(c, lidoInteiro)}
-            style={{ ...sub, marginTop: 1 }}
+            style={{ ...sub, marginTop: espaco.fino }}
           />
         </View>
         <View
           style={{
             alignItems: letraGrande ? "flex-start" : "flex-end",
-            gap: 3,
-            paddingVertical: 6,
+            gap: espaco.fino,
+            paddingVertical: espaco.rotulo,
           }}
         >
           <TextoComValor visivel={inteiro(c.atual)} lido={lidoInteiro(c.atual)} style={valor} />
@@ -231,9 +231,16 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
     <Pagina titulo="Análise" acao={seletor} style={{ paddingBottom: recuo }}>
       {aviso}
       <QuadroResumo rotulo="Taxa de poupança" destaque>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 16, marginTop: 12 }}>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: espaco.margem,
+            marginTop: espaco.bloco,
+          }}
+        >
           <AnelTaxa pct={t.atual} />
-          <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+          <View style={{ flex: 1, minWidth: 0, gap: espaco.pequeno }}>
             <TextoComValor
               visivel={fraseDaTaxa(t, inteiro)}
               lido={fraseDaTaxa(t, lidoInteiro)}
@@ -261,7 +268,7 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
 
       {a.mesesNaMedia > 0 && (
         <CartaoAnalise titulo={tituloVsMedia(mes)}>
-          <View style={{ marginTop: 6 }}>
+          <View style={{ marginTop: espaco.rotulo }}>
             {linhaComparacao("Despesas", a.vsMedia.despesas, true)}
             {linhaComparacao("Receitas", a.vsMedia.receitas, false)}
             {linhaComparacao("Sobra", a.vsMedia.sobra, false)}
@@ -280,7 +287,7 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
 
       {a.categorias.length > 0 && (
         <CartaoAnalise titulo="Categorias mês a mês" apoio={apoioDasCategorias(nMeses)}>
-          <View style={{ marginTop: 6 }}>
+          <View style={{ marginTop: espaco.rotulo }}>
             {a.categorias.map((c, i) => (
               <Linha key={c.categoria} primeira={i === 0}>
                 <View style={blocoNome}>
@@ -290,7 +297,7 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
                   <TextoComValor
                     visivel={exato(c.atual)}
                     lido={lidoExato(c.atual)}
-                    style={{ ...sub, marginTop: 1 }}
+                    style={{ ...sub, marginTop: espaco.fino }}
                   />
                 </View>
                 <MiniBarras serie={c.serie} />
@@ -305,7 +312,7 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
 
       {a.maioresGastos.length > 0 && (
         <CartaoAnalise titulo="Maiores gastos do mês">
-          <View style={{ marginTop: 6 }}>
+          <View style={{ marginTop: espaco.rotulo }}>
             {a.maioresGastos.map((g, i) => (
               <Linha key={g.chave} primeira={i === 0}>
                 <IconeLinha categoria={g.categoria} entrada={false} />
@@ -313,7 +320,7 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
                   <Text numberOfLines={linhasDoNome} style={nome}>
                     {g.titulo}
                   </Text>
-                  <Text style={{ ...sub, marginTop: 1 }}>{subDoMaiorGasto(g)}</Text>
+                  <Text style={{ ...sub, marginTop: espaco.fino }}>{subDoMaiorGasto(g)}</Text>
                 </View>
                 <TextoComValor visivel={exato(g.valor)} lido={lidoExato(g.valor)} style={valor} />
               </Linha>

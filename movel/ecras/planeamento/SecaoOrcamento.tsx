@@ -30,7 +30,7 @@ import CategoriaBolha from "../../componentes/CategoriaBolha";
 import QuadroResumo, { Kpis, NotaDoQuadro } from "../../componentes/QuadroResumo";
 import { useLetraGrande } from "../../componentes/useLetraGrande";
 import { excluirTeto } from "../../registo/acoesOrcamento";
-import { entrelinha, espaco, letra, raio, useTema, peso, icones } from "../../tema";
+import { entrelinha, espaco, letra, raio, useTema, peso, icones, altura } from "../../tema";
 import CartaoAnalise from "../analise/CartaoAnalise";
 import { formatadoresDaAnalise } from "../analise/formatadores";
 import FolhaTeto from "./FolhaTeto";
@@ -144,7 +144,7 @@ export default function SecaoOrcamento() {
                   accessibilityRole="button"
                   accessibilityLabel={leituraDaLinhaOrcamento(s.categoria, s, lidoExato)}
                   onPress={() => setFolhaTeto({ aberta: true, categoria: s.categoria })}
-                  style={{ gap: 7, paddingVertical: 10 }}
+                  style={{ gap: espaco.medio, paddingVertical: espaco.bloco }}
                 >
                   {/* Com letra muito grande o gasto e o teto passam para baixo do nome: ao lado, o
                       nome ficava sem largura e a bolha tapava o valor. */}
@@ -152,7 +152,7 @@ export default function SecaoOrcamento() {
                     style={{
                       flexDirection: letraGrande ? "column" : "row",
                       alignItems: letraGrande ? "flex-start" : "center",
-                      gap: letraGrande ? 4 : 10,
+                      gap: letraGrande ? espaco.pequeno : espaco.bloco,
                     }}
                   >
                     <View
@@ -160,7 +160,7 @@ export default function SecaoOrcamento() {
                         ...(letraGrande ? {} : { flex: 1 }),
                         flexDirection: "row",
                         alignItems: "center",
-                        gap: 8,
+                        gap: espaco.bloco,
                       }}
                     >
                       <CategoriaBolha categoria={s.categoria} tamanho={24} />
@@ -192,7 +192,7 @@ export default function SecaoOrcamento() {
                   </View>
                   <View
                     style={{
-                      height: 8,
+                      height: altura.barra,
                       borderRadius: raio.capsula,
                       backgroundColor: tema.superficie2,
                       overflow: "hidden",
@@ -214,7 +214,7 @@ export default function SecaoOrcamento() {
                       flexDirection: letraGrande ? "column" : "row",
                       alignItems: letraGrande ? "flex-start" : "center",
                       justifyContent: "space-between",
-                      gap: 8,
+                      gap: espaco.medio,
                     }}
                   >
                     <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}>
@@ -226,7 +226,7 @@ export default function SecaoOrcamento() {
                           backgroundColor: selo.fundo,
                           borderRadius: raio.capsula,
                           paddingHorizontal: espaco.medio,
-                          paddingVertical: 2,
+                          paddingVertical: espaco.fino,
                         }}
                       >
                         <Texto

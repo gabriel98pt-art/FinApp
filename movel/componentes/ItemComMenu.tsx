@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { Pencil, Trash2 } from "lucide-react-native";
-import { letra, espaco, useTema, peso } from "../tema";
+import { letra, espaco, useTema, peso, altura } from "../tema";
 import { numeros } from "./base";
 import MenuAcoesItem, { type AcaoItem } from "./MenuAcoesItem";
 import { useLetraGrande } from "./useLetraGrande";
@@ -59,7 +59,7 @@ export default function ItemComMenu(props: Props) {
   const [menuAberto, setMenuAberto] = useState(false);
   const texto = (
     <>
-      <View style={letraGrande ? { gap: 1 } : { flex: 1, gap: 1 }}>
+      <View style={letraGrande ? { gap: espaco.fino } : { flex: 1, gap: espaco.fino }}>
         <Text style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.leve }}>
           {nome}
         </Text>
@@ -85,16 +85,16 @@ export default function ItemComMenu(props: Props) {
   const estiloContentor = {
     flexDirection: letraGrande ? "column" : "row",
     alignItems: letraGrande ? "flex-start" : "center",
-    gap: letraGrande ? 2 : 10,
-    minHeight: 54,
+    gap: letraGrande ? espaco.fino : espaco.bloco,
+    minHeight: altura.linhaLista,
   } as const;
   const estiloLinha = {
     ...(letraGrande ? { alignSelf: "stretch" as const } : { flex: 1 }),
-    minHeight: 54,
+    minHeight: altura.linhaLista,
     flexDirection: letraGrande ? "column" : "row",
     alignItems: letraGrande ? "flex-start" : "center",
     justifyContent: letraGrande ? "center" : "space-between",
-    gap: letraGrande ? 2 : 10,
+    gap: letraGrande ? espaco.fino : espaco.bloco,
   } as const;
 
   const rotulo = props.rotuloLido ?? (valor !== undefined ? `${nome}, ${valor}` : nome);

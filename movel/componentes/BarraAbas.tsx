@@ -412,7 +412,7 @@ const estilos = {
     // O nome usa quase toda a largura da aba (pode passar a pílula, que é só o fundo da ativa) e encolhe só se for preciso.
     paddingHorizontal: RECUO_NOME,
     borderRadius: raio.capsula,
-    gap: 2,
+    gap: espaco.fino,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -430,9 +430,9 @@ const estilos = {
     minHeight: alvo,
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
+    gap: espaco.bloco,
+    paddingHorizontal: espaco.bloco,
+    paddingVertical: espaco.bloco,
     borderRadius: raio.pequeno,
   },
 } as const;

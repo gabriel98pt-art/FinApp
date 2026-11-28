@@ -74,7 +74,7 @@ export default function CampoValorDestaque({
 const estilos = StyleSheet.create({
   campo: {
     alignItems: "center",
-    gap: 2,
+    gap: espaco.fino,
     paddingTop: espaco.bloco,
     paddingBottom: espaco.medio,
     paddingHorizontal: espaco.margem,
@@ -88,7 +88,7 @@ const estilos = StyleSheet.create({
   },
   medida: { minWidth: 0, flexShrink: 1 },
   // Invisível mas com tamanho: o campo por cima ocupa exatamente o mesmo espaço.
-  espelho: { opacity: 0, paddingHorizontal: 1, paddingVertical: 2 },
+  espelho: { opacity: 0, paddingHorizontal: espaco.fino, paddingVertical: espaco.fino },
   entrada: {
     position: "absolute",
     top: 0,
@@ -96,7 +96,7 @@ const estilos = StyleSheet.create({
     right: 0,
     bottom: 0,
     padding: 0,
-    paddingHorizontal: 1,
+    paddingHorizontal: espaco.fino,
     minHeight: 0,
   },
 });

@@ -42,8 +42,8 @@ export default function LinhaDefinicao({
       {Icone ? (
         <View
           style={{
-            width: 32,
-            height: 32,
+            width: icones.quadrado,
+            height: icones.quadrado,
             borderRadius: raio.pequeno,
             backgroundColor: tema.superficie2,
             alignItems: "center",
@@ -53,7 +53,7 @@ export default function LinhaDefinicao({
           <Icone size={icones.medio} color={tema.textoSuave} />
         </View>
       ) : null}
-      <View style={{ flex: 1, flexShrink: 1 }}>
+      <View style={{ flex: 1, flexShrink: 1, gap: espaco.fino }}>
         <Texto style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.leve }}>
           {titulo}
         </Texto>

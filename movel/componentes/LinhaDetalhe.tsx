@@ -32,7 +32,7 @@ export default function LinhaDetalhe({
         flexDirection: letraGrande ? "column" : "row",
         alignItems: letraGrande ? "flex-start" : "center",
         justifyContent: letraGrande ? "center" : "space-between",
-        gap: letraGrande ? 2 : espaco.bloco,
+        gap: letraGrande ? espaco.fino : espaco.bloco,
         ...(letraGrande ? { paddingVertical: espaco.medio } : {}),
         borderTopWidth: primeira ? 0 : 1,
         borderTopColor: tema.separador,

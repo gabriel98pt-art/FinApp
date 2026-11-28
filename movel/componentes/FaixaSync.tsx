@@ -81,7 +81,7 @@ export default function FaixaSync({ style }: { style?: StyleProp<ViewStyle> }) {
       )}
       {(pendentes > 0 || recusados > 0) && (
         <Aviso icone={<Inbox size={icones.pequeno} color={tema.amarelo} />}>
-          <View style={{ flex: 1, gap: 2 }}>
+          <View style={{ flex: 1, gap: espaco.fino }}>
             {pendentes > 0 && (
               <Texto style={{ ...texto, flex: 0 }}>
                 {pendentes === 1 ? "1 registo por enviar" : `${pendentes} registos por enviar`}

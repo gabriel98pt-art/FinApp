@@ -173,8 +173,11 @@ export const letra = {
 /** Espaçamentos que o CSS repete: margem lateral da página (16), espaço entre secções
  *  (16 no telemóvel), entre linhas de um bloco (8 e 12). */
 export const espaco = {
+  /** Entre o título e a segunda linha de uma linha de lista; entre opções coladas de uma folha. */
+  fino: 2,
   pequeno: 4,
-  /** Entre o rótulo de um campo e o campo (os seletores e a descrição do registo). */
+  /** Entre o rótulo de um campo e o campo (os seletores e a descrição do registo); espaço curto
+   *  entre peças pequenas da mesma linha. */
   rotulo: 6,
   medio: 8,
   bloco: 12,
@@ -204,6 +207,9 @@ export const altura = {
   linhaCompacta: 32,
   /** Pílula de sugestão: cresce com a letra grande (o alvo de 44 completa-se com `hitSlop`). */
   pilula: 32,
+  /** Barras de progresso: fina (as linhas de uma lista) e normal (um quadro). */
+  barraFina: 4,
+  barra: 8,
   /** Cabeçalho de um dia no extrato (só de leitura: o total do dia). */
   cabecalhoDia: 24,
   /** Caixa de texto para colar um extrato: mínima e máxima (depois rola). */
@@ -231,6 +237,8 @@ export const icones = {
   grande: 20,
   mais: 24,
   traco: 1.75,
+  /** O quadrado de fundo de um ícone de linha (com `raio.pequeno`). */
+  quadrado: 32,
 } as const;
 
 /** Raios `--r-*`. */

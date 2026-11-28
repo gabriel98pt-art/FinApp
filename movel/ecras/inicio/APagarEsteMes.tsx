@@ -6,7 +6,7 @@ import type { TipoVencimento, Vencimento } from "@partilhado/utils/cartoes-e-par
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { numeros } from "../../componentes/base";
 import { VALOR_DISCRETO } from "../../componentes/KpiCard";
-import { espaco, letra, raio, useTema, peso, icones } from "../../tema";
+import { espaco, letra, raio, useTema, peso, icones, altura } from "../../tema";
 import SecaoInicio, { FioDeLinha } from "./SecaoInicio";
 import Texto from "../../componentes/Texto";
 
@@ -46,7 +46,14 @@ export default function APagarEsteMes({
       verTodos="Ver todos"
       aoVerTodos={aoVerTodos}
       resumo={
-        <Texto style={{ marginTop: 2, color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
+        <Texto
+          style={{
+            marginTop: espaco.fino,
+            color: tema.textoSuave,
+            fontSize: letra.corpo,
+            ...numeros,
+          }}
+        >
           <Text style={{ color: tema.texto, fontWeight: peso.medio }}>
             {discreto ? VALOR_DISCRETO : formatMoney(total, moeda)}
           </Text>
@@ -66,7 +73,7 @@ export default function APagarEsteMes({
               accessible
               accessibilityLabel={`${v.titulo}, ${sub}, ${discreto ? "valor oculto" : valor}`}
               style={{
-                minHeight: 54,
+                minHeight: altura.linhaLista,
                 flexDirection: "row",
                 alignItems: "center",
                 gap: espaco.bloco,
@@ -74,8 +81,8 @@ export default function APagarEsteMes({
             >
               <View
                 style={{
-                  width: 32,
-                  height: 32,
+                  width: icones.quadrado,
+                  height: icones.quadrado,
                   borderRadius: raio.pequeno,
                   backgroundColor: tema.superficie2,
                   alignItems: "center",
@@ -91,7 +98,9 @@ export default function APagarEsteMes({
                 >
                   {v.titulo}
                 </Text>
-                <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, marginTop: 1 }}>
+                <Text
+                  style={{ color: tema.textoSuave, fontSize: letra.rotulo, marginTop: espaco.fino }}
+                >
                   {v.tipo === "fixa" ? "Despesa fixa" : v.detalhe} {"· "}
                   <Text
                     style={dia.perto ? { color: tema.amarelo, fontWeight: peso.leve } : undefined}

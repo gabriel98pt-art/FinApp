@@ -5,7 +5,7 @@ import type { Cents, Currency, Id, IsoDate } from "@partilhado/types";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { agruparPorDia, rotuloDoDia } from "@partilhado/utils/lancamentos/agruparPorDia";
 import { total as somar } from "@partilhado/utils/lancamentos/calculos";
-import { espaco, letra, useTema, peso, icones } from "../tema";
+import { espaco, letra, useTema, peso, icones, altura } from "../tema";
 import { estiloVidro, numeros } from "./base";
 import Botao from "./Botao";
 import EstadoVazio from "./EstadoVazio";
@@ -88,7 +88,7 @@ function LinhaLancamento({
         }}
       >
         <IconeLinha categoria={item.categoria} entrada={entrada} />
-        <View style={{ flex: 1, gap: 1 }}>
+        <View style={{ flex: 1, gap: espaco.fino }}>
           <Text
             numberOfLines={letraGrande ? undefined : 2}
             style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.leve }}
@@ -123,10 +123,10 @@ function LinhaLancamento({
   );
   const nome = `${item.descricao}, ${detalhe}, ${valor}`;
   const estilo = {
-    minHeight: 54,
+    minHeight: altura.linhaLista,
     flexDirection: letraGrande ? "column" : "row",
     alignItems: letraGrande ? "stretch" : "center",
-    gap: letraGrande ? 2 : espaco.bloco,
+    gap: letraGrande ? espaco.fino : espaco.bloco,
     paddingVertical: letraGrande ? espaco.medio : 0,
   } as const;
 
@@ -166,7 +166,15 @@ function LinhaLancamento({
 /** Fio fino entre linhas, começando depois do ícone (32 + 12). */
 function Fio() {
   const tema = useTema();
-  return <View style={{ height: 1, marginLeft: 44, backgroundColor: tema.separador }} />;
+  return (
+    <View
+      style={{
+        height: 1,
+        marginLeft: icones.quadrado + espaco.bloco,
+        backgroundColor: tema.separador,
+      }}
+    />
+  );
 }
 
 /** Lista de lançamentos (porte de `src/components/ListaLancamentos.tsx`): um cartão de vidro
@@ -239,7 +247,12 @@ export default function ListaLancamentos({
     <View
       accessible
       accessibilityRole="alert"
-      style={{ flexDirection: "row", alignItems: "center", gap: espaco.medio, paddingVertical: 8 }}
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: espaco.medio,
+        paddingVertical: espaco.medio,
+      }}
     >
       <CloudOff size={icones.pequeno} color={tema.amarelo} />
       <Texto style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}>
@@ -300,17 +313,17 @@ export default function ListaLancamentos({
       ) : (
         <>
           {agrupar ? (
-            <View style={{ gap: 22 }}>
+            <View style={{ gap: espaco.secao }}>
               {agruparPorDia(visiveis).map((g) => {
                 const contam = g.itens.filter((i) => !i.foraDoTotal);
                 return (
-                  <View key={g.dia} style={{ gap: 4 }}>
+                  <View key={g.dia} style={{ gap: espaco.pequeno }}>
                     <View
                       style={{
                         flexDirection: letraGrande ? "column" : "row",
                         alignItems: letraGrande ? "flex-start" : "center",
                         justifyContent: "space-between",
-                        gap: letraGrande ? 2 : 10,
+                        gap: letraGrande ? espaco.fino : espaco.bloco,
                         minHeight: 24,
                       }}
                     >
@@ -355,8 +368,8 @@ export default function ListaLancamentos({
               flexDirection: letraGrande ? "column" : "row",
               alignItems: letraGrande ? "flex-start" : "center",
               justifyContent: "space-between",
-              gap: letraGrande ? 2 : 10,
-              paddingTop: 10,
+              gap: letraGrande ? espaco.fino : espaco.bloco,
+              paddingTop: espaco.bloco,
               borderTopWidth: 1,
               borderTopColor: tema.separador,
             }}

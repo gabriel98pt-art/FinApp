@@ -106,7 +106,7 @@ export default function ListaDoExtrato({
                 <View
                   style={[
                     estiloVidro(tema),
-                    { paddingHorizontal: espaco.lista, paddingVertical: 2 },
+                    { paddingHorizontal: espaco.lista, paddingVertical: espaco.fino },
                   ]}
                 >
                   {mostradas.map((l, i) => (

@@ -93,7 +93,7 @@ export default function MenuRegisto({
                 style={{
                   width: alvo,
                   height: alvo,
-                  borderRadius: raio.pequeno + 3,
+                  borderRadius: raio.pequeno,
                   alignItems: "center",
                   justifyContent: "center",
                   backgroundColor: comOpacidade(cor, 0.16),
@@ -101,7 +101,7 @@ export default function MenuRegisto({
               >
                 <Icone size={icones.grande} color={cor} />
               </View>
-              <View style={{ flex: 1, gap: 2 }}>
+              <View style={{ flex: 1, gap: espaco.fino }}>
                 <Texto
                   style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio }}
                 >

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { ArrowUpDown, Check } from "lucide-react-native";
 import { ORDENS, ROTULOS_ORDEM, type Ordem } from "@partilhado/utils/lancamentos/ordem";
-import { letra, raio, useTema, peso, icones } from "../tema";
+import { letra, raio, useTema, peso, icones, espaco, alvo } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
 import Toque from "./Toque";
@@ -36,7 +36,7 @@ export default function SeletorOrdem({
         aoFechar={() => setAberta(false)}
         titulo="Ordenar por"
       >
-        <View style={{ gap: 2, paddingBottom: 8 }}>
+        <View style={{ gap: espaco.fino, paddingBottom: espaco.medio }}>
           {ORDENS.map((o) => {
             const ativa = o === valor;
             return (
@@ -51,11 +51,11 @@ export default function SeletorOrdem({
                   setAberta(false);
                 }}
                 style={{
-                  minHeight: 44,
+                  minHeight: alvo,
                   flexDirection: "row",
                   alignItems: "center",
                   justifyContent: "space-between",
-                  paddingHorizontal: 12,
+                  paddingHorizontal: espaco.bloco,
                   borderRadius: raio.pequeno,
                   backgroundColor: ativa ? tema.superficie2 : "transparent",
                 }}

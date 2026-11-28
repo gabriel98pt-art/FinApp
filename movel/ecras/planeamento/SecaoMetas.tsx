@@ -44,7 +44,7 @@ import Botao from "../../componentes/Botao";
 import { Kpis } from "../../componentes/QuadroResumo";
 import { excluirFundo } from "../../registo/acoesFundos";
 import { useContribuicaoEmCurso } from "../../registo/registarFundos";
-import { espaco, letra, raio, useTema, peso, icones } from "../../tema";
+import { espaco, letra, raio, useTema, peso, icones, altura } from "../../tema";
 import FolhaContribuir from "./FolhaContribuir";
 import FolhaFundo from "./FolhaFundo";
 import ResumoAnual from "./ResumoAnual";
@@ -59,7 +59,7 @@ function Barra({ pct, verde = false }: { pct: number; verde?: boolean }) {
   return (
     <View
       style={{
-        height: 9,
+        height: altura.barra,
         borderRadius: raio.capsula,
         backgroundColor: tema.superficie2,
         overflow: "hidden",
@@ -146,12 +146,12 @@ export default function SecaoMetas() {
         {
           flexDirection: letraGrande ? "column" : "row",
           justifyContent: "space-between",
-          gap: letraGrande ? 2 : espaco.bloco,
+          gap: letraGrande ? espaco.fino : espaco.bloco,
         },
         forte && {
           borderTopWidth: 1,
           borderTopColor: tema.separador,
-          paddingTop: 6,
+          paddingTop: espaco.rotulo,
         },
       ]}
     >
@@ -181,14 +181,14 @@ export default function SecaoMetas() {
       {erroDados && <AvisoDados mensagem="Alguns dados não sincronizaram" />}
       <Kpis pagina="metas" kpis={kpis} />
 
-      <View style={[estiloVidro(tema), { padding: 16, gap: 12 }]}>
-        <View style={{ ...linhaAoLado, justifyContent: "space-between", gap: 10 }}>
+      <View style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}>
+        <View style={{ ...linhaAoLado, justifyContent: "space-between", gap: espaco.bloco }}>
           <Texto
             accessibilityRole="header"
             style={{
               ...(letraGrande ? {} : { flex: 1 }),
               color: tema.texto,
-              fontSize: letra.titulo,
+              fontSize: letra.cabecalho,
               fontWeight: peso.forte,
               textTransform: "capitalize",
             }}
@@ -201,11 +201,11 @@ export default function SecaoMetas() {
             style={{
               flexDirection: "row",
               alignItems: "center",
-              gap: 4,
+              gap: espaco.pequeno,
               backgroundColor: selo.ok ? tema.suaveVerde : tema.suaveVermelho,
               borderRadius: raio.capsula,
-              paddingHorizontal: 10,
-              paddingVertical: 4,
+              paddingHorizontal: espaco.selo,
+              paddingVertical: espaco.pequeno,
             }}
           >
             {selo.icone && (
@@ -249,14 +249,14 @@ export default function SecaoMetas() {
           />
           <Barra pct={meta.pct} verde={meta.atingiu} />
         </View>
-        <View style={{ gap: 6 }}>
+        <View style={{ gap: espaco.rotulo }}>
           {linhaValor("Receitas", meta.receitas, tema.verde)}
           {linhaValor("Despesas", meta.despesas, tema.vermelho)}
           {linhaValor("Saldo", meta.saldo, corSaldo, true)}
         </View>
       </View>
 
-      <View style={[estiloVidro(tema), { padding: 16, gap: espaco.medio }]}>
+      <View style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.medio }]}>
         <View style={{ ...linhaAoLado, gap: espaco.medio }}>
           <View style={letraGrande ? undefined : { flex: 1 }}>
             <TextoDinheiro
@@ -298,7 +298,7 @@ export default function SecaoMetas() {
                 testID="fundo"
                 style={{
                   gap: espaco.medio,
-                  paddingVertical: 14,
+                  paddingVertical: espaco.bloco,
                   borderTopWidth: i === 0 ? 0 : 1,
                   borderTopColor: tema.separador,
                 }}
@@ -328,7 +328,12 @@ export default function SecaoMetas() {
                 </View>
                 <Barra pct={p.pct} />
                 <View
-                  style={{ flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", gap: 2 }}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "baseline",
+                    flexWrap: "wrap",
+                    gap: espaco.fino,
+                  }}
                 >
                   <TextoDinheiro
                     montar={(fm) => fm(f.atual)}
@@ -352,7 +357,7 @@ export default function SecaoMetas() {
                       borderRadius: raio.capsula,
                       overflow: "hidden",
                       paddingHorizontal: espaco.medio,
-                      paddingVertical: 2,
+                      paddingVertical: espaco.fino,
                     }}
                   >
                     {`${p.pct}%`}

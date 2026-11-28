@@ -82,8 +82,8 @@ export default function SeletorData({
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "center",
-          gap: 6,
-          paddingHorizontal: 12,
+          gap: espaco.rotulo,
+          paddingHorizontal: espaco.bloco,
           borderRadius: raio.interno,
           backgroundColor: ativo ? tema.botao : "transparent",
         }}
@@ -106,14 +106,14 @@ export default function SeletorData({
   }
 
   return (
-    <View style={{ gap: 6, minWidth: 0 }}>
+    <View style={{ gap: espaco.rotulo, minWidth: 0 }}>
       <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{rotulo}</Texto>
       <View
         style={{
           // Com letra muito grande os três atalhos ficam em coluna, com o texto inteiro.
           flexDirection: letraGrande ? "column" : "row",
-          gap: 6,
-          padding: 4,
+          gap: espaco.rotulo,
+          padding: espaco.pequeno,
           // Caixa da mesma família dos campos Descrição, Categoria e Cartão: mesmo canto, contorno
           // e superfície. Os atalhos por dentro usam o canto interno.
           borderRadius: raio.pequeno,
@@ -145,7 +145,7 @@ export default function SeletorData({
               alignItems: "center",
               justifyContent: "space-between",
               gap: espaco.medio,
-              paddingBottom: 10,
+              paddingBottom: espaco.bloco,
             }}
           >
             <SetaMes
@@ -173,7 +173,10 @@ export default function SeletorData({
             />
           </View>
 
-          <View style={{ flexDirection: "row", paddingBottom: 6 }} accessibilityElementsHidden>
+          <View
+            style={{ flexDirection: "row", paddingBottom: espaco.rotulo }}
+            accessibilityElementsHidden
+          >
             {rotulosDiasSemana(diaInicioSemana).map((d, i) => (
               <Text
                 key={i}
@@ -193,7 +196,7 @@ export default function SeletorData({
             {diasDoGrid(mesGrid, diaInicioSemana).map(({ data, foraDoMes }) => {
               const escolhido = data === valor;
               return (
-                <View key={data} style={{ width: COLUNA, padding: 2 }}>
+                <View key={data} style={{ width: COLUNA, padding: espaco.fino }}>
                   <Toque
                     resposta="encolher"
                     accessibilityRole="button"

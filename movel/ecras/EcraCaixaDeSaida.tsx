@@ -183,7 +183,7 @@ export function EcraCaixaDeSaida({ recuo = 0 }: { recuo?: number }) {
                   borderTopColor: tema.separador,
                 }}
               >
-                <View accessible style={{ gap: 2 }}>
+                <View accessible style={{ gap: espaco.fino }}>
                   <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
                     {quando(e.criadoEm)}
                   </Text>

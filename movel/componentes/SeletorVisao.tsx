@@ -52,7 +52,7 @@ export function SeletorSemana({
         flexDirection: "row",
         alignItems: "center",
         alignSelf: "flex-start",
-        padding: 2,
+        padding: espaco.fino,
         borderRadius: raio.pequeno,
         borderWidth: 1,
         borderColor: tema.contorno,
@@ -98,7 +98,7 @@ export default function SeletorVisao({
         flexDirection: "row",
         flexWrap: "wrap",
         alignItems: "center",
-        gap: espaco.medio + 2,
+        gap: espaco.medio + espaco.fino,
       }}
     >
       <AlternadorVisao valor={valor} aoMudar={aoMudar} />

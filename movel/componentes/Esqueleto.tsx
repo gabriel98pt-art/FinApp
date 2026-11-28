@@ -8,7 +8,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
-import { duracao, espaco, raio, useTema } from "../tema";
+import { duracao, espaco, raio, useTema, altura } from "../tema";
 import { useReduzirMovimento } from "./base";
 import { adaptarAoIdioma } from "../idioma/idioma";
 
@@ -97,7 +97,7 @@ export function EsqueletoLista({ linhas = 4 }: { linhas?: number }) {
           key={i}
           testID="esqueleto-linha"
           style={{
-            minHeight: 54,
+            minHeight: altura.linhaLista,
             flexDirection: "row",
             alignItems: "center",
             gap: espaco.bloco,

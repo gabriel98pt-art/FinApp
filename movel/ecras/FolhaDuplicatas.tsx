@@ -102,14 +102,14 @@ export default function FolhaDuplicatas({
             >
               {/* O porquê, por cima dos dois lados: diz onde olhar ao comparar. */}
               {l.duplicata.motivos.length > 0 ? (
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.rotulo }}>
                   <TriangleAlert size={icones.pequeno} color={tema.amarelo} />
                   <Texto style={{ flex: 1, color: tema.amarelo, fontSize: letra.corpo }}>
                     {l.duplicata.motivos.join(", ")}
                   </Texto>
                 </View>
               ) : null}
-              <View style={{ gap: 2 }}>
+              <View style={{ gap: espaco.fino }}>
                 <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
                   Novo no extrato
                 </Texto>
@@ -118,7 +118,7 @@ export default function FolhaDuplicatas({
                   {`${dataCurta(l.data)} · ${dinheiro(l.valor)}`}
                 </Text>
               </View>
-              <View style={{ gap: 2 }}>
+              <View style={{ gap: espaco.fino }}>
                 <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
                   Já registado
                 </Texto>

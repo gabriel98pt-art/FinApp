@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { estiloVidro, numeros } from "../../componentes/base";
-import { letra, useTema } from "../../tema";
+import { letra, useTema, espaco } from "../../tema";
 import CabecalhoSecao from "../CabecalhoSecao";
 import Texto from "../../componentes/Texto";
 
@@ -23,7 +23,16 @@ export default function CartaoAnalise({
 }) {
   const tema = useTema();
   return (
-    <View style={[estiloVidro(tema), { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 }]}>
+    <View
+      style={[
+        estiloVidro(tema),
+        {
+          paddingHorizontal: espaco.margem,
+          paddingTop: espaco.margem,
+          paddingBottom: espaco.medio,
+        },
+      ]}
+    >
       <CabecalhoSecao titulo={titulo}>
         {apoio ? (
           <Texto

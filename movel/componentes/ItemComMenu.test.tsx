@@ -67,7 +67,7 @@ describe("ItemComMenu", () => {
 
   it("a linha tem pelo menos 44 de altura e aceita um detalhe com ícone", async () => {
     await montar({ detalhe: <Text>dia 5 com ícone</Text> }).ecra;
-    expect(screen.getByRole("button", { name: /Renda/ })).toHaveStyle({ minHeight: 54 });
+    expect(screen.getByRole("button", { name: /Renda/ })).toHaveStyle({ minHeight: 56 });
     expect(screen.getByText("dia 5 com ícone")).toBeTruthy();
   });
 
@@ -126,10 +126,10 @@ describe("ItemComMenu", () => {
       expect(screen.getByLabelText("Casa, € 1,00")).toBeTruthy();
     });
 
-    it("mantém a altura mínima de 54 e o fio de cima", async () => {
+    it("mantém a altura mínima de 56 e o fio de cima", async () => {
       await render(<ItemComMenu somenteLeitura fio nome="A" detalhe="b" />);
       expect(screen.toJSON()).toMatchObject({
-        props: { style: { minHeight: 54, borderTopWidth: 1 } },
+        props: { style: { minHeight: 56, borderTopWidth: 1 } },
       });
     });
   });

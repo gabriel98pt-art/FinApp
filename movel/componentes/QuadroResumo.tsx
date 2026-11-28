@@ -55,7 +55,7 @@ export default function QuadroResumo({
               ...tema.sombraDestaque,
             }
           : estiloVidro(tema),
-        { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 18 },
+        { padding: espaco.margem },
       ]}
     >
       {destaque && medida.largura > 0 && (
@@ -116,7 +116,12 @@ export function ValorGrande({
         accessible
         accessibilityRole="image"
         accessibilityLabel={adaptarAoIdioma("Valor oculto")}
-        style={{ marginTop: 6, color: corFinal, fontSize: inteiro, fontWeight: peso.medio }}
+        style={{
+          marginTop: espaco.rotulo,
+          color: corFinal,
+          fontSize: inteiro,
+          fontWeight: peso.medio,
+        }}
       >
         {VALOR_DISCRETO}
       </Texto>
@@ -127,7 +132,7 @@ export function ValorGrande({
       accessible
       accessibilityRole="image"
       accessibilityLabel={texto}
-      style={{ flexDirection: "row", alignItems: "baseline", marginTop: 6 }}
+      style={{ flexDirection: "row", alignItems: "baseline", marginTop: espaco.rotulo }}
     >
       {p ? (
         <>
@@ -138,7 +143,7 @@ export function ValorGrande({
                 color: corFinal,
                 fontSize: SIMBOLO,
                 fontWeight: peso.medio,
-                marginRight: 3,
+                marginRight: espaco.fino,
                 ...numeros,
               }}
             >
@@ -247,7 +252,7 @@ export function Kpis({
     return (
       <QuadroResumo rotulo={destaque.rotulo}>
         <EsqueletoRegiao rotulo={destaque.rotulo}>
-          <View style={{ marginTop: 6 }}>
+          <View style={{ marginTop: espaco.rotulo }}>
             <EsqueletoBloco largura="55%" altura={INTEIRO_MAXIMO} />
           </View>
           {outros.length > 0 && (

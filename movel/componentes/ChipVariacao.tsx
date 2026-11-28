@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
 import { leituraDoChip, textoVisivelDoChip } from "@partilhado/utils/analise/textosAnalise";
-import { letra, raio, useTema, peso } from "../tema";
+import { letra, raio, useTema, peso, espaco } from "../tema";
 import { comOpacidade, numeros } from "./base";
 
 /** Chip de variação contra uma referência (porte de `src/components/ChipVariacao.tsx`): ▲/▼ e o
@@ -33,7 +33,7 @@ export default function ChipVariacao({
       accessibilityLabel={leituraDoChip(sentido, textoLido, pior)}
       style={{
         minHeight: 22,
-        paddingHorizontal: 8,
+        paddingHorizontal: espaco.medio,
         borderRadius: raio.capsula,
         backgroundColor: fundo,
         alignItems: "center",

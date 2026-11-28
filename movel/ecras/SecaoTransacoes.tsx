@@ -101,7 +101,7 @@ function LinhaDoDia({
         }}
       >
         <IconeLinha categoria={linha.categoria} entrada={linha.entrada} />
-        <View style={{ flex: 1, gap: 1 }}>
+        <View style={{ flex: 1, gap: espaco.fino }}>
           <Text numberOfLines={2} style={{ color: tema.texto, fontSize: letra.titulo }}>
             {linha.titulo}
           </Text>
@@ -163,7 +163,7 @@ function ExtratoLista({
   const mostradas = dias.reduce((s, d) => s + d.linhas.length, 0);
   return (
     <View style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}>
-      <View style={{ gap: 22 }}>
+      <View style={{ gap: espaco.secao }}>
         {dias.map((d) => (
           <View key={d.dia} style={{ gap: espaco.pequeno }}>
             <View
@@ -190,7 +190,13 @@ function ExtratoLista({
             {d.linhas.map((l, i) => (
               <View key={l.chave}>
                 {i > 0 && (
-                  <View style={{ height: 1, marginLeft: 44, backgroundColor: tema.separador }} />
+                  <View
+                    style={{
+                      height: 1,
+                      marginLeft: icones.quadrado + espaco.bloco,
+                      backgroundColor: tema.separador,
+                    }}
+                  />
                 )}
                 <LinhaDoDia linha={l} dinheiro={dinheiro} aoAbrirDetalhe={aoAbrirDetalhe} />
               </View>

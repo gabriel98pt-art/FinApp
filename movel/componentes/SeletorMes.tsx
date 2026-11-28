@@ -63,7 +63,7 @@ export default function SeletorMes({
         alignItems: "center",
         alignSelf: "flex-start",
         maxWidth: "100%",
-        padding: 2,
+        padding: espaco.fino,
         borderRadius: compacto ? raio.capsula : raio.pequeno,
         borderWidth: 1,
         borderColor: tema.contorno,
@@ -85,7 +85,7 @@ export default function SeletorMes({
         style={{
           minHeight: compacto ? ALTURA_COMPACTA : alvo,
           justifyContent: "center",
-          paddingHorizontal: 6,
+          paddingHorizontal: espaco.rotulo,
           flexShrink: 1,
         }}
       >
@@ -126,7 +126,7 @@ export default function SeletorMes({
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "center",
-              gap: 10,
+              gap: espaco.bloco,
               paddingBottom: espaco.bloco,
             }}
           >
@@ -150,7 +150,7 @@ export default function SeletorMes({
               const ym = mesDoAno(ano, i + 1);
               const escolhido = ym === mes;
               return (
-                <View key={ym} style={{ width: "33.3%", padding: 4 }}>
+                <View key={ym} style={{ width: "33.3%", padding: espaco.pequeno }}>
                   <Toque
                     resposta="encolher"
                     accessibilityRole="button"
@@ -161,7 +161,7 @@ export default function SeletorMes({
                       minHeight: alvo,
                       alignItems: "center",
                       justifyContent: "center",
-                      paddingVertical: 10,
+                      paddingVertical: espaco.bloco,
                       borderRadius: raio.pequeno,
                       backgroundColor: escolhido ? tema.destaque : tema.superficie2,
                       // O mês de hoje só leva contorno: o acento fica para o escolhido.

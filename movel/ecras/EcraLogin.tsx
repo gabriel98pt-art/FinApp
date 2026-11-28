@@ -70,7 +70,7 @@ function CampoTexto({
           minHeight: alvo + 4,
           borderWidth: 1,
           borderRadius: raio.pequeno + 3,
-          paddingHorizontal: 14,
+          paddingHorizontal: espaco.margem,
           fontSize: letra.cabecalho,
           backgroundColor: tema.superficie,
           color: tema.texto,

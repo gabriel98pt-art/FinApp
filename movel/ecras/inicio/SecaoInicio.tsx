@@ -76,5 +76,13 @@ export default function SecaoInicio({
 /** Fio fino entre linhas, a começar depois do ícone (32 + 12). */
 export function FioDeLinha() {
   const tema = useTema();
-  return <View style={{ height: 1, marginLeft: 44, backgroundColor: tema.separador }} />;
+  return (
+    <View
+      style={{
+        height: 1,
+        marginLeft: icones.quadrado + espaco.bloco,
+        backgroundColor: tema.separador,
+      }}
+    />
+  );
 }

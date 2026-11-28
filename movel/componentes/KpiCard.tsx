@@ -59,7 +59,7 @@ export default function KpiCard({
   const mostrado = discreto ? VALOR_DISCRETO : valor;
   const conteudo = (
     <>
-      <View style={letraGrande ? { gap: 2 } : { flex: 1, gap: 2 }}>
+      <View style={letraGrande ? { gap: espaco.fino } : { flex: 1, gap: espaco.fino }}>
         <Texto
           // Letra muito grande: uma só linha que encolhe até 60%, em vez de partir uma palavra
           // comprida a meio («Abastecimento / s»).
