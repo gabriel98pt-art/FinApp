@@ -56,12 +56,14 @@ export function criarConfig(variante: Variante, equipaApple: string | undefined)
     slug: "finapp",
     // O esquema do link interno (`finapp://registo/...`, P4); o da variante dev difere para não colidir.
     scheme: dev ? "finapp-dev" : "finapp",
-    version: "0.1.0",
+    // 1.0.0 grátis na App Store (28/11/2026). `buildNumber` sobe a cada envio para a Apple.
+    version: "1.0.0",
     orientation: "portrait",
     icon: dev ? "./assets/icon-dev.png" : "./assets/icon.png",
     userInterfaceStyle: "automatic",
     ios: {
       bundleIdentifier: id,
+      buildNumber: "1",
       supportsTablet: false,
       // Só a criptografia do sistema (HTTPS): ITSAppUsesNonExemptEncryption = false no Info.plist.
       config: { usesNonExemptEncryption: false },
