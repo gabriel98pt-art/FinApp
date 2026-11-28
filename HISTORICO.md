@@ -13,6 +13,7 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 - Definições: as linhas Minha conta e Apagar a conta voltam a abrir as folhas. Elas viviam dentro do avatar do topo, que não aparece nas Definições (lá o topo mostra Voltar); agora estão sempre montadas.
 - Modo demonstração: gravar (nova despesa, teto do Planear, interruptores das Definições) já não fica a carregar sem fim. Fecha logo com o aviso Modo demonstração: nada foi gravado. Era também por isso que o Modo discreto ficava cinzento no demo; fora do demo nunca acontecia.
+- Modo demonstração: o seletor de Tema fica desativado, porque no demo a app segue sempre o tema do aparelho (o leitor de ecrã explica porquê).
 
 ---
 

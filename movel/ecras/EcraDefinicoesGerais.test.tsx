@@ -249,7 +249,10 @@ describe("o ecrã", () => {
     carregar();
     useThemeStore.setState({ theme: "dark" });
     await render(<EcraDefinicoes />);
-    expect(screen.getByRole("button", { name: "Tema, Sistema" })).toBeTruthy();
+    const seletor = screen.getByRole("button", { name: "Tema, Sistema" });
+    // Escolher não mudaria nada: fica desativado e diz porquê.
+    expect(seletor).toBeDisabled();
+    expect(seletor.props.accessibilityHint).toBe("No modo demonstração o tema segue o aparelho");
     demo.mockRestore();
   });
 

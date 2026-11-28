@@ -118,6 +118,9 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
               opcoes={OPCOES_TEMA.map((t) => t.valor)}
               rotuloOpcao={(v) => OPCOES_TEMA.find((t) => t.valor === v)?.rotulo ?? v}
               aoMudar={(v) => definirTema(v as Theme)}
+              // No demo a app segue sempre o aparelho: escolher aqui não mudaria nada.
+              desativado={demoLigado()}
+              dica={demoLigado() ? "No modo demonstração o tema segue o aparelho" : undefined}
             />
           }
         />

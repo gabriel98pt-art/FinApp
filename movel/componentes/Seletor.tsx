@@ -27,6 +27,7 @@ export default function Seletor({
   desativado = false,
   variante = "campo",
   invalido = false,
+  dica,
 }: {
   /** Título da folha e nome acessível do gatilho. */
   rotulo: string;
@@ -51,6 +52,8 @@ export default function Seletor({
   /** Campo com erro. Como na web (`aria-invalid` sem estilo próprio), não muda o desenho: o
    *  vermelho é só para apagar. Chega ao leitor de ecrã como dica. */
   invalido?: boolean;
+  /** Dica para o leitor de ecrã (ex.: porque está desativado). `invalido` manda. */
+  dica?: string;
 }) {
   const tema = useTema();
   const { adaptar } = useIdioma();
@@ -119,7 +122,7 @@ export default function Seletor({
             : adaptar(`${rotulo}, ${textoVazio ?? "Escolher"}`)
         }
         accessibilityState={{ disabled: desativado, expanded: aberta }}
-        accessibilityHint={invalido ? "Escolha uma opção" : undefined}
+        accessibilityHint={invalido ? "Escolha uma opção" : dica}
         disabled={desativado}
         onPress={() => setAberta(true)}
         style={{
