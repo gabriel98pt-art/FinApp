@@ -98,7 +98,7 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
       {erroDados && <AvisoDados mensagem="Alguns dados não sincronizaram" />}
       {resumo.receitas === 0 && resumo.despesas === 0 && !erroDados && (
         <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-          Ainda não registou nada neste mês.
+          Ainda não registou nada neste mês. Toque em + para registar.
         </Texto>
       )}
       <AvisoOrcamento status={status} aoAbrir={() => irPara("planeamento")} />

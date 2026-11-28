@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 28/11/2026 (app nativa: conta nova vazia)
+
+- Conferido ecrã a ecrã como fica uma conta acabada de criar, sem contas nem cartões: nada rebenta e não aparecem números estranhos; cada lista vazia diz o que fazer.
+- O Início sem registos passa a dizer também como começar: Toque em + para registar.
+- Cartões sem contas diz agora Adicione a primeira em Definições › Contas e cartões (a seta igual à do resto da app).
+- A versão web, congelada, não mudou.
+
 ## 28/11/2026 (app nativa: criar conta dentro da app)
 
 - O ecrã de entrada da app nativa passa a ter Criar conta: e-mail, senha e confirmar a senha. A senha tem de ter pelo menos 8 caracteres e as duas têm de ser iguais; a app avisa antes de tentar.

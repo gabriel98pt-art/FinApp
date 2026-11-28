@@ -125,7 +125,7 @@ describe("EcraInicio", () => {
   it("sem movimento nenhum diz que ainda não há nada neste mês", async () => {
     esvaziarTudo();
     await render(<EcraInicio />);
-    expect(screen.getByText("Ainda não registou nada neste mês.")).toBeTruthy();
+    expect(screen.getByText("Ainda não registou nada neste mês. Toque em + para registar.")).toBeTruthy();
   });
 
   it("se um domínio não sincronizou avisa em vez de dizer que não há nada", async () => {
@@ -133,7 +133,7 @@ describe("EcraInicio", () => {
     useReceitasStore.setState({ erro: true });
     await render(<EcraInicio />);
     expect(screen.getByText("Alguns dados não sincronizaram")).toBeTruthy();
-    expect(screen.queryByText("Ainda não registou nada neste mês.")).toBeNull();
+    expect(screen.queryByText("Ainda não registou nada neste mês. Toque em + para registar.")).toBeNull();
   });
 
   it("modo discreto: nenhum valor aparece, nem o resultado nem as listas", async () => {

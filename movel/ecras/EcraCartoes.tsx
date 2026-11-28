@@ -504,7 +504,7 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
           emQuadro
           Icone={CreditCard}
           mensagem="Nenhuma conta ou cartão"
-          sub="Crie a primeira em Definições → Contas e cartões."
+          sub="Adicione a primeira em Definições › Contas e cartões."
         />
       ) : (
         <>
