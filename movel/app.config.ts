@@ -63,7 +63,7 @@ export function criarConfig(variante: Variante, equipaApple: string | undefined)
     userInterfaceStyle: "automatic",
     ios: {
       bundleIdentifier: id,
-      buildNumber: "1",
+      buildNumber: "2",
       supportsTablet: false,
       // Só a criptografia do sistema (HTTPS): ITSAppUsesNonExemptEncryption = false no Info.plist.
       config: { usesNonExemptEncryption: false },
