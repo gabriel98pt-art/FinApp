@@ -278,12 +278,12 @@ describe("Orçamento e Metas com letra muito grande (P13b)", () => {
     expect(pct().parent).toHaveStyle({ flexDirection: "column", alignItems: "flex-start" });
   });
 
-  it("nas Metas, o valor, o alvo e a percentagem do fundo quebram de linha em vez de se cortarem", async () => {
+  it("nas Metas, o valor e o alvo do fundo quebram de linha em vez de se cortarem", async () => {
     const caso = CASOS_METAS.find((c) => (c as CasoMetas).fundos.length > 0) as CasoMetas;
     await definirEscalaDeLetra(ESCALA_GRANDE);
     await desenhar("metas", caso, caso.fundos);
-    const pct = within(screen.getAllByTestId("fundo")[0]).getByText(caso.fundosLinhas[0].pct);
-    expect(pct.parent).toHaveStyle({ flexDirection: "row", flexWrap: "wrap" });
+    const alvo = within(screen.getAllByTestId("fundo")[0]).getByText(caso.fundosLinhas[0].alvo);
+    expect(alvo.parent).toHaveStyle({ flexDirection: "row", flexWrap: "wrap" });
   });
 
   it("nas Metas, o nome do fundo deixa de levar uma só linha e o cartão passa a coluna", async () => {
@@ -311,8 +311,9 @@ describe("Metas (nativa): os textos desenhados são os da conta fixa", () => {
       expect(screen.getByLabelText(c.selo)).toBeTruthy();
       expect(screen.queryByTestId("icone-atingido") !== null).toBe(c.icone === "atingido");
       expect(screen.queryByTestId("icone-nao-atingido") !== null).toBe(c.icone === "nao-atingido");
-      // O saldo aparece pelo menos duas vezes: em grande e na linha «Saldo».
-      expect(screen.getAllByText(c.saldo).length).toBeGreaterThanOrEqual(2);
+      // O saldo aparece em grande; a linha «Saldo», que o repetia, saiu.
+      expect(screen.getAllByText(c.saldo).length).toBeGreaterThan(0);
+      expect(screen.queryByText("Saldo")).toBeNull();
       expect(screen.getByText(c.sub)).toBeTruthy();
       expect(screen.getAllByText(c.receitas).length).toBeGreaterThan(0);
       expect(screen.getAllByText(c.despesas).length).toBeGreaterThan(0);
@@ -333,16 +334,17 @@ describe("Metas (nativa): os textos desenhados são os da conta fixa", () => {
         expect(dentro.getByText(esperado.nome)).toBeTruthy();
         expect(dentro.getByText(esperado.atual)).toBeTruthy();
         expect(dentro.getByText(esperado.alvo)).toBeTruthy();
-        expect(dentro.getByText(esperado.pct)).toBeTruthy();
+        // A percentagem do fundo é só a barra (a pílula com a % saiu da nativa).
+        expect(dentro.queryByText(esperado.pct)).toBeNull();
         expect(dentro.getByTestId("barra-progresso")).toHaveStyle({
           width: `${esperado.pctNumero}%`,
           backgroundColor: claro.destaque,
         });
         if (esperado.emFalta) expect(dentro.getByText(esperado.emFalta)).toBeTruthy();
         else expect(dentro.queryByText(/^Em falta/)).toBeNull();
-        expect(dentro.queryByText("Meta atingida!") !== null).toBe(esperado.atingido);
+        expect(dentro.queryByText("Meta atingida") !== null).toBe(esperado.atingido);
         if (esperado.projecao) expect(dentro.getByText(esperado.projecao)).toBeTruthy();
-        else expect(dentro.queryByText(/necessários$/)).toBeNull();
+        else expect(dentro.queryByText(/até ao prazo$/)).toBeNull();
       });
       if (caso.fundosVazio) expect(screen.getByText("Ainda não há fundos")).toBeTruthy();
       else expect(screen.queryByText("Ainda não há fundos")).toBeNull();

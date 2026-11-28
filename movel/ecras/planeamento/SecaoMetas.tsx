@@ -252,7 +252,6 @@ export default function SecaoMetas() {
         <View style={{ gap: espaco.rotulo }}>
           {linhaValor("Receitas", meta.receitas, tema.verde)}
           {linhaValor("Despesas", meta.despesas, tema.vermelho)}
-          {linhaValor("Saldo", meta.saldo, corSaldo, true)}
         </View>
       </View>
 
@@ -348,26 +347,12 @@ export default function SecaoMetas() {
                     montar={(fm) => ` / ${fm(f.alvo)}`}
                     style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}
                   />
-                  <View style={{ flex: 1 }} />
-                  <Text
-                    style={{
-                      color: tema.textoSuave,
-                      fontSize: letra.micro,
-                      backgroundColor: tema.superficie2,
-                      borderRadius: raio.capsula,
-                      overflow: "hidden",
-                      paddingHorizontal: espaco.medio,
-                      paddingVertical: espaco.fino,
-                    }}
-                  >
-                    {`${p.pct}%`}
-                  </Text>
                 </View>
                 {p.atingido ? (
                   <Texto
                     style={{ color: tema.verde, fontSize: letra.rotulo, fontWeight: peso.medio }}
                   >
-                    Meta atingida!
+                    Meta atingida
                   </Texto>
                 ) : (
                   <TextoDinheiro
