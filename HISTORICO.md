@@ -17,6 +17,7 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 - Português do Brasil: na barra de baixo, Configurações aparece como Ajustes, para caber sem encolher.
 - Renomear uma categoria ou fonte mantém a cor da bolha (antes mudava, por exemplo de amarelo para rosa).
 - Apagar uma despesa fixa tira-a já deste mês (antes continuava em A pagar, no sino e na lista). Se nunca foi paga, apaga-se de vez; se já está paga este mês, conta até ao fim do mês; nos outros casos deixa de contar a partir deste mês. Os meses pagos ficam, e a pergunta diz qual dos casos é.
+- Nova despesa fixa: o Início já vem preenchido com o mês de hoje (pode mudar-se ou deixar sem início).
 
 ---
 

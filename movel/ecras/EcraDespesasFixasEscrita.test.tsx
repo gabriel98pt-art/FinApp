@@ -302,6 +302,22 @@ describe("Despesas › Fixas: criar e editar dão o registo da web", () => {
     expect(mockPacotes).toEqual([]);
   });
 
+  it("ao criar, o Início já vem no mês de hoje e grava-se", async () => {
+    await render(<EcraDespesas abaInicial="fixas" pedidoDeAba="1" />);
+    await fireEvent.press(screen.getByRole("button", { name: "Registar despesa fixa" }));
+    expect(screen.getByRole("button", { name: /^Início \(opcional\), julho 2026/ })).toBeTruthy();
+    await digitar("Quanto por mês?", "1000");
+    await fireEvent.changeText(screen.getByLabelText("Descrição"), "Água");
+    await fireEvent.press(folha("Nova despesa fixa").getByRole("button", { name: "Criar fixa" }));
+    await waitFor(() => expect(mockPacotes).toHaveLength(1));
+    expect(mockPacotes[0]["despesasFixas/ID_1"]).toMatchObject({ inicio: "2026-07" });
+  });
+
+  it("ao editar uma fixa sem Início, o Início continua vazio", async () => {
+    await menuDaFixa("Renda", "Editar");
+    expect(screen.getByRole("button", { name: /^Início \(opcional\), Sem início/ })).toBeTruthy();
+  });
+
   it("Editar abre com os valores e grava só o que mudou (a web grava a fixa inteira)", async () => {
     await menuDaFixa("Renda", "Editar");
     expect(screen.getByRole("header", { name: "Editar despesa fixa" })).toBeTruthy();

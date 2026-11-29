@@ -87,7 +87,8 @@ export default function FolhaFixaGeral({
             fim: f.fim ?? "",
             autoDebit: !!f.autoDebit,
           }
-        : vazios(cfg.categoriasDespesa[0] ?? "");
+        : // Criar: o Início já vem no mês de hoje (pode mudar-se ou limpar-se).
+          { ...vazios(cfg.categoriasDespesa[0] ?? ""), inicio: mesAtual() };
       recomecar();
       setEditandoAtual(editandoId);
       setCampos(doRegisto);
