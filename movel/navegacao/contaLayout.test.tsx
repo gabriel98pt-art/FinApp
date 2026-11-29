@@ -1,5 +1,5 @@
-// O layout do grupo `(conta)`: sessão, espera pela conta e a Caixa de saída empurrada por cima das
-// abas. Fica aqui e não em `app/`, onde o expo-router trataria o ficheiro como uma rota.
+// O layout do grupo `(conta)`: sessão, espera pela conta e as Definições e a Caixa de saída
+// empurradas por cima das abas. Fica aqui e não em `app/`, onde o expo-router trataria o ficheiro como uma rota.
 import { render, screen } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { router as mockRouter } from "expo-router";
@@ -34,6 +34,7 @@ let mockTopo: { rota: string; aoVoltar: () => void };
 beforeEach(() => {
   jest.clearAllMocks();
   delete mockEcras.caixa;
+  delete mockEcras.definicoes;
   mockPronta = true;
   useAuthStore.setState({ status: "autenticado" });
 });
@@ -81,5 +82,21 @@ describe("layout da conta", () => {
     jest.mocked(mockRouter.canGoBack).mockReturnValue(false);
     mockTopo.aoVoltar();
     expect(mockRouter.replace).toHaveBeenCalledWith("/definicoes");
+  });
+
+  it("as Definições (abrem do avatar) são empurradas como a caixa e a frio voltam ao Início", async () => {
+    await render(<LayoutConta />);
+    const opcoes = mockEcras.definicoes.options;
+    expect(opcoes?.animation).toBe("default");
+    expect(opcoes?.gestureEnabled).toBe(true);
+    const header = opcoes?.header as () => unknown;
+    await render(header() as never);
+    expect(mockTopo.rota).toBe("definicoes");
+    jest.mocked(mockRouter.canGoBack).mockReturnValue(true);
+    mockTopo.aoVoltar();
+    expect(mockRouter.back).toHaveBeenCalled();
+    jest.mocked(mockRouter.canGoBack).mockReturnValue(false);
+    mockTopo.aoVoltar();
+    expect(mockRouter.replace).toHaveBeenCalledWith("/");
   });
 });

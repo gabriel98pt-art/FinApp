@@ -5,6 +5,7 @@ import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { confirmarAcao } from "./ConfirmarAcao";
+import { irPara } from "../navegacao/irPara";
 import LayoutConta from "../app/(conta)/_layout";
 import BotaoPerfil, {
   abrirApagarConta,
@@ -20,6 +21,7 @@ jest.mock("@partilhado/services/authService", () => ({
 }));
 jest.mock("@partilhado/stores/toastStore", () => ({ mostrarToast: jest.fn() }));
 jest.mock("./ConfirmarAcao", () => ({ confirmarAcao: jest.fn() }));
+jest.mock("../navegacao/irPara", () => ({ irPara: jest.fn() }));
 const mockPendentes = { n: 0 };
 jest.mock("../sessao/useCaixaDeSaida", () => ({
   useCaixaDeSaida: () => ({ uid: "A", pendentes: mockPendentes.n, quarentena: [] }),
@@ -70,14 +72,19 @@ describe("perguntaDeSair", () => {
 });
 
 describe("BotaoPerfil", () => {
-  it("o botão diz de quem é o perfil e tem 44 de alvo", async () => {
+  it("o botão diz o que faz, tem 44 de alvo e abre as Definições (não a folha)", async () => {
     await render(
       <>
         <BotaoPerfil />
         <FolhasDaConta />
       </>,
     );
-    expect(screen.getByLabelText("Perfil de Ana")).toHaveStyle({ width: 44, height: 44 });
+    const botao = screen.getByLabelText("Definições e conta");
+    expect(botao).toHaveStyle({ width: 44, height: 44 });
+    expect(botao).toHaveProp("accessibilityHint", "Abre as definições e a sua conta");
+    await fireEvent.press(botao);
+    expect(irPara).toHaveBeenCalledWith("definicoes");
+    expect(screen.queryByText("ana@exemplo.pt")).toBeNull();
   });
 
   it("a folha mostra o nome (no campo, para o mudar) e o e-mail", async () => {
@@ -87,7 +94,7 @@ describe("BotaoPerfil", () => {
         <FolhasDaConta />
       </>,
     );
-    await fireEvent.press(screen.getByLabelText("Perfil de Ana"));
+    await act(async () => abrirMinhaConta());
     expect(screen.getByText("ana@exemplo.pt")).toBeTruthy();
     expect(screen.getByDisplayValue("Ana")).toBeTruthy();
   });
@@ -100,7 +107,7 @@ describe("BotaoPerfil", () => {
         <FolhasDaConta />
       </>,
     );
-    await fireEvent.press(screen.getByLabelText("Perfil de Ana"));
+    await act(async () => abrirMinhaConta());
     await fireEvent.press(screen.getByText("Sair"));
     expect(confirmarAcao).not.toHaveBeenCalled();
     await act(async () => aoFicarFechada?.());
@@ -117,7 +124,7 @@ describe("BotaoPerfil", () => {
         <FolhasDaConta />
       </>,
     );
-    await fireEvent.press(screen.getByLabelText("Perfil de Ana"));
+    await act(async () => abrirMinhaConta());
     await fireEvent.press(screen.getByText("Sair"));
     await act(async () => aoFicarFechada?.());
     expect(jest.mocked(confirmarAcao).mock.calls[0][0]).toContain("2 registos por enviar");
@@ -133,7 +140,7 @@ describe("BotaoPerfil", () => {
         <FolhasDaConta />
       </>,
     );
-    await fireEvent.press(screen.getByLabelText("Perfil de Ana"));
+    await act(async () => abrirMinhaConta());
     await fireEvent.press(screen.getByText("Sair"));
     await act(async () => aoFicarFechada?.());
     expect(mostrarToast).toHaveBeenCalledWith("Não foi possível concluir. Tente de novo.");
@@ -157,7 +164,7 @@ describe("BotaoPerfil", () => {
   it("as folhas abrem sem o avatar montado (nas Definições o topo mostra Voltar)", async () => {
     // Com o defeito as folhas viviam no avatar do cabeçalho: sem ele, a linha não abria nada.
     await render(<LayoutConta />);
-    expect(screen.queryByLabelText("Perfil de Ana")).toBeNull();
+    expect(screen.queryByLabelText("Definições e conta")).toBeNull();
     await act(async () => abrirMinhaConta());
     expect(screen.getByText("ana@exemplo.pt")).toBeTruthy();
   });

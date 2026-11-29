@@ -458,7 +458,7 @@ describe("EcraImportar (nativa): o rascunho selado", () => {
     await render(<EcraImportar />);
     expect(
       await screen.findByText(
-        "O servidor recusou esta importação. Veja Mais, Definições, Caixa de saída.",
+        "O servidor recusou esta importação. Veja Definições, Caixa de saída.",
       ),
     ).toBeTruthy();
     expect(screen.queryByText("2 lançamentos importados")).toBeNull();

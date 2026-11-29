@@ -56,13 +56,13 @@ const aba = (id: AbaId): AbaDef => {
 export const NAV_ESQUERDA: AbaDef[] = [aba("inicio"), aba("receitas")];
 export const NAV_DIREITA: AbaDef[] = [aba("despesas")];
 
-/** O que o «Mais» abre, na mesma ordem da web. */
+/** O que o «Mais» abre, na mesma ordem da web, sem Definições: na nativa abre-se pelo avatar
+ *  (ecrã empurrado por cima das abas, como na Meu TVDE). */
 export const ABAS_MENU_MAIS: AbaDef[] = [
   aba("cartoes"),
   aba("planejamento"),
   aba("analise"),
   aba("veiculo"),
-  aba("definicoes"),
 ];
 
 /** O Veículo só aparece com o módulo ligado (`cfg.showVeiculo`). */
@@ -81,13 +81,15 @@ export const ROTAS_COM_MES: string[] = [
   "analise",
 ];
 
-/** Ecrãs em que o canto esquerdo é «Voltar» e não o perfil (`SUBPAGINAS` da web, mais a caixa de
- *  saída, que se abre das Definições, e o importar extrato, que se abre de Cartões). */
+/** Ecrãs em que o canto esquerdo é «Voltar» e não o perfil (`SUBPAGINAS` da web: as Definições,
+ *  que se abrem do avatar, mais a caixa de saída, que se abre delas, e o importar extrato, que se
+ *  abre de Cartões). */
 export const ROTAS_SUBPAGINA: string[] = ["definicoes", "caixa", "importar"];
 
 /** Subpáginas que se abrem de outra aba: o «Voltar» leva à de origem, e a aba Mais da barra
  *  mostra a de origem enquanto elas estão abertas. A caixa (ecrã empurrado por cima das abas, sem
- *  barra à vista) só usa a origem como destino do «Voltar» quando abre a frio; na barra não conta. */
+ *  barra à vista, como as Definições) só usa a origem como destino do «Voltar» quando abre a frio;
+ *  na barra não conta. */
 export const ORIGEM_DA_SUBPAGINA: Record<string, string> = {
   caixa: "definicoes",
   importar: "cartoes",

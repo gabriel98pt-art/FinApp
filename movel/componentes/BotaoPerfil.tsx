@@ -1,8 +1,9 @@
-// O perfil no canto do cabeçalho (porte de `layout/BotaoPerfil.tsx`): a foto ou as iniciais e a
-// folha «Minha conta» (`ecras/conta/FolhaConta.tsx`, P9g: foto, nome, e-mail, senha, «Sair» e, desde
-// a P9i, «Apagar a conta»). Este ficheiro só tem o botão e, em `FolhasDaConta`, a folha, as folhas
-// da senha e de apagar a conta e o «Sair». As folhas vivem no layout da conta e não no botão: nas
-// Definições o cabeçalho mostra «Voltar» e o botão não está montado. «Sair», «Trocar senha» e «Apagar a conta» fecham a «Minha conta» e só abrem a
+// O perfil no canto do cabeçalho (porte de `layout/BotaoPerfil.tsx`): a foto ou as iniciais, que
+// abrem as Definições (como na Meu TVDE); lá, o cartão da conta no topo abre a folha «Minha conta»
+// (`ecras/conta/FolhaConta.tsx`, P9g: foto, nome, e-mail, senha, «Sair» e, desde a P9i, «Apagar a
+// conta»). Este ficheiro tem o botão e, em `FolhasDaConta`, a folha, as folhas da senha e de apagar
+// a conta e o «Sair». As folhas vivem no layout da conta e não no botão: nas Definições o
+// cabeçalho mostra «Voltar» e o botão não está montado. «Sair», «Trocar senha» e «Apagar a conta» fecham a «Minha conta» e só abrem a
 // pergunta ou a folha quando ela sai de vez (`pendente` + `aoFicarFechada`). Antes de sair avisa
 // se há registos por enviar: ficam guardados e seguem quando voltar a entrar nesta conta.
 import { adaptarAoIdioma } from "../idioma/idioma";
@@ -19,6 +20,7 @@ import FolhaSenha from "../ecras/conta/FolhaSenha";
 import { alvo } from "../tema";
 import Avatar from "./Avatar";
 import { confirmarAcao } from "./ConfirmarAcao";
+import { irPara } from "../navegacao/irPara";
 import Toque from "./Toque";
 
 /** A pergunta de «Sair». Com pacotes por enviar avisa que ficam guardados no telemóvel. */
@@ -28,7 +30,7 @@ export function perguntaDeSair(pendentes: number): string {
   return `Sair da conta?\nHá ${registos}. Ficam guardados no telemóvel e seguem quando voltar a entrar nesta conta.`;
 }
 
-/** A «Minha conta» e «Apagar a conta» abrem do avatar e das Definições: o pedido passa por aqui
+/** A «Minha conta» e «Apagar a conta» abrem das Definições: o pedido passa por aqui
  *  para haver uma só folha de cada (a de `FolhasDaConta`, que trata de «Sair», da senha e de apagar). */
 const useFolhasDaConta = create<{ aberta: boolean; apagarAberta: boolean }>(() => ({
   aberta: false,
@@ -41,12 +43,14 @@ export default function BotaoPerfil() {
   const email = useAuthStore((s) => s.sessao?.email);
   const nome = useCfgStore((s) => s.cfg.nome);
   const foto = useCfgStore((s) => s.cfg.foto);
+  // O rótulo diz o que o botão faz, não de quem é a foto (o `Avatar` é decorativo).
   return (
     <Toque
       resposta="encolher"
       accessibilityRole="button"
-      accessibilityLabel={nome ? `Perfil de ${nome}` : "Perfil"}
-      onPress={abrirMinhaConta}
+      accessibilityLabel={adaptarAoIdioma("Definições e conta")}
+      accessibilityHint={adaptarAoIdioma("Abre as definições e a sua conta")}
+      onPress={() => irPara("definicoes")}
       style={{ width: alvo, height: alvo, justifyContent: "center" }}
     >
       <Avatar foto={foto} nome={nome} email={email} tamanho={32} />

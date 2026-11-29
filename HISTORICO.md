@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 29/11/2026 (App nativa: Definições pelo avatar)
+
+- Tocar na foto (ou nas iniciais) no canto do cabeçalho passa a abrir as Definições, que deslizam da direita, como a Caixa de saída. Volta-se com Voltar ou com o gesto da borda, para a aba de onde se saiu.
+- No topo das Definições há um cartão com a foto, o nome e o e-mail; tocar nele abre a Minha conta (foto, nome, trocar senha, Sair, apagar a conta). A linha Minha conta que estava em Geral saiu, porque o cartão faz o mesmo.
+- O menu Mais deixa de ter Definições: fica com Cartões, Planear, Análise e Veículo. Por isso saiu também o nome curto Ajustes que a barra usava em português do Brasil (já não há Definições na barra) e o teste dele.
+- Os avisos de uma importação ou de um registo recusado passam a dizer Veja Definições, Caixa de saída (antes diziam Mais, Definições). O do registo está na parte partilhada com a web, mudado com o OK do Gabriel; só a app nativa o mostra.
+
 ## 29/11/2026 (App nativa: ecrãs mais compactos)
 
 - Menos espaço vazio em todas as abas: o primeiro conteúdo fica logo abaixo do cabeçalho e as secções ficam mais juntas; o título de cada secção fica mais perto do seu cartão.

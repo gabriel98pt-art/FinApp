@@ -1,11 +1,11 @@
-import { act, fireEvent, render, renderHook, screen } from "@testing-library/react-native";
+import { act, render, renderHook } from "@testing-library/react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { usePedidoRegistoStore } from "../navegacao/pedidoRegisto";
 import { MSG_FOLHA_ABERTA, useAbrirRegistoPorLink } from "../navegacao/useAbrirRegistoPorLink";
-import BotaoPerfil, { FolhasDaConta } from "./BotaoPerfil";
+import BotaoPerfil, { abrirMinhaConta, FolhasDaConta } from "./BotaoPerfil";
 import BottomSheet, { TEMPO_MAXIMO_DA_SAIDA_MS } from "./BottomSheet";
 import { haFolhaAberta } from "./folhasAbertas";
 
@@ -51,7 +51,7 @@ describe("folhas abertas de toda a app e o link do registo", () => {
       </>,
     );
     expect(haFolhaAberta()).toBe(false);
-    await fireEvent.press(screen.getByLabelText("Perfil de Ana"));
+    await act(async () => abrirMinhaConta());
     expect(haFolhaAberta()).toBe(true);
 
     const abrir = jest.fn();

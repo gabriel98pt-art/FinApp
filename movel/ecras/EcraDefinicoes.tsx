@@ -8,6 +8,8 @@
 import { useState } from "react";
 import { Platform, View } from "react-native";
 import Constants from "expo-constants";
+import { ChevronRight } from "lucide-react-native";
+import { useAuthStore } from "@partilhado/stores/authStore";
 import { rotuloTipoVeiculo } from "@partilhado/constants/veiculoPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useThemeStore } from "@partilhado/stores/themeStore";
@@ -15,7 +17,10 @@ import { demoLigado } from "../sessao/modoDemo";
 import type { Theme } from "@partilhado/types";
 import { DIAS_SEMANA_NOMES, MOEDAS, OPCOES_TEMA } from "@partilhado/utils/dados/montarDefinicoes";
 import { OPCOES_IDIOMA, useIdioma, type PreferenciaIdioma } from "../idioma/idioma";
+import Avatar from "../componentes/Avatar";
+import { estiloVidro } from "../componentes/base";
 import Botao from "../componentes/Botao";
+import Toque from "../componentes/Toque";
 import { abrirApagarConta, abrirMinhaConta } from "../componentes/BotaoPerfil";
 import LinhaDefinicao from "../componentes/LinhaDefinicao";
 import LinhaInterruptor from "../componentes/LinhaInterruptor";
@@ -24,7 +29,7 @@ import Seletor from "../componentes/Seletor";
 import { irPara } from "../navegacao/irPara";
 import { alternarModoDiscreto, mudarInicioSemana, mudarMoeda } from "../registo/registarDefinicoes";
 import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
-import { espaco, letra, useTema } from "../tema";
+import { espaco, icones, letra, peso, useTema } from "../tema";
 import FolhaBackup from "./definicoes/FolhaBackup";
 import FolhaCorBotao from "./definicoes/FolhaCorBotao";
 import FolhaCategorias from "./definicoes/FolhaCategorias";
@@ -67,6 +72,7 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
   const tema = useTema();
   const { pendentes, quarentena } = useCaixaDeSaida();
   const cfg = useCfgStore((s) => s.cfg);
+  const email = useAuthStore((s) => s.sessao?.email);
   // O tema é só do aparelho: não grava nada na conta.
   const temaGuardado = useThemeStore((s) => s.theme);
   // No demo a app segue o aparelho (ver `useModoTema`): o seletor diz o mesmo, não o tema guardado.
@@ -91,8 +97,48 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
   const versao = versaoDaApp(Constants.expoConfig, Platform.OS);
   return (
     <Pagina titulo="Definições" style={{ paddingBottom: recuo }}>
+      {/* O cartão da conta (como o topo da Meu TVDE): abre a folha «Minha conta». Um só elemento
+          acessível; cresce em altura com a letra grande (o avatar não). */}
+      <Toque
+        resposta="fundo"
+        accessibilityRole="button"
+        accessibilityLabel={[cfg.nome ? `Minha conta, ${cfg.nome}` : "Minha conta", email]
+          .filter(Boolean)
+          .join(", ")}
+        onPress={abrirMinhaConta}
+        style={[
+          estiloVidro(tema),
+          {
+            flexDirection: "row",
+            alignItems: "center",
+            gap: espaco.bloco,
+            padding: espaco.margem,
+          },
+        ]}
+      >
+        <Avatar foto={cfg.foto} nome={cfg.nome} email={email} tamanho={56} />
+        <View style={{ flex: 1, gap: espaco.fino }}>
+          <Texto
+            literal={!!cfg.nome}
+            numberOfLines={1}
+            style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.forte }}
+          >
+            {cfg.nome || "Minha conta"}
+          </Texto>
+          {email ? (
+            <Texto
+              literal
+              numberOfLines={1}
+              style={{ color: tema.textoSuave, fontSize: letra.corpo }}
+            >
+              {email}
+            </Texto>
+          ) : null}
+        </View>
+        <ChevronRight size={icones.pequeno} color={tema.textoSuave} />
+      </Toque>
+
       <SecaoDefinicoes titulo="Geral">
-        <LinhaDefinicao titulo="Minha conta" aoTocar={abrirMinhaConta} />
         <LinhaInterruptor
           titulo="Modo discreto"
           ligado={cfg.modoDiscreto}

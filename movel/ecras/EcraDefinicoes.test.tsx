@@ -1,4 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
+import { useAuthStore } from "@partilhado/stores/authStore";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { irPara } from "../navegacao/irPara";
 import { abrirApagarConta, abrirMinhaConta } from "../componentes/BotaoPerfil";
 import { URL_PRIVACIDADE, URL_SUPORTE } from "../conta/ligacoes";
@@ -143,11 +146,25 @@ describe("EcraDefinicoes: Política de privacidade", () => {
     abrir.mockRestore();
   });
 
-  it("Minha conta e Apagar a conta abrem as folhas da conta", async () => {
+  it("o cartão da conta e Apagar a conta abrem as folhas da conta", async () => {
     await render(<EcraDefinicoes />);
-    await fireEvent.press(screen.getByLabelText("Minha conta"));
+    await fireEvent.press(screen.getByLabelText(/^Minha conta/));
     expect(abrirMinhaConta).toHaveBeenCalledTimes(1);
     await fireEvent.press(screen.getByLabelText("Apagar a conta"));
     expect(abrirApagarConta).toHaveBeenCalledTimes(1);
+  });
+
+  it("o cartão da conta mostra o nome e o e-mail e lê-se como um só botão", async () => {
+    useAuthStore.setState({ status: "autenticado", sessao: { uid: "A", email: "ana@exemplo.pt" } });
+    useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, nome: "Ana" } });
+    try {
+      await render(<EcraDefinicoes />);
+      expect(screen.getByText("Ana")).toBeTruthy();
+      expect(screen.getByText("ana@exemplo.pt")).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Minha conta, Ana, ana@exemplo.pt" })).toBeTruthy();
+    } finally {
+      useAuthStore.setState({ status: "deslogado", sessao: null });
+      useCfgStore.setState({ cfg: CONFIG_PADRAO });
+    }
   });
 });

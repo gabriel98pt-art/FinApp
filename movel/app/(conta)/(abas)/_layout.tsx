@@ -40,7 +40,6 @@ export default function LayoutAbas() {
       <Tabs.Screen name="planeamento" options={{ title: "Planear" }} />
       <Tabs.Screen name="analise" options={{ title: "Análise" }} />
       <Tabs.Screen name="veiculo" options={{ title: "Veículo" }} />
-      <Tabs.Screen name="definicoes" options={{ title: "Definições" }} />
       <Tabs.Screen name="importar" options={{ title: "Importar extrato" }} />
     </Tabs>
   );

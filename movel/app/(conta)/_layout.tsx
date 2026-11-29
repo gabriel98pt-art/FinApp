@@ -11,7 +11,8 @@ import { rotaDeArranque } from "../../sessao/modoDemo";
 import { useContaPronta } from "../../sessao/syncEstado";
 import { duracao, useTema } from "../../tema";
 
-// Abertura a frio por link direto para /caixa: a pilha começa nas abas e a Caixa vai por cima.
+// Abertura a frio por link direto para /definicoes ou /caixa: a pilha começa nas abas e o ecrã
+// vai por cima.
 export const unstable_settings = { anchor: "(abas)" };
 
 /** «Voltar» da Caixa: com histórico recua; aberta a frio (link) não há para onde recuar e vai
@@ -21,9 +22,17 @@ function voltarDaCaixa(): void {
   else router.replace("/definicoes");
 }
 
+/** «Voltar» das Definições: com histórico recua para a aba de onde se tocou no avatar; abertas a
+ *  frio (link, `-finappRota`) vão para o Início. */
+function voltarDasDefinicoes(): void {
+  if (router.canGoBack()) router.back();
+  else router.replace("/");
+}
+
 /** A casca da app com sessão: sem sessão vai para o login; antes de a conta estar pronta
- *  (espelhos verificados) não mostra nada dela. Dentro, as abas e, por cima delas, a Caixa de
- *  saída, que desliza da direita e volta com o gesto da borda (a barra de abas fica por baixo). */
+ *  (espelhos verificados) não mostra nada dela. Dentro, as abas e, por cima delas, as Definições
+ *  (abrem do avatar) e a Caixa de saída, que deslizam da direita e voltam com o gesto da borda (a
+ *  barra de abas fica por baixo). */
 export default function LayoutConta() {
   const tema = useTema();
   const status = useAuthStore((s) => s.status);
@@ -52,6 +61,18 @@ export default function LayoutConta() {
           options={{ contentStyle: { backgroundColor: "transparent" } }}
         />
         <Stack.Screen
+          name="definicoes"
+          options={{
+            headerShown: true,
+            headerTransparent: true,
+            animation: "default",
+            gestureEnabled: true,
+            header: () => (
+              <TopoApp rota="definicoes" irPara={irPara} aoVoltar={voltarDasDefinicoes} />
+            ),
+          }}
+        />
+        <Stack.Screen
           name="caixa"
           options={{
             headerShown: true,
@@ -62,7 +83,7 @@ export default function LayoutConta() {
           }}
         />
       </Stack>
-      {/* Uma só vez, fora dos cabeçalhos: abrem do avatar e das Definições (sem avatar no topo). */}
+      {/* Uma só vez, fora dos cabeçalhos: abrem das Definições (sem avatar no topo), por cima de tudo. */}
       <FolhasDaConta />
     </Animated.View>
   );

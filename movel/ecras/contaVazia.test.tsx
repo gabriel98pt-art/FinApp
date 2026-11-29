@@ -191,16 +191,7 @@ describe("conta nova vazia", () => {
   });
 
   it("o menu Mais abre com as outras abas", async () => {
-    const nomes = [
-      "index",
-      "receitas",
-      "despesas",
-      "cartoes",
-      "planeamento",
-      "analise",
-      "veiculo",
-      "definicoes",
-    ];
+    const nomes = ["index", "receitas", "despesas", "cartoes", "planeamento", "analise", "veiculo"];
     const props = {
       state: { index: 0, routes: nomes.map((name) => ({ key: `k-${name}`, name })) },
       descriptors: {},

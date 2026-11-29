@@ -9,7 +9,7 @@ import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { MSG_SEM_REDE } from "@partilhado/utils/dados/erroDados";
-import BotaoPerfil, { FolhasDaConta } from "../componentes/BotaoPerfil";
+import BotaoPerfil, { abrirMinhaConta, FolhasDaConta } from "../componentes/BotaoPerfil";
 import { ErroDeFoto, escolherEReduzirFoto, MSG_IMAGEM_PESADA } from "../registo/reduzirFoto";
 import { esquecerFolhas, instantaneos } from "./folhaDeTeste";
 
@@ -73,7 +73,7 @@ async function abrir() {
       <FolhasDaConta />
     </>,
   );
-  await fireEvent.press(screen.getByLabelText(/^Perfil/));
+  await act(async () => abrirMinhaConta());
 }
 
 beforeEach(() => {
@@ -180,7 +180,7 @@ describe("Minha conta: o nome", () => {
     await abrir();
     await fireEvent.changeText(screen.getByLabelText("Nome (opcional)"), "Beatriz");
     await fireEvent.press(screen.getByLabelText("Fechar Minha conta"));
-    await fireEvent.press(screen.getByLabelText(/^Perfil/));
+    await act(async () => abrirMinhaConta());
     expect(screen.getByLabelText("Nome (opcional)").props.value).toBe("Ana");
   });
 });

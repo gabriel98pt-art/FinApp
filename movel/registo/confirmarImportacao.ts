@@ -76,7 +76,7 @@ export const MSG_SEM_RESPOSTA_IMPORTACAO =
 export const MSG_ENVIO_INCERTO =
   "Não sabemos se esta importação chegou. Confira em Cartões; se não estiver lá, limpe e importe de novo.";
 export const MSG_ENVIO_RECUSADO =
-  "O servidor recusou esta importação. Veja Mais, Definições, Caixa de saída.";
+  "O servidor recusou esta importação. Veja Definições, Caixa de saída.";
 export const MSG_ENVIO_NA_FILA = "Guardado no telemóvel, segue quando houver rede.";
 export const MSG_SELO_INCOERENTE =
   "O rascunho guardado já não bate certo com a importação. Limpe-o e analise o extrato de novo.";

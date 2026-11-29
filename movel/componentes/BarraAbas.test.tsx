@@ -9,7 +9,6 @@ import { useUiStore } from "@partilhado/stores/uiStore";
 import { redirecionarLink } from "../navegacao/redirecionarLink";
 import { usePedidoRegistoStore, VALIDADE_PEDIDO_MS } from "../navegacao/pedidoRegisto";
 import { MSG_FOLHA_ABERTA, MSG_VEICULO_DESLIGADO } from "../navegacao/useAbrirRegistoPorLink";
-import { useIdiomaStore } from "../idioma/idioma";
 import { alvo, claro } from "../tema";
 import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 import { ALTURA_BARRA, BarraAbas, folgaIndicador, margemInferiorBarra } from "./BarraAbas";
@@ -48,16 +47,7 @@ jest.mock("./BottomSheet", () => {
   };
 });
 
-const nomes = [
-  "index",
-  "receitas",
-  "despesas",
-  "cartoes",
-  "planeamento",
-  "analise",
-  "veiculo",
-  "definicoes",
-];
+const nomes = ["index", "receitas", "despesas", "cartoes", "planeamento", "analise", "veiculo"];
 
 async function montar(atual: string) {
   const navigateToTab = jest.fn();
@@ -116,20 +106,6 @@ describe("BarraAbas", () => {
     }
   });
 
-  it("em PT-BR, Definições aparece na barra com o nome curto (Configurações não cabia)", async () => {
-    useIdiomaStore.setState({ preferencia: "pt-BR" });
-    try {
-      await montar("definicoes");
-      expect(screen.getByText("Ajustes")).toHaveProp("numberOfLines", 1);
-      expect(screen.queryByText("Configurações")).toBeNull();
-    } finally {
-      useIdiomaStore.setState({ preferencia: "pt-PT" });
-    }
-    // Em PT-PT fica o nome de sempre.
-    await montar("definicoes");
-    expect(screen.getByText("Definições")).toBeTruthy();
-  });
-
   it("em Cartões a aba Mais mostra Cartões e o toque abre o menu", async () => {
     await montar("cartoes");
     expect(screen.queryByText("Mais")).toBeNull();
@@ -148,7 +124,7 @@ describe("BarraAbas", () => {
         "Cartões",
       );
     } finally {
-      nomes.length = 8;
+      nomes.length = 7;
     }
   });
 
@@ -176,13 +152,14 @@ describe("BarraAbas", () => {
     expect(navigateToTab).toHaveBeenCalledWith("k-despesas");
   });
 
-  it("o Mais lista Cartões, Planear, Análise, Veículo e Definições (o TVDE saiu da nativa)", async () => {
+  it("o Mais lista Cartões, Planear, Análise e Veículo, sem Definições (abre pelo avatar) nem TVDE", async () => {
     useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showTvde: true, showVeiculo: true } });
     await montar("index");
     await fireEvent.press(screen.getByLabelText("Mais"));
-    for (const t of ["Cartões", "Planear", "Análise", "Veículo", "Definições"]) {
+    for (const t of ["Cartões", "Planear", "Análise", "Veículo"]) {
       expect(screen.getByLabelText(t)).toBeTruthy();
     }
+    expect(screen.queryByLabelText("Definições")).toBeNull();
     expect(screen.queryByLabelText("TVDE")).toBeNull();
   });
 
@@ -196,11 +173,11 @@ describe("BarraAbas", () => {
   it("escolher uma aba do Mais navega para ela depois de a folha sair", async () => {
     const { navigateToTab } = await montar("index");
     await fireEvent.press(screen.getByLabelText("Mais"));
-    await fireEvent.press(screen.getByLabelText("Definições"));
+    await fireEvent.press(screen.getByLabelText("Análise"));
     // Só navega depois de a folha sair de vez.
     expect(navigateToTab).not.toHaveBeenCalled();
     await act(async () => fechadas["Mais"]?.());
-    expect(navigateToTab).toHaveBeenCalledWith("k-definicoes");
+    expect(navigateToTab).toHaveBeenCalledWith("k-analise");
   });
 
   it("o botão + abre o menu com Despesa, Receita e (módulo Veículo ligado) Veículo", async () => {

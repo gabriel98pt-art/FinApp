@@ -67,7 +67,7 @@ const lista = <T,>(itens: T[]) => ({ itens, carregado: true, erro: false });
 const botao = (nome: string | RegExp) => screen.getByRole("button", { name: nome });
 const CASO = CASOS_ESCRITA[1];
 const IDS = ["IDA", "IDB"];
-const MSG_RECUSA = "O servidor recusou esta importação. Veja Mais, Definições, Caixa de saída.";
+const MSG_RECUSA = "O servidor recusou esta importação. Veja Definições, Caixa de saída.";
 const MSG_FILA = "Guardado no telemóvel, segue quando houver rede.";
 const pacoteNa = (patch: Record<string, unknown>) => [{ id: "e1", criadoEm: 1, patch }];
 const PATCH = { "despesasCorrentes/IDA": {}, "receitas/IDB": {} };

@@ -12,8 +12,13 @@ describe("abas da app nativa", () => {
     );
   });
 
-  it("o «Mais» tem as mesmas abas e a mesma ordem que na web, sem o TVDE", () => {
-    expect(ABAS_MENU_MAIS.map((a) => a.id)).toEqual(semTvde(MAIS_WEB).map((a) => a.id));
+  it("o «Mais» tem as mesmas abas e a mesma ordem que na web, sem o TVDE nem as Definições", () => {
+    // Definições saiu do «Mais» da nativa: abre-se pelo avatar (como na Meu TVDE).
+    expect(ABAS_MENU_MAIS.map((a) => a.id)).toEqual(
+      semTvde(MAIS_WEB)
+        .filter((a) => a.id !== "definicoes")
+        .map((a) => a.id),
+    );
   });
 
   it("a barra é Início, Receitas, Despesas (o «+» e o «Mais» não são abas)", () => {
@@ -26,19 +31,8 @@ describe("abas da app nativa", () => {
 
   it("o Veículo segue a configuração", () => {
     const ids = (c: { showVeiculo: boolean }) => abasDoMais(c).map((a) => a.id);
-    expect(ids({ showVeiculo: true })).toEqual([
-      "cartoes",
-      "planejamento",
-      "analise",
-      "veiculo",
-      "definicoes",
-    ]);
-    expect(ids({ showVeiculo: false })).toEqual([
-      "cartoes",
-      "planejamento",
-      "analise",
-      "definicoes",
-    ]);
+    expect(ids({ showVeiculo: true })).toEqual(["cartoes", "planejamento", "analise", "veiculo"]);
+    expect(ids({ showVeiculo: false })).toEqual(["cartoes", "planejamento", "analise"]);
     // A conta nova nasce com o Veículo ligado.
     expect(ids(CONFIG_PADRAO)).toContain("veiculo");
   });

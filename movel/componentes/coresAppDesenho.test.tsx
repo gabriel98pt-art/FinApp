@@ -109,7 +109,7 @@ describe("KpiCard", () => {
 });
 
 describe("BarraAbas", () => {
-  const nomes = ["index", "receitas", "despesas", "cartoes", "planeamento", "definicoes"];
+  const nomes = ["index", "receitas", "despesas", "cartoes", "planeamento", "analise"];
   async function montar(atual: string) {
     const props = {
       state: {
@@ -157,7 +157,7 @@ describe("BarraAbas", () => {
     expect(ativa.props.accessibilityState).toMatchObject({ selected: true });
     expect(estilo(within(ativa).getByText("Cartões"))).toMatchObject({ color: "#5f2a09" });
     // As outras abas ficam com o texto normal.
-    expect(estilo(screen.getByText("Definições"))).toMatchObject({ color: claro.texto });
+    expect(estilo(screen.getByText("Análise"))).toMatchObject({ color: claro.texto });
   });
 });
 
