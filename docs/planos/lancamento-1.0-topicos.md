@@ -19,7 +19,7 @@ Feito a 28/11/2026 a partir de uma análise do `finapp-advisor` (comparando com 
 | #   | Tópico                                                                                                                                                                     | Tamanho | De quem                    |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | -------------------------- |
 | B1  | **Limites de tamanho nas regras do banco** (`.validate`), para uma conta abusiva não esgotar a quota de todos. Hoje só há um. Cuidado com contas antigas (`migracoes.md`). | Médio   | Claude (advisor decide)    |
-| B2  | **Proteções na consola:** alerta de gastos no Google Cloud, chave do Firebase só para login, ver o plano do Firebase. Só configuração.                                     | Pequeno | Gabriel (consola Google)   |
+| B2  | ✅ Feito a 29/11: plano Spark (grátis, sem alerta de gastos possível nem preciso); chave do Firebase só com login (2 APIs), testada.                                       | Pequeno | Feito                      |
 | B3  | **Cópia da conta do Gabriel** exportada e guardada fora da app antes de abrir ao público.                                                                                  | Pequeno | Gabriel                    |
 | B4  | **TestFlight interno** com a compilação 3: criar conta, registar, cartão e fatura, importar, sem rede, escuro, apagar.                                                     | Médio   | Gabriel (conta Apple paga) |
 
@@ -37,7 +37,7 @@ Confirmação de e-mail; Entrar com Apple e com Google (têm de sair juntos); no
 
 1. C2 e B1, pelo `finapp-dev`.
 2. A7 (compilação 3) e A8 (capturas).
-3. Gabriel: B2 e B3.
+3. Gabriel: B3 (B2 feito a 29/11).
 4. Com a conta Apple paga: B4 (TestFlight) e A5 (prova de apagar).
 5. App Store Connect: A9 com A6, e enviar.
 

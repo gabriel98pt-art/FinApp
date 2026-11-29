@@ -8,10 +8,10 @@ As regras das lojas abaixo são conhecimento geral e **não foram reverificadas*
 
 ## 1. Segurança do Firebase
 
-- [ ] Chave `apiKey`: restringir às APIs Identity Toolkit e Token Service; sem restrição de domínio (o Capacitor corre em `capacitor://localhost`). Testar login no iPhone e na web.
+- [x] Chave `apiKey`: restringida a 29/11/2026 às APIs Identity Toolkit e Token Service (eram 25); restrição de aplicação Nenhuma (o SDK JS na nativa não envia referer nem bundle id, e o Capacitor corre em `capacitor://localhost`). Testado depois de 5 minutos com conta descartável: criar conta, entrar, renovar sessão, esqueci a senha, trocar senha, ler dados, apagar conta; uma API retirada devolve 403. Para voltar atrás: repor as 25 APIs na chave «Browser key (auto created by Firebase)».
 - [ ] `database.rules.json`: confirmar que só o dono lê e escreve e acrescentar `.validate` com limites de tamanho e forma por nó. Um `.validate` apertado demais pode rejeitar dados de contas antigas (ver `migracoes.md`).
 - [ ] Firebase App Check em modo de monitorização primeiro, depois a impor.
-- [ ] Orçamento e alertas de custo no Google Cloud.
+- [x] Orçamento e alertas de custo no Google Cloud: não se aplica enquanto o projeto estiver no plano Spark (grátis, sem faturação; ao passar a quota o serviço para em vez de cobrar). Criar ao mudar para Blaze.
 - [ ] Política de senhas e proteção contra enumeração de e-mails no Firebase Auth.
 - [ ] `GEMINI_API_KEY` só no painel da Vercel; limitar uso da função `api/copiloto-ia.ts` por conta. A função já verifica o token do Firebase e conta 20 por dia no servidor, mas o contador `iaUso/{dia}` pode ser reposto pelo próprio dono (nota em `movel.md`, «Segurança antes dos testers»; fica para a P7f).
 

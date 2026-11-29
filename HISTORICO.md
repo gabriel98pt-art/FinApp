@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 29/11/2026 (Chave do Firebase só para o login)
+
+- A chave pública do Firebase deixou de servir para 25 serviços do Google e passou a servir só para os 2 do login. Assim, quem a copiar da app não a pode usar para outras coisas, como o serviço de IA do Firebase.
+- Testado com uma conta descartável, criada e apagada no teste: criar conta, entrar, manter a sessão, esqueci a senha, trocar a senha, ver os dados e apagar a conta funcionam; um serviço retirado passou a ser recusado.
+- O projeto está no plano grátis (Spark), por isso não há gastos para vigiar: se passar da quota, o serviço para em vez de cobrar.
+
 ## 29/11/2026 (Regras para corrigir dados da conta real)
 
 - Um carregamento verdadeiro de 8,45 € do Continente foi apagado por engano ao conferir as faturas. A segunda fatura do dia estava na mesma conversa do email e não foi lida. Já foi reposto.
