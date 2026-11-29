@@ -261,7 +261,10 @@ describe("os avisos de cada operação", () => {
   it.each([
     ["criar: 1 cêntimo, sem prazo", "Fundo criado"],
     ["apagar: Viagem", "Fundo apagado"],
-    ["contribuir: primeira contribuição (1000,00)", "€ 1.000,00 registado(s) em Carro"],
+    [
+      "contribuir: primeira contribuição (1000,00)",
+      "Contribuição de € 1.000,00 registada em Carro",
+    ],
   ])("%s diz «%s»", async (nome, aviso) => {
     await fazer(CASOS_FUNDOS_ESCRITA.find((c) => c.nome.startsWith(nome))!);
     await waitFor(() => expect(mostrarToast).toHaveBeenCalled());
@@ -553,7 +556,7 @@ describe("contribuir só com rede, um pedido de cada vez", () => {
     // O servidor responde: soma, aviso tardio e a folha fecha.
     await act(async () => mockServidor.libertar());
     await waitFor(() => expect(screen.queryByTestId("folha:Contribuir · Viagem")).toBeNull());
-    expect(mostrarToast).toHaveBeenLastCalledWith("€ 25,00 registado(s) em Viagem");
+    expect(mostrarToast).toHaveBeenLastCalledWith("Contribuição de € 25,00 registada em Viagem");
     expect(mockServidor.valores["fundos/F1/atual"]).toBe(12500);
     for (const b of screen.getAllByRole("button", { name: "Contribuir" })) {
       expect(b.props.accessibilityState).toMatchObject({ disabled: false });

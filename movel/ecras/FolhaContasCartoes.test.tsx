@@ -219,7 +219,7 @@ describe("registar", () => {
     await waitFor(() =>
       expect(screen.getByLabelText("Nome da conta ou cartão").props.value).toBe(""),
     );
-    expect(mostrarToast).toHaveBeenCalledWith("Conta de débito registado");
+    expect(mostrarToast).toHaveBeenCalledWith("Conta de débito registada");
   });
 
   it("numa conta por migrar grava a árvore inteira", async () => {
@@ -367,7 +367,7 @@ describe("registar método", () => {
     expect(mockPacotes[0]["cfg/instituicoes/Nubank/metodos/Nubank · Débito"]).toEqual({
       tipo: "debito",
     });
-    await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("Conta de débito registado"));
+    await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("Conta de débito registada"));
   });
 
   it("reabrir recomeça em crédito, mesmo que tenha ficado em débito", async () => {

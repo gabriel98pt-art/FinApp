@@ -99,7 +99,7 @@ async function somar(
   const { currency, modoDiscreto } = useCfgStore.getState().cfg;
   const ok = modoDiscreto
     ? `Contribuição registada em ${fundo.nome}`
-    : `${formatMoney(v.valor, currency)} registado(s) em ${fundo.nome}`;
+    : `Contribuição de ${formatMoney(v.valor, currency)} registada em ${fundo.nome}`;
   const r = await esperarResposta(
     uid,
     contribuirFundo(uid, fundo, v.valor),

@@ -261,7 +261,7 @@ describe("contribuir soma no servidor, por transação, nunca pela caixa", () =>
     outbox.iniciarReenvio("A");
     const avisos: string[] = [];
     await fundos.contribuirParaFundo("A", "F1", 2500, (m) => avisos.push(m));
-    expect(avisos).toEqual(["€ 25,00 registado(s) em Viagem"]);
+    expect(avisos).toEqual(["Contribuição de € 25,00 registada em Viagem"]);
   });
 });
 

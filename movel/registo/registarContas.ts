@@ -66,8 +66,9 @@ async function umDeCadaVez(
   }
 }
 
-const rotuloDoTipo = (tipo: TipoCartao) =>
-  tipo === "credit" ? "Cartão de crédito" : "Conta de débito";
+/** O aviso concorda com o género: o cartão é registado, a conta é registada. */
+const avisoRegistado = (tipo: TipoCartao) =>
+  tipo === "credit" ? "Cartão de crédito registado" : "Conta de débito registada";
 
 /** Regista uma conta ou um cartão novo (uma instituição com um método). Recusa o nome vazio, o
  *  repetido e `. # $ [ ] /`, antes de gravar. */
@@ -92,7 +93,7 @@ export function criarConta(
     return gravar(
       uid,
       () => adicionarCartao(uid, cfg, limpo, tipo),
-      `${rotuloDoTipo(tipo)} registado`,
+      avisoRegistado(tipo),
       avisar,
       MSG_ERRO_REGISTAR_CONTA,
     );
@@ -113,7 +114,7 @@ export function registarMetodo(
     return gravar(
       uid,
       () => adicionarMetodo(uid, cfg, instituicaoId, tipo),
-      `${rotuloDoTipo(tipo)} registado`,
+      avisoRegistado(tipo),
       avisar,
       MSG_ERRO_REGISTAR_CONTA,
     );
