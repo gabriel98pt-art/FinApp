@@ -9,6 +9,7 @@ import { useUiStore } from "@partilhado/stores/uiStore";
 import { redirecionarLink } from "../navegacao/redirecionarLink";
 import { usePedidoRegistoStore, VALIDADE_PEDIDO_MS } from "../navegacao/pedidoRegisto";
 import { MSG_FOLHA_ABERTA, MSG_VEICULO_DESLIGADO } from "../navegacao/useAbrirRegistoPorLink";
+import { useIdiomaStore } from "../idioma/idioma";
 import { alvo, claro } from "../tema";
 import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 import { ALTURA_BARRA, BarraAbas, folgaIndicador, margemInferiorBarra } from "./BarraAbas";
@@ -113,6 +114,20 @@ describe("BarraAbas", () => {
       expect(texto).toHaveProp("maxFontSizeMultiplier", ESCALA_MAXIMA_CROMO);
       expect(texto).toHaveProp("minimumFontScale", 0.8);
     }
+  });
+
+  it("em PT-BR, Definições aparece na barra com o nome curto (Configurações não cabia)", async () => {
+    useIdiomaStore.setState({ preferencia: "pt-BR" });
+    try {
+      await montar("definicoes");
+      expect(screen.getByText("Ajustes")).toHaveProp("numberOfLines", 1);
+      expect(screen.queryByText("Configurações")).toBeNull();
+    } finally {
+      useIdiomaStore.setState({ preferencia: "pt-PT" });
+    }
+    // Em PT-PT fica o nome de sempre.
+    await montar("definicoes");
+    expect(screen.getByText("Definições")).toBeTruthy();
   });
 
   it("em Cartões a aba Mais mostra Cartões e o toque abre o menu", async () => {

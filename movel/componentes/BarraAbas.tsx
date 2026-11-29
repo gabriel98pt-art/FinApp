@@ -44,7 +44,7 @@ import MenuRegisto from "./MenuRegisto";
 import RegistoRapido, { type TipoFolha } from "./RegistoRapido";
 import Toque from "./Toque";
 import Texto from "./Texto";
-import { adaptarAoIdioma } from "../idioma/idioma";
+import { adaptarAoIdioma, useIdioma } from "../idioma/idioma";
 
 type PropsBarra = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
 
@@ -52,6 +52,9 @@ type PropsBarra = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>
 export const ALTURA_BARRA = 59;
 /** Recuo lateral da pílula ativa dentro da aba: deixa 8 de folga até ao «+» (e 16 entre pílulas). */
 const RECUO_PILULA = 8;
+/** Nomes que no PT-BR não cabem na barra (Configurações encolhia até ficar ilegível): a forma
+ *  curta que o próprio iPhone usa. O nome acessível continua o completo. */
+const CURTO_PT_BR: Record<string, string> = { Definições: "Ajustes" };
 /** Margem lateral da barra: 14 -> 19 encolhe a cápsula cerca de 3 % da largura de um iPhone. */
 /** Recuo do nome dentro da aba: o nome fica dentro da pílula, com 12 de folga de cada lado
  *  (com 6 «Definições» e «Despesas» ainda encostavam à curva da pílula, 28/11); se não couber,
@@ -76,6 +79,7 @@ type Destino = AbaDef["id"] | "mais";
 
 export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
   const tema = useTema();
+  const { efetivo } = useIdioma();
   const claro = useModoTema() === "light";
   const reduzir = useReduzirMovimento();
   const cfg = useCfgStore((s) => s.cfg);
@@ -161,17 +165,19 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
   /** Ícone de 20 com o nome por baixo (uma linha, letra com teto de escala; encolhe em vez de cortar). */
   const conteudo = (Icone: AbaDef["Icone"], nome: string, selecionado: boolean) => {
     const cor = selecionado ? tema.sobreAbaAtiva : tema.textoSuave;
+    const curto = efetivo === "pt-BR" ? CURTO_PT_BR[nome] : undefined;
     return (
       <>
         <Icone size={icones.grande} color={cor} />
         <Texto
+          literal={curto !== undefined}
           numberOfLines={1}
           adjustsFontSizeToFit
           maxFontSizeMultiplier={ESCALA_MAXIMA_CROMO}
           minimumFontScale={0.8}
           style={{ color: cor, fontSize: letra.micro, fontWeight: peso.medio }}
         >
-          {nome}
+          {curto ?? nome}
         </Texto>
       </>
     );
