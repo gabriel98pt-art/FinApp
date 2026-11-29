@@ -27,7 +27,7 @@ export default function CabecalhoApp({
   /** Nome da rota atual em `app/(conta)/(abas)/`. */
   rota: string;
   aoVoltar: () => void;
-  irPara: (rota: string) => void;
+  irPara: (rota: string, params?: Record<string, string>) => void;
 }) {
   const tema = useTema();
   const { top } = useSafeAreaInsets();

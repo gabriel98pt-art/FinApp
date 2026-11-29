@@ -14,13 +14,24 @@ import BottomSheet from "./BottomSheet";
 import EstadoVazio from "./EstadoVazio";
 import Toque from "./Toque";
 
-/** Para onde cada tipo leva (nomes de rotas de `app/(conta)/(abas)/`) e o ícone na lista. */
-export const POR_TIPO: Record<TipoNotificacao, { rota: string; Icone: typeof Bell }> = {
-  parcela: { rota: "cartoes", Icone: Layers },
-  fixa: { rota: "despesas", Icone: Repeat },
-  fatura: { rota: "cartoes", Icone: CreditCard },
-  orcamento: { rota: "planeamento", Icone: PiggyBank },
-};
+/** Para onde cada tipo leva (nomes de rotas de `app/(conta)/(abas)/` e a aba) e o ícone na lista.
+ *  Serve também as linhas de A pagar este mês do Início. */
+export const POR_TIPO: Record<TipoNotificacao, { rota: string; aba?: string; Icone: typeof Bell }> =
+  {
+    parcela: { rota: "cartoes", aba: "parcelas", Icone: Layers },
+    fixa: { rota: "despesas", aba: "fixas", Icone: Repeat },
+    fatura: { rota: "cartoes", Icone: CreditCard },
+    orcamento: { rota: "planeamento", aba: "orcamento", Icone: PiggyBank },
+  };
+
+export type IrPara = (rota: string, params?: Record<string, string>) => void;
+
+/** Vai ao ecrã de `tipo`, na aba certa. `pedido` muda a cada toque: a aba repete-se mesmo com o
+ *  ecrã já aberto noutra. */
+export function irParaTipo(tipo: TipoNotificacao, ir: IrPara): void {
+  const { rota, aba } = POR_TIPO[tipo];
+  ir(rota, aba ? { aba, pedido: String(Date.now()) } : undefined);
+}
 
 /** «há 3 dias», «há 1 dia» ou, no orçamento, «120% do teto». */
 export function detalheDaNotificacao(n: Notificacao): string {
@@ -33,7 +44,7 @@ export function detalheDaNotificacao(n: Notificacao): string {
   return `${quando}${n.detalhe ? ` · ${n.detalhe}` : ""}`;
 }
 
-export default function SinoNotificacoes({ irPara }: { irPara: (rota: string) => void }) {
+export default function SinoNotificacoes({ irPara }: { irPara: IrPara }) {
   const tema = useTema();
   const moeda = useCfgStore((s) => s.cfg.currency);
   const notificacoes = useNotificacoes();
@@ -111,7 +122,7 @@ export default function SinoNotificacoes({ irPara }: { irPara: (rota: string) =>
         ) : (
           <View style={{ gap: espaco.rotulo, paddingBottom: espaco.medio }}>
             {notificacoes.map((nt) => {
-              const { rota, Icone } = POR_TIPO[nt.tipo];
+              const { Icone } = POR_TIPO[nt.tipo];
               const valor = `${nt.tipo === "orcamento" ? "+" : ""}${formatMoney(nt.valor, moeda)}`;
               return (
                 <Toque
@@ -120,7 +131,7 @@ export default function SinoNotificacoes({ irPara }: { irPara: (rota: string) =>
                   accessibilityRole="button"
                   accessibilityLabel={`${nt.titulo}, ${detalheDaNotificacao(nt)}, ${valor}`}
                   onPress={() => {
-                    pendente.current = () => irPara(rota);
+                    pendente.current = () => irParaTipo(nt.tipo, irPara);
                     setAberta(false);
                   }}
                   style={{

@@ -164,6 +164,16 @@ describe("EcraPlaneamento", () => {
     await fireEvent.press(screen.getByLabelText("Calendário"));
     expect(screen.getByText("Próximos 7 dias")).toBeTruthy();
   });
+
+  it("abre no Calendário quando o Início o pede; um pedido novo repete a aba", async () => {
+    const { rerender } = await render(<EcraPlaneamento abaInicial="calendario" pedidoDeAba="1" />);
+    expect(screen.getByText("Próximos 7 dias")).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Metas"));
+    await rerender(<EcraPlaneamento abaInicial="calendario" pedidoDeAba="1" />);
+    expect(screen.queryByText("Próximos 7 dias")).toBeNull();
+    await rerender(<EcraPlaneamento abaInicial="calendario" pedidoDeAba="2" />);
+    expect(screen.getByText("Próximos 7 dias")).toBeTruthy();
+  });
 });
 
 describe("Orçamento (nativa): os textos desenhados são os da conta fixa", () => {

@@ -9,6 +9,7 @@ import { VALOR_DISCRETO } from "../../componentes/KpiCard";
 import { espaco, letra, raio, useTema, peso, icones, altura } from "../../tema";
 import SecaoInicio, { FioDeLinha } from "./SecaoInicio";
 import Texto from "../../componentes/Texto";
+import Toque from "../../componentes/Toque";
 
 const ICONE: Record<TipoVencimento, LucideIcon> = {
   fixa: Repeat,
@@ -21,7 +22,8 @@ export const QUANTOS_A_PAGAR = 4;
 
 /** O que ainda falta pagar no mês de hoje (porte de `components/APagarEsteMes.tsx`): fixas,
  *  parcelas e faturas, já ordenadas e somadas por `aPagarEsteMes`. Segue o mês REAL e não o do
- *  seletor. São previsões, nunca movimentos já realizados. */
+ *  seletor. São previsões, nunca movimentos já realizados. Tocar numa linha abre o ecrã do item
+ *  (a web não tem este toque; segue os destinos do sino). */
 export default function APagarEsteMes({
   vencimentos,
   total,
@@ -29,6 +31,7 @@ export default function APagarEsteMes({
   hoje,
   discreto,
   aoVerTodos,
+  aoAbrir,
 }: {
   vencimentos: Vencimento[];
   total: Cents;
@@ -36,6 +39,8 @@ export default function APagarEsteMes({
   hoje: IsoDate;
   discreto: boolean;
   aoVerTodos: () => void;
+  /** Tocar numa linha abre o ecrã onde o item se gere (fixa, parcela ou fatura). */
+  aoAbrir: (tipo: TipoVencimento) => void;
 }) {
   const tema = useTema();
   if (vencimentos.length === 0) return null;
@@ -74,9 +79,11 @@ export default function APagarEsteMes({
         return (
           <View key={`${v.tipo}-${v.titulo}-${v.dia}`}>
             {i > 0 && <FioDeLinha />}
-            <View
-              accessible
+            <Toque
+              resposta="fundo"
+              accessibilityRole="button"
               accessibilityLabel={`${v.titulo}, ${sub}, ${discreto ? "valor oculto" : valor}`}
+              onPress={() => aoAbrir(v.tipo)}
               style={{
                 minHeight: altura.linhaLista,
                 flexDirection: "row",
@@ -124,7 +131,7 @@ export default function APagarEsteMes({
               >
                 {valor}
               </Text>
-            </View>
+            </Toque>
           </View>
         );
       })}

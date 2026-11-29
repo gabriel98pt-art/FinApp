@@ -25,6 +25,7 @@ import { Wallet } from "lucide-react-native";
 import AvisoDados from "../componentes/AvisoDados";
 import EstadoVazio from "../componentes/EstadoVazio";
 import Pagina from "../componentes/Pagina";
+import { irParaTipo } from "../componentes/SinoNotificacoes";
 import { irPara } from "../navegacao/irPara";
 import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
 import FolhaCopiloto from "./FolhaCopiloto";
@@ -117,7 +118,9 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
         moeda={cfg.currency}
         hoje={hoje}
         discreto={cfg.modoDiscreto}
-        aoVerTodos={() => irPara("planeamento")}
+        // Como a web: Ver todos leva ao Calendário.
+        aoVerTodos={() => irPara("planeamento", { aba: "calendario", pedido: String(Date.now()) })}
+        aoAbrir={(tipo) => irParaTipo(tipo, irPara)}
       />
       <OndeFoiODinheiro
         fatias={fatias}

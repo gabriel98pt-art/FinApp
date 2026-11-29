@@ -95,9 +95,29 @@ describe("EcraInicio", () => {
     expect(irPara).toHaveBeenCalledWith("planeamento");
     const verTodos = screen.getAllByText("Ver todos");
     await fireEvent.press(verTodos[0]);
-    expect(irPara).toHaveBeenCalledWith("planeamento");
+    // Como a web: o Ver todos de A pagar este mês abre o Calendário.
+    expect(irPara).toHaveBeenCalledWith("planeamento", {
+      aba: "calendario",
+      pedido: expect.any(String),
+    });
     await fireEvent.press(verTodos[1]);
     expect(irPara).toHaveBeenCalledWith("cartoes");
+  });
+
+  it("A pagar: cada linha abre o ecrã onde o item se gere", async () => {
+    await render(<EcraInicio />);
+    await fireEvent.press(screen.getAllByRole("button", { name: /, Parcela \d/ })[0]);
+    expect(irPara).toHaveBeenLastCalledWith("cartoes", {
+      aba: "parcelas",
+      pedido: expect.any(String),
+    });
+    await fireEvent.press(screen.getAllByRole("button", { name: /, Despesa fixa · / })[0]);
+    expect(irPara).toHaveBeenLastCalledWith("despesas", {
+      aba: "fixas",
+      pedido: expect.any(String),
+    });
+    await fireEvent.press(screen.getAllByRole("button", { name: /, Vencimento do cartão/ })[0]);
+    expect(irPara).toHaveBeenLastCalledWith("cartoes", undefined);
   });
 
   it("um movimento de despesa ou receita abre o menu e liga a Editar e Apagar", async () => {

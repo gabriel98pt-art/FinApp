@@ -82,7 +82,7 @@ describe("SinoNotificacoes", () => {
     expect(screen.getByText("Tudo em dia")).toBeTruthy();
   });
 
-  it("com uma fixa vencida: conta no sino, lista-a com os dias de atraso e leva às Despesas", async () => {
+  it("com uma fixa vencida: conta no sino, lista-a com os dias de atraso e leva às Despesas › Fixas", async () => {
     dados([seguro]);
     const irPara = jest.fn();
     await render(<SinoNotificacoes irPara={irPara} />);
@@ -92,7 +92,8 @@ describe("SinoNotificacoes", () => {
     // Só navega depois de a folha sair.
     expect(irPara).not.toHaveBeenCalled();
     await act(async () => aoFicarFechada?.());
-    expect(irPara).toHaveBeenCalledWith("despesas");
+    // Na aba Fixas, onde a fixa se gere (a web abre Despesas em Correntes; a parcela já ia à aba).
+    expect(irPara).toHaveBeenCalledWith("despesas", { aba: "fixas", pedido: expect.any(String) });
   });
 
   it("o número do selo não cresce com a letra do sistema (o selo é fixo)", async () => {

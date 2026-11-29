@@ -8,15 +8,32 @@ import SecaoCalendario from "./SecaoCalendario";
 import SecaoMetas from "./planeamento/SecaoMetas";
 import SecaoOrcamento from "./planeamento/SecaoOrcamento";
 
-type Aba = "orcamento" | "metas" | "calendario";
+export type AbaPlaneamento = "orcamento" | "metas" | "calendario";
+type Aba = AbaPlaneamento;
 const ABAS = [
   { valor: "orcamento", rotulo: "Orçamento" },
   { valor: "metas", rotulo: "Metas" },
   { valor: "calendario", rotulo: "Calendário" },
 ] as const;
 
-export default function EcraPlaneamento({ recuo = 0 }: { recuo?: number }) {
-  const [aba, setAba] = useState<Aba>("orcamento");
+export default function EcraPlaneamento({
+  recuo = 0,
+  abaInicial,
+  pedidoDeAba,
+}: {
+  recuo?: number;
+  /** A aba em que abrir (o Ver todos de A pagar este mês do Início abre no Calendário, como a web). */
+  abaInicial?: Aba;
+  /** Muda a cada pedido novo: com o ecrã já montado, repete a mesma aba. */
+  pedidoDeAba?: string;
+}) {
+  const [aba, setAba] = useState<Aba>(abaInicial ?? "orcamento");
+  // Um pedido novo de aba (ecrã já montado) muda a aba na hora ("ajustar durante o render").
+  const [pedidoVisto, setPedidoVisto] = useState(pedidoDeAba);
+  if (pedidoDeAba !== pedidoVisto) {
+    setPedidoVisto(pedidoDeAba);
+    if (abaInicial) setAba(abaInicial);
+  }
   return (
     <Pagina titulo="Planear" style={{ paddingBottom: recuo }}>
       <Segmentado rotulo="Planear" opcoes={ABAS} valor={aba} aoMudar={setAba} />

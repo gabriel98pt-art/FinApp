@@ -18,7 +18,7 @@ export default function TopoApp({
 }: {
   rota: string;
   aoVoltar: () => void;
-  irPara: (rota: string) => void;
+  irPara: (rota: string, params?: Record<string, string>) => void;
 }) {
   const tema = useTema();
   const rolado = useTopoStore((s) => s.rolado);
