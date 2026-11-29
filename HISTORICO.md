@@ -9,6 +9,16 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 29/11/2026 (FinApp nativa: correções do teste de toques 3)
+
+- Registo rápido: escolher o cartão e tocar logo em Registar já não pergunta Descartar alterações? sem motivo. Se o iPhone chegar a fechar a folha com dados por gravar, ela volta a abrir com os dados, e o «+» continua a abrir Nova despesa e Nova receita sem reiniciar a app.
+- Avisos com a concordância certa: Conta de débito registada; Contribuição de 25,00 € registada em Viagem (antes registado(s)).
+- Tema escuro escolhido na app: os alertas de confirmação também ficam escuros (antes seguiam o tema do iPhone).
+- Português do Brasil: na barra de baixo, Configurações aparece como Ajustes, para caber sem encolher.
+- Renomear uma categoria ou fonte mantém a cor da bolha (antes mudava, por exemplo de amarelo para rosa).
+
+---
+
 ## 29/11/2026 (FinApp nativa: correções do teste de toques)
 
 - Modo demonstração: guardar numa folha mostra o aviso e a folha fecha (antes ficava a rodar sem fim). Renomear uma categoria ou um cartão, pagar uma fatura e contribuir para um fundo já não deixam os botões presos até reiniciar a app.
