@@ -11,6 +11,15 @@
 - **Preço:** grátis na 1.0, sem compras na app.
 - **Plataformas:** iPhone apenas (`supportsTablet: false`).
 
+## Estado no App Store Connect (29/11/2026, decisões do advisor)
+
+- Subtítulo, categorias (Finanças e Produtividade), direitos de conteúdo (sem conteúdo de terceiros) e classificação etária 4+ guardados.
+- Copyright: «2026 Gabriel Castilho» (conta individual; o nome da app não pode ser titular).
+- Preço: grátis (0) em todos os países.
+- Disponível só em 7 países de língua portuguesa: Portugal, Brasil, Angola, Moçambique, Cabo Verde, Guiné-Bissau, São Tomé e Príncipe (Timor-Leste não existe na lista da Apple). Fica fora a China continental (exige avaliação de segurança e declaração de IA). Alargar depois é só marcar países.
+- Macs com Apple silicon e Apple Vision Pro: desligados (nunca testados).
+- DSA (UE): declaração da conta ativa desde 22/11/2026 (vale para todas as apps). DAC7: «Informações ausentes» em Negócios › Conformidade, para o Gabriel ver.
+
 ## Texto promocional (170 máx.)
 
 Registe despesas em segundos, veja o que falta pagar nos cartões e planeie o mês. Os seus dados ficam só na sua conta.
