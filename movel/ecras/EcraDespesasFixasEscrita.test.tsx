@@ -220,6 +220,18 @@ describe("Despesas › Fixas: o menu da linha", () => {
     );
   });
 
+  it("apagar uma fixa em débito automático que começa este mês e ainda não pagou apaga-a de vez", async () => {
+    // Dia 20, depois de hoje (15/07): ainda não pagou. O fim no mês passado ficava antes do início.
+    useDespesasFixasStore.setState({
+      itens: [{ ...fixasExemplo[1]!, autoDebit: true, inicio: "2026-07" }],
+    });
+    await menuDaFixa("Ginásio", "Apagar");
+    await waitFor(() => expect(mockPacotes).toHaveLength(1));
+    expect(mockConfirmar).toHaveBeenCalledWith("Apagar Ginásio?");
+    expect(mockPacotes[0]).toEqual({ "despesasFixas/f2": null });
+    expect(mostrarToast).toHaveBeenCalledWith("Despesa fixa apagada");
+  });
+
   // A falha do teste real: a fixa apagada continuava na lista deste mês.
   it.each([
     ["nunca paga, apagada", null],

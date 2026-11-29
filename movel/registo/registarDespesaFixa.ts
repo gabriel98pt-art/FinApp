@@ -9,8 +9,8 @@
 // dessa fixa nesse mês que a lista local conhece (como a web). Limite aceite, o mesmo do Veículo:
 // desmarcar sem rede não apanha um espelho que outro aparelho ainda não enviou.
 //
-// «Apagar» (`modoDeApagarFixa`): uma fixa nunca paga (sem marcas e sem débito automático) apaga-se
-// de verdade; paga neste mês, `fim` = mês de hoje (conta até ao fim do mês); nos outros casos,
+// «Apagar» (`modoDeApagarFixa`): uma fixa nunca paga (sem marcas e sem débito automático), ou que
+// começa neste mês ou depois e não está paga este mês, apaga-se de verdade; paga neste mês, `fim` = mês de hoje (conta até ao fim do mês); nos outros casos,
 // `fim` = mês passado, para sair já de A pagar, do sino e da lista deste mês (`fixaAtivaNoMes` inclui
 // o mês de fim). O histórico de meses pagos fica. Diferenças para a web, que põe sempre `fim` = mês
 // de hoje: estes três casos; uma fixa que já terminou antes de hoje recusa-se, em vez de a estender
@@ -104,7 +104,10 @@ export function modoDeApagarFixa(fixa: DespesaFixa): ModoApagarFixa {
   const algumaPaga = Object.values(fixa.pagoPorMes ?? {}).some(Boolean);
   if (!algumaPaga && !fixa.autoDebit) return "apagar";
   const mes = mesAtual();
-  return fixaEfetivamentePaga(fixa, mes, mes, hojeIso()) ? "fimEsteMes" : "fimMesPassado";
+  if (fixaEfetivamentePaga(fixa, mes, mes, hojeIso())) return "fimEsteMes";
+  // Começa neste mês ou depois e não está paga este mês: o fim no mês passado ficava antes do
+  // início (um débito automático que começa agora). Nunca contou: apaga-se de vez.
+  return fixa.inicio && fixa.inicio >= mes ? "apagar" : "fimMesPassado";
 }
 
 /** A pergunta antes de apagar, com o que vai acontecer (o nome entra por `fraseComDado`). */
