@@ -208,7 +208,12 @@ describe("paridade: Início", () => {
     expect(estouradas.length).toBeGreaterThan(0);
     expect(pertos.length).toBeGreaterThan(0);
     const nomes = [...estouradas, ...pertos].map((s) => s.categoria).join(", ");
-    expect(screen.getByText(`${n} categorias perto ou acima do limite`)).toBeTruthy();
+    // Dentro do cartão Categorias, não solto no topo do Início.
+    expect(
+      within(screen.getByLabelText("Categorias")).getByText(
+        `${n} categorias perto ou acima do limite`,
+      ),
+    ).toBeTruthy();
     expect(
       screen.getByLabelText(`${n} categorias perto ou acima do limite: ${nomes}`),
     ).toBeTruthy();

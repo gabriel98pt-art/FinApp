@@ -499,27 +499,28 @@ export default function EcraCartoes({
     );
   }
   const linhaDoSaldo = saldo ? linhas.find((x) => x.id === saldo.id) : undefined;
+  const semContas = cfgCarregada && cfg.contasCartoes.length === 0;
+  // Abre o ecrã de importar extrato (P6a). Vive no cabeçalho «Cartões e contas», que está sempre lá
+  // (qualquer mês, as duas abas), em vez de ocupar uma linha só sua.
+  const importar = (
+    <Botao variante="neutro" tamanho="pequeno" aoTocar={() => irPara("importar")}>
+      <Upload size={icones.pequeno} color={tema.texto} />
+      <Texto style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}>
+        Importar
+      </Texto>
+    </Botao>
+  );
 
   return (
     <Pagina
       titulo="Cartões"
       style={{ paddingBottom: recuo }}
-      acao={
-        // Como a web: «Importar» por baixo do título. Abre o ecrã de importar extrato (P6a).
-        // A distância ao cabeçalho vem da `Pagina`.
-        <View style={{ alignItems: "flex-start" }}>
-          <Botao variante="neutro" tamanho="pequeno" aoTocar={() => irPara("importar")}>
-            <Upload size={icones.pequeno} color={tema.texto} />
-            <Texto style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}>
-              Importar
-            </Texto>
-          </Botao>
-        </View>
-      }
+      // Sem contas não há o cabeçalho «Cartões e contas»: o «Importar» fica por cima, como antes.
+      acao={semContas ? <View style={{ alignItems: "flex-start" }}>{importar}</View> : undefined}
     >
       {erroValores && <AvisoDados />}
 
-      {cfgCarregada && cfg.contasCartoes.length === 0 ? (
+      {semContas ? (
         <EstadoVazio
           emQuadro
           Icone={CreditCard}
@@ -538,10 +539,16 @@ export default function EcraCartoes({
             <CabecalhoSecao
               titulo={`Cartões e contas${escondidas ? ` · ${linhas.length} escondidos` : ""}`}
             >
-              <Botao variante="neutro" tamanho="pequeno" aoTocar={alternarContas}>
-                <Texto style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}>
-                  {escondidas ? "Mostrar" : "Esconder"}
-                </Texto>
+              {importar}
+              <Botao
+                variante="neutro"
+                tamanho="pequeno"
+                soIcone
+                accessibilityLabel={
+                  escondidas ? "Mostrar cartões e contas" : "Esconder cartões e contas"
+                }
+                aoTocar={alternarContas}
+              >
                 {escondidas ? (
                   <ChevronDown size={icones.pequeno} color={tema.texto} />
                 ) : (

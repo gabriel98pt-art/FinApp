@@ -31,7 +31,6 @@ import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento"
 import FolhaCopiloto from "./FolhaCopiloto";
 import { useConversaCopiloto } from "./useConversaCopiloto";
 import APagarEsteMes from "./inicio/APagarEsteMes";
-import AvisoOrcamento from "./inicio/AvisoOrcamento";
 import OndeFoiODinheiro from "./inicio/OndeFoiODinheiro";
 import PerguntarAoCopiloto from "./inicio/PerguntarAoCopiloto";
 import ResultadoDoMes from "./inicio/ResultadoDoMes";
@@ -96,22 +95,23 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
   return (
     <Pagina titulo="Início" tituloVisivel={false} style={{ paddingBottom: recuo }}>
       {erroDados && <AvisoDados mensagem="Alguns dados não sincronizaram" />}
-      {resumo.receitas === 0 && resumo.despesas === 0 && !erroDados && (
+      {/* Mês vazio: o estado vazio fica no lugar do resultado (um ou outro, nunca o cartão a zeros). */}
+      {resumo.receitas === 0 && resumo.despesas === 0 && !erroDados ? (
         <EstadoVazio
           Icone={Wallet}
           mensagem="Ainda não registou nada neste mês"
           sub="Toque em + para registar"
         />
+      ) : (
+        <ResultadoDoMes
+          receitas={resumo.receitas}
+          despesas={resumo.despesas}
+          moeda={cfg.currency}
+          discreto={cfg.modoDiscreto}
+          aoAbrirReceitas={() => irPara("receitas")}
+          aoAbrirDespesas={() => irPara("despesas")}
+        />
       )}
-      <AvisoOrcamento status={status} aoAbrir={() => irPara("planeamento")} />
-      <ResultadoDoMes
-        receitas={resumo.receitas}
-        despesas={resumo.despesas}
-        moeda={cfg.currency}
-        discreto={cfg.modoDiscreto}
-        aoAbrirReceitas={() => irPara("receitas")}
-        aoAbrirDespesas={() => irPara("despesas")}
-      />
       <APagarEsteMes
         vencimentos={aPagar.vencimentos}
         total={aPagar.total}
@@ -122,8 +122,11 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
         aoVerTodos={() => irPara("planeamento", { aba: "calendario", pedido: String(Date.now()) })}
         aoAbrir={(tipo) => irParaTipo(tipo, irPara)}
       />
+      {/* O aviso do orçamento vive dentro de Categorias: o primeiro que se vê é o resultado. */}
       <OndeFoiODinheiro
         fatias={fatias}
+        status={status}
+        aoAbrirOrcamento={() => irPara("planeamento")}
         moeda={cfg.currency}
         mes={mes}
         discreto={cfg.modoDiscreto}

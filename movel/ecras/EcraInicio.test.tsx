@@ -152,6 +152,8 @@ describe("EcraInicio", () => {
     esvaziarTudo();
     await render(<EcraInicio />);
     expect(screen.getByText("Ainda não registou nada neste mês")).toBeTruthy();
+    // No lugar do cartão a zeros, não por cima dele.
+    expect(screen.queryByText("Resultado do mês")).toBeNull();
   });
 
   it("se um domínio não sincronizou avisa em vez de dizer que não há nada", async () => {

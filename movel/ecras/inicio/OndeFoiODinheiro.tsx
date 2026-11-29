@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 import type { Currency, YearMonth } from "@partilhado/types";
 import type { FatiaCategoria } from "@partilhado/utils/lancamentos/despesaPorCategoria";
+import { avisoDeOrcamento } from "@partilhado/utils/planeamento/avisoOrcamento";
+import type { StatusOrcamento } from "@partilhado/utils/planeamento/orcamento";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { corDaCategoriaVisual } from "@partilhado/utils/interface/categoriaVisual";
@@ -14,6 +16,7 @@ import { VALOR_DISCRETO } from "../../componentes/KpiCard";
 import Segmentado from "../../componentes/Segmentado";
 import { rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import { raio, letra, espaco, useTema, peso, alvo, altura } from "../../tema";
+import AvisoOrcamento from "./AvisoOrcamento";
 import SecaoInicio from "./SecaoInicio";
 
 /** Quantas categorias se mostram no cartão; as restantes vêm em «Ver todas». */
@@ -38,14 +41,20 @@ export function ordenarFatias(fatias: FatiaCategoria[], ordem: OrdemFatias): Fat
 /** «Categorias»: as maiores categorias de despesa do mês (porte de `OndeFoiODinheiro`). A fonte é
  *  a mesma da web (fluxo de caixa, `despesaPorCategoriaRegistradaMes`); «Ver todas» abre a folha com
  *  a lista completa. A barra de cada linha é proporcional à MAIOR categoria, não ao total: é isso
- *  que as faz comparáveis entre si. Valores sensíveis: ocultos no modo discreto. */
+ *  que as faz comparáveis entre si. Valores sensíveis: ocultos no modo discreto. O aviso do orçamento
+ *  (`AvisoOrcamento`) fica por baixo do título. */
 export default function OndeFoiODinheiro({
   fatias,
+  status,
+  aoAbrirOrcamento,
   moeda,
   mes,
   discreto,
 }: {
   fatias: FatiaCategoria[];
+  /** O estado do orçamento por categoria (para o aviso de perto ou acima do limite). */
+  status: StatusOrcamento[];
+  aoAbrirOrcamento: () => void;
   moeda: Currency;
   mes: YearMonth;
   discreto: boolean;
@@ -54,14 +63,20 @@ export default function OndeFoiODinheiro({
   const cfg = useCfgStore((s) => s.cfg);
   const [aberta, setAberta] = useState(false);
   const [ordem, setOrdem] = useState<OrdemFatias>("maiorValor");
-  if (fatias.length === 0) return null;
+  // O orçamento conta parcelas e as fatias não: o cartão fica de pé se só houver aviso, senão ele sumia.
+  if (fatias.length === 0 && !avisoDeOrcamento(status)) return null;
 
   const maiores = ordenarFatias(fatias, "maiorValor").slice(0, QUANTAS_CATEGORIAS);
-  const maior = maiores[0].valor;
+  const maior = maiores[0]?.valor ?? 0;
   const dinheiro = (v: number) => (discreto ? VALOR_DISCRETO : formatMoney(v, moeda));
 
   return (
-    <SecaoInicio titulo="Categorias" verTodos="Ver todas" aoVerTodos={() => setAberta(true)}>
+    <SecaoInicio
+      titulo="Categorias"
+      verTodos={fatias.length > 0 ? "Ver todas" : undefined}
+      aoVerTodos={() => setAberta(true)}
+      resumo={<AvisoOrcamento status={status} aoAbrir={aoAbrirOrcamento} />}
+    >
       {maiores.map((f, i) => (
         <View
           key={f.categoria}

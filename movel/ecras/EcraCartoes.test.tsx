@@ -367,11 +367,11 @@ describe("EcraCartoes: estados do ecrã", () => {
 
   it("Esconder recolhe a lista e diz quantas estão escondidas; Mostrar traz-a de volta", async () => {
     await render(<EcraCartoes />);
-    await fireEvent.press(screen.getByRole("button", { name: "Esconder" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Esconder cartões e contas" }));
     expect(screen.queryByLabelText(/^Visa A, /)).toBeNull();
     expect(screen.getByRole("header", { name: "Cartões e contas · 5 escondidos" })).toBeTruthy();
     expect(useCartoesVistaStore.getState().contasEscondidas).toBe(true);
-    await fireEvent.press(screen.getByRole("button", { name: "Mostrar" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Mostrar cartões e contas" }));
     expect(screen.getByLabelText(/^Visa A, /)).toBeTruthy();
   });
 
