@@ -53,7 +53,7 @@ afterEach(() => {
 
 describe("a pergunta", () => {
   const BASE =
-    "Apagar a conta?\nIsto apaga para sempre todos os seus dados: lançamentos, contas e cartões, pagamentos de fatura, parcelas, metas, fundos, TVDE, veículo e configurações. Não há como desfazer.";
+    "Apagar a conta?\nIsto apaga para sempre todos os seus dados: lançamentos, contas e cartões, pagamentos de fatura, parcelas, metas, fundos, veículo e configurações. Não há como desfazer.";
 
   it("sem registos por enviar é só o aviso", () => {
     expect(perguntaDeApagarConta(0)).toBe(BASE);

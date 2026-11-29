@@ -30,7 +30,7 @@ export const MSG_SEM_RESPOSTA_APAGAR =
  *  que se perdem (como `perguntaDeSair`). */
 export function perguntaDeApagarConta(registos: number): string {
   const base =
-    "Apagar a conta?\nIsto apaga para sempre todos os seus dados: lançamentos, contas e cartões, pagamentos de fatura, parcelas, metas, fundos, TVDE, veículo e configurações. Não há como desfazer.";
+    "Apagar a conta?\nIsto apaga para sempre todos os seus dados: lançamentos, contas e cartões, pagamentos de fatura, parcelas, metas, fundos, veículo e configurações. Não há como desfazer.";
   if (registos === 0) return base;
   const frase =
     registos === 1
