@@ -82,7 +82,7 @@ export default function ResultadoDoMes({
       />
       <NotaDoQuadro sobreDestaque>Não é o saldo das contas</NotaDoQuadro>
 
-      <View style={{ paddingTop: espaco.margem }}>
+      <View style={{ paddingTop: espaco.bloco }}>
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
@@ -103,7 +103,7 @@ export default function ResultadoDoMes({
             </>
           )}
         </View>
-        <View style={{ flexDirection: "row", gap: espaco.bloco, marginTop: espaco.bloco }}>
+        <View style={{ flexDirection: "row", gap: espaco.bloco, marginTop: espaco.medio }}>
           {totalDe("Receitas", receitas, tema.sobreDegrade, aoAbrirReceitas, false)}
           {totalDe("Despesas", despesas, esbatido, aoAbrirDespesas, true)}
         </View>

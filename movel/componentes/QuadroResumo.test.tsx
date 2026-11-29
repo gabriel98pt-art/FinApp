@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useThemeStore } from "@partilhado/stores/themeStore";
-import { claro } from "../tema";
+import { claro, letra } from "../tema";
 import { VALOR_DISCRETO } from "./KpiCard";
 import { Kpis, NotaDoQuadro, ValorGrande } from "./QuadroResumo";
 
@@ -25,6 +25,15 @@ describe("ValorGrande", () => {
     for (const parte of ["€", "2.291", ",20"]) {
       expect(screen.getByText(parte)).toHaveProp("maxFontSizeMultiplier", 1.2);
     }
+  });
+
+  it("tamanhos da escala: inteiro a 34, símbolo e centavos a 19, nome a 22", async () => {
+    await render(<ValorGrande texto="€ 2.291,20" />);
+    expect(screen.getByText("2.291")).toHaveStyle({ fontSize: letra.pagina });
+    expect(screen.getByText("€")).toHaveStyle({ fontSize: letra.cabecalho });
+    expect(screen.getByText(",20")).toHaveStyle({ fontSize: letra.cabecalho });
+    await render(<ValorGrande texto="Alimentação" />);
+    expect(screen.getByText("Alimentação")).toHaveStyle({ fontSize: letra.destaque });
   });
 
   it("um valor que não é número mostra-se inteiro", async () => {

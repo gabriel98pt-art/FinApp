@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
-import { Text, View, useWindowDimensions } from "react-native";
+import { Text, View } from "react-native";
 import { ChevronDown, ChevronUp } from "lucide-react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -14,12 +14,9 @@ import Toque from "./Toque";
 import Texto from "./Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
 
-// Os tamanhos do número grande são os de `QuadroResumo.module.css` (fora da escala de 6 de
-// propósito): símbolo e centavos a 26, a parte inteira a 48 e, em ecrãs estreitos, a 12% da
-// largura (mínimo 36).
-const SIMBOLO = 26;
-const INTEIRO_MAXIMO = 48;
-const INTEIRO_MINIMO = 36;
+// O número grande a `letra.pagina` (34, o Large Title da Apple, como Wallet e Bolsa), um tamanho só:
+// cabe no iPhone SE até «−€ 12.345,67» com o teto de letra grande. Símbolo e centavos a
+// `letra.cabecalho` (19, proporção ~0,55).
 
 /** A moldura do quadro de resumo (porte de `src/components/QuadroResumo.tsx`): um cartão de
  *  vidro com o rótulo e, por baixo, o que vier (`ValorGrande`, `NotaDoQuadro`...). Com `destaque`
@@ -104,8 +101,6 @@ export function ValorGrande({
   sobreDestaque?: boolean;
 }) {
   const tema = useTema();
-  const { width } = useWindowDimensions();
-  const inteiro = Math.min(INTEIRO_MAXIMO, Math.max(INTEIRO_MINIMO, Math.round(width * 0.12)));
   const corFinal = sobreDestaque ? tema.sobreDegrade : (cor ?? tema.texto);
   const p = partirValor(texto);
 
@@ -117,9 +112,9 @@ export function ValorGrande({
         accessibilityRole="image"
         accessibilityLabel={adaptarAoIdioma("Valor oculto")}
         style={{
-          marginTop: espaco.rotulo,
+          marginTop: espaco.pequeno,
           color: corFinal,
-          fontSize: inteiro,
+          fontSize: letra.pagina,
           fontWeight: peso.medio,
         }}
       >
@@ -132,7 +127,7 @@ export function ValorGrande({
       accessible
       accessibilityRole="image"
       accessibilityLabel={texto}
-      style={{ flexDirection: "row", alignItems: "baseline", marginTop: espaco.rotulo }}
+      style={{ flexDirection: "row", alignItems: "baseline", marginTop: espaco.pequeno }}
     >
       {p ? (
         <>
@@ -141,7 +136,7 @@ export function ValorGrande({
               maxFontSizeMultiplier={ESCALA_MAXIMA_NUMERO}
               style={{
                 color: corFinal,
-                fontSize: SIMBOLO,
+                fontSize: letra.cabecalho,
                 fontWeight: peso.medio,
                 marginRight: espaco.fino,
                 ...numeros,
@@ -154,9 +149,9 @@ export function ValorGrande({
             maxFontSizeMultiplier={ESCALA_MAXIMA_NUMERO}
             style={{
               color: corFinal,
-              fontSize: inteiro,
+              fontSize: letra.pagina,
               fontWeight: peso.medio,
-              letterSpacing: -0.04 * inteiro,
+              letterSpacing: -0.04 * letra.pagina,
               ...numeros,
             }}
           >
@@ -168,7 +163,7 @@ export function ValorGrande({
               style={{
                 color: corFinal,
                 opacity: 0.7,
-                fontSize: SIMBOLO,
+                fontSize: letra.cabecalho,
                 fontWeight: peso.medio,
                 ...numeros,
               }}
@@ -177,7 +172,7 @@ export function ValorGrande({
             </Text>
           )}
           {p.sufixo !== "" && (
-            <Text style={{ color: corFinal, fontSize: SIMBOLO, fontWeight: peso.medio }}>
+            <Text style={{ color: corFinal, fontSize: letra.cabecalho, fontWeight: peso.medio }}>
               {p.sufixo}
             </Text>
           )}
@@ -190,7 +185,7 @@ export function ValorGrande({
           style={{
             flexShrink: 1,
             color: corFinal,
-            fontSize: letra.valorTexto,
+            fontSize: letra.destaque,
             fontWeight: peso.medio,
           }}
         >
@@ -213,7 +208,7 @@ export function NotaDoQuadro({
   return (
     <Text
       style={{
-        marginTop: espaco.medio,
+        marginTop: espaco.pequeno,
         color: sobreDestaque ? tema.sobreDegrade : tema.textoSuave,
         fontSize: letra.rotulo,
       }}
@@ -252,8 +247,8 @@ export function Kpis({
     return (
       <QuadroResumo rotulo={destaque.rotulo}>
         <EsqueletoRegiao rotulo={destaque.rotulo}>
-          <View style={{ marginTop: espaco.rotulo }}>
-            <EsqueletoBloco largura="55%" altura={INTEIRO_MAXIMO} />
+          <View style={{ marginTop: espaco.pequeno }}>
+            <EsqueletoBloco largura="55%" altura={letra.pagina} />
           </View>
           {outros.length > 0 && (
             <View style={{ marginTop: espaco.margem }}>

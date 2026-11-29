@@ -34,10 +34,6 @@ const EXCECOES_DE_COR: Record<string, { texto: string; porque: string }> = {
 
 /** `fontSize` fora de `letra.*` aceites, por ficheiro (o valor escrito, sem espaços), com o porquê. */
 const EXCECOES_DE_LETRA: Record<string, { valores: string[]; porque: string }> = {
-  "componentes/QuadroResumo.tsx": {
-    valores: ["inteiro", "SIMBOLO"],
-    porque: "o número grande do quadro acompanha a largura (e tem teto na letra do sistema)",
-  },
   "componentes/Avatar.tsx": {
     valores: ["Math.round(tamanho*0.4)"],
     porque: "as iniciais dentro de um círculo acompanham o tamanho do círculo",

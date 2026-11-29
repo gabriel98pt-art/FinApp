@@ -175,8 +175,8 @@ export const letra = {
    *  os dois tamanhos que o CSS usa fora da escala de 6. */
   pagina: 34,
   numero: 40,
-  /** O valor que não é número no quadro de resumo (o nome de uma categoria): `clamp(26px, 8vw, 34px)`
-   *  do CSS, aqui um tamanho só. */
+  /** O saldo de uma meta em Planear (o quadro de resumo usa `destaque` para um nome e `pagina`
+   *  para o número). */
   valorTexto: 30,
 } as const;
 
