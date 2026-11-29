@@ -534,7 +534,7 @@ export default function EcraCartoes({
         />
       ) : (
         <>
-          <View style={{ gap: espaco.bloco }}>
+          <View style={{ gap: espaco.medio }}>
             <CabecalhoSecao
               titulo={`Cartões e contas${escondidas ? ` · ${linhas.length} escondidos` : ""}`}
             >

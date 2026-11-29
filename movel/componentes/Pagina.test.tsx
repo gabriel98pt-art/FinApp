@@ -67,12 +67,20 @@ describe("Pagina", () => {
     expect(screen.getByText("Conteúdo")).toBeTruthy();
   });
 
-  it("com o título escondido, a ação desce o espaço entre secções, como o primeiro bloco das outras abas", async () => {
+  it("com o título escondido, a ação fica logo no topo, sem margem extra", async () => {
     await render(<Pagina titulo="Análise" acao={<Text>Seletor</Text>} />);
-    // Sobe da ação até à primeira vista com margem de cima.
     let no = screen.getByText("Seletor").parent;
     while (no && no.props.style?.marginTop === undefined) no = no.parent;
-    expect(no?.props.style).toEqual({ marginTop: espaco.secao });
+    expect(no).toBeNull();
+  });
+
+  it("sem ação nem título à vista, o título escondido não ocupa vaga na coluna", async () => {
+    await render(<Pagina titulo="Início" testID="p" />);
+    // É filho direto da coluna (absoluto), sem embrulho que pague o espaço entre secções.
+    expect(screen.getByRole("header").parent?.parent?.props.testID).toBe("p");
+    expect(screen.getByTestId("p").props.contentContainerStyle[0]).toMatchObject({
+      paddingTop: espaco.bloco,
+    });
   });
 
   it("por omissão o título fica escondido à vista mas deixado ao leitor de ecrã", async () => {
@@ -86,7 +94,7 @@ describe("Pagina", () => {
     await render(<Pagina titulo="Receitas" tituloVisivel testID="p" />);
     expect(screen.getByRole("header")).toHaveStyle({ fontSize: 34, fontWeight: "700" });
     const rolagem = screen.getByTestId("p");
-    expect(rolagem.props.contentContainerStyle[0]).toMatchObject({ padding: 16, gap: 24 });
+    expect(rolagem.props.contentContainerStyle[0]).toMatchObject({ padding: 16, gap: 16 });
   });
 
   it("o título tem o teto de escala do cromo (senão parte-se a meio da palavra com a letra no máximo)", async () => {

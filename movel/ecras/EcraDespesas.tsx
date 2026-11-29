@@ -238,7 +238,7 @@ export default function EcraDespesas({
       <Segmentado rotulo="Despesas" opcoes={ABAS} valor={aba} aoMudar={setAba} />
 
       {aba === "correntes" && (
-        <View style={{ gap: espaco.bloco }}>
+        <View style={{ gap: espaco.medio }}>
           <CabecalhoSecao titulo="Movimentos">
             <AlternadorVisao valor={visao} aoMudar={setVisao} />
             <SeletorOrdem valor={ordem} aoMudar={setOrdem} />
@@ -291,7 +291,7 @@ export default function EcraDespesas({
       )}
 
       {aba === "fixas" && (
-        <View style={{ gap: espaco.bloco }}>
+        <View style={{ gap: espaco.medio }}>
           <CabecalhoSecao titulo="Despesas fixas">
             <Botao
               variante="secundario"

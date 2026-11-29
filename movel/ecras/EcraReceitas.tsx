@@ -79,7 +79,7 @@ export default function EcraReceitas({ recuo = 0 }: { recuo?: number }) {
         ]}
       />
 
-      <View style={{ gap: espaco.bloco }}>
+      <View style={{ gap: espaco.medio }}>
         <CabecalhoSecao titulo="Movimentos">
           <AlternadorVisao valor={visao} aoMudar={setVisao} />
           <SeletorOrdem valor={ordem} aoMudar={setOrdem} />

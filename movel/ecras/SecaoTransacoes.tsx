@@ -354,7 +354,7 @@ export default function SecaoTransacoes({
   const t = detalhe?.transacao;
 
   return (
-    <View style={{ gap: espaco.bloco }}>
+    <View style={{ gap: espaco.medio }}>
       {/* Sem transações não há título: a aba de Cartões já diz «Transações». */}
       {todas.length > 0 && (
         // Título fixo: a contagem mudava com o filtro e lia-se como um número a mais.
