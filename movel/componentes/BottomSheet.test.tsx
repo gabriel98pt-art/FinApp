@@ -30,6 +30,8 @@ const folha = () =>
     preventNativeDismiss: boolean;
     onDismissed: () => void;
     onNativeDismissCancelled: () => void;
+    onDisappear: () => void;
+    screenId: string;
     children: ReactElement;
   };
 
@@ -262,5 +264,63 @@ describe("BottomSheet", () => {
     });
     expect(aoFechar).toHaveBeenCalledTimes(1);
     expect(aoFicarFechada).toHaveBeenCalledTimes(1);
+  });
+
+  // Teste de toques 3: escolher o Cartão e tocar em Registar logo a seguir pedia «Descartar
+  // alterações?» (o toque chegava à folha principal como toque fora dela) e a folha ficava presa.
+  describe("folha com uma folha filha (Seletor dentro do Registo rápido)", () => {
+    const arvore = (filhaAberta: boolean, aoFechar = jest.fn()) => (
+      <BottomSheet aberta aoFechar={aoFechar} titulo="Mae" temAlteracoes tamanho="grande">
+        <Text>Valor 12,50</Text>
+        <BottomSheet aberta={filhaAberta} aoFechar={() => {}} titulo="Cartão">
+          <Text>Visa</Text>
+        </BottomSheet>
+      </BottomSheet>
+    );
+
+    it("enquanto a filha está no ecrã (mesmo a sair), um fecho barrado da mãe não pergunta", async () => {
+      const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+      const { rerender } = await render(arvore(true));
+      // A filha fecha (escolheu o cartão) mas ainda está a animar a saída.
+      await rerender(arvore(false));
+      folha().onNativeDismissCancelled();
+      expect(alerta).not.toHaveBeenCalled();
+      // A filha acabou de sair: a mãe volta a perguntar.
+      await act(async () => pilha().onFinishTransitioning());
+      folha().onNativeDismissCancelled();
+      expect(alerta).toHaveBeenCalledTimes(1);
+      alerta.mockRestore();
+    });
+
+    it("tirada à força pelo sistema com alterações, volta a apresentar-se com os dados", async () => {
+      const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+      const aoFechar = jest.fn();
+      await render(
+        <BottomSheet aberta aoFechar={aoFechar} titulo="T" temAlteracoes>
+          <Text>Valor 12,50</Text>
+        </BottomSheet>,
+      );
+      const antes = folha().screenId;
+      await act(async () => {
+        folha().onNativeDismissCancelled();
+        folha().onDisappear();
+      });
+      // «Continuar a editar» não faz nada: a folha já está de novo no ecrã, com o mesmo conteúdo.
+      expect(folha().screenId).not.toBe(antes);
+      expect(screen.getByText("Valor 12,50")).toBeTruthy();
+      expect(aoFechar).not.toHaveBeenCalled();
+      alerta.mockRestore();
+    });
+
+    it("tapada por outra coisa (sem fecho barrado) não se reapresenta", async () => {
+      await render(
+        <BottomSheet aberta aoFechar={() => {}} titulo="T" temAlteracoes>
+          <Text>x</Text>
+        </BottomSheet>,
+      );
+      const antes = folha().screenId;
+      await act(async () => folha().onDisappear());
+      expect(folha().screenId).toBe(antes);
+    });
   });
 });

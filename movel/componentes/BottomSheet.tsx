@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Alert, Pressable, ScrollView, View } from "react-native";
 import { Screen, ScreenStack, ScreenStackItem } from "react-native-screens";
 import { ArrowLeft } from "lucide-react-native";
@@ -11,6 +20,13 @@ import Texto from "./Texto";
  *  passado este tempo. A saída do iOS dura menos de meio segundo; sem esta rede, um aviso perdido
  *  deixava a folha «aberta» para sempre e o link do registo recusado («Já há uma folha aberta»). */
 export const TEMPO_MAXIMO_DA_SAIDA_MS = 1500;
+
+/** Janela entre o aviso de fecho barrado e o de desaparecer que, juntos, dizem que o sistema tirou
+ *  a folha do ecrã apesar de `temAlteracoes` (ver `aoDesaparecer`). */
+const JANELA_FECHO_FORCADO_MS = 500;
+
+/** Cada folha diz às folhas abertas dentro dela (um `Seletor` no Registo rápido) onde contar-se. */
+const ContextoFolhaMae = createContext<((mais: number) => void) | null>(null);
 
 /** Folha inferior (porte de `src/components/BottomSheet.tsx`) sobre a folha NATIVA do iOS:
  *  `formSheet` do react-native-screens. O arrasto para fechar, a mola, o véu, o pegador, o
@@ -71,6 +87,30 @@ export default function BottomSheet({
   // ainda está no ecrã) e deixa de contar se o componente desaparecer com ela aberta.
   useEffect(() => (montada ? registarFolhaAberta() : undefined), [montada]);
 
+  // Folhas filhas no ecrã agora, incluindo a saída animada. Um toque logo a seguir a escolher num
+  // `Seletor` (a folha dele ainda a sair) chegava a esta como toque fora dela e pedia
+  // «Descartar alterações?» sem a pessoa ter tentado fechar (teste de toques 3).
+  const filhas = useRef(0);
+  const contarFilha = useCallback((mais: number) => {
+    filhas.current += mais;
+  }, []);
+  const contarNaMae = useContext(ContextoFolhaMae);
+  useEffect(() => {
+    if (!montada || !contarNaMae) return undefined;
+    contarNaMae(1);
+    return () => contarNaMae(-1);
+  }, [montada, contarNaMae]);
+
+  // Se o sistema tirar a folha com alterações (o fecho barrado não pegou), o pai ainda a julga
+  // aberta: reabri-la com outra chave mantém os dados (vivem em quem a abre) e não deixa o estado
+  // preso, sem folha no ecrã e o «+» a não abrir mais nada.
+  const [apresentacao, setApresentacao] = useState(0);
+  const fechoBarradoEm = useRef(0);
+  const temAlteracoesRef = useRef(temAlteracoes);
+  useEffect(() => {
+    temAlteracoesRef.current = temAlteracoes;
+  }, [temAlteracoes]);
+
   /** A folha já saiu de vez: desmonta a pilha e avisa, uma só vez. */
   const terminar = useCallback(() => {
     if (!montadaRef.current) return;
@@ -81,6 +121,7 @@ export default function BottomSheet({
 
   // Soltar o arrasto com alterações por gravar: a folha volta e pergunta.
   const pedirDescarte = useCallback(() => {
+    if (filhas.current > 0) return;
     Alert.alert(adaptarAoIdioma("Descartar alterações?"), undefined, [
       { text: adaptarAoIdioma("Continuar a editar"), style: "cancel" },
       { text: adaptarAoIdioma("Descartar"), style: "destructive", onPress: aoFechar },
@@ -158,7 +199,8 @@ export default function BottomSheet({
       <Screen style={{ position: "absolute", width: 0, height: 0 }} />
       {aberta && (
         <ScreenStackItem
-          screenId={idEcra}
+          key={apresentacao}
+          screenId={`${idEcra}-${apresentacao}`}
           headerConfig={{ hidden: true }}
           stackPresentation="formSheet"
           sheetAllowedDetents={tamanho === "grande" ? [0.94] : "fitToContents"}
@@ -166,7 +208,18 @@ export default function BottomSheet({
           sheetCornerRadius={raio.folha}
           sheetExpandsWhenScrolledToEdge={false}
           preventNativeDismiss={temAlteracoes}
-          onNativeDismissCancelled={pedirDescarte}
+          onNativeDismissCancelled={() => {
+            fechoBarradoEm.current = Date.now();
+            pedirDescarte();
+          }}
+          // O iOS avisa «fecho barrado» e logo «desapareceu» quando tira a folha à força; uma
+          // folha tapada (câmara) só desaparece, sem o primeiro aviso, e volta sozinha.
+          onDisappear={() => {
+            const forcado = Date.now() - fechoBarradoEm.current < JANELA_FECHO_FORCADO_MS;
+            if (abertaRef.current && temAlteracoesRef.current && forcado) {
+              setApresentacao((n) => n + 1);
+            }
+          }}
           // Arrastar para fechar: o sistema já fechou; o pai passa a `aberta=false`.
           onDismissed={() => {
             aoFechar();
@@ -199,7 +252,9 @@ export default function BottomSheet({
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
               >
-                {children}
+                <ContextoFolhaMae.Provider value={contarFilha}>
+                  {children}
+                </ContextoFolhaMae.Provider>
               </ScrollView>
             </>
           ) : (
@@ -215,7 +270,11 @@ export default function BottomSheet({
               }}
             >
               {cabecalho}
-              <View>{children}</View>
+              <View>
+                <ContextoFolhaMae.Provider value={contarFilha}>
+                  {children}
+                </ContextoFolhaMae.Provider>
+              </View>
             </View>
           )}
         </ScreenStackItem>
