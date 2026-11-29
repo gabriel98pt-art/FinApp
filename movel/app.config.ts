@@ -54,6 +54,23 @@ export const MANIFESTO_DE_PRIVACIDADE = {
 // no creme. No escuro fica o logótipo sem quadrado.
 export const FUNDO_ARRANQUE = { claro: "#fbf3ea", escuro: "#15100c" };
 
+export const INFO_PLIST_FICHEIROS = {
+  CFBundleDocumentTypes: [
+    {
+      CFBundleTypeName: "Extrato ou carregamentos",
+      CFBundleTypeRole: "Viewer",
+      LSHandlerRank: "Alternate",
+      LSItemContentTypes: [
+        "public.json",
+        "public.comma-separated-values-text",
+        "public.plain-text",
+        "com.adobe.pdf",
+      ],
+    },
+  ],
+  LSSupportsOpeningDocumentsInPlace: false,
+};
+
 export function criarConfig(
   variante: Variante,
   equipaApple: string | undefined,
@@ -91,6 +108,11 @@ export function criarConfig(
       // Só a criptografia do sistema (HTTPS): ITSAppUsesNonExemptEncryption = false no Info.plist.
       config: { usesNonExemptEncryption: false },
       privacyManifests: MANIFESTO_DE_PRIVACIDADE,
+      // Receber ficheiros (Partilhar › FinApp, app Ficheiros): o iOS dá à app uma CÓPIA em
+      // `Documents/Inbox/` e abre-a por URL (ver `navegacao/ficheiroRecebido.ts`). Só tipos de
+      // documento, sem extensão de partilha nem permissões; "Alternate" para a FinApp nunca ser a
+      // app por omissão destes ficheiros. O Android entra depois, com intent-filters.
+      infoPlist: INFO_PLIST_FICHEIROS,
       // A equipa de assinatura nunca vai para o repositório.
       ...(equipaApple ? { appleTeamId: equipaApple } : {}),
     },

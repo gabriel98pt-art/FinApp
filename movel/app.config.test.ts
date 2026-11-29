@@ -70,8 +70,25 @@ describe("app.config", () => {
         "expo-splash-screen",
         "expo-image-picker",
       ]);
-      // Nenhuma chave de permissão escrita à mão: a única é a da galeria, do plugin da foto.
-      expect(c.ios).not.toHaveProperty("infoPlist");
+      // Nenhuma chave de permissão escrita à mão (a única é a da galeria, do plugin da foto): o
+      // Info.plist só leva os tipos de documento que a FinApp recebe (Partilhar › FinApp).
+      expect(c.ios?.infoPlist).toEqual({
+        CFBundleDocumentTypes: [
+          {
+            CFBundleTypeName: "Extrato ou carregamentos",
+            CFBundleTypeRole: "Viewer",
+            LSHandlerRank: "Alternate",
+            LSItemContentTypes: [
+              "public.json",
+              "public.comma-separated-values-text",
+              "public.plain-text",
+              "com.adobe.pdf",
+            ],
+          },
+        ],
+        LSSupportsOpeningDocumentsInPlace: false,
+      });
+      expect(Object.keys(c.ios?.infoPlist ?? {}).filter((k) => k.startsWith("NS"))).toEqual([]);
       expect(c.android).not.toHaveProperty("permissions");
     }
   });

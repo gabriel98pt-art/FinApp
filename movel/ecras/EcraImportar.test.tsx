@@ -18,6 +18,7 @@ import {
 } from "@partilhado/testes/casosImportacao";
 import { CASOS_PDF } from "@partilhado/testes/casosPdf";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
+import { useFicheiroRecebidoStore } from "../navegacao/ficheiroRecebido";
 import { ErroLeitorPdf } from "../pdf/erroLeitor";
 import { carregarContaExemplo, fixarRelogio } from "./dadosDeTeste";
 import EcraImportar, { MSG_DOMINIO_COM_ERRO } from "./EcraImportar";
@@ -689,5 +690,96 @@ describe("EcraImportar: o PDF só lê", () => {
     expect(gravarPatch).not.toHaveBeenCalled();
     expect(gravarValor).not.toHaveBeenCalled();
     expect(mockUpdate).not.toHaveBeenCalled();
+  });
+});
+
+describe("EcraImportar: o ficheiro recebido de fora (Partilhar › FinApp)", () => {
+  beforeEach(() => useFicheiroRecebidoStore.setState({ ficheiro: null, recebidoEm: 0 }));
+
+  /** Põe a cópia na Inbox e o ficheiro à espera, como faz `redirecionarLink`. */
+  async function recebe(nome: string, bytes: Uint8Array, tamanho = bytes.length) {
+    const uri = `file:///var/app/Documents/Inbox/${nome}`;
+    mockFicheiros.set(uri, { bytes, tamanho });
+    await act(async () =>
+      useFicheiroRecebidoStore.getState().guardar({ uri, name: nome }, Date.now()),
+    );
+    return uri;
+  }
+  const nadaGravado = () => {
+    expect(gravarPatch).not.toHaveBeenCalled();
+    expect(gravarValor).not.toHaveBeenCalled();
+    expect(mockUpdate).not.toHaveBeenCalled();
+  };
+
+  it("um CSV à espera enche a revisão pelo mesmo caminho do seletor e apaga a cópia", async () => {
+    const uri = await recebe("extrato maio.csv", ascii(CASO_ANALISE.texto));
+    await render(<EcraImportar />);
+    await screen.findByText("3 linhas analisadas");
+    expect(picker).not.toHaveBeenCalled();
+    expect(mockApagados).toEqual([uri]);
+    expect(useFicheiroRecebidoStore.getState().ficheiro).toBeNull();
+    nadaGravado();
+  });
+
+  it("os carregamentos da Meu TVDE (JSON) também", async () => {
+    const json = JSON.stringify({
+      formato: "meu-tvde-carregamentos",
+      versao: 1,
+      exportadoEm: "2026-07-14T10:00:00Z",
+      moeda: "EUR",
+      carregamentos: [
+        { id: "R1", data: "2026-07-10", local: "Posto Exemplo", kwh: 30, custoCentimos: 1200 },
+      ],
+    });
+    await recebe("carregamentos.json", ascii(json));
+    await render(<EcraImportar />);
+    await waitFor(() => expect(linhasDoRascunho()).toHaveLength(1));
+    nadaGravado();
+  });
+
+  it("com a conta ainda a carregar espera, sem aviso, e lê quando ela chega", async () => {
+    useDespesasStore.setState({ carregado: false });
+    await recebe("extrato.csv", ascii(CASO_ANALISE.texto));
+    await render(<EcraImportar />);
+    expect(linhasDoRascunho()).toBeNull();
+    expect(mostrarToast).not.toHaveBeenCalled();
+    await act(async () => useDespesasStore.setState({ carregado: true }));
+    await screen.findByText("3 linhas analisadas");
+  });
+
+  it("com rascunho pergunta: Cancelar não lhe toca e apaga a cópia; Substituir lê", async () => {
+    escolhe("extrato.csv", ascii(CASO_ANALISE.texto));
+    await render(<EcraImportar />);
+    await escolherFicheiro();
+    await screen.findByText("3 linhas analisadas");
+    const antes = linhasDoRascunho();
+    mockApagados.length = 0;
+
+    confirmar.mockResolvedValueOnce(false);
+    const uri = await recebe("outro.csv", ascii(extratoComLinhas(1)));
+    await waitFor(() => expect(mockApagados).toEqual([uri]));
+    expect(confirmar).toHaveBeenCalledWith(
+      "Substituir o rascunho da importação pelo ficheiro recebido?",
+      { verbo: "Substituir" },
+    );
+    expect(linhasDoRascunho()).toBe(antes);
+    expect(mockLeituras).not.toContain(uri);
+
+    confirmar.mockResolvedValueOnce(true);
+    await recebe("outro.csv", ascii(extratoComLinhas(1)));
+    await screen.findByText("1 linha analisada");
+    nadaGravado();
+  });
+
+  it("um JSON acima de 2 MB só avisa: nada lido, nada gravado, cópia apagada", async () => {
+    const uri = await recebe("grande.json", ascii("{}"), 2 * 1024 * 1024 + 1);
+    await render(<EcraImportar />);
+    await waitFor(() =>
+      expect(mostrarToast).toHaveBeenCalledWith("O ficheiro é grande demais (máximo 2 MB)."),
+    );
+    expect(linhasDoRascunho()).toBeNull();
+    expect(mockLeituras).toEqual([]);
+    expect(mockApagados).toEqual([uri]);
+    nadaGravado();
   });
 });

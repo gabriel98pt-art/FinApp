@@ -6,6 +6,7 @@ import FundoMesh from "../../componentes/FundoMesh";
 import { FolhasDaConta } from "../../componentes/BotaoPerfil";
 import EsqueletoArranque from "../../componentes/EsqueletoArranque";
 import TopoApp from "../../componentes/TopoApp";
+import { useFicheiroRecebidoStore } from "../../navegacao/ficheiroRecebido";
 import { irPara } from "../../navegacao/irPara";
 import { rotaDeArranque } from "../../sessao/modoDemo";
 import { useContaPronta } from "../../sessao/syncEstado";
@@ -39,8 +40,10 @@ export default function LayoutConta() {
   const pronta = useContaPronta();
   const dentro = pronta && status !== "deslogado";
   // Modo demo com `-finappRota` (ver `sessao/modoDemo.ts`): abre esse ecrã quando a conta aparece.
+  // Um ficheiro recebido antes do login (ver `navegacao/ficheiroRecebido.ts`) abre o Importar.
   useEffect(() => {
-    const rota = dentro ? rotaDeArranque() : null;
+    if (!dentro) return;
+    const rota = useFicheiroRecebidoStore.getState().ficheiro ? "importar" : rotaDeArranque();
     if (rota) irPara(rota);
   }, [dentro]);
   if (!pronta) return <EsqueletoArranque />;

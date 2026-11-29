@@ -1,11 +1,40 @@
 import { redirecionarLink } from "./redirecionarLink";
 import { usePedidoRegistoStore } from "./pedidoRegisto";
+import { useFicheiroRecebidoStore } from "./ficheiroRecebido";
+
+jest.mock("expo-file-system", () => ({
+  Paths: { document: { uri: "file:///var/app/Documents/" } },
+  File: class {
+    delete() {}
+  },
+}));
 import * as modoDemo from "../sessao/modoDemo";
 
-beforeEach(() => usePedidoRegistoStore.setState({ pedido: null, recebidoEm: 0 }));
+beforeEach(() => {
+  usePedidoRegistoStore.setState({ pedido: null, recebidoEm: 0 });
+  useFicheiroRecebidoStore.setState({ ficheiro: null, recebidoEm: 0 });
+});
+const recebido = () => useFicheiroRecebidoStore.getState().ficheiro;
 const pendente = () => usePedidoRegistoStore.getState().pedido;
 
 describe("redirecionarLink (o que o expo-router chama com cada URL)", () => {
+  it("ficheiro na Inbox: guarda-o e vai ao Importar, a frio e a quente", () => {
+    const path = "file:///var/app/Documents/Inbox/extrato%20maio.csv";
+    for (const initial of [true, false]) {
+      useFicheiroRecebidoStore.setState({ ficheiro: null });
+      expect(redirecionarLink({ path, initial })).toBe("/importar");
+      expect(recebido()).toEqual({ uri: path, name: "extrato maio.csv" });
+    }
+    expect(pendente()).toBeNull();
+  });
+
+  it("file:// fora da Inbox: nunca segue para o router (raiz a frio, nada a quente)", () => {
+    const path = "file:///var/app/Documents/outro.json";
+    expect(redirecionarLink({ path, initial: true })).toBe("/");
+    expect(redirecionarLink({ path, initial: false })).toBeNull();
+    expect(recebido()).toBeNull();
+  });
+
   it("link do registo: guarda o pedido; com a app aberta não navega, no arranque vai à raiz", () => {
     expect(
       redirecionarLink({ path: "finapp://registo/despesa?valor=3", initial: false }),

@@ -480,6 +480,18 @@ Só na nativa. O formato do ficheiro está em `docs/formato-carregamentos-meu-tv
 - **Pendentes:** as linhas da Meu TVDE desmarcadas não se guardam para rever (voltam ao reimportar o ficheiro; guardadas perdiam os kWh).
 - **Testes:** `carregamentosTvde.test.ts`, `lerFicheiro.test.ts`, `EcraImportarEscrita.test.tsx` («carregamentos da Meu TVDE»: a chave `tvde_`, reimportar, duplicado e o id ausente de toda a árvore e dos avisos), `EcraVeiculo.test.tsx` (o id ausente das listas) e `pendentesImportacao.test.ts`.
 
+## Receber ficheiros: Partilhar › FinApp (29/11/2026)
+
+A FinApp aparece na folha de partilha do iOS e na app Ficheiros para JSON, CSV, texto e PDF; o ficheiro abre direto no Importar, só para revisão (gravar continua a pedir a folha de confirmação).
+
+- **Como chega:** `app.config.ts` põe no Info.plist só `CFBundleDocumentTypes` (JSON, CSV, texto simples, PDF; papel Viewer; `LSHandlerRank` Alternate, para nunca ser a app por omissão) e `LSSupportsOpeningDocumentsInPlace` falso. O iOS faz uma CÓPIA em `Documents/Inbox/` da app e abre-a com um `file://` (provado no simulador: chega a `redirecionarLink` como `file:///…/Documents/Inbox/nome%20com%20espaços.csv`). Sem permissões novas. O Android entra depois, com intent-filters. Mudar isto pede prebuild.
+- **`navegacao/ficheiroRecebido.ts`:** `lerFicheiroRecebido` só aceita um `file://` dentro da `Inbox` da própria app (sem `..`, `/private` à frente tolerado). A store guarda o ficheiro em memória por 10 min; um novo substitui o anterior e o substituído, o caducado e o descartado são apagados do disco. Sair ou trocar de conta descarta-o (`sessao/contaAtiva.ts`).
+- **`redirecionarLink`:** um `file://` válido fica à espera e vai a `/importar`; inválido nunca segue para o router. Sem sessão vai ao login e o `(conta)/_layout` abre o Importar ao entrar.
+- **`EcraImportar`:** lê o ficheiro quando os 7 domínios estão carregados e não há leitura nem envio em curso, pela mesma `lerEscolhido` do seletor (mesmos limites: 2 MB JSON e texto, 10 MB PDF; a cópia apaga-se no fim). Com rascunho pergunta antes de o substituir; Cancelar mantém-no e apaga a cópia. Nunca regista nome, caminho nem conteúdo.
+- **De fora:** extensão de partilha (pediria App Group e um alvo nativo novo) e colar um ficheiro copiado (não há leitura de ficheiros da área de transferência sem código nativo; texto cola-se no campo Colar extrato).
+- **Prova no simulador sem toques:** `xcrun simctl openurl <sim> "file:///caminho/no/mac/extrato%20exemplo.csv"` abre a FinApp Dev com a cópia na Inbox, sem pedir confirmação.
+- **Testes:** `ficheiroRecebido.test.ts`, `redirecionarLink.test.ts`, `contaLayout.test.tsx`, `trocaDeConta.test.tsx`, `EcraImportar.test.tsx` («o ficheiro recebido de fora») e `app.config.test.ts`.
+
 ## Análise só leitura (P7a)
 
 Primeira sub-fase da P7. A aba Análise deixa de ser «Em breve»: `app/(abas)/analise.tsx` mostra `ecras/EcraAnalise.tsx`, o porte de `pages/Analise.tsx`, para o mês do cabeçalho (`analise` já estava em `ROTAS_COM_MES`). NADA grava (um teste prova que `gravarPatch`, `gravarValor`, `update` e `set` não são chamados).

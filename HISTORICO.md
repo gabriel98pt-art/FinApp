@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 29/11/2026 (App nativa: abrir ficheiros na FinApp)
+
+- A FinApp passa a aparecer em Partilhar (e na app Ficheiros) para ficheiros JSON, CSV, texto e PDF. O ficheiro abre direto no Importar, já analisado, e nada se grava sem a confirmação de sempre.
+- Se já houver uma importação a meio, a app pergunta antes de a substituir. Sem sessão, entra-se primeiro e o ficheiro abre depois (até 10 minutos). A cópia que o iPhone dá à app é apagada depois de lida.
+- Precisa de uma build nova da app (não vai por atualização automática).
+
 ## 29/11/2026 (App nativa: textos da importação)
 
 - Na confirmação da importação, com Guardar para rever os desmarcados aparecem como guardados para rever (já não como de fora), e no fim a frase ficou inteira: A lista limpa-se sozinha daqui a uns minutos, com o botão Limpar agora.

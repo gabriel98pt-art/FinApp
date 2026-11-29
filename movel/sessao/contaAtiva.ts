@@ -3,6 +3,7 @@
 // parcial) e B os veria até a sua própria sincronização chegar.
 import { CHAVE_IDIOMA } from "../idioma/idioma";
 import { mmkvAuth } from "../armazenamento/adaptadorMmkv";
+import { useFicheiroRecebidoStore } from "../navegacao/ficheiroRecebido";
 import { usePedidoRegistoStore } from "../navegacao/pedidoRegisto";
 import {
   esvaziarArmazemMantendo,
@@ -30,6 +31,12 @@ export function reiniciarMemoriaDeContas(): void {
   ultimaConta = null;
 }
 
+/** O link do registo e o ficheiro recebido (que se apaga) não atravessam a troca de conta. */
+function descartarPedidos(): void {
+  usePedidoRegistoStore.getState().descartar();
+  useFicheiroRecebidoStore.getState().descartar();
+}
+
 export function contaGuardada(): string | null {
   return storageDosEspelhos.getItem(CHAVE);
 }
@@ -37,7 +44,7 @@ export function contaGuardada(): string | null {
 /** Antes de sincronizar `uid`: se os espelhos são de outra conta (ou de ninguém conhecido),
  *  apaga-os. Devolve se apagou. */
 export function prepararConta(uid: string): boolean {
-  if (ultimaConta !== null && ultimaConta !== uid) usePedidoRegistoStore.getState().descartar();
+  if (ultimaConta !== null && ultimaConta !== uid) descartarPedidos();
   ultimaConta = uid;
   if (contaGuardada() === uid) return false;
   limparTudoDaConta();
@@ -50,7 +57,7 @@ export function prepararConta(uid: string): boolean {
 export function esquecerConta(): void {
   // Sair de uma conta com sessão leva consigo o pedido de link que esperava. (Sem sessão desde o
   // arranque não há nada a esquecer e o pedido do link, a frio, espera pelo login.)
-  if (ultimaConta !== null) usePedidoRegistoStore.getState().descartar();
+  if (ultimaConta !== null) descartarPedidos();
   limparTudoDaConta();
   // Também a sessão do Firebase (garante que nada dela fica no armazém depois do `signOut`).
   mmkvAuth.clearAll();

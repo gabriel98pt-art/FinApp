@@ -63,7 +63,8 @@ import {
   linhasDosCarregamentos,
   type LinhasTvde,
 } from "../importacao/carregamentosTvde";
-import { lerFicheiroEscolhido } from "../importacao/lerFicheiro";
+import { lerFicheiroEscolhido, type FicheiroEscolhido } from "../importacao/lerFicheiro";
+import { apagarCopia, useFicheiroRecebidoStore } from "../navegacao/ficheiroRecebido";
 import {
   desmarcadosParaGuardar,
   pendentesDe,
@@ -122,6 +123,9 @@ const ATRASO_LIMPEZA_MS = 2 * 60 * 1000;
 
 /** O tipo que o sistema diz ou a extensão (só para escolher a frase de erro; a leitura confere
  *  os primeiros bytes). */
+/** Com a importação já pedida, recomeçar o rascunho não a desfaz. */
+const AVISO_JA_ENVIADA = "\nSe a importação já foi enviada, limpar não a desfaz.";
+
 const parecePdf = (a: { name: string; mimeType?: string }) =>
   a.mimeType === "application/pdf" || a.name.toLowerCase().endsWith(".pdf");
 
@@ -156,6 +160,17 @@ export default function EcraImportar({
   const pendentes = usePendentesImportacao((s) => pendentesDe(s, uid));
   const historico = useHistorico();
   const [lendo, setLendo] = useState(false);
+  const ficheiroAEspera = useFicheiroRecebidoStore((s) => s.ficheiro !== null);
+  const aReceber = useRef(false);
+  const contaCarregada = [
+    useCfgStore((s) => s.carregado),
+    useReceitasStore((s) => s.carregado),
+    useDespesasStore((s) => s.carregado),
+    useParcelasStore((s) => s.carregado),
+    useVeiculoStore((s) => s.carregado),
+    useTransferenciasStore((s) => s.carregado),
+    useDespesasFixasStore((s) => s.carregado),
+  ].every(Boolean);
   /** A leitura do PDF em curso (`null`: nenhuma). Sem página: ainda a arrancar. */
   const [pdf, setPdf] = useState<Partial<ProgressoPdf> | null>(null);
   const leitor = useLeitorPdf();
@@ -337,12 +352,27 @@ export default function EcraImportar({
     }
   }
 
+  /** Lê um ficheiro (o do seletor ou o recebido de fora) e enche a revisão. Os mesmos limites e a
+   *  mesma deteção para os dois; `lerFicheiroEscolhido` apaga a cópia no fim. Nunca grava. */
+  async function lerEscolhido(escolhido: FicheiroEscolhido) {
+    const ePdf = parecePdf(escolhido);
+    try {
+      const leitura = await lerFicheiroEscolhido(escolhido);
+      if (leitura.tipo === "erro") mostrarToast(leitura.erro);
+      else if (leitura.tipo === "pdf") await lerPdf(leitura.base64);
+      else if (leitura.tipo === "json") analisarTvde(leitura.texto);
+      else analisar(leitura.texto);
+    } catch (e) {
+      falhar("ficheiro", e);
+      mostrarToast(ePdf ? MSG_FALHA_PDF : MSG_FALHA_CSV);
+    }
+  }
+
   async function escolherFicheiro() {
     if (lendo) return;
     // Antes do seletor: sem a conta carregada nada se analisa, e não se lê até 13 MB à toa.
     if (!contaPronta()) return;
     setLendo(true);
-    let ePdf = false;
     try {
       const r = await getDocumentAsync({
         type: [
@@ -356,20 +386,51 @@ export default function EcraImportar({
         multiple: false,
       });
       if (r.canceled || r.assets.length === 0) return;
-      const escolhido = r.assets[0];
-      ePdf = parecePdf(escolhido);
-      const leitura = await lerFicheiroEscolhido(escolhido);
-      if (leitura.tipo === "erro") mostrarToast(leitura.erro);
-      else if (leitura.tipo === "pdf") await lerPdf(leitura.base64);
-      else if (leitura.tipo === "json") analisarTvde(leitura.texto);
-      else analisar(leitura.texto);
+      await lerEscolhido(r.assets[0]);
     } catch (e) {
       falhar("ficheiro", e);
-      mostrarToast(ePdf ? MSG_FALHA_PDF : MSG_FALHA_CSV);
+      mostrarToast(MSG_FALHA_CSV);
     } finally {
       setLendo(false);
     }
   }
+
+  /** O ficheiro que chegou de fora (Partilhar › FinApp). Com um rascunho em curso pergunta antes
+   *  de o substituir; Cancelar deixa o rascunho e apaga a cópia. */
+  async function receberFicheiro() {
+    if (aReceber.current) return;
+    const recebido = useFicheiroRecebidoStore.getState().tomar(Date.now());
+    if (!recebido) return;
+    aReceber.current = true;
+    try {
+      if (useImportacaoStore.getState().linhas !== null) {
+        const aviso = selado ? AVISO_JA_ENVIADA : "";
+        if (
+          !(await confirmarAcao(
+            adaptarAoIdioma(`Substituir o rascunho da importação pelo ficheiro recebido?${aviso}`),
+            { verbo: "Substituir" },
+          ))
+        ) {
+          apagarCopia(recebido);
+          return;
+        }
+        resetar();
+        recomecarRevisao();
+      }
+      setLendo(true);
+      await lerEscolhido(recebido);
+    } finally {
+      setLendo(false);
+      aReceber.current = false;
+    }
+  }
+
+  // Lê o ficheiro recebido só com a conta toda carregada (no arranque a frio chega antes dela) e
+  // sem outra leitura ou envio em curso.
+  useEffect(() => {
+    if (ficheiroAEspera && contaCarregada && ativo && !lendo && !enviando) void receberFicheiro();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- receberFicheiro lê o estado de agora
+  }, [ficheiroAEspera, contaCarregada, ativo, lendo, enviando]);
 
   function analisarTexto() {
     if (texto.length > LIMITES_IMPORTACAO.bytesTexto) {
@@ -405,7 +466,7 @@ export default function EcraImportar({
 
   async function limpar() {
     // Com a importação já pedida, limpar o rascunho não a desfaz.
-    const aviso = selado ? "\nSe a importação já foi enviada, limpar não a desfaz." : "";
+    const aviso = selado ? AVISO_JA_ENVIADA : "";
     if (
       !(await confirmarAcao(
         adaptarAoIdioma(`Limpar o rascunho da importação e recomeçar?${aviso}`),

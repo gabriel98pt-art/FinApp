@@ -4,6 +4,7 @@ import { render, screen } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { router as mockRouter } from "expo-router";
 import { useAuthStore } from "@partilhado/stores/authStore";
+import { useFicheiroRecebidoStore } from "./ficheiroRecebido";
 import LayoutConta, { unstable_settings } from "../app/(conta)/_layout";
 
 const mockEcras: Record<string, { options?: Record<string, unknown> }> = {};
@@ -21,7 +22,7 @@ jest.mock("expo-router", () => {
       mockRedirect(p);
       return null;
     },
-    router: { canGoBack: jest.fn(), back: jest.fn(), replace: jest.fn() },
+    router: { canGoBack: jest.fn(), back: jest.fn(), replace: jest.fn(), navigate: jest.fn() },
   };
 });
 jest.mock("../sessao/syncEstado", () => ({ useContaPronta: () => mockPronta }));
@@ -40,6 +41,21 @@ beforeEach(() => {
 });
 
 describe("layout da conta", () => {
+  it("um ficheiro recebido antes do login abre o Importar ao entrar", async () => {
+    useFicheiroRecebidoStore.setState({
+      ficheiro: { uri: "file:///docs/Inbox/a.csv", name: "a.csv" },
+      recebidoEm: Date.now(),
+    });
+    await render(<LayoutConta />);
+    expect(mockRouter.navigate).toHaveBeenCalledWith("/importar");
+    useFicheiroRecebidoStore.setState({ ficheiro: null });
+  });
+
+  it("sem ficheiro à espera fica onde está", async () => {
+    await render(<LayoutConta />);
+    expect(mockRouter.navigate).not.toHaveBeenCalled();
+  });
+
   it("a caixa anima de lado, tem gesto e arranca a frio nas abas", async () => {
     await render(<LayoutConta />);
     const opcoes = mockEcras.caixa.options;

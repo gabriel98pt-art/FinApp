@@ -8,6 +8,7 @@ import { useImportacaoStore } from "@partilhado/stores/importacaoStore";
 import { useDespesasStore, useReceitasStore } from "@partilhado/stores/lancamentosStore";
 import { flushPersistencia, storageDosEspelhos } from "../substitutos/persistenciaAdiada.native";
 import { CHAVES_DA_CONTA, limparEspelhos } from "./espelhos";
+import { useFicheiroRecebidoStore } from "../navegacao/ficheiroRecebido";
 import { usePedidoRegistoStore } from "../navegacao/pedidoRegisto";
 import { contaGuardada, reiniciarMemoriaDeContas } from "./contaAtiva";
 import { useSyncEstadoStore } from "./syncEstado";
@@ -219,6 +220,36 @@ describe("troca de conta", () => {
       await chegaLink();
       await entrarComo("A");
       expect(pendente()).not.toBeNull();
+    });
+  });
+
+  describe("ficheiro recebido de fora (Partilhar › FinApp)", () => {
+    const chegaFicheiro = () =>
+      act(async () =>
+        useFicheiroRecebidoStore
+          .getState()
+          .guardar({ uri: "file:///docs/Inbox/a.csv", name: "a.csv" }, Date.now()),
+      );
+    const espera = () => useFicheiroRecebidoStore.getState().ficheiro;
+    beforeEach(() => useFicheiroRecebidoStore.setState({ ficheiro: null, recebidoEm: 0 }));
+
+    it("não atravessa a troca de conta nem a saída", async () => {
+      await renderHook(() => useSessaoConta());
+      await entrarComo("A");
+      await chegaFicheiro();
+      await sairDaConta();
+      expect(espera()).toBeNull();
+      await chegaFicheiro();
+      await entrarComo("B");
+      expect(espera()).toBeNull();
+    });
+
+    it("arranque a frio sem sessão: espera pelo login", async () => {
+      await renderHook(() => useSessaoConta());
+      await chegaFicheiro();
+      await sairDaConta();
+      await entrarComo("A");
+      expect(espera()).not.toBeNull();
     });
   });
 });
