@@ -1,6 +1,6 @@
 # Ficha da App Store (rascunho)
 
-> **RASCUNHO, NÃO ENVIADO.** Textos propostos para o App Store Connect. Nada aqui foi submetido. Marcadores: `<por publicar>`, `<por decidir>`. Os limites de caracteres são conhecimento geral da Apple, [G]: confirmar no formulário.
+> **29/11/2026: rótulos de privacidade PUBLICADOS no App Store Connect; texto promocional, descrição, palavras-chave, URL de suporte e nota de revisão GUARDADOS na versão 1.0, em português do Brasil (a língua principal da ficha é pt-BR: «Registre», «celular», «planejamento», «quilômetros»). Os textos abaixo são a versão pt-PT de origem.** Antes: Textos propostos para o App Store Connect. Nada aqui foi submetido. Marcadores: `<por publicar>`, `<por decidir>`. Os limites de caracteres são conhecimento geral da Apple, [G]: confirmar no formulário.
 
 ## Identificação
 

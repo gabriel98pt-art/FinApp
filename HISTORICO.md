@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 29/11/2026 (Ficha da App Store preenchida)
+
+- No App Store Connect ficaram publicados os rótulos de privacidade: 7 tipos de dados, todos só para a app funcionar, ligados à conta e sem rastreio, com o endereço da política de privacidade.
+- A versão 1.0 tem agora texto promocional, descrição, palavras-chave, endereço de suporte e a nota para o revisor da Apple, em português do Brasil.
+- A nota para o revisor foi corrigida: as Definições e Apagar a conta abrem tocando na foto ou nas iniciais, em cima à esquerda (já não pelo menu Mais).
+
 ## 29/11/2026 (Chave do Firebase só para o login)
 
 - A chave pública do Firebase deixou de servir para 25 serviços do Google e passou a servir só para os 2 do login. Assim, quem a copiar da app não a pode usar para outras coisas, como o serviço de IA do Firebase.
