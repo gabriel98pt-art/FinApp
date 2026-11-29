@@ -6,13 +6,13 @@ Feito a 28/11/2026 a partir de uma análise do `finapp-advisor` (comparando com 
 
 ## A. Sem isto não se envia ou é rejeitada
 
-| #   | Tópico                                                                                                                                                                                          | Tamanho | De quem                    |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | -------------------------- |
-| A5  | **Prova real do apagar conta:** conta descartável, esperar mais de 5 minutos (sessão antiga), apagar, confirmar que sumiu no Firebase e que a caixa de saída não a recria.                      | Pequeno | Claude (com OK)            |
-| A6  | **Rótulos de privacidade no App Store Connect** iguais ao manifesto e à política (rascunho em `docs/loja/ficha-app-store.md`).                                                                  | Pequeno | Gabriel (conta Apple)      |
-| A7  | **Compilação 3:** a 2 já não tem as mudanças de 29/11 (Definições pelo avatar, abrir ficheiros na FinApp, que pede build nova). Refazer em produção e conferir o arquivo como na 2.             | Pequeno | Claude                     |
-| A8  | **Capturas da loja:** só o guião e o modo demo estão feitos; nenhuma captura em `movel/build/capturas-loja/`.                                                                                   | Pequeno | Claude                     |
-| A9  | **Criar a app no App Store Connect, enviar a compilação, preencher a ficha** (textos, capturas, conta de demonstração nos campos de início de sessão, nota) **e submeter.** Nada enviado ainda. | Médio   | Gabriel (conta Apple paga) |
+| #   | Tópico                                                                                                                                                                                                         | Tamanho | De quem                    |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | -------------------------- |
+| A5  | **Prova real do apagar conta:** conta descartável, esperar mais de 5 minutos (sessão antiga), apagar, confirmar que sumiu no Firebase e que a caixa de saída não a recria.                                     | Pequeno | Claude (com OK)            |
+| A6  | ✅ Feito a 29/11: rótulos de privacidade publicados (7 tipos, sem rastreio) e URL da política.                                                                                                                 | Pequeno | Gabriel (conta Apple)      |
+| A7  | ✅ Feito a 29/11: compilação 3 de produção conferida, instalada no iPhone e enviada ao App Store Connect (pronta e ligada à versão 1.0).                                                                       | Pequeno | Claude                     |
+| A8  | ✅ Feito a 29/11: 6 capturas pt-BR e 6 pt-PT (tela média 1206×2622) na ficha; originais 6,9" na Biblioteca de Ativos.                                                                                          | Pequeno | Claude                     |
+| A9  | Ficha completa a 29/11 (textos pt-BR e pt-PT, idade, categorias, preço grátis, 7 países, conta de revisão, nota, compilação 3). **Falta só «Adicionar para revisão»**, com o OK do Gabriel, depois de A5 e B4. | Médio   | Gabriel (conta Apple paga) |
 
 ## B. Antes de abrir a estranhos
 
