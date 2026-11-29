@@ -18,6 +18,10 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 - Renomear uma categoria ou fonte mantém a cor da bolha (antes mudava, por exemplo de amarelo para rosa).
 - Apagar uma despesa fixa tira-a já deste mês (antes continuava em A pagar, no sino e na lista). Se nunca foi paga, apaga-se de vez; se já está paga este mês, conta até ao fim do mês; nos outros casos deixa de contar a partir deste mês. Os meses pagos ficam, e a pergunta diz qual dos casos é.
 - Nova despesa fixa: o Início já vem preenchido com o mês de hoje (pode mudar-se ou deixar sem início).
+- O teclado volta a abrir nos campos de números com a barra Concluir (Ajustar valor da fatura, Definir total do orçamento, Km do veículo e outros): uma peça invisível da barra ficava por cima do campo e apanhava o toque.
+- Campos de escrever: o cursor, o texto e o texto de exemplo ficam ao centro da caixa (antes o cursor ficava em cima e o exemplo em baixo). Com letra muito grande a caixa cresce.
+- O rótulo Conta/cartão da despesa fixa deixa de ter travessão.
+- Apagar uma despesa fixa que começa neste mês ou depois e ainda não está paga apaga-a de vez (antes ficava com o fim antes do início, por exemplo num débito automático que começa agora).
 
 ---
 
