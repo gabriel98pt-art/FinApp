@@ -249,7 +249,15 @@ async function fazer(c: CasoVeiculoEscrita) {
       await fireEvent.changeText(screen.getByLabelText("Descrição (opcional)"), p.nota);
     }
     if (p.frota !== undefined) {
-      await fireEvent.press(f.getByRole("radio", { name: p.frota ? "Sim" : "Não" }));
+      // Interruptor (como no registo novo): só se toca se tiver de mudar.
+      const interruptor = f.getByRole("switch", { name: "Recarga da frota" });
+      if (interruptor.props.accessibilityState.checked !== p.frota) {
+        await fireEvent.press(interruptor);
+      }
+      expect(f.getByRole("switch", { name: "Recarga da frota" })).toHaveProp("accessibilityState", {
+        checked: p.frota,
+        disabled: false,
+      });
     }
     await fireEvent.press(f.getByRole("button", { name: "Guardar alterações" }));
   }
@@ -353,7 +361,7 @@ describe("os «+» e o menu das linhas", () => {
     expect(screen.getByLabelText("kWh").props.value).toBe("20");
     expect(screen.getByLabelText("Sessão (opcional)").props.value).toBe("S-1");
     expect(screen.getByLabelText("Descrição (opcional)").props.value).toBe("Norte");
-    expect(f.getByRole("radio", { name: "Não", checked: true })).toBeTruthy();
+    expect(f.getByRole("switch", { name: "Recarga da frota", checked: false })).toBeTruthy();
   });
 
   it("«Apagar abastecimento» fecha a folha e só depois de ela sair faz a pergunta", async () => {

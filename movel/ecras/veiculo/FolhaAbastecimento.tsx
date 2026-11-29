@@ -9,7 +9,7 @@
 // num híbrido, o que só serve para esvaziar o registo. Quem decide e grava é
 // `registo/registarVeiculo.ts`. Modo discreto: o valor que se escreve mostra-se sempre.
 import { useMemo, useRef, useState } from "react";
-import { Keyboard, Pressable, View } from "react-native";
+import { Keyboard, Pressable } from "react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import type { Cents, Id, IsoDate } from "@partilhado/types";
@@ -37,11 +37,7 @@ import AvisoGuardado from "../planeamento/AvisoGuardado";
 import CampoTexto from "../../componentes/CampoTexto";
 import { useGravacaoDaFolha } from "../../componentes/useGravacaoDaFolha";
 import Texto from "../../componentes/Texto";
-
-const SIM_NAO = [
-  { valor: "sim", rotulo: "Sim" },
-  { valor: "nao", rotulo: "Não" },
-] as const;
+import LinhaInterruptor from "../../componentes/LinhaInterruptor";
 
 interface Campos {
   modo: ModoCusto;
@@ -266,18 +262,13 @@ export default function FolhaAbastecimento({
             onChangeText={(nota) => mudar({ nota })}
             editable={!salvando}
           />
-          <View style={{ gap: espaco.rotulo }}>
-            <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-              Recarga da frota
-            </Texto>
-            <Segmentado
-              rotulo="Recarga da frota"
-              estilo="pilulas"
-              opcoes={SIM_NAO}
-              valor={campos.frota ? "sim" : "nao"}
-              aoMudar={(v) => mudar({ frota: v === "sim" })}
-            />
-          </View>
+          {/* Interruptor, como no registo novo (`RegistoRapido`). */}
+          <LinhaInterruptor
+            titulo="Recarga da frota"
+            ligado={campos.frota}
+            aoAlternar={() => mudar({ frota: !campos.frota })}
+            desativado={salvando}
+          />
           {erro !== null ? (
             <Texto
               accessibilityRole="alert"
