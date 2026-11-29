@@ -172,7 +172,7 @@ export default function SecaoMetas() {
               color: tema.texto,
               fontSize: letra.cabecalho,
               fontWeight: peso.forte,
-              textTransform: "capitalize",
+              // Sem capitalize: dava «Meta De Novembro»; o mês fica em minúscula, como no resto da app.
             }}
           >
             {tituloDaMeta(mes)}

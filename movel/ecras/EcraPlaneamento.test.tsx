@@ -321,6 +321,9 @@ describe("Metas (nativa): os textos desenhados são os da conta fixa", () => {
       // O cartão da meta.
       const c = caso.cartao;
       expect(screen.getByText(c.titulo)).toBeTruthy();
+      // O mês em minúscula: sem capitalize, que escrevia «Meta De Novembro».
+      expect(screen.getByText(c.titulo)).not.toHaveStyle({ textTransform: "capitalize" });
+      expect(c.titulo).toMatch(/^Meta de [a-zç]+ \d{4}$/);
       expect(screen.getByText(c.selo)).toBeTruthy();
       expect(screen.getByLabelText(c.selo)).toBeTruthy();
       expect(screen.queryByTestId("icone-atingido") !== null).toBe(c.icone === "atingido");
@@ -501,6 +504,12 @@ describe("Calendário", () => {
     expect(folha.getByText("17/07")).toBeTruthy();
     expect(folha.getByRole("button", { name: "Dentista, € 60,00" })).toBeTruthy();
     expect(screen.queryByLabelText("Apagar evento")).toBeNull();
+  });
+
+  it("um dia cinzento do mês vizinho também abre o seu detalhe, como a web", async () => {
+    await abrirCalendario();
+    await fireEvent.press(screen.getAllByLabelText(/^Dia 2, de outro mês/)[0]);
+    expect(within(screen.getByTestId("folha")).getByText("02/08")).toBeTruthy();
   });
 
   it("um dia sem nada diz que não há eventos", async () => {
