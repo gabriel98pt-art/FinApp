@@ -51,7 +51,8 @@ import {
 import { mesmosPagamentos } from "@partilhado/utils/cartoes-e-parcelas/pagamentosFatura";
 import { mensagemDeErroDados } from "@partilhado/utils/dados/erroDados";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
-import { gravar, type ResultadoRegisto } from "./registarLancamento";
+import { demoLigado } from "../sessao/modoDemo";
+import { gravar, MSG_DEMO, type ResultadoRegisto } from "./registarLancamento";
 
 /** Quanto se espera pelo servidor antes de dizer «sem resposta» (a escrita continua pendente). Num
  *  objeto só para os testes o poderem encurtar; o ecrã nunca o muda. */
@@ -152,6 +153,13 @@ export function esperarResposta(
   ok: string,
   dizer: (mensagem: string) => void,
 ): Promise<ResultadoFatura> {
+  // Modo demo: o banco nunca responde, por isso nem se espera (a trava de quem chama ficava presa
+  // para sempre). A mudança fica só em memória, como em `gravar`.
+  if (demoLigado()) {
+    escrita.catch((e: unknown) => mostrarToast(mensagemDeErroDados(e, mensagemErro)));
+    dizer(MSG_DEMO);
+    return Promise.resolve({ estado: "feito" });
+  }
   let tempoAcabou = false;
   let temporizador: ReturnType<typeof setTimeout> | undefined;
   return new Promise<ResultadoFatura>((resolver) => {

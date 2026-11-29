@@ -74,10 +74,11 @@ export async function gravar(
   mensagemErro: string,
 ): Promise<ResultadoRegisto> {
   // Modo demo: o banco aponta para uma porta morta e a escrita nunca responde. Pede-se na mesma (a
-  // mudança aparece só em memória, nada sai) mas não se espera por ela: a folha fecha logo.
+  // mudança aparece só em memória, nada sai) mas não se espera por ela: o aviso de sucesso vai por
+  // `avisar`, como fora do demo, porque é ele que fecha a folha.
   if (demoLigado()) {
     escrita().catch((e: unknown) => mostrarToast(mensagemDeErroDados(e, mensagemErro)));
-    mostrarToast(MSG_DEMO);
+    (avisar ?? mostrarToast)(MSG_DEMO);
     return { estado: "pedido" };
   }
   try {
