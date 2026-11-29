@@ -36,6 +36,7 @@ import {
 } from "@partilhado/testes/casosImportacaoEscrita";
 import { MSG_RECUSADO } from "@partilhado/utils/dados/erroDados";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
+import { usePendentesImportacao } from "../importacao/pendentesImportacao";
 import { fixarRelogio } from "./dadosDeTeste";
 import { esquecerFolhas, instantaneos } from "./folhaDeTeste";
 import EcraImportar from "./EcraImportar";
@@ -110,6 +111,7 @@ beforeEach(() => {
   patch.mockReset();
   patch.mockResolvedValue(undefined);
   useAuthStore.setState({ status: "autenticado", sessao: { uid: "A", email: null } });
+  usePendentesImportacao.setState({ porConta: {} });
 });
 
 const botao = (nome: string | RegExp) => screen.getByRole("button", { name: nome });
@@ -683,5 +685,110 @@ describe("EcraImportar (nativa): a revisão", () => {
         "Alguns dados da conta não carregaram. As duplicatas podem estar incompletas.",
       ),
     ).toBeTruthy();
+  });
+});
+
+describe("EcraImportar (nativa): desmarcados guardados para rever depois", () => {
+  const rascunho = () => [
+    linhaDe({ id: 0, descricao: "Pão Exemplo", valor: -150, contaEscolhida: "Conta D" }),
+    {
+      ...linhaDe({ id: 1, descricao: "Café Exemplo", valor: -120, contaEscolhida: "Conta D" }),
+      acao: "skip" as const,
+    },
+    {
+      ...linhaDe({
+        id: 2,
+        data: "2026-07-15",
+        descricao: "Livro Exemplo",
+        valor: -900,
+        contaEscolhida: "Conta D",
+      }),
+      acao: "skip" as const,
+    },
+  ];
+  const pendentesA = () =>
+    (usePendentesImportacao.getState().porConta.A ?? []).map((p) => p.descricao);
+
+  async function importar(escolha?: string) {
+    prepararConta({ linhas: rascunho() });
+    await render(<EcraImportar />);
+    await fireEvent.press(botao("Importar 1"));
+    const confirmacao = await screen.findByLabelText("Folha Rever antes de importar");
+    expect(within(confirmacao).getByRole("header", { name: "2 desmarcados" })).toBeTruthy();
+    if (escolha) await fireEvent.press(within(confirmacao).getByRole("tab", { name: escolha }));
+    await fireEvent.press(within(confirmacao).getByRole("button", { name: "Importar 1" }));
+    return confirmacao;
+  }
+
+  it("por defeito Guardar para rever: os 2 desmarcados ficam pendentes", async () => {
+    await importar();
+    await waitFor(() => expect(useImportacaoStore.getState().importadoEm).not.toBeNull());
+    expect(pendentesA()).toEqual(["Café Exemplo", "Livro Exemplo"]);
+  });
+
+  it("Não registar: nenhum fica", async () => {
+    await importar("Não registar");
+    await waitFor(() => expect(useImportacaoStore.getState().importadoEm).not.toBeNull());
+    expect(pendentesA()).toEqual([]);
+  });
+
+  it("o servidor recusa: os pendentes ficam como estavam", async () => {
+    usePendentesImportacao
+      .getState()
+      .guardar("A", [{ data: "2026-07-01", descricao: "Antigo", valor: -5 }]);
+    patch.mockRejectedValue(Object.assign(new Error("TOO_BIG"), { code: "toobig" }));
+    const confirmacao = await importar();
+    expect(await within(confirmacao).findByText(MSG_RECUSADO)).toBeTruthy();
+    expect(pendentesA()).toEqual(["Antigo"]);
+  });
+
+  it("Rever agora carrega-os no rascunho; importar um e não registar o outro tira os dois", async () => {
+    prepararConta({ linhas: [] });
+    useImportacaoStore.getState().resetar();
+    usePendentesImportacao.getState().guardar(
+      "A",
+      rascunho()
+        .slice(1)
+        .map(({ data, descricao, valor }) => ({ data, descricao, valor })),
+    );
+    await render(<EcraImportar />);
+    expect(screen.getByRole("header", { name: "Para rever depois" })).toBeTruthy();
+    expect(screen.getByText("2 movimentos de importações anteriores")).toBeTruthy();
+    await fireEvent.press(botao("Rever agora"));
+    expect(useImportacaoStore.getState().linhas?.map((l) => l.descricao)).toEqual([
+      "Café Exemplo",
+      "Livro Exemplo",
+    ]);
+    expect(screen.queryByText("Para rever depois")).toBeNull();
+    useImportacaoStore
+      .getState()
+      .setLinhas((ls) =>
+        ls ? ls.map((l) => ({ ...l, contaEscolhida: "Conta D", acao: "import" })) : null,
+      );
+    await fireEvent.press(await screen.findByRole("checkbox", { name: "Importar Livro Exemplo" }));
+    await fireEvent.press(botao("Importar 1"));
+    const confirmacao = await screen.findByLabelText("Folha Rever antes de importar");
+    await fireEvent.press(within(confirmacao).getByRole("tab", { name: "Não registar" }));
+    await fireEvent.press(within(confirmacao).getByRole("button", { name: "Importar 1" }));
+    await waitFor(() => expect(useImportacaoStore.getState().importadoEm).not.toBeNull());
+    expect(pendentesA()).toEqual([]);
+  });
+
+  it("Descartar pergunta antes e limpa os da conta", async () => {
+    prepararConta({ linhas: [] });
+    useImportacaoStore.getState().resetar();
+    usePendentesImportacao
+      .getState()
+      .guardar("A", [{ data: "2026-07-01", descricao: "Antigo", valor: -5 }]);
+    confirmar.mockResolvedValue(true);
+    await render(<EcraImportar />);
+    expect(screen.getByText("1 movimento de importações anteriores")).toBeTruthy();
+    await fireEvent.press(botao("Descartar"));
+    expect(confirmar).toHaveBeenCalledWith("Descartar o movimento por rever?", {
+      verbo: "Descartar",
+      perigo: true,
+    });
+    await waitFor(() => expect(screen.queryByText("Para rever depois")).toBeNull());
+    expect(pendentesA()).toEqual([]);
   });
 });

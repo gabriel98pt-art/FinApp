@@ -457,6 +457,17 @@ Só na nativa (a web está congelada e a lista partilhada `PALAVRAS_CARGA` de `r
 - **Veículo:** uma carga com `kwh === 0` mostra «Falta kWh» no lugar de «0,00 kWh» e do preço 0 (`EcraVeiculo.tsx`, por cima das linhas partilhadas); o Editar abre o campo kWh vazio (`FolhaAbastecimento.tsx`).
 - **Testes:** `redesCarregamento.test.ts`, `EcraImportarEscrita.test.tsx` (CSV com Atlante e Galp até ao pacote), `EcraVeiculo.test.tsx` e `EcraVeiculoEscrita.test.tsx` («Falta kWh» e Editar vazio).
 
+## Importar extrato: desmarcados para rever depois (29/11/2026)
+
+Só na nativa. Nada novo no RTDB, no `syncService`, no backup nem nas regras.
+
+- **Onde:** `importacao/pendentesImportacao.ts`: store zustand persistida no MMKV (`finapp-importacao-pendentes`, `{ porConta: Record<uid, Pendente[]> }`, `Pendente = { data, descricao, valor, guardadoEm }`, valor em cêntimos com sinal). Funções puras: `desmarcadosParaGuardar` (desmarcadas que não são provável duplicata), `juntarPendentes` (sem repetir data, valor e descrição), `tirarTratados` (cada linha do rascunho tira no máximo um pendente com a mesma data e valor).
+- **Folha de confirmação:** havendo desmarcados que valham guardar, bloco «N desmarcados» com o `Segmentado` «Guardar para rever» (escolhido por defeito, decisão do advisor) e «Não registar».
+- **Ao gravar** (estado `pedido` ou `guardado`, ou o `fim` de um `semResposta` que chegou): primeiro saem os pendentes que o rascunho tratou, depois entram os desmarcados se a escolha foi guardar. Num erro ou recusa os pendentes não mudam.
+- **Sem rascunho:** cartão «Para rever depois» com «N movimentos de importações anteriores», «Rever agora» (secundário; analisa os pendentes contra a conta de agora pelo `analisarBrutas`) e «Descartar» (perigo, pergunta antes).
+- **Conta:** sair da conta ou trocar de conta limpa-os com os espelhos (`sessao/espelhos.ts`, `CHAVES_DA_CONTA`), por isso apagar a conta também. Limite: perdem-se se a app for apagada ou se se mudar de telemóvel.
+- **Testes:** `pendentesImportacao.test.ts`, `FolhaConfirmacaoImportacao.test.tsx`, `EcraImportarEscrita.test.tsx` («desmarcados guardados para rever depois») e `sessao/espelhos.test.ts`.
+
 ## Análise só leitura (P7a)
 
 Primeira sub-fase da P7. A aba Análise deixa de ser «Em breve»: `app/(abas)/analise.tsx` mostra `ecras/EcraAnalise.tsx`, o porte de `pages/Analise.tsx`, para o mês do cabeçalho (`analise` já estava em `ROTAS_COM_MES`). NADA grava (um teste prova que `gravarPatch`, `gravarValor`, `update` e `set` não são chamados).

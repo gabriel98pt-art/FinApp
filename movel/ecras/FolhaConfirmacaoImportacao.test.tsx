@@ -31,7 +31,7 @@ const linhas = [
 ];
 
 async function montar(extra: Partial<Parameters<typeof FolhaConfirmacaoImportacao>[0]> = {}) {
-  const p = { aoFechar: jest.fn(), aoImportar: jest.fn() };
+  const p = { aoFechar: jest.fn(), aoImportar: jest.fn(), aoEscolherDesmarcados: jest.fn() };
   await render(
     <FolhaConfirmacaoImportacao
       aberta
@@ -40,6 +40,7 @@ async function montar(extra: Partial<Parameters<typeof FolhaConfirmacaoImportaca
       dominioComErro={false}
       enviando={false}
       erro={null}
+      desmarcados="guardar"
       {...p}
       {...extra}
     />,
@@ -126,5 +127,23 @@ describe("FolhaConfirmacaoImportacao", () => {
     expect(screen.getAllByLabelText(/^Visa, /)).toHaveLength(5);
     await fireEvent.press(screen.getByRole("button", { name: "Importar 3" }));
     expect(p.aoImportar).toHaveBeenCalledTimes(1);
+  });
+
+  it("com desmarcados que valem guardar: as duas opções, Guardar para rever escolhida", async () => {
+    const p = await montar();
+    expect(screen.getByRole("header", { name: "1 desmarcado" })).toBeTruthy();
+    expect(
+      screen.getByRole("tab", { name: "Guardar para rever" }).props.accessibilityState,
+    ).toMatchObject({
+      selected: true,
+    });
+    await fireEvent.press(screen.getByRole("tab", { name: "Não registar" }));
+    expect(p.aoEscolherDesmarcados).toHaveBeenCalledWith("nao");
+  });
+
+  it("sem desmarcados (ou só prováveis duplicatas) o bloco não aparece", async () => {
+    await montar({ linhas: [linhas[0], { ...linhas[2], acao: "skip" }] });
+    expect(screen.queryByText(/desmarcado/)).toBeNull();
+    expect(screen.queryByRole("tab", { name: "Não registar" })).toBeNull();
   });
 });

@@ -2,7 +2,8 @@
 // antes de gravar. Separa as duas coisas que se confundiam: as linhas do extrato que NÃO entram
 // (ficam de fora, nada lhes acontece) e os lançamentos JÁ REGISTADOS que vão ser apagados (os
 // escolhidos, com confirmação, na folha de duplicatas). Os textos são os da web. Se algum domínio
-// da conta tem erro, o aviso aparece antes do botão. Um só primário: «Importar N».
+// da conta tem erro, o aviso aparece antes do botão. Um só primário: «Importar N». Só na nativa:
+// havendo desmarcados, escolhe-se se ficam guardados para rever depois (`importacao/pendentesImportacao.ts`).
 import { Text, View } from "react-native";
 import { ROTULO_DECISAO } from "@partilhado/pages/importar/rotulos";
 import type {
@@ -17,6 +18,8 @@ import type { PagamentoPrevisto } from "@partilhado/utils/importacao/confirmacao
 import { rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import Botao from "../componentes/Botao";
 import BottomSheet from "../componentes/BottomSheet";
+import Segmentado from "../componentes/Segmentado";
+import { desmarcadosParaGuardar } from "../importacao/pendentesImportacao";
 import { numeros } from "../componentes/base";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import { espaco, letra, useTema, peso, icones } from "../tema";
@@ -27,6 +30,12 @@ import Texto from "../componentes/Texto";
 // Acima disto a folha deixa de caber ao seu conteúdo (sem rolagem o «Importar N» sairia do ecrã) e
 // passa a `grande`, que rola.
 export const PAGAMENTOS_NA_FOLHA_CURTA = 2;
+
+export type EscolhaDesmarcados = "guardar" | "nao";
+const OPCOES_DESMARCADOS = [
+  { valor: "guardar", rotulo: "Guardar para rever" },
+  { valor: "nao", rotulo: "Não registar" },
+] as const;
 
 const ORDEM_DECISOES: DecisaoLinha[] = [
   "auto_classificada",
@@ -45,6 +54,8 @@ export default function FolhaConfirmacaoImportacao({
   discreto = false,
   enviando,
   erro,
+  desmarcados,
+  aoEscolherDesmarcados,
   aoFechar,
   aoImportar,
 }: {
@@ -59,6 +70,9 @@ export default function FolhaConfirmacaoImportacao({
   enviando: boolean;
   /** Porque a última tentativa não saiu (a folha fica aberta para repetir ou voltar). */
   erro: string | null;
+  /** O que fazer aos desmarcados (só conta se houver algum que valha guardar). */
+  desmarcados: EscolhaDesmarcados;
+  aoEscolherDesmarcados: (v: EscolhaDesmarcados) => void;
   aoFechar: () => void;
   aoImportar: () => void;
 }) {
@@ -70,6 +84,7 @@ export default function FolhaConfirmacaoImportacao({
     n: marcadas.filter((l) => l.decisao === d).length,
   })).filter((g) => g.n > 0);
   const deFora = linhas.length - totalImportar;
+  const aGuardar = desmarcadosParaGuardar(linhas).length;
   // O mesmo registo pode bater em mais do que uma linha (uma transferência vale pelos dois sinais):
   // conta-se uma vez.
   const apagar = new Set(existentesAApagar.map((e) => `${e.origem}:${e.id}:${e.mes ?? ""}`)).size;
@@ -119,6 +134,22 @@ export default function FolhaConfirmacaoImportacao({
             </Texto>
           ) : null}
         </View>
+        {aGuardar > 0 ? (
+          <View style={{ gap: espaco.medio }}>
+            <Texto
+              accessibilityRole="header"
+              style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}
+            >
+              {`${aGuardar} ${aGuardar === 1 ? "desmarcado" : "desmarcados"}`}
+            </Texto>
+            <Segmentado
+              rotulo="Desmarcados"
+              opcoes={OPCOES_DESMARCADOS}
+              valor={desmarcados}
+              aoMudar={aoEscolherDesmarcados}
+            />
+          </View>
+        ) : null}
         {pagamentos.length > 0 ? (
           <View style={{ gap: espaco.medio }}>
             <Texto

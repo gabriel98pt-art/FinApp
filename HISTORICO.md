@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 29/11/2026 (App nativa: desmarcados da importação guardados para rever)
+
+- Ao confirmar uma importação com linhas desmarcadas, a folha pergunta o que fazer com elas: Guardar para rever (vem escolhido) ou Não registar.
+- As guardadas aparecem depois no ecrã Importar, num cartão Para rever depois, com Rever agora (volta a analisá-las contra o que já está registado) e Descartar (pergunta antes).
+- Ficam só no telemóvel, não na conta: saem ao sair da conta e perdem-se se a app for apagada.
+
 ## 29/11/2026 (App nativa: carregamentos reconhecidos no extrato)
 
 - Ao importar um extrato, os pagamentos a redes de carregamento (Atlante, Tesla, Galp Electric, EDP Charge, Prio Electric, Miio, Ionity, Mobi.E, Powerdot e outras) passam a entrar como carregamento do Veículo, com o nome da rede como local. Antes caíam em despesa normal.

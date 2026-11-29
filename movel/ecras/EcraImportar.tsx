@@ -57,6 +57,11 @@ import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import EstadoVazio from "../componentes/EstadoVazio";
 import Pagina from "../componentes/Pagina";
 import { lerFicheiroEscolhido } from "../importacao/lerFicheiro";
+import {
+  desmarcadosParaGuardar,
+  pendentesDe,
+  usePendentesImportacao,
+} from "../importacao/pendentesImportacao";
 import { marcarCarregamentos } from "../importacao/redesCarregamento";
 import { ErroLeitorPdf } from "../pdf/erroLeitor";
 import { useLeitorPdf, type ProgressoPdf } from "../pdf/useLeitorPdf";
@@ -82,7 +87,7 @@ import { altura, espaco, letra, raio, useTema, peso, icones } from "../tema";
 import AcoesEmMassa from "./AcoesEmMassa";
 import CabecalhoSecao from "./CabecalhoSecao";
 import FiltrosDoExtrato from "./FiltrosDoExtrato";
-import FolhaConfirmacaoImportacao from "./FolhaConfirmacaoImportacao";
+import FolhaConfirmacaoImportacao, { type EscolhaDesmarcados } from "./FolhaConfirmacaoImportacao";
 import FolhaDuplicatas from "./FolhaDuplicatas";
 import FolhaLinhaImportacao from "./FolhaLinhaImportacao";
 import ListaDoExtrato from "./ListaDoExtrato";
@@ -141,6 +146,7 @@ export default function EcraImportar({
   const receitas = useReceitasStore((s) => s.itens);
   const transferencias = useTransferenciasStore((s) => s.itens);
   const cargasVeiculo = useVeiculoStore((s) => s.dados.cargas);
+  const pendentes = usePendentesImportacao((s) => pendentesDe(s, uid));
   const historico = useHistorico();
   const [lendo, setLendo] = useState(false);
   /** A leitura do PDF em curso (`null`: nenhuma). Sem página: ainda a arrancar. */
@@ -161,6 +167,8 @@ export default function EcraImportar({
   /** Ids das linhas cujo registo antigo a pessoa mandou apagar (sempre escolha dela, com confirmação). */
   const [marcadasParaApagar, setMarcadasParaApagar] = useState<Set<number>>(() => new Set());
   const [confirmacaoAberta, setConfirmacaoAberta] = useState(false);
+  /** O que fazer aos desmarcados ao importar (por defeito guardam-se: nada se perde sem querer). */
+  const [desmarcados, setDesmarcados] = useState<EscolhaDesmarcados>("guardar");
   /** A confirmação só abre quando a folha das duplicatas acaba de sair. */
   const abrirConfirmacaoDepois = useRef(false);
   const [enviando, setEnviando] = useState(false);
@@ -329,6 +337,7 @@ export default function EcraImportar({
     setFolhaDuplicatas(false);
     setMarcadasParaApagar(new Set());
     setConfirmacaoAberta(false);
+    setDesmarcados("guardar");
     setErroEnvio(null);
     setPrevisoes([]);
     vistas.current = [];
@@ -561,6 +570,32 @@ export default function EcraImportar({
     abrirConfirmacao();
   }
 
+  /** A importação saiu: os pendentes que este rascunho tratou (importados ou desmarcados) saem, e
+   *  os desmarcados voltam a entrar se a escolha foi guardá-los. Num erro nada disto corre. */
+  function tratarPendentes(uidConta: string, ls: LinhaAnalisada[]) {
+    const p = usePendentesImportacao.getState();
+    p.tirar(uidConta, ls);
+    if (desmarcados === "guardar") p.guardar(uidConta, desmarcadosParaGuardar(ls));
+  }
+
+  /** «Rever agora»: os pendentes voltam a ser analisados contra a conta de agora. */
+  function reverPendentes() {
+    analisarBrutas(
+      pendentes.map(({ data, descricao, valor }) => ({ data, descricao, valor })),
+      "pendentes",
+      MSG_FALHA_CSV,
+    );
+  }
+
+  async function descartarPendentes() {
+    if (!uid) return;
+    const n = pendentes.length;
+    const pergunta = `Descartar ${n === 1 ? "o movimento" : `os ${n} movimentos`} por rever?`;
+    if (!(await confirmarAcao(adaptarAoIdioma(pergunta), { verbo: "Descartar", perigo: true })))
+      return;
+    usePendentesImportacao.getState().descartarTodos(uid);
+  }
+
   /** O botão final da confirmação: grava. Um só pedido por toque. */
   async function confirmar() {
     if (!uid || !linhas || emCurso.current) return;
@@ -576,12 +611,14 @@ export default function EcraImportar({
         vistas.current,
       );
       if (r.estado === "pedido" || r.estado === "guardado") {
+        tratarPendentes(uid, linhas);
         setConfirmacaoAberta(false);
         setMarcadasParaApagar(new Set());
       } else if (r.estado === "semResposta") {
         // Sem resposta do servidor: o botão fica desligado até a escrita terminar.
         setErroEnvio(r.erro);
         if (await r.fim) {
+          tratarPendentes(uid, linhas);
           setConfirmacaoAberta(false);
           setMarcadasParaApagar(new Set());
           setErroEnvio(null);
@@ -647,6 +684,38 @@ export default function EcraImportar({
                 Escolher ficheiro
               </Botao>
             </View>
+
+            {pendentes.length > 0 && pdf === null ? (
+              <View style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}>
+                <Texto
+                  accessibilityRole="header"
+                  style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}
+                >
+                  Para rever depois
+                </Texto>
+                <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                  {`${plural(pendentes.length, "movimento", "movimentos")} de importações anteriores`}
+                </Texto>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: espaco.medio }}>
+                  <Botao
+                    variante="secundario"
+                    tamanho="normal"
+                    desativado={lendo}
+                    aoTocar={reverPendentes}
+                  >
+                    Rever agora
+                  </Botao>
+                  <Botao
+                    variante="perigo"
+                    tamanho="normal"
+                    desativado={lendo}
+                    aoTocar={() => void descartarPendentes()}
+                  >
+                    Descartar
+                  </Botao>
+                </View>
+              </View>
+            ) : null}
 
             {pdf !== null ? (
               <View
@@ -882,6 +951,8 @@ export default function EcraImportar({
             discreto={cfg.modoDiscreto}
             enviando={enviando}
             erro={erroEnvio}
+            desmarcados={desmarcados}
+            aoEscolherDesmarcados={setDesmarcados}
             aoFechar={() => setConfirmacaoAberta(false)}
             aoImportar={() => void confirmar()}
           />

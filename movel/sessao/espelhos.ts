@@ -15,6 +15,7 @@ import {
 import { useParcelasStore } from "@partilhado/stores/parcelasStore";
 import { useTvdeStore } from "@partilhado/stores/tvdeStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
+import { usePendentesImportacao } from "../importacao/pendentesImportacao";
 import { storageDosEspelhos } from "../substitutos/persistenciaAdiada.native";
 
 type StoreEspelho<S extends { carregado: boolean; erro: boolean }> = UseBoundStore<
@@ -62,14 +63,19 @@ const ESPELHOS: Espelho[] = [
   espelho(useVeiculoStore),
 ];
 
-/** Chaves MMKV de tudo o que é da conta (os 10 espelhos e o rascunho da importação). O tema e a
- *  vista de Cartões são do aparelho e ficam. */
-export const CHAVES_DA_CONTA = [...ESPELHOS.map((e) => e.nome), "finapp-importacao-rascunho"];
+/** Chaves MMKV de tudo o que é da conta (os 10 espelhos, o rascunho da importação e os movimentos
+ *  guardados para rever). O tema e a vista de Cartões são do aparelho e ficam. */
+export const CHAVES_DA_CONTA = [
+  ...ESPELHOS.map((e) => e.nome),
+  "finapp-importacao-rascunho",
+  "finapp-importacao-pendentes",
+];
 
 /** Deixa as stores e o MMKV como numa instalação nova, quanto aos dados da conta. */
 export function limparEspelhos(): void {
   for (const e of ESPELHOS) e.repor();
   useImportacaoStore.getState().resetar();
+  usePendentesImportacao.setState({ porConta: {} });
   // `removeItem` limpa também a fila adiada: nada que o `repor` acabou de enfileirar ressuscita.
   for (const chave of CHAVES_DA_CONTA) storageDosEspelhos.removeItem(chave);
 }
