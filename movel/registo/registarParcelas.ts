@@ -64,18 +64,21 @@ export function pagarMes(
 }
 
 /** Quita a compra: todos os meses em aberto num lançamento só. O valor do aviso é o que o serviço
- *  grava (as mesmas contas, com o mesmo mês de referência e o mesmo dia). */
+ *  grava (as mesmas contas, com o mesmo mês de referência e o mesmo dia). Se a parcela é de uma
+ *  conta de débito, o pagamento sai dela (para o saldo descer); de crédito, fica sem conta. */
 export function pagarTudo(
   uid: string,
   p: Parcela,
   mesRef: YearMonth,
   hoje: IsoDate,
   moeda: Currency,
+  tipoCartao: ConfigConta["tipoCartao"],
   avisar?: Avisar,
 ): Promise<ResultadoRegisto> {
+  const conta = p.cartao && tipoCartao[p.cartao] === "debit" ? p.cartao : undefined;
   return gravar(
     uid,
-    () => quitarParcela(uid, p, mesRef, hoje),
+    () => quitarParcela(uid, p, mesRef, hoje, conta),
     `${p.descricao} liquidada: ${formatMoney(valorQuitacao(p, mesRef, hoje), moeda)}`,
     avisar,
     MSG_ERRO_GRAVAR,

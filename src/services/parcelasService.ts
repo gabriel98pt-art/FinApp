@@ -139,7 +139,9 @@ export async function estornarMesParcela(
 
 /** Quitação antecipada (seção 4.3): soma as parcelas em aberto, marca todas
  *  pagas (`true` — some do débito automático de faturas futuras) e cria UM
- *  único lançamento de quitação. Pagamento direto — sem contaCartao.
+ *  único lançamento de quitação. Pagamento direto — sem contaCartao, a não ser
+ *  que venha `contaPagamento` (conta de débito que paga): aí grava-a, para o
+ *  saldo dessa conta descer.
  *
  *  O `mesReferencia` decide o que já está resolvido, e é o que impede a
  *  quitação de uma parcela em DÉBITO AUTOMÁTICO de cobrar segunda vez os meses
@@ -160,6 +162,7 @@ export async function quitarParcela(
   p: Parcela,
   mesReferencia = mesAtual(),
   hoje?: IsoDate,
+  contaPagamento?: string,
 ) {
   const abertos = mesesNaoPagos(p, mesReferencia, hoje);
   if (abertos.length === 0) return;
@@ -174,6 +177,7 @@ export async function quitarParcela(
     nota: `Liquidação antecipada — ${abertos.length} parcela(s)`,
     parcelaId: p.id,
     parcelaMes: "quit",
+    ...(contaPagamento ? { contaCartao: contaPagamento } : {}),
   };
   const dcId = push(ref(db, `${raiz(uid)}/despesasCorrentes`)).key!;
   const atualizacoes: Record<string, unknown> = {

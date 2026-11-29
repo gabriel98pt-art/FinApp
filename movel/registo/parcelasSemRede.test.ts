@@ -156,7 +156,15 @@ const OPERACOES: {
   },
   {
     nome: "pagar tudo",
-    pedir: () => registar.pagarTudo("A", parcelaDe("pB"), "2026-07", "2026-07-15", "EUR"),
+    pedir: () =>
+      registar.pagarTudo(
+        "A",
+        parcelaDe("pB"),
+        "2026-07",
+        "2026-07-15",
+        "EUR",
+        cfgEscrita.tipoCartao,
+      ),
     chaves: [
       "despesasCorrentes/NOVO",
       "parcelas/pB/pagoPorMes/2026-08",
@@ -386,6 +394,36 @@ describe("duas operações seguidas sem rede entram por ordem e nunca se mistura
     expect(noServidor("despesasCorrentes/NOVO")).toBeUndefined();
     expect(noServidor("parcelas/pH/pagoPorMes/2026-07")).toBeUndefined();
     expect(outbox.contarPendentes("A")).toBe(0);
+  });
+});
+
+describe("pagar tudo: a conta do pagamento", () => {
+  const tipos = { Revolut: "debit", Visa: "credit" } as const;
+  const lancamento = () =>
+    banco.chamadas[0].patch["despesasCorrentes/NOVO"] as Record<string, unknown>;
+
+  it("parcela de uma conta de débito: o pagamento sai dessa conta", async () => {
+    await registar.pagarTudo(
+      "A",
+      { ...parcelaDe("pB"), cartao: "Revolut" },
+      "2026-07",
+      "2026-07-15",
+      "EUR",
+      tipos,
+    );
+    expect(lancamento().contaCartao).toBe("Revolut");
+  });
+
+  it("parcela de um cartão de crédito: fica sem conta, como antes", async () => {
+    await registar.pagarTudo(
+      "A",
+      { ...parcelaDe("pB"), cartao: "Visa" },
+      "2026-07",
+      "2026-07-15",
+      "EUR",
+      tipos,
+    );
+    expect(lancamento()).not.toHaveProperty("contaCartao");
   });
 });
 

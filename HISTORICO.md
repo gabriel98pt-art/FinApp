@@ -9,6 +9,10 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 29/11/2026 (Parcelas: pagar tudo a partir de uma conta de débito)
+
+- Pagar tudo de uma parcela que está numa conta de débito passa a tirar o dinheiro dessa conta, e o saldo dela desce (antes o pagamento ficava sem conta e o saldo não mudava). Parcelas de cartão de crédito ficam como estavam. Feito na app nativa; a web continua igual (correção de dados autorizada pelo Gabriel).
+
 ## 29/11/2026 (FinApp nativa: correções do teste de toques 3)
 
 - Registo rápido: escolher o cartão e tocar logo em Registar já não pergunta Descartar alterações? sem motivo. Se o iPhone chegar a fechar a folha com dados por gravar, ela volta a abrir com os dados, e o «+» continua a abrir Nova despesa e Nova receita sem reiniciar a app.

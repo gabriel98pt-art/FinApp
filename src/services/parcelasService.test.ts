@@ -103,6 +103,12 @@ describe("pagarMesParcela", () => {
     expect(lancamentoCriado()).not.toHaveProperty("contaCartao");
   });
 
+  test("paga de uma conta de débito: grava-a no lançamento, no mesmo update", async () => {
+    await s.quitarParcela(UID, parcela, undefined, undefined, "Revolut");
+    expect(updates).toHaveLength(1);
+    expect(lancamentoCriado().contaCartao).toBe("Revolut");
+  });
+
   test("passa pelo histórico", async () => {
     await s.pagarMesParcela(UID, parcela, "2026-08");
     expect(snapshot).toHaveBeenCalledTimes(1);

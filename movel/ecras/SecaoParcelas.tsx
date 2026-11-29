@@ -279,7 +279,7 @@ export default function SecaoParcelas() {
         await executar((u, atual, d) => {
           const agora = acoesDaParcela(atual, d, mes, hoje).pagarTudo;
           return agora?.meses === confirmado.meses && agora.valor === confirmado.valor
-            ? pagarTudo(u, atual, mes, hoje, moeda)
+            ? pagarTudo(u, atual, mes, hoje, moeda, cfg.tipoCartao)
             : mudouEntretanto(MSG_VALOR_MUDOU);
         });
       }),
