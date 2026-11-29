@@ -43,6 +43,18 @@ A caixa de saída (`docs/movel.md`) guarda pacotes de escrita no telemóvel e po
 - A fila e a quarentena são por conta; migrar a conta A não toca nos pacotes da B.
 - Dois aparelhos com a mesma conta: a última escrita a chegar ao servidor ganha, também para um pacote antigo reenviado tarde.
 
+## Corrigir dados reais da conta
+
+Quando uma correção na conta real se baseia em emails, faturas ou extratos:
+
+- Ler todas as mensagens de cada conversa do email, não só a primeira. Duas faturas parecidas só são repetidas se a hora, o número e o valor coincidirem.
+- Procurar também pelo valor exato (por exemplo «8,45») e pela data, com um dia de margem, e não só pelo remetente. Dizer quantos emails foram lidos.
+- «Não encontrei fatura» nunca é «não existe». Propor apagar só depois de duas procuras diferentes sem resultado, mostrando a prova. Um registo com dados errados corrige-se, não se apaga; apagar fica para o fim, um registo de cada vez.
+- Os números mostrados antes de aplicar saem de uma contagem feita por script, com a lista ao lado. Antes de dizer o que uma fatura traz ou não traz, abrir uma e confirmar.
+- Cópia de segurança antes, confirmar que a conta não mudou desde a cópia, uma só escrita, e reler no fim.
+
+Porquê: a 29/11/2026 um carregamento real de 8,45 € foi apagado porque a segunda fatura do dia estava na mesma conversa do email e não foi lida.
+
 ## Android
 
 Os dados vivem no Firebase, por isso a app Android lê os mesmos dados. Qualquer migração tem de funcionar para quem ainda usa a versão antiga da app no iPhone: nunca gravar um formato que a versão anterior não saiba ler.

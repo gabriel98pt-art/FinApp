@@ -9,6 +9,11 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 29/11/2026 (Regras para corrigir dados da conta real)
+
+- Um carregamento verdadeiro de 8,45 € do Continente foi apagado por engano ao conferir as faturas. A segunda fatura do dia estava na mesma conversa do email e não foi lida. Já foi reposto.
+- Ficaram escritas regras para corrigir dados da conta: ler todos os emails da conversa, procurar pelo valor, nunca dizer «não existe» só por não encontrar, corrigir em vez de apagar e mostrar contas conferidas. Estão em `docs/migracoes.md` e numa linha da regra 4 do `CLAUDE.md`.
+
 ## 29/11/2026 (App nativa: abrir ficheiros na FinApp)
 
 - A FinApp passa a aparecer em Partilhar (e na app Ficheiros) para ficheiros JSON, CSV, texto e PDF. O ficheiro abre direto no Importar, já analisado, e nada se grava sem a confirmação de sempre.
