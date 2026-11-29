@@ -9,6 +9,13 @@ Entrada mais recente no topo.
 
 ---
 
+## Densidade da nativa: o que fica (29/11/2026)
+
+- Pesquisa desalinhada (captura 3 do iPhone): não se reproduz no simulador com o código atual, nem com letra normal, grande ou de acessibilidade. A captura mostra o defeito que o commit 11e3911 corrigiu. Instalar a versão atual no iPhone e voltar a olhar; só mexer em `useAlturaDoCampo` se continuar.
+- Sino com categorias perto do limite: só na nativa, sem contar no número vermelho. Depois da 1.0.
+- `movel/componentes/CampoMoeda.tsx` ainda tem `minHeight: alvo` de origem (todos os usos o sobrepõem): passar a `useAlturaDoCampo` quando se mexer.
+- Decidir se Orçamento e Metas ganham o botão Detalhe depois de o Gabriel usar a 1.0.
+
 ## Interruptor desligado no tema claro com pouco contraste (28/11/2026)
 
 Gate 2, ponto 8: na nativa, o interruptor desligado no claro fica perto de 2:1 contra o fundo. É o desenho do iOS; prioridade baixa, ver depois da 1.0.

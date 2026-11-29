@@ -9,6 +9,16 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 29/11/2026 (App nativa: ecrãs mais compactos)
+
+- Menos espaço vazio em todas as abas: o primeiro conteúdo fica logo abaixo do cabeçalho e as secções ficam mais juntas; o título de cada secção fica mais perto do seu cartão.
+- O número grande dos cartões de resumo ficou mais pequeno (do tamanho do título da Apple) e o cartão mais baixo. Saiu a frase Não é o saldo das contas do Início.
+- Ver detalhe deixou de ocupar uma linha inteira: passa a um botão Detalhe ao lado do nome do cartão. O Veículo também esconde as linhas do resumo atrás dele.
+- O aviso de categorias perto do limite saiu do topo do Início e passou para dentro do cartão Categorias. Num mês sem nada, o Início mostra só a mensagem de vazio, sem o cartão a zeros.
+- Em Cartões, Importar passa para a linha de Cartões e contas, ao lado da seta de esconder (que fica só com o ícone).
+- Lupa da pesquisa um pouco maior. Estado vazio, aviso de guardado sem rede, Análise e lista do sino mais compactos; os lembretes do sino ficam numa lista só.
+- A pesquisa desalinhada da captura do iPhone não aparece no simulador com o código de hoje (nem com letra grande): parece ser uma versão antiga instalada no iPhone. Falta instalar a versão nova e voltar a olhar.
+
 ## 29/11/2026 (Parcelas: desfazer o pagar tudo)
 
 - Na app nativa, o menu de uma parcela paga com Pagar tudo passa a ter Desfazer pagar tudo. Pede confirmação, diz o valor e os meses que voltam a ficar por pagar, apaga a despesa da liquidação e só desmarca esses meses (os pagos antes ficam pagos). A pergunta do Pagar tudo passa a dizer que se pode desfazer no menu da parcela.
