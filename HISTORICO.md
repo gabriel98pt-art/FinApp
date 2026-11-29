@@ -14,6 +14,7 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 - Feita a compilação 3 da app de produção, com as novidades de hoje (Definições pelo avatar, importar carregamentos, abrir ficheiros na FinApp). Instalada no iPhone do Gabriel por Wi-Fi.
 - Tiradas as capturas para a App Store com dados inventados: 6 em português do Brasil e 6 em português de Portugal (Início, Registo rápido, Análise, Cartões, Metas e Veículo). Ficam fora do git.
 - A compilação 3 foi enviada para o App Store Connect. As 6 capturas do Brasil ficaram na ficha (no tamanho de iPhone que a Apple exige, 6,1 a 6,3 polegadas) e todas as 12 estão na Biblioteca de Ativos.
+- A ficha da loja ganhou uma versão em português de Portugal, com texto e capturas próprias. Quem estiver em Portugal vê «telemóvel» e «registar»; no Brasil, «celular» e «registrar».
 
 ## 29/11/2026 (Ficha da App Store preenchida)
 
