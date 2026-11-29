@@ -29,7 +29,7 @@ export function mensagemDeErroDados(err: unknown, fallback: string): string {
 export const MSG_SEM_REDE = "Sem ligação. Esta ação precisa de rede.";
 export const MSG_PENDENTE = "Guardado no telemóvel. Será enviado quando houver rede.";
 export const MSG_RECUSADO =
-  "O servidor recusou este registo. Ficou guardado no telemóvel: veja Mais, Definições, Caixa de saída.";
+  "O servidor recusou este registo. Ficou guardado no telemóvel: veja Definições, Caixa de saída.";
 
 /** `.code` do SDK sem maiúsculas nem separadores (`PERMISSION_DENIED` e `permission-denied` dão o mesmo). */
 function codigoDe(err: Error): string {
