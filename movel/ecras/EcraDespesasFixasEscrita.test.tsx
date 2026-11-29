@@ -146,11 +146,18 @@ describe("Despesas › Fixas: os pacotes são os da web, byte a byte", () => {
       "Marcado como pendente",
     ],
     [
-      "apagar a Renda: encerra-a em julho, só o fim (a web grava a fixa inteira; meses pagos ficam)",
+      "apagar a Renda, paga neste mês: encerra-a em julho, só o fim (a web grava a fixa inteira)",
       "Renda",
       "Apagar",
       { "despesasFixas/f1/fim": "2026-07" },
-      "Despesa fixa encerrada: o histórico de meses pagos continua ali",
+      "Despesa fixa encerrada: conta até ao fim deste mês",
+    ],
+    [
+      "apagar o Ginásio, nunca pago: apaga-o de verdade",
+      "Ginásio",
+      "Apagar",
+      { "despesasFixas/f2": null },
+      "Despesa fixa apagada",
     ],
   ])("%s", async (_nome, fixa, acao, pacote, aviso) => {
     await menuDaFixa(fixa, acao);
@@ -186,12 +193,43 @@ describe("Despesas › Fixas: o menu da linha", () => {
     expect(folha("Ginásio").getByRole("button", { name: "Apagar" })).toBeTruthy();
   });
 
-  it("apagar pergunta antes, e cancelar não grava nada", async () => {
+  it("apagar pergunta antes, com o que acontece, e cancelar não grava nada", async () => {
     mockConfirmar.mockImplementation(async () => false);
     await menuDaFixa("Renda", "Apagar");
-    await waitFor(() => expect(mockConfirmar).toHaveBeenCalledWith("Apagar Renda?"));
+    await waitFor(() =>
+      expect(mockConfirmar).toHaveBeenCalledWith(
+        "Apagar Renda?\nJá está paga este mês: conta até ao fim do mês. Os meses pagos ficam.",
+      ),
+    );
     expect(mockPacotes).toEqual([]);
     expect(mockSnapshot).not.toHaveBeenCalled();
+  });
+
+  it("apagar uma fixa paga só em meses anteriores põe o fim no mês passado", async () => {
+    useDespesasFixasStore.setState({
+      itens: [{ ...fixasExemplo[1]!, pagoPorMes: { "2026-06": true } }],
+    });
+    await menuDaFixa("Ginásio", "Apagar");
+    await waitFor(() => expect(mockPacotes).toHaveLength(1));
+    expect(mockConfirmar).toHaveBeenCalledWith(
+      "Apagar Ginásio?\nDeixa de contar a partir deste mês. Os meses pagos ficam.",
+    );
+    expect(mockPacotes[0]).toEqual({ "despesasFixas/f2/fim": "2026-06" });
+    expect(mostrarToast).toHaveBeenCalledWith(
+      "Despesa fixa encerrada: deixa de contar a partir deste mês",
+    );
+  });
+
+  // A falha do teste real: a fixa apagada continuava na lista deste mês.
+  it.each([
+    ["nunca paga, apagada", null],
+    ["encerrada no mês passado", "2026-06"],
+  ])("uma fixa %s sai da lista de julho", async (_nome, fim) => {
+    useDespesasFixasStore.setState({
+      itens: fim === null ? [] : [{ ...fixasExemplo[1]!, fim }],
+    });
+    await render(<EcraDespesas abaInicial="fixas" pedidoDeAba="1" />);
+    expect(screen.queryByRole("button", { name: /^Ginásio, / })).toBeNull();
   });
 
   it("com as despesas por sincronizar não se marca nada e diz porquê", async () => {
@@ -293,6 +331,6 @@ describe("Despesas › Fixas: criar e editar dão o registo da web", () => {
     await waitFor(() => expect(mockPacotes).toHaveLength(1));
     expect(mockConfirmar).toHaveBeenCalledWith("Apagar Ginásio?");
     expect(screen.queryByLabelText("Folha Editar despesa fixa")).toBeNull();
-    expect(mockPacotes[0]).toEqual({ "despesasFixas/f2/fim": "2026-07" });
+    expect(mockPacotes[0]).toEqual({ "despesasFixas/f2": null });
   });
 });

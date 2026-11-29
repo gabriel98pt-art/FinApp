@@ -68,10 +68,18 @@ const banco = mockBanco;
 let outbox: typeof Outbox;
 let registar: typeof Registar;
 
-// A conta (fictícia): a Luz por pagar e a Água paga em julho, com o seu espelho.
+// A conta (fictícia): a Luz nunca paga, a Água paga em julho, com o seu espelho, e a Internet paga
+// só em junho.
 const FIXAS: DespesaFixa[] = [
   { id: "fL", descricao: "Luz", valor: 4000, categoria: "Casa", pagoPorMes: {} },
   { id: "fA", descricao: "Água", valor: 2000, categoria: "Casa", pagoPorMes: { "2026-07": true } },
+  {
+    id: "fI",
+    descricao: "Internet",
+    valor: 3000,
+    categoria: "Casa",
+    pagoPorMes: { "2026-06": true },
+  },
 ];
 const DESPESAS: DespesaCorrente[] = [
   {
@@ -190,7 +198,22 @@ const OPERACOES: {
     },
   },
   {
-    nome: "encerrar a Água: só o fim (julho), os meses pagos ficam",
+    nome: "apagar a Luz, nunca paga: a fixa sai inteira",
+    pedir: () => registar.encerrarDespesaFixa("A", "fL"),
+    chaves: ["despesasFixas/fL"],
+    depois: () => expect(noServidor("despesasFixas/fL")).toBeUndefined(),
+  },
+  {
+    nome: "encerrar a Internet, paga só antes: fim no mês passado, os meses pagos ficam",
+    pedir: () => registar.encerrarDespesaFixa("A", "fI"),
+    chaves: ["despesasFixas/fI/fim"],
+    depois: () => {
+      expect(noServidor("despesasFixas/fI/fim")).toBe("2026-06");
+      expect(noServidor("despesasFixas/fI/pagoPorMes/2026-06")).toBe(true);
+    },
+  },
+  {
+    nome: "encerrar a Água, paga neste mês: só o fim (julho), os meses pagos ficam",
     pedir: () => registar.encerrarDespesaFixa("A", "fA"),
     chaves: ["despesasFixas/fA/fim"],
     depois: () => {
@@ -290,20 +313,22 @@ describe("cada operação sem rede é UM pacote na caixa, e chega uma só vez", 
   // e enviado tarde não apaga a marca de paga posta noutro aparelho entretanto.
   it.each([
     ["editar", () => registar.editarFixaGeral("A", "fL", EDICAO_LUZ, ["Casa"])],
-    ["encerrar", () => registar.encerrarDespesaFixa("A", "fL")],
-  ])("%s sem rede não apaga a marca de paga posta noutro aparelho", async (_nome, pedir) => {
+    ["encerrar", () => registar.encerrarDespesaFixa("A", "fI")],
+  ])("%s sem rede não apaga a marca de paga posta noutro aparelho", async (nome, pedir) => {
+    // Encerrar usa a Internet: a Luz, nunca paga, apaga-se inteira.
+    const id = nome === "editar" ? "fL" : "fI";
     banco.rede = false;
     void pedir();
     await assentar();
-    // Outro aparelho marca a Luz como paga em julho enquanto este está sem rede.
-    const luz = (banco.servidor.users as Arvore).A as Arvore;
-    (((luz.fin_v5 as Arvore).despesasFixas as Arvore).fL as Arvore).pagoPorMes = {
+    // Outro aparelho marca a fixa como paga em julho enquanto este está sem rede.
+    const conta = (banco.servidor.users as Arvore).A as Arvore;
+    (((conta.fin_v5 as Arvore).despesasFixas as Arvore)[id] as Arvore).pagoPorMes = {
       "2026-07": true,
     };
     banco.rede = true;
     reabrir();
     await outbox.reenviarPendentes("A");
-    expect(noServidor("despesasFixas/fL/pagoPorMes/2026-07")).toBe(true);
+    expect(noServidor(`despesasFixas/${id}/pagoPorMes/2026-07`)).toBe(true);
     expect(outbox.contarPendentes("A")).toBe(0);
   });
 });

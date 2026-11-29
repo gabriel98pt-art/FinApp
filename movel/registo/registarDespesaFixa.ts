@@ -9,9 +9,12 @@
 // dessa fixa nesse mês que a lista local conhece (como a web). Limite aceite, o mesmo do Veículo:
 // desmarcar sem rede não apanha um espelho que outro aparelho ainda não enviou.
 //
-// Encerrar põe `fim` = mês de hoje (o histórico de meses pagos fica). Diferenças para a web (as
-// mesmas do Veículo): uma fixa que já terminou antes de hoje recusa-se, em vez de a estender até
-// hoje; e editar e encerrar gravam SÓ os campos que mudam, cada um no seu caminho
+// «Apagar» (`modoDeApagarFixa`): uma fixa nunca paga (sem marcas e sem débito automático) apaga-se
+// de verdade; paga neste mês, `fim` = mês de hoje (conta até ao fim do mês); nos outros casos,
+// `fim` = mês passado, para sair já de A pagar, do sino e da lista deste mês (`fixaAtivaNoMes` inclui
+// o mês de fim). O histórico de meses pagos fica. Diferenças para a web, que põe sempre `fim` = mês
+// de hoje: estes três casos; uma fixa que já terminou antes de hoje recusa-se, em vez de a estender
+// até hoje; e editar e encerrar gravam SÓ os campos que mudam, cada um no seu caminho
 // (`pacoteCamposFixa`), nunca a fixa inteira nem `pagoPorMes`. A web reescreve a fixa inteira, o que
 // na nativa, com a caixa de saída, deixava um pedido enviado tarde apagar uma marca de paga posta
 // noutro aparelho entretanto.
@@ -28,7 +31,7 @@ import { snapshotHistorico } from "@partilhado/stores/historicoStore";
 import { useDespesasFixasStore, useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import type { DespesaCorrente, DespesaFixa, Id, YearMonth } from "@partilhado/types";
 import { fixaEfetivamentePaga } from "@partilhado/utils/cartoes-e-parcelas/fatura";
-import { hojeIso, mesAtual, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
+import { hojeIso, mesAtual, rotuloMes, somarMeses } from "@partilhado/utils/lancamentos/calculos";
 import {
   montarFixaGeral,
   pacoteCamposFixa,
@@ -94,7 +97,31 @@ export function alternarPagoDespesaFixaGeral(
   );
 }
 
-/** «Apagar» uma fixa não a apaga: encerra-a a partir de agora. A confirmação é de quem chama. */
+/** O que «Apagar» faz a esta fixa (ver o topo do ficheiro). */
+export type ModoApagarFixa = "apagar" | "fimEsteMes" | "fimMesPassado";
+
+export function modoDeApagarFixa(fixa: DespesaFixa): ModoApagarFixa {
+  const algumaPaga = Object.values(fixa.pagoPorMes ?? {}).some(Boolean);
+  if (!algumaPaga && !fixa.autoDebit) return "apagar";
+  const mes = mesAtual();
+  return fixaEfetivamentePaga(fixa, mes, mes, hojeIso()) ? "fimEsteMes" : "fimMesPassado";
+}
+
+/** A pergunta antes de apagar, com o que vai acontecer (o nome entra por `fraseComDado`). */
+export const PERGUNTA_APAGAR_FIXA: Record<ModoApagarFixa, string> = {
+  apagar: "Apagar {}?",
+  fimEsteMes: "Apagar {}?\nJá está paga este mês: conta até ao fim do mês. Os meses pagos ficam.",
+  fimMesPassado: "Apagar {}?\nDeixa de contar a partir deste mês. Os meses pagos ficam.",
+};
+
+const AVISO_APAGAR_FIXA: Record<ModoApagarFixa, string> = {
+  apagar: "Despesa fixa apagada",
+  fimEsteMes: "Despesa fixa encerrada: conta até ao fim deste mês",
+  fimMesPassado: "Despesa fixa encerrada: deixa de contar a partir deste mês",
+};
+
+/** «Apagar» uma fixa: apaga-a, ou encerra-a, segundo `modoDeApagarFixa`. A confirmação é de quem
+ *  chama. */
 export function encerrarDespesaFixa(
   uid: string,
   id: Id,
@@ -103,13 +130,16 @@ export function encerrarDespesaFixa(
   const agora = lerAgora(id);
   if ("erro" in agora) return invalido(agora.erro);
   if (fixaJaTerminou(agora.fixa)) return invalido(MSG_FIXA_ENCERRADA);
-  return gravar(
-    uid,
-    () => gravarCampos(uid, agora.fixa, { fim: mesAtual() }),
-    "Despesa fixa encerrada: o histórico de meses pagos continua ali",
-    avisar,
-    MSG_ERRO_APAGAR,
-  );
+  const modo = modoDeApagarFixa(agora.fixa);
+  const escrever = () => {
+    if (modo === "fimEsteMes") return gravarCampos(uid, agora.fixa, { fim: mesAtual() });
+    if (modo === "fimMesPassado") {
+      return gravarCampos(uid, agora.fixa, { fim: somarMeses(mesAtual(), -1) });
+    }
+    snapshotHistorico();
+    return gravarPatch(uid, { [`despesasFixas/${id}`]: null });
+  };
+  return gravar(uid, escrever, AVISO_APAGAR_FIXA[modo], avisar, MSG_ERRO_APAGAR);
 }
 
 /** Cria a fixa nova: o mesmo registo da web (`despesasFixas/{id}` com `pagoPorMes` vazio). */
