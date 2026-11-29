@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { ChevronRight } from "lucide-react-native";
 import Botao from "../../componentes/Botao";
 import { estiloVidro } from "../../componentes/base";
-import { espaco, letra, useTema, peso, icones } from "../../tema";
+import { altura, espaco, letra, useTema, peso, icones } from "../../tema";
 import Texto from "../../componentes/Texto";
 
 /** Base comum das secções do Início (A pagar, Categorias, Últimos movimentos), porte de
@@ -40,7 +40,7 @@ export default function SecaoInicio({
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
-          minHeight: 32,
+          minHeight: altura.linhaCompacta,
         }}
       >
         <Texto
@@ -66,7 +66,7 @@ export default function SecaoInicio({
         ) : null}
       </View>
       {resumo}
-      <View style={{ marginTop: espaco.bloco }}>{children}</View>
+      <View style={{ marginTop: espaco.medio }}>{children}</View>
     </View>
   );
 }

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
-import { espaco, letra, raio, useTema, peso, icones } from "../tema";
+import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
 import { estiloVidro } from "./base";
 import Texto from "./Texto";
 
@@ -30,8 +30,8 @@ export default function EstadoVazio({
         {
           alignItems: "center",
           gap: espaco.medio,
-          // Em quadro soma o recuo do quadro das listas (16), para ter a mesma altura que o vazio delas.
-          paddingVertical: emQuadro ? espaco.margem * 2 + espaco.margem : espaco.margem * 2,
+          // Um «não há nada» não deve ocupar meio ecrã: 24 solto, 32 em quadro (o recuo do quadro conta).
+          paddingVertical: emQuadro ? espaco.margem * 2 : espaco.secao,
           paddingHorizontal: espaco.secao,
         },
         emQuadro && estiloVidro(tema),
@@ -41,8 +41,8 @@ export default function EstadoVazio({
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         style={{
-          width: 52,
-          height: 52,
+          width: alvo,
+          height: alvo,
           borderRadius: raio.cartao,
           backgroundColor: tema.superficie2,
           alignItems: "center",

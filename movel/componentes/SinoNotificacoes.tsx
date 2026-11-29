@@ -1,7 +1,7 @@
 // O sino do cabeçalho (porte de `components/NotificacoesSino.tsx`): quanto está vencido e por pagar,
 // agora. A lista é o retrato do momento (`utils/dados/notificacoes.ts`, via o mesmo hook da web):
 // sem «marcar como lido» e sem nada gravado. Paga-se a parcela ou a fatura e ela sai daqui.
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { Bell, BellOff, CreditCard, Layers, PiggyBank, Repeat } from "lucide-react-native";
 import { useNotificacoes } from "@partilhado/hooks/useNotificacoes";
@@ -9,7 +9,8 @@ import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import type { Notificacao, TipoNotificacao } from "@partilhado/utils/dados/notificacoes";
 import { alvo, espaco, letra, raio, useTema, peso, icones, altura } from "../tema";
-import { numeros } from "./base";
+import { FioDeLinha } from "../ecras/inicio/SecaoInicio";
+import { estiloVidro, numeros } from "./base";
 import BottomSheet from "./BottomSheet";
 import EstadoVazio from "./EstadoVazio";
 import Toque from "./Toque";
@@ -120,69 +121,76 @@ export default function SinoNotificacoes({ irPara }: { irPara: IrPara }) {
             sub="Parcelas, fixas e faturas vencidas, e categorias que estouraram o orçamento, aparecem aqui."
           />
         ) : (
-          <View style={{ gap: espaco.rotulo, paddingBottom: espaco.medio }}>
-            {notificacoes.map((nt) => {
+          // Uma lista só num cartão de vidro, linhas separadas por fio (como A pagar este mês).
+          <View
+            style={[
+              estiloVidro(tema),
+              { paddingHorizontal: espaco.margem, marginBottom: espaco.medio },
+            ]}
+          >
+            {notificacoes.map((nt, i) => {
               const { Icone } = POR_TIPO[nt.tipo];
               const valor = `${nt.tipo === "orcamento" ? "+" : ""}${formatMoney(nt.valor, moeda)}`;
               return (
-                <Toque
-                  resposta="fundo"
-                  key={nt.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${nt.titulo}, ${detalheDaNotificacao(nt)}, ${valor}`}
-                  onPress={() => {
-                    pendente.current = () => irParaTipo(nt.tipo, irPara);
-                    setAberta(false);
-                  }}
-                  style={{
-                    minHeight: altura.linhaLista,
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: espaco.bloco,
-                    paddingVertical: espaco.bloco,
-                    paddingHorizontal: espaco.margem,
-                    backgroundColor: tema.superficie,
-                    borderWidth: 1,
-                    borderColor: tema.contorno,
-                    borderRadius: raio.cartao,
-                  }}
-                >
-                  <View
-                    accessibilityElementsHidden
-                    importantForAccessibility="no-hide-descendants"
+                <Fragment key={nt.id}>
+                  {i > 0 && <FioDeLinha />}
+                  <Toque
+                    resposta="fundo"
+                    accessibilityRole="button"
+                    accessibilityLabel={`${nt.titulo}, ${detalheDaNotificacao(nt)}, ${valor}`}
+                    onPress={() => {
+                      pendente.current = () => irParaTipo(nt.tipo, irPara);
+                      setAberta(false);
+                    }}
                     style={{
-                      width: icones.quadrado,
-                      height: icones.quadrado,
-                      borderRadius: 16,
-                      backgroundColor: tema.suaveVermelho,
+                      minHeight: altura.linhaLista,
+                      flexDirection: "row",
                       alignItems: "center",
-                      justifyContent: "center",
+                      gap: espaco.bloco,
+                      paddingVertical: espaco.medio,
                     }}
                   >
-                    <Icone size={icones.pequeno} color={tema.vermelho} />
-                  </View>
-                  <View style={{ flex: 1, gap: espaco.fino }}>
-                    <Text
-                      numberOfLines={1}
-                      style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.forte }}
+                    <View
+                      accessibilityElementsHidden
+                      importantForAccessibility="no-hide-descendants"
+                      style={{
+                        width: icones.quadrado,
+                        height: icones.quadrado,
+                        borderRadius: 16,
+                        backgroundColor: tema.suaveVermelho,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
                     >
-                      {nt.titulo}
+                      <Icone size={icones.pequeno} color={tema.vermelho} />
+                    </View>
+                    <View style={{ flex: 1, gap: espaco.fino }}>
+                      <Text
+                        numberOfLines={1}
+                        style={{
+                          color: tema.texto,
+                          fontSize: letra.titulo,
+                          fontWeight: peso.forte,
+                        }}
+                      >
+                        {nt.titulo}
+                      </Text>
+                      <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
+                        {detalheDaNotificacao(nt)}
+                      </Text>
+                    </View>
+                    <Text
+                      style={{
+                        color: tema.texto,
+                        fontSize: letra.titulo,
+                        fontWeight: peso.medio,
+                        ...numeros,
+                      }}
+                    >
+                      {valor}
                     </Text>
-                    <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
-                      {detalheDaNotificacao(nt)}
-                    </Text>
-                  </View>
-                  <Text
-                    style={{
-                      color: tema.texto,
-                      fontSize: letra.titulo,
-                      fontWeight: peso.medio,
-                      ...numeros,
-                    }}
-                  >
-                    {valor}
-                  </Text>
-                </Toque>
+                  </Toque>
+                </Fragment>
               );
             })}
           </View>

@@ -10,7 +10,7 @@ import Texto from "../../componentes/Texto";
 export default function AvisoGuardado({ aoConcluir }: { aoConcluir: () => void }) {
   const tema = useTema();
   return (
-    <View style={{ gap: espaco.margem, paddingVertical: espaco.secao, alignItems: "center" }}>
+    <View style={{ gap: espaco.bloco, paddingVertical: espaco.margem, alignItems: "center" }}>
       <CloudUpload size={icones.grande} color={tema.destaqueTexto} />
       <Texto
         accessibilityRole="alert"

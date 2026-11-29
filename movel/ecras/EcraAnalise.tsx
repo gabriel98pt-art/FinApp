@@ -239,7 +239,7 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
             flexDirection: "row",
             alignItems: "center",
             gap: espaco.margem,
-            marginTop: espaco.bloco,
+            marginTop: espaco.medio,
           }}
         >
           <AnelTaxa pct={t.atual} />
@@ -290,7 +290,6 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
         apoioLido={apoioDasSemanas(a.semanas.media, lidoInteiro) ?? undefined}
       >
         <BarrasSemana barras={a.semanas.barras} formatar={lidoInteiro} />
-        <View style={{ height: espaco.medio }} />
       </CartaoAnalise>
 
       {a.categorias.length > 0 && (
