@@ -503,7 +503,7 @@ export default function SecaoTransacoes({
             backgroundColor: tema.superficie2,
           }}
         >
-          <Search size={icones.pequeno} color={tema.textoSuave} />
+          <Search size={icones.medio} color={tema.textoSuave} />
           <TextInput
             accessibilityLabel={adaptarAoIdioma("Pesquisar transações")}
             value={escolhidos.busca}
