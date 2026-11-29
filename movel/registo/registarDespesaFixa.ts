@@ -13,16 +13,23 @@
 // desfazer uma marca de paga feita noutro aparelho entretanto. Diferença para a web (a mesma do
 // Veículo): uma fixa que já terminou antes de hoje recusa-se, em vez de a estender até hoje.
 //
+// Criar e editar (folha `FolhaFixaGeral`): `montarFixaGeral` (cópia de `salvarFixa` da web) e os
+// serviços da web: criar grava a fixa nova com `pagoPorMes` vazio e o id nascido no telemóvel;
+// editar reescreve a fixa inteira (`{...atual, ...campos}`), como a web, com o mesmo limite do
+// encerrar. A fixa a editar lê-se da store no momento de gravar.
+//
 // A conta lê-se das stores NESTE instante. Com as fixas ou as despesas por carregar ou com erro,
 // `MSG_SEM_SINCRONIZAR`: desmarcar a partir de uma lista incompleta deixava espelhos para trás.
 import {
   alternarPagoDespesaFixa,
   atualizarDespesaFixa,
+  criarDespesaFixa,
 } from "@partilhado/services/lancamentosService";
 import { useDespesasFixasStore, useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import type { DespesaCorrente, DespesaFixa, Id, YearMonth } from "@partilhado/types";
 import { fixaEfetivamentePaga } from "@partilhado/utils/cartoes-e-parcelas/fatura";
 import { hojeIso, mesAtual, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
+import { montarFixaGeral, type EntradaFixaGeral } from "./montarFixaGeral";
 import { MSG_SEM_SINCRONIZAR } from "./registarFaturas";
 import {
   gravar,
@@ -89,5 +96,46 @@ export function encerrarDespesaFixa(
     "Despesa fixa encerrada: o histórico de meses pagos continua ali",
     avisar,
     MSG_ERRO_APAGAR,
+  );
+}
+
+/** Cria a fixa nova: o mesmo registo da web (`despesasFixas/{id}` com `pagoPorMes` vazio). */
+export function criarFixaGeral(
+  uid: string,
+  entrada: EntradaFixaGeral,
+  categorias: string[],
+  avisar?: Avisar,
+): Promise<ResultadoRegisto> {
+  const r = montarFixaGeral(entrada, categorias);
+  if (!r.ok) return invalido(r.erro);
+  return gravar(
+    uid,
+    () => criarDespesaFixa(uid, { ...r.campos, pagoPorMes: {} }),
+    "Despesa fixa criada",
+    avisar,
+    MSG_ERRO_GRAVAR,
+  );
+}
+
+/** Edita a fixa como a web: a fixa inteira com os campos da folha por cima (a marca de paga fica). */
+export function editarFixaGeral(
+  uid: string,
+  id: Id,
+  entrada: EntradaFixaGeral,
+  categorias: string[],
+  avisar?: Avisar,
+): Promise<ResultadoRegisto> {
+  const fixas = useDespesasFixasStore.getState();
+  if (!fixas.carregado || fixas.erro) return invalido(MSG_SEM_SINCRONIZAR);
+  const atual = fixas.itens.find((f) => f.id === id);
+  if (!atual) return invalido(MSG_FIXA_JA_NAO_EXISTE);
+  const r = montarFixaGeral(entrada, categorias);
+  if (!r.ok) return invalido(r.erro);
+  return gravar(
+    uid,
+    () => atualizarDespesaFixa(uid, { ...atual, ...r.campos }),
+    "Despesa fixa atualizada",
+    avisar,
+    MSG_ERRO_GRAVAR,
   );
 }

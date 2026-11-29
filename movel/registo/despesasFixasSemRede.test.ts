@@ -1,4 +1,5 @@
-// As despesas fixas de Despesas SEM REDE, de ponta a ponta: marcar e desmarcar como paga e encerrar.
+// As despesas fixas de Despesas SEM REDE, de ponta a ponta: criar, marcar e desmarcar como paga e
+// encerrar.
 // Os serviços de lançamentos, o `historicoStore` e a caixa de saída verdadeiros sobre um «disco» que
 // sobrevive a fechar a app (reimportar os módulos); só o banco é simulado, como uma árvore. Prova
 // que cada pedido fica guardado no telemóvel como UM pacote com as chaves todas, que nada chega a
@@ -196,6 +197,33 @@ const OPERACOES: {
       expect(noServidor("despesasFixas/fA/fim")).toBe("2026-07");
       expect(noServidor("despesasFixas/fA/pagoPorMes/2026-07")).toBe(true);
     },
+  },
+  {
+    nome: "criar uma fixa: o registo inteiro, com o id nascido no telemóvel",
+    pedir: () =>
+      registar.criarFixaGeral(
+        "A",
+        {
+          valor: 3000,
+          descricao: "Gás",
+          dia: "",
+          categoria: "Casa",
+          conta: "",
+          inicio: "",
+          fim: "",
+          autoDebit: false,
+        },
+        ["Casa"],
+      ),
+    chaves: ["despesasFixas/NOVO"],
+    depois: () =>
+      expect(noServidor("despesasFixas/NOVO")).toEqual({
+        descricao: "Gás",
+        valor: 3000,
+        categoria: "Casa",
+        // O pacote leva `pagoPorMes: {}` como a web (o RTDB verdadeiro não guarda objetos vazios).
+        pagoPorMes: {},
+      }),
   },
 ];
 

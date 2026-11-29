@@ -212,3 +212,101 @@ describe("Despesas › Fixas: o menu da linha", () => {
     expect(mockPacotes).toEqual([]);
   });
 });
+
+/** O campo de dinheiro recebe um dígito de cada vez (o teclado do telemóvel). */
+async function digitar(rotulo: string, digitos: string) {
+  await fireEvent.changeText(screen.getByLabelText(rotulo), "");
+  for (const d of digitos) {
+    const campo = screen.getByLabelText(rotulo);
+    await fireEvent.changeText(campo, `${campo.props.value}${d}`);
+  }
+}
+
+/** Abre um seletor da folha pelo rótulo e escolhe a opção. */
+async function escolher(rotulo: string, opcao: string) {
+  const escapado = rotulo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  await fireEvent.press(screen.getByRole("button", { name: new RegExp(`^${escapado}, `) }));
+  await fireEvent.press(folha(rotulo).getByRole("button", { name: opcao }));
+}
+
+const CONTA = "Conta/cartão (opcional — se for crédito, entra na fatura)";
+
+describe("Despesas › Fixas: criar e editar dão o registo da web", () => {
+  it("o «+» do cabeçalho cria a fixa com todos os campos da web", async () => {
+    await render(<EcraDespesas abaInicial="fixas" pedidoDeAba="1" />);
+    await fireEvent.press(screen.getByRole("button", { name: "Registar despesa fixa" }));
+    expect(screen.getByRole("header", { name: "Nova despesa fixa" })).toBeTruthy();
+    await digitar("Quanto por mês?", "4590");
+    await fireEvent.changeText(screen.getByLabelText("Descrição"), " Internet ");
+    await fireEvent.changeText(screen.getByLabelText("Dia do vencimento"), "8");
+    await escolher(CONTA, "Visa · crédito");
+    await escolher("Início (opcional)", "agosto 2026");
+    await fireEvent.press(screen.getByRole("switch", { name: "Débito direto" }));
+    await fireEvent.press(folha("Nova despesa fixa").getByRole("button", { name: "Criar fixa" }));
+    await waitFor(() => expect(mockPacotes).toHaveLength(1));
+    // A categoria é a primeira da conta (a folha já abre com ela, como a web).
+    expect(canonico(mockPacotes[0])).toBe(
+      canonico({
+        "despesasFixas/ID_1": {
+          descricao: "Internet",
+          valor: 4590,
+          categoria: "Alimentação",
+          contaCartao: "Visa",
+          diaVencimento: 8,
+          inicio: "2026-08",
+          autoDebit: true,
+          pagoPorMes: {},
+        },
+      }),
+    );
+    expect(mockSnapshot).toHaveBeenCalledTimes(1);
+    expect(mostrarToast).toHaveBeenCalledWith("Despesa fixa criada");
+  });
+
+  it("sem valor a folha diz a frase da web e não grava", async () => {
+    await render(<EcraDespesas abaInicial="fixas" pedidoDeAba="1" />);
+    await fireEvent.press(screen.getByRole("button", { name: "Registar despesa fixa" }));
+    await fireEvent.press(folha("Nova despesa fixa").getByRole("button", { name: "Criar fixa" }));
+    expect(await screen.findByText("Valor inválido.")).toBeTruthy();
+    expect(mockPacotes).toEqual([]);
+  });
+
+  it("Editar abre com os valores e grava a fixa inteira com o que mudou (a marca de paga fica)", async () => {
+    await menuDaFixa("Renda", "Editar");
+    expect(screen.getByRole("header", { name: "Editar despesa fixa" })).toBeTruthy();
+    expect(screen.getByLabelText("Quanto por mês?").props.value).toBe("600,00");
+    expect(screen.getByLabelText("Descrição").props.value).toBe("Renda");
+    expect(screen.getByLabelText("Dia do vencimento").props.value).toBe("5");
+    await fireEvent.changeText(screen.getByLabelText("Descrição"), "Renda casa");
+    await escolher(CONTA, "Conta");
+    await fireEvent.press(
+      folha("Editar despesa fixa").getByRole("button", { name: "Guardar alterações" }),
+    );
+    await waitFor(() => expect(mockPacotes).toHaveLength(1));
+    expect(canonico(mockPacotes[0])).toBe(
+      canonico({
+        "despesasFixas/f1": {
+          descricao: "Renda casa",
+          valor: 60000,
+          categoria: "Casa",
+          contaCartao: "Conta",
+          diaVencimento: 5,
+          pagoPorMes: { "2026-07": true, "2026-06": true, "2026-05": true },
+        },
+      }),
+    );
+    expect(mostrarToast).toHaveBeenCalledWith("Despesa fixa atualizada");
+  });
+
+  it("«Apagar despesa fixa» fecha a folha e só depois pergunta e encerra", async () => {
+    await menuDaFixa("Ginásio", "Editar");
+    await fireEvent.press(
+      folha("Editar despesa fixa").getByRole("button", { name: "Apagar despesa fixa" }),
+    );
+    await waitFor(() => expect(mockPacotes).toHaveLength(1));
+    expect(mockConfirmar).toHaveBeenCalledWith("Apagar Ginásio?");
+    expect(screen.queryByLabelText("Folha Editar despesa fixa")).toBeNull();
+    expect(Object.keys(mockPacotes[0]!)).toEqual(["despesasFixas/f2"]);
+    expect((mockPacotes[0]!["despesasFixas/f2"] as { fim: string }).fim).toBe("2026-07");
+  });
+});

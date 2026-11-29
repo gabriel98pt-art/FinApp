@@ -1,0 +1,221 @@
+// A folha de uma despesa fixa de Despesas › Fixas, a mesma para criar e editar: porte da caixa
+// «Nova despesa fixa» e «Editar despesa fixa» de `pages/Despesas.tsx`, com os campos pela ordem e os
+// textos da web (Quanto por mês?, Descrição, Dia do vencimento, Categoria, Conta/cartão, Início e Fim,
+// Débito direto). Um só primário («Criar fixa» ou «Guardar alterações»); na edição, «Apagar despesa
+// fixa» (perigo) no fim, que pede ao ecrã (`aoPedirApagar`): esta folha fecha e só depois de sair
+// se faz a pergunta (apagar só ENCERRA a fixa). Mesma estrutura de `veiculo/FolhaFixaVeiculo.tsx`.
+// Quem valida e grava é `registo/registarDespesaFixa.ts`. Diferenças para a web: o dia só aceita
+// algarismos, e Início e Fim escolhem-se numa lista de meses (de um ano antes a dois anos depois de
+// hoje, mais o mês já guardado) em vez do campo de mês do navegador.
+import { useRef, useState } from "react";
+import { Keyboard, Pressable } from "react-native";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { useDespesasFixasStore } from "@partilhado/stores/lancamentosStore";
+import type { Id, YearMonth } from "@partilhado/types";
+import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
+import { mesAtual, rotuloMes, somarMeses } from "@partilhado/utils/lancamentos/calculos";
+import Botao from "../componentes/Botao";
+import BottomSheet from "../componentes/BottomSheet";
+import CampoTexto from "../componentes/CampoTexto";
+import CampoValorDestaque from "../componentes/CampoValorDestaque";
+import LinhaInterruptor from "../componentes/LinhaInterruptor";
+import Seletor from "../componentes/Seletor";
+import SeletorCategoria from "../componentes/SeletorCategoria";
+import Texto from "../componentes/Texto";
+import { useGravacaoDaFolha } from "../componentes/useGravacaoDaFolha";
+import { descricaoAoAbrir, type EntradaFixaGeral } from "../registo/montarFixaGeral";
+import { criarFixaGeral, editarFixaGeral } from "../registo/registarDespesaFixa";
+import { espaco, letra, useTema } from "../tema";
+import AvisoGuardado from "./planeamento/AvisoGuardado";
+
+const vazios = (categoria: string): EntradaFixaGeral => ({
+  valor: null,
+  descricao: "",
+  dia: "",
+  categoria,
+  conta: "",
+  inicio: "",
+  fim: "",
+  autoDebit: false,
+});
+
+/** Os meses que Início e Fim oferecem: de 12 antes a 24 depois de hoje, mais o já guardado. */
+function mesesParaEscolher(guardado: YearMonth | ""): YearMonth[] {
+  const hoje = mesAtual();
+  const meses = Array.from({ length: 37 }, (_, i) => somarMeses(hoje, i - 12));
+  if (guardado && !meses.includes(guardado)) meses.push(guardado);
+  return meses.sort();
+}
+
+export default function FolhaFixaGeral({
+  aberta,
+  editandoId,
+  aoFechar,
+  aoPedirApagar,
+}: {
+  aberta: boolean;
+  /** A fixa a editar; `null` cria uma nova. Fixa-se ao abrir. */
+  editandoId: Id | null;
+  aoFechar: () => void;
+  /** «Apagar despesa fixa»: o ecrã faz a pergunta e encerra depois de esta folha sair. */
+  aoPedirApagar: (id: Id) => void;
+}) {
+  const tema = useTema();
+  const cfg = useCfgStore((s) => s.cfg);
+  const fixas = useDespesasFixasStore((s) => s.itens);
+  const { erro, salvando, guardadoNoTelemovel, recomecar, gravarAgora } =
+    useGravacaoDaFolha(aoFechar);
+  const [campos, setCampos] = useState<EntradaFixaGeral>(() => vazios(""));
+  const [inicial, setInicial] = useState<EntradaFixaGeral>(() => vazios(""));
+  const [editandoAtual, setEditandoAtual] = useState<Id | null>(null);
+  const apagarDepois = useRef<Id | null>(null);
+
+  // Recomeça ao abrir ("ajustar estado durante o render", como as outras folhas).
+  const [abertaAntes, setAbertaAntes] = useState(false);
+  if (aberta !== abertaAntes) {
+    setAbertaAntes(aberta);
+    if (aberta) {
+      const f = editandoId === null ? undefined : fixas.find((x) => x.id === editandoId);
+      const doRegisto: EntradaFixaGeral = f
+        ? {
+            valor: f.valor,
+            descricao: descricaoAoAbrir(f),
+            dia: f.diaVencimento ? String(f.diaVencimento) : "",
+            categoria: f.categoria,
+            conta: f.contaCartao ?? "",
+            inicio: f.inicio ?? "",
+            fim: f.fim ?? "",
+            autoDebit: !!f.autoDebit,
+          }
+        : vazios(cfg.categoriasDespesa[0] ?? "");
+      recomecar();
+      setEditandoAtual(editandoId);
+      setCampos(doRegisto);
+      setInicial(doRegisto);
+    }
+  }
+
+  const sujo = (Object.keys(campos) as (keyof EntradaFixaGeral)[]).some(
+    (k) => campos[k] !== inicial[k],
+  );
+  const mudar = (parte: Partial<EntradaFixaGeral>) => setCampos((c) => ({ ...c, ...parte }));
+
+  function guardar() {
+    void gravarAgora((uid, avisar) =>
+      editandoAtual === null
+        ? criarFixaGeral(uid, campos, cfg.categoriasDespesa, avisar)
+        : editarFixaGeral(uid, editandoAtual, campos, cfg.categoriasDespesa, avisar),
+    );
+  }
+
+  function pedirApagar() {
+    if (editandoAtual === null || salvando) return;
+    apagarDepois.current = editandoAtual;
+    aoFechar();
+  }
+
+  return (
+    <BottomSheet
+      tituloFixo
+      aberta={aberta}
+      aoFechar={aoFechar}
+      titulo={editandoAtual === null ? "Nova despesa fixa" : "Editar despesa fixa"}
+      tamanho="grande"
+      temAlteracoes={aberta && sujo && !salvando && !guardadoNoTelemovel}
+      aoFicarFechada={() => {
+        const id = apagarDepois.current;
+        apagarDepois.current = null;
+        if (id !== null) aoPedirApagar(id);
+      }}
+    >
+      {guardadoNoTelemovel ? (
+        <AvisoGuardado aoConcluir={aoFechar} />
+      ) : (
+        // O teclado numérico não tem tecla de concluir: um toque no espaço livre fecha-o.
+        <Pressable
+          accessible={false}
+          onPress={Keyboard.dismiss}
+          style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
+        >
+          <CampoValorDestaque
+            rotulo="Quanto por mês?"
+            valor={campos.valor}
+            aoMudar={(valor) => mudar({ valor })}
+            disabled={salvando}
+          />
+          <CampoTexto
+            rotulo="Descrição"
+            value={campos.descricao}
+            onChangeText={(descricao) => mudar({ descricao })}
+            editable={!salvando}
+            maxLength={120}
+          />
+          <CampoTexto
+            rotulo="Dia do vencimento"
+            value={campos.dia}
+            onChangeText={(dia) => mudar({ dia })}
+            editable={!salvando}
+            keyboardType="number-pad"
+            placeholder="1-31"
+          />
+          <SeletorCategoria
+            valor={campos.categoria}
+            opcoes={cfg.categoriasDespesa}
+            aoMudar={(categoria) => mudar({ categoria })}
+          />
+          <Seletor
+            rotulo="Conta/cartão (opcional — se for crédito, entra na fatura)"
+            valor={campos.conta}
+            opcoes={cfg.contasCartoes}
+            aoMudar={(conta) => mudar({ conta })}
+            rotuloOpcao={(c) => {
+              // O aviso «· crédito» é sobre entrar na fatura; sem repetir quando o nome já o diz.
+              const nome = nomeAtualDoMetodo(cfg, c);
+              if (cfg.tipoCartao[c] !== "credit" || nome.endsWith("Crédito")) return nome;
+              return `${nome} · crédito`;
+            }}
+            rotuloVazio="Sem conta"
+          />
+          <Seletor
+            rotulo="Início (opcional)"
+            valor={campos.inicio}
+            opcoes={mesesParaEscolher(campos.inicio)}
+            aoMudar={(inicio) => mudar({ inicio })}
+            rotuloOpcao={rotuloMes}
+            rotuloVazio="Sem início"
+          />
+          <Seletor
+            rotulo="Fim (opcional)"
+            valor={campos.fim}
+            opcoes={mesesParaEscolher(campos.fim)}
+            aoMudar={(fim) => mudar({ fim })}
+            rotuloOpcao={rotuloMes}
+            rotuloVazio="Sem fim"
+          />
+          <LinhaInterruptor
+            titulo="Débito direto"
+            ligado={campos.autoDebit}
+            aoAlternar={() => mudar({ autoDebit: !campos.autoDebit })}
+            desativado={salvando}
+          />
+          {erro !== null ? (
+            <Texto
+              accessibilityRole="alert"
+              style={{ color: tema.vermelho, fontSize: letra.corpo, textAlign: "center" }}
+            >
+              {erro}
+            </Texto>
+          ) : null}
+          <Botao variante="primario" tamanho="grande" carregando={salvando} aoTocar={guardar}>
+            {editandoAtual === null ? "Criar fixa" : "Guardar alterações"}
+          </Botao>
+          {editandoAtual !== null ? (
+            <Botao variante="perigo" tamanho="pequeno" desativado={salvando} aoTocar={pedirApagar}>
+              Apagar despesa fixa
+            </Botao>
+          ) : null}
+        </Pressable>
+      )}
+    </BottomSheet>
+  );
+}

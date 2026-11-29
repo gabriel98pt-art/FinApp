@@ -1,15 +1,17 @@
 // Despesas (P3; editar e apagar as correntes na P4b): porte de `pages/Despesas.tsx`. As abas
 // Correntes e Fixas; os quadros vêm de `kpisDeDespesas` (a mesma conta da web). Tocar numa despesa
 // corrente abre Editar e Apagar (`registo/acoesLancamento`, com as travas da web). Tocar numa fixa
-// (28/11/2026) abre o menu: Marcar como paga ou Desmarcar paga no mês visível (não na fixa em
-// débito direto, que paga sozinha, como na web) e Apagar, que só a encerra
+// (28/11/2026) abre o menu: Editar, Marcar como paga ou Desmarcar paga no mês visível (não na fixa
+// em débito direto, que paga sozinha, como na web) e Apagar, que só a encerra
 // (`registo/acoesDespesaFixa`, com os serviços da web). O selo Pago ou A pagar mostra o estado.
-// Ainda sem Editar nem criar fixas: a nativa não tem a folha de fixa geral.
+// O «+» do cabeçalho da aba e Editar abrem `FolhaFixaGeral`.
 import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import {
   Check,
   Clock,
+  Pencil,
+  Plus,
   Repeat,
   RotateCcw,
   RotateCw,
@@ -35,6 +37,7 @@ import { kpisDeDespesas } from "@partilhado/utils/lancamentos/kpisDeLista";
 import { compararPorOrdem, ordemPorData, type Ordem } from "@partilhado/utils/lancamentos/ordem";
 import { liquidoDaDespesa } from "@partilhado/utils/lancamentos/reembolsos";
 import AvisoDados from "../componentes/AvisoDados";
+import Botao from "../componentes/Botao";
 import { estiloVidro, numeros } from "../componentes/base";
 import EstadoVazio from "../componentes/EstadoVazio";
 import ListaLancamentos from "../componentes/ListaLancamentos";
@@ -51,6 +54,7 @@ import { alternarPagoFixaComAviso, excluirDespesaFixa } from "../registo/acoesDe
 import { adaptarAoIdioma } from "../idioma/idioma";
 import { espaco, letra, raio, useTema, peso, icones, altura } from "../tema";
 import CabecalhoSecao from "./CabecalhoSecao";
+import FolhaFixaGeral from "./FolhaFixaGeral";
 import { kpiContraMesAnterior, kpiMedia } from "./textosKpi";
 import Texto from "../componentes/Texto";
 
@@ -152,8 +156,16 @@ export default function EcraDespesas({
   const [menuFixaId, setMenuFixaId] = useState<string | null>(null);
   const [menuFixaAberto, setMenuFixaAberto] = useState(false);
   const fixaDoMenu = despesasFixas.find((f) => f.id === menuFixaId);
+  // A folha de criar (`null`) e editar uma fixa.
+  const [folhaFixaAberta, setFolhaFixaAberta] = useState(false);
+  const [folhaFixaId, setFolhaFixaId] = useState<string | null>(null);
+  const abrirFolhaFixa = (id: string | null) => {
+    setFolhaFixaId(id);
+    setFolhaFixaAberta(true);
+  };
   const acoesDaFixa: AcaoItem[] = fixaDoMenu
     ? [
+        { rotulo: "Editar", Icone: Pencil, aoTocar: () => abrirFolhaFixa(fixaDoMenu.id) },
         ...(fixaDoMenu.autoDebit
           ? []
           : fixaEfetivamentePaga(fixaDoMenu, mes, mesReal, hoje)
@@ -280,6 +292,17 @@ export default function EcraDespesas({
 
       {aba === "fixas" && (
         <View style={{ gap: espaco.bloco }}>
+          <CabecalhoSecao titulo="Despesas fixas">
+            <Botao
+              variante="secundario"
+              tamanho="pequeno"
+              soIcone
+              accessibilityLabel={adaptarAoIdioma("Registar despesa fixa")}
+              aoTocar={() => abrirFolhaFixa(null)}
+            >
+              <Plus size={icones.medio} color={tema.texto} />
+            </Botao>
+          </CabecalhoSecao>
           <View
             style={[
               estiloVidro(tema),
@@ -397,6 +420,12 @@ export default function EcraDespesas({
             aoFechar={() => setMenuFixaAberto(false)}
             titulo={fixaDoMenu?.descricao ?? ""}
             acoes={acoesDaFixa}
+          />
+          <FolhaFixaGeral
+            aberta={folhaFixaAberta}
+            editandoId={folhaFixaId}
+            aoFechar={() => setFolhaFixaAberta(false)}
+            aoPedirApagar={(id) => void excluirDespesaFixa(id)}
           />
         </View>
       )}
