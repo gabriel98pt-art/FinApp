@@ -9,6 +9,11 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 29/11/2026 (O + depois de entrar e o aviso de apagar a conta)
+
+- O aviso de apagar a conta já não menciona o TVDE, que saiu da app. Os dados antigos do TVDE continuam a ser apagados com a conta; só mudou o texto.
+- Investigado o primeiro toque no + que não abria nada logo depois de entrar. Não é defeito da FinApp: ao entrar, o iPhone mostra o seu próprio aviso Salvar Senha? (o do porta-chaves), e o primeiro toque fora dele só o fecha. Provado no simulador com toques a sério: com o aviso no ecrã, o primeiro toque no + falha e o segundo abre; fechando antes o aviso com Agora Não, o + abre ao primeiro toque. Não se mexeu no código; tirar o aviso significaria deixar de oferecer guardar a senha, o que fica por decidir.
+
 ## 29/11/2026 (Prova de apagar a conta)
 
 - Testado apagar a conta a sério com uma conta descartável, depois de mais de 6 minutos de sessão: a conta e os dados desapareceram do Firebase e não voltaram ao reabrir a app.
