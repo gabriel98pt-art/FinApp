@@ -260,7 +260,7 @@ async function escolher(rotulo: string, opcao: string) {
   await fireEvent.press(folha(rotulo).getByRole("button", { name: opcao }));
 }
 
-const CONTA = "Conta/cartão (opcional — se for crédito, entra na fatura)";
+const CONTA = "Conta/cartão (opcional; se for crédito, entra na fatura)";
 
 describe("Despesas › Fixas: criar e editar dão o registo da web", () => {
   it("o «+» do cabeçalho cria a fixa com todos os campos da web", async () => {

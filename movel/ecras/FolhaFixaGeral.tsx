@@ -165,7 +165,7 @@ export default function FolhaFixaGeral({
             aoMudar={(categoria) => mudar({ categoria })}
           />
           <Seletor
-            rotulo="Conta/cartão (opcional — se for crédito, entra na fatura)"
+            rotulo="Conta/cartão (opcional; se for crédito, entra na fatura)"
             valor={campos.conta}
             opcoes={cfg.contasCartoes}
             aoMudar={(conta) => mudar({ conta })}
