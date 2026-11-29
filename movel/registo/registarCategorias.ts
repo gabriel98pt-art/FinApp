@@ -40,6 +40,7 @@ import {
 } from "@partilhado/utils/dados/montarDefinicoes";
 import { mensagemDeErroDados } from "@partilhado/utils/dados/erroDados";
 import { exigirNomeComoChave, validarNomeNovo } from "@partilhado/utils/dados/renomear";
+import { corDaCategoriaVisual } from "@partilhado/utils/interface/categoriaVisual";
 import { cfgAgora, type Avisar } from "./registarDefinicoes";
 import { esperarResposta, lerConta, MSG_SEM_SINCRONIZAR } from "./registarFaturas";
 import { gravar, type ResultadoRegisto } from "./registarLancamento";
@@ -153,6 +154,13 @@ export function apagarItem(
   });
 }
 
+/** Sem cor escolhida, a bolha tira a cor do nome: renomear mudava-a (teste de toques 3). Fixar a
+ *  cor que se via no nome antigo faz o serviço da web levá-la para o nome novo no mesmo `update`. */
+function comCorFixada(cfg: ConfigConta, de: string): ConfigConta {
+  if (cfg.categoriaCor?.[de]) return cfg;
+  return { ...cfg, categoriaCor: { ...cfg.categoriaCor, [de]: corDaCategoriaVisual(cfg, de) } };
+}
+
 /** Renomeia na lista, no ícone, na cor, no teto (só categorias) e em todos os lançamentos que usam
  *  o nome, com o serviço da web (um só `update`, escrita direta). Sem resposta em 15 s diz-o, e o
  *  pedido seguinte só entra quando a resposta chegar. */
@@ -180,8 +188,8 @@ export function renomearItem(
     const r = await esperarResposta(
       uid,
       lista === "fontesReceita"
-        ? renomearFonte(uid, cfg, de, nome)
-        : renomearCategoria(uid, cfg, lista, de, nome),
+        ? renomearFonte(uid, comCorFixada(cfg, de), de, nome)
+        : renomearCategoria(uid, comCorFixada(cfg, de), lista, de, nome),
       MSG_ERRO_RENOMEAR_ITEM,
       `Agora chama-se ${nome}`,
       avisar ?? mostrarToast,

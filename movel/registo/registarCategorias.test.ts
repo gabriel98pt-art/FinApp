@@ -15,6 +15,7 @@ import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import { canonico } from "@partilhado/testes/casosParcelasEscrita";
 import { registrarErro } from "@partilhado/services/erroService";
 import { renomearCategoria, renomearFonte } from "@partilhado/services/cfgService";
+import { corDaCategoriaVisual } from "@partilhado/utils/interface/categoriaVisual";
 import { MSG_FILA_PENDENTE } from "@partilhado/services/outbox";
 import { MSG_SEM_REDE } from "@partilhado/utils/dados/erroDados";
 import { CORES_GRELHA, CORES_GRELHA_FONTE } from "@partilhado/utils/dados/montarDefinicoes";
@@ -344,10 +345,17 @@ describe("renomear", () => {
     expect(mockUpdates.map((u) => canonico(u.patch))).toEqual(nativa);
   });
 
-  it("um item sem ícone, cor nem teto leva só a lista e os lançamentos", async () => {
+  it("um item sem ícone, cor nem teto leva a lista e a cor que já tinha (a bolha não muda)", async () => {
+    const cfg = useCfgStore.getState().cfg;
+    const antes = corDaCategoriaVisual(cfg, "Lazer");
+    // Sem isto a cor vinha do nome novo, que dá outra.
+    expect(corDaCategoriaVisual(cfg, "Cinema")).not.toBe(antes);
     await renomearItem(UID, "categoriasDespesa", "Lazer", "Cinema", jest.fn());
+    expect(mockUpdates).toHaveLength(1);
     expect(mockUpdates[0].patch).toEqual({
       "cfg/categoriasDespesa": ["Mercado", "Casa", "Cinema"],
+      "cfg/categoriaCor/Cinema": antes,
+      "cfg/categoriaCor/Lazer": null,
     });
   });
 
