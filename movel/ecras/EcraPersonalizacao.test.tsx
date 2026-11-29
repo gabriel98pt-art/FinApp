@@ -253,7 +253,7 @@ describe("o ecrã", () => {
     const f = folha("Cor do botão flutuante");
     expect(
       f.getByText(
-        "O botão de registo rápido veste esta cor quando está na página. Nas outras fica no azul do app.",
+        "O botão de registo rápido veste esta cor quando está na página. Nas outras fica na cor de destaque do app.",
       ),
     ).toBeTruthy();
     for (const nome of ["Despesa", "Receita", "Veículo"]) {

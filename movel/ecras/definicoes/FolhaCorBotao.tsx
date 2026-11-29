@@ -48,8 +48,9 @@ export default function FolhaCorBotao({
     >
       <View style={{ gap: espaco.medio, paddingBottom: espaco.margem }}>
         <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-          O botão de registo rápido veste esta cor quando está na página. Nas outras fica no azul do
-          app.
+          {/* A web diz «azul do app»; aqui o botão fica na cor de destaque (`tema.destaque`). */}O
+          botão de registo rápido veste esta cor quando está na página. Nas outras fica na cor de
+          destaque do app.
         </Texto>
         {PAGINAS_COR_BOTAO.map((nome) => (
           <View
