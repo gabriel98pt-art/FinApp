@@ -316,7 +316,12 @@ export default function FolhaLinhaImportacao({
                 variante="inline"
                 rotulo="Local"
                 valor={l.localCarga}
-                opcoes={cfg.locaisCarregamento}
+                // O nome da rede vindo do extrato pode não estar na lista: sem isto não aparecia escolhido.
+                opcoes={
+                  l.localCarga && !cfg.locaisCarregamento.includes(l.localCarga)
+                    ? [...cfg.locaisCarregamento, l.localCarga]
+                    : cfg.locaisCarregamento
+                }
                 rotuloVazio="Escolher local"
                 aviso="Nenhum local de carregamento guardado. Os locais vêm da aba Veículo."
                 aoMudar={(v) =>

@@ -379,6 +379,30 @@ describe("EcraVeiculo: estrutura", () => {
   });
 });
 
+describe("EcraVeiculo: carga sem kWh (vinda do extrato)", () => {
+  const semKwh = {
+    id: "atl1",
+    data: "2026-07-10",
+    kwh: 0,
+    custo: 1250,
+    precoKwh: 0,
+    local: "Atlante",
+  };
+
+  it("mostra Falta kWh no lugar de 0,00 kWh e do preço 0, nas duas listas", async () => {
+    carregar({ mes: "2026-07", cfg: { diaInicioSemana: 0 } });
+    useVeiculoStore.setState({
+      dados: { ...CONTA_VEICULO, cargas: [...CONTA_VEICULO.cargas, semKwh] },
+    });
+    await render(<EcraVeiculo abaInicial="cargas" pedidoDeAba="1" />);
+    expect(screen.getByLabelText(/^Atlante, 10\/07 · Falta kWh, /)).toBeTruthy();
+    expect(screen.queryByLabelText(/^Atlante, .*0,00/)).toBeNull();
+    await fireEvent.press(screen.getByRole("tab", { name: "Resumo" }));
+    await fireEvent.press(screen.getByLabelText("Ver detalhe"));
+    expect(screen.getByLabelText(/^Abastecimento · Atlante, 10\/07 · Falta kWh, /)).toBeTruthy();
+  });
+});
+
 describe("EcraVeiculo: carregar, erro e Veículo desligado", () => {
   it("antes de a conta carregar mostra o esqueleto e não diz «vazio»", async () => {
     useCfgStore.setState({ cfg: cfgVeiculo, carregado: true });

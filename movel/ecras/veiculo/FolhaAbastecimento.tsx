@@ -105,7 +105,8 @@ export default function FolhaAbastecimento({
             modo: "total",
             custo: c.custo,
             preco: (c.kwh !== undefined ? c.precoKwh : c.precoLitro) ?? null,
-            quantidade: quantidadeParaEditar(c),
+            // kWh 0 é uma carga por completar (vinda do extrato): o campo abre vazio, não «0».
+            quantidade: c.kwh === 0 ? "" : quantidadeParaEditar(c),
             data: c.data,
             local: c.local,
             conta: c.contaCartao ?? "",

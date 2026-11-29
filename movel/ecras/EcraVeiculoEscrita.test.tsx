@@ -364,6 +364,22 @@ describe("os «+» e o menu das linhas", () => {
     expect(f.getByRole("switch", { name: "Recarga da frota", checked: false })).toBeTruthy();
   });
 
+  it("uma carga sem kWh (vinda do extrato) abre o Editar com o campo kWh vazio, não 0", async () => {
+    const dados = carregar();
+    useVeiculoStore.setState({
+      dados: {
+        ...dados,
+        cargas: [
+          ...dados.cargas,
+          { id: "atl1", data: "2026-07-10", kwh: 0, custo: 1250, precoKwh: 0, local: "Atlante" },
+        ],
+      },
+    });
+    await render(<EcraVeiculo />);
+    await menuDaLinha("Abastecimentos", "Atlante", "10/07 · Falta kWh", "Editar");
+    expect(screen.getByLabelText("kWh").props.value).toBe("");
+  });
+
   it("«Apagar abastecimento» fecha a folha e só depois de ela sair faz a pergunta", async () => {
     carregar();
     await render(<EcraVeiculo />);

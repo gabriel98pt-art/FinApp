@@ -577,6 +577,38 @@ describe("EcraImportar (nativa): a revisão", () => {
     await waitFor(() => expect(screen.queryByLabelText(/^Descrição nova,/)).toBeNull());
   });
 
+  it("um carregamento Atlante do extrato chega como recarga com o Local da rede e grava kWh 0", async () => {
+    prepararConta({ linhas: [] });
+    useImportacaoStore.getState().resetar();
+    await render(<EcraImportar />);
+    const csv = [
+      "Data\tDescrição\tValor",
+      "10/07/2026\tATLANTE PORTUGAL\t-12,50",
+      "11/07/2026\tGALP AREIAS\t-40,00",
+    ].join("\n");
+    await fireEvent.changeText(screen.getByLabelText("Texto do extrato"), csv);
+    await fireEvent.press(botao("Analisar"));
+    const [atlante, galp] = useImportacaoStore.getState().linhas ?? [];
+    expect(atlante).toMatchObject({ destino: "carga", localCarga: "Atlante", kwhCarga: "" });
+    // Galp sozinho é combustível: despesa normal.
+    expect(galp?.destino).toBe("lancamento");
+    // O Local da rede aparece escolhido na folha da linha, mesmo fora da lista guardada.
+    await fireEvent.press(screen.getByLabelText(/^ATLANTE PORTUGAL,/));
+    const editar = await screen.findByLabelText("Folha Editar linha");
+    expect(within(editar).getByRole("button", { name: "Local, Atlante" })).toBeTruthy();
+    await fireEvent.press(within(editar).getByRole("button", { name: "Fechar Editar linha" }));
+    await fireEvent.press(screen.getByRole("checkbox", { name: "Importar GALP AREIAS" }));
+    await fireEvent.press(botao("Importar 1"));
+    const confirmacao = await screen.findByLabelText("Folha Rever antes de importar");
+    await fireEvent.press(within(confirmacao).getByRole("button", { name: "Importar 1" }));
+    await waitFor(() => expect(patch).toHaveBeenCalledTimes(1));
+    const pacote = patch.mock.calls[0]?.[1] as Record<string, unknown>;
+    const cargas = Object.entries(pacote).filter(([k]) => k.startsWith("veiculo/cargas/"));
+    expect(cargas.map(([, v]) => v)).toEqual([
+      { data: "2026-07-10", kwh: 0, custo: 1250, precoKwh: 0, local: "Atlante" },
+    ]);
+  });
+
   it("trocar o tipo mostra os campos do destino (recarga: local e kWh)", async () => {
     prepararConta({
       linhas: [linhaDe({ id: 0, descricao: "Posto", valor: -1800, contaEscolhida: "Conta D" })],

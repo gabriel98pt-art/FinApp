@@ -57,6 +57,7 @@ import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import EstadoVazio from "../componentes/EstadoVazio";
 import Pagina from "../componentes/Pagina";
 import { lerFicheiroEscolhido } from "../importacao/lerFicheiro";
+import { marcarCarregamentos } from "../importacao/redesCarregamento";
 import { ErroLeitorPdf } from "../pdf/erroLeitor";
 import { useLeitorPdf, type ProgressoPdf } from "../pdf/useLeitorPdf";
 import {
@@ -244,7 +245,8 @@ export default function EcraImportar({
       mostrarToast(r.erro);
       return;
     }
-    setLinhas(r.linhas);
+    // A nativa reconhece mais redes de carregamento do que a análise partilhada (ver o ficheiro).
+    setLinhas(marcarCarregamentos(r.linhas, useVeiculoStore.getState().dados.cargas));
     recomecarRevisao();
   }
 

@@ -117,7 +117,7 @@ function ConteudoVeiculo({
     // O segundo quadro acompanha a lista só na aba Abastecimentos com a vista Semana.
     semana: aba === "cargas" && visao === "semana" ? semana : undefined,
   });
-  const { linhas, vazio } = linhasDoVeiculo({
+  const { linhas: linhasDaConta, vazio } = linhasDoVeiculo({
     aba,
     dados,
     mes,
@@ -127,6 +127,15 @@ function ConteudoVeiculo({
     semana,
     formatadores: formatadoresDoVeiculo(moeda, cfg.modoDiscreto),
   });
+  // Uma carga sem kWh (vinda do extrato, kWh 0) diz o que falta em vez de «0,00 kWh» e preço 0;
+  // completa-se no Editar da linha. Texto só da nativa (a web está congelada).
+  const semKwh = new Set(dados.cargas.filter((c) => c.kwh === 0).map((c) => c.id));
+  const faltaKwh = (t: string) => t.replace(/· 0,00 kWh( · [^·]+\/kWh)?/, "· Falta kWh");
+  const linhas = linhasDaConta.map((l) =>
+    l.tipo === "carga" && semKwh.has(l.id)
+      ? { ...l, detalhe: faltaKwh(l.detalhe), detalheLido: faltaKwh(l.detalheLido) }
+      : l,
+  );
 
   // A folha aberta: editar um abastecimento, uma despesa, uma fixa ou um km, ou registar um km ou
   // uma fixa (`id` nulo). Uma folha de cada vez; o menu da linha já saiu quando a ação corre.
