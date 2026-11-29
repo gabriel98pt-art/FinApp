@@ -3,7 +3,8 @@
 // `pages/PlanejamentoParidade.test.tsx` e `utils/planeamento/casosPlaneamento.test.ts`): os textos e
 // os nomes acessíveis que o ecrã desenha têm de ser exatamente os desses casos. Mais o que é só da
 // nativa: o modo discreto, o aviso de dados, os estados dos fundos e a prova de que nada grava.
-// O Calendário (P3) tem os seus testes no fim.
+// O Calendário (P3) tem os seus testes de leitura no fim; a escrita está em
+// `SecaoCalendarioEscrita.test.tsx`.
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import { update, set, runTransaction } from "firebase/database";
 import { gravarPatch, gravarValor } from "@partilhado/services/outbox";
@@ -482,15 +483,14 @@ describe("Calendário", () => {
     expect(screen.getByLabelText(/^Dia 15, hoje/)).toBeTruthy();
   });
 
-  it("tocar num dia abre o que lá há, sem botões para registar ou apagar", async () => {
+  it("tocar num dia abre o que lá há; o evento toca-se (abre o menu), sem botão de apagar à vista", async () => {
     await abrirCalendario();
     expect(screen.queryByTestId("folha")).toBeNull();
     await fireEvent.press(screen.getByLabelText(/^Dia 17/));
     const folha = within(screen.getByTestId("folha"));
     expect(folha.getByText("17/07")).toBeTruthy();
-    expect(folha.getByLabelText("Dentista, € 60,00")).toBeTruthy();
+    expect(folha.getByRole("button", { name: "Dentista, € 60,00" })).toBeTruthy();
     expect(screen.queryByLabelText("Apagar evento")).toBeNull();
-    expect(screen.queryByText(/Registar evento/)).toBeNull();
   });
 
   it("um dia sem nada diz que não há eventos", async () => {

@@ -1,9 +1,11 @@
 // Calendário (P3, só leitura): porte de `pages/Calendario.tsx`, a aba Calendário do Planeamento. Os números vêm de
 // `resumoDoCalendario` (a mesma conta da web): fixas, parcelas e faturas por vencer mais os
-// eventos manuais. Registar e apagar eventos chegam na P4: aqui o dia só mostra o que há.
+// eventos manuais. Como a web, o «+» regista um evento (`FolhaEvento`) e tocar num evento do dia
+// abre o menu com Apagar (pergunta antes). O menu só abre depois de a folha do dia sair: duas folhas
+// nativas ao mesmo tempo falham no iOS.
 import { useMemo, useState } from "react";
-import { Text, View } from "react-native";
-import { CalendarDays } from "lucide-react-native";
+import { Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { CalendarDays, Plus, Trash2 } from "lucide-react-native";
 import { useDadosFatura } from "@partilhado/hooks/useDadosFatura";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useEventosStore } from "@partilhado/stores/eventosStore";
@@ -18,12 +20,17 @@ import {
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { hojeIso, mesAtual, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import AvisoDados from "../componentes/AvisoDados";
+import Botao from "../componentes/Botao";
+import MenuAcoesItem from "../componentes/MenuAcoesItem";
+import { adaptarAoIdioma } from "../idioma/idioma";
+import { excluirEvento } from "../registo/acoesEvento";
+import FolhaEvento from "./planeamento/FolhaEvento";
 import BottomSheet from "../componentes/BottomSheet";
 import { estiloVidro, numeros } from "../componentes/base";
 import EstadoVazio from "../componentes/EstadoVazio";
 import { Kpis } from "../componentes/QuadroResumo";
 import { useLetraGrande } from "../componentes/useLetraGrande";
-import { espaco, letra, raio, useTema, type Tema, peso } from "../tema";
+import { espaco, icones, letra, raio, useTema, type Tema, peso } from "../tema";
 import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
 
@@ -50,6 +57,12 @@ export default function SecaoCalendario() {
   const dados = useDadosFatura();
   const mes = useMesVisivelStore((s) => s.mes);
   const [dia, setDia] = useState<string | null>(null);
+  const [folhaAberta, setFolhaAberta] = useState(false);
+  // O evento do menu fica guardado ao fechar: o título não some na saída.
+  const [menuId, setMenuId] = useState<string | null>(null);
+  const [menuAberto, setMenuAberto] = useState(false);
+  const [menuDepois, setMenuDepois] = useState(false);
+  const eventoDoMenu = eventos.find((e) => e.id === menuId);
 
   // Trocar de mês no topo fecha o detalhe do dia: ele já não está no mês exibido.
   const [mesDoDia, setMesDoDia] = useState(mes);
@@ -78,65 +91,101 @@ export default function SecaoCalendario() {
     valor: number | undefined,
     tipo?: TipoVencimento,
     data?: string,
-  ) => (
-    <View
-      key={chave}
-      accessible
-      accessibilityLabel={[
-        titulo,
-        data ? ddmm(data) : null,
-        detalhe,
-        valor !== undefined ? formatMoney(valor, moeda) : null,
-      ]
-        .filter(Boolean)
-        .join(", ")}
-      style={[
-        estiloVidro(tema),
-        {
-          // Letra muito grande: o valor passa para baixo do título, que assim não fica sem largura.
-          flexDirection: letraGrande ? "column" : "row",
-          alignItems: letraGrande ? "flex-start" : "center",
-          justifyContent: "space-between",
-          gap: letraGrande ? espaco.fino : espaco.bloco,
-          paddingVertical: espaco.bloco,
-          paddingHorizontal: espaco.margem,
-        },
-      ]}
-    >
-      <View style={letraGrande ? undefined : { flex: 1 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.rotulo }}>
-          {tipo && <Ponto cor={corDoTipo(tema, tipo)} />}
+    aoTocar?: () => void,
+  ) => {
+    const rotulo = [
+      titulo,
+      data ? ddmm(data) : null,
+      detalhe,
+      valor !== undefined ? formatMoney(valor, moeda) : null,
+    ]
+      .filter(Boolean)
+      .join(", ");
+    const estilo: StyleProp<ViewStyle> = [
+      estiloVidro(tema),
+      {
+        // Letra muito grande: o valor passa para baixo do título, que assim não fica sem largura.
+        flexDirection: letraGrande ? "column" : "row",
+        alignItems: letraGrande ? "flex-start" : "center",
+        justifyContent: "space-between",
+        gap: letraGrande ? espaco.fino : espaco.bloco,
+        paddingVertical: espaco.bloco,
+        paddingHorizontal: espaco.margem,
+      },
+    ];
+    const conteudo = (
+      <>
+        <View style={letraGrande ? undefined : { flex: 1 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.rotulo }}>
+            {tipo && <Ponto cor={corDoTipo(tema, tipo)} />}
+            <Text
+              style={{
+                flexShrink: 1,
+                color: tema.texto,
+                fontSize: letra.titulo,
+                fontWeight: peso.forte,
+              }}
+            >
+              {titulo}
+            </Text>
+          </View>
+          {(data || detalhe) && (
+            <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
+              {data ? ddmm(data) : ""}
+              {data && detalhe ? " · " : ""}
+              {detalhe ?? ""}
+            </Text>
+          )}
+        </View>
+        {valor !== undefined && (
           <Text
             style={{
-              flexShrink: 1,
               color: tema.texto,
               fontSize: letra.titulo,
               fontWeight: peso.forte,
+              ...numeros,
             }}
           >
-            {titulo}
-          </Text>
-        </View>
-        {(data || detalhe) && (
-          <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
-            {data ? ddmm(data) : ""}
-            {data && detalhe ? " · " : ""}
-            {detalhe ?? ""}
+            {formatMoney(valor, moeda)}
           </Text>
         )}
+      </>
+    );
+    // Só os eventos se tocam (abrem o menu); os vencimentos são só para ver.
+    return aoTocar ? (
+      <Toque
+        key={chave}
+        resposta="fundo"
+        onPress={aoTocar}
+        accessibilityRole="button"
+        accessibilityHint={adaptarAoIdioma("Abre as ações")}
+        accessibilityLabel={rotulo}
+        style={estilo}
+      >
+        {conteudo}
+      </Toque>
+    ) : (
+      <View key={chave} accessible accessibilityLabel={rotulo} style={estilo}>
+        {conteudo}
       </View>
-      {valor !== undefined && (
-        <Text
-          style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.forte, ...numeros }}
-        >
-          {formatMoney(valor, moeda)}
-        </Text>
-      )}
-    </View>
-  );
+    );
+  };
 
   return (
     <>
+      {/* Só o «+», no corpo da página, como a web (o cabeçalho não recebe botões de criar). */}
+      <View style={{ flexDirection: "row", justifyContent: "flex-end" }}>
+        <Botao
+          variante="secundario"
+          tamanho="pequeno"
+          soIcone
+          accessibilityLabel={adaptarAoIdioma("Registar evento")}
+          aoTocar={() => setFolhaAberta(true)}
+        >
+          <Plus size={icones.medio} color={tema.texto} />
+        </Botao>
+      </View>
+
       <Kpis
         kpis={[
           {
@@ -296,6 +345,11 @@ export default function SecaoCalendario() {
       <BottomSheet
         aberta={dia !== null}
         aoFechar={() => setDia(null)}
+        aoFicarFechada={() => {
+          if (!menuDepois) return;
+          setMenuDepois(false);
+          setMenuAberto(true);
+        }}
         titulo={dia ? ddmm(dia) : ""}
         tamanho={vencimentosDoDia.length + eventosDoDiaSel.length > 3 ? "grande" : "conteudo"}
       >
@@ -317,10 +371,35 @@ export default function SecaoCalendario() {
                 : "Nenhum evento neste dia"}
             </Texto>
           ) : (
-            eventosDoDiaSel.map((e) => linha(e.id, e.titulo, e.descricao, e.valor))
+            eventosDoDiaSel.map((e) =>
+              linha(e.id, e.titulo, e.descricao, e.valor, undefined, undefined, () => {
+                setMenuId(e.id);
+                setMenuDepois(true);
+                setDia(null);
+              }),
+            )
           )}
         </View>
       </BottomSheet>
+
+      <MenuAcoesItem
+        aberta={menuAberto && eventoDoMenu !== undefined}
+        aoFechar={() => setMenuAberto(false)}
+        titulo={eventoDoMenu?.titulo ?? ""}
+        acoes={
+          eventoDoMenu
+            ? [
+                {
+                  rotulo: "Apagar",
+                  Icone: Trash2,
+                  aoTocar: () => void excluirEvento(eventoDoMenu.id),
+                  tom: "perigo",
+                },
+              ]
+            : []
+        }
+      />
+      <FolhaEvento aberta={folhaAberta} aoFechar={() => setFolhaAberta(false)} />
     </>
   );
 }

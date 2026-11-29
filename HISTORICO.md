@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 29/11/2026 (FinApp nativa: registar e apagar eventos no Calendário)
+
+- Em Planear, aba Calendário, o botão + regista um evento (quanto, opcional; descrição; data), como na web.
+- Tocar num evento, na lista de um dia, abre as ações com Apagar (pergunta antes).
+- Funciona sem rede: fica guardado no telemóvel e segue quando houver ligação.
+
+---
+
 ## 29/11/2026 (FinApp nativa: editar uma despesa fixa já não apaga pagamentos)
 
 - Ao editar ou encerrar uma despesa fixa, a app passa a gravar só o que mudou (por exemplo, só o valor), em vez da fixa inteira.
