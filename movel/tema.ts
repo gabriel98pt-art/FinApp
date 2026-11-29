@@ -2,8 +2,8 @@
 // Manter os valores iguais aos do CSS. O fundo em mesh é desenhado por `FundoMesh`, a partir de
 // `fundoMesh` (as manchas de `--fundo-mesh`).
 
-import { useMemo } from "react";
-import { useColorScheme } from "react-native";
+import { useEffect, useMemo } from "react";
+import { Appearance, useColorScheme } from "react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useThemeStore } from "@partilhado/stores/themeStore";
 import type { TokenCorApp } from "@partilhado/types";
@@ -363,6 +363,17 @@ export function useModoTema(): "dark" | "light" {
   const aparelho = useColorScheme();
   const escuroAtivo = escolha === "system" ? aparelho === "dark" : escolha === "dark";
   return escuroAtivo ? "dark" : "light";
+}
+
+/** Os elementos do sistema (alertas de confirmação, menus, seletores) seguem o tema escolhido na
+ *  app e não só o do aparelho. Forma comum do RN: no iOS muda o estilo das janelas, no Android o
+ *  modo noturno da app. "system" (e o modo demo) devolve a decisão ao aparelho. Chamar uma vez, na raiz. */
+export function useTemaNoSistema(): void {
+  const guardada = useThemeStore((s) => s.theme);
+  const escolha = demoLigado() ? "system" : guardada;
+  useEffect(() => {
+    Appearance.setColorScheme(escolha === "system" ? "unspecified" : escolha);
+  }, [escolha]);
 }
 
 /** Estilo da barra de estado para o modo EFETIVO da app (não o do sistema): fundo escuro, texto claro. */

@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react-native";
-import { useColorScheme } from "react-native";
+import { Appearance, useColorScheme } from "react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useThemeStore } from "@partilhado/stores/themeStore";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
@@ -22,6 +22,7 @@ import {
   temaComCores,
   useModoTema,
   useTema,
+  useTemaNoSistema,
   type Tema,
 } from "./tema";
 
@@ -258,5 +259,28 @@ describe("estiloBarraDeEstado", () => {
   it("tema escuro leva texto claro e tema claro leva texto escuro", () => {
     expect(estiloBarraDeEstado("dark")).toBe("light");
     expect(estiloBarraDeEstado("light")).toBe("dark");
+  });
+});
+
+// Teste de toques 3: no escuro, os alertas de confirmação apareciam claros (seguiam o iPhone).
+describe("useTemaNoSistema", () => {
+  it("passa a escolha da app ao sistema; sistema e demo devolvem a decisão ao aparelho", async () => {
+    const definir = jest.spyOn(Appearance, "setColorScheme").mockImplementation(() => {});
+    useThemeStore.setState({ theme: "dark" });
+    const { rerender } = await renderHook(() => useTemaNoSistema());
+    expect(definir).toHaveBeenLastCalledWith("dark");
+    await act(async () => useThemeStore.setState({ theme: "light" }));
+    await rerender({});
+    expect(definir).toHaveBeenLastCalledWith("light");
+    await act(async () => useThemeStore.setState({ theme: "system" }));
+    await rerender({});
+    expect(definir).toHaveBeenLastCalledWith("unspecified");
+
+    const demo = jest.spyOn(modoDemo, "demoLigado").mockReturnValue(true);
+    await act(async () => useThemeStore.setState({ theme: "dark" }));
+    await rerender({});
+    expect(definir).toHaveBeenLastCalledWith("unspecified");
+    demo.mockRestore();
+    definir.mockRestore();
   });
 });
