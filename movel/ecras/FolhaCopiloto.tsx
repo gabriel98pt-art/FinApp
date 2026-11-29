@@ -34,7 +34,18 @@ import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
 
-export const SUB_COPILOTO = "Pergunte sobre seus dados. As contas são feitas aqui, sempre.";
+export const SUB_COPILOTO = "Pergunte sobre os seus dados. As contas são feitas aqui, sempre.";
+
+/** As sugestões da web (`SUGESTOES_COPILOTO`, em PT-BR) escritas em PT-PT, a base da app (o `Texto`
+ *  adapta-as ao PT-BR). Cada frase cai na mesma resposta do motor partilhado que a da web: «a pesar»
+ *  não é uma das formas que ele conhece, por isso essa vai como «acima da média». */
+export const SUGESTOES_PT: Record<(typeof SUGESTOES_COPILOTO)[number], string> = {
+  "resumo do mês": "resumo do mês",
+  "o que está pesando?": "o que está acima da média?",
+  "estou dentro do orçamento?": "estou dentro do orçamento?",
+  "qual meu saldo?": "qual é o meu saldo?",
+  "o que eu devo fazer?": "o que devo fazer?",
+};
 export const EXEMPLO_COPILOTO = "Ex.: quanto gastei em mercado?";
 
 function Resposta({
@@ -174,11 +185,12 @@ export default function FolhaCopiloto({
               resposta="encolher"
               key={s}
               accessibilityRole="button"
+              accessibilityLabel={adaptarAoIdioma(SUGESTOES_PT[s])}
               // O desenho tem 32 de altura (cresce com a letra grande); `hitSlop` completa os 44 de alvo.
               hitSlop={{ top: 6, bottom: 6 }}
               onPress={() => {
-                setTexto(s);
-                perguntar(s);
+                setTexto(adaptarAoIdioma(SUGESTOES_PT[s]));
+                perguntar(adaptarAoIdioma(SUGESTOES_PT[s]));
               }}
               style={{
                 minHeight: altura.pilula,
@@ -189,7 +201,9 @@ export default function FolhaCopiloto({
                 backgroundColor: tema.superficie2,
               }}
             >
-              <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{s}</Text>
+              <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                {SUGESTOES_PT[s]}
+              </Texto>
             </Toque>
           ))}
         </View>

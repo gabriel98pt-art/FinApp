@@ -32,7 +32,7 @@ import type { SegmentoTexto } from "@partilhado/utils/analise/partirNegrito";
 import { MSG_SEM_REDE } from "@partilhado/utils/dados/erroDados";
 import { SUGESTOES_COPILOTO } from "@partilhado/utils/analise/respostaLocal";
 import { fixarRelogio } from "./dadosDeTeste";
-import FolhaCopiloto from "./FolhaCopiloto";
+import FolhaCopiloto, { SUGESTOES_PT } from "./FolhaCopiloto";
 import { MSG_ERRO_RESPONDER, useConversaCopiloto } from "./useConversaCopiloto";
 
 let mockServidor = criarServidorFalso({ "fundos/F1/atual": 10000 });
@@ -191,26 +191,42 @@ describe("FolhaCopiloto: o campo, as sugestões e a conversa", () => {
     await render(<Folha />);
     expect(screen.getByRole("header", { name: "Copiloto" })).toBeTruthy();
     expect(
-      screen.getByText("Pergunte sobre seus dados. As contas são feitas aqui, sempre."),
+      screen.getByText("Pergunte sobre os seus dados. As contas são feitas aqui, sempre."),
     ).toBeTruthy();
     expect(campo().props.placeholder).toBe("Ex.: quanto gastei em mercado?");
     expect(campo().props.maxLength).toBe(200);
     for (const s of SUGESTOES_COPILOTO)
-      expect(screen.getByRole("button", { name: s })).toBeTruthy();
+      expect(screen.getByRole("button", { name: SUGESTOES_PT[s] })).toBeTruthy();
     expect(respostas()).toHaveLength(0);
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("uma sugestão escreve-se no campo e pergunta logo; a resposta nova fica em cima", async () => {
     await render(<Folha />);
-    await fireEvent.press(screen.getByRole("button", { name: "qual meu saldo?" }));
-    expect(campo().props.value).toBe("qual meu saldo?");
+    await fireEvent.press(screen.getByRole("button", { name: "qual é o meu saldo?" }));
+    expect(campo().props.value).toBe("qual é o meu saldo?");
     await fireEvent.press(screen.getByRole("button", { name: "resumo do mês" }));
     expect(respostas()).toHaveLength(2);
     expect(respostas()[0].props.accessibilityLabel).toMatch(/^Julho 2026: € 2\.300,00/);
     expect(respostas()[1].props.accessibilityLabel).toMatch(/^O saldo de julho 2026/);
     // Cada resposta traz a pergunta por cima.
     expect(screen.getAllByText("resumo do mês").length).toBeGreaterThan(0);
+  });
+
+  it("as sugestões estão em PT-PT e cada uma dá a mesma resposta que a frase da web", async () => {
+    // Cada pergunta numa conversa nova: repetir na mesma conversa varia a frase de propósito.
+    for (const s of SUGESTOES_COPILOTO) {
+      const web = await render(<Folha />);
+      await perguntar(s);
+      const daWeb = respostas()[0].props.accessibilityLabel;
+      await web.unmount();
+      const pt = await render(<Folha />);
+      await fireEvent.press(screen.getByRole("button", { name: SUGESTOES_PT[s] }));
+      expect(respostas()[0].props.accessibilityLabel).toBe(daWeb);
+      expect(screen.getAllByText(SUGESTOES_PT[s]).length).toBeGreaterThan(0);
+      await pt.unmount();
+    }
+    expect(Object.values(SUGESTOES_PT).join(" ")).not.toMatch(/pesando|qual meu|o que eu/);
   });
 
   it("enviar pelo teclado pergunta e fecha o teclado; o botão também", async () => {
