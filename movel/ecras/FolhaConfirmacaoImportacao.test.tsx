@@ -57,7 +57,8 @@ describe("FolhaConfirmacaoImportacao", () => {
     expect(screen.getByLabelText("Nova: 1")).toBeTruthy();
     expect(screen.getByLabelText("Provável duplicata: 1")).toBeTruthy();
     expect(screen.queryByLabelText(/^Revisão:/)).toBeNull();
-    expect(screen.getByText("1 fica de fora (não será importado).")).toBeTruthy();
+    expect(screen.getByText("1 fica guardado para rever depois.")).toBeTruthy();
+    expect(screen.queryByText(/de fora/)).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Importar 3" }));
     expect(p.aoImportar).toHaveBeenCalledTimes(1);
     await fireEvent.press(screen.getByRole("button", { name: "Voltar à revisão" }));
@@ -67,9 +68,16 @@ describe("FolhaConfirmacaoImportacao", () => {
   it("no singular e no plural", async () => {
     await montar({
       linhas: [linhas[0], { ...linhas[1], acao: "skip" }, { ...linhas[2], acao: "skip" }],
+      desmarcados: "nao",
     });
     expect(screen.getByText("1 lançamento entra")).toBeTruthy();
     expect(screen.getByText("2 ficam de fora (não serão importados).")).toBeTruthy();
+  });
+
+  it("com Não registar, os desmarcados ficam de fora", async () => {
+    await montar({ desmarcados: "nao" });
+    expect(screen.getByText("1 fica de fora (não será importado).")).toBeTruthy();
+    expect(screen.queryByText(/guardado/)).toBeNull();
   });
 
   it("os existentes a apagar contam uma vez cada (uma transferência vale pelos dois sinais)", async () => {

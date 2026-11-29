@@ -288,8 +288,8 @@ describe("«Desfazer importação»", () => {
     importadaNaSessao();
     chegou();
     await render(<EcraImportar />);
-    expect(screen.getByText("Esta lista limpa sozinha em alguns minutos, ou")).toBeTruthy();
-    expect(botao("limpa agora")).toBeTruthy();
+    expect(screen.getByText("A lista limpa-se sozinha daqui a uns minutos.")).toBeTruthy();
+    expect(botao("Limpar agora")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Importar \d+$/ })).toBeNull();
   });
 });

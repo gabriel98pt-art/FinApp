@@ -489,7 +489,7 @@ describe("EcraImportar (nativa): o rascunho selado", () => {
 });
 
 describe("EcraImportar (nativa): o sucesso", () => {
-  it("mostra quantos entraram, sem «Desfazer», e «limpa agora» esvazia o rascunho", async () => {
+  it("mostra quantos entraram, sem «Desfazer», e «Limpar agora» esvazia o rascunho", async () => {
     const c = CASOS_ESCRITA[11];
     prepararConta(c);
     useImportacaoStore.getState().selarConfirmacao([idN(1)], []);
@@ -497,8 +497,8 @@ describe("EcraImportar (nativa): o sucesso", () => {
     await render(<EcraImportar />);
     expect(screen.getByText("1 lançamento importado")).toBeTruthy();
     expect(screen.queryByText("Desfazer")).toBeNull();
-    expect(screen.getByText("Esta lista limpa sozinha em alguns minutos, ou")).toBeTruthy();
-    await fireEvent.press(botao("limpa agora"));
+    expect(screen.getByText("A lista limpa-se sozinha daqui a uns minutos.")).toBeTruthy();
+    await fireEvent.press(botao("Limpar agora"));
     expect(useImportacaoStore.getState().linhas).toBeNull();
     expect(useImportacaoStore.getState().idsDaConfirmacao).toBeNull();
     expect(useImportacaoStore.getState().importadoEm).toBeNull();

@@ -85,6 +85,9 @@ export default function FolhaConfirmacaoImportacao({
   })).filter((g) => g.n > 0);
   const deFora = linhas.length - totalImportar;
   const aGuardar = desmarcadosParaGuardar(linhas).length;
+  // A frase segue a escolha: com Guardar para rever, esses não contam como de fora.
+  const guardados = desmarcados === "guardar" ? aGuardar : 0;
+  const semDestino = deFora - guardados;
   // O mesmo registo pode bater em mais do que uma linha (uma transferência vale pelos dois sinais):
   // conta-se uma vez.
   const apagar = new Set(existentesAApagar.map((e) => `${e.origem}:${e.id}:${e.mes ?? ""}`)).size;
@@ -125,9 +128,16 @@ export default function FolhaConfirmacaoImportacao({
               </View>
             );
           })}
-          <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-            {`${deFora} ${deFora === 1 ? "fica" : "ficam"} de fora (não ${deFora === 1 ? "será importado" : "serão importados"}).`}
-          </Texto>
+          {guardados > 0 ? (
+            <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+              {`${guardados} ${guardados === 1 ? "fica guardado" : "ficam guardados"} para rever depois.`}
+            </Texto>
+          ) : null}
+          {semDestino > 0 ? (
+            <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+              {`${semDestino} ${semDestino === 1 ? "fica" : "ficam"} de fora (não ${semDestino === 1 ? "será importado" : "serão importados"}).`}
+            </Texto>
+          ) : null}
           {apagar > 0 ? (
             <Texto style={{ color: tema.texto, fontSize: letra.corpo }}>
               {`${apagar === 1 ? "1 lançamento existente será apagado." : `${apagar} lançamentos existentes serão apagados.`}${temFixas ? " Nas despesas fixas, o mês volta a ficar a pagar." : ""}`}

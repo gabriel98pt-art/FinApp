@@ -9,6 +9,10 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 29/11/2026 (App nativa: textos da importação)
+
+- Na confirmação da importação, com Guardar para rever os desmarcados aparecem como guardados para rever (já não como de fora), e no fim a frase ficou inteira: A lista limpa-se sozinha daqui a uns minutos, com o botão Limpar agora.
+
 ## 29/11/2026 (App nativa: importar carregamentos da Meu TVDE)
 
 - No ecrã Importar, Escolher ficheiro aceita agora o ficheiro de carregamentos exportado pela Meu TVDE. Cada carregamento entra no Veículo com o local, os kWh, o custo e a nota.

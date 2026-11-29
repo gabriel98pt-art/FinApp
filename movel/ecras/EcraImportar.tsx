@@ -884,7 +884,7 @@ export default function EcraImportar({
               </View>
             ) : null}
             <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-              Esta lista limpa sozinha em alguns minutos, ou
+              A lista limpa-se sozinha daqui a uns minutos.
             </Texto>
             <View style={{ alignItems: "flex-start" }}>
               <Botao
@@ -897,7 +897,7 @@ export default function EcraImportar({
                   recomecarRevisao();
                 }}
               >
-                limpa agora
+                Limpar agora
               </Botao>
             </View>
           </View>
