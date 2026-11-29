@@ -3,7 +3,7 @@ import type { Cents, Currency } from "@partilhado/types";
 import { CURRENCY_SYMBOLS, formatCents, formatMoney } from "@partilhado/utils/dinheiro/money";
 import { comOpacidade, numeros } from "../../componentes/base";
 import BarraCresce from "../../componentes/BarraCresce";
-import QuadroResumo, { NotaDoQuadro, ValorGrande } from "../../componentes/QuadroResumo";
+import QuadroResumo, { ValorGrande } from "../../componentes/QuadroResumo";
 import { VALOR_DISCRETO } from "../../componentes/KpiCard";
 import { espaco, letra, raio, useTema, peso, alvo, altura } from "../../tema";
 import Toque from "../../componentes/Toque";
@@ -12,7 +12,7 @@ import Texto from "../../componentes/Texto";
 /** Quadro de destaque do Início (porte de `components/ResultadoDoMes.tsx`): o resultado do mês
  *  (receitas menos despesas, em fluxo de caixa; os totais chegam prontos), a proporção entre o que
  *  entrou e o que saiu e os dois totais, que levam aos ecrãs respetivos. Não é o saldo das
- *  contas, e a nota diz isso. */
+ *  contas; não leva nota a dizê-lo: o rótulo e a barra entrou/saiu com os dois totais já o mostram. */
 export default function ResultadoDoMes({
   receitas,
   despesas,
@@ -80,7 +80,6 @@ export default function ResultadoDoMes({
         discreto={discreto}
         sobreDestaque
       />
-      <NotaDoQuadro sobreDestaque>Não é o saldo das contas</NotaDoQuadro>
 
       <View style={{ paddingTop: espaco.bloco }}>
         <View

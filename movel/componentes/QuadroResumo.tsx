@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { ChevronDown, ChevronUp } from "lucide-react-native";
+import Botao from "./Botao";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { partirValor } from "@partilhado/utils/dinheiro/partirValor";
@@ -20,14 +21,16 @@ import { adaptarAoIdioma } from "../idioma/idioma";
 
 /** A moldura do quadro de resumo (porte de `src/components/QuadroResumo.tsx`): um cartão de
  *  vidro com o rótulo e, por baixo, o que vier (`ValorGrande`, `NotaDoQuadro`...). Com `destaque`
- *  é o cartão terracota sólido, com texto branco, em vez do vidro. */
+ *  é o cartão terracota sólido, com texto branco, em vez do vidro. `acao` fica à direita do rótulo. */
 export default function QuadroResumo({
   rotulo,
   destaque = false,
+  acao,
   children,
 }: {
   rotulo: string;
   destaque?: boolean;
+  acao?: ReactNode;
   children: ReactNode;
 }) {
   const tema = useTema();
@@ -72,16 +75,27 @@ export default function QuadroResumo({
           <Rect width={medida.largura} height={medida.altura} fill={`url(#${idGradiente})`} />
         </Svg>
       )}
-      <Texto
-        accessibilityRole="header"
+      <View
         style={{
-          color: destaque ? tema.sobreDegrade : tema.textoSuave,
-          fontSize: letra.corpo,
-          fontWeight: peso.leve,
+          flexDirection: "row",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          columnGap: espaco.medio,
         }}
       >
-        {rotulo}
-      </Texto>
+        <Texto
+          accessibilityRole="header"
+          style={{
+            color: destaque ? tema.sobreDegrade : tema.textoSuave,
+            fontSize: letra.corpo,
+            fontWeight: peso.leve,
+          }}
+        >
+          {rotulo}
+        </Texto>
+        {acao}
+      </View>
       {children}
     </View>
   );
@@ -229,7 +243,7 @@ export function Kpis({
   recolher = false,
 }: {
   kpis: PropsKpi[];
-  /** Os outros KPIs ficam atrás de «Ver detalhe» (mais ecrã para a lista); por omissão à vista. */
+  /** Os outros KPIs ficam atrás de «Detalhe» (mais ecrã para a lista); por omissão à vista. */
   recolher?: boolean;
   pagina?: string;
   /** Os dados ainda não chegaram: formas no lugar dos números (um zero lê-se «não gastei nada»). */
@@ -281,8 +295,30 @@ export function Kpis({
     />
   );
 
+  const detalheVisivel = !recolher || detalheAberto;
+  // «Detalhe» vai na linha do rótulo (como o «Ver todos» do Início), em vez de uma linha só sua.
+  const botaoDetalhe =
+    recolher && outros.length > 0 ? (
+      <Botao
+        variante="fantasma"
+        tamanho="pequeno"
+        accessibilityLabel={detalheAberto ? "Esconder detalhe" : "Ver detalhe"}
+        expandido={detalheAberto}
+        aoTocar={() => setDetalheAberto(!detalheAberto)}
+      >
+        <Texto style={{ color: tema.destaqueTexto, fontSize: letra.corpo, fontWeight: peso.medio }}>
+          Detalhe
+        </Texto>
+        {detalheAberto ? (
+          <ChevronUp size={icones.pequeno} color={tema.destaqueTexto} />
+        ) : (
+          <ChevronDown size={icones.pequeno} color={tema.destaqueTexto} />
+        )}
+      </Botao>
+    ) : null;
+
   return (
-    <QuadroResumo rotulo={destaque.rotulo}>
+    <QuadroResumo rotulo={destaque.rotulo} acao={botaoDetalhe}>
       {destaque.aoClicar ? (
         <Toque
           resposta="encolher"
@@ -298,38 +334,17 @@ export function Kpis({
       {destaque.sub ? (
         <NotaDoQuadro>{discreto ? VALOR_DISCRETO : destaque.sub}</NotaDoQuadro>
       ) : null}
-      {outros.length > 0 && (
-        <View style={{ marginTop: espaco.margem }}>
-          {recolher && (
-            <Toque
-              resposta="encolher"
-              accessibilityRole="button"
-              accessibilityLabel={detalheAberto ? "Esconder detalhe" : "Ver detalhe"}
-              accessibilityState={{ expanded: detalheAberto }}
-              onPress={() => setDetalheAberto(!detalheAberto)}
-              style={{
-                minHeight: alvo,
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-                borderTopWidth: 1,
-                borderTopColor: tema.separador,
-              }}
-            >
-              <Texto
-                style={{ color: tema.destaqueTexto, fontSize: letra.corpo, fontWeight: peso.medio }}
-              >
-                {detalheAberto ? "Esconder detalhe" : "Ver detalhe"}
-              </Texto>
-              {detalheAberto ? (
-                <ChevronUp size={icones.pequeno} color={tema.destaqueTexto} />
-              ) : (
-                <ChevronDown size={icones.pequeno} color={tema.destaqueTexto} />
-              )}
-            </Toque>
-          )}
-          {(!recolher || detalheAberto) &&
-            outros.map((k) => <KpiCard key={chaveDe(k)} {...k} discreto={discretoGeral} />)}
+      {outros.length > 0 && detalheVisivel && (
+        <View
+          style={[
+            { marginTop: espaco.margem },
+            // O fio só separa o detalhe aberto; sem `recolher` as linhas já trazem o seu.
+            recolher && { borderTopWidth: 1, borderTopColor: tema.separador },
+          ]}
+        >
+          {outros.map((k) => (
+            <KpiCard key={chaveDe(k)} {...k} discreto={discretoGeral} />
+          ))}
         </View>
       )}
     </QuadroResumo>

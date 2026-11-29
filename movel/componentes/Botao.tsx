@@ -25,6 +25,8 @@ interface PropsBase {
   desativado?: boolean;
   /** Botão que se liga e desliga (uma opção extra): diz-se ao leitor de ecrã; o aspeto muda por `variante`. */
   selecionado?: boolean;
+  /** Botão que abre e fecha um bloco por baixo (o detalhe de um quadro): diz-se ao leitor de ecrã. */
+  expandido?: boolean;
   aoTocar?: () => void;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -49,6 +51,7 @@ export default function Botao(props: Props) {
     carregando,
     desativado,
     selecionado,
+    expandido,
     aoTocar,
     style,
     testID,
@@ -82,6 +85,7 @@ export default function Botao(props: Props) {
         disabled: inativo,
         busy: carregando || undefined,
         selected: selecionado,
+        expanded: expandido,
       }}
       disabled={inativo}
       onPress={aoTocar}

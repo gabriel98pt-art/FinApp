@@ -82,6 +82,8 @@ function carregar(
 async function desenhar(caso: CasoVeiculo, extra: Record<string, unknown> = {}) {
   carregar(caso, extra);
   await render(<EcraVeiculo />);
+  // As linhas do quadro estão atrás de «Detalhe».
+  await fireEvent.press(screen.getByLabelText("Ver detalhe"));
   if (caso.aba !== "resumo")
     await fireEvent.press(screen.getByRole("tab", { name: ABAS[caso.aba] }));
   if (caso.visao === "semana") {
@@ -372,6 +374,7 @@ describe("EcraVeiculo: estrutura", () => {
     carregar({ mes: "2026-07", cfg: { diaInicioSemana: 0 } });
     await render(<EcraVeiculo abaInicial="cargas" pedidoDeAba="1" />);
     expect(screen.getByLabelText(/^Hub Frota, /)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Ver detalhe"));
     expect(screen.getByLabelText("Abastecimentos: € 93,33")).toBeTruthy();
   });
 });

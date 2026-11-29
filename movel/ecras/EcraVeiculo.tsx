@@ -170,7 +170,7 @@ function ConteudoVeiculo({
 
   return (
     <Pagina titulo="Veículo" style={{ paddingBottom: recuo }}>
-      <Kpis pagina="veiculo" kpis={kpis} />
+      <Kpis pagina="veiculo" kpis={kpis} recolher />
       {/* Cinco abas não cabem na largura com «Abastecimentos» inteiro: a fila rola, como na web. */}
       <Segmentado rolavel rotulo="Veículo" opcoes={OPCOES} valor={aba} aoMudar={setAba} />
       {/* As cinco abas vêm da mesma store: o aviso é um só, acima delas. */}
