@@ -468,6 +468,18 @@ Só na nativa. Nada novo no RTDB, no `syncService`, no backup nem nas regras.
 - **Conta:** sair da conta ou trocar de conta limpa-os com os espelhos (`sessao/espelhos.ts`, `CHAVES_DA_CONTA`), por isso apagar a conta também. Limite: perdem-se se a app for apagada ou se se mudar de telemóvel.
 - **Testes:** `pendentesImportacao.test.ts`, `FolhaConfirmacaoImportacao.test.tsx`, `EcraImportarEscrita.test.tsx` («desmarcados guardados para rever depois») e `sessao/espelhos.test.ts`.
 
+## Importar carregamentos da Meu TVDE (29/11/2026)
+
+Só na nativa. O formato do ficheiro está em `docs/formato-carregamentos-meu-tvde.md`.
+
+- **Ler:** `importacao/lerFicheiro.ts` aceita `.json` (ou `application/json`) antes do `tipoDoFicheiro` partilhado, com o limite de texto (2 MB), e devolve `{ tipo: "json", texto }`. O seletor de `EcraImportar` passou a aceitar `application/json`.
+- **`importacao/carregamentosTvde.ts`** (puro): `lerCarregamentosTvde` valida o ficheiro (formato, versão 1, EUR, até 2000) e cada item (id só com letras, números, `_` e `-`, data, local, kWh em ]0, 500], cêntimos inteiros > 0); item inválido ou id repetido fica de fora e conta como ignorado. `linhasDosCarregamentos` tira os já importados (a chave `tvde_{id}` já está nas cargas), passa os outros pelo `analisarExtrato` de sempre (duplicatas e decisão) e põe destino carga, local, kWh, nota e `idExterno`.
+- **Tipo partilhado:** `LinhaAnalisada.idExterno?` (`src/types/importacao.ts`, só o tipo, com OK do Gabriel). Não é gravado como campo.
+- **Gravar:** `registo/confirmarImportacao.ts` (`novoId`): a carga com `idExterno` grava em `veiculo/cargas/tvde_{id}` em vez de um id novo, pela ordem das cargas marcadas; o selo guarda-a como aos outros ids.
+- **Privacidade (condição do Gabriel):** o id da Meu TVDE nunca aparece no ecrã (listas, folhas, duplicatas, leitor de ecrã, avisos). Os avisos só dizem «N já importados antes» e «N ignorados».
+- **Pendentes:** as linhas da Meu TVDE desmarcadas não se guardam para rever (voltam ao reimportar o ficheiro; guardadas perdiam os kWh).
+- **Testes:** `carregamentosTvde.test.ts`, `lerFicheiro.test.ts`, `EcraImportarEscrita.test.tsx` («carregamentos da Meu TVDE»: a chave `tvde_`, reimportar, duplicado e o id ausente de toda a árvore e dos avisos), `EcraVeiculo.test.tsx` (o id ausente das listas) e `pendentesImportacao.test.ts`.
+
 ## Análise só leitura (P7a)
 
 Primeira sub-fase da P7. A aba Análise deixa de ser «Em breve»: `app/(abas)/analise.tsx` mostra `ecras/EcraAnalise.tsx`, o porte de `pages/Analise.tsx`, para o mês do cabeçalho (`analise` já estava em `ROTAS_COM_MES`). NADA grava (um teste prova que `gravarPatch`, `gravarValor`, `update` e `set` não são chamados).

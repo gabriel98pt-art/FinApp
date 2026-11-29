@@ -124,4 +124,20 @@ describe("lerFicheiroEscolhido", () => {
     expect(aviso).toHaveBeenCalledWith("Não foi possível apagar a cópia temporária do extrato.");
     aviso.mockRestore();
   });
+
+  it("um .json (carregamentos da Meu TVDE) lê-se como texto à parte", async () => {
+    const f = { ...poe("c.json", ascii('{"versao":1}')), mimeType: "application/json" };
+    expect(await lerFicheiroEscolhido(f)).toEqual({ tipo: "json", texto: '{"versao":1}' });
+    expect(mockEventos).toEqual(["tamanho", "ler", "apagar"]);
+  });
+
+  it("um .json acima do limite não se lê", async () => {
+    const f = poe("c.json", ascii("{}"), 3 * 1024 * 1024);
+    expect(await lerFicheiroEscolhido(f)).toEqual({
+      tipo: "erro",
+      erro: "O ficheiro é grande demais (máximo 2 MB).",
+    });
+    expect(mockEventos).not.toContain("ler");
+    expect(mockEventos.at(-1)).toBe("apagar");
+  });
 });

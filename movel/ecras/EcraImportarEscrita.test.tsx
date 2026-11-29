@@ -36,7 +36,9 @@ import {
 } from "@partilhado/testes/casosImportacaoEscrita";
 import { MSG_RECUSADO } from "@partilhado/utils/dados/erroDados";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
+import { lerFicheiroEscolhido } from "../importacao/lerFicheiro";
 import { usePendentesImportacao } from "../importacao/pendentesImportacao";
+import { getDocumentAsync } from "expo-document-picker";
 import { fixarRelogio } from "./dadosDeTeste";
 import { esquecerFolhas, instantaneos } from "./folhaDeTeste";
 import EcraImportar from "./EcraImportar";
@@ -44,6 +46,8 @@ import EcraImportar from "./EcraImportar";
 // O seletor de ficheiros e o leitor de PDF não existem no jest (aqui só interessa a confirmação).
 jest.mock("expo-document-picker", () => ({ getDocumentAsync: jest.fn() }));
 jest.mock("expo-file-system", () => ({ File: class {} }));
+// A leitura do ficheiro tem testes próprios (`lerFicheiro.test.ts`): aqui só o que ela devolve.
+jest.mock("../importacao/lerFicheiro", () => ({ lerFicheiroEscolhido: jest.fn() }));
 jest.mock("../pdf/useLeitorPdf", () => ({
   useLeitorPdf: () => ({ vista: null, ler: jest.fn(), cancelar: jest.fn() }),
 }));
@@ -790,5 +794,172 @@ describe("EcraImportar (nativa): desmarcados guardados para rever depois", () =>
     });
     await waitFor(() => expect(screen.queryByText("Para rever depois")).toBeNull());
     expect(pendentesA()).toEqual([]);
+  });
+});
+
+describe("EcraImportar (nativa): carregamentos da Meu TVDE", () => {
+  // Ids fictícios, distintos de tudo o resto, para provar que nunca aparecem no ecrã.
+  const SEGREDO = "SEGREDOx9Q";
+  const ficheiro = JSON.stringify({
+    formato: "meu-tvde-carregamentos",
+    versao: 1,
+    exportadoEm: "2026-07-20T10:00:00Z",
+    moeda: "EUR",
+    carregamentos: [
+      {
+        id: `${SEGREDO}1`,
+        data: "2026-07-10",
+        local: "Atlante Matosinhos",
+        kwh: 32.5,
+        custoCentimos: 1250,
+      },
+      {
+        id: `${SEGREDO}2`,
+        data: "2026-07-11",
+        local: "Ionity Exemplo",
+        kwh: 40,
+        custoCentimos: 2000,
+      },
+      { id: `${SEGREDO}3`, data: "2026-07-12", local: "Sem kWh", kwh: 0, custoCentimos: 500 },
+    ],
+  });
+
+  /** Nada do que se desenha (textos, nomes acessíveis, qualquer propriedade) traz o id. */
+  const semId = () => {
+    expect(JSON.stringify(screen.toJSON())).not.toContain(SEGREDO);
+    expect(JSON.stringify((mostrarToast as jest.Mock).mock.calls)).not.toContain(SEGREDO);
+  };
+
+  async function escolherFicheiro() {
+    (getDocumentAsync as jest.Mock).mockResolvedValue({
+      canceled: false,
+      assets: [{ uri: "file:///cache/c.json", name: "c.json", mimeType: "application/json" }],
+    });
+    (lerFicheiroEscolhido as jest.Mock).mockResolvedValue({ tipo: "json", texto: ficheiro });
+    await fireEvent.press(botao("Escolher ficheiro"));
+  }
+
+  function semRascunho(cargas: { id: string }[] = [], despesas: object[] = []) {
+    prepararConta({ linhas: [] });
+    useImportacaoStore.getState().resetar();
+    const veiculo = useVeiculoStore.getState().dados;
+    useVeiculoStore.setState({
+      dados: { ...veiculo, cargas: [...veiculo.cargas, ...(cargas as typeof veiculo.cargas)] },
+    });
+    useDespesasStore.setState({
+      itens: [...useDespesasStore.getState().itens, ...(despesas as never[])],
+    });
+  }
+
+  it("grava cada carregamento em veiculo/cargas/tvde_{id}, e o id nunca aparece", async () => {
+    semRascunho();
+    await render(<EcraImportar />);
+    await escolherFicheiro();
+    await waitFor(() => expect(useImportacaoStore.getState().linhas).toHaveLength(2));
+    expect(mostrarToast).toHaveBeenCalledWith("1 ignorado");
+    semId();
+    await fireEvent.press(screen.getByLabelText("Prontos, 2 linhas"));
+    semId();
+    await fireEvent.press(screen.getByLabelText(/^Atlante Matosinhos,/));
+    const editar = await screen.findByLabelText("Folha Editar linha");
+    expect(within(editar).getByRole("button", { name: "Local, Atlante Matosinhos" })).toBeTruthy();
+    semId();
+    await fireEvent.press(within(editar).getByRole("button", { name: "Fechar Editar linha" }));
+    await fireEvent.press(botao("Importar 2"));
+    const confirmacao = await screen.findByLabelText("Folha Rever antes de importar");
+    semId();
+    await fireEvent.press(within(confirmacao).getByRole("button", { name: "Importar 2" }));
+    await waitFor(() => expect(patch).toHaveBeenCalledTimes(1));
+    expect(patch.mock.calls[0][1]).toEqual({
+      [`veiculo/cargas/tvde_${SEGREDO}1`]: {
+        data: "2026-07-10",
+        kwh: 32.5,
+        custo: 1250,
+        precoKwh: 38,
+        local: "Atlante Matosinhos",
+      },
+      [`veiculo/cargas/tvde_${SEGREDO}2`]: {
+        data: "2026-07-11",
+        kwh: 40,
+        custo: 2000,
+        precoKwh: 50,
+        local: "Ionity Exemplo",
+      },
+    });
+    expect(mockN).toBe(0); // nenhum id novo
+    expect(await screen.findByText("2 lançamentos importados")).toBeTruthy();
+    semId();
+  });
+
+  it("o mesmo ficheiro outra vez: os já importados nem aparecem", async () => {
+    semRascunho(
+      [{ id: `tvde_${SEGREDO}1` }, { id: `tvde_${SEGREDO}2` }].map((c) => ({
+        ...c,
+        data: "2026-07-10",
+        kwh: 30,
+        custo: 1250,
+        precoKwh: 42,
+        local: "Atlante Matosinhos",
+      })),
+    );
+    await render(<EcraImportar />);
+    await escolherFicheiro();
+    await waitFor(() =>
+      expect(mostrarToast).toHaveBeenCalledWith("2 já importados antes · 1 ignorado"),
+    );
+    expect(useImportacaoStore.getState().linhas).toBeNull();
+    semId();
+  });
+
+  it("uma despesa Atlante já importada do extrato aparece como possível duplicado, sem o id", async () => {
+    semRascunho(
+      [],
+      [
+        {
+          id: "dAtl",
+          descricao: "ATLANTE PORTUGAL",
+          valor: 1250,
+          data: "2026-07-11",
+          categoria: "Transporte",
+        },
+      ],
+    );
+    await render(<EcraImportar />);
+    await escolherFicheiro();
+    await waitFor(() => expect(useImportacaoStore.getState().linhas).toHaveLength(2));
+    const atlante = useImportacaoStore.getState().linhas?.[0];
+    expect(atlante?.duplicata.correspondencia?.id).toBe("dAtl");
+    // Marcar a provável duplicata leva à folha das duplicatas, também sem o id.
+    useImportacaoStore
+      .getState()
+      .setLinhas((ls) => ls?.map((l) => ({ ...l, acao: "import" as const })) ?? null);
+    await fireEvent.press(await screen.findByRole("button", { name: "Importar 2" }));
+    expect(await screen.findByLabelText("Folha Isto já parece existir")).toBeTruthy();
+    semId();
+  });
+
+  it("uma carga sem id externo continua com id novo; o selo reenvia a mesma chave tvde_", async () => {
+    const carga = (id: number, idExterno?: string) => ({
+      ...linhaDe({ id, descricao: `Posto ${id}`, valor: -1800 }),
+      destino: "carga" as const,
+      localCarga: `Posto ${id}`,
+      kwhCarga: "30",
+      ...(idExterno ? { idExterno } : {}),
+    });
+    prepararConta({ linhas: [carga(0), carga(1, "X1")] });
+    patch.mockRejectedValue(Object.assign(new Error("TOO_BIG"), { code: "toobig" }));
+    await render(<EcraImportar />);
+    await fireEvent.press(botao("Importar 2"));
+    const confirmacao = await screen.findByLabelText("Folha Rever antes de importar");
+    await fireEvent.press(within(confirmacao).getByRole("button", { name: "Importar 2" }));
+    expect(await within(confirmacao).findByText(MSG_RECUSADO)).toBeTruthy();
+    expect(Object.keys(patch.mock.calls[0][1])).toEqual([
+      "veiculo/cargas/ID_1",
+      "veiculo/cargas/tvde_X1",
+    ]);
+    await fireEvent.press(within(confirmacao).getByRole("button", { name: "Importar 2" }));
+    await waitFor(() => expect(patch).toHaveBeenCalledTimes(2));
+    expect(JSON.stringify(patch.mock.calls[1][1])).toBe(JSON.stringify(patch.mock.calls[0][1]));
+    expect(mockN).toBe(1);
   });
 });

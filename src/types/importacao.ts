@@ -136,4 +136,8 @@ export interface LinhaAnalisada {
    *  parecido — ou quando a linha não é transferência. É um aviso para o
    *  usuário reconhecer o movimento, não um impedimento. */
   outraPonta: ResultadoDuplicata | null;
+  /** Só a app nativa: o id do carregamento na Meu TVDE (ficheiro de carregamentos). Vira a chave
+   *  `veiculo/cargas/tvde_{id}`, que impede importar o mesmo duas vezes. Nunca se mostra no ecrã
+   *  e não é gravado como campo. */
+  idExterno?: string;
 }

@@ -26,6 +26,9 @@ describe("pendentesImportacao", () => {
       },
     ];
     expect(desmarcadosParaGuardar(linhas).map((l) => l.descricao)).toEqual(["Fora"]);
+    // Os da Meu TVDE voltam ao reimportar o ficheiro (guardados perdiam os kWh).
+    const tvde = { ...linhas[1], idExterno: "X1" };
+    expect(desmarcadosParaGuardar([tvde])).toEqual([]);
   });
 
   it("juntar não repete o mesmo movimento", () => {

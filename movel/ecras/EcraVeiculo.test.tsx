@@ -403,6 +403,31 @@ describe("EcraVeiculo: carga sem kWh (vinda do extrato)", () => {
   });
 });
 
+describe("EcraVeiculo: carga vinda da Meu TVDE", () => {
+  it("o id da Meu TVDE (na chave tvde_) nunca aparece nas listas nem nos nomes acessíveis", async () => {
+    carregar({ mes: "2026-07", cfg: { diaInicioSemana: 0 } });
+    const daTvde = {
+      id: "tvde_SEGREDOx9Q1",
+      data: "2026-07-10",
+      kwh: 32.5,
+      custo: 1250,
+      precoKwh: 38,
+      local: "Atlante Matosinhos",
+    };
+    useVeiculoStore.setState({
+      dados: { ...CONTA_VEICULO, cargas: [...CONTA_VEICULO.cargas, daTvde] },
+    });
+    await render(<EcraVeiculo abaInicial="cargas" pedidoDeAba="1" />);
+    expect(screen.getByLabelText(/^Atlante Matosinhos, 10\/07/)).toBeTruthy();
+    expect(JSON.stringify(screen.toJSON())).not.toContain("SEGREDO");
+    await fireEvent.press(screen.getByLabelText(/^Atlante Matosinhos, 10\/07/));
+    expect(JSON.stringify(screen.toJSON())).not.toContain("SEGREDO");
+    await fireEvent.press(screen.getByRole("tab", { name: "Resumo" }));
+    await fireEvent.press(screen.getByLabelText("Ver detalhe"));
+    expect(JSON.stringify(screen.toJSON())).not.toContain("SEGREDO");
+  });
+});
+
 describe("EcraVeiculo: carregar, erro e Veículo desligado", () => {
   it("antes de a conta carregar mostra o esqueleto e não diz «vazio»", async () => {
     useCfgStore.setState({ cfg: cfgVeiculo, carregado: true });

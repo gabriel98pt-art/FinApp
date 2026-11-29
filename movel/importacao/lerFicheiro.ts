@@ -4,7 +4,11 @@
 // nome do ficheiro. A lógica de tipo, limites e descodificação é a de
 // `src/utils/importacao/ficheiroImportacao.ts` (pura, testada e igual à da web).
 import { File } from "expo-file-system";
-import { decodificarTexto, tipoDoFicheiro } from "@partilhado/utils/importacao/ficheiroImportacao";
+import {
+  LIMITES_IMPORTACAO,
+  decodificarTexto,
+  tipoDoFicheiro,
+} from "@partilhado/utils/importacao/ficheiroImportacao";
 
 export interface FicheiroEscolhido {
   uri: string;
@@ -16,7 +20,15 @@ export type LeituraFicheiro =
   | { tipo: "texto"; texto: string }
   /** Um PDF dentro do limite, em base64, para a WebView do pdf.js (ver `pdf/useLeitorPdf.tsx`). */
   | { tipo: "pdf"; base64: string }
+  /** Os carregamentos da Meu TVDE (ver `carregamentosTvde.ts`). */
+  | { tipo: "json"; texto: string }
   | { tipo: "erro"; erro: string };
+
+/** Um JSON pela extensão ou pelo tipo do sistema (o `tipoDoFicheiro` partilhado só aceita CSV, TXT
+ *  e PDF, e é da web, que está congelada). */
+const pareceJson = (e: FicheiroEscolhido) =>
+  e.name.trim().toLowerCase().endsWith(".json") ||
+  (e.mimeType ?? "").toLowerCase().split(";")[0].trim() === "application/json";
 
 /** Os primeiros bytes (chegam 5 para reconhecer um PDF), sem ler o ficheiro todo. */
 function primeirosBytes(ficheiro: File, tamanho: number): Uint8Array {
@@ -36,6 +48,13 @@ export async function lerFicheiroEscolhido(escolhido: FicheiroEscolhido): Promis
     // Sem `ficheiro.exists`: no simulador (SDK 58) dava `false` para um ficheiro que se lia bem. Um
     // ficheiro que não existe falha em `bytes()` (ou dá tamanho 0 e `bytes()` lança).
     const tamanho = ficheiro.size;
+    if (pareceJson(escolhido)) {
+      if (tamanho > LIMITES_IMPORTACAO.bytesTexto) {
+        const mb = LIMITES_IMPORTACAO.bytesTexto / (1024 * 1024);
+        return { tipo: "erro", erro: `O ficheiro é grande demais (máximo ${mb} MB).` };
+      }
+      return { tipo: "json", texto: decodificarTexto(await ficheiro.bytes()) };
+    }
     const tipo = tipoDoFicheiro({
       nome: escolhido.name,
       mime: escolhido.mimeType,

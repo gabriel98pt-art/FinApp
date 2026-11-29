@@ -19,9 +19,12 @@ export interface Pendente {
   guardadoEm: number;
 }
 
-/** As linhas desmarcadas que valem guardar: as prováveis duplicatas já estão registadas. */
+/** As linhas desmarcadas que valem guardar: as prováveis duplicatas já estão registadas, e as dos
+ *  carregamentos da Meu TVDE voltam ao reimportar o ficheiro (guardadas perdiam os kWh). */
 export function desmarcadosParaGuardar(linhas: readonly LinhaAnalisada[]): LinhaAnalisada[] {
-  return linhas.filter((l) => l.acao === "skip" && l.decisao !== "duplicata_provavel");
+  return linhas.filter(
+    (l) => l.acao === "skip" && l.decisao !== "duplicata_provavel" && !l.idExterno,
+  );
 }
 
 const mesmo = (a: LinhaExtrato, b: LinhaExtrato) =>

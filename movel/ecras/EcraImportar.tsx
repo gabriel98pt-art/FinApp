@@ -36,6 +36,7 @@ import type { LinhaAnalisada, LinhaExtrato } from "@partilhado/types";
 import {
   analisarExtrato,
   MSG_NENHUMA_LINHA,
+  type ContaParaAnalise,
   type ResultadoAnalise,
 } from "@partilhado/utils/importacao/analisarExtrato";
 import {
@@ -56,6 +57,12 @@ import Botao from "../componentes/Botao";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import EstadoVazio from "../componentes/EstadoVazio";
 import Pagina from "../componentes/Pagina";
+import {
+  MSG_FICHEIRO_TVDE_INVALIDO,
+  lerCarregamentosTvde,
+  linhasDosCarregamentos,
+  type LinhasTvde,
+} from "../importacao/carregamentosTvde";
 import { lerFicheiroEscolhido } from "../importacao/lerFicheiro";
 import {
   desmarcadosParaGuardar,
@@ -227,23 +234,28 @@ export default function EcraImportar({
     return true;
   }
 
-  /** Analisa as linhas cruas (de um CSV ou de um PDF) contra a conta de agora (a dos espelhos já
-   *  carregados) e põe o resultado no rascunho. Um dado estranho não pode deixar uma exceção solta. */
+  /** A conta de agora (a dos espelhos já carregados), para a análise. */
+  function contaParaAnalise(): ContaParaAnalise {
+    const veiculo = useVeiculoStore.getState().dados;
+    return {
+      cfg: useCfgStore.getState().cfg,
+      receitas: useReceitasStore.getState().itens,
+      despesas: useDespesasStore.getState().itens,
+      parcelas: useParcelasStore.getState().itens,
+      cargas: veiculo.cargas,
+      despesasVeiculo: veiculo.despesas,
+      transferencias: useTransferenciasStore.getState().itens,
+      despesasFixas: useDespesasFixasStore.getState().itens,
+    };
+  }
+
+  /** Analisa as linhas cruas (de um CSV ou de um PDF) contra a conta de agora e põe o resultado no
+   *  rascunho. Um dado estranho não pode deixar uma exceção solta. */
   function analisarBrutas(brutas: LinhaExtrato[], etapa: string, mensagemDeFalha: string) {
     if (!contaPronta()) return;
     let r: ResultadoAnalise;
     try {
-      const veiculo = useVeiculoStore.getState().dados;
-      r = analisarExtrato(brutas, {
-        cfg: useCfgStore.getState().cfg,
-        receitas: useReceitasStore.getState().itens,
-        despesas: useDespesasStore.getState().itens,
-        parcelas: useParcelasStore.getState().itens,
-        cargas: veiculo.cargas,
-        despesasVeiculo: veiculo.despesas,
-        transferencias: useTransferenciasStore.getState().itens,
-        despesasFixas: useDespesasFixasStore.getState().itens,
-      });
+      r = analisarExtrato(brutas, contaParaAnalise());
     } catch (e) {
       falhar(etapa, e);
       mostrarToast(mensagemDeFalha);
@@ -270,6 +282,40 @@ export default function EcraImportar({
       return;
     }
     analisarBrutas(brutas, "ler", MSG_FALHA_CSV);
+  }
+
+  /** Os carregamentos da Meu TVDE: os já importados nem aparecem, e diz-se quantos (o id de cada
+   *  um nunca se mostra). */
+  function analisarTvde(conteudo: string) {
+    if (!contaPronta()) return;
+    const lidos = lerCarregamentosTvde(conteudo);
+    if (!lidos.ok) {
+      mostrarToast(lidos.erro);
+      return;
+    }
+    let r: LinhasTvde;
+    try {
+      r = linhasDosCarregamentos(lidos.itens, contaParaAnalise());
+    } catch (e) {
+      falhar("tvde", e);
+      mostrarToast(MSG_FICHEIRO_TVDE_INVALIDO);
+      return;
+    }
+    if (!r.ok) {
+      mostrarToast(r.erro);
+      return;
+    }
+    const avisos = [
+      r.jaImportados > 0 ? plural(r.jaImportados, "já importado antes", "já importados antes") : "",
+      lidos.ignorados > 0 ? plural(lidos.ignorados, "ignorado", "ignorados") : "",
+    ].filter(Boolean);
+    if (r.linhas.length === 0) {
+      mostrarToast(avisos.join(" · ") || MSG_NENHUMA_LINHA);
+      return;
+    }
+    setLinhas(r.linhas);
+    recomecarRevisao();
+    if (avisos.length > 0) mostrarToast(avisos.join(" · "));
   }
 
   /** Lê o PDF na WebView e analisa as linhas que o banco dá (`linhasDoPdf` é a mesma da web). Só
@@ -299,7 +345,13 @@ export default function EcraImportar({
     let ePdf = false;
     try {
       const r = await getDocumentAsync({
-        type: ["text/csv", "text/plain", "text/comma-separated-values", "application/pdf"],
+        type: [
+          "text/csv",
+          "text/plain",
+          "text/comma-separated-values",
+          "application/pdf",
+          "application/json",
+        ],
         copyToCacheDirectory: true,
         multiple: false,
       });
@@ -309,6 +361,7 @@ export default function EcraImportar({
       const leitura = await lerFicheiroEscolhido(escolhido);
       if (leitura.tipo === "erro") mostrarToast(leitura.erro);
       else if (leitura.tipo === "pdf") await lerPdf(leitura.base64);
+      else if (leitura.tipo === "json") analisarTvde(leitura.texto);
       else analisar(leitura.texto);
     } catch (e) {
       falhar("ficheiro", e);
@@ -672,7 +725,8 @@ export default function EcraImportar({
           <>
             <View style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}>
               <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-                Ficheiro CSV, TXT ou PDF do banco, com data, descrição e valor.
+                Ficheiro CSV, TXT ou PDF do banco, com data, descrição e valor, ou os carregamentos
+                exportados da Meu TVDE.
               </Texto>
               <Botao
                 variante="primario"

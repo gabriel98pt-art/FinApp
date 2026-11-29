@@ -60,6 +60,7 @@ import {
   type DominioNovoId,
   type VistaDeFatura,
 } from "@partilhado/utils/importacao/confirmacaoImportacao";
+import { PREFIXO_TVDE } from "../importacao/carregamentosTvde";
 import { flushPersistencia } from "../substitutos/persistenciaAdiada.native";
 import {
   MSG_FATURA_MUDOU,
@@ -163,13 +164,21 @@ export async function confirmarImportacaoNativa(
 
   const novos: string[] = [];
   let lidos = 0;
+  // Os carregamentos da Meu TVDE gravam-se em `tvde_{id}` (chave fixa: importar o mesmo ficheiro
+  // outra vez não duplica). As cargas pedem o id pela ordem das linhas marcadas, a mesma de
+  // `montarPacoteImportacao`. O selo guarda-o como aos outros: reenviar dá o mesmo pacote.
+  const externosDasCargas = linhas
+    .filter((l) => l.acao === "import" && l.destino === "carga")
+    .map((l) => l.idExterno);
+  let cargasPedidas = 0;
   const novoId = (dominio: DominioNovoId): string => {
     if (selado) {
       const id = idsSelados[lidos++];
       if (id === undefined) throw new ErroImportacao("incompleta", MSG_SELO_INCOERENTE);
       return id;
     }
-    const id = novoIdDeImportacao(uid, dominio);
+    const externo = dominio === "veiculo/cargas" ? externosDasCargas[cargasPedidas++] : undefined;
+    const id = externo ? `${PREFIXO_TVDE}${externo}` : novoIdDeImportacao(uid, dominio);
     novos.push(id);
     return id;
   };
