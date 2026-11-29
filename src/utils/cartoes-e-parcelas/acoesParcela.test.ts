@@ -6,7 +6,7 @@ import {
   parcelasEscrita,
 } from "../../testes/casosParcelasEscrita";
 import type { DespesaCorrente, Parcela } from "../../types";
-import { acoesDaParcela, espelhosDoMes, mesEstornavel } from "./acoesParcela";
+import { acoesDaParcela, espelhosDoMes, mesEstornavel, quitacaoDesfazivel } from "./acoesParcela";
 
 const parcela = (id: string) => parcelasEscrita.find((p) => p.id === id)!;
 const acoes = (id: string, mes = MES_ESCRITA) =>
@@ -139,5 +139,65 @@ describe("acoesDaParcela: as condições do menu da web", () => {
     const a = acoesDaParcela(parcela("pG"), despesasEscrita, "2027-01", HOJE_ESCRITA);
     expect(a.abertos).toEqual(["2027-01", "2027-02"]);
     expect(a.pagarTudo).toEqual({ meses: 2, valor: 30000 });
+  });
+});
+
+describe("quitacaoDesfazivel: desfazer Pagar tudo", () => {
+  // pB (Sofá, maio a outubro, 100,00/mês) com maio a julho pagos à mão e agosto a outubro pela
+  // liquidação q1 (300,00).
+  const p: Parcela = {
+    ...parcela("pB"),
+    pagoPorMes: {
+      ...parcela("pB").pagoPorMes,
+      "2026-08": true,
+      "2026-09": true,
+      "2026-10": true,
+    },
+  };
+  const q1: DespesaCorrente = {
+    id: "q1",
+    descricao: "Sofá (liquidação)",
+    valor: 30000,
+    data: "2026-07-15",
+    categoria: "Casa",
+    origem: "parc",
+    parcelaId: "pB",
+    parcelaMes: "quit",
+    mesesQuitados: ["2026-08", "2026-09", "2026-10"],
+  };
+
+  test("oferece a liquidação e os meses que voltam a ficar por pagar", () => {
+    expect(quitacaoDesfazivel(p, [...despesasEscrita, q1])).toEqual({
+      despesa: q1,
+      meses: ["2026-08", "2026-09", "2026-10"],
+    });
+    expect(
+      acoesDaParcela(p, [...despesasEscrita, q1], MES_ESCRITA, HOJE_ESCRITA).desfazerPagarTudo
+        ?.meses,
+    ).toEqual(["2026-08", "2026-09", "2026-10"]);
+  });
+
+  test("liquidação antiga sem o campo, ou com a lista vazia: nada", () => {
+    expect(quitacaoDesfazivel(p, [...despesasEscrita, { ...q1, mesesQuitados: undefined }])).toBe(
+      null,
+    );
+    expect(quitacaoDesfazivel(p, [...despesasEscrita, { ...q1, mesesQuitados: [] }])).toBeNull();
+  });
+
+  test("sem liquidação: nada", () => {
+    expect(acoes("pB").desfazerPagarTudo).toBeNull();
+  });
+
+  test("do banco só entram meses do plano ainda marcados pela liquidação", () => {
+    const estranho = {
+      ...q1,
+      mesesQuitados: ["2026-08", "2030-01", 7, "2026-09"] as unknown as string[],
+    };
+    const semSetembro: Parcela = { ...p, pagoPorMes: { ...p.pagoPorMes, "2026-09": "fatura" } };
+    expect(quitacaoDesfazivel(semSetembro, [estranho])?.meses).toEqual(["2026-08"]);
+  });
+
+  test("duas liquidações desfazíveis da mesma parcela: não escolhe às cegas", () => {
+    expect(quitacaoDesfazivel(p, [q1, { ...q1, id: "q2" }])).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 // As ações de uma parcela no detalhe (P5c): pagar o mês, pagar tudo, ajustar os valores, estornar,
 // editar e apagar. É o menu da linha da web (`LinhaParcela`), com as mesmas condições (vêm de
-// `acoesDaParcela`) e o estorno a mais. Um só botão primário: o pagamento que a parcela deixa
+// `acoesDaParcela`) e o estorno e o desfazer pagar tudo a mais. Um só botão primário: o pagamento que a parcela deixa
 // fazer (o mês, ou tudo se a parcela é em débito direto); vermelho só para apagar. Quem usa fecha
 // a folha primeiro e só então corre a ação (um alerta por cima de uma folha a sair falha no iOS).
 import { View } from "react-native";
@@ -16,6 +16,7 @@ export interface PedidosDaParcela {
   aoPagarTudo: () => void;
   aoAjustar: () => void;
   aoEstornar: () => void;
+  aoDesfazerPagarTudo: () => void;
   aoEditar: () => void;
   aoApagar: () => void;
 }
@@ -52,6 +53,11 @@ export default function AcoesDaParcelaBotoes({
       {acoes.estornar !== null && (
         <Botao variante="neutro" style={largo} aoTocar={pedidos.aoEstornar}>
           {`Estornar ${nomeDoMes(acoes.estornar)}`}
+        </Botao>
+      )}
+      {acoes.desfazerPagarTudo !== null && (
+        <Botao variante="neutro" style={largo} aoTocar={pedidos.aoDesfazerPagarTudo}>
+          Desfazer pagar tudo
         </Botao>
       )}
       <Botao variante="neutro" style={largo} aoTocar={pedidos.aoEditar}>

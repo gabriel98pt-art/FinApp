@@ -8,7 +8,7 @@ import { gravarPatch } from "./outbox";
 import { snapshotHistorico } from "../stores/historicoStore";
 import type { Cents, DespesaCorrente, IsoDate, Parcela, YearMonth } from "../types";
 import { hojeIso, mesAtual } from "../utils/lancamentos/calculos";
-import { espelhosDoMes } from "../utils/cartoes-e-parcelas/acoesParcela";
+import { espelhosDoMes, quitacaoDesfazivel } from "../utils/cartoes-e-parcelas/acoesParcela";
 import {
   mesesDaParcela,
   mesesNaoPagos,
@@ -177,6 +177,7 @@ export async function quitarParcela(
     nota: `Liquidação antecipada — ${abertos.length} parcela(s)`,
     parcelaId: p.id,
     parcelaMes: "quit",
+    mesesQuitados: abertos,
     ...(contaPagamento ? { contaCartao: contaPagamento } : {}),
   };
   const dcId = push(ref(db, `${raiz(uid)}/despesasCorrentes`)).key!;
@@ -184,6 +185,20 @@ export async function quitarParcela(
     [`despesasCorrentes/${dcId}`]: semIndefinidos(lancamento),
   };
   for (const m of abertos) atualizacoes[`parcelas/${p.id}/pagoPorMes/${m}`] = true;
+  await gravarPatch(uid, atualizacoes);
+}
+
+/** Desfaz o «Pagar tudo»: apaga a despesa da liquidação e desmarca SÓ os meses que ela marcou
+ *  (`mesesQuitados`), num só update. Meses pagos antes ficam pagos. Sem liquidação desfazível
+ *  (antiga, sem o campo) não escreve nada. */
+export async function estornarQuitacao(uid: string, p: Parcela, despesas: DespesaCorrente[]) {
+  const q = quitacaoDesfazivel(p, despesas);
+  if (!q) return;
+  snapshotHistorico();
+  const atualizacoes: Record<string, unknown> = {
+    [`despesasCorrentes/${q.despesa.id}`]: null,
+  };
+  for (const m of q.meses) atualizacoes[`parcelas/${p.id}/pagoPorMes/${m}`] = null;
   await gravarPatch(uid, atualizacoes);
 }
 

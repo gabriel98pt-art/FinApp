@@ -85,6 +85,9 @@ export interface DespesaCorrente extends LancamentoBase {
   parcelaId?: Id;
   /** Mês da parcela dentro do plano (antigo `_pm`); 'quit' = quitação antecipada. */
   parcelaMes?: YearMonth | "quit";
+  /** Na liquidação (`parcelaMes: "quit"`): os meses que ela marcou pagos, para os poder desmarcar
+   *  ao desfazer (`estornarQuitacao`). Liquidações antigas não o têm e não se desfazem. */
+  mesesQuitados?: YearMonth[];
   /** Num pagamento de fatura (origem 'fat'): qual cartão/mês ele quita. */
   fatCartao?: string;
   fatMes?: YearMonth;

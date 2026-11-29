@@ -9,6 +9,11 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 29/11/2026 (Parcelas: desfazer o pagar tudo)
+
+- Na app nativa, o menu de uma parcela paga com Pagar tudo passa a ter Desfazer pagar tudo. Pede confirmação, diz o valor e os meses que voltam a ficar por pagar, apaga a despesa da liquidação e só desmarca esses meses (os pagos antes ficam pagos). A pergunta do Pagar tudo passa a dizer que se pode desfazer no menu da parcela.
+- Só funciona para liquidações feitas a partir de agora: o Pagar tudo passa a guardar quais meses marcou (também na web, onde nada muda à vista). As liquidações antigas não guardaram isso e não mostram a opção.
+
 ## 29/11/2026 (Parcelas: pagar tudo a partir de uma conta de débito)
 
 - Pagar tudo de uma parcela que está numa conta de débito passa a tirar o dinheiro dessa conta, e o saldo dela desce (antes o pagamento ficava sem conta e o saldo não mudava). Parcelas de cartão de crédito ficam como estavam. Feito na app nativa; a web continua igual (correção de dados autorizada pelo Gabriel).

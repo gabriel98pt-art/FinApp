@@ -276,6 +276,88 @@ describe("quitarParcela", () => {
   });
 });
 
+describe("estornarQuitacao (desfazer Pagar tudo)", () => {
+  /** Agosto pago antes à mão (lançamento d8); setembro e outubro pagos pela liquidação q1. */
+  const quitada: Parcela = {
+    ...parcela,
+    pagoPorMes: { "2026-08": true, "2026-09": true, "2026-10": true },
+  };
+  const d8: DespesaCorrente = {
+    id: "d8",
+    descricao: "Portátil",
+    valor: 10000,
+    data: "2026-08-10",
+    categoria: "Tecnologia",
+    origem: "parc",
+    parcelaId: "p1",
+    parcelaMes: "2026-08",
+  };
+  const q1: DespesaCorrente = {
+    id: "q1",
+    descricao: "Portátil (liquidação)",
+    valor: 20000,
+    data: "2026-08-20",
+    categoria: "Tecnologia",
+    origem: "parc",
+    parcelaId: "p1",
+    parcelaMes: "quit",
+    mesesQuitados: ["2026-09", "2026-10"],
+  };
+
+  test("quitar grava os meses que marcou na própria despesa, no mesmo update", async () => {
+    await s.quitarParcela(UID, { ...parcela, pagoPorMes: { "2026-08": true } });
+    expect(updates).toHaveLength(1);
+    expect(lancamentoCriado().mesesQuitados).toEqual(["2026-09", "2026-10"]);
+  });
+
+  test("apaga a liquidação e desmarca só os meses dela; agosto, pago antes, fica", async () => {
+    await s.estornarQuitacao(UID, quitada, [d8, q1]);
+    expect(updates).toHaveLength(1);
+    expect(updates[0].mudancas).toEqual({
+      "despesasCorrentes/q1": null,
+      "parcelas/p1/pagoPorMes/2026-09": null,
+      "parcelas/p1/pagoPorMes/2026-10": null,
+    });
+    expect(snapshot).toHaveBeenCalledTimes(1);
+  });
+
+  test("liquidação antiga, sem mesesQuitados: não escreve nada", async () => {
+    await s.estornarQuitacao(UID, quitada, [d8, { ...q1, mesesQuitados: undefined }]);
+    expect(updates).toHaveLength(0);
+    expect(snapshot).not.toHaveBeenCalled();
+  });
+
+  test("depois de ajustar o valor de um mês quitado, desfazer continua coerente", async () => {
+    // O ajuste não toca na liquidação (não é espelho do mês): ela continua com 200,00.
+    await s.definirValorDoMes(UID, quitada, "2026-09", 12000, [d8, q1]);
+    expect(updates[0].mudancas).toEqual({ "parcelas/p1/overridePorMes/2026-09": 12000 });
+    await s.estornarQuitacao(UID, { ...quitada, overridePorMes: { "2026-09": 12000 } }, [d8, q1]);
+    expect(updates[1].mudancas).toEqual({
+      "despesasCorrentes/q1": null,
+      "parcelas/p1/pagoPorMes/2026-09": null,
+      "parcelas/p1/pagoPorMes/2026-10": null,
+    });
+  });
+
+  test("depois de estornar agosto (pago antes), desfazer só mexe nos meses da liquidação", async () => {
+    await s.estornarMesParcela(UID, quitada, "2026-08", [d8, q1]);
+    expect(updates[0].mudancas).toEqual({
+      "parcelas/p1/pagoPorMes/2026-08": null,
+      "despesasCorrentes/d8": null,
+    });
+    const semAgosto: Parcela = {
+      ...parcela,
+      pagoPorMes: { "2026-09": true, "2026-10": true },
+    };
+    await s.estornarQuitacao(UID, semAgosto, [q1]);
+    expect(updates[1].mudancas).toEqual({
+      "despesasCorrentes/q1": null,
+      "parcelas/p1/pagoPorMes/2026-09": null,
+      "parcelas/p1/pagoPorMes/2026-10": null,
+    });
+  });
+});
+
 describe("excluirParcela", () => {
   const espelhoPago: DespesaCorrente = {
     id: "d1",

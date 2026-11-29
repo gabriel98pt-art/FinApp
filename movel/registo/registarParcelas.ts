@@ -1,4 +1,4 @@
-// Gravar na nativa as operações sobre as parcelas (P5c): pagar um mês, pagar tudo, estornar, acertar
+// Gravar na nativa as operações sobre as parcelas (P5c): pagar um mês, pagar tudo (e desfazê-lo), estornar, acertar
 // o valor de um mês, editar, apagar, os serviços de prestações e o cartão de um pagamento. Cada
 // uma é UM pacote (um só `gravarPatch`, ou `gravarValor` na edição), com UM ponto de desfazer (o
 // `snapshotHistorico` que o serviço já faz), e passa pela caixa de saída pelo mesmo caminho do
@@ -21,6 +21,7 @@ import { atualizarDespesa, atualizarParcela } from "@partilhado/services/lancame
 import {
   definirValorDoMes,
   estornarMesParcela,
+  estornarQuitacao,
   excluirParcela,
   limparValorDoMes,
   pagarMesParcela,
@@ -80,6 +81,22 @@ export function pagarTudo(
     uid,
     () => quitarParcela(uid, p, mesRef, hoje, conta),
     `${p.descricao} liquidada: ${formatMoney(valorQuitacao(p, mesRef, hoje), moeda)}`,
+    avisar,
+    MSG_ERRO_GRAVAR,
+  );
+}
+
+/** Desfaz o «Pagar tudo»: apaga a despesa da liquidação e desmarca só os meses que ela marcou. */
+export function desfazerPagarTudo(
+  uid: string,
+  p: Parcela,
+  despesas: DespesaCorrente[],
+  avisar?: Avisar,
+): Promise<ResultadoRegisto> {
+  return gravar(
+    uid,
+    () => estornarQuitacao(uid, p, despesas),
+    `${p.descricao}: pagar tudo desfeito`,
     avisar,
     MSG_ERRO_GRAVAR,
   );

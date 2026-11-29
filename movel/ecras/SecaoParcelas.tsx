@@ -46,6 +46,7 @@ import SeletorOrdemFolha from "../componentes/SeletorOrdemFolha";
 import { MSG_SEM_SESSAO, type ResultadoRegisto } from "../registo/registarLancamento";
 import {
   apagarParcela,
+  desfazerPagarTudo,
   estornarMes,
   MSG_PARCELA_JA_NAO_EXISTE,
   MSG_VALOR_MUDOU,
@@ -270,7 +271,7 @@ export default function SecaoParcelas() {
         const valor = formatMoney(confirmado.valor, moeda);
         const sim = await confirmarAcao(
           fraseComDado(
-            `Pagar tudo de {} agora?\n\n${confirmado.meses} parcela(s) em aberto → ${valor} numa única despesa, registada hoje.\n\nQuita a compra inteira de uma vez e não dá para desfazer.`,
+            `Pagar tudo de {} agora?\n\n${confirmado.meses} parcela(s) em aberto → ${valor} numa única despesa, registada hoje.\n\nPode desfazer no menu da parcela.`,
             p.descricao,
           ),
           { verbo: "Pagar", perigo: false },
@@ -300,6 +301,28 @@ export default function SecaoParcelas() {
           const agora = acoesDaParcela(p, d, mes, hoje).estornar;
           return agora === m
             ? estornarMes(u, p, m, d)
+            : mudouEntretanto("Este pagamento já mudou.");
+        });
+      }),
+    // A pergunta diz o valor e os meses que voltam a ficar por pagar; se a liquidação mudou
+    // entretanto (outro aparelho), recusa-se em vez de apagar outra coisa.
+    aoDesfazerPagarTudo: () =>
+      depoisDeFechar(async () => {
+        const q = acoes?.desfazerPagarTudo;
+        if (!q || !parcelaAberta) return;
+        const meses = q.meses.map((m) => rotuloMes(m)).join(", ");
+        const sim = await confirmarAcao(
+          fraseComDado(
+            `Desfazer o pagar tudo de {}?\n\nA despesa de ${formatMoney(q.despesa.valor, moeda)} é apagada e estes meses voltam a ficar por pagar: ${meses}.`,
+            parcelaAberta.descricao,
+          ),
+          { verbo: "Desfazer", perigo: true },
+        );
+        if (!sim) return;
+        await executar((u, p, d) => {
+          const agora = acoesDaParcela(p, d, mes, hoje).desfazerPagarTudo;
+          return agora?.despesa.id === q.despesa.id && agora.meses.join() === q.meses.join()
+            ? desfazerPagarTudo(u, p, d)
             : mudouEntretanto("Este pagamento já mudou.");
         });
       }),

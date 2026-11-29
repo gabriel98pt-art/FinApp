@@ -302,7 +302,7 @@ describe("SecaoParcelas: o que se oferece em cada parcela", () => {
 });
 
 describe("SecaoParcelas: confirmações, avisos e travas", () => {
-  it("Pagar tudo diz o que sai da conta e que não dá para desfazer", async () => {
+  it("Pagar tudo diz o que sai da conta e que se pode desfazer", async () => {
     await abrirDetalhe("pB");
     await tocar("pB", "Pagar tudo");
     const [texto, acao] = mockConfirmar.mock.calls[0] as [
@@ -311,7 +311,7 @@ describe("SecaoParcelas: confirmações, avisos e travas", () => {
     ];
     expect(texto).toContain("Pagar tudo de Sofá agora?");
     expect(texto).toContain("3 parcela(s) em aberto → € 300,00");
-    expect(texto).toMatch(/não dá para desfazer/);
+    expect(texto).toContain("Pode desfazer no menu da parcela.");
     // Pagar não é apagar: o botão da pergunta não é vermelho.
     expect(acao).toEqual({ verbo: "Pagar", perigo: false });
     await waitFor(() => expect(mockPacotes).toHaveLength(1));
@@ -340,6 +340,80 @@ describe("SecaoParcelas: confirmações, avisos e travas", () => {
     expect(texto).toContain("Estornar julho 2026 de Sofá?");
     expect(acao.verbo).toBe("Estornar");
     await waitFor(() => expect(mockPacotes).toHaveLength(1));
+  });
+
+  describe("Desfazer pagar tudo", () => {
+    // pB (Sofá) com maio a julho pagos à mão e agosto a outubro pela liquidação q1 (300,00).
+    const quitada = (mesesQuitados?: string[]) => {
+      const pB = parcelasEscrita.find((p) => p.id === "pB")!;
+      useParcelasStore.setState(
+        lista(
+          parcelasEscrita.map((p) =>
+            p.id === "pB"
+              ? {
+                  ...pB,
+                  pagoPorMes: {
+                    ...pB.pagoPorMes,
+                    "2026-08": true,
+                    "2026-09": true,
+                    "2026-10": true,
+                  },
+                }
+              : p,
+          ),
+        ),
+      );
+      useDespesasStore.setState(
+        lista([
+          ...despesasEscrita,
+          {
+            id: "q1",
+            descricao: "Sofá (liquidação)",
+            valor: 30000,
+            data: "2026-07-15",
+            categoria: "Casa",
+            origem: "parc" as const,
+            parcelaId: "pB",
+            parcelaMes: "quit" as const,
+            mesesQuitados,
+          },
+        ]),
+      );
+    };
+    /** pB liquidada passa para a folha das liquidadas (com pC). */
+    const abrirQuitada = async () => {
+      await render(<SecaoParcelas />);
+      await fireEvent.press(screen.getByRole("button", { name: /^Liquidadas \(/ }));
+      await fireEvent.press(linhaDe("Sofá"));
+      await act(async () => fechadas["Liquidadas (2)"]?.());
+    };
+
+    it("pergunta a vermelho com o valor e os meses, e grava um só pacote", async () => {
+      quitada(["2026-08", "2026-09", "2026-10"]);
+      await abrirQuitada();
+      await tocar("pB", "Desfazer pagar tudo");
+      const [texto, acao] = mockConfirmar.mock.calls[0] as [
+        string,
+        { verbo: string; perigo: boolean },
+      ];
+      expect(texto).toContain("Desfazer o pagar tudo de Sofá?");
+      expect(texto).toContain("€ 300,00");
+      expect(texto).toContain("agosto 2026, setembro 2026, outubro 2026");
+      expect(acao).toEqual({ verbo: "Desfazer", perigo: true });
+      await waitFor(() => expect(mockPacotes).toHaveLength(1));
+      expect(mockPacotes[0]).toEqual({
+        "despesasCorrentes/q1": null,
+        "parcelas/pB/pagoPorMes/2026-08": null,
+        "parcelas/pB/pagoPorMes/2026-09": null,
+        "parcelas/pB/pagoPorMes/2026-10": null,
+      });
+    });
+
+    it("liquidação antiga, sem os meses guardados: não aparece", async () => {
+      quitada(undefined);
+      await abrirQuitada();
+      expect(screen.queryByRole("button", { name: "Desfazer pagar tudo" })).toBeNull();
+    });
   });
 
   it("os avisos de sucesso são os da web", async () => {

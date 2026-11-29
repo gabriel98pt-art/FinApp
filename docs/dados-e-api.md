@@ -63,7 +63,7 @@ Para cada domínio (receitas, despesas correntes, parcelas, despesas fixas, tran
 
 ### `parcelasService.ts`
 
-Updates multi-caminho: `criarParcela`, `pagarMesParcela`, `espelhosDoMes`, `definirValorDoMes`, `limparValorDoMes`, `estornarMesParcela`, `quitarParcela`, `excluirParcela`. O lançamento mensal e o estado pago da parcela não divergem. Parcela de débito automático gera o lançamento sem cartão.
+Updates multi-caminho: `criarParcela`, `pagarMesParcela`, `espelhosDoMes`, `definirValorDoMes`, `limparValorDoMes`, `estornarMesParcela`, `quitarParcela` (grava na despesa `mesesQuitados`, os meses que marcou), `estornarQuitacao` (desfaz o «Pagar tudo»: apaga essa despesa e desmarca só esses meses), `excluirParcela`. O lançamento mensal e o estado pago da parcela não divergem. Parcela de débito automático gera o lançamento sem cartão.
 
 ### `faturaService.ts`
 

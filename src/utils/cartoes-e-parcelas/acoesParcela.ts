@@ -2,7 +2,8 @@
 // função pura para a app nativa. A web decide o mesmo dentro de `LinhaParcela` (`pages/Parcelas.tsx`)
 // e continua com a sua cópia; as condições de «Pagar mês», «Pagar tudo» e «Ajustar valores» são as
 // dela, linha a linha. O estorno não tem botão na web (só existe `estornarMesParcela` no serviço):
-// a regra de quando se oferece é nova e está em `mesEstornavel`.
+// a regra de quando se oferece é nova e está em `mesEstornavel`. O mesmo para «Desfazer pagar tudo»
+// (`quitacaoDesfazivel`): só a nativa a oferece; a web não lê `acoesDaParcela`.
 
 import type { Cents, DespesaCorrente, IsoDate, Parcela, YearMonth } from "../../types";
 import { mesesDaParcela, mesesNaoPagos, parcelaQuitada, valorQuitacao } from "./parcelas";
@@ -29,6 +30,32 @@ export function mesEstornavel(p: Parcela, despesas: DespesaCorrente[]): YearMont
   return espelhosDoMes(p, ultimo, despesas).some((d) => !d.fatPagId) ? ultimo : null;
 }
 
+/** A liquidação («Pagar tudo») que se pode desfazer, ou `null`: a despesa `parcelaMes: "quit"`
+ *  dessa parcela e os meses que ela marcou e ainda estão marcados por ela (`true`). Só conta a
+ *  liquidação que guardou `mesesQuitados` (as antigas não o têm: sem saber que meses marcou, não se
+ *  desfaz). Com mais de uma liquidação desfazível não se oferece nada, para não escolher às cegas.
+ *  O campo vem do banco: só entram textos que são meses do plano. */
+export function quitacaoDesfazivel(
+  p: Parcela,
+  despesas: DespesaCorrente[],
+): { despesa: DespesaCorrente; meses: YearMonth[] } | null {
+  const plano = new Set(mesesDaParcela(p));
+  const candidatas = despesas.filter(
+    (d) =>
+      d.origem === "parc" &&
+      d.parcelaId === p.id &&
+      d.parcelaMes === "quit" &&
+      Array.isArray(d.mesesQuitados) &&
+      d.mesesQuitados.length > 0,
+  );
+  if (candidatas.length !== 1) return null;
+  const despesa = candidatas[0];
+  const meses = (despesa.mesesQuitados as unknown[]).filter(
+    (m): m is YearMonth => typeof m === "string" && plano.has(m) && p.pagoPorMes[m] === true,
+  );
+  return meses.length > 0 ? { despesa, meses } : null;
+}
+
 export interface AcoesDaParcela {
   quitada: boolean;
   /** Os meses em aberto, do mais antigo ao mais novo. */
@@ -41,6 +68,8 @@ export interface AcoesDaParcela {
   /** «Ajustar valores por mês»: enquanto houver meses por pagar. */
   podeAjustar: boolean;
   estornar: YearMonth | null;
+  /** «Desfazer pagar tudo»: a liquidação e os meses que voltam a ficar por pagar. */
+  desfazerPagarTudo: { despesa: DespesaCorrente; meses: YearMonth[] } | null;
 }
 
 /** As ações de uma parcela. `mesRef` é o mês do cabeçalho e `hoje` o dia de hoje (dão precisão de
@@ -61,5 +90,6 @@ export function acoesDaParcela(
     pagarTudo: emAberto ? { meses: abertos.length, valor: valorQuitacao(p, mesRef, hoje) } : null,
     podeAjustar: emAberto,
     estornar: mesEstornavel(p, despesas),
+    desfazerPagarTudo: quitacaoDesfazivel(p, despesas),
   };
 }
