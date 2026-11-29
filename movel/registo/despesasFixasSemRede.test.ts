@@ -190,9 +190,9 @@ const OPERACOES: {
     },
   },
   {
-    nome: "encerrar a Água: fim em julho, os meses pagos ficam",
+    nome: "encerrar a Água: só o fim (julho), os meses pagos ficam",
     pedir: () => registar.encerrarDespesaFixa("A", "fA"),
-    chaves: ["despesasFixas/fA"],
+    chaves: ["despesasFixas/fA/fim"],
     depois: () => {
       expect(noServidor("despesasFixas/fA/fim")).toBe("2026-07");
       expect(noServidor("despesasFixas/fA/pagoPorMes/2026-07")).toBe(true);
@@ -226,6 +226,24 @@ const OPERACOES: {
       }),
   },
 ];
+
+const EDICAO_LUZ = {
+  valor: 4500,
+  descricao: "Luz",
+  dia: "",
+  categoria: "Casa",
+  conta: "",
+  inicio: "",
+  fim: "",
+  autoDebit: false,
+} as const;
+
+OPERACOES.push({
+  nome: "editar a Luz: só o valor, no seu caminho",
+  pedir: () => registar.editarFixaGeral("A", "fL", EDICAO_LUZ, ["Casa"]),
+  chaves: ["despesasFixas/fL/valor"],
+  depois: () => expect(noServidor("despesasFixas/fL/valor")).toBe(4500),
+});
 
 describe("cada operação sem rede é UM pacote na caixa, e chega uma só vez", () => {
   it.each(OPERACOES.map((o) => [o.nome, o] as const))(
@@ -266,5 +284,26 @@ describe("cada operação sem rede é UM pacote na caixa, e chega uma só vez", 
       erro: "Esta fixa paga sozinha (débito automático).",
     });
     expect(filaDoDisco()).toHaveLength(0);
+  });
+
+  // A diferença de propósito para a web (que reescreve a fixa inteira): o pedido guardado sem rede
+  // e enviado tarde não apaga a marca de paga posta noutro aparelho entretanto.
+  it.each([
+    ["editar", () => registar.editarFixaGeral("A", "fL", EDICAO_LUZ, ["Casa"])],
+    ["encerrar", () => registar.encerrarDespesaFixa("A", "fL")],
+  ])("%s sem rede não apaga a marca de paga posta noutro aparelho", async (_nome, pedir) => {
+    banco.rede = false;
+    void pedir();
+    await assentar();
+    // Outro aparelho marca a Luz como paga em julho enquanto este está sem rede.
+    const luz = (banco.servidor.users as Arvore).A as Arvore;
+    (((luz.fin_v5 as Arvore).despesasFixas as Arvore).fL as Arvore).pagoPorMes = {
+      "2026-07": true,
+    };
+    banco.rede = true;
+    reabrir();
+    await outbox.reenviarPendentes("A");
+    expect(noServidor("despesasFixas/fL/pagoPorMes/2026-07")).toBe(true);
+    expect(outbox.contarPendentes("A")).toBe(0);
   });
 });

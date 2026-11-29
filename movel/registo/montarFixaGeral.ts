@@ -1,7 +1,7 @@
 // Criar e editar uma despesa fixa de Despesas › Fixas, em função pura: cópia de `salvarFixa` de
 // `pages/Despesas.tsx` (que NÃO usa este ficheiro; a web está congelada, por isso a cópia vive na
-// nativa). Mesmas frases, mesma ordem de validação e o mesmo registo: o serviço da web
-// (`criarDespesaFixa`, `atualizarDespesaFixa`) tira os `undefined` antes de gravar. Diferença de
+// nativa). Mesmas frases, mesma ordem de validação e os mesmos campos (os `undefined` saem antes de
+// gravar; ao editar, `pacoteCamposFixa` passa-os a `null`). Diferença de
 // propósito (a mesma do Veículo): o dia do vencimento só aceita algarismos («1e1» a web lê como 10).
 import type { Cents, DespesaFixa, YearMonth } from "@partilhado/types";
 
@@ -58,3 +58,18 @@ export function montarFixaGeral(e: EntradaFixaGeral, categorias: string[]): Resu
 /** Como a web abre uma fixa antiga com nome E nota: os dois juntos no campo único. */
 export const descricaoAoAbrir = (f: Pick<DespesaFixa, "descricao" | "nota">): string =>
   [f.descricao, f.nota].filter(Boolean).join(" — ");
+
+/** O pacote de editar ou encerrar: SÓ os campos que mudam, cada um no seu caminho (`null` apaga),
+ *  nunca `pagoPorMes` nem a fixa inteira. Diferença de propósito para a web (que reescreve a fixa):
+ *  uma edição guardada sem rede e enviada tarde não apaga a marca de paga posta noutro aparelho. */
+export function pacoteCamposFixa(
+  atual: DespesaFixa,
+  campos: Partial<CamposFixaGeral>,
+): Record<string, string | number | boolean | null> {
+  const pacote: Record<string, string | number | boolean | null> = {};
+  for (const k of Object.keys(campos) as (keyof CamposFixaGeral)[]) {
+    const v = campos[k];
+    if (atual[k] !== v) pacote[`despesasFixas/${atual.id}/${k}`] = v ?? null;
+  }
+  return pacote;
+}

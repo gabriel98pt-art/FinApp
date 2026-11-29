@@ -1,7 +1,9 @@
 // A escrita da aba Fixas de Despesas na app nativa: tocar na linha abre o menu, e «Marcar como
-// paga», «Desmarcar paga» e «Apagar» gravam o MESMO pacote que a web grava para os mesmos dados
-// (`alternarPagoDespesaFixa` e `atualizarDespesaFixa` de `services/lancamentosService.ts`, a correr a
-// sério). Cada pacote esperado está escrito À MÃO, em cêntimos, a partir do que a web faz; só o
+// paga» e «Desmarcar paga» gravam o MESMO pacote que a web grava para os mesmos dados
+// (`alternarPagoDespesaFixa` de `services/lancamentosService.ts`, a correr a sério). Diferença de
+// propósito: «Apagar» (encerrar) e «Editar» gravam SÓ os campos que mudam, cada um no seu caminho;
+// a web reescreve a fixa inteira, e na nativa um pedido enviado tarde da caixa de saída apagava uma
+// marca de paga posta noutro aparelho. Cada pacote esperado está escrito À MÃO, em cêntimos, a partir do que a web faz; só o
 // ponto de escrita é simulado. O `push` do Firebase dá ids que se contam desde 1 (`ID_1`...).
 // «Hoje» é 15/07/2026 e o mês visível é julho (a conta de exemplo: Renda paga, Ginásio e Streaming
 // por pagar).
@@ -144,19 +146,10 @@ describe("Despesas › Fixas: os pacotes são os da web, byte a byte", () => {
       "Marcado como pendente",
     ],
     [
-      "apagar a Renda: encerra-a em julho, a fixa inteira como a web (meses pagos ficam)",
+      "apagar a Renda: encerra-a em julho, só o fim (a web grava a fixa inteira; meses pagos ficam)",
       "Renda",
       "Apagar",
-      {
-        "despesasFixas/f1": {
-          descricao: "Renda",
-          valor: 60000,
-          categoria: "Casa",
-          diaVencimento: 5,
-          pagoPorMes: { "2026-07": true, "2026-06": true, "2026-05": true },
-          fim: "2026-07",
-        },
-      },
+      { "despesasFixas/f1/fim": "2026-07" },
       "Despesa fixa encerrada: o histórico de meses pagos continua ali",
     ],
   ])("%s", async (_nome, fixa, acao, pacote, aviso) => {
@@ -271,7 +264,7 @@ describe("Despesas › Fixas: criar e editar dão o registo da web", () => {
     expect(mockPacotes).toEqual([]);
   });
 
-  it("Editar abre com os valores e grava a fixa inteira com o que mudou (a marca de paga fica)", async () => {
+  it("Editar abre com os valores e grava só o que mudou (a web grava a fixa inteira)", async () => {
     await menuDaFixa("Renda", "Editar");
     expect(screen.getByRole("header", { name: "Editar despesa fixa" })).toBeTruthy();
     expect(screen.getByLabelText("Quanto por mês?").props.value).toBe("600,00");
@@ -285,14 +278,8 @@ describe("Despesas › Fixas: criar e editar dão o registo da web", () => {
     await waitFor(() => expect(mockPacotes).toHaveLength(1));
     expect(canonico(mockPacotes[0])).toBe(
       canonico({
-        "despesasFixas/f1": {
-          descricao: "Renda casa",
-          valor: 60000,
-          categoria: "Casa",
-          contaCartao: "Conta",
-          diaVencimento: 5,
-          pagoPorMes: { "2026-07": true, "2026-06": true, "2026-05": true },
-        },
+        "despesasFixas/f1/descricao": "Renda casa",
+        "despesasFixas/f1/contaCartao": "Conta",
       }),
     );
     expect(mostrarToast).toHaveBeenCalledWith("Despesa fixa atualizada");
@@ -306,7 +293,6 @@ describe("Despesas › Fixas: criar e editar dão o registo da web", () => {
     await waitFor(() => expect(mockPacotes).toHaveLength(1));
     expect(mockConfirmar).toHaveBeenCalledWith("Apagar Ginásio?");
     expect(screen.queryByLabelText("Folha Editar despesa fixa")).toBeNull();
-    expect(Object.keys(mockPacotes[0]!)).toEqual(["despesasFixas/f2"]);
-    expect((mockPacotes[0]!["despesasFixas/f2"] as { fim: string }).fim).toBe("2026-07");
+    expect(mockPacotes[0]).toEqual({ "despesasFixas/f2/fim": "2026-07" });
   });
 });

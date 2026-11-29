@@ -1,35 +1,40 @@
 // Gravar na nativa o que a aba Fixas de Despesas escreve: marcar ou desmarcar uma despesa fixa como
-// paga num mês e encerrá-la («Apagar»). Grava pelos serviços da web SEM os mudar
-// (`alternarPagoDespesaFixa`, `atualizarDespesaFixa`), pelo mesmo caminho do registo (`gravar`:
-// caixa de saída e limite de 2 s), por isso o pacote é o mesmo da web, com UM ponto de desfazer.
+// paga num mês, criá-la, editá-la e encerrá-la («Apagar»). Marcar e criar gravam pelos serviços da
+// web SEM os mudar (`alternarPagoDespesaFixa`, `criarDespesaFixa`), pelo mesmo caminho do registo
+// (`gravar`: caixa de saída e limite de 2 s), por isso o pacote é o mesmo da web, com UM ponto de
+// desfazer. Editar e encerrar diferem de propósito da web (ver abaixo).
 //
 // Marcar é UM `update`: a despesa-espelho (origem «fixa», data de HOJE mesmo num mês passado, id
 // nascido no telemóvel) e a marca em `pagoPorMes/{mes}`. Desmarcar apaga a marca e TODOS os espelhos
 // dessa fixa nesse mês que a lista local conhece (como a web). Limite aceite, o mesmo do Veículo:
 // desmarcar sem rede não apanha um espelho que outro aparelho ainda não enviou.
 //
-// Encerrar é o da web: a fixa inteira com `fim` = mês de hoje (o histórico de meses pagos fica).
-// Limite aceite, igual à web: reescreve a fixa inteira, por isso um encerrar guardado sem rede pode
-// desfazer uma marca de paga feita noutro aparelho entretanto. Diferença para a web (a mesma do
-// Veículo): uma fixa que já terminou antes de hoje recusa-se, em vez de a estender até hoje.
+// Encerrar põe `fim` = mês de hoje (o histórico de meses pagos fica). Diferenças para a web (as
+// mesmas do Veículo): uma fixa que já terminou antes de hoje recusa-se, em vez de a estender até
+// hoje; e editar e encerrar gravam SÓ os campos que mudam, cada um no seu caminho
+// (`pacoteCamposFixa`), nunca a fixa inteira nem `pagoPorMes`. A web reescreve a fixa inteira, o que
+// na nativa, com a caixa de saída, deixava um pedido enviado tarde apagar uma marca de paga posta
+// noutro aparelho entretanto.
 //
-// Criar e editar (folha `FolhaFixaGeral`): `montarFixaGeral` (cópia de `salvarFixa` da web) e os
-// serviços da web: criar grava a fixa nova com `pagoPorMes` vazio e o id nascido no telemóvel;
-// editar reescreve a fixa inteira (`{...atual, ...campos}`), como a web, com o mesmo limite do
-// encerrar. A fixa a editar lê-se da store no momento de gravar.
+// Criar e editar (folha `FolhaFixaGeral`): `montarFixaGeral` (cópia de `salvarFixa` da web). Criar
+// grava pelo serviço da web a fixa nova com `pagoPorMes` vazio e o id nascido no telemóvel. A fixa a
+// editar lê-se da store no momento de gravar.
 //
 // A conta lê-se das stores NESTE instante. Com as fixas ou as despesas por carregar ou com erro,
 // `MSG_SEM_SINCRONIZAR`: desmarcar a partir de uma lista incompleta deixava espelhos para trás.
-import {
-  alternarPagoDespesaFixa,
-  atualizarDespesaFixa,
-  criarDespesaFixa,
-} from "@partilhado/services/lancamentosService";
+import { alternarPagoDespesaFixa, criarDespesaFixa } from "@partilhado/services/lancamentosService";
+import { gravarPatch } from "@partilhado/services/outbox";
+import { snapshotHistorico } from "@partilhado/stores/historicoStore";
 import { useDespesasFixasStore, useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import type { DespesaCorrente, DespesaFixa, Id, YearMonth } from "@partilhado/types";
 import { fixaEfetivamentePaga } from "@partilhado/utils/cartoes-e-parcelas/fatura";
 import { hojeIso, mesAtual, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
-import { montarFixaGeral, type EntradaFixaGeral } from "./montarFixaGeral";
+import {
+  montarFixaGeral,
+  pacoteCamposFixa,
+  type CamposFixaGeral,
+  type EntradaFixaGeral,
+} from "./montarFixaGeral";
 import { MSG_SEM_SINCRONIZAR } from "./registarFaturas";
 import {
   gravar,
@@ -48,6 +53,14 @@ type Avisar = ((mensagem: string) => void) | undefined;
 
 const invalido = (erro: string): Promise<ResultadoRegisto> =>
   Promise.resolve({ estado: "invalido", erro });
+
+/** Grava só os campos que mudam, num só pacote com UM ponto de desfazer (sem mudanças, nada). */
+function gravarCampos(uid: string, fixa: DespesaFixa, campos: Partial<CamposFixaGeral>) {
+  const pacote = pacoteCamposFixa(fixa, campos);
+  if (Object.keys(pacote).length === 0) return Promise.resolve();
+  snapshotHistorico();
+  return gravarPatch(uid, pacote);
+}
 
 /** A fixa e as despesas correntes como estão agora, ou a frase de porque não se pode seguir. */
 function lerAgora(id: Id): { fixa: DespesaFixa; despesas: DespesaCorrente[] } | { erro: string } {
@@ -92,7 +105,7 @@ export function encerrarDespesaFixa(
   if (fixaJaTerminou(agora.fixa)) return invalido(MSG_FIXA_ENCERRADA);
   return gravar(
     uid,
-    () => atualizarDespesaFixa(uid, { ...agora.fixa, fim: mesAtual() }),
+    () => gravarCampos(uid, agora.fixa, { fim: mesAtual() }),
     "Despesa fixa encerrada: o histórico de meses pagos continua ali",
     avisar,
     MSG_ERRO_APAGAR,
@@ -117,7 +130,7 @@ export function criarFixaGeral(
   );
 }
 
-/** Edita a fixa como a web: a fixa inteira com os campos da folha por cima (a marca de paga fica). */
+/** Edita a fixa: só os campos da folha que mudaram (a marca de paga nunca se toca). */
 export function editarFixaGeral(
   uid: string,
   id: Id,
@@ -133,7 +146,7 @@ export function editarFixaGeral(
   if (!r.ok) return invalido(r.erro);
   return gravar(
     uid,
-    () => atualizarDespesaFixa(uid, { ...atual, ...r.campos }),
+    () => gravarCampos(uid, atual, r.campos),
     "Despesa fixa atualizada",
     avisar,
     MSG_ERRO_GRAVAR,

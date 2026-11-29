@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 29/11/2026 (FinApp nativa: editar uma despesa fixa já não apaga pagamentos)
+
+- Ao editar ou encerrar uma despesa fixa, a app passa a gravar só o que mudou (por exemplo, só o valor), em vez da fixa inteira.
+- Porquê: se a edição ficasse guardada no telemóvel sem rede e só seguisse mais tarde, podia apagar um mês marcado como pago noutro aparelho entretanto. Agora isso não acontece.
+
+---
+
 ## 28/11/2026 (FinApp nativa: pagar, registar e editar as despesas fixas)
 
 - Em Despesas, aba Fixas, tocar numa fixa abre agora as ações: Marcar como paga (ou Desmarcar paga) no mês que está à vista, e Apagar. Antes tocar não fazia nada.
