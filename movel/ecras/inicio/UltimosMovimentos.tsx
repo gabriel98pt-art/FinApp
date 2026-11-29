@@ -13,13 +13,27 @@ import { espaco, letra, useTema, peso, altura } from "../../tema";
 import SecaoInicio, { FioDeLinha } from "./SecaoInicio";
 import Toque from "../../componentes/Toque";
 import { adaptarAoIdioma } from "../../idioma/idioma";
+import { irPara } from "../../navegacao/irPara";
 
 /** Quantos movimentos se mostram no cartão. */
 export const QUANTOS_MOVIMENTOS = 4;
 
+/** Onde se gere cada tipo sem editor próprio (o `TELA_DO_TIPO` da web, com as rotas e abas da
+ *  nativa): a rota, a aba e o nome do destino para o leitor de ecrã. */
+export const DESTINO_DO_TIPO: Record<
+  Exclude<Transacao["origem"], "receita" | "despesa">,
+  { rota: string; aba: string; nome: string }
+> = {
+  fixa: { rota: "despesas", aba: "fixas", nome: "Despesas, aba Fixas" },
+  parcela: { rota: "cartoes", aba: "parcelas", nome: "Cartões, aba Parcelas" },
+  transferencia: { rota: "cartoes", aba: "transacoes", nome: "Cartões, aba Transações" },
+  carga: { rota: "veiculo", aba: "cargas", nome: "Veículo, aba Abastecimentos" },
+  despesaVeiculo: { rota: "veiculo", aba: "despesas", nome: "Veículo, aba Despesas" },
+};
+
 /** Uma linha. Receita e despesa abrem o menu de Editar e Apagar (a web abre logo o editor; aqui
  *  segue-se o menu das outras listas); os outros tipos (fixa, parcela, transferência, veículo) não
- *  têm editor próprio e levam a Cartões, que chega na P5, por isso continuam só de leitura. */
+ *  têm editor próprio e levam ao ecrã onde se gerem, como a web. */
 function LinhaMovimento({
   t,
   moeda,
@@ -78,6 +92,22 @@ function LinhaMovimento({
     gap: espaco.bloco,
   } as const;
 
+  if (t.origem !== "receita" && t.origem !== "despesa") {
+    const destino = DESTINO_DO_TIPO[t.origem];
+    return (
+      <Toque
+        resposta="fundo"
+        accessibilityRole="button"
+        accessibilityLabel={nome}
+        accessibilityHint={adaptarAoIdioma(`Abre ${destino.nome}`)}
+        // `pedido` muda a cada toque: a aba repete-se mesmo com o ecrã já aberto noutra.
+        onPress={() => irPara(destino.rota, { aba: destino.aba, pedido: String(Date.now()) })}
+        style={estilo}
+      >
+        {conteudo}
+      </Toque>
+    );
+  }
   if (!editavel) {
     return (
       <View accessible accessibilityLabel={nome} style={estilo}>

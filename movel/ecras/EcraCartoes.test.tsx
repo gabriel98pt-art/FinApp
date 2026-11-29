@@ -313,6 +313,16 @@ describe("EcraCartoes: abas Transações e Parcelas (P5b)", () => {
     expect(screen.getByLabelText(/^Telemóvel, /)).toBeTruthy();
   });
 
+  it("um pedido de aba (Últimos movimentos do Início) abre em Parcelas e repete-se", async () => {
+    const { rerender } = await render(<EcraCartoes abaInicial="parcelas" pedidoDeAba="1" />);
+    expect(screen.getByRole("header", { name: "Parcelas" })).toBeTruthy();
+    const abas = screen.getByLabelText("Transações e parcelas");
+    await fireEvent.press(within(abas).getByRole("tab", { name: "Transações" }));
+    expect(screen.queryByRole("header", { name: "Parcelas" })).toBeNull();
+    await rerender(<EcraCartoes abaInicial="parcelas" pedidoDeAba="2" />);
+    expect(screen.getByRole("header", { name: "Parcelas" })).toBeTruthy();
+  });
+
   it("sem contas nem cartões não há abas", async () => {
     useCfgStore.setState({ cfg: { ...cfgCartoes, contasCartoes: [], tipoCartao: {} } });
     await render(<EcraCartoes />);

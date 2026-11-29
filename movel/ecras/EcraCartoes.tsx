@@ -218,7 +218,18 @@ function LinhaDaLista({
   );
 }
 
-export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
+export default function EcraCartoes({
+  recuo = 0,
+  abaInicial,
+  pedidoDeAba,
+}: {
+  recuo?: number;
+  /** A aba em que abrir (os Últimos movimentos do Início abrem em Parcelas ou Transações). */
+  abaInicial?: Aba;
+  /** Muda a cada pedido novo: com o ecrã já montado, repete a mesma aba mesmo que a pessoa a tenha
+   *  trocado entretanto. */
+  pedidoDeAba?: string;
+}) {
   const tema = useTema();
   const cfg = useCfgStore((s) => s.cfg);
   const cfgCarregada = useCfgStore((s) => s.carregado);
@@ -248,7 +259,13 @@ export default function EcraCartoes({ recuo = 0 }: { recuo?: number }) {
   // A conta aberta guarda-se à parte do estado da folha: ao fechar, o conteúdo fica até ela sair.
   const [contaAberta, setContaAberta] = useState<string | null>(null);
   const [folhaAberta, setFolhaAberta] = useState(false);
-  const [aba, setAba] = useState<Aba>("transacoes");
+  const [aba, setAba] = useState<Aba>(abaInicial ?? "transacoes");
+  // Um pedido novo de aba (ecrã já montado) muda a aba na hora, sem efeito ("ajustar durante o render").
+  const [pedidoVisto, setPedidoVisto] = useState(pedidoDeAba);
+  if (pedidoDeAba !== pedidoVisto) {
+    setPedidoVisto(pedidoDeAba);
+    if (abaInicial) setAba(abaInicial);
+  }
 
   // ---- escrita (P5d) ----
   const uid = useAuthStore((s) => s.sessao?.uid);

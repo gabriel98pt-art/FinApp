@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 29/11/2026 (FinApp nativa: Últimos movimentos do Início levam ao ecrã certo)
+
+- No Início, tocar num movimento que é uma despesa fixa, uma parcela, uma transferência ou um registo do veículo abre o ecrã onde ele se gere, já na aba certa (Despesas › Fixas, Cartões › Parcelas ou Transações, Veículo). Antes não fazia nada. Igual à web.
+
+---
+
 ## 29/11/2026 (FinApp nativa: registar e apagar eventos no Calendário)
 
 - Em Planear, aba Calendário, o botão + regista um evento (quanto, opcional; descrição; data), como na web.
