@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 29/11/2026 (App nativa: reembolso a partir das Receitas)
+
+- Na folha Nova receita aparece agora a pílula Reembolso. Ligada, passa a Novo reembolso: pede a categoria da despesa e, se quiser, a despesa de origem (por exemplo o jantar que um amigo pagou de volta).
+- Grava exatamente o mesmo reembolso que já se fazia pelas Despesas: abate na despesa e não conta como receita. Desligar volta a Nova receita.
+- Na edição de uma receita a pílula não aparece. A importação de extratos continua a tratar dinheiro que entra só como receita.
+
 ## 29/11/2026 (App nativa: Definições pelo avatar)
 
 - Tocar na foto (ou nas iniciais) no canto do cabeçalho passa a abrir as Definições, que deslizam da direita, como a Caixa de saída. Volta-se com Voltar ou com o gesto da borda, para a aba de onde se saiu.

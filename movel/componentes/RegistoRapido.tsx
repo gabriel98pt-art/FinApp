@@ -103,10 +103,11 @@ const DIMENSOES = [
  *  (receita/despesa) troca-se aqui, num só pacote (`trocarLadoLancamento`, P4d). Apagar é das
  *  linhas das listas (`acoesLancamento`).
  *
- *  Reembolso (P4d, só despesa): a despesa é sempre um gasto; o reembolso é uma pílula extra
+ *  Reembolso (P4d): a despesa é sempre um gasto; o reembolso é uma pílula extra
  *  («Reembolso»; ativa, o título passa a «Novo reembolso» e tocar de novo volta atrás). Editar um
  *  reembolso abre já nesse modo. Pede a despesa de origem (opcional, dos 30 dias anteriores à
- *  data) e grava o valor negativo com `origem: "reemb"`.
+ *  data) e grava o valor negativo com `origem: "reemb"`. Numa receita nova a mesma pílula aparece
+ *  e grava exatamente o mesmo reembolso (do lado da despesa), sem Parcelar.
  *
  *  Compra parcelada (P4e, só despesa nova e fora do reembolso): o padrão é à vista; a pílula
  *  «Parcelar» (tocar de novo volta à vista; as duas pílulas ficam sempre no mesmo sítio e a que não
@@ -305,7 +306,13 @@ export default function RegistoRapido({
 
   // O lado que o formulário mostra e vai gravar; o `tipoAtual` é o do registo guardado.
   const lado = ladoTrocado ?? tipoAtual;
-  const ehReceita = lado === "receita";
+  const emEdicao = editandoAtual !== null;
+  // Numa receita nova, a pílula Reembolso faz da folha o reembolso de sempre (uma despesa negativa):
+  // as categorias, a gravação e a despesa de origem passam a ser as do lado da despesa.
+  const reembolsoNaReceita = lado === "receita" && !emEdicao;
+  const reembolsoAtivo = reembolso && (lado === "despesa" || reembolsoNaReceita);
+  const ladoEfetivo = reembolsoAtivo ? "despesa" : lado;
+  const ehReceita = ladoEfetivo === "receita";
   const ehCarga = tipoAtual === "carga";
   const ehVeiculo = ehCarga || tipoAtual === "despesaVeiculo";
   const dimensao = dimensaoDoVeiculo(cfg.tipoVeiculo, dimensaoCarga);
@@ -324,7 +331,6 @@ export default function RegistoRapido({
     editandoAtual === null
       ? undefined
       : (tipoAtual === "receita" ? receitas : despesas).find((i) => i.id === editandoAtual);
-  const emEdicao = editandoAtual !== null;
   const sujo =
     haMudancas(inicial, { descricao, valor, data, etiqueta, conta, reembolso, reembolsoDe }) ||
     parcelada ||
@@ -364,7 +370,6 @@ export default function RegistoRapido({
   ]);
   const [assinaturaDoErro, setAssinaturaDoErro] = useState("");
   if (erro !== null && assinatura !== assinaturaDoErro) setErro(null);
-  const reembolsoAtivo = lado === "despesa" && reembolso;
   // Um reembolso não se parcela (dinheiro que volta), e uma edição não cria parcelas.
   const podeParcelar = !emEdicao && lado === "despesa" && !reembolso;
   const parceladaAtiva = podeParcelar && parcelada;
@@ -454,7 +459,7 @@ export default function RegistoRapido({
       if (geracaoAtual.current === minha) aoFechar();
     };
     const entrada = {
-      tipo: lado === "receita" ? ("receita" as const) : ("despesa" as const),
+      tipo: ladoEfetivo === "receita" ? ("receita" as const) : ("despesa" as const),
       descricao,
       valor,
       data,
@@ -703,7 +708,8 @@ export default function RegistoRapido({
               }
               valor={valorDoCampo}
               aoMudar={mudarValor}
-              tom={ehReceita ? "receita" : undefined}
+              // Um reembolso pela receita fica verde: é dinheiro a entrar.
+              tom={lado === "receita" ? "receita" : undefined}
               disabled={salvando}
             />
             {ehCarga ? (
@@ -770,7 +776,7 @@ export default function RegistoRapido({
           </View>
           {/* Reembolso e compra parcelada: duas pílulas fixas, sempre no mesmo sítio. Ativa fica
               realçada; a que não se pode usar fica esbatida em vez de desaparecer. */}
-          {lado === "despesa" ? (
+          {lado === "despesa" || reembolsoNaReceita ? (
             <View style={{ gap: espaco.bloco }}>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: espaco.medio }}>
                 <Botao
@@ -781,6 +787,13 @@ export default function RegistoRapido({
                   aoTocar={() => {
                     const novo = !reembolso;
                     setReembolso(novo);
+                    if (lado === "receita") {
+                      // Fonte e categoria são listas diferentes: a escolha antiga não se traduz.
+                      setEtiqueta("");
+                      setConta("");
+                      setReembolsoDe("");
+                      return;
+                    }
                     // Um reembolso não herda o cartão que pagou a conta original: o dinheiro
                     // costuma voltar para a conta ou em numerário (como na web).
                     if (novo) {
@@ -791,7 +804,7 @@ export default function RegistoRapido({
                 >
                   Reembolso
                 </Botao>
-                {!emEdicao ? (
+                {!emEdicao && lado === "despesa" ? (
                   <Botao
                     tamanho="pequeno"
                     variante={parceladaAtiva ? "secundario" : "neutro"}

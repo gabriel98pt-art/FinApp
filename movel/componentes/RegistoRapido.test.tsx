@@ -916,7 +916,7 @@ describe("RegistoRapido: trocar o lado", () => {
 });
 
 describe("RegistoRapido: reembolso", () => {
-  it("só aparece do lado da despesa; a despesa de origem só com Reembolso marcado", async () => {
+  it("a despesa de origem só aparece com Reembolso marcado", async () => {
     await montar("despesa");
     // A despesa normal é um gasto: o reembolso só entra por uma ação extra.
     expect(screen.queryByRole("button", { name: "Reembolso", selected: true })).toBeNull();
@@ -924,9 +924,6 @@ describe("RegistoRapido: reembolso", () => {
     expect(screen.queryByRole("button", { name: /^Despesa de origem/ })).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Reembolso" }));
     expect(screen.getByRole("button", { name: /^Despesa de origem/ })).toBeTruthy();
-    const { unmount } = await montar("receita");
-    expect(screen.queryByRole("button", { name: "Reembolso" })).toBeNull();
-    await unmount();
   });
 
   it("marcar Reembolso limpa o cartão e a lista de origem só traz despesas dos 30 dias anteriores", async () => {
@@ -991,6 +988,82 @@ describe("RegistoRapido: reembolso", () => {
     expect(
       screen.getByRole("button", { name: /^Despesa de origem \(opcional\), Jantar/ }),
     ).toBeTruthy();
+  });
+
+  describe("pelas Receitas", () => {
+    beforeEach(() => {
+      definirConta({ contasCartoes: ["Nubank"] });
+      useDespesasStore.setState({
+        itens: [
+          { id: "A", descricao: "Jantar", valor: 8000, data: "2026-07-10", categoria: "Outros" },
+        ],
+      });
+    });
+
+    it("ligar Reembolso numa receita nova: título, categorias de despesa e despesa de origem", async () => {
+      await montar("receita");
+      expect(screen.getByText("Nova receita")).toBeTruthy();
+      expect(screen.getByRole("button", { name: /^Fonte/ })).toBeTruthy();
+      // Sem Parcelar do lado da receita.
+      expect(screen.queryByRole("button", { name: "Parcelar" })).toBeNull();
+      await fireEvent.press(screen.getByRole("button", { name: "Reembolso" }));
+      expect(screen.getByText("Novo reembolso")).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Categoria, Escolher" })).toBeTruthy();
+      expect(screen.queryByRole("button", { name: /^Fonte/ })).toBeNull();
+      expect(screen.getByRole("button", { name: /^Despesa de origem/ })).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Parcelar" })).toBeNull();
+    });
+
+    it("regista o reembolso de sempre: despesa negativa com a origem, nada em receitas", async () => {
+      const { aoFechar } = await montar("receita");
+      await fireEvent.press(screen.getByRole("button", { name: "Reembolso" }));
+      await escrever("Descrição", "Parte do jantar");
+      await digitar("3000");
+      await escolher(/^Categoria/, CONFIG_PADRAO.categoriasDespesa[0]);
+      await escolher(/^Cartão/, "Nubank");
+      await escolherOrigem("A", [{ id: "A", descricao: "Jantar" }]);
+      await registar();
+      await waitFor(() => expect(aoFechar).toHaveBeenCalledTimes(1));
+      expect(Object.keys(mockGravado)).toEqual([`despesasCorrentes/${ID_FIXO}`]);
+      expect(mockGravado[`despesasCorrentes/${ID_FIXO}`]).toMatchObject({
+        valor: -3000,
+        origem: "reemb",
+        reembolsoDeId: "A",
+      });
+    });
+
+    it("desligar volta a Nova receita, com a etiqueta vazia, e regista em receitas", async () => {
+      const { aoFechar } = await montar("receita");
+      await fireEvent.press(screen.getByRole("button", { name: "Reembolso" }));
+      await escolher(/^Categoria/, CONFIG_PADRAO.categoriasDespesa[0]);
+      await escolher(/^Cartão/, "Nubank");
+      await fireEvent.press(screen.getByRole("button", { name: "Reembolso", selected: true }));
+      expect(screen.getByText("Nova receita")).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Fonte, Escolher" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Cartão, Escolher" })).toBeTruthy();
+      expect(screen.queryByRole("button", { name: /^Despesa de origem/ })).toBeNull();
+      await escrever("Descrição", "Salário");
+      await digitar("100000");
+      await escolher(/^Fonte/, CONFIG_PADRAO.fontesReceita[0]);
+      await escolher(/^Cartão/, "Nubank");
+      await registar();
+      await waitFor(() => expect(aoFechar).toHaveBeenCalledTimes(1));
+      expect(Object.keys(mockGravado)).toEqual([`receitas/${ID_FIXO}`]);
+    });
+
+    it("na edição de uma receita a pílula não aparece", async () => {
+      guardar("receita", {
+        descricao: "Salário",
+        valor: 250000,
+        data: "2026-07-01",
+        fonte: "TVDE",
+      });
+      await render(
+        <RegistoRapido aberta tipo="receita" editandoId={ID_EDITADO} aoFechar={jest.fn()} />,
+      );
+      expect(screen.getByText("Editar lançamento")).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Reembolso" })).toBeNull();
+    });
   });
 
   it("na edição, o próprio registo não é candidato a reembolsar-se a si mesmo", async () => {
