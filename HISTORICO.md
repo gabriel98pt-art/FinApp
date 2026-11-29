@@ -14,6 +14,7 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 - No App Store Connect ficaram publicados os rótulos de privacidade: 7 tipos de dados, todos só para a app funcionar, ligados à conta e sem rastreio, com o endereço da política de privacidade.
 - A versão 1.0 tem agora texto promocional, descrição, palavras-chave, endereço de suporte e a nota para o revisor da Apple, em português do Brasil.
 - A nota para o revisor foi corrigida: as Definições e Apagar a conta abrem tocando na foto ou nas iniciais, em cima à esquerda (já não pelo menu Mais).
+- Criada uma conta só para o revisor da Apple, com um Gmail próprio e uma cópia dos dados inventados da conta de demonstração. Se a senha se perder, o link de recuperação chega ao Gabriel.
 
 ## 29/11/2026 (Chave do Firebase só para o login)
 
