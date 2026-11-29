@@ -24,7 +24,12 @@ export function useAcessorioConcluir(): {
 function BarraConcluir({ id }: { id: string }) {
   const tema = useTema();
   return (
-    <InputAccessoryView nativeID={id}>
+    // A peça anfitriã fica no ecrã, invisível, por cima do campo (largura do ecrã, altura da barra):
+    // o Fabric mostra-a ao dispor (`updateLayoutMetrics` repõe `hidden`) e o toque no campo ia para
+    // ela e daí para o toque de fechar o teclado da folha. Sem toques nela; a barra continua a
+    // receber os seus (`box-none`: a anfitriã não tem filhos no ecrã; a barra vive noutra vista,
+    // por cima do teclado).
+    <InputAccessoryView nativeID={id} style={{ pointerEvents: "box-none" }}>
       <View
         style={{
           alignItems: "flex-end",

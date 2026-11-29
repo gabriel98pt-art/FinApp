@@ -1,4 +1,4 @@
-import { Keyboard, Platform } from "react-native";
+import { Keyboard, Platform, StyleSheet } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import CampoMoeda from "./CampoMoeda";
 import CampoTexto from "./CampoTexto";
@@ -17,6 +17,14 @@ describe("barra Concluir do teclado numérico (iOS)", () => {
     expect(screen.getByLabelText("Valor").props.inputAccessoryViewID).toMatch(/^concluir-/);
     await fireEvent.press(screen.getByLabelText("Concluir e fechar o teclado"));
     expect(fechar).toHaveBeenCalledTimes(1);
+  });
+
+  it("a peça da barra não apanha os toques do campo (senão o teclado não abria)", async () => {
+    Platform.OS = "ios";
+    await render(<CampoMoeda valor={null} aoMudar={() => {}} accessibilityLabel="Valor" />);
+    let peca = screen.getByLabelText("Concluir e fechar o teclado").parent;
+    while (peca && peca.type !== "RCTInputAccessoryView") peca = peca.parent;
+    expect(StyleSheet.flatten(peca?.props.style)).toMatchObject({ pointerEvents: "box-none" });
   });
 
   it("o CampoTexto só liga a barra com teclado numérico", async () => {
