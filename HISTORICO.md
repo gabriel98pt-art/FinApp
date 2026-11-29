@@ -9,6 +9,18 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 29/11/2026 (FinApp nativa: correções do teste de toques)
+
+- Modo demonstração: guardar numa folha mostra o aviso e a folha fecha (antes ficava a rodar sem fim). Renomear uma categoria ou um cartão, pagar uma fatura e contribuir para um fundo já não deixam os botões presos até reiniciar a app.
+- Início: tocar numa linha de A pagar este mês abre o ecrã do item (fixa em Despesas › Fixas, parcela em Cartões › Parcelas, fatura em Cartões). O Ver todos abre o Calendário, como na web.
+- Sino: uma despesa fixa abre Despesas já em Fixas, e uma parcela abre Cartões já em Parcelas.
+- Metas: o título diz Meta de novembro 2026 (antes Meta De Novembro).
+- Veículo: ao editar um abastecimento, Recarga da frota é um interruptor, igual ao registo novo.
+- Copiloto: o subtítulo e as sugestões estão em português de Portugal, com as mesmas respostas de antes.
+- Cor do botão flutuante: o texto diz que nas outras páginas o botão fica na cor de destaque (dizia azul).
+
+---
+
 ## 29/11/2026 (FinApp nativa: Últimos movimentos do Início levam ao ecrã certo)
 
 - No Início, tocar num movimento que é uma despesa fixa, uma parcela, uma transferência ou um registo do veículo abre o ecrã onde ele se gere, já na aba certa (Despesas › Fixas, Cartões › Parcelas ou Transações, Veículo). Antes não fazia nada. Igual à web.
