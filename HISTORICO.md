@@ -9,6 +9,11 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 29/11/2026 (Compilação 4 e TestFlight)
+
+- Feita a compilação 4 (o aviso de apagar a conta já não fala no TVDE). Instalada no iPhone do Gabriel por Wi-Fi e enviada para o App Store Connect.
+- Criado no TestFlight o grupo Equipa interna, com os dois e-mails do Gabriel convidados. As compilações novas entram nele sozinhas, para testar no iPhone antes de enviar à Apple.
+
 ## 29/11/2026 (O + depois de entrar e o aviso de apagar a conta)
 
 - O aviso de apagar a conta já não menciona o TVDE, que saiu da app. Os dados antigos do TVDE continuam a ser apagados com a conta; só mudou o texto.
