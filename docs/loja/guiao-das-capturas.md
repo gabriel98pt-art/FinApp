@@ -1,6 +1,6 @@
 # Guião das capturas para a loja
 
-> Só o guião. Nenhuma captura foi feita nem vai para o git (podem mostrar dados): ficam em `movel/build/capturas-loja/`, que está fora do git.
+> **Feitas a 29/11/2026** (compilação 3, modo demo, iPhone 17 Pro Max 1320×2868): `movel/build/capturas-loja/pt-BR/` (ficha principal) e `pt-PT/` (localização Portugal), 6 cada, ordem decidida pelo advisor: Início, Registo rápido, Análise, Cartões, Metas (aba Metas do Planeamento), Veículo. Idioma da app mudado em Definições › Idioma. Antes: nem vai para o git (podem mostrar dados): ficam em `movel/build/capturas-loja/`, que está fora do git.
 
 ## Regras
 

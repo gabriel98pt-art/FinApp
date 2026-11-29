@@ -9,6 +9,11 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 29/11/2026 (Compilação 3 e capturas da loja)
+
+- Feita a compilação 3 da app de produção, com as novidades de hoje (Definições pelo avatar, importar carregamentos, abrir ficheiros na FinApp). Instalada no iPhone do Gabriel por Wi-Fi.
+- Tiradas as capturas para a App Store com dados inventados: 6 em português do Brasil e 6 em português de Portugal (Início, Registo rápido, Análise, Cartões, Metas e Veículo). Ficam fora do git.
+
 ## 29/11/2026 (Ficha da App Store preenchida)
 
 - No App Store Connect ficaram publicados os rótulos de privacidade: 7 tipos de dados, todos só para a app funcionar, ligados à conta e sem rastreio, com o endereço da política de privacidade.
