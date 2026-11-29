@@ -9,6 +9,11 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 29/11/2026 (Prova de apagar a conta)
+
+- Testado apagar a conta a sério com uma conta descartável, depois de mais de 6 minutos de sessão: a conta e os dados desapareceram do Firebase e não voltaram ao reabrir a app.
+- Encontrados dois problemas a corrigir antes de enviar à Apple: numa conta acabada de entrar, o primeiro toque no + não abre nada (só o segundo); e o aviso de apagar a conta ainda menciona o TVDE, que já não existe na app.
+
 ## 29/11/2026 (Compilação 3 e capturas da loja)
 
 - Feita a compilação 3 da app de produção, com as novidades de hoje (Definições pelo avatar, importar carregamentos, abrir ficheiros na FinApp). Instalada no iPhone do Gabriel por Wi-Fi.
