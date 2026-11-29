@@ -28,9 +28,10 @@ import Seletor from "../componentes/Seletor";
 import SeletorData from "../componentes/SeletorData";
 import { MSG_SEM_SESSAO } from "../registo/registarLancamento";
 import { editarTransferencia, registarTransferencia } from "../registo/registarTransferencias";
-import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
+import { espaco, letra, raio, useTema, peso, icones } from "../tema";
 import Texto from "../componentes/Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
+import { useAlturaDoCampo } from "../componentes/useLetraGrande";
 
 interface Campos {
   valor: Cents | null;
@@ -62,11 +63,12 @@ export default function FolhaTransferencia({
   aoPedirApagar: (id: Id) => void;
 }) {
   const tema = useTema();
+  const alturaDoCampo = useAlturaDoCampo();
   const uid = useAuthStore((s) => s.sessao?.uid);
   const cfg = useCfgStore((s) => s.cfg);
   const transferencias = useTransferenciasStore((s) => s.itens);
   const estiloCampo = {
-    minHeight: alvo,
+    ...alturaDoCampo,
     borderWidth: 1,
     borderRadius: raio.pequeno,
     paddingHorizontal: espaco.bloco,

@@ -63,6 +63,7 @@ import CabecalhoSecao from "./CabecalhoSecao";
 import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
 import { adaptarAoIdioma, fraseComDado } from "../idioma/idioma";
+import { useAlturaDoCampo } from "../componentes/useLetraGrande";
 
 /** «2026-07-03» → «03/07»: a data curta de uma opção do período. */
 const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
@@ -235,6 +236,7 @@ export default function SecaoTransacoes({
   aoApagarTransferencia?: (id: string) => void;
 }) {
   const tema = useTema();
+  const alturaDoCampo = useAlturaDoCampo();
   const cfg = useCfgStore((s) => s.cfg);
   const moeda = cfg.currency;
   const discreto = cfg.modoDiscreto;
@@ -512,7 +514,7 @@ export default function SecaoTransacoes({
             autoCorrect={false}
             // Só iOS (o Android ignora): o x de limpar enquanto se escreve.
             clearButtonMode="while-editing"
-            style={{ flex: 1, minHeight: alvo, color: tema.texto, fontSize: letra.titulo }}
+            style={{ flex: 1, ...alturaDoCampo, color: tema.texto, fontSize: letra.titulo }}
           />
         </View>
       )}

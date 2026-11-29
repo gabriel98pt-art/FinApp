@@ -26,11 +26,12 @@ import CategoriaBolha from "../../componentes/CategoriaBolha";
 import { numeros } from "../../componentes/base";
 import { MSG_SEM_SESSAO } from "../../registo/registarLancamento";
 import { guardarTotal } from "../../registo/registarOrcamento";
-import { alvo, entrelinha, espaco, letra, raio, useTema, peso } from "../../tema";
+import { entrelinha, espaco, letra, raio, useTema, peso } from "../../tema";
 import { formatadoresDaAnalise } from "../analise/formatadores";
 import AvisoGuardado from "./AvisoGuardado";
 import Texto from "../../componentes/Texto";
 import { adaptarAoIdioma } from "../../idioma/idioma";
+import { useAlturaDoCampo } from "../../componentes/useLetraGrande";
 
 export default function FolhaTotal({
   aberta,
@@ -40,6 +41,7 @@ export default function FolhaTotal({
   aoFechar: () => void;
 }) {
   const tema = useTema();
+  const alturaDoCampo = useAlturaDoCampo();
   const uid = useAuthStore((s) => s.sessao?.uid);
   const cfg = useCfgStore((s) => s.cfg);
   const despesas = useDespesasStore((s) => s.itens);
@@ -162,8 +164,8 @@ export default function FolhaTotal({
                 aoMudar={setValor}
                 accessibilityLabel={adaptarAoIdioma("Quanto pretende gastar por mês")}
                 disabled={salvando}
-                // Altura fixa de 44 e sem folga em cima e em baixo: o texto fica centrado e inteiro.
-                estilo={{ fontSize: letra.titulo, height: alvo, paddingVertical: 0 }}
+                // Altura fixa e sem folga (cresce com letra grande): o texto fica centrado e inteiro.
+                estilo={{ fontSize: letra.titulo, ...alturaDoCampo }}
               />
             </View>
           </View>

@@ -1,4 +1,5 @@
-import { useWindowDimensions } from "react-native";
+import { useWindowDimensions, type TextStyle } from "react-native";
+import { alvo, espaco } from "../tema";
 
 /** A partir deste fator de escala (Tamanhos de Acessibilidade do iOS) uma linha com nome e valor lado
  *  a lado já não cabe: o valor passa para baixo do nome, em vez de o partir a meio da palavra. */
@@ -18,4 +19,14 @@ export const ESCALA_MAXIMA_NUMERO = 1.2;
  *  grandes do sistema (até ~1,4) a linha continua lado a lado. */
 export function useLetraGrande(): boolean {
   return useWindowDimensions().fontScale >= ESCALA_LETRA_GRANDE;
+}
+
+/** Altura de um campo de uma linha. Só com `minHeight` o iOS pintava o cursor encostado em cima e o
+ *  texto de exemplo encostado em baixo; com altura fixa e sem folga em cima e em baixo ficam os dois
+ *  ao centro. Com letra muito grande a altura fixa cortava o texto: aí o campo cresce com a letra.
+ *  `textAlignVertical` é do Android (no iOS não faz nada). */
+export function useAlturaDoCampo(altura: number = alvo): TextStyle {
+  return useLetraGrande()
+    ? { minHeight: altura, paddingVertical: espaco.medio, textAlignVertical: "center" }
+    : { height: altura, paddingVertical: 0, textAlignVertical: "center" };
 }

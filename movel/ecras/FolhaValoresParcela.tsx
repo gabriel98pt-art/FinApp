@@ -36,6 +36,7 @@ import {
 } from "../registo/registarParcelas";
 import { alvo, espaco, letra, peso, raio, useTema } from "../tema";
 import Texto from "../componentes/Texto";
+import { useAlturaDoCampo } from "../componentes/useLetraGrande";
 
 const NOTA_DO_MES_PAGO: Record<AvisoMesPago, string> = {
   espelho: "Já pago. Ajustar aqui também corrige o lançamento em Despesas.",
@@ -55,6 +56,7 @@ export default function FolhaValoresParcela({
   aoFechar: () => void;
 }) {
   const tema = useTema();
+  const alturaDoCampo = useAlturaDoCampo();
   const uid = useAuthStore((s) => s.sessao?.uid);
   const cfg = useCfgStore((s) => s.cfg);
   const moeda = cfg.currency;
@@ -212,7 +214,7 @@ export default function FolhaValoresParcela({
                         accessibilityLabel={`Valor de ${rotulo}`}
                         disabled={ocupado !== null}
                         zeroVisivel
-                        estilo={{ fontSize: letra.titulo, ...numeros }}
+                        estilo={{ fontSize: letra.titulo, ...numeros, ...alturaDoCampo }}
                       />
                     </View>
                     <Botao

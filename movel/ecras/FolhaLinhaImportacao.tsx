@@ -40,6 +40,7 @@ import type { Pendencia } from "@partilhado/pages/importar/agrupamento";
 import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
+import { useAlturaDoCampo } from "../componentes/useLetraGrande";
 
 const AVISO_CONTAS = "Nenhuma conta guardada. As contas vêm de Definições.";
 const dataLonga = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
@@ -91,6 +92,7 @@ export default function FolhaLinhaImportacao({
   aoFechar: () => void;
 }) {
   const tema = useTema();
+  const alturaDoCampo = useAlturaDoCampo();
   const { propsCampo, acessorio } = useAcessorioConcluir();
   const [outraPontaAberta, setOutraPontaAberta] = useState(false);
   // Recomeça ao abrir ("ajustar estado durante o render", como as outras folhas).
@@ -108,7 +110,7 @@ export default function FolhaLinhaImportacao({
       ? `Carga elétrica em ${ex.descricao}`
       : descricaoExistente(ex, moeda);
   const estiloCampo = {
-    minHeight: alvo,
+    ...alturaDoCampo,
     borderWidth: 1,
     borderRadius: raio.pequeno,
     paddingHorizontal: espaco.bloco,

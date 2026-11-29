@@ -21,6 +21,7 @@ import { abrirPrivacidade } from "../conta/ligacoes";
 import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
 import Texto from "../componentes/Texto";
 import { useIdioma } from "../idioma/idioma";
+import { useAlturaDoCampo } from "../componentes/useLetraGrande";
 
 type Modo = "entrar" | "criar" | "recuperar";
 
@@ -60,6 +61,7 @@ function CampoTexto({
   ...resto
 }: TextInputProps & { rotulo: string; ref?: Ref<CampoRef> }) {
   const tema = useTema();
+  const alturaDoCampo = useAlturaDoCampo(alvo + 4);
   const [senhaVisivel, setSenhaVisivel] = useState(false);
   const senha = resto.secureTextEntry === true;
   return (
@@ -71,7 +73,7 @@ function CampoTexto({
           accessibilityLabel={rotulo}
           placeholderTextColor={tema.textoSuave}
           style={{
-            minHeight: alvo + 4,
+            ...alturaDoCampo,
             borderWidth: 1,
             borderRadius: raio.pequeno + 3,
             paddingHorizontal: espaco.margem,

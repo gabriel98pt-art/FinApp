@@ -15,10 +15,11 @@ import CampoValorDestaque from "../componentes/CampoValorDestaque";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import Seletor from "../componentes/Seletor";
 import SeletorData from "../componentes/SeletorData";
-import { alvo, espaco, letra, raio, useTema } from "../tema";
+import { espaco, letra, raio, useTema } from "../tema";
 import type { FaturaVista } from "../registo/registarFaturas";
 import Texto from "../componentes/Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
+import { useAlturaDoCampo } from "../componentes/useLetraGrande";
 
 /** Estado de «a folha abriu agora»: o formulário recomeça com os valores iniciais de cada vez. */
 function useAoAbrir(aberta: boolean, aoAbrir: () => void) {
@@ -164,6 +165,7 @@ export function FolhaValorManual({
   aoFicarFechada?: () => void;
 }) {
   const tema = useTema();
+  const alturaDoCampo = useAlturaDoCampo();
   const [valor, setValor] = useState<Cents | null>(null);
   useAoAbrir(aberta, () => setValor(dados?.valorInicial ?? null));
 
@@ -202,8 +204,8 @@ export function FolhaValorManual({
                 placeholder="automático"
                 accessibilityLabel={adaptarAoIdioma("Valor manual")}
                 disabled={ocupado}
-                // Altura fixa de 44 e sem folga em cima e em baixo: o texto fica centrado e inteiro.
-                estilo={{ fontSize: letra.titulo, height: alvo, paddingVertical: 0 }}
+                // Altura fixa e sem folga (cresce com letra grande): o texto fica centrado e inteiro.
+                estilo={{ fontSize: letra.titulo, ...alturaDoCampo }}
               />
             </View>
           </View>

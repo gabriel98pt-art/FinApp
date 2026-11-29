@@ -18,21 +18,12 @@ import AvisoDados from "../componentes/AvisoDados";
 import Botao from "../componentes/Botao";
 import BottomSheet from "../componentes/BottomSheet";
 import { useContribuicaoEmCurso } from "../registo/registarFundos";
-import {
-  altura,
-  alvo as alvoToque,
-  entrelinha,
-  espaco,
-  largura,
-  letra,
-  peso,
-  raio,
-  useTema,
-} from "../tema";
+import { altura, entrelinha, espaco, largura, letra, peso, raio, useTema } from "../tema";
 import { MAX_PERGUNTA, type ConversaCopiloto, type Troca } from "./useConversaCopiloto";
 import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
+import { useAlturaDoCampo } from "../componentes/useLetraGrande";
 
 export const SUB_COPILOTO = "Pergunte sobre os seus dados. As contas são feitas aqui, sempre.";
 
@@ -124,6 +115,7 @@ export default function FolhaCopiloto({
   erroDados?: boolean;
 }) {
   const tema = useTema();
+  const alturaDoCampo = useAlturaDoCampo();
   const moeda = useCfgStore((s) => s.cfg.currency);
   const [texto, setTexto] = useState("");
 
@@ -159,7 +151,7 @@ export default function FolhaCopiloto({
               // Com letra grande o botão passa para a linha de baixo, em vez de esmagar o campo.
               flexGrow: 1,
               flexBasis: largura.campoComBotao,
-              minHeight: alvoToque,
+              ...alturaDoCampo,
               borderWidth: 1,
               borderRadius: raio.pequeno,
               paddingHorizontal: espaco.bloco,

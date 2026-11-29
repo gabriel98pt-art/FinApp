@@ -18,9 +18,11 @@ import { alvo, espaco, letra, peso, raio, useTema, icones } from "../tema";
 import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
 import { adaptarAoIdioma, fraseComDado } from "../idioma/idioma";
+import { useAlturaDoCampo } from "../componentes/useLetraGrande";
 
 export default function ServicosDePrestacoes() {
   const tema = useTema();
+  const alturaDoCampo = useAlturaDoCampo();
   const uid = useAuthStore((s) => s.sessao?.uid);
   const cfg = useCfgStore((s) => s.cfg);
   const [nome, setNome] = useState("");
@@ -117,7 +119,7 @@ export default function ServicosDePrestacoes() {
           placeholderTextColor={tema.textoSuave}
           style={{
             flex: 1,
-            minHeight: alvo,
+            ...alturaDoCampo,
             borderWidth: 1,
             borderRadius: raio.pequeno,
             paddingHorizontal: espaco.bloco,

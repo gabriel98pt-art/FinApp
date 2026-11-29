@@ -36,7 +36,7 @@ import {
   trocarLadoLancamento,
   type ResultadoRegisto,
 } from "../registo/registarLancamento";
-import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
+import { espaco, letra, raio, useTema, peso, icones } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
 import CampoValorDestaque from "./CampoValorDestaque";
@@ -45,7 +45,7 @@ import Segmentado from "./Segmentado";
 import Seletor from "./Seletor";
 import SeletorCategoria from "./SeletorCategoria";
 import SeletorData from "./SeletorData";
-import { useLetraGrande } from "./useLetraGrande";
+import { useAlturaDoCampo, useLetraGrande } from "./useLetraGrande";
 import { vibrarSucesso } from "./vibrar";
 import { haMudancas } from "./registoMudancas";
 import Texto from "./Texto";
@@ -154,10 +154,11 @@ export default function RegistoRapido({
   aoFicarFechada?: () => void;
 }) {
   const tema = useTema();
+  const alturaDoCampo = useAlturaDoCampo();
   const { propsCampo, acessorio } = useAcessorioConcluir();
   const letraGrande = useLetraGrande();
   const estiloCampo = {
-    minHeight: alvo,
+    ...alturaDoCampo,
     borderWidth: 1,
     borderRadius: raio.pequeno,
     paddingHorizontal: espaco.bloco,

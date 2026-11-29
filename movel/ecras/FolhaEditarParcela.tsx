@@ -31,9 +31,10 @@ import Segmentado from "../componentes/Segmentado";
 import Seletor from "../componentes/Seletor";
 import SeletorCategoria from "../componentes/SeletorCategoria";
 import SeletorMes from "../componentes/SeletorMes";
-import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
+import { espaco, letra, raio, useTema, peso, icones } from "../tema";
 import Texto from "../componentes/Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
+import { useAlturaDoCampo } from "../componentes/useLetraGrande";
 
 const SIM_NAO = [
   { valor: "sim", rotulo: "Sim" },
@@ -60,12 +61,13 @@ export default function FolhaEditarParcela({
   aoFechar: () => void;
 }) {
   const tema = useTema();
+  const alturaDoCampo = useAlturaDoCampo();
   const { propsCampo, acessorio } = useAcessorioConcluir();
   const uid = useAuthStore((s) => s.sessao?.uid);
   const cfg = useCfgStore((s) => s.cfg);
   const parcelas = useParcelasStore((s) => s.itens);
   const estiloCampo = {
-    minHeight: alvo,
+    ...alturaDoCampo,
     borderWidth: 1,
     borderRadius: raio.pequeno,
     paddingHorizontal: espaco.bloco,

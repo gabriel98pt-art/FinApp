@@ -6,6 +6,7 @@ import { useIdioma } from "../idioma/idioma";
 import Texto from "./Texto";
 import Toque from "./Toque";
 import { alvo, espaco, icones, letra, raio, useTema } from "../tema";
+import { useAlturaDoCampo } from "./useLetraGrande";
 
 /** O olho dos campos de senha: mostra ou esconde o que se escreveu. Fica por cima do campo, à
  *  direita (quem o usa reserva `alvo` de espaço à direita do texto). Usado aqui e no login. */
@@ -66,6 +67,7 @@ export default function CampoTexto({
   | "accessibilityLabel"
 >) {
   const tema = useTema();
+  const alturaDoCampo = useAlturaDoCampo();
   const { adaptar } = useIdioma();
   const { propsCampo, acessorio } = useAcessorioConcluir();
   const [senhaVisivel, setSenhaVisivel] = useState(false);
@@ -83,7 +85,7 @@ export default function CampoTexto({
           returnKeyType="done"
           placeholderTextColor={tema.textoSuave}
           style={{
-            minHeight: alvo,
+            ...alturaDoCampo,
             borderWidth: 1,
             borderRadius: raio.pequeno,
             paddingHorizontal: espaco.bloco,

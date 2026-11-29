@@ -7,7 +7,8 @@ import {
   ESCALA_GRANDE,
   ESCALA_NORMAL,
 } from "./escalaDeLetraDeTeste";
-import { ESCALA_LETRA_GRANDE, useLetraGrande } from "./useLetraGrande";
+import { ESCALA_LETRA_GRANDE, useAlturaDoCampo, useLetraGrande } from "./useLetraGrande";
+import { alvo, espaco } from "../tema";
 
 // O setup do jest arranca com a escala 1; cada teste que a muda repõe-na no fim.
 afterEach(async () => definirEscala(ESCALA_NORMAL));
@@ -23,6 +24,31 @@ describe("useLetraGrande", () => {
     expect(screen.getByText("normal")).toBeTruthy();
     await definirEscala(ESCALA_LETRA_GRANDE);
     expect(screen.getByText("grande")).toBeTruthy();
+  });
+});
+
+function SondaAltura({ altura }: { altura?: number }) {
+  return <Text>{JSON.stringify(useAlturaDoCampo(altura))}</Text>;
+}
+
+describe("useAlturaDoCampo", () => {
+  it("altura fixa e sem folga na letra normal (cursor e texto de exemplo ao centro)", async () => {
+    await render(<SondaAltura />);
+    expect(JSON.parse(screen.getByText(/height/).props.children as string)).toEqual({
+      height: alvo,
+      paddingVertical: 0,
+      textAlignVertical: "center",
+    });
+  });
+
+  it("com letra muito grande o campo cresce com a letra", async () => {
+    await definirEscala(ESCALA_GRANDE);
+    await render(<SondaAltura altura={alvo + 4} />);
+    expect(JSON.parse(screen.getByText(/Height/).props.children as string)).toEqual({
+      minHeight: alvo + 4,
+      paddingVertical: espaco.medio,
+      textAlignVertical: "center",
+    });
   });
 });
 
