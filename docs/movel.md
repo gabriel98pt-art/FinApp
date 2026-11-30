@@ -23,11 +23,11 @@ Escrito a partir do código das fases P0, P1, P2, P2b, P3, P4a, P4b, P4c, P4d, P
 
 ## Atualizações OTA (EAS Update)
 
-`expo-updates` 58.0.23, igual à Meu TVDE. Conta Expo `gcastilho`; o projectId fica só em `movel/.env` como `EAS_PROJECT_ID` (fora do git; nos docs escreve-se `<projectId>`). Sem ele, `updates` fica `{ enabled: false }` e a app e o CI funcionam sem conta. Com ele: `https://u.expo.dev/<projectId>`, canal `production` ou `development` conforme `APP_VARIANT`, `runtimeVersion` pela política `fingerprint`, e a app procura atualização ao abrir sem esperar (`ON_LOAD`, `fallbackToCacheTimeout: 0`): a nova entra na abertura seguinte.
+`expo-updates` 58.0.23, igual à Meu TVDE. **Só na variante dev (30/11/2026):** a versão da loja (`production`) sai sempre com `updates: { enabled: false }`, mesmo com `EAS_PROJECT_ID`, para não contactar os servidores da Expo (menos um rótulo de privacidade na App Store e nenhum envio de dados para os EUA). A 1.0 da loja sai sem OTA: cada correção, mesmo só de JavaScript, precisa de compilação nova. Conta Expo `gcastilho`; o projectId fica só em `movel/.env` como `EAS_PROJECT_ID` (fora do git; nos docs escreve-se `<projectId>`). Sem ele, `updates` fica `{ enabled: false }` e a app e o CI funcionam sem conta. Com ele, na dev: `https://u.expo.dev/<projectId>`, canal `development`, `runtimeVersion` pela política `fingerprint`, e a app procura atualização ao abrir sem esperar (`ON_LOAD`, `fallbackToCacheTimeout: 0`): a nova entra na abertura seguinte. Com `enabled: false` o `expo-updates` arranca com o código que vai dentro da app; nenhum ecrã chama a API `Updates`.
 
-- **Só JavaScript (vai por OTA):** ecrãs, textos, cores, lógica, imagens importadas no código.
-- **Build nova (cabo ou loja):** módulo nativo novo ou atualizado, SDK, `app.config.ts` (ícone, splash, permissões, nome, equipa), tudo o que muda o fingerprint. O fingerprint inclui a config: `APP_VARIANT`, `APPLE_TEAM_ID` e `EAS_PROJECT_ID` têm de ser iguais na build e no update. A build tem de ser feita com o `.env` completo para ficar ligada ao OTA.
-- **Publicar:** `movel/scripts/atualizar-ota.sh production "mensagem"`. Mostra o fingerprint, pede `sim` e chama `eas-cli@27.10.0 update` (versão fixa). Só chega a builds com o mesmo fingerprint.
+- **Só JavaScript (vai por OTA, só na dev):** ecrãs, textos, cores, lógica, imagens importadas no código.
+- **Build nova (cabo ou loja):** tudo na versão da loja; na dev, módulo nativo novo ou atualizado, SDK, `app.config.ts` (ícone, splash, permissões, nome, equipa), tudo o que muda o fingerprint. O fingerprint inclui a config: `APP_VARIANT`, `APPLE_TEAM_ID` e `EAS_PROJECT_ID` têm de ser iguais na build e no update. A build da dev tem de ser feita com o `.env` completo para ficar ligada ao OTA.
+- **Publicar:** `movel/scripts/atualizar-ota.sh development "mensagem"`. Mostra o fingerprint, pede `sim` e chama `eas-cli@27.10.0 update` (versão fixa). Só chega a builds com o mesmo fingerprint. O canal `production` já não chega a nenhuma app.
 - **REGRA:** não publicar nenhuma atualização enquanto a 1.0 (ou outra versão) estiver em revisão na Apple.
 
 ## Modo demo para capturas

@@ -80,7 +80,7 @@ export const INFO_PLIST_FICHEIROS = {
 export function criarConfig(
   variante: Variante,
   equipaApple: string | undefined,
-  // Projeto do EAS Update (vem do .env); sem ele as atualizações OTA ficam desligadas.
+  // Projeto do EAS Update (vem do .env). Só a variante dev tem OTA, e só com ele (ver `updates`).
   idProjetoEas?: string,
 ): ExpoConfig {
   const dev = variante === "development";
@@ -104,15 +104,19 @@ export function criarConfig(
     version: "1.0.0",
     // O fingerprint inclui esta config: build e update têm de usar o mesmo ambiente (APP_VARIANT, APPLE_TEAM_ID).
     runtimeVersion: { policy: "fingerprint" },
-    // Procura a atualização ao abrir, sem esperar por ela: arranca com o que tem e a nova entra na abertura seguinte.
-    updates: idProjetoEas
-      ? {
-          url: `https://u.expo.dev/${idProjetoEas}`,
-          requestHeaders: { "expo-channel-name": dev ? "development" : "production" },
-          checkAutomatically: "ON_LOAD",
-          fallbackToCacheTimeout: 0,
-        }
-      : { enabled: false },
+    // Atualizações pela internet (OTA) só na variante dev. A da loja não as tem (30/11/2026): não
+    // contacta os servidores da Expo (menos um rótulo de privacidade, sem dados enviados para os EUA)
+    // e cada correção precisa de compilação nova. A dev procura ao abrir, sem esperar: arranca com o
+    // que tem e a nova entra na abertura seguinte.
+    updates:
+      dev && idProjetoEas
+        ? {
+            url: `https://u.expo.dev/${idProjetoEas}`,
+            requestHeaders: { "expo-channel-name": "development" },
+            checkAutomatically: "ON_LOAD",
+            fallbackToCacheTimeout: 0,
+          }
+        : { enabled: false },
     orientation: "portrait",
     icon: dev ? "./assets/icon-dev.png" : "./assets/icon.png",
     userInterfaceStyle: "automatic",

@@ -1,4 +1,5 @@
 import { getResolvedLocalesAsync } from "@expo/config-plugins/build/utils/locales";
+import { getUpdatesEnabled } from "@expo/config-plugins/build/utils/Updates";
 import config, { criarConfig, FUNDO_ARRANQUE, lerVariante } from "./app.config";
 import { claro, escuro } from "./tema";
 
@@ -193,16 +194,24 @@ describe("app.config", () => {
     expect(c.runtimeVersion).toEqual({ policy: "fingerprint" });
   });
 
-  it("com EAS_PROJECT_ID as atualizações ligam, com um canal por variante, sem esperar ao abrir", () => {
-    const prod = criarConfig("production", undefined, "abc");
+  it("com EAS_PROJECT_ID a variante dev liga as atualizações, no canal dela, sem esperar ao abrir", () => {
     const dev = criarConfig("development", undefined, "abc");
-    expect(prod.updates).toEqual({
+    expect(dev.updates).toEqual({
       url: "https://u.expo.dev/abc",
-      requestHeaders: { "expo-channel-name": "production" },
+      requestHeaders: { "expo-channel-name": "development" },
       checkAutomatically: "ON_LOAD",
       fallbackToCacheTimeout: 0,
     });
-    expect(dev.updates?.requestHeaders).toEqual({ "expo-channel-name": "development" });
+    // A função do Expo que escreve o EXUpdatesEnabled no Expo.plist (no prebuild).
+    expect(getUpdatesEnabled(dev)).toBe(true);
+    expect(dev.extra?.eas).toEqual({ projectId: "abc" });
+  });
+
+  it("a versão da loja nunca tem atualizações OTA, mesmo com EAS_PROJECT_ID", () => {
+    // Assim não contacta os servidores da Expo (30/11/2026).
+    const prod = criarConfig("production", undefined, "abc");
+    expect(prod.updates).toEqual({ enabled: false });
+    expect(getUpdatesEnabled(prod)).toBe(false);
     expect(prod.extra?.eas).toEqual({ projectId: "abc" });
   });
 
@@ -226,6 +235,8 @@ describe("app.config", () => {
       expect(c.ios).not.toHaveProperty("appleTeamId");
     });
     it("lê EAS_PROJECT_ID", () => {
+      // Só a variante dev tem OTA: não depender do APP_VARIANT de quem corre os testes.
+      process.env.APP_VARIANT = "development";
       process.env.EAS_PROJECT_ID = "xyz";
       expect(config().updates?.url).toBe("https://u.expo.dev/xyz");
     });

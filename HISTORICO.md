@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 30/11/2026 (A versão da loja deixa de se atualizar pela internet)
+
+- A versão da App Store já não recebe atualizações pela internet (as que entravam sozinhas ao abrir a app). Assim não fala com os servidores da Expo, a empresa dessas atualizações: há menos uma linha nos dados de privacidade da loja e deixa de haver esse envio de dados para os Estados Unidos.
+- Por isso, cada correção na versão da loja precisa de uma compilação nova, enviada à Apple.
+- A versão de testes (Control Fin Dev) continua a atualizar-se pela internet como antes.
+- O arranque e os dados não mudam: a app abre com o que traz dentro.
+
 ## 30/11/2026 (Nome novo na loja: Control Fin)
 
 - Na App Store a app passa a chamar-se Control Fin: Gestão Financeira (o máximo são 30 letras), igual para o Brasil e para Portugal. O nome Control Fin foi escolhido pelo Gabriel.
