@@ -54,6 +54,12 @@ export const MANIFESTO_DE_PRIVACIDADE = {
 // no creme. No escuro fica o logótipo sem quadrado.
 export const FUNDO_ARRANQUE = { claro: "#fbf3ea", escuro: "#15100c" };
 
+// A frase do pedido de acesso às fotos, nas duas variantes do português (ver `locales`).
+export const PERMISSAO_FOTOS = {
+  ptPT: "A Control Fin usa as suas fotos só para escolher a foto de perfil.",
+  ptBR: "O Control Fin usa suas fotos só para escolher a foto de perfil.",
+};
+
 export const INFO_PLIST_FICHEIROS = {
   CFBundleDocumentTypes: [
     {
@@ -79,6 +85,15 @@ export function criarConfig(
 ): ExpoConfig {
   const dev = variante === "development";
   const id = dev ? `${ID_PRODUCAO}.dev` : ID_PRODUCAO;
+  // O nome debaixo do ícone (30/11/2026: já há outra FinApp na loja). O `name` fica «FinApp»
+  // porque dá o nome ao projeto e aos esquemas do Xcode (`ios/FinApp.xcworkspace`, `FinApp` e
+  // `FinAppDev`) que os comandos de compilação usam.
+  const nomeMostrado = dev ? "Control Fin Dev" : "Control Fin";
+  // Só iOS: o InfoPlist.strings de cada língua (pastas `pt-PT.lproj` e `pt-BR.lproj`). Sem elas a
+  // App Store mostrava a app como Inglês. Objeto e não ficheiro JSON, para o nome seguir a variante.
+  const lingua = (fotos: string) => ({
+    ios: { CFBundleDisplayName: nomeMostrado, NSPhotoLibraryUsageDescription: fotos },
+  });
   return {
     name: dev ? "FinApp Dev" : "FinApp",
     slug: "finapp",
@@ -112,11 +127,17 @@ export function criarConfig(
       // `Documents/Inbox/` e abre-a por URL (ver `navegacao/ficheiroRecebido.ts`). Só tipos de
       // documento, sem extensão de partilha nem permissões; "Alternate" para a FinApp nunca ser a
       // app por omissão destes ficheiros. O Android entra depois, com intent-filters.
-      infoPlist: INFO_PLIST_FICHEIROS,
+      infoPlist: {
+        ...INFO_PLIST_FICHEIROS,
+        CFBundleDisplayName: nomeMostrado,
+        // A língua de base (era "en", do modelo do Expo).
+        CFBundleDevelopmentRegion: "pt-PT",
+      },
       // A equipa de assinatura nunca vai para o repositório.
       ...(equipaApple ? { appleTeamId: equipaApple } : {}),
     },
     android: { package: id },
+    locales: { "pt-PT": lingua(PERMISSAO_FOTOS.ptPT), "pt-BR": lingua(PERMISSAO_FOTOS.ptBR) },
     plugins: [
       "expo-router",
       "expo-status-bar",
@@ -136,7 +157,7 @@ export function criarConfig(
       [
         "expo-image-picker",
         {
-          photosPermission: "A FinApp usa as suas fotos só para escolher a foto de perfil.",
+          photosPermission: PERMISSAO_FOTOS.ptPT,
           cameraPermission: false,
           microphonePermission: false,
         },

@@ -1,3 +1,4 @@
+import { getResolvedLocalesAsync } from "@expo/config-plugins/build/utils/locales";
 import config, { criarConfig, FUNDO_ARRANQUE, lerVariante } from "./app.config";
 import { claro, escuro } from "./tema";
 
@@ -5,6 +6,7 @@ describe("app.config", () => {
   it("desenvolvimento usa o id .dev e o nome Dev", () => {
     const c = criarConfig("development", undefined);
     expect(c.name).toBe("FinApp Dev");
+    expect(c.ios?.infoPlist?.CFBundleDisplayName).toBe("Control Fin Dev");
     expect(c.ios?.bundleIdentifier).toBe("com.gabriel98pt.finapp.dev");
     expect(c.android?.package).toBe("com.gabriel98pt.finapp.dev");
     expect(c.scheme).toBe("finapp-dev");
@@ -13,7 +15,9 @@ describe("app.config", () => {
 
   it("produção usa o id real", () => {
     const c = criarConfig("production", undefined);
+    // O `name` dá o nome ao projeto e ao esquema do Xcode; debaixo do ícone aparece o CFBundleDisplayName.
     expect(c.name).toBe("FinApp");
+    expect(c.ios?.infoPlist?.CFBundleDisplayName).toBe("Control Fin");
     expect(c.ios?.bundleIdentifier).toBe("com.gabriel98pt.finapp");
     expect(c.android?.package).toBe("com.gabriel98pt.finapp");
     expect(c.scheme).toBe("finapp");
@@ -50,7 +54,7 @@ describe("app.config", () => {
       expect(plugin).toEqual([
         "expo-image-picker",
         {
-          photosPermission: "A FinApp usa as suas fotos só para escolher a foto de perfil.",
+          photosPermission: "A Control Fin usa as suas fotos só para escolher a foto de perfil.",
           cameraPermission: false,
           microphonePermission: false,
         },
@@ -87,10 +91,37 @@ describe("app.config", () => {
           },
         ],
         LSSupportsOpeningDocumentsInPlace: false,
+        CFBundleDisplayName: v === "production" ? "Control Fin" : "Control Fin Dev",
+        CFBundleDevelopmentRegion: "pt-PT",
       });
       expect(Object.keys(c.ios?.infoPlist ?? {}).filter((k) => k.startsWith("NS"))).toEqual([]);
       expect(c.android).not.toHaveProperty("permissions");
     }
+  });
+
+  it("a app é em português: base pt-PT e, em pt-PT e pt-BR, o nome e a frase das fotos", async () => {
+    const c = criarConfig("production", undefined);
+    // Lido pela função do Expo que escreve os InfoPlist.strings no prebuild (aceita o objeto direto).
+    const { localesMap } = await getResolvedLocalesAsync(__dirname, c.locales ?? {}, "ios");
+    expect(localesMap).toEqual({
+      "pt-PT": {
+        CFBundleDisplayName: "Control Fin",
+        NSPhotoLibraryUsageDescription:
+          "A Control Fin usa as suas fotos só para escolher a foto de perfil.",
+      },
+      "pt-BR": {
+        CFBundleDisplayName: "Control Fin",
+        NSPhotoLibraryUsageDescription:
+          "O Control Fin usa suas fotos só para escolher a foto de perfil.",
+      },
+    });
+    // Nada vai para o Android, que entra depois com as suas chaves.
+    const android = await getResolvedLocalesAsync(__dirname, c.locales ?? {}, "android");
+    expect(android.localesMap).toEqual({ "pt-PT": {}, "pt-BR": {} });
+    const dev = criarConfig("development", undefined).locales?.["pt-BR"];
+    expect(dev).toEqual({
+      ios: expect.objectContaining({ CFBundleDisplayName: "Control Fin Dev" }),
+    });
   });
 
   it("o ecrã de arranque usa o fundo do tema e, no claro, o ícone completo", () => {
