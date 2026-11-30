@@ -13,6 +13,7 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 - Feita a compilação 4 (o aviso de apagar a conta já não fala no TVDE). Instalada no iPhone do Gabriel por Wi-Fi e enviada para o App Store Connect.
 - Criado no TestFlight o grupo Equipa interna, com os dois e-mails do Gabriel convidados. As compilações novas entram nele sozinhas, para testar no iPhone antes de enviar à Apple.
+- A compilação 4 ficou pronta no App Store Connect, entrou no grupo do TestFlight e passou a ser a da versão 1.0 (no lugar da 3). Falta o teste do Gabriel pelo TestFlight e o envio à Apple.
 
 ## 29/11/2026 (O + depois de entrar e o aviso de apagar a conta)
 
