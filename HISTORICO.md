@@ -9,6 +9,11 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 30/11/2026 (Teste pelo TestFlight)
+
+- O Gabriel instalou a compilação 4 pelo TestFlight no iPhone e testou: a conta e os dados ficaram, registar e apagar, modo avião e modo escuro, tudo bem.
+- No App Store Connect, o lançamento passou a manual: depois de a Apple aprovar, a app só aparece na loja quando o Gabriel carregar em Lançar (antes disso ainda entram os limites no banco de dados).
+
 ## 29/11/2026 (Compilação 4 e TestFlight)
 
 - Feita a compilação 4 (o aviso de apagar a conta já não fala no TVDE). Instalada no iPhone do Gabriel por Wi-Fi e enviada para o App Store Connect.
