@@ -16,6 +16,7 @@ Escrito a partir do código das fases P0, P1, P2, P2b, P3, P4a, P4b, P4c, P4d, P
 
 ## Variantes (`APP_VARIANT`)
 
+- **Nome mostrado (30/11/2026):** debaixo do ícone aparece «Control Fin» (dev: «Control Fin Dev»), pelo `ios.infoPlist.CFBundleDisplayName` e pelos `locales`. O `name` continua «FinApp»/«FinApp Dev» porque dá o nome ao projeto e aos esquemas do Xcode (`ios/FinApp.xcworkspace`, `FinApp`, `FinAppDev`): os comandos de compilação não mudam. Id, esquema dos links, slug, Firebase e EAS também ficam.
 - `development` (omissão): «FinApp Dev», `com.gabriel98pt.finapp.dev`, esquema `finapp-dev`, ícone com faixa âmbar (`assets/icon-dev.png`, gerado por `node scripts/gerar-icone-dev.mjs` a partir de `assets/icon.png`; ambos são o ícone antigo da Capacitor, o anel de 3 arcos com a folha; sem ícone adaptativo próprio). **Ecrã de arranque** (28/11/2026): plugin `expo-splash-screen` 58.0.15 no `app.config.ts`, igual nas duas variantes: `assets/splash-icon.png` (o desenho do ícone sem o fundo quadrado, 600 px, mostrado a 200 pt) sobre `FUNDO_ARRANQUE` (claro `#fbf3ea`, escuro `#15100c`; o teste garante que são o `fundo` de `claro` e `escuro` em `tema.ts`). Só aparece depois de um prebuild. Convive no iPhone com a Capacitor (`com.gabriel98pt.finapp`).
 - `production`: «FinApp», `com.gabriel98pt.finapp`, esquema `finapp`. Só para a troca final (P15).
 - A equipa de assinatura vem de `APPLE_TEAM_ID` e nunca entra no repositório.
@@ -36,6 +37,7 @@ Abre a FinApp Dev sem login, com uma conta inventada (receitas, despesas, fixas,
 - **Só na variante development.** A guarda é `sessao/modoDemo.ts` (`extra.variante`, como a vitrine). Os dados vivem em `dev/demo/demo.ts`; com `APP_VARIANT=production` o Metro troca esse ficheiro por um módulo vazio (teste em `metro.config.test.ts`).
 - **Nada sai para o Firebase.** No demo o banco liga-se a `127.0.0.1:9` (onde nada responde), a sessão do Auth fica só em memória (a sessão real guardada não é lida nem apagada), não há caixa de saída e a sincronização não arranca. Os dados entram direto nas stores (`carregarDadosDemo`). Ao sair, a próxima conta a entrar apaga os espelhos do demo (marca de conta `demo`). Gravar não espera pelo banco: `gravar` (`registo/registarLancamento.ts`) e `esperarResposta` (`registo/registarFaturas.ts`) pedem a escrita (só em memória), avisam «Modo demonstração: nada foi gravado» pelo mesmo caminho do sucesso (a folha fecha) e não deixam travas presas (renomear, pagar fatura, contribuir). Exportar o backup lê o servidor, por isso não funciona no demo.
 - **Ligar e desligar:** os links `finapp-dev://demo` e `finapp-dev://sair-demo` (`navegacao/redirecionarLink.ts`). A escolha fica guardada no aparelho. Com o Metro (Debug) a app recarrega sozinha; numa compilação Release vale na próxima abertura (fechar e abrir).
+- **Conta de revisão da Apple:** `CONTA_REVISAO=<ficheiro.json> npx jest dev/demo/contaRevisao` grava os mesmos dados do demo (os das capturas) como a árvore de `users/{uid}/fin_v5`, contados a partir de 15/12/2026, com o nome «Conta de demonstração» e o Veículo ligado; grava-se à mão no Firebase. O teste lê-a como a app e compara-a com o demo.
 - **Sem link (simulador, sem toques):** o `openurl` mostra o aviso do iOS para abrir a FinApp Dev, que pede um toque. Em vez disso, arrancar com os argumentos `-finappDemo 1` (liga o demo só nesse arranque, nada fica guardado) e, se quiser, `-finappRota <rota>` (despesas, receitas, cartoes, planeamento, analise, veiculo, definicoes, importar, caixa; abre esse ecrã uma vez, ao entrar). Lidos com o `Settings` do `react-native` (NSUserDefaults, só iOS; no Android não se chama) em `sessao/modoDemo.ts`, com a mesma guarda da variante.
 
 ```sh
@@ -92,7 +94,7 @@ As capturas não vão para o git.
 
 ## Estrutura
 
-- `app/`: rotas. `login`, `vitrine` e `prova` ficam na raiz; o resto vive em `app/(conta)/` e `app/(conta)/(abas)/` (ver «Estrutura e ecrãs de leitura»). Nunca pôr `*.test.*` aqui (o `expo export` falha). `app/+native-intent.ts` é o ponto de entrada dos links profundos (ver «Link do registo e Atalhos (P4g)»); a lógica e os testes ficam em `navegacao/`.
+- `app/`: rotas. `login`, `vitrine` e `prova` ficam na raiz; o resto vive em `app/(conta)/` e `app/(conta)/(abas)/` (ver «Estrutura e ecrãs de leitura»). Nunca pôr `*.test.*` aqui (o `expo export` falha). `app/+not-found.tsx` leva qualquer ligação desconhecida ao Início (antes, o ecrã de erro do expo-router, em inglês). `app/+native-intent.ts` é o ponto de entrada dos links profundos (ver «Link do registo e Atalhos (P4g)»); a lógica e os testes ficam em `navegacao/`.
 - `ecras/`: ecrãs definitivos (`EcraLogin`, `EcraInicio`, `EcraReceitas`, `EcraDespesas`, `EcraPlaneamento` com `SecaoCalendario`, `EcraDefinicoes`, `EcraCaixaDeSaida`, `EcraEmBreve`; as abas de Cartões `SecaoTransacoes` e `SecaoParcelas`). `prova/`: ecrã de prova das fases P0 a P2b (dados reais da conta, estado da sincronização, fatura de cada cartão, leitura de PDF, botões de teste da caixa de saída); desde a P3 só se abre na variante development, a partir das Definições, e o Metro não o põe na produção.
 - `sessao/`: ligação à conta (ver «Sessão e sincronização»). `registo/`: o que a folha do registo chama para gravar (`registarLancamento`). `conta/ligacoes.ts`: as páginas públicas (privacidade e suporte), abertas pelo login (criar conta) e por Definições › Sobre.
 - `importacao/` (ler o ficheiro escolhido na importação, P6a), `pdf/`, `armazenamento/` (adaptador MMKV do Auth e fila adiada), `substitutos/`, `tipos/`, `tema.ts` (tokens de `tokens.css` e `motion.css`, claro e escuro, `useTema()` com as cores da conta, `useModoTema()`, `temaComCores`).
@@ -470,7 +472,7 @@ Só na nativa. Nada novo no RTDB, no `syncService`, no backup nem nas regras.
 
 ## Importar carregamentos da Meu TVDE (29/11/2026)
 
-Só na nativa. O formato do ficheiro está em `docs/formato-carregamentos-meu-tvde.md`.
+Só na nativa. O formato do ficheiro está em `docs/formato-carregamentos-meu-tvde.md`. Desde 30/11/2026 os textos do ecrã não nomeiam a Meu TVDE (dizem ficheiro de carregamentos).
 
 - **Ler:** `importacao/lerFicheiro.ts` aceita `.json` (ou `application/json`) antes do `tipoDoFicheiro` partilhado, com o limite de texto (2 MB), e devolve `{ tipo: "json", texto }`. O seletor de `EcraImportar` passou a aceitar `application/json`.
 - **`importacao/carregamentosTvde.ts`** (puro): `lerCarregamentosTvde` valida o ficheiro (formato, versão 1, EUR, até 2000) e cada item (id só com letras, números, `_` e `-`, data, local, kWh em ]0, 500], cêntimos inteiros > 0); item inválido ou id repetido fica de fora e conta como ignorado. `linhasDosCarregamentos` tira os já importados (a chave `tvde_{id}` já está nas cargas), passa os outros pelo `analisarExtrato` de sempre (duplicatas e decisão) e põe destino carga, local, kWh, nota e `idExterno`.
@@ -871,6 +873,7 @@ Passagem de segurança e qualidade feita sem conta paga e sem gerar o projeto na
 
 ## Idioma: Português (Portugal) e Português (Brasil) (fase 1)
 
+- **Língua declarada no iOS (30/11/2026):** `CFBundleDevelopmentRegion` pt-PT e `locales` pt-PT e pt-BR em `app.config.ts` (o InfoPlist.strings de cada uma, com o nome e a frase das fotos), para a App Store não mostrar a app como Inglês. Pede prebuild.
 - A base dos textos é PT-PT. Para o Brasil não há dicionário nem chaves: `idioma/adaptarPtBr.ts` é uma função pura que troca frases e palavras inteiras (registo para registro, Guardar para Salvar, ecrã para tela, «A carregar…» para «Carregando…»), respeitando maiúsculas e acentos e sem tocar em partes de outras palavras. Sem dependências.
 - Onde se escolhe: Definições > Aparência > Idioma (Automático, Português (Portugal), Português (Brasil)). Fica só no telemóvel (MMKV, chave `finapp-idioma`, que sobrevive à saída da conta); nada vai para a conta nem para o Firebase. Muda na hora, sem reiniciar.
 - Automático: só escolhe PT-BR se a primeira língua preferida do iPhone for pt-BR (lida de `AppleLanguages`, isolado e comentado em `linguasDoAparelho`, porque o `Intl` devolve a região de desenvolvimento); caso contrário PT-PT. A moeda não muda com o idioma (existe Moeda da conta).

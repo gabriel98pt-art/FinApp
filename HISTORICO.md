@@ -9,6 +9,17 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 30/11/2026 (Código da compilação 5: Control Fin)
+
+- A app passa a chamar-se Control Fin no ecrã do iPhone (a versão de testes, Control Fin Dev). Por dentro tudo fica igual: a conta, os dados, os links e a forma de compilar.
+- A app declara-se em português de Portugal e do Brasil, para a App Store deixar de a mostrar como Inglês. O pedido de acesso às fotos tem uma frase para cada um.
+- Os textos que ainda diziam FinApp passaram a Control Fin: o título do ecrã de entrada, o nome do ficheiro de backup e o pedido das fotos. Duas frases das Definições passaram de «do app» a «da app».
+- O Importar já não fala na Meu TVDE: diz «ficheiro de carregamentos». Importar funciona igual.
+- Um link que não existe passa a abrir o Início, em vez de um ecrã de erro em inglês.
+- Nos dados de demonstração, o Cartão Visa passou a Cartão principal (sem marcas nas capturas). Esses mesmos dados ficaram prontos num ficheiro para a conta de revisão da Apple, com dezembro preenchido e o Veículo ligado.
+- Descoberto: o tema (claro, escuro ou o do sistema) não vem da conta, é de cada telemóvel e começa em escuro. Por isso os dados da conta de revisão não o mudam; fica por decidir se a app passa a começar no tema do sistema.
+- O número da compilação passou a 5. Falta compilar e enviar.
+
 ## 30/11/2026 (Revisão completa antes de enviar à Apple)
 
 - Antes de enviar a 1.0 à Apple, a app foi revista por inteiro: a ficha da loja contra as regras atuais da Apple, o código e a configuração da compilação 4, e o uso como o revisor faria (no simulador, com o telefone em inglês, e o arranque no iPad).
