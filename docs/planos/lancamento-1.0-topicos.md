@@ -37,11 +37,15 @@ Decidido pelo advisor a 30/11/2026, a partir da revisão antes do envio. A vers�
 
 Confirmação de e-mail; Entrar com Apple e com Google (têm de sair juntos); notificações push; ícones escuros e tingidos; relatório de falhas (bastam TestFlight e Xcode); link para Termos (vale o contrato padrão da Apple); Android; widget; Apple Pay.
 
-## Ordem recomendada
+## Ordem recomendada (plano do advisor, 30/11/2026)
 
-1. A9, pelos dois passos da tabela. O push leva mais de 170 commits e também atualiza a web congelada.
-2. Até a Apple aprovar: B1, pelo `finapp-dev`, e repetir a cópia da conta (B3). O lançamento é manual: o Gabriel só carrega em Lançar depois da aprovação e do B1.
-3. Depois da aprovação: a lista da 1.0.1, pelo `finapp-dev`, numa compilação nova.
+Regra dos pushes: só há push quando alguma coisa tem de estar no ar (páginas, web) ou no fim de um lote fechado e verificado. Commits de correção e de documentação esperam pelo push seguinte. No máximo 2 pushes até à 1.0.1. O repositório da FinApp é público, por isso a CI dela não gasta os $5 por mês do GitHub (os gastos vêm dos repositórios privados).
+
+1. Claude: verificação completa local, sem simulador (a do /verify, mais o `npm ci` e o export iOS do `movel/`, como na CI). Depois, com OK do Gabriel, o push 1 (mais de 170 commits; também atualiza a web congelada). Confirmar que a CI passou e que as duas páginas estão no ar.
+2. Claude, com OK do Gabriel: Adicionar para revisão, pela chave da API.
+3. Durante a revisão, Claude: fazer o B1 e testar a escrita e a leitura com a conta de teste. Depois publicar as regras pela CLI do Firebase, voltando logo às anteriores se derem erro, e repetir a cópia da conta (B3). Sem push.
+4. Claude, com OK do Gabriel e depois da aprovação: Lançar.
+5. Claude: lote da 1.0.1 em commits locais. O Gabriel decide o domínio e o e-mail de suporte e faz o teste no iPad, se não houver simulador. No fim vêm o push 2, a compilação nova e, com OK, a revisão.
 
 ## Plano da 1.1 (manual do Meu TVDE, decidido pelo advisor a 28/11/2026)
 
