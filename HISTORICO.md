@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 30/11/2026 (Revisão completa antes de enviar à Apple)
+
+- Antes de enviar a 1.0 à Apple, a app foi revista por inteiro: a ficha da loja contra as regras atuais da Apple, o código e a configuração da compilação 4, e o uso como o revisor faria (no simulador, com o telefone em inglês, e o arranque no iPad).
+- O código não tem nada que bloqueie. Mas o envio ficou adiado por três razões:
+  - já existe na loja do Brasil e de Portugal uma app chamada FinApp - Finanças Pessoais, de outro programador, desde 2021, e é preciso escolher outro nome;
+  - na conta de revisão, dezembro aparece vazio, o Veículo não aparece e o tema está fixo em escuro;
+  - a política de privacidade precisa de dizer para que servem os dados, por quanto tempo se guardam e quem é o responsável, e deixar de falar do TVDE.
+- Vem aí a compilação 5, com o nome novo, a língua portuguesa declarada (para a loja não mostrar Inglês), sem a referência à Meu TVDE no Importar e com capturas novas.
+
 ## 30/11/2026 (Teste pelo TestFlight)
 
 - O Gabriel instalou a compilação 4 pelo TestFlight no iPhone e testou: a conta e os dados ficaram, registar e apagar, modo avião e modo escuro, tudo bem.
