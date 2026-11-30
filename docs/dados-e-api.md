@@ -37,7 +37,9 @@ Raiz de cada conta: `users/{uid}/fin_v5/...`.
 
 ## Regras de segurança (`database.rules.json`)
 
-Só o dono lê e escreve: `auth != null && auth.uid === $uid`, em `users/$uid` (cobre `fin_v5`, `erros_app` e `_seguranca`). Única validação extra: `fin_v5/iaUso/$dia` tem de ser número `>= 0`. Auth por e-mail e senha (`firebase.json`). O `firebase.json` só configura as regras da base de dados e o login.
+Só o dono lê e escreve: `auth != null && auth.uid === $uid`, em `users/$uid` (cobre `fin_v5`, `erros_app` e `_seguranca`). O contador `fin_v5/iaUso/$dia` tem de ser número `>= 0`. Auth por e-mail e senha (`firebase.json`). O `firebase.json` só configura as regras da base de dados e o login.
+
+Com o B1 (no ficheiro desde 30/11/2026, publicado só depois da aprovação da Apple), as regras também limitam o tamanho dos textos e a profundidade e recusam nós desconhecidos. Por isso, um domínio ou nó novo logo abaixo de `fin_v5`, de `users/{uid}` ou de `_seguranca` tem de entrar primeiro em `database.rules.json`, e as regras têm de ser publicadas antes de sair a versão que o grava. Senão, as gravações são recusadas. Ver `docs/planos/b1-regras-banco.md`.
 
 ## Serviços (`src/services/`)
 

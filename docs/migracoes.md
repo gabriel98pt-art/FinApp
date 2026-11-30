@@ -34,6 +34,8 @@ Como a versão não é gravada, uma conta antiga volta a passar por toda a norma
 4. Teste com um estado antigo, um estado novo e a leitura repetida.
 5. Registar no `HISTORICO.md` e neste documento.
 
+**Nós novos e regras do banco (B1).** Um domínio ou nó novo logo abaixo de `fin_v5`, de `users/{uid}` ou de `_seguranca` tem de entrar primeiro em `database.rules.json`, e as regras têm de ser publicadas antes de sair a versão que o grava. Senão, as gravações são recusadas. O mesmo vale para textos com mais de 4000 caracteres ou registos com mais de 10 níveis em `fin_v5`. Ver `docs/planos/b1-regras-banco.md`.
+
 ## Pacotes guardados na caixa de saída (app nativa)
 
 A caixa de saída (`docs/movel.md`) guarda pacotes de escrita no telemóvel e pode reenviá-los horas ou dias depois, até depois de uma versão nova da app. Por isso:

@@ -6,9 +6,9 @@
 
 - O lançamento é manual: enquanto a app não estiver na loja, não há público a criar contas na nativa. O ganho de publicar já é quase nulo.
 - O revisor grava na conta de demonstração (despesa, cartão, carregamento, metas, foto, apagar conta). Uma recusa vinda de um erro nas regras dá rejeição e dias perdidos. O risco é pequeno, mas o ganho é nenhum.
-- Durante a revisão: o finapp-dev prepara o ficheiro, corre a verificação offline (4a) e deixa as regras prontas, sem publicar (o commit local só depois de 4b passar).
-- Depois da aprovação: publicar, correr a bateria REST (4b) e as provas na app (10 min). Se tudo passar, Lançar. Se falhar, voltar atrás (secção 5) e lançar na mesma: o B1 não bloqueia a 1.0.
-- O plano (`docs/planos/lancamento-1.0-topicos.md`, passo 3) deve passar a dizer isto. O passo 4 passa a ter «publicar B1 e testar» antes de Lançar.
+- Durante a revisão: o finapp-dev prepara o ficheiro, corre a verificação offline (4a) e deixa as regras prontas, sem publicar. Feito a 30/11: as regras já estão no projeto (commits `670dd64` e `6c4be08`), por publicar.
+- Depois da aprovação e antes de Lançar: publicar, correr a bateria REST (4b) e as provas na app (10 min). Não há commit novo depois do 4b (ver 5.3). Se tudo passar, Lançar. Se falhar, voltar atrás (secção 5) e lançar na mesma: o B1 não bloqueia a 1.0.
+- O plano (`docs/planos/lancamento-1.0-topicos.md`, passo 3) já diz isto, incluindo publicar e testar antes de Lançar.
 
 ## 2. O que as regras conseguem e o que não conseguem (dizer ao Gabriel)
 
