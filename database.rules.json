@@ -41,6 +41,7 @@
             }
           },
           "iaUso": {
+            ".validate": "newData.hasChildren()",
             "$dia": {
               ".validate": "newData.isNumber() && newData.val() >= 0"
             }
@@ -77,6 +78,7 @@
           }
         },
         "erros_app": {
+          ".validate": "newData.hasChildren()",
           "$e1": {
             ".validate": "!newData.isString() || newData.val().length <= 20000",
             "$e2": {
@@ -88,8 +90,9 @@
           }
         },
         "_seguranca": {
+          ".validate": "newData.hasChildren()",
           "snapshotAntesRestauracao": {
-            ".validate": "!newData.isString() || newData.val().length <= 42000",
+            ".validate": "newData.hasChildren()",
             "$s2": {
               ".validate": "!newData.isString() || newData.val().length <= 42000",
               "$s3": {
@@ -123,6 +126,9 @@
                 }
               }
             }
+          },
+          "$outro": {
+            ".validate": false
           }
         },
         "$outro": {

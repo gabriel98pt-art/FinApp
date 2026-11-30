@@ -41,7 +41,7 @@ Regra dos pushes: só há push quando alguma coisa tem de estar no ar (páginas,
 
 1. Feito a 30/11. Claude: verificação completa local, sem simulador (a do /verify, mais o `npm ci` e o export iOS do `movel/`, como na CI). Depois, com OK do Gabriel, o push 1 (mais de 170 commits; também atualiza a web congelada). Confirmar que a CI passou e que as duas páginas estão no ar.
 2. Feito a 30/11. Claude, com OK do Gabriel: Adicionar para revisão, pela chave da API.
-3. Durante a revisão, Claude: fazer o B1 e testar a escrita e a leitura com a conta de teste. Depois publicar as regras pela CLI do Firebase, voltando logo às anteriores se derem erro, e repetir a cópia da conta (B3). Sem push.
+3. Durante a revisão, Claude: só a parte do B1 que não toca no Firebase. Feita a 30/11: as regras novas estão no projeto, por publicar, e a conta do Gabriel, os backups, a conta de teste e a de revisão passam nelas. Depois da aprovação e antes de Lançar: publicar as regras pela CLI do Firebase, correr a bateria REST com a conta de teste e voltar logo às anteriores se algo falhar. O B1 não trava a 1.0 (decisão do advisor a 30/11). Repetir a cópia da conta (B3). Sem push. O passo a passo está em `docs/planos/b1-regras-banco.md`.
 4. Claude, com OK do Gabriel e depois da aprovação: Lançar. Antes, decidir com ele se a app fica disponível nos Macs com chip Apple: por omissão fica, e ele quer cobrar o uso no Mac.
 5. Claude: lote da 1.0.1 em commits locais. O Gabriel decide o domínio e o e-mail de suporte e faz o teste no iPad, se não houver simulador. No fim vêm o push 2, a compilação nova e, com OK, a revisão.
 
