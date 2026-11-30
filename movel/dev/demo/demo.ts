@@ -18,6 +18,7 @@ import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import { normalizarConfig } from "@partilhado/services/cfgService";
 import type {
   ConfigConta,
+  ConfigContaBruta,
   DadosVeiculo,
   DespesaCorrente,
   DespesaFixa,
@@ -33,9 +34,11 @@ import { CATEGORIA_DESPESA_VEICULO } from "@partilhado/utils/tvde-e-veiculo/mont
 import { UID_DEMO } from "../../sessao/modoDemo";
 
 const CONTA = "Conta à ordem";
-const VISA = "Cartão Visa";
+const CARTAO = "Cartão principal";
 
 export interface DadosDemo {
+  /** A configuração como fica gravada em `fin_v5/cfg` (ver `contaRevisao.ts`); `cfg` é a lida. */
+  cfgBruta: ConfigContaBruta;
   cfg: ConfigConta;
   receitas: Receita[];
   despesas: DespesaCorrente[];
@@ -96,7 +99,7 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
       valor: 3650,
       data: antes(5),
       categoria: "Lazer",
-      contaCartao: VISA,
+      contaCartao: CARTAO,
     },
     {
       id: "demo-d4",
@@ -104,7 +107,7 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
       valor: 1800,
       data: antes(8),
       categoria: "Lazer",
-      contaCartao: VISA,
+      contaCartao: CARTAO,
     },
     {
       id: "demo-d5",
@@ -112,7 +115,7 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
       valor: 6120,
       data: antes(12),
       categoria: "Alimentação",
-      contaCartao: VISA,
+      contaCartao: CARTAO,
     },
     {
       id: "demo-d6",
@@ -120,7 +123,7 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
       valor: 4999,
       data: antes(18),
       categoria: "Compras",
-      contaCartao: VISA,
+      contaCartao: CARTAO,
     },
     {
       id: "demo-d7",
@@ -152,7 +155,7 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
       valor: 2390,
       data: antes(47),
       categoria: "Compras",
-      contaCartao: VISA,
+      contaCartao: CARTAO,
     },
     {
       id: "demo-d11",
@@ -168,7 +171,7 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
       valor: 4200,
       data: antes(70),
       categoria: "Lazer",
-      contaCartao: VISA,
+      contaCartao: CARTAO,
     },
   ];
 
@@ -206,7 +209,7 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
       descricao: "Streaming",
       valor: 999,
       categoria: "Assinaturas",
-      contaCartao: VISA,
+      contaCartao: CARTAO,
       diaVencimento: 15,
       autoDebit: true,
       pagoPorMes: {},
@@ -233,7 +236,7 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
       numParcelas: 10,
       primeiroMes: meses[1],
       categoria: "Casa",
-      cartao: VISA,
+      cartao: CARTAO,
       autoDebit: true,
       pagoPorMes: {},
     },
@@ -244,7 +247,7 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
       id: "demo-t1",
       data: antes(6),
       de: CONTA,
-      para: VISA,
+      para: CARTAO,
       valor: 20000,
       descricao: "Reforço do cartão",
     },
@@ -279,7 +282,7 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
         precoKwh: 49,
         custo: 1470,
         local: "Posto rápido",
-        contaCartao: VISA,
+        contaCartao: CARTAO,
       },
       {
         id: "demo-c3",
@@ -307,7 +310,7 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
         valor: 1200,
         categoria: CATEGORIA_DESPESA_VEICULO,
         descricao: "Lavagem",
-        contaCartao: VISA,
+        contaCartao: CARTAO,
       },
       {
         id: "demo-v2",
@@ -327,11 +330,11 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
   };
 
   // Passa pela mesma leitura da conta vinda do banco: as instituições saem dos campos antigos.
-  const cfg = normalizarConfig({
-    contasCartoes: [CONTA, VISA],
-    tipoCartao: { [CONTA]: "debit", [VISA]: "credit" },
-    diaFechamentoFatura: { [VISA]: 20 },
-    diaVencimentoFatura: { [VISA]: 25 },
+  const cfgBruta: ConfigContaBruta = {
+    contasCartoes: [CONTA, CARTAO],
+    tipoCartao: { [CONTA]: "debit", [CARTAO]: "credit" },
+    diaFechamentoFatura: { [CARTAO]: 20 },
+    diaVencimentoFatura: { [CARTAO]: 25 },
     saldosIniciais: { [CONTA]: 150000 },
     orcamentos: { Alimentação: 35000, Lazer: 12000, Transporte: 8000, Compras: 10000 },
     metaPoupanca: 40000,
@@ -350,9 +353,21 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
       Salário: "briefcase",
       Extra: "hand-coins",
     },
-  });
+  };
+  const cfg = normalizarConfig(cfgBruta);
 
-  return { cfg, receitas, despesas, fixas, parcelas, transferencias, eventos, fundos, veiculo };
+  return {
+    cfgBruta,
+    cfg,
+    receitas,
+    despesas,
+    fixas,
+    parcelas,
+    transferencias,
+    eventos,
+    fundos,
+    veiculo,
+  };
 }
 
 /** Põe os dados de exemplo nas stores, todas marcadas como carregadas (sem esqueletos). */
