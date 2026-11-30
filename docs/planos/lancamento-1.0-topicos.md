@@ -6,9 +6,7 @@ Feito a 28/11/2026 a partir de uma análise do `finapp-advisor` (comparando com 
 
 ## A. Sem isto não se envia ou é rejeitada
 
-| #   | Tópico                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Tamanho | De quem      |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------ |
-| A9  | Ficha, compilação 5 e capturas prontas; a versão 1.0 continua em preparação e nada foi enviado à revisão. **Falta, por esta ordem:** 1) push com OK do Gabriel, que põe no ar a política e o suporte com o nome Control Fin, e Claude confere que as duas páginas respondem; 2) Adicionar para revisão, com OK dele. O Copiloto da web não bloqueia: falha antes de chegar ao Gemini (erro 500 desde 28/11, conferido a 30/11 com um pedido sem dados) e o push não mexe nessa função. | Pequeno | Gabriel (OK) |
+Nada por fazer. O A9 ficou feito a 30/11/2026: o push 1 pôs no ar a política e o suporte com o nome Control Fin (CI verde, as duas páginas conferidas) e a versão 1.0 foi enviada para revisão pela chave da API às 14:36, com lançamento manual. A ficha pt-PT não tinha o link da política; ficou com o mesmo link da pt-BR.
 
 ## B. Antes de abrir a estranhos
 
@@ -41,10 +39,10 @@ Confirmação de e-mail; Entrar com Apple e com Google (têm de sair juntos); no
 
 Regra dos pushes: só há push quando alguma coisa tem de estar no ar (páginas, web) ou no fim de um lote fechado e verificado. Commits de correção e de documentação esperam pelo push seguinte. No máximo 2 pushes até à 1.0.1. O repositório da FinApp é público, por isso a CI dela não gasta os $5 por mês do GitHub (os gastos vêm dos repositórios privados).
 
-1. Claude: verificação completa local, sem simulador (a do /verify, mais o `npm ci` e o export iOS do `movel/`, como na CI). Depois, com OK do Gabriel, o push 1 (mais de 170 commits; também atualiza a web congelada). Confirmar que a CI passou e que as duas páginas estão no ar.
-2. Claude, com OK do Gabriel: Adicionar para revisão, pela chave da API.
+1. Feito a 30/11. Claude: verificação completa local, sem simulador (a do /verify, mais o `npm ci` e o export iOS do `movel/`, como na CI). Depois, com OK do Gabriel, o push 1 (mais de 170 commits; também atualiza a web congelada). Confirmar que a CI passou e que as duas páginas estão no ar.
+2. Feito a 30/11. Claude, com OK do Gabriel: Adicionar para revisão, pela chave da API.
 3. Durante a revisão, Claude: fazer o B1 e testar a escrita e a leitura com a conta de teste. Depois publicar as regras pela CLI do Firebase, voltando logo às anteriores se derem erro, e repetir a cópia da conta (B3). Sem push.
-4. Claude, com OK do Gabriel e depois da aprovação: Lançar.
+4. Claude, com OK do Gabriel e depois da aprovação: Lançar. Antes, decidir com ele se a app fica disponível nos Macs com chip Apple: por omissão fica, e ele quer cobrar o uso no Mac.
 5. Claude: lote da 1.0.1 em commits locais. O Gabriel decide o domínio e o e-mail de suporte e faz o teste no iPad, se não houver simulador. No fim vêm o push 2, a compilação nova e, com OK, a revisão.
 
 ## Plano da 1.1 (manual do Meu TVDE, decidido pelo advisor a 28/11/2026)
