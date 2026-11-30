@@ -37,13 +37,13 @@ Confirmação de e-mail; Entrar com Apple e com Google (têm de sair juntos); no
 
 ## Ordem recomendada (plano do advisor, 30/11/2026)
 
-Regra dos pushes: só há push quando alguma coisa tem de estar no ar (páginas, web) ou no fim de um lote fechado e verificado. Commits de correção e de documentação esperam pelo push seguinte. No máximo 2 pushes até à 1.0.1. O repositório da FinApp é público, por isso a CI dela não gasta os $5 por mês do GitHub (os gastos vêm dos repositórios privados).
+Regra dos pushes (advisor, 30/11/2026, depois de o Gabriel dizer que pode haver push à vontade enquanto o repositório for público, mas com controlo): push no fim de cada lote fechado, sem limite de número. Antes de cada push passa na máquina o mesmo que a CI corre (as 4 verificações, os testes e o export do `movel/`) e a procura de segredos nos commits novos, com o git sem alterações por guardar. Depois de cada push, confirmar que a CI ficou verde e que `privacidade.html` e `suporte.html` abrem em produção. Enquanto a Apple revê, não se envia nada que mexa em `public/privacidade.html`, `public/suporte.html`, `vercel.json`, `api/`, nas dependências ou na configuração do build (`package.json`, `vite.config`); se o deploy da Vercel falhar, volta-se logo ao deploy anterior. O repositório é público, por isso a CI da FinApp não gasta os $5 por mês do GitHub (os gastos vêm dos repositórios privados).
 
 1. Feito a 30/11. Claude: verificação completa local, sem simulador (a do /verify, mais o `npm ci` e o export iOS do `movel/`, como na CI). Depois, com OK do Gabriel, o push 1 (mais de 170 commits; também atualiza a web congelada). Confirmar que a CI passou e que as duas páginas estão no ar.
 2. Feito a 30/11. Claude, com OK do Gabriel: Adicionar para revisão, pela chave da API.
 3. Durante a revisão, Claude: só a parte do B1 que não toca no Firebase. Feita a 30/11: as regras novas estão no projeto, por publicar, e a conta do Gabriel, os backups, a conta de teste e a de revisão passam nelas. Depois da aprovação e antes de Lançar: publicar as regras pela CLI do Firebase, correr a bateria REST com a conta de teste e voltar logo às anteriores se algo falhar. O B1 não trava a 1.0 (decisão do advisor a 30/11). Repetir a cópia da conta (B3). Sem push. O passo a passo está em `docs/planos/b1-regras-banco.md`.
 4. Claude, com OK do Gabriel e depois da aprovação: Lançar. Antes, decidir com ele se a app fica disponível nos Macs com chip Apple: por omissão fica, e ele quer cobrar o uso no Mac.
-5. Claude: lote da 1.0.1 em commits locais. O Gabriel decide o domínio e o e-mail de suporte e faz o teste no iPad, se não houver simulador. No fim vêm o push 2, a compilação nova e, com OK, a revisão.
+5. Claude: lote da 1.0.1 em commits locais. O Gabriel decide o domínio e o e-mail de suporte e faz o teste no iPad, se não houver simulador. No fim vêm o push do lote, a compilação nova e, com OK, a revisão.
 
 ## Plano da 1.1 (manual do Meu TVDE, decidido pelo advisor a 28/11/2026)
 
