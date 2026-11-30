@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 30/11/2026 (Compilação 5 na Apple e capturas novas na ficha)
+
+- A compilação 5 (Control Fin) foi enviada à Apple com uma chave da conta de programador, sem precisar de entrar no Xcode. A Apple aceitou-a num minuto e ela passou a ser a compilação da versão 1.0, no lugar da 4.
+- As capturas da ficha da loja foram trocadas pelas 12 novas: 6 do Brasil e 6 de Portugal, com Cartão principal. As antigas continuam guardadas no computador.
+- Nada foi enviado à revisão. Ainda falta o OK do Gabriel para pôr a política nova no ar e para Adicionar para revisão.
+
 ## 30/11/2026 (Política de privacidade e suporte com o nome Control Fin)
 
 - Política de privacidade e página de suporte novas, com o nome Control Fin: dizem para que servem os dados, por quanto tempo ficam, quem é o responsável, que a Google os guarda por conta da app, e já não falam do TVDE. Prontas no projeto; só ficam no ar quando o Gabriel autorizar o envio para o GitHub.
