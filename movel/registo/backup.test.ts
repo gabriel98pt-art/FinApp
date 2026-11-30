@@ -258,7 +258,7 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-const ficheiroDoBackup = "file:///cache/backup/finapp-backup-2026-11-12.json";
+const ficheiroDoBackup = "file:///cache/backup/control-fin-backup-2026-11-12.json";
 
 describe("exportar e partilhar", () => {
   it("escreve o JSON de `exportarBackup` num ficheiro com a data de hoje, partilha-o e apaga a pasta", async () => {
@@ -280,7 +280,7 @@ describe("exportar e partilhar", () => {
     expect(Sharing.shareAsync).toHaveBeenCalledWith(ficheiroDoBackup, {
       mimeType: "application/json",
       UTI: "public.json",
-      dialogTitle: "Backup da FinApp",
+      dialogTitle: "Backup da Control Fin",
     });
     // Escreve, partilha e apaga a pasta no fim (sem sobras antes, não há nada a apagar à entrada).
     expect(mockFs.eventos).toEqual(["escrever", "partilhar", "apagar pasta"]);
@@ -292,10 +292,10 @@ describe("exportar e partilhar", () => {
 
   it("a sobra de uma partilha anterior interrompida apaga-se ANTES de escrever", async () => {
     mockFs.pastas.add("file:///cache/backup");
-    mockFs.ficheiros.set("file:///cache/backup/finapp-backup-2026-01-01.json", "{velho}");
+    mockFs.ficheiros.set("file:///cache/backup/control-fin-backup-2026-01-01.json", "{velho}");
     let sobrou = true;
     mockPartilha.ao = () => {
-      sobrou = mockFs.ficheiros.has("file:///cache/backup/finapp-backup-2026-01-01.json");
+      sobrou = mockFs.ficheiros.has("file:///cache/backup/control-fin-backup-2026-01-01.json");
     };
     await exportarEPartilhar(UID);
     expect(sobrou).toBe(false);
@@ -358,7 +358,7 @@ describe("exportar e partilhar", () => {
     const erro = jest.mocked(registrarErro).mock.calls[0][1];
     expect(erro.mensagem).toBe("Backup: exportar falhou (Error)");
     expect(JSON.stringify(jest.mocked(registrarErro).mock.calls)).not.toMatch(
-      /folha de partilha|Casa|finapp-backup/,
+      /folha de partilha|Casa|control-fin-backup/,
     );
   });
 
@@ -386,7 +386,7 @@ describe("exportar e partilhar", () => {
     await exportarEPartilhar(UID);
     expect(Sharing.shareAsync).toHaveBeenCalledTimes(1);
     expect(aviso).toHaveBeenCalled();
-    expect(JSON.stringify(aviso.mock.calls)).not.toMatch(/secreto|finapp-backup|Casa/);
+    expect(JSON.stringify(aviso.mock.calls)).not.toMatch(/secreto|control-fin-backup|Casa/);
     expect(mostrarToast).not.toHaveBeenCalled();
   });
 

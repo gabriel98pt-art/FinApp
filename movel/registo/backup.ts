@@ -131,14 +131,14 @@ export function apagarPastaDoBackup() {
   }
 }
 
-/** Escreve o backup em `cache/backup/finapp-backup-{hoje}.json` (a data é a local, não a de UTC da
+/** Escreve o backup em `cache/backup/control-fin-backup-{hoje}.json` (a data é a local, não a de UTC da
  *  web). Limpa antes a pasta inteira: sobras de uma partilha interrompida. Separado de `partilhar`
  *  para a prova poder ler o ficheiro sem abrir a folha de partilha. */
 export function escreverBackup(json: string): File {
   apagarPastaDoBackup();
   const pasta = pastaDoBackup();
   pasta.create({ intermediates: true, idempotent: true });
-  const ficheiro = new File(pasta, `finapp-backup-${hojeIso()}.json`);
+  const ficheiro = new File(pasta, `control-fin-backup-${hojeIso()}.json`);
   ficheiro.create({ overwrite: true });
   ficheiro.writeSync(json);
   return ficheiro;
@@ -151,7 +151,7 @@ export async function partilhar(ficheiro: File): Promise<boolean> {
   await Sharing.shareAsync(ficheiro.uri, {
     mimeType: "application/json",
     UTI: "public.json",
-    dialogTitle: "Backup da FinApp",
+    dialogTitle: "Backup da Control Fin",
   });
   return true;
 }

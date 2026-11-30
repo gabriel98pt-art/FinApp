@@ -60,7 +60,7 @@ export default function FolhaNotificacoes({
     >
       <View style={{ gap: espaco.medio, paddingBottom: espaco.margem }}>
         <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-          Escolha o que deve aparecer no sino, no topo do app.
+          Escolha o que deve aparecer no sino, no topo da app.
         </Texto>
         {ITENS.map(({ tipo, titulo }) => (
           <LinhaNotificacao key={tipo} tipo={tipo} titulo={titulo} />

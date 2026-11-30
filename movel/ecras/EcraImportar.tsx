@@ -786,8 +786,8 @@ export default function EcraImportar({
           <>
             <View style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}>
               <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-                Ficheiro CSV, TXT ou PDF do banco, com data, descrição e valor, ou os carregamentos
-                exportados da Meu TVDE.
+                Ficheiro CSV, TXT ou PDF do banco, com data, descrição e valor, ou um ficheiro de
+                carregamentos.
               </Texto>
               <Botao
                 variante="primario"

@@ -15,7 +15,7 @@ import { LIMITES_IMPORTACAO } from "@partilhado/utils/importacao/ficheiroImporta
 export const FORMATO_TVDE = "meu-tvde-carregamentos";
 export const PREFIXO_TVDE = "tvde_";
 export const MSG_FICHEIRO_TVDE_INVALIDO =
-  "Este ficheiro não é uma exportação de carregamentos da Meu TVDE que a app reconheça.";
+  "Este ficheiro não tem carregamentos num formato que a app reconheça.";
 export const MSG_TVDE_DEMAIS = `O ficheiro tem carregamentos demais (máximo ${LIMITES_IMPORTACAO.linhas}).`;
 
 export interface CarregamentoTvde {

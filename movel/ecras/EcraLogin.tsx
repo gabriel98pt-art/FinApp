@@ -170,7 +170,7 @@ export function EcraLogin() {
           accessibilityRole="header"
           style={{ color: tema.texto, fontSize: letra.pagina, fontWeight: peso.forte }}
         >
-          FinApp
+          Control Fin
         </Text>
         <Texto style={{ color: tema.textoSuave, fontSize: letra.titulo }}>{SUBTITULO[modo]}</Texto>
       </View>

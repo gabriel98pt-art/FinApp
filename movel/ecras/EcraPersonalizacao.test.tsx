@@ -253,7 +253,7 @@ describe("o ecrã", () => {
     const f = folha("Cor do botão flutuante");
     expect(
       f.getByText(
-        "O botão de registo rápido veste esta cor quando está na página. Nas outras fica na cor de destaque do app.",
+        "O botão de registo rápido veste esta cor quando está na página. Nas outras fica na cor de destaque da app.",
       ),
     ).toBeTruthy();
     for (const nome of ["Despesa", "Receita", "Veículo"]) {
@@ -374,7 +374,7 @@ describe("notificações: o estado dos interruptores", () => {
     await render(<EcraDefinicoes />);
     await fireEvent.press(screen.getByRole("button", { name: "Notificações" }));
     const f = folha("Notificações");
-    expect(f.getByText("Escolha o que deve aparecer no sino, no topo do app.")).toBeTruthy();
+    expect(f.getByText("Escolha o que deve aparecer no sino, no topo da app.")).toBeTruthy();
     for (const titulo of Object.values(TITULO_DA_NOTIFICACAO)) {
       expect(f.getByRole("switch", { name: titulo }).props.accessibilityState).toMatchObject({
         checked: true,
