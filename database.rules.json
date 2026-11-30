@@ -4,12 +4,129 @@
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren()",
         "fin_v5": {
+          ".validate": "newData.hasChildren()",
+          "cfg": {
+            ".validate": "newData.hasChildren()",
+            "foto": {
+              ".validate": "newData.isString() && newData.val().length <= 42000"
+            },
+            "$c2": {
+              ".validate": "!newData.isString() || newData.val().length <= 4000",
+              "$c3": {
+                ".validate": "!newData.isString() || newData.val().length <= 4000",
+                "$c4": {
+                  ".validate": "!newData.isString() || newData.val().length <= 4000",
+                  "$c5": {
+                    ".validate": "!newData.isString() || newData.val().length <= 4000",
+                    "$c6": {
+                      ".validate": "!newData.isString() || newData.val().length <= 4000",
+                      "$c7": {
+                        ".validate": "!newData.isString() || newData.val().length <= 4000",
+                        "$c8": {
+                          ".validate": "!newData.isString() || newData.val().length <= 4000",
+                          "$c9": {
+                            ".validate": "!newData.isString() || newData.val().length <= 4000",
+                            "$c10": {
+                              ".validate": "(!newData.isString() || newData.val().length <= 4000) && !newData.hasChildren()"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "iaUso": {
             "$dia": {
               ".validate": "newData.isNumber() && newData.val() >= 0"
             }
+          },
+          "$d1": {
+            ".validate": "$d1.matches(/^(receitas|despesasFixas|despesasCorrentes|parcelas|eventos|fundos|transferencias|veiculo|tvde)$/) && (!newData.isString() || newData.val().length <= 4000)",
+            "$d2": {
+              ".validate": "!newData.isString() || newData.val().length <= 4000",
+              "$d3": {
+                ".validate": "!newData.isString() || newData.val().length <= 4000",
+                "$d4": {
+                  ".validate": "!newData.isString() || newData.val().length <= 4000",
+                  "$d5": {
+                    ".validate": "!newData.isString() || newData.val().length <= 4000",
+                    "$d6": {
+                      ".validate": "!newData.isString() || newData.val().length <= 4000",
+                      "$d7": {
+                        ".validate": "!newData.isString() || newData.val().length <= 4000",
+                        "$d8": {
+                          ".validate": "!newData.isString() || newData.val().length <= 4000",
+                          "$d9": {
+                            ".validate": "!newData.isString() || newData.val().length <= 4000",
+                            "$d10": {
+                              ".validate": "(!newData.isString() || newData.val().length <= 4000) && !newData.hasChildren()"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
+        },
+        "erros_app": {
+          "$e1": {
+            ".validate": "!newData.isString() || newData.val().length <= 20000",
+            "$e2": {
+              ".validate": "!newData.isString() || newData.val().length <= 20000",
+              "$e3": {
+                ".validate": "(!newData.isString() || newData.val().length <= 20000) && !newData.hasChildren()"
+              }
+            }
+          }
+        },
+        "_seguranca": {
+          "snapshotAntesRestauracao": {
+            ".validate": "!newData.isString() || newData.val().length <= 42000",
+            "$s2": {
+              ".validate": "!newData.isString() || newData.val().length <= 42000",
+              "$s3": {
+                ".validate": "!newData.isString() || newData.val().length <= 42000",
+                "$s4": {
+                  ".validate": "!newData.isString() || newData.val().length <= 42000",
+                  "$s5": {
+                    ".validate": "!newData.isString() || newData.val().length <= 42000",
+                    "$s6": {
+                      ".validate": "!newData.isString() || newData.val().length <= 42000",
+                      "$s7": {
+                        ".validate": "!newData.isString() || newData.val().length <= 42000",
+                        "$s8": {
+                          ".validate": "!newData.isString() || newData.val().length <= 42000",
+                          "$s9": {
+                            ".validate": "!newData.isString() || newData.val().length <= 42000",
+                            "$s10": {
+                              ".validate": "!newData.isString() || newData.val().length <= 42000",
+                              "$s11": {
+                                ".validate": "!newData.isString() || newData.val().length <= 42000",
+                                "$s12": {
+                                  ".validate": "(!newData.isString() || newData.val().length <= 42000) && !newData.hasChildren()"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "$outro": {
+          ".validate": false
         }
       }
     }

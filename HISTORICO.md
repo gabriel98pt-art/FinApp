@@ -14,6 +14,7 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 - Push com as 175 mudanças guardadas no Mac. As verificações do GitHub passaram e a política de privacidade e a página de suporte ficaram no ar com o nome Control Fin.
 - A versão 1.0 (compilação 5) foi enviada para a revisão da Apple com a chave da conta de programador. A Apple recusou à primeira porque a ficha em português de Portugal não tinha o link da política de privacidade; ficou com o mesmo link da ficha brasileira e o envio passou.
 - O lançamento ficou manual: depois de aprovada, a app só sai da loja com o OK do Gabriel.
+- Preparadas as regras novas do banco de dados (B1): limites de tamanho para os textos e recusa de caminhos inventados. Ainda não estão em uso: sobem depois da aprovação da Apple e antes de lançar.
 
 ## 30/11/2026 (Compilação 5 na Apple e capturas novas na ficha)
 
