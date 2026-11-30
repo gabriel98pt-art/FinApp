@@ -9,6 +9,10 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 30/11/2026 (Política de privacidade e suporte com o nome Control Fin)
+
+- Política de privacidade e página de suporte novas, com o nome Control Fin: dizem para que servem os dados, por quanto tempo ficam, quem é o responsável, que a Google os guarda por conta da app, e já não falam do TVDE. Prontas no projeto; só ficam no ar quando o Gabriel autorizar o envio para o GitHub.
+
 ## 30/11/2026 (A versão da loja deixa de se atualizar pela internet)
 
 - A versão da App Store já não recebe atualizações pela internet (as que entravam sozinhas ao abrir a app). Assim não fala com os servidores da Expo, a empresa dessas atualizações: há menos uma linha nos dados de privacidade da loja e deixa de haver esse envio de dados para os Estados Unidos.
