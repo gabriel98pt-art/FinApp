@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 30/11/2026 (Nome novo na loja: Control Fin)
+
+- Na App Store a app passa a chamar-se Control Fin: Gestão Financeira (o máximo são 30 letras), igual para o Brasil e para Portugal. O nome Control Fin foi escolhido pelo Gabriel.
+- A descrição, o texto promocional e as palavras-chave foram atualizados com o nome novo. Já não prometem que só o utilizador lê os dados; dizem que os dados ficam protegidos na conta e não são vendidos nem partilhados.
+- A nota para o revisor da Apple explica agora porque é preciso conta, que a app não liga a bancos nem mexe em dinheiro, e pede para testar o apagar da conta com uma conta nova.
+- A conta de revisão passou a ter os mesmos dados das capturas, com o Veículo ligado e movimentos em dezembro.
+
 ## 30/11/2026 (Código da compilação 5: Control Fin)
 
 - A app passa a chamar-se Control Fin no ecrã do iPhone (a versão de testes, Control Fin Dev). Por dentro tudo fica igual: a conta, os dados, os links e a forma de compilar.

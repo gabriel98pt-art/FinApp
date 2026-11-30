@@ -4,7 +4,7 @@
 
 ## Identificação
 
-- **Nome (30 máx.):** **FinApp - Controle Financeiro** (reservado no App Store Connect a 28/11/2026; «FinApp» estava ocupado). No ecrã do iPhone a app continua a chamar-se FinApp. App criada para iOS (a plataforma macOS também ficou criada, sem uso). SKU `finapp-ios`.
+- **Nome (30 máx.):** **Control Fin: Gestão Financeira** (30 caracteres, igual em pt-BR e pt-PT; decidido a 30/11/2026: o Gabriel escolheu a marca Control Fin porque já existe na loja a «FinApp - Finanças Pessoais», de outro programador, desde 2021; o advisor encurtou a parte descritiva para caber nos 30). No ecrã do iPhone a app chama-se Control Fin (compilação 5). App criada para iOS (a plataforma macOS também ficou criada, sem uso). SKU `finapp-ios`.
 - **Subtítulo (30 máx.):** Despesas, cartões e faturas (28). O TVDE saiu da 1.0.
 - **Identificador (bundle id):** `com.gabriel98pt.finapp`, o mesmo da versão Capacitor (a nativa entra por cima dela).
 - **Categoria principal:** Finanças. Secundária: opcional (Produtividade).
@@ -24,17 +24,17 @@
 
 ## Texto promocional (170 máx.)
 
-Registe despesas em segundos, veja o que falta pagar nos cartões e planeie o mês. Os seus dados ficam só na sua conta.
+Registe despesas em segundos, veja o que falta pagar nos cartões e planeie o mês. Os seus dados ficam na sua conta, protegidos.
 
 ## Descrição
 
-A FinApp junta num só sítio as finanças do dia a dia.
+O Control Fin junta num só sítio as finanças do dia a dia.
 
 REGISTO EM SEGUNDOS
 Registe uma despesa ou uma receita em poucos toques, com valor, categoria, cartão e data. As compras a prestações e as despesas fixas ficam registadas mês a mês.
 
 CARTÕES E FATURAS
-Veja a fatura de cada cartão, o que já pagou e as parcelas que ainda faltam. Importe o extrato do banco e a FinApp avisa dos lançamentos repetidos.
+Veja a fatura de cada cartão, o que já pagou e as parcelas que ainda faltam. Importe o extrato do banco e o Control Fin avisa dos lançamentos repetidos.
 
 PLANEAMENTO
 Defina tetos por categoria, acompanhe o orçamento do mês, crie fundos para os seus objetivos e veja quanto pode pôr de lado.
@@ -45,14 +45,16 @@ Para onde vai o dinheiro, mês a mês: categorias, receitas e taxa de poupança.
 VEÍCULO
 Abastecimentos, despesas fixas e quilómetros do carro, para saber quanto custa o carro por mês.
 
-OS SEUS DADOS, SÓ SEUS
-Inicie sessão com e-mail e senha, e só a sua conta lê os seus dados. Funciona também sem rede: o que registar fica guardado no telemóvel e segue quando houver ligação. Modo discreto para esconder os valores. Exporte um backup quando quiser e apague a conta dentro da app.
+OS SEUS DADOS, PROTEGIDOS
+Inicie sessão com e-mail e senha: os seus dados ficam na sua conta, protegidos, e não são vendidos nem partilhados. Funciona também sem rede: o que registar fica guardado no telemóvel e segue quando houver ligação. Modo discreto para esconder os valores. Exporte um backup quando quiser e apague a conta dentro da app.
 
 Sem publicidade e sem rastreio.
 
 ## Palavras-chave (100 caracteres, separadas por vírgula, sem espaços)
 
-finanças,orçamento,despesas,cartão,fatura,parcelas,poupança,veículo,extrato,planeamento
+controlo,financeiro,finanças,orçamento,parcelas,poupança,veículo,extrato,planeamento,gastos
+
+(pt-BR: controle,financeiro,finanças,orçamento,parcelas,poupança,veículo,extrato,planejamento,gastos. Sem as palavras do subtítulo; «controle»/«controlo» porque «Control» não conta na pesquisa.)
 
 (92 caracteres, conferir ao colar.)
 
