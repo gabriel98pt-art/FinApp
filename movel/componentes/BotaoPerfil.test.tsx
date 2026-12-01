@@ -3,6 +3,7 @@ import { sair } from "@partilhado/services/authService";
 import { sairDoGoogle } from "../conta/entrarSocial";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
+import type { ConfigConta } from "@partilhado/types";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { confirmarAcao } from "./ConfirmarAcao";
@@ -36,10 +37,14 @@ jest.mock("../sessao/useCaixaDeSaida", () => ({
 jest.mock("expo-router", () => {
   const Stack = () => null;
   Stack.Screen = () => null;
-  return { Stack, Redirect: () => null, router: {} };
+  return { Stack, Redirect: () => null, router: {}, usePathname: () => "/" };
 });
 jest.mock("../componentes/FundoMesh", () => () => null);
-jest.mock("../sessao/syncEstado", () => ({ useContaPronta: () => true }));
+jest.mock("../sessao/syncEstado", () => ({
+  useContaPronta: () => true,
+  useSyncEstadoStore: (ler: (s: { ligado: boolean; ligacaoConfirmada: boolean }) => unknown) =>
+    ler({ ligado: true, ligacaoConfirmada: true }),
+}));
 jest.mock("../sessao/modoDemo", () => ({
   ...jest.requireActual("../sessao/modoDemo"),
   rotaDeArranque: () => null,
@@ -62,7 +67,11 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockPendentes.n = 0;
   useAuthStore.setState({ status: "autenticado", sessao: { uid: "A", email: "ana@exemplo.pt" } });
-  useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, nome: "Ana", foto: "" } });
+  // Conta lida e com o cadastro feito: o layout da conta mostra a pilha.
+  useCfgStore.setState({
+    cfg: { ...CONFIG_PADRAO, nome: "Ana", foto: "", cadastroConcluido: true } as ConfigConta,
+    carregado: true,
+  });
 });
 
 describe("perguntaDeSair", () => {

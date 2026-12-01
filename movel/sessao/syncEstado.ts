@@ -21,6 +21,8 @@ export function estadoSync(
 interface SyncEstadoState {
   /** Falso só depois de uns segundos sem ligação (ver `observarLigacao`). */
   ligado: boolean;
+  /** Verdadeiro só depois de o banco dizer que está ligado (o `ligado` começa otimista). */
+  ligacaoConfirmada: boolean;
   /** Uid cujos espelhos já foram verificados contra a marca da conta (ver `contaAtiva`). */
   contaPreparada: string | null;
   tentativa: number;
@@ -40,6 +42,7 @@ export function consumirReposicao(): (() => void) | null {
 
 export const useSyncEstadoStore = create<SyncEstadoState>((set) => ({
   ligado: true,
+  ligacaoConfirmada: false,
   contaPreparada: null,
   tentativa: 0,
   tentarNovamente: () => {

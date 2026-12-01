@@ -10,10 +10,14 @@ jest.mock("@partilhado/stores/toastStore", () => ({ mostrarToast: jest.fn() }));
 beforeEach(() => jest.clearAllMocks());
 
 describe("desligarVeiculoNaContaNova", () => {
-  it("desliga o Veículo da conta nova", async () => {
+  it("desliga o Veículo e marca a conta como nova no mesmo pedido", async () => {
     jest.mocked(atualizarConfig).mockResolvedValue();
     await desligarVeiculoNaContaNova("u1");
-    expect(atualizarConfig).toHaveBeenCalledWith("u1", { showVeiculo: false });
+    expect(atualizarConfig).toHaveBeenCalledTimes(1);
+    expect(atualizarConfig).toHaveBeenCalledWith("u1", {
+      showVeiculo: false,
+      cadastroConcluido: false,
+    });
     expect(mostrarToast).not.toHaveBeenCalled();
   });
 

@@ -16,6 +16,7 @@ import { useParcelasStore } from "@partilhado/stores/parcelasStore";
 import { useTvdeStore } from "@partilhado/stores/tvdeStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import { normalizarConfig } from "@partilhado/services/cfgService";
+import type { ConfigCadastro } from "../../registo/cadastroPerfil";
 import type {
   ConfigConta,
   ConfigContaBruta,
@@ -343,8 +344,12 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
     ],
   };
 
+  // O cadastro do perfil já feito (`registo/cadastroPerfil.ts`): sem a marca o layout da conta
+  // ficava à espera da rede, que o demo nunca observa, e mostrava o esqueleto para sempre.
+  const marcaDoCadastro: Pick<ConfigCadastro, "cadastroConcluido"> = { cadastroConcluido: true };
   // Passa pela mesma leitura da conta vinda do banco: as instituições saem dos campos antigos.
   const cfgBruta: ConfigContaBruta = {
+    ...marcaDoCadastro,
     contasCartoes: [CONTA, CARTAO],
     tipoCartao: { [CONTA]: "debit", [CARTAO]: "credit" },
     diaFechamentoFatura: { [CARTAO]: 20 },

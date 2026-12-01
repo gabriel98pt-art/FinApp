@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 01/12/2026 (Cadastro do perfil)
+
+- Na app nova, a primeira entrada mostra um cadastro curto em 4 passos: a moeda, as categorias de despesa, as contas e o cartão de crédito, e as fontes de receita. Aparece uma só vez.
+- A conta nova vem sem nada escolhido: é a pessoa que escolhe as categorias e as fontes. O TVDE já não aparece nas sugestões.
+- Quem já tinha conta também vê o cadastro uma vez, mas só pode acrescentar: o que já existe aparece marcado e não se apaga nada. Pode saltar quase todos os passos.
+- Nada fica guardado a meio: só ao tocar em Concluir, e só com rede. A web não mudou.
+
 ## 01/12/2026 (Entrar com a Apple e o Google)
 
 - Na app nova, o ecrã de entrada mudou: mostra o ícone da app e o nome Control Fin, e três formas de entrar: Continuar com a Apple (só no iPhone), Continuar com o Google e Continuar com e-mail. O e-mail abre no mesmo ecrã os campos de sempre, com Esqueci a senha, Criar conta e Voltar.

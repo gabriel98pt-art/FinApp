@@ -6,6 +6,9 @@ import { raio, type Tema } from "../tema";
 /** Reduzir movimento do sistema: sem escalas nem deslizes, só fades. */
 export const useReduzirMovimento = useReducedMotion;
 
+/** Opacidade de um controlo desativado: o `Botao` e as linhas bloqueadas do cadastro. */
+export const OPACIDADE_DESATIVADO = 0.5;
+
 /** `#rrggbb` com opacidade 0 a 1 (`color-mix(in srgb, cor N%, transparent)` do CSS).
  *  Qualquer outro formato (rgba, nome) volta igual, sem opacidade. */
 export function comOpacidade(cor: string, opacidade: number): string {

@@ -118,7 +118,10 @@ describe("entrarComApple", () => {
   it("uma conta nova corre o mesmo que o e-mail: o Veículo desligado", async () => {
     novaConta.mockReturnValue({ isNewUser: true } as never);
     expect(await entrarComApple()).toEqual({ ok: true });
-    expect(atualizarConfig).toHaveBeenCalledWith("u1", { showVeiculo: false });
+    expect(atualizarConfig).toHaveBeenCalledWith("u1", {
+      showVeiculo: false,
+      cadastroConcluido: false,
+    });
   });
 
   it("cancelar devolve cancelado, sem erro nem registo", async () => {
@@ -186,7 +189,10 @@ describe("entrarComGoogle", () => {
     google.mockResolvedValue(RESPOSTA_GOOGLE as never);
     novaConta.mockReturnValue({ isNewUser: true } as never);
     await entrarComGoogle();
-    expect(atualizarConfig).toHaveBeenCalledWith("u1", { showVeiculo: false });
+    expect(atualizarConfig).toHaveBeenCalledWith("u1", {
+      showVeiculo: false,
+      cadastroConcluido: false,
+    });
   });
 
   it("e-mail com conta de senha: a mesma frase, sem tocar em dados", async () => {

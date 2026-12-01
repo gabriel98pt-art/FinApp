@@ -61,7 +61,8 @@ const ROTULO_PRINCIPAL: Record<Exclude<Modo, "inicio">, string> = {
   recuperar: "Enviar link",
 };
 
-const LARGURA_MAXIMA = 420;
+/** A coluna do login; o cadastro do perfil usa a mesma. */
+export const LARGURA_MAXIMA = 420;
 
 const ICONE = { producao: iconeProducao, dev: iconeDev } as const;
 

@@ -44,9 +44,12 @@ export function useSessaoConta(): void {
     // Reinício manual: repõe já, antes de qualquer callback do banco, o que estava no ecrã.
     repor?.();
     useSyncEstadoStore.setState({ contaPreparada: uid });
-    const pararLigacao = observarLigacao((ligado) => useSyncEstadoStore.setState({ ligado }));
+    const pararLigacao = observarLigacao((ligado) =>
+      useSyncEstadoStore.setState({ ligado, ligacaoConfirmada: ligado }),
+    );
     return () => {
       pararLigacao();
+      useSyncEstadoStore.setState({ ligacaoConfirmada: false });
       pararReenvio();
       parar();
     };

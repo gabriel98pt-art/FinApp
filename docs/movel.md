@@ -797,6 +797,17 @@ Nona sub-fase da P9 e zona frágil (restaurar substitui a conta inteira). Em Def
 - **Nota:** quem tinha conta de senha com um Gmail nunca confirmado e entra pelo Google fica com o Google como método (o Firebase troca-o); o uid e os dados ficam.
 - **Testes:** `conta/entrarSocial.test.ts`, `conta/contaNova.test.ts`, `ecras/EcraLogin.test.tsx` (os modos e os botões, com os módulos nativos simulados em `jest.setup.js`), `registo/apagarConta.test.ts` e `ecras/FolhaApagarConta.test.tsx` (os dois caminhos), `app.config.test.ts`, `componentes/LogoGoogle.test.tsx`.
 
+## Cadastro do perfil (01/12/2026)
+
+Depois da entrada, uma vez, 4 passos num só ecrã (`app/(conta)/cadastro.tsx` com `ecras/EcraCadastro.tsx`), sem barra de abas nem gesto de voltar: moeda, categorias de despesa, conta e cartão de crédito (com o dia de fecho opcional) e fontes de receita. Os passos são estado em memória: fechar a app a meio recomeça no passo 1 e nada fica gravado. As sugestões são as listas de omissão sem nada do TVDE (`SUGESTOES_CATEGORIAS` e `SUGESTOES_FONTES`).
+
+- **Marca** `cfg.cadastroConcluido`, só com comparações estritas (`estadoDoCadastro` em `registo/cadastroPerfil.ts`): `false` é conta nova (gravada por `conta/contaNova.ts` no mesmo `atualizarConfig` que desliga o Veículo); `true` é feito; ausente ou outro valor é conta antiga. O tipo só existe na nativa (`ConfigCadastro`); a web não a lê.
+- **Redirecionamento** em `app/(conta)/_layout.tsx`: com a conta por ler mostra o esqueleto (o Importar de um ficheiro recebido e o `rotaDeArranque` esperam pela marca). Com a conta lida e sem erro, se a marca não for `true`, vai para `/cadastro` só com a ligação confirmada (`ligacaoConfirmada` em `sessao/syncEstado.ts`, até `ATRASO_SEM_LIGACAO_MS` no esqueleto). Sem rede ao abrir, entra na app e o cadastro fica para a próxima abertura com rede, porque o Concluir e o Saltar pedem rede. Se a marca passar a `true` noutro aparelho, sai do cadastro para `/`.
+- **Conta nova ou antiga** decide-se uma vez, quando o ecrã abre, e vai assim para o `concluirCadastro`: as pílulas não mudam debaixo do dedo.
+- **Limite conhecido (aceite):** se a marca `false` da conta nova nunca chegar a ser gravada (falha em `contaNova.ts`), a conta é tratada como antiga e vê as listas de omissão como já existentes.
+- **Conta nova**: tudo desligado, os passos 2 e 4 pedem pelo menos uma e só o passo 3 tem Saltar. **Conta antiga**: o que já tem aparece ligado e bloqueado (já existe), só se acrescenta e pode saltar do passo 2 em diante; o TVDE que já exista fica.
+- **Gravação**: no Concluir, rede primeiro (`semRede`), depois a conta lida nesse instante e um só `update` (`patchDoCadastro`, função pura com teste) com a moeda, as listas, as contas, `tipoCartao/{id}`, o par do dia de fecho (`diaFechamentoFatura/{id}` e o método) e `cadastroConcluido: true`. As contas seguem a forma de `adicionarCartao`: conta já migrada leva só os ramos novos, por migrar leva a árvore inteira com as que já tinha. Sem rede a frase aparece e as escolhas ficam.
+
 ## Gestos e movimento (P10)
 
 Código feito em 12/11/2026; **FEITA depois do iPhone** (a lista do que se sente está em `PENDENCIAS.md`, «P10: provar no iPhone»). As cinco decisões foram tomadas pelo advisor na ausência do Gabriel (pergunta 60 de `docs/planos/perguntas-ao-gabriel.md`).

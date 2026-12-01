@@ -190,7 +190,10 @@ describe("EcraLogin", () => {
     await preencherCriar("segredo123", "segredo123");
     await fireEvent.press(botaoCriar());
     await waitFor(() =>
-      expect(mockAtualizarConfig).toHaveBeenCalledWith("NOVO", { showVeiculo: false }),
+      expect(mockAtualizarConfig).toHaveBeenCalledWith("NOVO", {
+        showVeiculo: false,
+        cadastroConcluido: false,
+      }),
     );
     expect(mockCadastrar).toHaveBeenCalledWith("novo@b.pt", "segredo123");
     expect(mockCadastrar.mock.invocationCallOrder[0]).toBeLessThan(

@@ -65,6 +65,9 @@ export default function CampoTexto({
   | "onEndEditing"
   // Quando o nome para o leitor de ecrã tem de dizer mais do que o rótulo à vista (P9i).
   | "accessibilityLabel"
+  // O Enter que acrescenta um item e deixa o teclado aberto (o cadastro do perfil).
+  | "onSubmitEditing"
+  | "submitBehavior"
 >) {
   const tema = useTema();
   const alturaDoCampo = useAlturaDoCampo();

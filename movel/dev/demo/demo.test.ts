@@ -6,6 +6,7 @@ import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore, useReceitasStore } from "@partilhado/stores/lancamentosStore";
 import { useParcelasStore } from "@partilhado/stores/parcelasStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
+import { estadoDoCadastro } from "../../registo/cadastroPerfil";
 import { estadoDosEspelhos } from "../../sessao/espelhos";
 import { carregarDadosDemo, dadosDemo, entrarNoDemo } from "./demo";
 
@@ -34,6 +35,12 @@ describe("modo demo: dados de exemplo", () => {
     expect(useCfgStore.getState().cfg.instituicoes).toHaveLength(2);
     for (const escrita of [update, set, remove, push, gravarPatch, gravarValor])
       expect(escrita).not.toHaveBeenCalled();
+  });
+
+  it("vem com o cadastro feito: sem rede observada, o layout não fica no esqueleto", () => {
+    carregarDadosDemo(HOJE);
+    expect(estadoDoCadastro(useCfgStore.getState().cfg)).toBe("feito");
+    expect(dadosDemo(HOJE).cfgBruta).toMatchObject({ cadastroConcluido: true });
   });
 
   it("tem o que os ecrãs precisam: crédito com fatura, débito direto, tetos, metas e eventos", () => {

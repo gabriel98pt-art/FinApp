@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ActivityIndicator, View, type StyleProp, type ViewStyle } from "react-native";
 import { alvo, letra, raio, useTema, peso, espaco } from "../tema";
 import { useIdioma } from "../idioma/idioma";
-import { comOpacidade } from "./base";
+import { comOpacidade, OPACIDADE_DESATIVADO } from "./base";
 import Texto from "./Texto";
 import Toque from "./Toque";
 
@@ -111,7 +111,7 @@ export default function Botao(props: Props) {
           borderColor: tema.contornoBotao,
           alignItems: "center",
           justifyContent: "center",
-          opacity: desativado && !carregando ? 0.5 : carregando ? 0.8 : 1,
+          opacity: desativado && !carregando ? OPACIDADE_DESATIVADO : carregando ? 0.8 : 1,
         },
         style,
       ]}

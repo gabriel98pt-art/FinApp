@@ -1,15 +1,17 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Animated, { FadeIn } from "react-native-reanimated";
-import { Redirect, router, Stack } from "expo-router";
+import { Redirect, router, Stack, usePathname } from "expo-router";
 import { useAuthStore } from "@partilhado/stores/authStore";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
 import FundoMesh from "../../componentes/FundoMesh";
 import { FolhasDaConta } from "../../componentes/BotaoPerfil";
 import EsqueletoArranque from "../../componentes/EsqueletoArranque";
 import TopoApp from "../../componentes/TopoApp";
 import { useFicheiroRecebidoStore } from "../../navegacao/ficheiroRecebido";
 import { irPara } from "../../navegacao/irPara";
+import { estadoDoCadastro } from "../../registo/cadastroPerfil";
 import { rotaDeArranque } from "../../sessao/modoDemo";
-import { useContaPronta } from "../../sessao/syncEstado";
+import { useContaPronta, useSyncEstadoStore } from "../../sessao/syncEstado";
 import { duracao, useTema } from "../../tema";
 
 // Abertura a frio por link direto para /definicoes ou /caixa: a pilha começa nas abas e o ecrã
@@ -39,15 +41,36 @@ export default function LayoutConta() {
   const status = useAuthStore((s) => s.status);
   const pronta = useContaPronta();
   const dentro = pronta && status !== "deslogado";
+  // O cadastro do perfil (ver `registo/cadastroPerfil.ts`). Só se decide com a conta lida: antes
+  // disso a marca não se conhece e uma conta já feita veria o cadastro outra vez.
+  const contaLida = useCfgStore((s) => s.carregado || s.erro);
+  const estado = useCfgStore((s) => (s.carregado && !s.erro ? estadoDoCadastro(s.cfg) : null));
+  const ligado = useSyncEstadoStore((s) => s.ligado);
+  const ligacaoConfirmada = useSyncEstadoStore((s) => s.ligacaoConfirmada);
+  const noCadastro = usePathname() === "/cadastro";
+  const porFazer = estado === "novo" || estado === "antigo";
+  // Sem rede ao abrir, o cadastro fica para a próxima abertura com rede: o Concluir e o Saltar
+  // pedem rede e a pessoa ficava presa nele. Decidido uma vez por abertura (não volta a meio).
+  const [adiado, setAdiado] = useState(false);
+  if (porFazer && !ligado && !noCadastro && !adiado) setAdiado(true);
+  const cadastro = porFazer && !adiado;
+  // Ainda sem saber se há rede (até `ATRASO_SEM_LIGACAO_MS`): espera em vez de decidir.
+  const esperar = dentro && (!contaLida || (cadastro && !ligacaoConfirmada && !noCadastro));
   // Modo demo com `-finappRota` (ver `sessao/modoDemo.ts`): abre esse ecrã quando a conta aparece.
   // Um ficheiro recebido antes do login (ver `navegacao/ficheiroRecebido.ts`) abre o Importar.
+  // Ambos esperam pela marca e pelo fim do cadastro.
+  const livre = dentro && contaLida && !cadastro && !noCadastro;
   useEffect(() => {
-    if (!dentro) return;
+    if (!livre) return;
     const rota = useFicheiroRecebidoStore.getState().ficheiro ? "importar" : rotaDeArranque();
     if (rota) irPara(rota);
-  }, [dentro]);
+  }, [livre]);
   if (!pronta) return <EsqueletoArranque />;
   if (status === "deslogado") return <Redirect href="/login" />;
+  if (esperar) return <EsqueletoArranque />;
+  if (cadastro && !noCadastro) return <Redirect href="/cadastro" />;
+  // Feito noutro aparelho enquanto este estava no cadastro: sai para o Início.
+  if (noCadastro && estado === "feito") return <Redirect href="/" />;
   return (
     // Passa do esqueleto ao conteúdo com um desvanecer curto.
     <Animated.View style={{ flex: 1 }} entering={FadeIn.duration(duracao.rapido)}>
@@ -63,6 +86,8 @@ export default function LayoutConta() {
           name="(abas)"
           options={{ contentStyle: { backgroundColor: "transparent" } }}
         />
+        {/* Sem gesto de voltar: o cadastro só sai pelo Concluir. */}
+        <Stack.Screen name="cadastro" options={{ gestureEnabled: false }} />
         <Stack.Screen
           name="definicoes"
           options={{
