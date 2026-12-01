@@ -243,8 +243,10 @@ describe("montarApagarFatia", () => {
     });
   });
 
-  it("sem a original, mesmo com meses pagos: o lançamento passa a despesa normal no cartão", () => {
-    // A fatia pagou-se com um «Pagar tudo»: o lançamento dela solta-se também.
+  it("sem a original e com meses pagos: o lançamento solta-se SEM voltar ao cartão", () => {
+    // A Impress e a fatia acabaram e apagam-se as duas: devolver o AB Gold ao lançamento de
+    // setembro contava-o a dobrar e reabria a fatura de outubro, já paga. A fatia pagou-se com um
+    // «Pagar tudo»: o lançamento dela solta-se também.
     const quit: DespesaCorrente = {
       ...impressEspelhoSetembro,
       id: "quit",
@@ -252,7 +254,25 @@ describe("montarApagarFatia", () => {
       parcelaMes: "quit",
     };
     const semOriginal = { parcelas: [paga], despesas: [impressEspelhoSetembro, quit] };
-    expect(montarApagarFatia(paga, semOriginal, "2026-11", "2026-11-02")).toEqual({
+    const r = montarApagarFatia(paga, semOriginal, "2026-11", "2026-11-02");
+    expect(r).toEqual({
+      efeito: "soltaSemCartao",
+      patch: {
+        "parcelas/impress-set": null,
+        "despesasCorrentes/esp-impress-09/origem": null,
+        "despesasCorrentes/esp-impress-09/parcelaId": null,
+        "despesasCorrentes/esp-impress-09/parcelaMes": null,
+        "despesasCorrentes/quit/origem": null,
+        "despesasCorrentes/quit/parcelaId": null,
+        "despesasCorrentes/quit/parcelaMes": null,
+      },
+    });
+    expect(r?.patch).not.toHaveProperty("despesasCorrentes/esp-impress-09/contaCartao");
+  });
+
+  it("sem a original e sem meses pagos: o lançamento volta ao cartão como despesa normal", () => {
+    const semOriginal = { parcelas: [impressFatia], despesas: [impressEspelhoSetembro] };
+    expect(montarApagarFatia(impressFatia, semOriginal, "2026-09", "2026-09-20")).toEqual({
       efeito: "solta",
       patch: {
         "parcelas/impress-set": null,
@@ -260,9 +280,6 @@ describe("montarApagarFatia", () => {
         "despesasCorrentes/esp-impress-09/origem": null,
         "despesasCorrentes/esp-impress-09/parcelaId": null,
         "despesasCorrentes/esp-impress-09/parcelaMes": null,
-        "despesasCorrentes/quit/origem": null,
-        "despesasCorrentes/quit/parcelaId": null,
-        "despesasCorrentes/quit/parcelaMes": null,
       },
     });
   });

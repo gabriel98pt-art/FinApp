@@ -923,6 +923,32 @@ describe("SecaoParcelas: pagar com outro cartão e dividir no cartão (só a nat
     );
   });
 
+  it("sem a original e com um mês da fatia pago, o lançamento solta-se sem cartão", async () => {
+    useParcelasStore.setState(
+      lista(
+        parcelasDivisaoEscrita
+          .filter((p) => p.id !== "pM")
+          .map((p) => (p.id === "pN" ? { ...p, pagoPorMes: { "2026-07": true } } : p)),
+      ),
+    );
+    useDespesasStore.setState(lista(despesasDivisaoEscrita));
+    await render(<SecaoParcelas />);
+    await fireEvent.press(linhaDe("Monitor parcela junho"));
+    await tocarNo("pN", "Apagar");
+    await waitFor(() => expect(mockPacotes).toHaveLength(1));
+    expect(mockConfirmar.mock.calls[0][0]).toContain(
+      "o pagamento de junho 2026 fica como despesa normal, sem cartão",
+    );
+    expect(canonico(mockPacotes[0])).toBe(
+      canonico({
+        "despesasCorrentes/dM6/origem": null,
+        "despesasCorrentes/dM6/parcelaId": null,
+        "despesasCorrentes/dM6/parcelaMes": null,
+        "parcelas/pN": null,
+      }),
+    );
+  });
+
   it("dividir não aparece num mês pago por uma conta à ordem", async () => {
     useParcelasStore.setState(lista(parcelasDivisaoEscrita));
     useDespesasStore.setState(

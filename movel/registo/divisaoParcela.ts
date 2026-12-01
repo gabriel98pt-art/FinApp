@@ -198,8 +198,14 @@ const algumMesPago = (fatia: Parcela, mesRef: YearMonth, hoje: IsoDate) =>
  *  dividiu (é onde o mês foi pago). Se a original já não existe, o lançamento solta-se também dela
  *  e passa a despesa normal nesse cartão, que conta uma vez (ligado a uma parcela que não existe,
  *  saía dos gastos e de todas as faturas). Os lançamentos da própria fatia (um «Pagar tudo») soltam-
- *  se como em `excluirParcela`. */
-function pacoteSemFatia(fatia: Parcela, conta: ContaDaFatia): Record<string, unknown> {
+ *  se como em `excluirParcela`. `devolverCartao` falso (fatia com meses pagos): o lançamento solta-se
+ *  sem cartão, porque esses meses já entraram nas faturas e devolvê-lo contava setembro a dobrar e
+ *  reabria uma fatura paga. */
+function pacoteSemFatia(
+  fatia: Parcela,
+  conta: ContaDaFatia,
+  devolverCartao = true,
+): Record<string, unknown> {
   const patch: Record<string, unknown> = { [`parcelas/${fatia.id}`]: null };
   const soltar = (id: Id) => {
     patch[`despesasCorrentes/${id}/origem`] = null;
@@ -215,7 +221,7 @@ function pacoteSemFatia(fatia: Parcela, conta: ContaDaFatia): Record<string, unk
       d.parcelaMes === fatia.divisaoDeMes &&
       !d.fatPagId
     ) {
-      patch[`despesasCorrentes/${d.id}/contaCartao`] = fatia.cartao ?? null;
+      if (devolverCartao) patch[`despesasCorrentes/${d.id}/contaCartao`] = fatia.cartao ?? null;
       if (!originalExiste) soltar(d.id);
     }
   }
@@ -247,7 +253,10 @@ export const podeDesfazerDivisao = (
 
 /** O que acontece ao apagar uma parcela que é fatia:
  *  - `desfaz`: sem meses pagos, é o mesmo que «Desfazer divisão» (o cartão volta ao lançamento);
- *  - `solta`: a original já não existe, o lançamento volta ao cartão como despesa normal;
+ *  - `solta`: a original já não existe e a fatia não tem meses pagos: o lançamento volta ao cartão
+ *    como despesa normal;
+ *  - `soltaSemCartao`: a original já não existe e a fatia tem meses pagos: o lançamento fica despesa
+ *    normal sem cartão (o cartão já cobrou as fatias pagas);
  *  - `volta`: há meses pagos e a original existe: apaga-se como qualquer parcela
  *    (`excluirParcela`) e o mês da original volta a contar nos gastos.
  *  `patch` é o pacote a gravar nos dois primeiros casos; `null` no último. `null` se não é fatia. */
@@ -257,14 +266,17 @@ export function montarApagarFatia(
   mesRef: YearMonth,
   hoje: IsoDate,
 ):
-  | { efeito: "desfaz" | "solta"; patch: Record<string, unknown> }
+  | { efeito: "desfaz" | "solta" | "soltaSemCartao"; patch: Record<string, unknown> }
   | { efeito: "volta"; patch: null }
   | null {
   if (!ehFatia(fatia)) return null;
+  const pagos = algumMesPago(fatia, mesRef, hoje);
   if (!conta.parcelas.some((p) => p.id === fatia.divisaoDeParcela)) {
-    return { efeito: "solta", patch: pacoteSemFatia(fatia, conta) };
+    return pagos
+      ? { efeito: "soltaSemCartao", patch: pacoteSemFatia(fatia, conta, false) }
+      : { efeito: "solta", patch: pacoteSemFatia(fatia, conta) };
   }
-  if (!algumMesPago(fatia, mesRef, hoje)) {
+  if (!pagos) {
     return { efeito: "desfaz", patch: pacoteSemFatia(fatia, conta) };
   }
   return { efeito: "volta", patch: null };

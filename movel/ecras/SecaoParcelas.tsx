@@ -424,7 +424,9 @@ export default function SecaoParcelas() {
               ? `\nO pagamento de ${mesDaFatia} volta ao ${cartaoDaFatia}, como antes da divisão.`
               : fatia?.efeito === "solta"
                 ? `\nA parcela original já não existe: o pagamento de ${mesDaFatia} volta ao ${cartaoDaFatia} como despesa normal.`
-                : "";
+                : fatia?.efeito === "soltaSemCartao"
+                  ? `\nA parcela original já não existe: o pagamento de ${mesDaFatia} fica como despesa normal, sem cartão, porque o cartão já cobrou os meses pagos desta parcela.`
+                  : "";
         const sim = await confirmarAcao(
           fraseComDado(
             `Apagar a parcela {}?\nOs meses já pagos continuam no histórico de despesas.${efeito}`,
