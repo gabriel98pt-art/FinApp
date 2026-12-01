@@ -9,6 +9,43 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 01/12/2026 (Folha para escolher o tema)
+
+- Em Definições, a linha Tema mostra agora o nome do tema atual e abre uma folha com os 6 temas, um por linha.
+- Cada linha tem uma miniatura da app nesse tema (fundo, um cartão, um botão na cor do tema e um número verde), no modo que está em uso, claro ou escuro. Toca-se no tema e ele aplica-se logo; a folha fica aberta, por isso vê-se a app por trás a mudar. O tema escolhido tem um visto.
+- O telemóvel dá uma pequena vibração ao mudar de tema. O tema continua guardado só no aparelho, e as Cores do aplicativo continuam só no Terracota.
+- Testes novos: a folha mostra os 6 temas, o atual leva o visto, tocar muda o tema e deixa a folha aberta.
+
+---
+
+## 01/12/2026 (Temas: Papel e tinta neutro, e dois temas novos, Petróleo e Ameixa)
+
+- O Papel e tinta ficou neutro a sério: no claro um marfim-cinza, no escuro um carvão, sem tom de cor. É liso, sem manchas no fundo, com contornos finos e cartões sem sombra. A cor fica só nos números e gráficos.
+- Dois temas novos, cada um em claro e escuro: Ameixa (violeta calmo, lavanda de dia e ameixa funda à noite) e Petróleo (azul-esverdeado, calmo). Já se escolhem em Definições, na linha Tema, como os outros.
+- Na Ameixa, a cor das despesas fixas no calendário passa a azul, para não se confundir com o violeta do tema.
+- Cada tema tem agora as suas próprias cores de base, sem partilhar nada com os outros (só o Anel laranja usa a base do ícone). Os testes garantem que os 6 temas, claro e escuro, passam todos os pares de legibilidade. O mais apertado no Papel e tinta é o roxo sobre o cartão no escuro (4,66 para um mínimo de 4,5); o botão de apagar do claro ficou mais escuro para folgar.
+- Revisão no mesmo dia: os temas ainda se pareciam demais (os fundos andavam a menos de 2 pontos de distância). Subiu-se a cor do fundo e dos cartões do Noite azul, do Petróleo e da Ameixa, e o Papel e tinta ficou um cinzento mais marcado (claro mais escuro, escuro mais claro). Agora os fundos de dois temas quaisquer distam pelo menos 6 no claro e 5 no escuro, e um teste novo falha se algum se aproximar de outro. Só o par Anel laranja e Terracota fica mais perto (2 no claro), porque os fundos deles não se mexem.
+- A folha de escolha do tema, com pré-visualização, vem no próximo lote.
+
+---
+
+## 01/12/2026 (Temas: Noite azul e Anel laranja mais diferentes)
+
+- O Gabriel notou que os temas novos quase não mudavam. O Noite azul passa a ter fundo e manchas azuis a sério: no claro um azul de céu de manhã, no escuro um azul-marinho profundo, com cartões e botão no azul. Deixou de partilhar as cores de base com os outros temas.
+- No Anel laranja, as manchas de cor do fundo (laranja, azul e verde muito leves) quase não se viam no claro. Ficaram mais fortes, e também no escuro. O fundo e os cartões não mudaram.
+- Testes novos garantem que os fundos de temas diferentes nunca são iguais, que há sempre uma mancha visível, que o cartão se separa do fundo, e que verde, vermelho e o acento ficam bem afastados em cor. Todos os pares de legibilidade continuam a passar nos 4 temas, claro e escuro. Papel e tinta, Petróleo e Ameixa vêm nos próximos lotes.
+
+---
+
+## 01/12/2026 (Janela do Copiloto redesenhada na app nova)
+
+- A janela do Copiloto estava solta e desalinhada. Agora o campo da pergunta fica no topo, a toda a largura, com o botão de enviar (seta para cima) dentro dele, à direita. Por baixo, uma nota curta: «As contas são feitas aqui, no telemóvel.».
+- Sem conversa, aparecem as 5 sugestões, em linhas bem espaçadas, num cartão com o título «Sugestões».
+- Com conversa, a pergunta mais recente fica logo por baixo da nota: a pergunta em letra um pouco mais forte e a resposta num cartão. O botão «Separar» ficou mais visível. As sugestões descem para o fim, com o título «Outras perguntas».
+- As contas e as respostas não mudaram, e nada sai do telemóvel. Espaçamentos e cores seguem o resto da app.
+
+---
+
 ## 01/12/2026 (Ecrã «Minha conta» na app nova)
 
 - A conta passou a ter o seu próprio ecrã, que se abre ao tocar no cartão da conta no topo das Definições. Já não é uma folha.

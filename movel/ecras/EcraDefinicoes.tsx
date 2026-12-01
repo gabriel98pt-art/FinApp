@@ -33,7 +33,7 @@ import {
 } from "../registo/registarDefinicoes";
 import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
 import { espaco, icones, letra, peso, useTema } from "../tema";
-import { OPCOES_TEMA_CORES, useTemaEscolhidoStore, type NomeTema } from "../temaEscolhido";
+import { OPCOES_TEMA_CORES, useTemaEscolhidoStore } from "../temaEscolhido";
 import FolhaBackup from "./definicoes/FolhaBackup";
 import FolhaCorBotao from "./definicoes/FolhaCorBotao";
 import FolhaCategorias from "./definicoes/FolhaCategorias";
@@ -41,6 +41,7 @@ import FolhaContasCartoes from "./definicoes/FolhaContasCartoes";
 import FolhaCoresApp from "./definicoes/FolhaCoresApp";
 import FolhaKpiDestaque from "./definicoes/FolhaKpiDestaque";
 import FolhaNotificacoes from "./definicoes/FolhaNotificacoes";
+import FolhaTema from "./definicoes/FolhaTema";
 import FolhaVeiculo from "./definicoes/FolhaVeiculo";
 import SecaoDefinicoes from "./definicoes/SecaoDefinicoes";
 import { useAlteracao } from "./definicoes/useAlteracao";
@@ -84,10 +85,10 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
   const definirTema = useThemeStore((s) => s.definirTema);
   // O tema de cores também é só do aparelho. As cores do aplicativo só valem no Terracota.
   const temaCores = useTemaEscolhidoStore((s) => s.tema);
-  const definirTemaCores = useTemaEscolhidoStore((s) => s.definirTema);
   // O idioma é só do aparelho (MMKV): nada vai para a conta.
   const { preferencia: idioma, definir: definirIdioma } = useIdioma();
   const [veiculoAberto, setVeiculoAberto] = useState(false);
+  const [temaAberto, setTemaAberto] = useState(false);
   const [coresAberto, setCoresAberto] = useState(false);
   const [corBotaoAberto, setCorBotaoAberto] = useState(false);
   const [destaqueAberto, setDestaqueAberto] = useState(false);
@@ -240,16 +241,8 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
         <SecaoDefinicoes titulo="Aparência">
           <LinhaDefinicao
             titulo="Tema"
-            controlo={
-              <Seletor
-                variante="inline"
-                rotulo="Tema"
-                valor={temaCores}
-                opcoes={OPCOES_TEMA_CORES.map((t) => t.valor)}
-                rotuloOpcao={(v) => OPCOES_TEMA_CORES.find((t) => t.valor === v)?.rotulo ?? v}
-                aoMudar={(v) => definirTemaCores(v as NomeTema)}
-              />
-            }
+            valor={OPCOES_TEMA_CORES.find((o) => o.valor === temaCores)?.rotulo}
+            aoTocar={() => setTemaAberto(true)}
           />
           <LinhaDefinicao
             titulo="Claro ou escuro"
@@ -318,6 +311,7 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
       />
       <FolhaBackup aberta={backupAberto} aoFechar={() => setBackupAberto(false)} />
       <FolhaVeiculo aberta={veiculoAberto} aoFechar={() => setVeiculoAberto(false)} />
+      <FolhaTema aberta={temaAberto} aoFechar={() => setTemaAberto(false)} />
       <FolhaCoresApp aberta={coresAberto} aoFechar={() => setCoresAberto(false)} />
       <FolhaCorBotao aberta={corBotaoAberto} aoFechar={() => setCorBotaoAberto(false)} />
       <FolhaKpiDestaque aberta={destaqueAberto} aoFechar={() => setDestaqueAberto(false)} />

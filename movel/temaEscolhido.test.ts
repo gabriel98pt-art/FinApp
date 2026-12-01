@@ -14,12 +14,14 @@ describe("tema escolhido", () => {
     expect(useTemaEscolhidoStore.getState().tema).toBe("anel-laranja");
   });
 
-  it("oferece os 4 temas, com nome", () => {
+  it("oferece os 6 temas, com nome", () => {
     expect(OPCOES_TEMA_CORES.map((o) => o.rotulo)).toEqual([
       "Anel laranja",
       "Terracota",
       "Noite azul",
       "Papel e tinta",
+      "Petróleo",
+      "Ameixa",
     ]);
   });
 
@@ -41,5 +43,7 @@ describe("tema escolhido", () => {
     expect(merge({ tema: "roxo-neon" }, atual).tema).toBe("anel-laranja");
     expect(merge(undefined, atual).tema).toBe("anel-laranja");
     expect(merge({ tema: "papel-e-tinta" }, atual).tema).toBe("papel-e-tinta");
+    expect(merge({ tema: "petroleo" }, atual).tema).toBe("petroleo");
+    expect(merge({ tema: "ameixa" }, atual).tema).toBe("ameixa");
   });
 });

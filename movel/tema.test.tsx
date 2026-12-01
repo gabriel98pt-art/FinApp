@@ -299,7 +299,7 @@ describe("useTemaNoSistema", () => {
   });
 });
 
-describe("os 4 temas", () => {
+describe("os 6 temas", () => {
   afterEach(async () => {
     await act(async () => {
       useThemeStore.setState({ theme: "system" });
@@ -370,6 +370,27 @@ describe("os 4 temas", () => {
       expect(TEMAS[nome].escuro.botao).toBe(TEMAS[nome].escuro.destaque);
     }
     expect(TEMAS["anel-laranja"].claro.sobreBotao).toBe("#0a1622");
+  });
+
+  it("Petróleo e Ameixa existem em claro e escuro e escolhem-se pela loja; só a Ameixa tem o roxo azul", async () => {
+    useThemeStore.setState({ theme: "light" });
+    for (const nome of ["petroleo", "ameixa"] as const) {
+      await act(async () => useTemaEscolhidoStore.setState({ tema: nome }));
+      const { result } = await renderHook(() => useTema());
+      expect(result.current).toBe(TEMAS[nome].claro);
+      expect(temaBase("dark", nome)).toBe(TEMAS[nome].escuro);
+    }
+    expect(TEMAS.ameixa.claro.roxo).toBe("#1c5fc0");
+    expect(TEMAS.ameixa.escuro.roxo).toBe("#60a6fc");
+    expect(TEMAS.petroleo.claro.roxo).toBe(claro.roxo);
+  });
+
+  it("o botão primário dos 3 temas novos é o próprio destaque; o Papel e tinta escuro é carvão claro (#292a2b)", () => {
+    for (const nome of ["petroleo", "ameixa", "papel-e-tinta"] as const) {
+      expect(TEMAS[nome].claro.botao).toBe(TEMAS[nome].claro.destaque);
+      expect(TEMAS[nome].escuro.botao).toBe(TEMAS[nome].escuro.destaque);
+    }
+    expect(TEMAS["papel-e-tinta"].escuro.fundo).toBe("#292a2b");
   });
 
   it("o Papel e tinta não tem manchas nem sombra nos cartões, mas a barra mantém o vidro", () => {

@@ -5,14 +5,17 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { persistenciaAdiada } from "./substitutos/persistenciaAdiada.native";
 
-export type NomeTema = "anel-laranja" | "terracota" | "noite-azul" | "papel-e-tinta";
+export type NomeTema =
+  "anel-laranja" | "terracota" | "noite-azul" | "papel-e-tinta" | "petroleo" | "ameixa";
 
-/** Os 4 temas de Definições, pela ordem em que aparecem. */
+/** Os 6 temas de Definições, pela ordem em que aparecem. */
 export const OPCOES_TEMA_CORES: ReadonlyArray<{ valor: NomeTema; rotulo: string }> = [
   { valor: "anel-laranja", rotulo: "Anel laranja" },
   { valor: "terracota", rotulo: "Terracota" },
   { valor: "noite-azul", rotulo: "Noite azul" },
   { valor: "papel-e-tinta", rotulo: "Papel e tinta" },
+  { valor: "petroleo", rotulo: "Petróleo" },
+  { valor: "ameixa", rotulo: "Ameixa" },
 ];
 
 /** O tema do ícone. */

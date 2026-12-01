@@ -48,7 +48,7 @@ export const MANIFESTO_DE_PRIVACIDADE = {
   ],
 };
 
-// Ecrã de arranque: um só para os 4 temas (o sistema mostra-o antes de a app saber qual está
+// Ecrã de arranque: um só para os 6 temas (o sistema mostra-o antes de a app saber qual está
 // escolhido), com os fundos do tema de omissão, o Anel laranja (`TEMAS["anel-laranja"]` de `tema.ts`,
 // que não se pode importar aqui por puxar o React Native; o teste garante que coincidem).
 // No claro vai o ícone completo (com o quadrado escuro): a folha branca do `splash-icon.png` sumia

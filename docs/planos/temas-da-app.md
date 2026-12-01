@@ -1,18 +1,18 @@
 # Temas da app
 
-> **Fonte certa dos contrastes: o teste `movel/temasContraste.test.ts`.** Mede os 4 temas, em claro e em escuro, sobre o fundo liso e sobre o centro de cada mancha, e fica com o pior caso. Algumas linhas das tabelas abaixo têm números de antes dos ajustes de 01/12/2026 (ver «Ajustes depois da medição sobre as manchas»).
+> **Fonte certa dos contrastes: o teste `movel/temasContraste.test.ts`.** Mede os 6 temas, em claro e em escuro, sobre o fundo liso e sobre o centro de cada mancha, e fica com o pior caso. Algumas linhas das tabelas abaixo têm números de antes dos ajustes de 01/12/2026 (ver «Ajustes depois da medição sobre as manchas»).
 
-Especificação dos 4 temas da app nativa (`movel/`), decidida a 01/12/2026 pelo Gabriel e pelo advisor. É o ponto 1 de [remodelacao-depois-da-1.0.md](remodelacao-depois-da-1.0.md). Está no código desde 01/12/2026 (ver [movel.md](../movel.md), secção Os 4 temas).
+Especificação dos temas da app nativa (4 em 01/12/2026 de manhã, 6 depois da remodelação: ver `remodelacao-definicoes-temas-copiloto.md`) (`movel/`), decidida a 01/12/2026 pelo Gabriel e pelo advisor. É o ponto 1 de [remodelacao-depois-da-1.0.md](remodelacao-depois-da-1.0.md). Está no código desde 01/12/2026 (ver [movel.md](../movel.md), secção Os 4 temas).
 
 ## Decisões
 
-- **4 temas:** Terracota, Noite azul, Anel laranja e Papel e tinta. Cada um tem claro e escuro.
+- **6 temas:** Terracota, Noite azul, Anel laranja, Papel e tinta, Petróleo e Ameixa (os dois últimos nascem na remodelação, lote B4). Cada um tem claro e escuro.
 - **Por omissão:** Anel laranja (o tema do ícone).
-- **Claro e escuro:** em Definições › Aparência, a linha que era Tema (Sistema, Escuro, Claro) passa a chamar-se Aparência. A linha nova chama-se Tema e mostra os 4 nomes; as duas escolhas são independentes.
+- **Claro e escuro:** em Definições › Aparência, a linha que era Tema (Sistema, Escuro, Claro) passa a chamar-se Aparência. A linha nova chama-se Tema e mostra os 6 nomes; as duas escolhas são independentes.
 - **Onde se guarda:** no aparelho, num store da nativa (`src/` está congelado). Não se usa `cfg.theme`.
 - **Cores do aplicativo (`cfg.coresApp`):** só valem no Terracota. Nos outros três temas ignoram-se e a linha esconde-se; as cores guardadas na conta ficam intactas.
-- **Botão primário:** usa o acento no Noite azul e no Anel laranja. No Terracota e no Papel e tinta fica a tinta ou creme, como hoje.
-- **`contornoBotao`:** campo novo do tipo `Tema`, presente nos 4 temas. Só o Anel laranja claro tem cor; nos outros é `transparent`.
+- **Botão primário:** usa o acento no Noite azul, no Anel laranja, no Petróleo e na Ameixa. No Terracota fica a tinta ou creme, como hoje; no Papel e tinta, a tinta (claro) ou o marfim (escuro), que é também o acento dele.
+- **`contornoBotao`:** campo novo do tipo `Tema`, presente nos 6 temas. Só o Anel laranja claro tem cor; nos outros é `transparent`.
 - **`acentoGrafico`:** campo novo do tipo `Tema`, para anéis, barras e linhas dos gráficos. Só o Anel laranja claro difere do destaque (`#de6f0a`); nos outros é igual ao `destaque`.
 - **Vidro:** a barra de abas e o topo mantêm o vidro com desfoque em todos os temas (padrão comum com a TVDE Pro). Os cartões só são translúcidos no Terracota e no Noite azul; no Anel laranja e no Papel e tinta são sólidos.
 
@@ -29,7 +29,7 @@ Medidas em `movel/assets/icon.png`:
 | Anel, azul        | `#60a6fc` |
 | Traço cor-de-rosa | `#fc7188` |
 
-Os três temas novos partilham a mesma base fria: tinta `#0a1622`, papel `#f5f7fa`, verde, cor-de-rosa. Mudam o acento, as manchas do fundo e o material dos cartões.
+Só o Anel laranja usa esta base (tinta `#0a1622`, papel `#f5f7fa`, verde, cor-de-rosa). Desde a remodelação de 01/12/2026 os outros cinco temas têm base própria, sem partilhar objetos.
 
 ## Como ler as tabelas
 
@@ -39,6 +39,7 @@ Os três temas novos partilham a mesma base fria: tinta `#0a1622`, papel `#f5f7f
 - Os valores do Terracota são os que estão hoje no código, sem alteração.
 - Nos temas de cartões sólidos, `vidro` é uma cor opaca: o cartão continua a ser pintado por `estiloVidro`, sem código novo.
 - No Papel e tinta as três manchas são iguais ao fundo (fundo liso) e a sombra dos cartões tem opacidade 0.
+- Na tabela de cada tema falta `acentoGrafico`: é igual ao `destaque` em todos os temas novos.
 - O cartão de destaque (`degrade`) do Noite azul é o que a função `degradeDoAcento` já devolve para o acento do tema claro. O do Anel laranja é um valor próprio, o laranja escuro do ícone `#b4570a` (o mesmo do contorno do botão), numa cor única. Em ambos usa-se o mesmo nos dois modos, como no Terracota.
 - Contrastes pela fórmula da WCAG 2.2, truncados a uma casa. As cores translúcidas foram primeiro compostas sobre o que têm por baixo. «Pior mancha» é o pior caso entre o fundo e as três manchas. Os valores das tabelas de contrastes são sobre o fundo liso. O teste (`movel/temasContraste.test.ts`) mede tudo também sobre o centro de cada mancha (ao rolar, os cartões passam pelos cantos do ecrã); ver Ajustes depois da medição sobre as manchas.
 - Botão secundário: letra `destaqueTexto` sobre o destaque a 14 %. Botão de apagar: letra `vermelho` sobre o vermelho a 12 %. Como em `movel/componentes/Botao.tsx`.
@@ -116,83 +117,84 @@ O tema de hoje, sem mexer num único valor. Cartões de vidro quente.
 
 ## Noite azul (`noite-azul`)
 
-Fria, calma e exata. Cartões de vidro frio sobre manchas azuis.
+Fria, calma e exata. Fundo e manchas azuis a sério (redesenhado a 01/12/2026, lote B2, com base própria: já não herda a base fria dos outros), cartões de vidro frio. Depois da revisão do mesmo dia o fundo ficou mais saturado (azul perto de 260 graus, `#c5dafc`) para se distinguir bem do Anel laranja, do Petróleo e da Ameixa.
 
 | Campo            | Para que serve                                | Claro                                                                | Escuro                                                        |
 | ---------------- | --------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `fundo`          | Fundo da página                               | `#eef2f7`                                                            | `#0a1622`                                                     |
-| `fundoMesh`      | Manchas do fundo (3)                          | `#cfe0f7`, `#d6e6fa`, `#dbe7f6`                                      | `#1b3a5e`, `#16324f`, `#18344f`                               |
-| `superficie`     | Superfície 1                                  | `#ffffff`                                                            | `#142232`                                                     |
-| `superficie2`    | Superfície 2 (botão neutro)                   | `#eaeef3`                                                            | `#1b2c3f`                                                     |
-| `superficie3`    | Superfície 3                                  | `#dce3ea`                                                            | `#24384d`                                                     |
-| `texto`          | Texto principal                               | `#0a1622`                                                            | `#f5f7fa`                                                     |
-| `textoSuave`     | Texto secundário                              | `#4d5c6c`                                                            | `#9aaabb`                                                     |
-| `contorno`       | Contorno                                      | `rgba(10, 22, 34, 0.12)`                                             | `rgba(214, 230, 250, 0.12)`                                   |
-| `separador`      | Linha entre itens                             | `rgba(10, 22, 34, 0.1)`                                              | `rgba(214, 230, 250, 0.1)`                                    |
+| `fundo`          | Fundo da página                               | `#c5dafc`                                                            | `#020728`                                                     |
+| `fundoMesh`      | Manchas do fundo (3)                          | `#afcafb`, `#e3eefa`, `#bfcefb`                                      | `#0f2a5f`, `#00204b`, `#172259`                               |
+| `superficie`     | Superfície 1                                  | `#f4f9ff`                                                            | `#081538`                                                     |
+| `superficie2`    | Superfície 2 (botão neutro)                   | `#cee2fb`                                                            | `#132349`                                                     |
+| `superficie3`    | Superfície 3                                  | `#bed3f1`                                                            | `#1e305b`                                                     |
+| `texto`          | Texto principal                               | `#0b1730`                                                            | `#f2f6ff`                                                     |
+| `textoSuave`     | Texto secundário                              | `#44546e`                                                            | `#9db0d4`                                                     |
+| `contorno`       | Contorno                                      | `rgba(11, 23, 48, 0.12)`                                             | `rgba(190, 210, 250, 0.12)`                                   |
+| `separador`      | Linha entre itens                             | `rgba(11, 23, 48, 0.1)`                                              | `rgba(190, 210, 250, 0.1)`                                    |
 | `destaque`       | Destaque (anéis, barras)                      | `#1c64c8`                                                            | `#60a6fc`                                                     |
-| `destaqueTexto`  | Destaque como texto                           | `#1757b0`                                                            | `#73b1fc`                                                     |
-| `sobreDestaque`  | Letra sobre o destaque                        | `#ffffff`                                                            | `#0a1622`                                                     |
+| `destaqueTexto`  | Destaque como texto                           | `#154d9e`                                                            | `#7fb8fd`                                                     |
+| `sobreDestaque`  | Letra sobre o destaque                        | `#ffffff`                                                            | `#020728`                                                     |
 | `botao`          | Botão primário                                | `#1c64c8`                                                            | `#60a6fc`                                                     |
-| `sobreBotao`     | Letra do botão primário                       | `#ffffff`                                                            | `#0a1622`                                                     |
+| `sobreBotao`     | Letra do botão primário                       | `#ffffff`                                                            | `#020728`                                                     |
 | `contornoBotao`  | Contorno do botão primário (1 pt, por dentro) | `transparent`                                                        | `transparent`                                                 |
 | `verde`          | Receita                                       | `#12753a`                                                            | `#4bde80`                                                     |
-| `vermelho`       | Despesa, aviso negativo e apagar              | `#c0213e`                                                            | `#fc889b`                                                     |
+| `vermelho`       | Despesa, aviso negativo e apagar              | `#b91d3a`                                                            | `#fc889b`                                                     |
 | `amarelo`        | Aviso                                         | `#7a5200`                                                            | `#f2c14e`                                                     |
 | `roxo`           | Roxo                                          | `#6d42c4`                                                            | `#b08dfc`                                                     |
 | `degrade`        | Cartão de destaque (início, fim)              | `#1752a4`, `#14468c`                                                 | `#1752a4`, `#14468c`                                          |
 | `sobreDegrade`   | Letra sobre o cartão de destaque              | `#ffffff`                                                            | `#ffffff`                                                     |
-| `vidro`          | Fundo dos cartões                             | `rgba(255, 255, 255, 0.74)`                                          | `rgba(28, 46, 66, 0.62)`                                      |
-| `vidroSolido`    | Barra de abas e topo (com desfoque)           | `#ffffff`                                                            | `#142232`                                                     |
-| `vidroContorno`  | Borda dos cartões                             | `rgba(255, 255, 255, 0.75)`                                          | `rgba(214, 230, 250, 0.08)`                                   |
+| `vidro`          | Fundo dos cartões                             | `rgba(255, 255, 255, 0.74)`                                          | `rgba(19, 35, 73, 0.62)`                                      |
+| `vidroSolido`    | Barra de abas e topo (com desfoque)           | `#f4f9ff`                                                            | `#081538`                                                     |
+| `vidroContorno`  | Borda dos cartões                             | `rgba(255, 255, 255, 0.75)`                                          | `rgba(190, 210, 250, 0.1)`                                    |
 | `suaveVerde`     | Fundo suave de receita                        | `#dcf5e6`                                                            | `rgba(75, 222, 128, 0.16)`                                    |
 | `suaveVermelho`  | Fundo suave de despesa                        | `#fce4e9`                                                            | `rgba(252, 113, 136, 0.16)`                                   |
 | `suaveAmarelo`   | Fundo suave de aviso                          | `#fbefd6`                                                            | `rgba(242, 193, 78, 0.16)`                                    |
-| `abaAtiva`       | Círculo da aba ativa                          | `#0a1622`                                                            | `#f5f7fa`                                                     |
-| `sobreAbaAtiva`  | Ícone da aba ativa                            | `#ffffff`                                                            | `#0a1622`                                                     |
+| `abaAtiva`       | Círculo da aba ativa                          | `#0b1730`                                                            | `#f2f6ff`                                                     |
+| `sobreAbaAtiva`  | Ícone da aba ativa                            | `#ffffff`                                                            | `#020728`                                                     |
 | `veu`            | Véu atrás de folhas                           | `rgba(0, 0, 0, 0.45)`                                                | `rgba(0, 0, 0, 0.45)`                                         |
-| `sombraCartao`   | Sombra dos cartões                            | `sombra("#0a1622", 10, 30, 0.1)`                                     | `sombra("#000000", 10, 30, 0.28)`                             |
+| `sombraCartao`   | Sombra dos cartões                            | `sombra("#0b1730", 10, 30, 0.1)`                                     | `sombra("#000000", 10, 30, 0.28)`                             |
 | `sombraDestaque` | Sombra do cartão de destaque                  | `sombra("#14468c", 12, 30, 0.2)`                                     | `sombra("#14468c", 12, 30, 0.2)`                              |
-| `sombraBarra`    | Sombra da barra de abas                       | `0 1px 2px rgba(10, 22, 34, 0.1), 0 6px 24px rgba(10, 22, 34, 0.16)` | `0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5)` |
-| `vidroBrilho`    | Brilho no topo da barra                       | `rgba(255, 255, 255, 0.9)`                                           | `rgba(214, 230, 250, 0.14)`                                   |
+| `sombraBarra`    | Sombra da barra de abas                       | `0 1px 2px rgba(11, 23, 48, 0.1), 0 6px 24px rgba(11, 23, 48, 0.16)` | `0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5)` |
+| `vidroBrilho`    | Brilho no topo da barra                       | `rgba(255, 255, 255, 0.9)`                                           | `rgba(190, 210, 250, 0.14)`                                   |
 
-**Contrastes de Noite azul** (mínimo: 4,5 para letra, 3 para formas)
+**Contrastes de Noite azul** (mínimo: 4,5 para letra, 3 para formas; os mais apertados: texto secundário no fundo (pior mancha) no claro, 4,62:1; botão de apagar: letra no seu fundo no claro, 4,63:1)
 
-| Par                                               | Mínimo | Claro | Escuro |
-| ------------------------------------------------- | ------ | ----- | ------ |
-| Texto principal no fundo (pior mancha)            | 4,5    | 13,6  | 10,7   |
-| Texto principal no cartão                         | 4,5    | 16,9  | 12,0   |
-| Texto secundário no fundo (pior mancha)           | 4,5    | 5,1   | 4,8    |
-| Texto secundário no cartão                        | 4,5    | 6,3   | 5,4    |
-| Texto secundário na superfície 2                  | 4,5    | 5,8   | 5,9    |
-| Letra do botão primário                           | 4,5    | 5,6   | 7,2    |
-| Botão primário (ou o seu contorno) contra o fundo | 3,0    | 5,0   | 6,1    |
-| Botão secundário: letra no seu fundo              | 4,5    | 5,5   | 4,8    |
-| Botão neutro: letra no seu fundo                  | 4,5    | 15,6  | 13,2   |
-| Botão de apagar: letra no seu fundo               | 4,5    | 4,7   | 4,9    |
-| Destaque como texto no fundo                      | 4,5    | 5,1   | 4,6    |
-| Destaque como texto no cartão                     | 4,5    | 6,4   | 5,1    |
-| Letra sobre o destaque                            | 4,5    | 5,6   | 7,2    |
-| Destaque (anel, barra) contra o cartão            | 3,0    | 5,5   | 6,1    |
-| Receita no cartão                                 | 4,5    | 5,3   | 7,3    |
-| Receita no seu fundo suave                        | 4,5    | 5,0   | 6,2    |
-| Despesa no cartão                                 | 4,5    | 5,4   | 4,8    |
-| Despesa no seu fundo suave                        | 4,5    | 4,8   | 4,6    |
-| Aviso no cartão                                   | 4,5    | 6,4   | 7,6    |
-| Aviso no seu fundo suave                          | 4,5    | 6,0   | 6,5    |
-| Roxo no cartão                                    | 4,5    | 6,0   | 4,9    |
-| Letra no cartão de destaque (ponto mais claro)    | 4,5    | 7,5   | 7,5    |
-| Ícone da aba ativa no círculo                     | 4,5    | 18,2  | 17,0   |
-| Círculo da aba ativa contra a barra               | 3,0    | 18,1  | 15,0   |
-| Ícone de aba inativa (texto secundário) na barra  | 4,5    | 6,8   | 6,7    |
+| Par                                                | Mínimo | Claro | Escuro |
+| -------------------------------------------------- | ------ | ----- | ------ |
+| Texto principal no fundo (pior mancha)             | 4,5    | 10,7  | 12,7   |
+| Texto principal no cartão                          | 4,5    | 15,6  | 13,6   |
+| Texto secundário no fundo (pior mancha)            | 4,5    | 4,6   | 6,3    |
+| Texto secundário no cartão                         | 4,5    | 6,7   | 6,7    |
+| Texto secundário na superfície 2                   | 4,5    | 5,8   | 7,0    |
+| Letra do botão primário                            | 4,5    | 5,6   | 7,8    |
+| Botão primário (ou o seu contorno) contra o fundo  | 3      | 3,4   | 5,5    |
+| Botão primário (ou o seu contorno) contra o cartão | 3      | 4,9   | 5,8    |
+| Botão secundário: letra no seu fundo               | 4,5    | 5,9   | 5,5    |
+| Botão neutro: letra no seu fundo                   | 4,5    | 13,4  | 14,2   |
+| Botão de apagar: letra no seu fundo                | 4,5    | 4,6   | 5,3    |
+| Destaque como texto no fundo                       | 4,5    | 4,8   | 6,7    |
+| Destaque como texto no cartão                      | 4,5    | 7,1   | 7,1    |
+| Letra sobre o destaque                             | 4,5    | 5,6   | 7,8    |
+| Destaque (anel, barra) contra o cartão             | 3      | 4,9   | 5,8    |
+| Receita no cartão                                  | 4,5    | 5,0   | 8,4    |
+| Selo Pago: receita no seu fundo suave              | 4,5    | 5,0   | 6,0    |
+| Despesa no cartão                                  | 4,5    | 5,6   | 6,4    |
+| Selo Estourou: despesa no seu fundo suave          | 4,5    | 5,2   | 5,1    |
+| Aviso no cartão                                    | 4,5    | 6,1   | 8,8    |
+| Selo A pagar: aviso no seu fundo suave             | 4,5    | 6,0   | 6,3    |
+| Roxo no cartão                                     | 4,5    | 5,7   | 5,6    |
+| Letra no cartão de destaque (as duas pontas)       | 4,5    | 7,5   | 7,5    |
+| Ícone da aba ativa no círculo                      | 4,5    | 17,8  | 18,2   |
+| Círculo da aba ativa contra a barra                | 3      | 16,8  | 16,5   |
+| Ícone de aba inativa (texto secundário) na barra   | 4,5    | 7,2   | 8,1    |
 
 ## Anel laranja (`anel-laranja`)
 
-O tema por omissão: o laranja do anel sobre o azul-marinho e o papel do ícone. Cartões sólidos; manchas muito leves das três cores do anel.
+O tema por omissão: o laranja do anel sobre o azul-marinho e o papel do ícone. Cartões sólidos; manchas das três cores do anel (reforçadas a 01/12/2026, lote B2: no claro estavam a 1,05 a 1,08:1 do fundo e não se viam; agora 1,16 a 1,25:1; no escuro 1,3 a 1,6:1). Fundo e cartões não mudaram.
 
 | Campo            | Para que serve                                | Claro                                                                | Escuro                                                        |
 | ---------------- | --------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------- |
 | `fundo`          | Fundo da página                               | `#f5f7fa`                                                            | `#0a1622`                                                     |
-| `fundoMesh`      | Manchas do fundo (3)                          | `#ffecdb`, `#e6effc`, `#e4f6ec`                                      | `#2a1f17`, `#11263c`, `#0f2a22`                               |
+| `fundoMesh`      | Manchas do fundo (3)                          | `#ffd9b8`, `#cfe0fb`, `#cdeedd`                                      | `#352214`, `#133250`, `#0f3629`                               |
 | `superficie`     | Superfície 1                                  | `#ffffff`                                                            | `#142232`                                                     |
 | `superficie2`    | Superfície 2 (botão neutro)                   | `#eaeef3`                                                            | `#1b2c3f`                                                     |
 | `superficie3`    | Superfície 3                                  | `#dce3ea`                                                            | `#24384d`                                                     |
@@ -258,74 +260,233 @@ O tema por omissão: o laranja do anel sobre o azul-marinho e o papel do ícone.
 
 ## Papel e tinta (`papel-e-tinta`)
 
-Sóbria como um extrato: tudo plano, sem manchas nem sombra nos cartões; cor só nos números e gráficos.
+Neutro de verdade, liso e sóbrio como um extrato (redesenhado a 01/12/2026, lote B3, com base própria). Claro: marfim-cinza escuro (`#dad9d2`, para se afastar do creme do Terracota e do papel do Anel laranja); escuro: carvão claro (`#292a2b`, para se afastar do azul-marinho do Anel laranja; o `#121314` do início ficava a menos de 3 do Anel). Fundo, superfícies, texto e acento com croma OKLCH até 0,013 (o teste exige no máximo 0,02); contorno fino (10 %); sem manchas (as três são o próprio fundo, por isso o teste da mancha a 1,12:1 o isenta) e sem sombra nos cartões; o acento é neutro-escuro (tinta no claro, marfim no escuro), por isso o teste do matiz do destaque o isenta. Cor só nos números e gráficos, que levam os semânticos de sempre. O topo e a barra mantêm o vidro.
 
 | Campo            | Para que serve                                | Claro                                                                | Escuro                                                        |
 | ---------------- | --------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `fundo`          | Fundo da página                               | `#f5f7fa`                                                            | `#0a1622`                                                     |
-| `fundoMesh`      | Manchas do fundo (3)                          | `#f5f7fa`, `#f5f7fa`, `#f5f7fa`                                      | `#0a1622`, `#0a1622`, `#0a1622`                               |
-| `superficie`     | Superfície 1                                  | `#ffffff`                                                            | `#111e2c`                                                     |
-| `superficie2`    | Superfície 2 (botão neutro)                   | `#eaeef3`                                                            | `#1b2c3f`                                                     |
-| `superficie3`    | Superfície 3                                  | `#dce3ea`                                                            | `#24384d`                                                     |
-| `texto`          | Texto principal                               | `#0a1622`                                                            | `#f5f7fa`                                                     |
-| `textoSuave`     | Texto secundário                              | `#4d5c6c`                                                            | `#9aaabb`                                                     |
-| `contorno`       | Contorno                                      | `rgba(10, 22, 34, 0.12)`                                             | `rgba(214, 230, 250, 0.12)`                                   |
-| `separador`      | Linha entre itens                             | `rgba(10, 22, 34, 0.1)`                                              | `rgba(214, 230, 250, 0.1)`                                    |
-| `destaque`       | Destaque (anéis, barras)                      | `#0a1622`                                                            | `#f5f7fa`                                                     |
-| `destaqueTexto`  | Destaque como texto                           | `#0a1622`                                                            | `#f5f7fa`                                                     |
-| `sobreDestaque`  | Letra sobre o destaque                        | `#f5f7fa`                                                            | `#0a1622`                                                     |
-| `botao`          | Botão primário                                | `#0a1622`                                                            | `#f5f7fa`                                                     |
-| `sobreBotao`     | Letra do botão primário                       | `#f5f7fa`                                                            | `#0a1622`                                                     |
+| `fundo`          | Fundo da página                               | `#dad9d2`                                                            | `#292a2b`                                                     |
+| `fundoMesh`      | Manchas do fundo (3)                          | `#dad9d2`, `#dad9d2`, `#dad9d2`                                      | `#292a2b`, `#292a2b`, `#292a2b`                               |
+| `superficie`     | Superfície 1                                  | `#f8f7f2`                                                            | `#343637`                                                     |
+| `superficie2`    | Superfície 2 (botão neutro)                   | `#dddcd8`                                                            | `#3f4142`                                                     |
+| `superficie3`    | Superfície 3                                  | `#cdccc6`                                                            | `#4b4d4f`                                                     |
+| `texto`          | Texto principal                               | `#181817`                                                            | `#f1f0ee`                                                     |
+| `textoSuave`     | Texto secundário                              | `#58574f`                                                            | `#b3b2ae`                                                     |
+| `contorno`       | Contorno                                      | `rgba(24, 24, 23, 0.1)`                                              | `rgba(240, 238, 232, 0.1)`                                    |
+| `separador`      | Linha entre itens                             | `rgba(24, 24, 23, 0.08)`                                             | `rgba(240, 238, 232, 0.08)`                                   |
+| `destaque`       | Destaque (anéis, barras)                      | `#181817`                                                            | `#f1f0ee`                                                     |
+| `destaqueTexto`  | Destaque como texto                           | `#181817`                                                            | `#f1f0ee`                                                     |
+| `sobreDestaque`  | Letra sobre o destaque                        | `#dad9d2`                                                            | `#292a2b`                                                     |
+| `botao`          | Botão primário                                | `#181817`                                                            | `#f1f0ee`                                                     |
+| `sobreBotao`     | Letra do botão primário                       | `#dad9d2`                                                            | `#292a2b`                                                     |
 | `contornoBotao`  | Contorno do botão primário (1 pt, por dentro) | `transparent`                                                        | `transparent`                                                 |
 | `verde`          | Receita                                       | `#12753a`                                                            | `#4bde80`                                                     |
-| `vermelho`       | Despesa, aviso negativo e apagar              | `#c2213f`                                                            | `#fc7188`                                                     |
+| `vermelho`       | Despesa, aviso negativo e apagar              | `#b91d3a`                                                            | `#fe9aab`                                                     |
 | `amarelo`        | Aviso                                         | `#7a5200`                                                            | `#f2c14e`                                                     |
 | `roxo`           | Roxo                                          | `#6d42c4`                                                            | `#b08dfc`                                                     |
-| `degrade`        | Cartão de destaque (início, fim)              | `#16283b`, `#0a1622`                                                 | `#24384d`, `#1b2c3f`                                          |
+| `degrade`        | Cartão de destaque (início, fim)              | `#2c2c2a`, `#181817`                                                 | `#2e2f31`, `#242526`                                          |
 | `sobreDegrade`   | Letra sobre o cartão de destaque              | `#ffffff`                                                            | `#ffffff`                                                     |
-| `vidro`          | Fundo dos cartões                             | `#ffffff`                                                            | `#111e2c`                                                     |
-| `vidroSolido`    | Barra de abas e topo (com desfoque)           | `#ffffff`                                                            | `#111e2c`                                                     |
-| `vidroContorno`  | Borda dos cartões                             | `#d5dde6`                                                            | `#2a3d52`                                                     |
+| `vidro`          | Fundo dos cartões                             | `#f8f7f2`                                                            | `#343637`                                                     |
+| `vidroSolido`    | Barra de abas e topo (com desfoque)           | `#f8f7f2`                                                            | `#343637`                                                     |
+| `vidroContorno`  | Borda dos cartões                             | `#cdccc6`                                                            | `#4b4d4f`                                                     |
 | `suaveVerde`     | Fundo suave de receita                        | `#dcf5e6`                                                            | `rgba(75, 222, 128, 0.16)`                                    |
 | `suaveVermelho`  | Fundo suave de despesa                        | `#fce4e9`                                                            | `rgba(252, 113, 136, 0.16)`                                   |
 | `suaveAmarelo`   | Fundo suave de aviso                          | `#fbefd6`                                                            | `rgba(242, 193, 78, 0.16)`                                    |
-| `abaAtiva`       | Círculo da aba ativa                          | `#0a1622`                                                            | `#f5f7fa`                                                     |
-| `sobreAbaAtiva`  | Ícone da aba ativa                            | `#ffffff`                                                            | `#0a1622`                                                     |
+| `abaAtiva`       | Círculo da aba ativa                          | `#181817`                                                            | `#f1f0ee`                                                     |
+| `sobreAbaAtiva`  | Ícone da aba ativa                            | `#ffffff`                                                            | `#292a2b`                                                     |
 | `veu`            | Véu atrás de folhas                           | `rgba(0, 0, 0, 0.45)`                                                | `rgba(0, 0, 0, 0.45)`                                         |
-| `sombraCartao`   | Sombra dos cartões                            | `sombra("#0a1622", 0, 0, 0)`                                         | `sombra("#000000", 0, 0, 0)`                                  |
-| `sombraDestaque` | Sombra do cartão de destaque                  | `sombra("#0a1622", 12, 30, 0.2)`                                     | `sombra("#1b2c3f", 12, 30, 0.2)`                              |
-| `sombraBarra`    | Sombra da barra de abas                       | `0 1px 2px rgba(10, 22, 34, 0.1), 0 6px 24px rgba(10, 22, 34, 0.16)` | `0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5)` |
-| `vidroBrilho`    | Brilho no topo da barra                       | `rgba(255, 255, 255, 0.9)`                                           | `rgba(214, 230, 250, 0.14)`                                   |
+| `sombraCartao`   | Sombra dos cartões                            | `sombra("#181817", 0, 0, 0)`                                         | `sombra("#000000", 0, 0, 0)`                                  |
+| `sombraDestaque` | Sombra do cartão de destaque                  | `sombra("#181817", 12, 30, 0.2)`                                     | `sombra("#242526", 12, 30, 0.2)`                              |
+| `sombraBarra`    | Sombra da barra de abas                       | `0 1px 2px rgba(24, 24, 23, 0.1), 0 6px 24px rgba(24, 24, 23, 0.16)` | `0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5)` |
+| `vidroBrilho`    | Brilho no topo da barra                       | `rgba(255, 255, 255, 0.9)`                                           | `rgba(240, 238, 232, 0.14)`                                   |
 
-**Contrastes de Papel e tinta** (mínimo: 4,5 para letra, 3 para formas)
+**Contrastes de Papel e tinta** (mínimo: 4,5 para letra, 3 para formas; os mais apertados: roxo no cartão no escuro, 4,66:1; botão de apagar: letra no seu fundo no escuro, 4,80:1)
 
-| Par                                               | Mínimo | Claro | Escuro |
-| ------------------------------------------------- | ------ | ----- | ------ |
-| Texto principal no fundo (pior mancha)            | 4,5    | 17,0  | 17,0   |
-| Texto principal no cartão                         | 4,5    | 18,2  | 15,7   |
-| Texto secundário no fundo (pior mancha)           | 4,5    | 6,3   | 7,6    |
-| Texto secundário no cartão                        | 4,5    | 6,8   | 7,0    |
-| Texto secundário na superfície 2                  | 4,5    | 5,8   | 5,9    |
-| Letra do botão primário                           | 4,5    | 17,0  | 17,0   |
-| Botão primário (ou o seu contorno) contra o fundo | 3,0    | 17,0  | 15,7   |
-| Botão secundário: letra no seu fundo              | 4,5    | 13,5  | 10,4   |
-| Botão neutro: letra no seu fundo                  | 4,5    | 15,6  | 13,2   |
-| Botão de apagar: letra no seu fundo               | 4,5    | 4,8   | 5,3    |
-| Destaque como texto no fundo                      | 4,5    | 17,0  | 17,0   |
-| Destaque como texto no cartão                     | 4,5    | 18,2  | 15,7   |
-| Letra sobre o destaque                            | 4,5    | 17,0  | 17,0   |
-| Destaque (anel, barra) contra o cartão            | 3,0    | 18,2  | 15,7   |
-| Receita no cartão                                 | 4,5    | 5,7   | 9,6    |
-| Receita no seu fundo suave                        | 4,5    | 5,0   | 6,8    |
-| Despesa no cartão                                 | 4,5    | 5,8   | 6,3    |
-| Despesa no seu fundo suave                        | 4,5    | 4,8   | 5,0    |
-| Aviso no cartão                                   | 4,5    | 6,9   | 10,0   |
-| Aviso no seu fundo suave                          | 4,5    | 6,0   | 7,1    |
-| Roxo no cartão                                    | 4,5    | 6,5   | 6,4    |
-| Letra no cartão de destaque (ponto mais claro)    | 4,5    | 14,9  | 12,0   |
-| Ícone da aba ativa no círculo                     | 4,5    | 18,2  | 17,0   |
-| Círculo da aba ativa contra a barra               | 3,0    | 18,2  | 15,7   |
-| Ícone de aba inativa (texto secundário) na barra  | 4,5    | 6,8   | 7,0    |
+| Par                                                | Mínimo | Claro | Escuro |
+| -------------------------------------------------- | ------ | ----- | ------ |
+| Texto principal no fundo (pior mancha)             | 4,5    | 12,5  | 12,6   |
+| Texto principal no cartão                          | 4,5    | 16,5  | 10,6   |
+| Texto secundário no fundo (pior mancha)            | 4,5    | 5,1   | 6,7    |
+| Texto secundário no cartão                         | 4,5    | 6,7   | 5,7    |
+| Texto secundário na superfície 2                   | 4,5    | 5,2   | 4,8    |
+| Letra do botão primário                            | 4,5    | 12,5  | 12,6   |
+| Botão primário (ou o seu contorno) contra o fundo  | 3      | 12,5  | 12,6   |
+| Botão primário (ou o seu contorno) contra o cartão | 3      | 16,5  | 10,6   |
+| Botão secundário: letra no seu fundo               | 4,5    | 12,4  | 7,1    |
+| Botão neutro: letra no seu fundo                   | 4,5    | 12,9  | 9,0    |
+| Botão de apagar: letra no seu fundo                | 4,5    | 4,8   | 4,7    |
+| Destaque como texto no fundo                       | 4,5    | 12,5  | 12,6   |
+| Destaque como texto no cartão                      | 4,5    | 16,5  | 10,6   |
+| Letra sobre o destaque                             | 4,5    | 12,5  | 12,6   |
+| Destaque (anel, barra) contra o cartão             | 3      | 16,5  | 10,6   |
+| Receita no cartão                                  | 4,5    | 5,3   | 6,9    |
+| Selo Pago: receita no seu fundo suave              | 4,5    | 5,0   | 4,9    |
+| Despesa no cartão                                  | 4,5    | 5,9   | 6,0    |
+| Selo Estourou: despesa no seu fundo suave          | 4,5    | 5,2   | 4,8    |
+| Aviso no cartão                                    | 4,5    | 6,4   | 7,2    |
+| Selo A pagar: aviso no seu fundo suave             | 4,5    | 6,0   | 5,0    |
+| Roxo no cartão                                     | 4,5    | 6,0   | 4,6    |
+| Letra no cartão de destaque (as duas pontas)       | 4,5    | 13,9  | 13,4   |
+| Ícone da aba ativa no círculo                      | 4,5    | 17,7  | 12,6   |
+| Círculo da aba ativa contra a barra                | 3      | 16,5  | 10,6   |
+| Ícone de aba inativa (texto secundário) na barra   | 4,5    | 6,7   | 5,7    |
+
+## Ameixa (`ameixa`)
+
+Violeta calmo: lavanda no claro, ameixa funda no escuro (lote B4, 01/12/2026). Valores da especificação do advisor, com o fundo e as superfícies mais saturados depois da revisão (violeta perto de 312 graus). O token `roxo` (as despesas fixas no calendário, `SecaoCalendario.tsx`, e a amostra do painel de cores) passa a azul só neste tema (`#1c5fc0` no claro, `#60a6fc` no escuro), para não se confundir com o acento violeta; `SecaoCalendario.tsx` lê `tema.roxo` e não precisa de mudar. O destaque (matiz 261 no claro, 258 no escuro) fica a mais de 80 graus do verde e do vermelho.
+
+| Campo            | Para que serve                                | Claro                                                                | Escuro                                                        |
+| ---------------- | --------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `fundo`          | Fundo da página                               | `#f1dffe`                                                            | `#1e0b2c`                                                     |
+| `fundoMesh`      | Manchas do fundo (3)                          | `#e1c4f3`, `#f6ecf9`, `#ddd1fc`                                      | `#42255e`, `#451749`, `#261d57`                               |
+| `superficie`     | Superfície 1                                  | `#fcf9fe`                                                            | `#2a1839`                                                     |
+| `superficie2`    | Superfície 2 (botão neutro)                   | `#e9daf6`                                                            | `#38224a`                                                     |
+| `superficie3`    | Superfície 3                                  | `#deccec`                                                            | `#472d5c`                                                     |
+| `texto`          | Texto principal                               | `#1c1230`                                                            | `#f6f0ff`                                                     |
+| `textoSuave`     | Texto secundário                              | `#5a4d70`                                                            | `#b3a3cf`                                                     |
+| `contorno`       | Contorno                                      | `rgba(28, 18, 48, 0.12)`                                             | `rgba(220, 200, 250, 0.12)`                                   |
+| `separador`      | Linha entre itens                             | `rgba(28, 18, 48, 0.1)`                                              | `rgba(220, 200, 250, 0.1)`                                    |
+| `destaque`       | Destaque (anéis, barras)                      | `#6d3fc4`                                                            | `#b99bfd`                                                     |
+| `destaqueTexto`  | Destaque como texto                           | `#5b31ab`                                                            | `#c4abfd`                                                     |
+| `sobreDestaque`  | Letra sobre o destaque                        | `#ffffff`                                                            | `#1e0b2c`                                                     |
+| `botao`          | Botão primário                                | `#6d3fc4`                                                            | `#b99bfd`                                                     |
+| `sobreBotao`     | Letra do botão primário                       | `#ffffff`                                                            | `#1e0b2c`                                                     |
+| `contornoBotao`  | Contorno do botão primário (1 pt, por dentro) | `transparent`                                                        | `transparent`                                                 |
+| `verde`          | Receita                                       | `#12753a`                                                            | `#4bde80`                                                     |
+| `vermelho`       | Despesa, aviso negativo e apagar              | `#b91d3a`                                                            | `#fc889b`                                                     |
+| `amarelo`        | Aviso                                         | `#7a5200`                                                            | `#f2c14e`                                                     |
+| `roxo`           | Roxo                                          | `#1c5fc0`                                                            | `#60a6fc`                                                     |
+| `degrade`        | Cartão de destaque (início, fim)              | `#5a2fa8`, `#4a2590`                                                 | `#5a2fa8`, `#4a2590`                                          |
+| `sobreDegrade`   | Letra sobre o cartão de destaque              | `#ffffff`                                                            | `#ffffff`                                                     |
+| `vidro`          | Fundo dos cartões                             | `rgba(255, 255, 255, 0.74)`                                          | `rgba(56, 34, 74, 0.62)`                                      |
+| `vidroSolido`    | Barra de abas e topo (com desfoque)           | `#fcf9fe`                                                            | `#2a1839`                                                     |
+| `vidroContorno`  | Borda dos cartões                             | `rgba(255, 255, 255, 0.75)`                                          | `rgba(220, 200, 250, 0.1)`                                    |
+| `suaveVerde`     | Fundo suave de receita                        | `#dcf5e6`                                                            | `rgba(75, 222, 128, 0.16)`                                    |
+| `suaveVermelho`  | Fundo suave de despesa                        | `#fce4e9`                                                            | `rgba(252, 113, 136, 0.16)`                                   |
+| `suaveAmarelo`   | Fundo suave de aviso                          | `#fbefd6`                                                            | `rgba(242, 193, 78, 0.16)`                                    |
+| `abaAtiva`       | Círculo da aba ativa                          | `#1c1230`                                                            | `#f6f0ff`                                                     |
+| `sobreAbaAtiva`  | Ícone da aba ativa                            | `#ffffff`                                                            | `#1e0b2c`                                                     |
+| `veu`            | Véu atrás de folhas                           | `rgba(0, 0, 0, 0.45)`                                                | `rgba(0, 0, 0, 0.45)`                                         |
+| `sombraCartao`   | Sombra dos cartões                            | `sombra("#1c1230", 10, 30, 0.1)`                                     | `sombra("#000000", 10, 30, 0.28)`                             |
+| `sombraDestaque` | Sombra do cartão de destaque                  | `sombra("#4a2590", 12, 30, 0.2)`                                     | `sombra("#4a2590", 12, 30, 0.2)`                              |
+| `sombraBarra`    | Sombra da barra de abas                       | `0 1px 2px rgba(28, 18, 48, 0.1), 0 6px 24px rgba(28, 18, 48, 0.16)` | `0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5)` |
+| `vidroBrilho`    | Brilho no topo da barra                       | `rgba(255, 255, 255, 0.9)`                                           | `rgba(220, 200, 250, 0.14)`                                   |
+
+**Contrastes de Ameixa** (mínimo: 4,5 para letra, 3 para formas; os mais apertados: selo estourou: despesa no seu fundo suave no escuro, 4,56:1; botão de apagar: letra no seu fundo no claro, 4,71:1)
+
+| Par                                                | Mínimo | Claro | Escuro |
+| -------------------------------------------------- | ------ | ----- | ------ |
+| Texto principal no fundo (pior mancha)             | 4,5    | 11,3  | 11,3   |
+| Texto principal no cartão                          | 4,5    | 15,9  | 12,1   |
+| Texto secundário no fundo (pior mancha)            | 4,5    | 4,9   | 5,4    |
+| Texto secundário no cartão                         | 4,5    | 6,8   | 5,8    |
+| Texto secundário na superfície 2                   | 4,5    | 5,7   | 6,0    |
+| Letra do botão primário                            | 4,5    | 6,6   | 8,0    |
+| Botão primário (ou o seu contorno) contra o fundo  | 3      | 4,2   | 5,5    |
+| Botão primário (ou o seu contorno) contra o cartão | 3      | 5,9   | 5,8    |
+| Botão secundário: letra no seu fundo               | 4,5    | 6,1   | 5,2    |
+| Botão neutro: letra no seu fundo                   | 4,5    | 13,4  | 12,5   |
+| Botão de apagar: letra no seu fundo                | 4,5    | 4,7   | 4,7    |
+| Destaque como texto no fundo                       | 4,5    | 5,4   | 6,3    |
+| Destaque como texto no cartão                      | 4,5    | 7,6   | 6,8    |
+| Letra sobre o destaque                             | 4,5    | 6,6   | 8,0    |
+| Destaque (anel, barra) contra o cartão             | 3      | 5,9   | 5,8    |
+| Receita no cartão                                  | 4,5    | 5,1   | 7,7    |
+| Selo Pago: receita no seu fundo suave              | 4,5    | 5,0   | 5,7    |
+| Despesa no cartão                                  | 4,5    | 5,7   | 5,8    |
+| Selo Estourou: despesa no seu fundo suave          | 4,5    | 5,2   | 4,5    |
+| Aviso no cartão                                    | 4,5    | 6,2   | 8,0    |
+| Selo A pagar: aviso no seu fundo suave             | 4,5    | 6,0   | 5,7    |
+| Roxo no cartão                                     | 4,5    | 5,4   | 5,3    |
+| Letra no cartão de destaque (as duas pontas)       | 4,5    | 8,7   | 8,7    |
+| Ícone da aba ativa no círculo                      | 4,5    | 17,8  | 16,5   |
+| Círculo da aba ativa contra a barra                | 3      | 17,0  | 14,6   |
+| Ícone de aba inativa (texto secundário) na barra   | 4,5    | 7,3   | 7,0    |
+
+## Petróleo (`petroleo`)
+
+Azul-esverdeado e calmo, matiz perto de 200 graus (lote B4, 01/12/2026). Fundo e três manchas de matizes vizinhos (184 a 200), cartões de vidro frio, botão no acento. O destaque (matiz 193 no claro, 192 no escuro) fica a cerca de 50 graus do verde do dinheiro (matiz 144 e 142): é o caso mais justo do teste (c), e passa com folga. Os valores foram escolhidos à mão e medidos pela mesma conta do teste (fórmula da WCAG 2.2). No escuro o fundo é um verde-azulado mais claro (`#002428`) do que nos outros temas, porque um azul-esverdeado muito escuro não tem croma suficiente para se distinguir do azul-marinho do Anel laranja.
+
+| Campo            | Para que serve                                | Claro                                                                | Escuro                                                        |
+| ---------------- | --------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `fundo`          | Fundo da página                               | `#c3f2f4`                                                            | `#002428`                                                     |
+| `fundoMesh`      | Manchas do fundo (3)                          | `#99dfe5`, `#e3f6f6`, `#aee6f4`                                      | `#0c3d42`, `#023536`, `#083740`                               |
+| `superficie`     | Superfície 1                                  | `#f3fcfd`                                                            | `#053035`                                                     |
+| `superficie2`    | Superfície 2 (botão neutro)                   | `#c5eced`                                                            | `#0e3e43`                                                     |
+| `superficie3`    | Superfície 3                                  | `#b2e0e2`                                                            | `#174c52`                                                     |
+| `texto`          | Texto principal                               | `#0a1f26`                                                            | `#eefafc`                                                     |
+| `textoSuave`     | Texto secundário                              | `#3b5760`                                                            | `#9bbcc4`                                                     |
+| `contorno`       | Contorno                                      | `rgba(10, 31, 38, 0.12)`                                             | `rgba(190, 235, 245, 0.12)`                                   |
+| `separador`      | Linha entre itens                             | `rgba(10, 31, 38, 0.1)`                                              | `rgba(190, 235, 245, 0.1)`                                    |
+| `destaque`       | Destaque (anéis, barras)                      | `#0b6f8a`                                                            | `#4cc6e3`                                                     |
+| `destaqueTexto`  | Destaque como texto                           | `#095a70`                                                            | `#6fd2e9`                                                     |
+| `sobreDestaque`  | Letra sobre o destaque                        | `#ffffff`                                                            | `#002428`                                                     |
+| `botao`          | Botão primário                                | `#0b6f8a`                                                            | `#4cc6e3`                                                     |
+| `sobreBotao`     | Letra do botão primário                       | `#ffffff`                                                            | `#002428`                                                     |
+| `contornoBotao`  | Contorno do botão primário (1 pt, por dentro) | `transparent`                                                        | `transparent`                                                 |
+| `verde`          | Receita                                       | `#12753a`                                                            | `#4bde80`                                                     |
+| `vermelho`       | Despesa, aviso negativo e apagar              | `#b91d3a`                                                            | `#fd96a8`                                                     |
+| `amarelo`        | Aviso                                         | `#7a5200`                                                            | `#f2c14e`                                                     |
+| `roxo`           | Roxo                                          | `#6d42c4`                                                            | `#b08dfc`                                                     |
+| `degrade`        | Cartão de destaque (início, fim)              | `#0a5d75`, `#084b5f`                                                 | `#0a5d75`, `#084b5f`                                          |
+| `sobreDegrade`   | Letra sobre o cartão de destaque              | `#ffffff`                                                            | `#ffffff`                                                     |
+| `vidro`          | Fundo dos cartões                             | `rgba(255, 255, 255, 0.74)`                                          | `rgba(14, 62, 67, 0.62)`                                      |
+| `vidroSolido`    | Barra de abas e topo (com desfoque)           | `#f3fcfd`                                                            | `#053035`                                                     |
+| `vidroContorno`  | Borda dos cartões                             | `rgba(255, 255, 255, 0.75)`                                          | `rgba(190, 235, 245, 0.1)`                                    |
+| `suaveVerde`     | Fundo suave de receita                        | `#dcf5e6`                                                            | `rgba(75, 222, 128, 0.16)`                                    |
+| `suaveVermelho`  | Fundo suave de despesa                        | `#fce4e9`                                                            | `rgba(252, 113, 136, 0.16)`                                   |
+| `suaveAmarelo`   | Fundo suave de aviso                          | `#fbefd6`                                                            | `rgba(242, 193, 78, 0.16)`                                    |
+| `abaAtiva`       | Círculo da aba ativa                          | `#0a1f26`                                                            | `#eefafc`                                                     |
+| `sobreAbaAtiva`  | Ícone da aba ativa                            | `#ffffff`                                                            | `#002428`                                                     |
+| `veu`            | Véu atrás de folhas                           | `rgba(0, 0, 0, 0.45)`                                                | `rgba(0, 0, 0, 0.45)`                                         |
+| `sombraCartao`   | Sombra dos cartões                            | `sombra("#0a1f26", 10, 30, 0.1)`                                     | `sombra("#000000", 10, 30, 0.28)`                             |
+| `sombraDestaque` | Sombra do cartão de destaque                  | `sombra("#084b5f", 12, 30, 0.2)`                                     | `sombra("#084b5f", 12, 30, 0.2)`                              |
+| `sombraBarra`    | Sombra da barra de abas                       | `0 1px 2px rgba(10, 31, 38, 0.1), 0 6px 24px rgba(10, 31, 38, 0.16)` | `0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5)` |
+| `vidroBrilho`    | Brilho no topo da barra                       | `rgba(255, 255, 255, 0.9)`                                           | `rgba(190, 235, 245, 0.14)`                                   |
+
+**Contrastes de Petróleo** (mínimo: 4,5 para letra, 3 para formas; os mais apertados: roxo no cartão no escuro, 4,51:1; botão de apagar: letra no seu fundo no escuro, 4,67:1)
+
+| Par                                                | Mínimo | Claro | Escuro |
+| -------------------------------------------------- | ------ | ----- | ------ |
+| Texto principal no fundo (pior mancha)             | 4,5    | 11,3  | 11,1   |
+| Texto principal no cartão                          | 4,5    | 15,3  | 11,0   |
+| Texto secundário no fundo (pior mancha)            | 4,5    | 5,1   | 5,8    |
+| Texto secundário no cartão                         | 4,5    | 6,9   | 5,8    |
+| Texto secundário na superfície 2                   | 4,5    | 6,1   | 5,8    |
+| Letra do botão primário                            | 4,5    | 5,7   | 8,1    |
+| Botão primário (ou o seu contorno) contra o fundo  | 3      | 3,8   | 5,9    |
+| Botão primário (ou o seu contorno) contra o cartão | 3      | 5,1   | 5,8    |
+| Botão secundário: letra no seu fundo               | 4,5    | 5,7   | 5,1    |
+| Botão neutro: letra no seu fundo                   | 4,5    | 13,4  | 11,0   |
+| Botão de apagar: letra no seu fundo                | 4,5    | 4,7   | 4,6    |
+| Destaque como texto no fundo                       | 4,5    | 5,1   | 6,8    |
+| Destaque como texto no cartão                      | 4,5    | 7,0   | 6,7    |
+| Letra sobre o destaque                             | 4,5    | 5,7   | 8,1    |
+| Destaque (anel, barra) contra o cartão             | 3      | 5,1   | 5,8    |
+| Receita no cartão                                  | 4,5    | 5,2   | 6,7    |
+| Selo Pago: receita no seu fundo suave              | 4,5    | 5,0   | 4,7    |
+| Despesa no cartão                                  | 4,5    | 5,7   | 5,6    |
+| Selo Estourou: despesa no seu fundo suave          | 4,5    | 5,2   | 4,7    |
+| Aviso no cartão                                    | 4,5    | 6,2   | 7,0    |
+| Selo A pagar: aviso no seu fundo suave             | 4,5    | 6,0   | 5,0    |
+| Roxo no cartão                                     | 4,5    | 5,8   | 4,5    |
+| Letra no cartão de destaque (as duas pontas)       | 4,5    | 7,4   | 7,4    |
+| Ícone da aba ativa no círculo                      | 4,5    | 16,9  | 15,3   |
+| Círculo da aba ativa contra a barra                | 3      | 16,2  | 13,3   |
+| Ícone de aba inativa (texto secundário) na barra   | 4,5    | 7,4   | 7,0    |
+
+## Distância entre temas (revisão de 01/12/2026)
+
+O Gabriel achou os temas «a mesma app pintada» (os fundos andavam a 1,8 de distância em OKLab x 100). Subiu-se a croma dos fundos, das manchas e das superfícies do Noite azul, do Petróleo e da Ameixa, e afastaram-se os matizes (azul perto de 260 graus, azul-esverdeado perto de 200, violeta perto de 312). O Terracota ficou intocado, o fundo do Anel laranja também (é o do ecrã de arranque). O `temasContraste.test.ts` mede a distância OKLab x 100 entre cada par de temas, no mesmo modo, e falha se um se aproximar de outro:
+
+| Medida                                | Limiar claro | Limiar escuro | Mais perto hoje (claro; escuro)                        |
+| ------------------------------------- | ------------ | ------------- | ------------------------------------------------------ |
+| Fundo                                 | 6            | 5             | 6,1 Noite azul e Ameixa; 5,1 Anel laranja e Petróleo   |
+| Fundo com as manchas (média em OKLab) | 4            | 2             | 4,3 Anel laranja e Papel e tinta; 2,3 idem             |
+| Superfície 2                          | 3,5          | 4             | 3,8 Noite azul e Ameixa; 4,1 Noite azul e Anel laranja |
+
+- Fora da conta fica o par Anel laranja e Terracota, de fundos fixos: 2,1 no claro e 4,5 no escuro (piso de 2 e 4 no teste). Não chega a 6 sem mexer num tema que não se pode mexer.
+- No escuro o 6 não se alcançou: o azul-marinho do Anel laranja (fixo) e o castanho do Terracota (fixo) ocupam o escuro e, num fundo de L baixa, o gamut sRGB limita a croma do azul-esverdeado. Ficou a 5,1.
+- O limiar com manchas é baixo porque o Papel e tinta é liso e as manchas escuras do Anel laranja puxam a média para o fundo.
 
 ## O que falha e o que se faz
 
@@ -355,7 +516,7 @@ Decidido a 01/12/2026 pelo advisor. Sobre o centro de uma mancha, o cartão tran
 
 ## Ecrã de arranque
 
-É um só, igual para os 4 temas (o sistema mostra-o antes de a app saber que tema está escolhido). Segue o tema por omissão.
+É um só, igual para os 6 temas (o sistema mostra-o antes de a app saber que tema está escolhido). Segue o tema por omissão.
 
 | Modo   | Fundo     | Imagem                                             |
 | ------ | --------- | -------------------------------------------------- |
@@ -377,7 +538,7 @@ Guia para o `finapp-dev`; o desenho final é dele e do advisor.
 4. `movel/componentes/Botao.tsx`: o primário desenha `contornoBotao` com 1 pt.
 5. `movel/ecras/EcraDefinicoes.tsx`: linha nova em Aparência para escolher o tema, ao lado de Tema (Sistema, Escuro, Claro).
 6. `FUNDO_ARRANQUE` e o seu teste, como acima. Mudar o arranque pede uma compilação nova da app.
-7. Testes: um teste que percorra os 4 temas nos 2 modos e confirme os mínimos desta página (`movel/temasContraste.test.ts`).
+7. Testes: um teste que percorra os 6 temas nos 2 modos e confirme os mínimos desta página (`movel/temasContraste.test.ts`).
 
 ## Decidido depois
 

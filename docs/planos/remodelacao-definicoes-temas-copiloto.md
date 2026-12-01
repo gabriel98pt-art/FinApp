@@ -80,7 +80,7 @@ Sai a opção «Início da semana» e o agrupamento por semanas (Despesas: alter
 6 temas, cada um em claro e escuro: Anel laranja (omissão), Terracota (intocado), Noite azul, Papel e tinta (neutro), Petróleo (novo), Ameixa (novo). Cada um com fundo, manchas, superfícies e acento próprios; hoje 3 herdam a mesma base `friaClara`/`friaEscura`. 6 tons por tema = os 6 campos que o `Tema` já tem (`fundo`, `fundoMesh[0]`, `superficie`, `superficie2`, `destaque`, `texto`), valores à mão. Sem verde, vermelho nem âmbar como acento. `roxo` vira azul só no Ameixa.
 Noite azul claro: fundo `#e3ecfa`; manchas `#b9d2f7` `#c9dcfa` `#c3d3f3`; superfícies `#f7faff` `#dfe8f6` `#cddaee`; texto `#0b1730`, suave `#44546e`; destaque e botão `#1c64c8` (letra `#ffffff`), destaqueTexto `#154d9e`. Escuro: fundo `#060d1f`; manchas `#17346b` `#102a57` `#1a2f66`; superfícies `#0f1c3a` `#172850` `#203465`; texto `#f2f6ff`, suave `#9db0d4`; destaque e botão `#60a6fc` (letra `#060d1f`), destaqueTexto `#7fb8fd`.
 Ameixa claro: fundo `#f1eafa`; manchas `#dccbf5` `#e9d3f3` `#d6d0f7`; superfícies `#fcfaff` `#ebe2f6` `#dcd0ee`; texto `#1c1230`, suave `#5a4d70`; destaque e botão `#6d3fc4` (letra branca), destaqueTexto `#5b31ab`. Escuro: fundo `#120b1e`; manchas `#35205c` `#3d1d52` `#272060`; superfícies `#1e1433` `#291c45` `#352558`; texto `#f6f0ff`, suave `#b3a3cf`; destaque e botão `#b99bfd` (letra `#120b1e`), destaqueTexto `#c4abfd`.
-Petróleo (azul-esverdeado, matiz ~200°) e Papel e tinta neutro (marfim-cinza / carvão `#121314`, liso): valores a fechar e medir pelo mesmo método (neutros com croma 0,005 a 0,02). Os 3 temas já feitos não podem partilhar objetos de base.
+Petróleo (azul-esverdeado, matiz ~200°) e Papel e tinta neutro (cinzento-marfim `#dad9d2` / carvão `#292a2b`, liso; o `#121314` inicial ficou a menos de 3 do Anel laranja e subiu na revisão de 01/12/2026): valores a fechar e medir pelo mesmo método (neutros com croma 0,005 a 0,02). Os 3 temas já feitos não podem partilhar objetos de base.
 Seletor: folha «Tema» com uma linha por tema, mini-interface real (fundo com mancha, um cartão de vidro, uma pílula no acento e um número verde), tocar aplica logo e a folha fica aberta (`radio`, linha de 56). Sem migração: os ids ficam. Testes novos em `temasContraste.test.ts`: fundos diferentes entre temas no mesmo modo; mancha ≥ 1,12:1 do fundo; cartão vs fundo ≥ 1,06:1; matiz do verde e do vermelho estáveis e destaque a ≥ 30° de ambos; sem base partilhada. A lista de «temas já refeitos» cresce a cada lote para os testes nunca nascerem a falhar.
 
 ### Lotes, por ordem
@@ -89,8 +89,12 @@ A1 Definições arrumadas · A2 Minha conta · A3 Mudar e-mail (antes, rever os 
 
 ## Estado
 
-| Tópico                | Estado                                   |
-| --------------------- | ---------------------------------------- |
-| A1                    | feito (01/12/2026; por rever e instalar) |
-| A2                    | feito (01/12/2026; por rever e instalar) |
-| A3, S, C, B1 a B6, A4 | por fazer                                |
+| Tópico        | Estado                                   |
+| ------------- | ---------------------------------------- |
+| A1            | feito (01/12/2026; por rever e instalar) |
+| A2            | feito (01/12/2026; por rever e instalar) |
+| C             | feito (01/12/2026; por rever e instalar) |
+| B1, B2        | feito (01/12/2026; por rever e instalar) |
+| B3, B4        | feito (01/12/2026; por rever e instalar) |
+| B5            | feito (01/12/2026; por rever e instalar) |
+| A3, S, B6, A4 | por fazer                                |

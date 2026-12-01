@@ -367,16 +367,26 @@ describe("o ecrã", () => {
     await definirEscalaDeLetra(ESCALA_NORMAL);
   });
 
-  it("a linha Tema escolhe um dos 4 temas, só no aparelho, ao lado do Claro ou escuro", async () => {
+  it("a linha Tema escolhe um dos 6 temas, só no aparelho, ao lado do Claro ou escuro", async () => {
     carregar();
     useTemaEscolhidoStore.setState({ tema: "anel-laranja" });
     await render(<EcraDefinicoes />);
     await fireEvent.press(screen.getByRole("button", { name: "Tema, Anel laranja" }));
-    for (const nome of ["Anel laranja", "Terracota", "Noite azul", "Papel e tinta"]) {
-      expect(folha("Tema").getByRole("button", { name: nome })).toBeTruthy();
+    for (const nome of [
+      "Anel laranja",
+      "Terracota",
+      "Noite azul",
+      "Papel e tinta",
+      "Petróleo",
+      "Ameixa",
+    ]) {
+      expect(folha("Tema").getByRole("radio", { name: nome })).toBeTruthy();
     }
-    await fireEvent.press(folha("Tema").getByRole("button", { name: "Noite azul" }));
+    await fireEvent.press(folha("Tema").getByRole("radio", { name: "Noite azul" }));
     expect(useTemaEscolhidoStore.getState().tema).toBe("noite-azul");
+    // A folha fica aberta (a app atrás é a pré-visualização) e a linha passa a dizer o novo tema.
+    expect(screen.getByTestId("folha:Tema")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Tema, Noite azul" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /^Claro ou escuro, / })).toBeTruthy();
     expect(mockPacotes).toEqual([]);
     expect(mockSnapshot).not.toHaveBeenCalled();
