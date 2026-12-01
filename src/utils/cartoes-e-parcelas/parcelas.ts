@@ -1,7 +1,7 @@
 // Funções puras de parcelas (seção 4.3) — comportamento portado do app de
 // referência, sem dependência de Firebase/DOM.
 
-import type { Cents, IsoDate, YearMonth } from "../../types";
+import type { Cents, Id, IsoDate, YearMonth } from "../../types";
 import type { Parcela } from "../../types";
 import { diaDoMes, somarMeses } from "../lancamentos/calculos";
 
@@ -32,6 +32,28 @@ export function valorDaParcela(p: Parcela, ym: YearMonth): Cents {
   return valorBaseDaParcela(p, idx);
 }
 
+const MES_VALIDO = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+/** Chave de um par (parcela original, mês dividido). `/` não existe em chaves
+ *  do RTDB, por isso o par nunca se confunde. */
+export const chaveDivisao = (parcelaId: Id, mes: YearMonth): string => `${parcelaId}/${mes}`;
+
+/** Os pares (parcela original, mês dividido) apontados pelas fatias
+ *  (`divisaoDeParcela`/`divisaoDeMes`), como `chaveDivisao`. Esse mês da
+ *  original já está contado nas fatias, por isso quem soma gastos salta-o.
+ *  Vem do banco: sem os dois em texto, mês em AAAA-MM ou se a fatia aponta
+ *  para si própria, ignora-se. */
+export function chavesDivididas(parcelas: Parcela[]): Set<string> {
+  const chaves = new Set<string>();
+  for (const p of parcelas) {
+    const { divisaoDeParcela: id, divisaoDeMes: mes } = p;
+    if (typeof id !== "string" || !id || id === p.id) continue;
+    if (typeof mes !== "string" || !MES_VALIDO.test(mes)) continue;
+    chaves.add(chaveDivisao(id, mes));
+  }
+  return chaves;
+}
+
 /** Contribuição das parcelas no mês. Mesma regra das despesas fixas
  *  (contribuicaoFixasMes, utils/despesasFixas.ts):
  *  - mês CORRENTE (ym === mesReal): só conta as efetivamente pagas (marcadas
@@ -47,7 +69,10 @@ export function contribuicaoParcelasMes(
   mesReal: YearMonth,
   hoje?: IsoDate,
 ): Cents {
-  const noPrazo = parcelas.filter((p) => mesesDaParcela(p).includes(ym));
+  const div = chavesDivididas(parcelas);
+  const noPrazo = parcelas.filter(
+    (p) => mesesDaParcela(p).includes(ym) && !div.has(chaveDivisao(p.id, ym)),
+  );
   if (ym === mesReal) {
     return noPrazo
       .filter((p) => estaEfetivamentePaga(p, ym, mesReal, hoje))
@@ -61,8 +86,9 @@ export function contribuicaoParcelasMes(
  *  de "só pagas" no mês corrente: aqui é sempre o total, que é o que o KPI
  *  "Total do mês" da tela Parcelas mostra. */
 export function totalParcelasNoMes(parcelas: Parcela[], ym: YearMonth): Cents {
+  const div = chavesDivididas(parcelas);
   return parcelas
-    .filter((p) => mesesDaParcela(p).includes(ym))
+    .filter((p) => mesesDaParcela(p).includes(ym) && !div.has(chaveDivisao(p.id, ym)))
     .reduce((s, p) => s + valorDaParcela(p, ym), 0);
 }
 
@@ -80,9 +106,13 @@ export function pagoNoMes(
   mesReferencia: YearMonth,
   hoje?: IsoDate,
 ): Cents {
+  const div = chavesDivididas(parcelas);
   return parcelas
     .filter(
-      (p) => mesesDaParcela(p).includes(ym) && estaEfetivamentePaga(p, ym, mesReferencia, hoje),
+      (p) =>
+        mesesDaParcela(p).includes(ym) &&
+        !div.has(chaveDivisao(p.id, ym)) &&
+        estaEfetivamentePaga(p, ym, mesReferencia, hoje),
     )
     .reduce((s, p) => s + valorDaParcela(p, ym), 0);
 }
@@ -105,12 +135,15 @@ export function totalParcelasGeral(
   mesReferencia?: YearMonth,
   hoje?: IsoDate,
 ): Cents {
+  const div = chavesDivididas(parcelas);
   return parcelas.reduce(
     (s, p) =>
       s +
       mesesDaParcela(p).reduce(
         (sp, m) =>
-          estaEfetivamentePaga(p, m, mesReferencia, hoje) ? sp + valorDaParcela(p, m) : sp,
+          !div.has(chaveDivisao(p.id, m)) && estaEfetivamentePaga(p, m, mesReferencia, hoje)
+            ? sp + valorDaParcela(p, m)
+            : sp,
         0,
       ),
     0,

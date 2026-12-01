@@ -1,6 +1,14 @@
 import { describe, expect, test } from "vitest";
 import type { Parcela } from "../../types";
 import {
+  HOJE_DIVISAO,
+  MES_REAL_DIVISAO,
+  impressFatia,
+  parcelasDivididas,
+  parcelasSemDivisao,
+} from "../../testes/divisaoImpress";
+import {
+  chavesDivididas,
   contribuicaoParcelasMes,
   diaVencimentoEfetivo,
   estaEfetivamentePaga,
@@ -563,5 +571,65 @@ describe("quitação antecipada de parcela em débito direto", () => {
   test("depois do último mês vencido não há nada a quitar", () => {
     expect(valorQuitacao(auto(), "2026-09")).toBe(0);
     expect(parcelaQuitada(auto(), "2026-09")).toBe(true);
+  });
+});
+
+// Prestação dividida no cartão: o mês da original sai das somas, as fatias contam nos meses delas.
+describe("chavesDivididas", () => {
+  test("devolve o par (original, mês dividido) de cada fatia", () => {
+    expect([...chavesDivididas(parcelasDivididas)]).toEqual(["impress/2026-09"]);
+  });
+
+  test("sem os campos novos, não há pares", () => {
+    expect(chavesDivididas(parcelasSemDivisao).size).toBe(0);
+  });
+
+  test.each([
+    ["id que não é texto", { divisaoDeParcela: 5 as unknown as string }],
+    ["id vazio", { divisaoDeParcela: "" }],
+    ["sem id", { divisaoDeParcela: undefined }],
+    ["mês que não é texto", { divisaoDeMes: 202609 as unknown as string }],
+    ["mês fora do formato", { divisaoDeMes: "2026-9" }],
+    ["mês 13", { divisaoDeMes: "2026-13" }],
+    ["data em vez de mês", { divisaoDeMes: "2026-09-01" }],
+    ["sem mês", { divisaoDeMes: undefined }],
+    ["fatia a apontar para si própria", { divisaoDeParcela: impressFatia.id }],
+  ])("ignora %s", (_nome, extra: Partial<Parcela>) => {
+    expect(chavesDivididas([{ ...impressFatia, ...extra }]).size).toBe(0);
+  });
+});
+
+describe("prestação dividida: somas de parcelas.ts", () => {
+  test("contribuicaoParcelasMes: setembro sem os 182,03 €, outubro com os 61,72 €", () => {
+    expect(contribuicaoParcelasMes(parcelasDivididas, "2026-09", MES_REAL_DIVISAO)).toBe(0);
+    expect(contribuicaoParcelasMes(parcelasSemDivisao, "2026-09", MES_REAL_DIVISAO)).toBe(18203);
+    expect(contribuicaoParcelasMes(parcelasDivididas, "2026-10", MES_REAL_DIVISAO)).toBe(
+      18203 + 6172,
+    );
+    expect(contribuicaoParcelasMes(parcelasSemDivisao, "2026-10", MES_REAL_DIVISAO)).toBe(
+      18203 + 6172,
+    );
+  });
+
+  test("totalParcelasNoMes", () => {
+    expect(totalParcelasNoMes(parcelasDivididas, "2026-09")).toBe(0);
+    expect(totalParcelasNoMes(parcelasSemDivisao, "2026-09")).toBe(18203);
+    expect(totalParcelasNoMes(parcelasDivididas, "2026-10")).toBe(18203 + 6172);
+  });
+
+  test("pagoNoMes", () => {
+    const pago = (ps: Parcela[], ym: string) => pagoNoMes(ps, ym, MES_REAL_DIVISAO, HOJE_DIVISAO);
+    expect(pago(parcelasDivididas, "2026-09")).toBe(0);
+    expect(pago(parcelasSemDivisao, "2026-09")).toBe(18203);
+    expect(pago(parcelasDivididas, "2026-10")).toBe(6172);
+    expect(pago(parcelasSemDivisao, "2026-10")).toBe(6172);
+  });
+
+  test("totalParcelasGeral: fica só o que as fatias já cobraram", () => {
+    // Fatia: outubro e novembro já saíram do cartão; dezembro ainda não (vence no fim do mês).
+    expect(totalParcelasGeral(parcelasDivididas, MES_REAL_DIVISAO, HOJE_DIVISAO)).toBe(6172 * 2);
+    expect(totalParcelasGeral(parcelasSemDivisao, MES_REAL_DIVISAO, HOJE_DIVISAO)).toBe(
+      18203 + 6172 * 2,
+    );
   });
 });

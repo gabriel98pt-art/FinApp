@@ -3,6 +3,8 @@
 import type { Cents, DespesaCorrente, IsoDate, Parcela, YearMonth } from "../../types";
 import { despesasNosTotais, doMes } from "../lancamentos/calculos";
 import {
+  chaveDivisao,
+  chavesDivididas,
   estaEfetivamentePaga,
   mesesDaParcela,
   valorDaParcela,
@@ -51,7 +53,9 @@ export function statusOrcamentoMes(
   for (const d of doMesReal) {
     gastoPorCategoria.set(d.categoria, (gastoPorCategoria.get(d.categoria) ?? 0) + d.valor);
   }
+  const div = chavesDivididas(parcelas);
   for (const p of parcelas.filter((p) => mesesDaParcela(p).includes(ym))) {
+    if (div.has(chaveDivisao(p.id, ym))) continue;
     // `ym >= mesReal`, não só `===`: um mês FUTURO (navegado pelo seletor do
     // header) também não pode ter nada "efetivamente pago" ainda, e precisa
     // da mesma exceção do mês corrente. Com só `===`, um mês futuro contava a

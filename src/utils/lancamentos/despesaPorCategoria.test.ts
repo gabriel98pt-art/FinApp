@@ -7,6 +7,14 @@ import {
   paradasDonut,
   totalDasFatias,
 } from "./despesaPorCategoria";
+import { VEICULO_VAZIO } from "../../constants/veiculoPadrao";
+import {
+  HOJE_DIVISAO,
+  MES_REAL_DIVISAO,
+  impressEspelhoSetembro,
+  parcelasDivididas,
+  parcelasSemDivisao,
+} from "../../testes/divisaoImpress";
 
 function corrente(extra: Partial<DespesaCorrente> = {}): DespesaCorrente {
   return {
@@ -789,5 +797,27 @@ describe("despesaPorCategoriaRegistradaMes — fluxo de caixa, mesmo par do KPI"
     expect(despesaPorCategoriaRegistradaMes([], [], comEspelho, "2026-07", "2026-09")).toEqual([
       { categoria: "Veículo", valor: 8000, pct: 100 },
     ]);
+  });
+});
+
+describe("despesaPorCategoriaMes: prestação dividida no cartão", () => {
+  const fatias = (parcelas: Parcela[], ym: string) =>
+    despesaPorCategoriaMes(
+      [impressEspelhoSetembro],
+      [],
+      parcelas,
+      VEICULO_VAZIO,
+      ym,
+      MES_REAL_DIVISAO,
+      HOJE_DIVISAO,
+    );
+
+  test("setembro deixa de contar os 182,03 €; outubro conta a fatia", () => {
+    expect(fatias(parcelasDivididas, "2026-09")).toEqual([]);
+    expect(fatias(parcelasSemDivisao, "2026-09")).toEqual([
+      { categoria: "Saúde", valor: 18203, pct: 100 },
+    ]);
+    expect(fatias(parcelasDivididas, "2026-10")).toEqual(fatias(parcelasSemDivisao, "2026-10"));
+    expect(fatias(parcelasDivididas, "2026-10")[0].valor).toBe(18203 + 6172);
   });
 });

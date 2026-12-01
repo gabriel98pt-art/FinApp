@@ -10,6 +10,13 @@ import {
   type DadosTransacoes,
   type Transacao,
 } from "./transacoes";
+import {
+  HOJE_DIVISAO,
+  MES_REAL_DIVISAO,
+  impressEspelhoSetembro,
+  parcelasDivididas,
+  parcelasSemDivisao,
+} from "../../testes/divisaoImpress";
 
 const vazio: DadosTransacoes = {
   receitas: [],
@@ -927,5 +934,30 @@ describe("filtrarTransacoes — pesquisa e período", () => {
       filtrarTransacoes(itens, "Despesa", "", { busca: "cinema", de: "2026-08-20" }),
     ).toHaveLength(1);
     expect(filtrarTransacoes(itens, "Receita", "", { busca: "cinema" })).toEqual([]);
+  });
+});
+
+describe("transacoesDoMes: prestação dividida no cartão", () => {
+  const doMes = (parcelas: Parcela[], ym: string) =>
+    transacoesDoMes(
+      {
+        receitas: [],
+        despesasCorrentes: [impressEspelhoSetembro],
+        despesasFixas: [],
+        parcelas,
+        transferencias: [],
+        veiculo: VEICULO_VAZIO,
+      },
+      ym,
+      MES_REAL_DIVISAO,
+      HOJE_DIVISAO,
+    );
+
+  it("setembro deixa de mostrar a prestação; outubro mostra a fatia", () => {
+    expect(doMes(parcelasDivididas, "2026-09")).toEqual([]);
+    expect(doMes(parcelasSemDivisao, "2026-09").map((t) => t.valor)).toEqual([18203]);
+    const outubro = doMes(parcelasDivididas, "2026-10");
+    expect(outubro).toEqual(doMes(parcelasSemDivisao, "2026-10"));
+    expect(outubro.find((t) => t.refId === "impress-set")?.valor).toBe(6172);
   });
 });

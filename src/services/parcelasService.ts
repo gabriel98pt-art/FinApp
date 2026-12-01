@@ -10,6 +10,8 @@ import type { Cents, DespesaCorrente, IsoDate, Parcela, YearMonth } from "../typ
 import { hojeIso, mesAtual } from "../utils/lancamentos/calculos";
 import { espelhosDoMes, quitacaoDesfazivel } from "../utils/cartoes-e-parcelas/acoesParcela";
 import {
+  chaveDivisao,
+  chavesDivididas,
   mesesDaParcela,
   mesesNaoPagos,
   valorBaseDaParcela,
@@ -24,8 +26,15 @@ export const criarParcela = criarParcelaBase;
 /** Paga um mês da parcela: marca pago (`true` = por fora da fatura) e cria o
  *  lançamento de despesa vinculado por parcelaId/parcelaMes.
  *  Parcela autoDebit: o lançamento sai SEM contaCartao (o dinheiro sai direto,
- *  não vira compra nova no cartão — evita dupla contagem na fatura). */
-export async function pagarMesParcela(uid: string, p: Parcela, mes: YearMonth) {
+ *  não vira compra nova no cartão — evita dupla contagem na fatura).
+ *  `contaCartao` (opcional): o cartão ou conta com que se pagou este mês, que
+ *  pode não ser o da compra (SeQura, Klarna); vai para o lançamento. */
+export async function pagarMesParcela(
+  uid: string,
+  p: Parcela,
+  mes: YearMonth,
+  contaCartao?: string,
+) {
   snapshotHistorico();
   const idx = mesesDaParcela(p).indexOf(mes) + 1;
   const lancamento: Omit<DespesaCorrente, "id"> = {
@@ -33,7 +42,7 @@ export async function pagarMesParcela(uid: string, p: Parcela, mes: YearMonth) {
     valor: valorDaParcela(p, mes),
     data: hojeIso(),
     categoria: p.categoria ?? "Parcelas",
-    contaCartao: p.autoDebit ? undefined : (p.cartao ?? undefined),
+    contaCartao: contaCartao || (p.autoDebit ? undefined : (p.cartao ?? undefined)),
     origem: "parc",
     nota: `${Math.max(1, idx)}ª de ${p.numParcelas}`,
     parcelaId: p.id,
@@ -215,12 +224,27 @@ export async function estornarQuitacao(uid: string, p: Parcela, despesas: Despes
  *  parcela, o lançamento ficava órfão: sumia do extrato de Transações e do
  *  total de meses já fechados, como se aquele dinheiro nunca tivesse saído —
  *  mesmo com o texto de confirmação prometendo "os meses já pagos continuam
- *  no histórico de despesas". */
-export async function excluirParcela(uid: string, p: Parcela, despesas: DespesaCorrente[]) {
+ *  no histórico de despesas".
+ *
+ *  `parcelas` (opcional, todas as da conta): o espelho de um mês dividido no
+ *  cartão fica ligado. Esse dinheiro conta pelas fatias; solto, contava outra
+ *  vez como despesa normal. Sem elas, solta tudo, como sempre. */
+export async function excluirParcela(
+  uid: string,
+  p: Parcela,
+  despesas: DespesaCorrente[],
+  parcelas?: Parcela[],
+) {
   snapshotHistorico();
   const atualizacoes: Record<string, unknown> = { [`parcelas/${p.id}`]: null };
+  const div = chavesDivididas(parcelas ?? []);
   despesas
-    .filter((d) => d.origem === "parc" && d.parcelaId === p.id)
+    .filter(
+      (d) =>
+        d.origem === "parc" &&
+        d.parcelaId === p.id &&
+        !(d.parcelaMes && div.has(chaveDivisao(p.id, d.parcelaMes))),
+    )
     .forEach((d) => {
       atualizacoes[`despesasCorrentes/${d.id}/origem`] = null;
       atualizacoes[`despesasCorrentes/${d.id}/parcelaId`] = null;

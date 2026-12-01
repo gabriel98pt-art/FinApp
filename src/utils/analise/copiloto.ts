@@ -44,6 +44,8 @@ import {
 } from "../cartoes-e-parcelas/fatura";
 import { contribuicaoFixasMes } from "../lancamentos/despesasFixas";
 import {
+  chaveDivisao,
+  chavesDivididas,
   contribuicaoParcelasMes,
   estaEfetivamentePaga,
   mesesDaParcela,
@@ -421,7 +423,9 @@ export function categoriasDoMes(ctx: ContextoCopiloto, ym: YearMonth): Record<st
     if (ym === ctx.mesReal && !fixaEfetivamentePaga(f, ym, ctx.mesReal, hoje)) continue;
     ct[f.categoria] = (ct[f.categoria] || 0) + f.valor;
   }
+  const div = chavesDivididas(ctx.parcelas);
   for (const p of ctx.parcelas.filter((p) => mesesDaParcela(p).includes(ym))) {
+    if (div.has(chaveDivisao(p.id, ym))) continue;
     if (ym === ctx.mesReal && !estaEfetivamentePaga(p, ym, ctx.mesReal, hoje)) continue;
     const cat = p.categoria ?? "Parcelas";
     ct[cat] = (ct[cat] || 0) + valorDaParcela(p, ym);
@@ -595,8 +599,10 @@ function totalCartaoMes(ctx: ContextoCopiloto, cartao: string, ym: YearMonth): C
     total += f.valor;
   }
 
+  const div = chavesDivididas(ctx.parcelas);
   for (const p of ctx.parcelas) {
     if (p.cartao !== cartao || !mesesDaParcela(p).includes(ym)) continue;
+    if (div.has(chaveDivisao(p.id, ym))) continue;
     if (ym === ctx.mesReal && !estaEfetivamentePaga(p, ym, ctx.mesReal, hoje)) continue;
     total += valorDaParcela(p, ym);
   }

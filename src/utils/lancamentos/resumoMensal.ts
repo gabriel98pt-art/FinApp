@@ -16,7 +16,11 @@ import type {
 import { despesasNosTotais, mesDe, mesesRecentes, receitasNosTotais, totalDoMes } from "./calculos";
 import { contribuicaoFixasMes } from "./despesasFixas";
 import { fixaEfetivamentePaga } from "../cartoes-e-parcelas/fatura";
-import { contribuicaoParcelasMes } from "../cartoes-e-parcelas/parcelas";
+import {
+  chaveDivisao,
+  chavesDivididas,
+  contribuicaoParcelasMes,
+} from "../cartoes-e-parcelas/parcelas";
 import { totalCargasMes, totalVeiculoMes } from "../tvde-e-veiculo/veiculo";
 
 export interface ResumoMesCompleto {
@@ -198,6 +202,9 @@ export function despesaRegistradaMes(
   ym: YearMonth,
   mesReal: YearMonth,
   hoje?: IsoDate,
+  /** Opcional: com as parcelas, o espelho de um mês dividido no cartão sai
+   *  (esse dinheiro já conta nas fatias). Sem elas, o resultado de sempre. */
+  parcelas?: Parcela[],
 ): Cents {
   // 'fat' fica de fora sempre: a compra no cartão que formou a fatura já
   // teve a SUA própria data contada aqui; contar também o pagamento da
@@ -207,7 +214,17 @@ export function despesaRegistradaMes(
   // `contribuicaoFixasMes`); em fluxo de caixa não existe cronograma
   // nenhum pra duplicar contra, só a data real de cada um.
   const semDuplicar = (d: { origem?: string }) => d.origem !== "fat" && d.origem !== "recon";
-  const correntesRegistradas = despesasCorrentes.filter(semDuplicar);
+  const div = chavesDivididas(parcelas ?? []);
+  const correntesRegistradas = despesasCorrentes.filter(
+    (d) =>
+      semDuplicar(d) &&
+      !(
+        d.origem === "parc" &&
+        d.parcelaId &&
+        d.parcelaMes &&
+        div.has(chaveDivisao(d.parcelaId, d.parcelaMes))
+      ),
+  );
   const veiculoDespesasRegistradas = veiculo.despesas.filter(semDuplicar);
   return (
     totalDoMes(correntesRegistradas, ym) +
@@ -237,8 +254,18 @@ export function resultadoDoMes(
   ym: YearMonth,
   mesReal: YearMonth,
   hoje?: IsoDate,
+  /** Ver `despesaRegistradaMes`: opcional, tira o espelho de um mês dividido. */
+  parcelas?: Parcela[],
 ): ResultadoDoMes {
   const r = totalDoMes(receitasNosTotais(receitas), ym);
-  const d = despesaRegistradaMes(despesasCorrentes, despesasFixas, veiculo, ym, mesReal, hoje);
+  const d = despesaRegistradaMes(
+    despesasCorrentes,
+    despesasFixas,
+    veiculo,
+    ym,
+    mesReal,
+    hoje,
+    parcelas,
+  );
   return { receitas: r, despesas: d, saldo: r - d };
 }

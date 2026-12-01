@@ -20,6 +20,12 @@ import {
   pagamentosDaFatura,
   type DadosFatura,
 } from "./fatura";
+import {
+  CARTAO_DIVISAO,
+  impressEspelhoSetembro,
+  parcelasDivididas,
+  parcelasSemDivisao,
+} from "../../testes/divisaoImpress";
 
 const CARTAO = "AB Gold (C)";
 
@@ -795,5 +801,34 @@ describe("montarDadosFatura — achado da auditoria de Arquitetura", () => {
     expect(dados.receitas).toBe(receitas);
     expect(dados.cargas).toBe(veiculo.cargas);
     expect(dados.despesasVeiculo).toBe(veiculo.despesas);
+  });
+});
+
+// A divisão não toca na fatura: as fatias entram como débito direto e o espelho sem cartão fica fora.
+describe("calcularFatura: prestação dividida no cartão", () => {
+  const fatura = (parcelas: Parcela[], mes: string) =>
+    calcularFatura(
+      CARTAO_DIVISAO,
+      mes,
+      montarDadosFatura({
+        despesas: [impressEspelhoSetembro],
+        despesasFixas: [],
+        transferencias: [],
+        parcelas,
+        veiculo: { cargas: [], despesas: [], despesasFixas: [], quilometragem: [] },
+        receitas: [],
+      }),
+      {},
+    );
+
+  test.each(["2026-10", "2026-11", "2026-12", "2027-01"])(
+    "a fatura de %s do AB Gold é igual com e sem os campos novos",
+    (mes) => {
+      expect(fatura(parcelasDivididas, mes)).toEqual(fatura(parcelasSemDivisao, mes));
+    },
+  );
+
+  test("a fatura de novembro (ciclo de outubro) cobra a fatia de 61,72 €", () => {
+    expect(fatura(parcelasDivididas, "2026-11").devido).toBe(6172);
   });
 });

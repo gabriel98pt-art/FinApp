@@ -5,8 +5,17 @@ import {
   despesaRegistradaMes,
   janelaResumoAnual,
   primeiroMesComDespesa,
+  resultadoDoMes,
   resumoMesCompleto,
 } from "./resumoMensal";
+import { VEICULO_VAZIO } from "../../constants/veiculoPadrao";
+import {
+  HOJE_DIVISAO,
+  MES_REAL_DIVISAO,
+  impressEspelhoSetembro,
+  parcelasDivididas,
+  parcelasSemDivisao,
+} from "../../testes/divisaoImpress";
 
 function veiculo(extra: Partial<DadosVeiculo> = {}): DadosVeiculo {
   return { cargas: [], despesas: [], despesasFixas: [], quilometragem: [], ...extra };
@@ -478,5 +487,58 @@ describe("despesaRegistradaMes — fluxo de caixa, não cronograma", () => {
     });
     expect(despesaRegistradaMes([], [], comEspelho, "2026-06", "2026-09")).toBe(0);
     expect(despesaRegistradaMes([], [], comEspelho, "2026-07", "2026-09")).toBe(4500);
+  });
+});
+
+describe("prestação dividida no cartão", () => {
+  const espelhos = [impressEspelhoSetembro];
+
+  test("despesaRealizadaMes: setembro sem os 182,03 €, outubro com a fatia", () => {
+    const realizada = (parcelas: Parcela[], ym: string) =>
+      despesaRealizadaMes(
+        espelhos,
+        [],
+        parcelas,
+        VEICULO_VAZIO,
+        ym,
+        MES_REAL_DIVISAO,
+        HOJE_DIVISAO,
+      );
+    expect(realizada(parcelasDivididas, "2026-09")).toBe(0);
+    expect(realizada(parcelasSemDivisao, "2026-09")).toBe(18203);
+    expect(realizada(parcelasDivididas, "2026-10")).toBe(18203 + 6172);
+  });
+
+  test("despesaRegistradaMes: com as parcelas, o espelho do mês dividido sai", () => {
+    const registada = (parcelas?: Parcela[]) =>
+      despesaRegistradaMes(
+        espelhos,
+        [],
+        VEICULO_VAZIO,
+        "2026-09",
+        MES_REAL_DIVISAO,
+        HOJE_DIVISAO,
+        parcelas,
+      );
+    expect(registada(parcelasDivididas)).toBe(0);
+    // Sem o parâmetro, ou sem os campos novos, o resultado de sempre.
+    expect(registada()).toBe(18203);
+    expect(registada(parcelasSemDivisao)).toBe(18203);
+  });
+
+  test("resultadoDoMes passa as parcelas a despesaRegistradaMes", () => {
+    const r = (parcelas?: Parcela[]) =>
+      resultadoDoMes(
+        [],
+        espelhos,
+        [],
+        VEICULO_VAZIO,
+        "2026-09",
+        MES_REAL_DIVISAO,
+        HOJE_DIVISAO,
+        parcelas,
+      ).despesas;
+    expect(r(parcelasDivididas)).toBe(0);
+    expect(r()).toBe(18203);
   });
 });

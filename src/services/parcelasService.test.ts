@@ -502,3 +502,69 @@ describe("definirValorDoMes / limparValorDoMes", () => {
     expect(snapshot).toHaveBeenCalledTimes(2);
   });
 });
+
+// Pagar uma prestação com outro cartão (SeQura, Klarna): o cartão escolhido vai para o espelho.
+describe("pagarMesParcela com contaCartao", () => {
+  test("com o cartão escolhido, o lançamento sai nele, no mesmo update", async () => {
+    await s.pagarMesParcela(UID, parcela, "2026-08", "AB Gold (C)");
+    expect(updates).toHaveLength(1);
+    expect(lancamentoCriado().contaCartao).toBe("AB Gold (C)");
+    expect(dados[`${RAIZ}/parcelas/p1/pagoPorMes/2026-08`]).toBe(true);
+  });
+
+  test("também em débito direto, quando se escolhe o cartão", async () => {
+    await s.pagarMesParcela(UID, { ...parcela, autoDebit: true }, "2026-08", "AB Gold (C)");
+    expect(lancamentoCriado().contaCartao).toBe("AB Gold (C)");
+  });
+
+  test("sem ele, igual a antes", async () => {
+    await s.pagarMesParcela(UID, parcela, "2026-08", undefined);
+    expect(lancamentoCriado().contaCartao).toBe("Cartão Gold");
+    await s.pagarMesParcela(UID, { ...parcela, autoDebit: true }, "2026-08", undefined);
+    expect(lancamentoCriado()).not.toHaveProperty("contaCartao");
+  });
+});
+
+// Apagar a original de uma prestação dividida: o espelho do mês dividido fica ligado, senão virava
+// despesa solta e contava outra vez o dinheiro que as fatias já contam.
+describe("excluirParcela com as parcelas da conta", () => {
+  const espelho = (id: string, mes: string): DespesaCorrente => ({
+    id,
+    descricao: "Portátil",
+    valor: 10000,
+    data: `${mes}-05`,
+    categoria: "Tecnologia",
+    origem: "parc",
+    parcelaId: "p1",
+    parcelaMes: mes,
+  });
+  const fatia: Parcela = {
+    id: "p1-set",
+    descricao: "portátil parcela setembro",
+    total: 10500,
+    numParcelas: 3,
+    primeiroMes: "2026-10",
+    cartao: "AB Gold (C)",
+    autoDebit: true,
+    pagoPorMes: {},
+    divisaoDeParcela: "p1",
+    divisaoDeMes: "2026-09",
+  };
+  const espelhos = [espelho("d8", "2026-08"), espelho("d9", "2026-09")];
+
+  test("deixa ligado o espelho do mês dividido e solta os outros", async () => {
+    await s.excluirParcela(UID, parcela, espelhos, [parcela, fatia]);
+    expect(updates[0].mudancas).toEqual({
+      "parcelas/p1": null,
+      "despesasCorrentes/d8/origem": null,
+      "despesasCorrentes/d8/parcelaId": null,
+      "despesasCorrentes/d8/parcelaMes": null,
+    });
+  });
+
+  test("sem as parcelas, solta todos como antes", async () => {
+    await s.excluirParcela(UID, parcela, espelhos);
+    expect(Object.keys(updates[0].mudancas)).toHaveLength(7);
+    expect(updates[0].mudancas["despesasCorrentes/d9/origem"]).toBeNull();
+  });
+});

@@ -39,4 +39,10 @@ export interface Parcela {
   intermediador?: string;
   /** Descrição livre, separada do nome curto em `descricao`. */
   nota?: string;
+  /** Esta parcela é a divisão de um mês de outra (prestação paga num cartão
+   *  e dividida lá): id da parcela original e o mês dividido. Com os dois, o
+   *  mês da original deixa de contar nos gastos, para não contar o mesmo
+   *  dinheiro duas vezes (ver `chavesDivididas`). */
+  divisaoDeParcela?: Id;
+  divisaoDeMes?: YearMonth;
 }

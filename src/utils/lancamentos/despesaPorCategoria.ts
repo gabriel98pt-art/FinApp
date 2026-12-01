@@ -16,6 +16,8 @@ import type {
 import { despesasNosTotais, doMes } from "./calculos";
 import { fixaAtivaNoMes, fixaEfetivamentePaga } from "../cartoes-e-parcelas/fatura";
 import {
+  chaveDivisao,
+  chavesDivididas,
   estaEfetivamentePaga,
   mesesDaParcela,
   valorDaParcela,
@@ -72,7 +74,9 @@ export function despesaPorCategoriaMes(
   // Parcelas entram pelo plano (não pelo lançamento espelho, que
   // `despesasNosTotais` já tirou), com a mesma regra mês corrente/mês fechado
   // — e em débito automático conta mesmo sem marcação (estaEfetivamentePaga).
+  const div = chavesDivididas(parcelas);
   for (const p of parcelas.filter((p) => mesesDaParcela(p).includes(ym))) {
+    if (div.has(chaveDivisao(p.id, ym))) continue;
     if (ym === mesReal && !estaEfetivamentePaga(p, ym, mesReal, hoje)) continue;
     somar(p.categoria ?? "Parcelas", valorDaParcela(p, ym));
   }

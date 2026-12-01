@@ -1,6 +1,13 @@
 import { describe, expect, test } from "vitest";
 import type { DespesaCorrente, Parcela } from "../../types";
 import { statusOrcamentoMes } from "./orcamento";
+import {
+  HOJE_DIVISAO,
+  MES_REAL_DIVISAO,
+  impressEspelhoSetembro,
+  parcelasDivididas,
+  parcelasSemDivisao,
+} from "../../testes/divisaoImpress";
 
 const despesas: DespesaCorrente[] = [
   { id: "d1", descricao: "Continente", valor: 15000, data: "2026-07-05", categoria: "Alimentação" },
@@ -308,5 +315,24 @@ describe("statusOrcamentoMes — precisão de dia no mês corrente", () => {
     const depois = statusOrcamentoMes([], [parcelaAuto()], { Lazer: 5000 }, MES, MES, "2026-07-21");
     expect(antes[0].estourado).toBe(false);
     expect(depois[0].estourado).toBe(true);
+  });
+});
+
+describe("statusOrcamentoMes: prestação dividida no cartão", () => {
+  const gasto = (parcelas: Parcela[], ym: string) =>
+    statusOrcamentoMes(
+      [impressEspelhoSetembro],
+      parcelas,
+      { Saúde: 100000 },
+      ym,
+      MES_REAL_DIVISAO,
+      HOJE_DIVISAO,
+    )[0].gasto;
+
+  test("setembro deixa de contar os 182,03 €; outubro conta a fatia", () => {
+    expect(gasto(parcelasDivididas, "2026-09")).toBe(0);
+    expect(gasto(parcelasSemDivisao, "2026-09")).toBe(18203);
+    expect(gasto(parcelasDivididas, "2026-10")).toBe(18203 + 6172);
+    expect(gasto(parcelasSemDivisao, "2026-10")).toBe(18203 + 6172);
   });
 });

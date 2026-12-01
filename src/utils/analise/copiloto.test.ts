@@ -21,6 +21,13 @@ import {
   type ContextoCopiloto,
 } from "./copiloto";
 import { despesaRealizadaMes } from "../lancamentos/resumoMensal";
+import {
+  CARTAO_DIVISAO,
+  MES_REAL_DIVISAO,
+  impressOriginal,
+  parcelasDivididas,
+  parcelasSemDivisao,
+} from "../../testes/divisaoImpress";
 
 function ctx(extra: Partial<ContextoCopiloto> = {}): ContextoCopiloto {
   return {
@@ -1616,5 +1623,34 @@ describe("copiloto e Início respondem o mesmo número", () => {
 
       expect(doCopiloto).toBe(doInicio);
     }
+  });
+});
+
+describe("copiloto: prestação dividida no cartão", () => {
+  const noMes = (parcelas: Parcela[], extra: Partial<ContextoCopiloto> = {}) =>
+    ctx({ parcelas, mesReal: MES_REAL_DIVISAO, diaDeHoje: 1, ...extra });
+
+  test("categoriasDoMes: setembro sem os 182,03 €, outubro com a fatia", () => {
+    expect(categoriasDoMes(noMes(parcelasDivididas), "2026-09")["Saúde"]).toBeUndefined();
+    expect(categoriasDoMes(noMes(parcelasSemDivisao), "2026-09")["Saúde"]).toBe(18203);
+    expect(categoriasDoMes(noMes(parcelasDivididas), "2026-10")["Saúde"]).toBe(18203 + 6172);
+  });
+
+  test("total do cartão da compra deixa de contar o mês dividido", () => {
+    // A original paga com a Klarna; o mês de setembro foi dividido no AB Gold.
+    const cfg = cfgCom({
+      contasCartoes: [CARTAO_DIVISAO, "Klarna (C)"],
+      tipoCartao: { [CARTAO_DIVISAO]: "credit", "Klarna (C)": "credit" },
+    });
+    const comCartao = (ps: Parcela[]) =>
+      ps.map((p) => (p.id === impressOriginal.id ? { ...p, cartao: "Klarna (C)" } : p));
+    const pergunta = "quanto gastei no cartao Klarna este mes";
+    const setembro = { cfg, mesReal: "2026-09", diaDeHoje: 30 };
+    expect(responderPergunta(pergunta, noMes(comCartao(parcelasDivididas), setembro))).toMatch(
+      /não há despesas no cartão/i,
+    );
+    expect(responderPergunta(pergunta, noMes(comCartao(parcelasSemDivisao), setembro))).toContain(
+      "182,03",
+    );
   });
 });

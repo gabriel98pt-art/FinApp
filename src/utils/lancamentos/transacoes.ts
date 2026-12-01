@@ -42,6 +42,8 @@ import type {
 import { diaDoMes, mesDe } from "./calculos";
 import { fixaAtivaNoMes, fixaEfetivamentePaga } from "../cartoes-e-parcelas/fatura";
 import {
+  chaveDivisao,
+  chavesDivididas,
   estaEfetivamentePaga,
   mesesDaParcela,
   valorDaParcela,
@@ -237,8 +239,9 @@ export function transacoesDoMes(
   // fora do feed pelo seu próprio lado, para a compra não aparecer duas vezes
   // — mas a data dele é a boa. O `diaVencimento` fica só como último recurso,
   // para dados incoerentes (mês marcado pago sem lançamento nenhum).
+  const div = chavesDivididas(dados.parcelas);
   for (const p of dados.parcelas) {
-    if (!mesesDaParcela(p).includes(ym)) continue;
+    if (!mesesDaParcela(p).includes(ym) || div.has(chaveDivisao(p.id, ym))) continue;
     if (!mesFechado && !estaEfetivamentePaga(p, ym, mesReferencia, hoje)) continue;
     const idx = mesesDaParcela(p).indexOf(ym);
     // "quit" é a quitação antecipada: UM lançamento que varreu vários meses de
