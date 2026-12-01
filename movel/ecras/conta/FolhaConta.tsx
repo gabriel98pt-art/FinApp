@@ -1,5 +1,5 @@
 // «Minha conta» (P9g), porte de `pages/conta/FolhaConta.tsx`: a foto (escolher, trocar, apagar), o
-// nome (opcional), o e-mail (só leitura), «Trocar senha», «Sair» e, no fim, «Apagar a conta» (P9i).
+// nome (opcional), o e-mail (só leitura), «Trocar senha» (só com senha), «Sair» e, no fim, «Apagar a conta» (P9i).
 // Nenhum botão primário: são todos neutros, e vermelho só em «Apagar foto» e «Apagar a conta»
 // (apagam dados).
 //
@@ -25,6 +25,7 @@ import { apagarFotoComAviso, escolherEGuardarFoto } from "../../registo/acoesCon
 import { guardarNome } from "../../registo/registarConta";
 import { alvo, espaco, letra, useTema } from "../../tema";
 import { usePedidoUnico } from "../../componentes/usePedidoUnico";
+import { confirmacaoDaConta } from "../../conta/entrarSocial";
 
 export default function FolhaConta({
   aberta,
@@ -166,9 +167,12 @@ export default function FolhaConta({
         </View>
 
         <View style={{ flexDirection: direcao, gap: espaco.medio }}>
-          <Botao variante="neutro" aoTocar={aoTrocarSenha}>
-            Trocar senha
-          </Botao>
+          {/* Quem entrou só pela Apple ou pelo Google não tem senha para trocar. */}
+          {confirmacaoDaConta() === "senha" && (
+            <Botao variante="neutro" aoTocar={aoTrocarSenha}>
+              Trocar senha
+            </Botao>
+          )}
           <Botao variante="neutro" aoTocar={aoSair}>
             Sair
           </Botao>

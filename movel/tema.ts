@@ -415,6 +415,9 @@ export const altura = {
   /** Caixa de texto para colar um extrato: mínima e máxima (depois rola). */
   areaTexto: 140,
   areaTextoMax: 260,
+  /** O ícone da app no ecrã de entrada: grande no modo inicial, pequeno nos outros e com letra grande. */
+  iconeEntrada: 96,
+  iconeEntradaPequeno: 56,
 } as const;
 
 /** Pesos de letra (a web usa 600, 700 e 800). Teto 700: o `extra` (800) é só do número grande de

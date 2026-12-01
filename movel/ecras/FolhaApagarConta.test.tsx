@@ -4,12 +4,21 @@
 import { StyleSheet } from "react-native";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { useToastStore } from "@partilhado/stores/toastStore";
-import { apagarContaNativa, type ResultadoApagarConta } from "../registo/apagarConta";
+import { confirmacaoDaConta } from "../conta/entrarSocial";
+import {
+  apagarContaNativa,
+  apagarContaNativaSocial,
+  type ResultadoApagarConta,
+} from "../registo/apagarConta";
 import { esquecerConta } from "../sessao/contaAtiva";
 import { claro, escuro } from "../tema";
 import FolhaApagarConta from "./conta/FolhaApagarConta";
 
-jest.mock("../registo/apagarConta", () => ({ apagarContaNativa: jest.fn() }));
+jest.mock("../registo/apagarConta", () => ({
+  apagarContaNativa: jest.fn(),
+  apagarContaNativaSocial: jest.fn(),
+}));
+jest.mock("../conta/entrarSocial", () => ({ confirmacaoDaConta: jest.fn(() => "senha") }));
 const mockCaixa = { pendentes: 3, quarentena: [] as { id: string }[] };
 jest.mock("../sessao/useCaixaDeSaida", () => ({
   useCaixaDeSaida: () => ({ uid: "A", ...mockCaixa }),
@@ -30,6 +39,8 @@ beforeEach(() => {
   mockCaixa.pendentes = 3;
   mockCaixa.quarentena = [];
   jest.mocked(apagarContaNativa).mockResolvedValue("recusado");
+  jest.mocked(apagarContaNativaSocial).mockResolvedValue("recusado");
+  jest.mocked(confirmacaoDaConta).mockReturnValue("senha");
   useToastStore.setState({ mensagem: "", visivel: false });
 });
 
@@ -161,4 +172,41 @@ describe("FolhaApagarConta", () => {
       expect(useToastStore.getState().mensagem).toBe("");
     },
   );
+});
+
+describe("FolhaApagarConta sem senha (entrou pela Apple ou pelo Google)", () => {
+  it.each([
+    ["apple", "Confirmar com a Apple"],
+    ["google", "Confirmar com o Google"],
+  ] as const)("%s: sem campo de senha, um só botão a vermelho «%s»", async (fornecedor, rotulo) => {
+    jest.mocked(confirmacaoDaConta).mockReturnValue(fornecedor);
+    await render(<FolhaApagarConta aberta aoFechar={() => {}} />);
+    expect(screen.queryByLabelText("Senha para apagar a conta")).toBeNull();
+    const botao = screen.getByRole("button", { name: rotulo });
+    expect([claro.botao, escuro.botao]).not.toContain(fundo(botao));
+    await fireEvent.press(botao);
+    await waitFor(() => expect(apagarContaNativaSocial).toHaveBeenCalledWith(fornecedor, 3));
+    expect(apagarContaNativa).not.toHaveBeenCalled();
+  });
+
+  it("em curso mostra «A apagar…» e desliga; com «feito» avisa que a conta foi apagada", async () => {
+    jest.mocked(confirmacaoDaConta).mockReturnValue("apple");
+    let terminar: (r: ResultadoApagarConta) => void = () => {};
+    jest
+      .mocked(apagarContaNativaSocial)
+      .mockImplementation(() => new Promise<ResultadoApagarConta>((r) => (terminar = r)));
+    await render(<FolhaApagarConta aberta aoFechar={() => {}} />);
+    await fireEvent.press(screen.getByRole("button", { name: "Confirmar com a Apple" }));
+    expect(apagar()).toBeDisabled();
+    await act(async () => terminar("feito"));
+    await waitFor(() =>
+      expect(useToastStore.getState().mensagem).toBe("A conta e todos os dados foram apagados."),
+    );
+  });
+
+  it("com senha (mesmo tendo também o Google) pede a senha como sempre", async () => {
+    await render(<FolhaApagarConta aberta aoFechar={() => {}} />);
+    expect(campo()).toBeTruthy();
+    expect(screen.queryByText(/Confirmar com/)).toBeNull();
+  });
 });

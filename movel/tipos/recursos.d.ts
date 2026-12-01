@@ -15,3 +15,9 @@ declare module "*.pdf" {
   const recurso: number;
   export default recurso;
 }
+
+// Imagens importadas por `import` (o ícone no ecrã de entrada): o Metro devolve o id do recurso.
+declare module "*.png" {
+  const recurso: number;
+  export default recurso;
+}

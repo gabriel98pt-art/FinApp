@@ -4,14 +4,16 @@
 // qualquer resposta que não seja «nada pedido» (alerta cancelado, senha vazia); nunca sai daqui
 // para a caixa, para o `erros_app`, para logs nem para o toast (ver `registo/apagarConta.ts`).
 // Com `feito` avisa no toast (o `<Toast />` vive na raiz e sobrevive à saída da sessão) e a app
-// volta ao ecrã de entrada.
+// volta ao ecrã de entrada. Quem entrou pela Apple ou pelo Google e não tem senha confirma por eles
+// (`user.providerData`, ver `confirmacaoDaConta`): sem campo, o botão abre a Apple ou o Google.
 import { useState } from "react";
 import { Keyboard, Pressable } from "react-native";
 import Botao from "../../componentes/Botao";
 import BottomSheet from "../../componentes/BottomSheet";
 import CampoTexto from "../../componentes/CampoTexto";
 import { useLetraGrande } from "../../componentes/useLetraGrande";
-import { apagarContaNativa } from "../../registo/apagarConta";
+import { apagarContaNativa, apagarContaNativaSocial } from "../../registo/apagarConta";
+import { confirmacaoDaConta } from "../../conta/entrarSocial";
 import { useCaixaDeSaida } from "../../sessao/useCaixaDeSaida";
 import { espaco, letra, useTema } from "../../tema";
 import { usePedidoUnico } from "../../componentes/usePedidoUnico";
@@ -20,6 +22,8 @@ import { adaptarAoIdioma } from "../../idioma/idioma";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 
 export const MSG_CONTA_APAGADA = "A conta e todos os dados foram apagados.";
+
+const CONFIRMAR_COM = { apple: "Confirmar com a Apple", google: "Confirmar com o Google" } as const;
 
 export const NOTA_APAGAR_CONTA =
   "Apaga a conta e todos os dados guardados nela, sem volta. Se quiser ficar com uma cópia, exporte o backup antes.";
@@ -45,8 +49,15 @@ export default function FolhaApagarConta({
     setSenha("");
   }
 
+  const confirmacao = confirmacaoDaConta();
+
   async function apagar() {
-    const r = await correr(() => apagarContaNativa(senha, pendentes + quarentena.length));
+    const registos = pendentes + quarentena.length;
+    const r = await correr(() =>
+      confirmacao === "senha"
+        ? apagarContaNativa(senha, registos)
+        : apagarContaNativaSocial(confirmacao, registos),
+    );
     if (r && r !== "nada") setSenha("");
     if (r === "feito") mostrarToast(MSG_CONTA_APAGADA);
   }
@@ -65,19 +76,25 @@ export default function FolhaApagarConta({
         style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
       >
         <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{NOTA_APAGAR_CONTA}</Texto>
-        <CampoTexto
-          rotulo="Senha"
-          accessibilityLabel={adaptarAoIdioma("Senha para apagar a conta")}
-          value={senha}
-          onChangeText={setSenha}
-          editable={!emCurso}
-          secureTextEntry
-          autoCapitalize="none"
-          autoComplete="current-password"
-          textContentType="password"
-        />
+        {confirmacao === "senha" && (
+          <CampoTexto
+            rotulo="Senha"
+            accessibilityLabel={adaptarAoIdioma("Senha para apagar a conta")}
+            value={senha}
+            onChangeText={setSenha}
+            editable={!emCurso}
+            secureTextEntry
+            autoCapitalize="none"
+            autoComplete="current-password"
+            textContentType="password"
+          />
+        )}
         <Botao variante="perigo" desativado={emCurso} aoTocar={() => void apagar()}>
-          {emCurso ? "A apagar…" : "Apagar conta"}
+          {emCurso
+            ? "A apagar…"
+            : confirmacao === "senha"
+              ? "Apagar conta"
+              : CONFIRMAR_COM[confirmacao]}
         </Botao>
       </Pressable>
     </BottomSheet>

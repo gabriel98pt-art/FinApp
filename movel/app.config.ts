@@ -83,6 +83,10 @@ export function criarConfig(
   equipaApple: string | undefined,
   // Projeto do EAS Update (vem do .env). Só a variante dev tem OTA, e só com ele (ver `updates`).
   idProjetoEas?: string,
+  // ID de cliente OAuth iOS invertido (com.googleusercontent.apps.…), um por variante (vem do .env).
+  esquemaGoogle?: string,
+  // IDs de cliente OAuth do Google: o do iOS e o da web (com que o Firebase valida o idToken).
+  idsGoogle: { iosClientId?: string; webClientId?: string } = {},
 ): ExpoConfig {
   const dev = variante === "development";
   const id = dev ? `${ID_PRODUCAO}.dev` : ID_PRODUCAO;
@@ -140,6 +144,8 @@ export function criarConfig(
       },
       // A equipa de assinatura nunca vai para o repositório.
       ...(equipaApple ? { appleTeamId: equipaApple } : {}),
+      // Entrar com a Apple: sem equipa (conta gratuita) o entitlement partiria a assinatura.
+      ...(equipaApple ? { usesAppleSignIn: true } : {}),
     },
     android: { package: id },
     locales: { "pt-PT": lingua(PERMISSAO_FOTOS.ptPT), "pt-BR": lingua(PERMISSAO_FOTOS.ptBR) },
@@ -167,16 +173,48 @@ export function criarConfig(
           microphonePermission: false,
         },
       ],
+      // Entrar com a Apple e com o Google: cada plugin só entra com a sua configuração no .env
+      // (sem ela a app compila na mesma, sem esse botão; ver `conta/entrarSocial.ts`).
+      ...(equipaApple ? ["expo-apple-authentication"] : []),
+      ...(esquemaGoogle
+        ? [
+            ["@react-native-google-signin/google-signin", { iosUrlScheme: esquemaGoogle }] as [
+              string,
+              object,
+            ],
+          ]
+        : []),
     ],
     platforms: ["ios", "android"],
     // Lido no ecrã de prova para mostrar os botões de teste só na variante dev (não usar __DEV__).
-    extra: { variante, ...(idProjetoEas ? { eas: { projectId: idProjetoEas } } : {}) },
+    // `apple` e `google` dizem que botões de entrar mostrar; os IDs do Google são públicos.
+    extra: {
+      variante,
+      apple: !!equipaApple,
+      google: !!esquemaGoogle,
+      googleIds: {
+        iosClientId: idsGoogle.iosClientId ?? null,
+        webClientId: idsGoogle.webClientId ?? null,
+      },
+      ...(idProjetoEas ? { eas: { projectId: idProjetoEas } } : {}),
+    },
   };
 }
 
-export default (): ExpoConfig =>
-  criarConfig(
-    lerVariante(process.env.APP_VARIANT),
+export default (): ExpoConfig => {
+  const variante = lerVariante(process.env.APP_VARIANT);
+  const producao = variante === "production";
+  return criarConfig(
+    variante,
     process.env.APPLE_TEAM_ID || undefined,
     process.env.EAS_PROJECT_ID || undefined,
+    (producao ? process.env.GOOGLE_IOS_URL_SCHEME : process.env.GOOGLE_IOS_URL_SCHEME_DEV) ||
+      undefined,
+    {
+      iosClientId:
+        (producao ? process.env.GOOGLE_IOS_CLIENT_ID : process.env.GOOGLE_IOS_CLIENT_ID_DEV) ||
+        undefined,
+      webClientId: process.env.GOOGLE_WEB_CLIENT_ID || undefined,
+    },
   );
+};

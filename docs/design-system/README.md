@@ -34,6 +34,7 @@ Uma página curta por componente de `movel/componentes/`: para que serve, props,
 | [LinhaDetalhe.md](LinhaDetalhe.md)             | Linha rótulo e valor das folhas de detalhe           |
 | [LinhaInterruptor.md](LinhaInterruptor.md)     | Linha com interruptor                                |
 | [ListaLancamentos.md](ListaLancamentos.md)     | Lista de receitas ou despesas                        |
+| [LogoGoogle.md](LogoGoogle.md)                 | O G do Google no botão de entrar                     |
 | [MenuAcoesItem.md](MenuAcoesItem.md)           | Folha de ações de um item                            |
 | [MenuRegisto.md](MenuRegisto.md)               | Menu do «+»                                          |
 | [Pagina.md](Pagina.md)                         | Esqueleto de cada ecrã                               |

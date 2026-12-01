@@ -55,3 +55,32 @@ jest.mock("react-native/Libraries/Settings/NativeSettingsManager", () => ({
     deleteValues: jest.fn(),
   },
 }));
+
+// Entrar com a Apple e com o Google (`conta/entrarSocial.ts`): módulos nativos que não existem no
+// jest. O botão oficial da Apple fica um View que deixa ver as props; quem precisa de respostas
+// declara o seu `jest.mock` ou usa `jest.mocked(...)`.
+jest.mock("expo-apple-authentication", () => {
+  const { View } = jest.requireActual("react-native");
+  return {
+    signInAsync: jest.fn(),
+    AppleAuthenticationButton: (props) => require("react").createElement(View, props),
+    AppleAuthenticationButtonType: { SIGN_IN: 0, CONTINUE: 1, SIGN_UP: 2 },
+    AppleAuthenticationButtonStyle: { WHITE: 0, WHITE_OUTLINE: 1, BLACK: 2 },
+    AppleAuthenticationScope: { FULL_NAME: 0, EMAIL: 1 },
+  };
+});
+jest.mock("expo-crypto", () => ({
+  randomUUID: jest.fn(() => "abc"),
+  digestStringAsync: jest.fn(async () => "hash"),
+  CryptoDigestAlgorithm: { SHA256: "SHA-256" },
+}));
+jest.mock("@react-native-google-signin/google-signin", () => ({
+  GoogleSignin: {
+    configure: jest.fn(),
+    hasPlayServices: jest.fn(async () => true),
+    signIn: jest.fn(),
+    signOut: jest.fn(async () => null),
+  },
+  isErrorWithCode: (e) => typeof e === "object" && e !== null && "code" in e,
+  statusCodes: { SIGN_IN_CANCELLED: "SIGN_IN_CANCELLED" },
+}));

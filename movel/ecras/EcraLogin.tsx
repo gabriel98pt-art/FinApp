@@ -1,8 +1,21 @@
-// Login real (e-mail e senha), criar conta e recuperação da senha, como `src/pages/Login.tsx`.
-// A sessão fica guardada em MMKV (Firebase Auth, ver `substitutos/firebase.native.ts`), por isso a
-// app volta a abrir já dentro da conta.
+// Ecrã de entrada. Modo inicial: o ícone, «Control Fin», Apple (só iOS), Google e e-mail. O e-mail
+// abre, no mesmo ecrã, o login com senha, o criar conta e a recuperação da senha, como
+// `src/pages/Login.tsx`. A sessão fica guardada em MMKV (Firebase Auth, ver
+// `substitutos/firebase.native.ts`), por isso a app volta a abrir já dentro da conta.
 import { useRef, useState, type ComponentRef, type Ref } from "react";
-import { ScrollView, Text, TextInput, View, type TextInputProps } from "react-native";
+import {
+  Image,
+  ScrollView,
+  Text,
+  TextInput,
+  useWindowDimensions,
+  View,
+  type TextInputProps,
+} from "react-native";
+import Constants from "expo-constants";
+import iconeProducao from "../assets/icon.png";
+import iconeDev from "../assets/icon-dev.png";
+import * as AppleAuthentication from "expo-apple-authentication";
 import {
   cadastrar,
   enviarRecuperacaoSenha,
@@ -10,47 +23,47 @@ import {
   mensagemDeErroAuth,
   SENHA_MINIMA,
 } from "@partilhado/services/authService";
-import { atualizarConfig } from "@partilhado/services/cfgService";
-import { registrarErro } from "@partilhado/services/erroService";
 import { auth } from "@partilhado/services/firebase";
-import { mostrarToast } from "@partilhado/stores/toastStore";
-import Botao from "../componentes/Botao";
+import Botao, { ALTURA_BOTAO } from "../componentes/Botao";
+import LogoGoogle from "../componentes/LogoGoogle";
 import Toque from "../componentes/Toque";
 import { OlhoSenha } from "../componentes/CampoTexto";
+import { desligarVeiculoNaContaNova } from "../conta/contaNova";
+import {
+  entrarComApple,
+  entrarComGoogle,
+  fornecedoresAtivos,
+  type ResultadoSocial,
+} from "../conta/entrarSocial";
 import { abrirPrivacidade } from "../conta/ligacoes";
-import { alvo, espaco, letra, raio, useTema, peso } from "../tema";
+import { altura, alvo, espaco, letra, peso, raio, useModoTema, useTema } from "../tema";
 import Texto from "../componentes/Texto";
 import { useIdioma } from "../idioma/idioma";
-import { useAlturaDoCampo } from "../componentes/useLetraGrande";
+import {
+  ESCALA_LETRA_GRANDE,
+  ESCALA_MAXIMA_CROMO,
+  useAlturaDoCampo,
+} from "../componentes/useLetraGrande";
 
-type Modo = "entrar" | "criar" | "recuperar";
+type Modo = "inicio" | "entrar" | "criar" | "recuperar";
+type Pedido = "apple" | "google" | "email";
 
-const SUBTITULO: Record<Modo, string> = {
+/** O cabeçalho dos modos de e-mail (o do modo inicial é «Control Fin»). */
+const SUBTITULO: Partial<Record<Modo, string>> = {
   entrar: "Entre na sua conta",
   criar: "Crie a sua conta",
   recuperar: "Recuperar a senha",
 };
 
-const ROTULO_PRINCIPAL: Record<Modo, string> = {
+const ROTULO_PRINCIPAL: Record<Exclude<Modo, "inicio">, string> = {
   entrar: "Entrar",
   criar: "Criar conta",
   recuperar: "Enviar link",
 };
 
-/** Conta nova nasce com o módulo Veículo desligado (a 1.0 não o destaca); as contas antigas e o
- *  `CONFIG_PADRAO` ficam iguais. Se falhar, a conta já existe: só avisa e regista. */
-async function desligarVeiculoNaContaNova(uid: string) {
-  try {
-    await atualizarConfig(uid, { showVeiculo: false });
-  } catch (e) {
-    mostrarToast("A conta foi criada, mas não foi possível guardar as definições iniciais.");
-    void registrarErro(uid, {
-      mensagem: `Criar conta: definições iniciais (${e instanceof Error ? e.message : String(e)})`,
-      url: "login",
-      timestamp: Date.now(),
-    });
-  }
-}
+const LARGURA_MAXIMA = 420;
+
+const ICONE = { producao: iconeProducao, dev: iconeDev } as const;
 
 type CampoRef = ComponentRef<typeof TextInput>;
 
@@ -94,24 +107,104 @@ function CampoTexto({
   );
 }
 
+/** O ícone da app (o da variante dev na dev). Decorativo: o nome está no título. */
+function IconeApp({ lado }: { lado: number }) {
+  const tema = useTema();
+  const dev = Constants.expoConfig?.extra?.variante === "development";
+  return (
+    <Image
+      testID="IconeApp"
+      source={dev ? ICONE.dev : ICONE.producao}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{
+        width: lado,
+        height: lado,
+        alignSelf: "center",
+        borderRadius: lado === altura.iconeEntrada ? raio.cartao : raio.pequeno + 3,
+        borderWidth: 1,
+        borderColor: tema.contorno,
+      }}
+    />
+  );
+}
+
+/** Uma frase pequena e centrada que acaba numa ligação (a política, criar conta). */
+function LinhaComLigacao({
+  frase,
+  ligacao,
+  aoTocar,
+}: {
+  frase: string;
+  ligacao: string;
+  aoTocar: () => void;
+}) {
+  const tema = useTema();
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        flexWrap: "wrap",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{frase} </Texto>
+      <Toque
+        resposta="encolher"
+        accessibilityRole="link"
+        onPress={aoTocar}
+        style={{ minHeight: alvo, justifyContent: "center" }}
+      >
+        <Texto
+          style={{
+            color: tema.destaqueTexto,
+            fontSize: letra.rotulo,
+            textDecorationLine: "underline",
+          }}
+        >
+          {ligacao}
+        </Texto>
+      </Toque>
+    </View>
+  );
+}
+
 export function EcraLogin() {
   const tema = useTema();
+  const modoTema = useModoTema();
   const { adaptar } = useIdioma();
-  const [modo, setModo] = useState<Modo>("entrar");
+  const { fontScale } = useWindowDimensions();
+  const [modo, setModo] = useState<Modo>("inicio");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [confirmacao, setConfirmacao] = useState("");
   const [erro, setErro] = useState("");
   const [aviso, setAviso] = useState("");
-  const [aguardando, setAguardando] = useState(false);
+  const [aguardando, setAguardando] = useState<Pedido | null>(null);
   const campoSenha = useRef<CampoRef>(null);
   const campoConfirmacao = useRef<CampoRef>(null);
+  const fornecedores = fornecedoresAtivos();
 
   /** Troca de modo limpando o que sobrou do anterior (o erro de senha não acusa na recuperação). */
   function irPara(novo: Modo) {
     setModo(novo);
     setErro("");
     setAviso("");
+  }
+
+  async function entrarSocial(pedido: "apple" | "google") {
+    if (aguardando) return;
+    setErro("");
+    setAguardando(pedido);
+    let r: ResultadoSocial;
+    try {
+      r = await (pedido === "apple" ? entrarComApple() : entrarComGoogle());
+    } finally {
+      setAguardando(null);
+    }
+    // Cancelar não mostra nada; com êxito o authStore observa a sessão e a rota troca sozinha.
+    if (!r.ok && "erro" in r) setErro(r.erro);
   }
 
   async function submeter() {
@@ -129,7 +222,7 @@ export function EcraLogin() {
         return;
       }
     }
-    setAguardando(true);
+    setAguardando("email");
     try {
       if (modo === "entrar") await entrar(email.trim(), senha);
       else if (modo === "criar") {
@@ -147,154 +240,228 @@ export function EcraLogin() {
     } catch (e) {
       setErro(mensagemDeErroAuth(e));
     } finally {
-      setAguardando(false);
+      setAguardando(null);
     }
   }
 
+  const inicio = modo === "inicio";
   const comSenha = modo !== "recuperar";
   const incompleto = !email.trim() || (comSenha && !senha) || (modo === "criar" && !confirmacao);
   const novaSenha = modo === "criar";
+  const iconeGrande = inicio && fontScale < ESCALA_LETRA_GRANDE;
+  const ocupado = aguardando !== null;
+
+  const mensagemDeErro = erro ? (
+    <Texto accessibilityRole="alert" style={{ color: tema.vermelho, fontSize: letra.corpo }}>
+      {erro}
+    </Texto>
+  ) : null;
+
   return (
     <ScrollView
-      contentContainerStyle={{
-        flexGrow: 1,
-        justifyContent: "center",
-        padding: espaco.secao,
-        gap: espaco.margem,
-      }}
+      contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: espaco.secao }}
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
     >
-      <View style={{ gap: espaco.pequeno, marginBottom: espaco.bloco }}>
-        <Text
-          accessibilityRole="header"
-          style={{ color: tema.texto, fontSize: letra.pagina, fontWeight: peso.forte }}
-        >
-          Control Fin
-        </Text>
-        <Texto style={{ color: tema.textoSuave, fontSize: letra.titulo }}>{SUBTITULO[modo]}</Texto>
-      </View>
-
-      <CampoTexto
-        rotulo="E-mail"
-        value={email}
-        onChangeText={setEmail}
-        autoCapitalize="none"
-        autoCorrect={false}
-        keyboardType="email-address"
-        textContentType="emailAddress"
-        autoComplete="email"
-        returnKeyType={comSenha ? "next" : "go"}
-        onSubmitEditing={() => (comSenha ? campoSenha.current?.focus() : submeter())}
-      />
-      {/* A recuperação só precisa do e-mail: pedir a senha que a pessoa não tem não faria sentido. */}
-      {comSenha && (
-        <CampoTexto
-          ref={campoSenha}
-          rotulo="Senha"
-          value={senha}
-          onChangeText={setSenha}
-          secureTextEntry
-          placeholder={novaSenha ? adaptar(`Pelo menos ${SENHA_MINIMA} caracteres`) : undefined}
-          textContentType={novaSenha ? "newPassword" : "password"}
-          autoComplete={novaSenha ? "new-password" : "current-password"}
-          returnKeyType={novaSenha ? "next" : "go"}
-          onSubmitEditing={() => (novaSenha ? campoConfirmacao.current?.focus() : submeter())}
-        />
-      )}
-      {novaSenha && (
-        <CampoTexto
-          ref={campoConfirmacao}
-          rotulo="Confirmar senha"
-          value={confirmacao}
-          onChangeText={setConfirmacao}
-          secureTextEntry
-          textContentType="newPassword"
-          autoComplete="new-password"
-          returnKeyType="go"
-          onSubmitEditing={submeter}
-        />
-      )}
-
-      {erro ? (
-        <Texto accessibilityRole="alert" style={{ color: tema.vermelho, fontSize: letra.corpo }}>
-          {erro}
-        </Texto>
-      ) : null}
-      {aviso ? (
-        <Texto accessibilityRole="alert" style={{ color: tema.verde, fontSize: letra.corpo }}>
-          {aviso}
-        </Texto>
-      ) : null}
-
-      <Botao
-        variante="primario"
-        tamanho="grande"
-        carregando={aguardando}
-        desativado={incompleto}
-        aoTocar={() => void submeter()}
+      <View
+        style={{
+          width: "100%",
+          maxWidth: LARGURA_MAXIMA,
+          alignSelf: "center",
+          gap: espaco.margem,
+        }}
       >
-        {ROTULO_PRINCIPAL[modo]}
-      </Botao>
-      {modo === "criar" && (
-        <View
-          style={{
-            flexDirection: "row",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
-            Ao criar a conta aceita a{" "}
-          </Texto>
-          <Toque
-            resposta="encolher"
-            accessibilityRole="link"
-            onPress={abrirPrivacidade}
-            style={{ minHeight: alvo, justifyContent: "center" }}
-          >
-            <Texto
+        <IconeApp lado={iconeGrande ? altura.iconeEntrada : altura.iconeEntradaPequeno} />
+
+        {inicio ? (
+          <>
+            <Text
+              accessibilityRole="header"
+              maxFontSizeMultiplier={ESCALA_MAXIMA_CROMO}
               style={{
-                color: tema.destaqueTexto,
-                fontSize: letra.rotulo,
-                textDecorationLine: "underline",
+                color: tema.texto,
+                fontSize: letra.pagina,
+                fontWeight: peso.forte,
+                textAlign: "center",
+                marginBottom: espaco.bloco,
               }}
             >
-              Política de privacidade
-            </Texto>
-          </Toque>
-        </View>
-      )}
-      {modo === "entrar" ? (
-        <>
-          <Botao
-            variante="fantasma"
-            tamanho="pequeno"
-            desativado={aguardando}
-            aoTocar={() => irPara("recuperar")}
-          >
-            Esqueci a senha
-          </Botao>
-          <Botao
-            variante="fantasma"
-            tamanho="pequeno"
-            desativado={aguardando}
-            aoTocar={() => irPara("criar")}
-          >
-            Criar conta
-          </Botao>
-        </>
-      ) : (
-        <Botao
-          variante="fantasma"
-          tamanho="pequeno"
-          desativado={aguardando}
-          aoTocar={() => irPara("entrar")}
-        >
-          Já tenho conta
-        </Botao>
-      )}
+              Control Fin
+            </Text>
+
+            {fornecedores.apple && (
+              // Exceção aceite à regra «só Botao»: a Apple exige o seu botão oficial para entrar com
+              // a Apple. Só iOS (`fornecedoresAtivos`). Bloqueado por fora: o botão não tem estado.
+              <View
+                testID="BotaoApple"
+                pointerEvents={ocupado ? "none" : "auto"}
+                style={{ opacity: ocupado ? 0.5 : 1 }}
+              >
+                <AppleAuthentication.AppleAuthenticationButton
+                  buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+                  buttonStyle={
+                    modoTema === "dark"
+                      ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
+                      : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
+                  }
+                  cornerRadius={ALTURA_BOTAO.grande / 2}
+                  style={{ width: "100%", height: ALTURA_BOTAO.grande }}
+                  onPress={() => void entrarSocial("apple")}
+                />
+              </View>
+            )}
+            {fornecedores.google && (
+              <Botao
+                variante="neutro"
+                tamanho="grande"
+                accessibilityLabel="Continuar com o Google"
+                carregando={aguardando === "google"}
+                desativado={ocupado}
+                aoTocar={() => void entrarSocial("google")}
+              >
+                <LogoGoogle />
+                <Texto
+                  style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.forte }}
+                >
+                  Continuar com o Google
+                </Texto>
+              </Botao>
+            )}
+            <Botao
+              variante="neutro"
+              tamanho="grande"
+              desativado={ocupado}
+              aoTocar={() => irPara("entrar")}
+            >
+              Continuar com e-mail
+            </Botao>
+
+            {mensagemDeErro}
+
+            <LinhaComLigacao
+              frase="Ao continuar aceita a"
+              ligacao="Política de privacidade"
+              aoTocar={abrirPrivacidade}
+            />
+          </>
+        ) : (
+          <>
+            {SUBTITULO[modo] ? (
+              <Texto
+                accessibilityRole="header"
+                style={{ color: tema.textoSuave, fontSize: letra.titulo, textAlign: "center" }}
+              >
+                {SUBTITULO[modo]}
+              </Texto>
+            ) : null}
+
+            <CampoTexto
+              rotulo="E-mail"
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="email-address"
+              textContentType="emailAddress"
+              autoComplete="email"
+              returnKeyType={comSenha ? "next" : "go"}
+              onSubmitEditing={() => (comSenha ? campoSenha.current?.focus() : submeter())}
+            />
+            {/* A recuperação só precisa do e-mail: pedir a senha que a pessoa não tem não faria sentido. */}
+            {comSenha && (
+              <CampoTexto
+                ref={campoSenha}
+                rotulo="Senha"
+                value={senha}
+                onChangeText={setSenha}
+                secureTextEntry
+                placeholder={
+                  novaSenha ? adaptar(`Pelo menos ${SENHA_MINIMA} caracteres`) : undefined
+                }
+                textContentType={novaSenha ? "newPassword" : "password"}
+                autoComplete={novaSenha ? "new-password" : "current-password"}
+                returnKeyType={novaSenha ? "next" : "go"}
+                onSubmitEditing={() => (novaSenha ? campoConfirmacao.current?.focus() : submeter())}
+              />
+            )}
+            {novaSenha && (
+              <CampoTexto
+                ref={campoConfirmacao}
+                rotulo="Confirmar senha"
+                value={confirmacao}
+                onChangeText={setConfirmacao}
+                secureTextEntry
+                textContentType="newPassword"
+                autoComplete="new-password"
+                returnKeyType="go"
+                onSubmitEditing={submeter}
+              />
+            )}
+
+            {mensagemDeErro}
+            {aviso ? (
+              <Texto accessibilityRole="alert" style={{ color: tema.verde, fontSize: letra.corpo }}>
+                {aviso}
+              </Texto>
+            ) : null}
+
+            <Botao
+              variante="primario"
+              tamanho="grande"
+              carregando={aguardando === "email"}
+              desativado={incompleto}
+              aoTocar={() => void submeter()}
+            >
+              {ROTULO_PRINCIPAL[modo]}
+            </Botao>
+            {modo === "criar" && (
+              <LinhaComLigacao
+                frase="Ao criar a conta aceita a"
+                ligacao="Política de privacidade"
+                aoTocar={abrirPrivacidade}
+              />
+            )}
+            {modo === "entrar" && (
+              <>
+                <Botao
+                  variante="fantasma"
+                  tamanho="pequeno"
+                  desativado={ocupado}
+                  aoTocar={() => irPara("recuperar")}
+                  style={{ alignSelf: "center" }}
+                >
+                  Esqueci a senha
+                </Botao>
+                <LinhaComLigacao
+                  frase="Ainda não tem conta?"
+                  ligacao="Criar conta"
+                  aoTocar={() => irPara("criar")}
+                />
+                <Botao
+                  variante="fantasma"
+                  tamanho="pequeno"
+                  desativado={ocupado}
+                  aoTocar={() => irPara("inicio")}
+                  style={{ alignSelf: "center" }}
+                >
+                  Voltar
+                </Botao>
+              </>
+            )}
+            {modo !== "entrar" && (
+              <Botao
+                variante="fantasma"
+                tamanho="pequeno"
+                desativado={ocupado}
+                aoTocar={() => irPara("entrar")}
+                style={{ alignSelf: "center" }}
+              >
+                {modo === "criar" ? "Já tenho conta" : "Voltar a entrar"}
+              </Botao>
+            )}
+          </>
+        )}
+      </View>
     </ScrollView>
   );
 }

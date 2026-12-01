@@ -5,6 +5,7 @@
 import { StyleSheet } from "react-native";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
+import { auth } from "@partilhado/services/firebase";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
@@ -285,6 +286,26 @@ describe("Minha conta: as outras folhas", () => {
     // Nunca duas ao mesmo tempo: a nativa pisava-se a meio da saída.
     expect(instantaneos.slice(3)).toEqual([["Minha conta"], [], ["Trocar senha"]]);
     expect(screen.queryByLabelText("Folha Minha conta")).toBeNull();
+  });
+
+  it("sem senha (só Apple ou Google) não há «Trocar senha»; com senha há", async () => {
+    const sessao = auth as { currentUser: unknown };
+    const antes = sessao.currentUser;
+    try {
+      sessao.currentUser = { uid: "A", providerData: [{ providerId: "apple.com" }] };
+      await abrir();
+      expect(screen.queryByRole("button", { name: "Trocar senha" })).toBeNull();
+      expect(botao("Sair")).toBeTruthy();
+      expect(botao("Apagar a conta")).toBeTruthy();
+      sessao.currentUser = {
+        uid: "A",
+        providerData: [{ providerId: "google.com" }, { providerId: "password" }],
+      };
+      await abrir();
+      expect(botao("Trocar senha")).toBeTruthy();
+    } finally {
+      sessao.currentUser = antes;
+    }
   });
 
   it("«Apagar a conta» fecha a «Minha conta» e só abre a folha de apagar depois de ela sair", async () => {

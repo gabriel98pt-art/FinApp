@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { sair } from "@partilhado/services/authService";
+import { sairDoGoogle } from "../conta/entrarSocial";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
@@ -20,6 +21,10 @@ jest.mock("@partilhado/services/authService", () => ({
   mensagemDeErroAuth: () => "Não foi possível concluir. Tente de novo.",
 }));
 jest.mock("@partilhado/stores/toastStore", () => ({ mostrarToast: jest.fn() }));
+jest.mock("../conta/entrarSocial", () => ({
+  ...jest.requireActual("../conta/entrarSocial"),
+  sairDoGoogle: jest.fn(async () => {}),
+}));
 jest.mock("./ConfirmarAcao", () => ({ confirmarAcao: jest.fn() }));
 jest.mock("../navegacao/irPara", () => ({ irPara: jest.fn() }));
 const mockPendentes = { n: 0 };
@@ -113,6 +118,10 @@ describe("BotaoPerfil", () => {
     await act(async () => aoFicarFechada?.());
     expect(confirmarAcao).toHaveBeenCalledWith("Sair da conta?", { verbo: "Sair", perigo: false });
     expect(sair).toHaveBeenCalledTimes(1);
+    // O Google sai antes do Firebase: depois já não havia sessão para saber se a conta o tem.
+    expect(jest.mocked(sairDoGoogle).mock.invocationCallOrder[0]).toBeLessThan(
+      jest.mocked(sair).mock.invocationCallOrder[0],
+    );
   });
 
   it("com pacotes por enviar a pergunta avisa, e cancelar não sai", async () => {

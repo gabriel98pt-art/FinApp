@@ -14,6 +14,7 @@ import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
+import { sairDoGoogle } from "../conta/entrarSocial";
 import FolhaApagarConta from "../ecras/conta/FolhaApagarConta";
 import FolhaConta from "../ecras/conta/FolhaConta";
 import FolhaSenha from "../ecras/conta/FolhaSenha";
@@ -81,6 +82,8 @@ export function FolhasDaConta() {
     )
       return;
     try {
+      // Antes do `sair`: precisa da sessão para saber se a conta tem o Google. Nunca lança.
+      await sairDoGoogle();
       await sair();
     } catch (e) {
       mostrarToast(mensagemDeErroAuth(e));

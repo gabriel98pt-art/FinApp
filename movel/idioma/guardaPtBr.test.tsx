@@ -144,8 +144,10 @@ describe("guarda PT-BR: nenhum texto fixo fica em PT-PT", () => {
     expect(aindaEmPtPt()).toEqual([]);
   });
 
-  it("Login (entrar e criar conta)", async () => {
+  it("Login (início, entrar e criar conta)", async () => {
     await render(<EcraLogin />);
+    expect(aindaEmPtPt()).toEqual([]);
+    await fireEvent.press(screen.getByText("Continuar com e-mail"));
     expect(aindaEmPtPt()).toEqual([]);
     await fireEvent.press(screen.getByText("Criar conta"));
     expect(aindaEmPtPt()).toEqual([]);

@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 01/12/2026 (Entrar com a Apple e o Google)
+
+- Na app nova, o ecrã de entrada mudou: mostra o ícone da app e o nome Control Fin, e três formas de entrar: Continuar com a Apple (só no iPhone), Continuar com o Google e Continuar com e-mail. O e-mail abre no mesmo ecrã os campos de sempre, com Esqueci a senha, Criar conta e Voltar.
+- Quem entra pela primeira vez pela Apple ou pelo Google ganha uma conta nova, tal como ao criar conta com e-mail.
+- Quem entrou pela Apple ou pelo Google, e por isso não tem senha, já pode apagar a conta: confirma com a Apple ou com o Google em vez de escrever a senha.
+- Ao sair da conta, a app também se esquece da conta Google, para na próxima vez se poder escolher outra.
+- Nota: quem tinha conta com senha num Gmail que nunca confirmou e entra pelo Google passa a entrar pelo Google. A conta e os dados ficam os mesmos.
+- A Apple e o Google ficaram ligados no Firebase, e a app do iPhone ficou registada lá (uma para a Control Fin e outra para a Dev). Falta só o Gabriel criar na Apple a chave que deixa cortar o acesso da Apple quando alguém apaga a conta. A web não mudou.
+
 ## 01/12/2026 (Dividir uma prestação no cartão)
 
 - Na app nova há agora 4 temas à escolha, em Definições › Tema: Anel laranja (as cores do ícone, e o tema de quem instala a app), Terracota (o de antes), Noite azul e Papel e tinta. A antiga linha Tema (Sistema, Escuro, Claro) passou a chamar-se Aparência. A escolha fica guardada no telemóvel. Desenhados pelo agente Fable e decididos com o advisor; o botão laranja tem um contorno fino (ideia do Gabriel) e um teste confere que tudo se lê bem nos 4 temas, em claro e em escuro.

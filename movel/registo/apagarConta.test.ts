@@ -3,12 +3,19 @@
 // em `src/services/authService.test.ts` e, de ponta a ponta, em `apagarContaSemRede.test.ts`).
 // Nada pode ir para `erros_app`, e a senha nunca pode aparecer num aviso, num log ou num registo.
 import { FirebaseError } from "firebase/app";
-import { apagarConta } from "@partilhado/services/authService";
+import { apagarConta, apagarContaAutenticada } from "@partilhado/services/authService";
+import { auth } from "@partilhado/services/firebase";
 import { registrarErro } from "@partilhado/services/erroService";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import {
+  reautenticarComApple,
+  reautenticarComGoogle,
+  revogarAcessoApple,
+} from "../conta/entrarSocial";
+import {
   apagarContaNativa,
+  apagarContaNativaSocial,
   MSG_APAGAR_EM_CURSO,
   MSG_SEM_RESPOSTA_APAGAR,
   MSG_SENHA_VAZIA,
@@ -19,6 +26,14 @@ import { limiteDaResposta } from "./registarFaturas";
 jest.mock("@partilhado/services/authService", () => ({
   ...jest.requireActual("@partilhado/services/authService"),
   apagarConta: jest.fn(async () => {}),
+  apagarContaAutenticada: jest.fn(async () => {}),
+}));
+// A Apple e o Google simulados; `falhou` e `foiCancelada` são os verdadeiros.
+jest.mock("../conta/entrarSocial", () => ({
+  ...jest.requireActual("../conta/entrarSocial"),
+  reautenticarComApple: jest.fn(async () => "codigo-apple"),
+  reautenticarComGoogle: jest.fn(async () => {}),
+  revogarAcessoApple: jest.fn(async () => {}),
 }));
 jest.mock("@partilhado/services/firebase", () => ({ db: {}, auth: { currentUser: null } }));
 jest.mock("@partilhado/services/erroService", () => ({ registrarErro: jest.fn(async () => {}) }));
@@ -223,5 +238,103 @@ describe("a senha não vaza", () => {
     ]);
     expect(tudo).not.toContain(SENHA);
     expect(tudo).not.toContain("SenhaSecreta");
+  });
+});
+
+describe("sem senha: confirmar pela Apple ou pelo Google", () => {
+  const USER = { uid: "A", providerData: [{ providerId: "apple.com" }] };
+  const cancelado = () => new Error("reautenticacao-cancelada");
+
+  beforeEach(() => {
+    (auth as { currentUser: unknown }).currentUser = USER;
+    jest.mocked(reautenticarComApple).mockReset().mockResolvedValue("codigo-apple");
+    jest.mocked(reautenticarComGoogle).mockReset().mockResolvedValue(undefined);
+    jest.mocked(apagarContaAutenticada).mockReset().mockResolvedValue(undefined);
+  });
+  afterEach(() => {
+    (auth as { currentUser: unknown }).currentUser = null;
+  });
+
+  it("Apple: a pergunta, depois a Apple, revogar e só então apagar", async () => {
+    const ordem: string[] = [];
+    jest.mocked(confirmarAcao).mockImplementationOnce(async () => (ordem.push("pergunta"), true));
+    jest.mocked(reautenticarComApple).mockImplementationOnce(async () => {
+      ordem.push("apple");
+      return "codigo-apple";
+    });
+    jest.mocked(revogarAcessoApple).mockImplementationOnce(async () => void ordem.push("revogar"));
+    jest
+      .mocked(apagarContaAutenticada)
+      .mockImplementationOnce(async () => void ordem.push("apagar"));
+    expect(await apagarContaNativaSocial("apple", 2)).toBe("feito");
+    expect(ordem).toEqual(["pergunta", "apple", "revogar", "apagar"]);
+    expect(revogarAcessoApple).toHaveBeenCalledWith("A", "codigo-apple");
+    expect(apagarContaAutenticada).toHaveBeenCalledWith(USER);
+    expect(apagarConta).not.toHaveBeenCalled();
+  });
+
+  it("Google: reautentica e apaga, sem revogar", async () => {
+    expect(await apagarContaNativaSocial("google", 0)).toBe("feito");
+    expect(reautenticarComGoogle).toHaveBeenCalledWith(USER);
+    expect(revogarAcessoApple).not.toHaveBeenCalled();
+    expect(apagarContaAutenticada).toHaveBeenCalledWith(USER);
+  });
+
+  it("sem authorizationCode da Apple apaga na mesma, sem revogar", async () => {
+    jest.mocked(reautenticarComApple).mockResolvedValueOnce(null);
+    expect(await apagarContaNativaSocial("apple", 0)).toBe("feito");
+    expect(revogarAcessoApple).not.toHaveBeenCalled();
+    expect(apagarContaAutenticada).toHaveBeenCalled();
+  });
+
+  it("cancelar a Apple ou o Google: nada apagado, nenhum aviso, a trava sai", async () => {
+    jest.mocked(reautenticarComApple).mockRejectedValueOnce(cancelado());
+    expect(await apagarContaNativaSocial("apple", 0)).toBe("nada");
+    jest.mocked(reautenticarComGoogle).mockRejectedValueOnce(cancelado());
+    expect(await apagarContaNativaSocial("google", 0)).toBe("nada");
+    expect(apagarContaAutenticada).not.toHaveBeenCalled();
+    expect(mostrarToast).not.toHaveBeenCalled();
+    expect(await apagarContaNativaSocial("google", 0)).toBe("feito");
+  });
+
+  it("cancelar a pergunta nem abre a Apple", async () => {
+    jest.mocked(confirmarAcao).mockResolvedValueOnce(false);
+    expect(await apagarContaNativaSocial("apple", 0)).toBe("nada");
+    expect(reautenticarComApple).not.toHaveBeenCalled();
+  });
+
+  it("a Apple falha: a frase da Apple, nada apagado", async () => {
+    jest.mocked(reautenticarComApple).mockRejectedValueOnce({ code: "ERR_REQUEST_FAILED" });
+    expect(await apagarContaNativaSocial("apple", 0)).toBe("recusado");
+    expect(mostrarToast).toHaveBeenCalledWith(
+      "Não foi possível entrar com a Apple. Tente outra vez.",
+    );
+    expect(apagarContaAutenticada).not.toHaveBeenCalled();
+  });
+
+  it("sem rede ao confirmar com o Google: a frase de sem ligação", async () => {
+    jest
+      .mocked(reautenticarComGoogle)
+      .mockRejectedValueOnce(new FirebaseError("auth/network-request-failed", "x"));
+    expect(await apagarContaNativaSocial("google", 0)).toBe("recusado");
+    expect(mostrarToast).toHaveBeenCalledWith("Sem ligação. Verifique a internet e tente de novo.");
+  });
+
+  it("o limite de 15 s conta só depois da confirmação (a folha da Apple espera pela pessoa)", async () => {
+    limiteDaResposta.ms = COM_LIMITE_CURTO;
+    jest.mocked(reautenticarComApple).mockImplementationOnce(async () => {
+      await esperar(COM_LIMITE_CURTO * 2);
+      return "codigo-apple";
+    });
+    expect(await apagarContaNativaSocial("apple", 0)).toBe("feito");
+    expect(mostrarToast).not.toHaveBeenCalled();
+  });
+
+  it("os dados apagados mas o login por apagar: a frase do serviço passa tal e qual", async () => {
+    const frase =
+      "Os seus dados foram apagados, mas o login ainda existe. Tente apagar a conta outra vez para concluir.";
+    jest.mocked(apagarContaAutenticada).mockRejectedValueOnce(new Error(frase));
+    expect(await apagarContaNativaSocial("google", 0)).toBe("recusado");
+    expect(mostrarToast).toHaveBeenCalledWith(frase);
   });
 });

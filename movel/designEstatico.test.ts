@@ -26,6 +26,10 @@ const EXCECOES_DE_COR: Record<string, { texto: string; porque: string }> = {
     texto: "rgba(",
     porque: "`comOpacidade` parte de uma cor do tema e devolve-a com opacidade (color-mix do CSS)",
   },
+  "componentes/LogoGoogle.tsx": {
+    texto: 'fill="#',
+    porque: "as 4 cores oficiais do G do Google: são da marca e não mudam com o tema",
+  },
   "componentes/nomesAcessiveis.ts": {
     texto: '"#',
     porque: "tabela de nomes falados: os hex são as CHAVES da paleta da web, não cores desenhadas",

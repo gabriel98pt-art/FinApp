@@ -41,7 +41,8 @@ type Props = PropsBase &
     { soIcone?: false; accessibilityLabel?: string } | { soIcone: true; accessibilityLabel: string }
   );
 
-const ALTURA = { pequeno: 34, normal: alvo, grande: 52 } as const;
+/** Exportada para o botão oficial da Apple no login ter a altura do grande. */
+export const ALTURA_BOTAO = { pequeno: 34, normal: alvo, grande: 52 } as const;
 const PADDING = { pequeno: 14, normal: 18, grande: 20 } as const;
 
 export default function Botao(props: Props) {
@@ -71,7 +72,7 @@ export default function Botao(props: Props) {
     fantasma: { fundo: "transparent", texto: tema.destaqueTexto },
     perigo: { fundo: comOpacidade(tema.vermelho, 0.12), texto: tema.vermelho },
   }[variante];
-  const altura = ALTURA[tamanho];
+  const altura = ALTURA_BOTAO[tamanho];
 
   return (
     // Resposta ao toque pelo Toque: encolhe em 150 ms (opacidade com movimento reduzido).

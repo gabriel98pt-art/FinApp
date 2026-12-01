@@ -13,13 +13,29 @@
 //    limpa os espelhos, o rascunho e o MMKV da conta: não se limpa nada à mão);
 //  - a senha nunca entra num toast, num log nem em `erros_app`: só a frase que
 //    `mensagemDeErroSenhaAtual` devolve, que não a inclui;
-//  - uma só trava, que só sai quando o pedido acabar, também depois de um «sem resposta».
+//  - uma só trava, que só sai quando o pedido acabar, também depois de um «sem resposta»;
+//  - quem entrou pela Apple ou pelo Google (sem senha) confirma por eles (`apagarContaNativaSocial`)
+//    e o serviço segue por `apagarContaAutenticada`. Aqui só o código de uma falha da Apple ou do
+//    Google vai para `erros_app` (ver `conta/entrarSocial.ts`); antes do `remove`, que o apaga.
 import { adaptarAoIdioma } from "../idioma/idioma";
-import { apagarConta, mensagemDeErroSenhaAtual } from "@partilhado/services/authService";
+import {
+  apagarConta,
+  apagarContaAutenticada,
+  mensagemDeErroSenhaAtual,
+} from "@partilhado/services/authService";
+import { auth } from "@partilhado/services/firebase";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { esperarAte } from "@partilhado/utils/dados/esperarAte";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import { limiteDaResposta } from "./registarFaturas";
+import {
+  falhou,
+  foiCancelada,
+  reautenticarComApple,
+  reautenticarComGoogle,
+  revogarAcessoApple,
+  type Fornecedor,
+} from "../conta/entrarSocial";
 
 export const MSG_SENHA_VAZIA = "Escreva a sua senha.";
 export const MSG_APAGAR_EM_CURSO = "Já está a apagar a conta. Aguarde.";
@@ -55,6 +71,40 @@ export async function apagarContaNativa(
     mostrarToast(MSG_SENHA_VAZIA);
     return "nada";
   }
+  return apagarDepoisDaPergunta(registos, async () => () => apagarConta(senha));
+}
+
+/** Apaga a conta de quem não tem senha (entrou pela Apple ou pelo Google): a mesma pergunta, depois
+ *  a confirmação pelo fornecedor e só então o limite de espera (a folha da Apple ou do Google espera
+ *  pela pessoa, não pelo servidor). Cancelar a confirmação dá `nada`. Nunca lança. */
+export async function apagarContaNativaSocial(
+  fornecedor: Fornecedor,
+  registos: number,
+): Promise<ResultadoApagarConta> {
+  return apagarDepoisDaPergunta(registos, async () => {
+    const user = auth.currentUser;
+    if (!user) throw new Error("Sessão expirada. Entre de novo para continuar.");
+    let codigoApple: string | null = null;
+    try {
+      if (fornecedor === "apple") codigoApple = await reautenticarComApple(user);
+      else await reautenticarComGoogle(user);
+    } catch (e) {
+      if (foiCancelada(e)) return null;
+      throw new Error(falhou(e, fornecedor).erro, { cause: e });
+    }
+    return async () => {
+      if (codigoApple) await revogarAcessoApple(user.uid, codigoApple);
+      await apagarContaAutenticada(user);
+    };
+  });
+}
+
+/** A trava, a pergunta e o limite de 15 s, comuns aos dois caminhos. `confirmar` corre depois da
+ *  pergunta e devolve o pedido a cronometrar (ou null: a pessoa cancelou, nada pedido). */
+async function apagarDepoisDaPergunta(
+  registos: number,
+  confirmar: () => Promise<(() => Promise<void>) | null>,
+): Promise<ResultadoApagarConta> {
   if (emCurso) {
     mostrarToast(MSG_APAGAR_EM_CURSO);
     return "nada";
@@ -73,7 +123,19 @@ export async function apagarContaNativa(
       soltar();
       return "nada";
     }
-    const pedido = apagarConta(senha);
+    let pedir: (() => Promise<void>) | null;
+    try {
+      pedir = await confirmar();
+    } catch (e) {
+      soltar();
+      mostrarToast(mensagemDeErroSenhaAtual(e));
+      return "recusado";
+    }
+    if (!pedir) {
+      soltar();
+      return "nada";
+    }
+    const pedido = pedir();
     try {
       if ((await esperarAte(pedido, limiteDaResposta.ms)) === "pendente") {
         // O servidor pode responder tarde: se falhar, diz-se (nunca se regista); a trava só sai então.

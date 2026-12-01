@@ -49,6 +49,35 @@ describe("app.config", () => {
     expect(criarConfig("development", "EQUIPA123").ios?.appleTeamId).toBe("EQUIPA123");
   });
 
+  it("entrar com a Apple só com a equipa: o plugin, o entitlement e o botão", () => {
+    const sem = criarConfig("production", undefined);
+    expect(sem.ios).not.toHaveProperty("usesAppleSignIn");
+    expect(sem.plugins).not.toContain("expo-apple-authentication");
+    expect(sem.extra?.apple).toBe(false);
+    const com = criarConfig("production", "EQUIPA123");
+    expect(com.ios?.usesAppleSignIn).toBe(true);
+    expect(com.plugins).toContain("expo-apple-authentication");
+    expect(com.extra?.apple).toBe(true);
+  });
+
+  it("entrar com o Google só com o esquema: o plugin leva só o esquema, e o extra os IDs", () => {
+    const sem = criarConfig("development", undefined);
+    const nomes = (sem.plugins ?? []).map((p) => (Array.isArray(p) ? p[0] : p));
+    expect(nomes).not.toContain("@react-native-google-signin/google-signin");
+    expect(sem.extra?.google).toBe(false);
+    expect(sem.extra?.googleIds).toEqual({ iosClientId: null, webClientId: null });
+    const com = criarConfig("development", undefined, undefined, "com.googleusercontent.apps.x", {
+      iosClientId: "ios-x",
+      webClientId: "web-x",
+    });
+    expect(com.plugins).toContainEqual([
+      "@react-native-google-signin/google-signin",
+      { iosUrlScheme: "com.googleusercontent.apps.x" },
+    ]);
+    expect(com.extra?.google).toBe(true);
+    expect(com.extra?.googleIds).toEqual({ iosClientId: "ios-x", webClientId: "web-x" });
+  });
+
   it("o seletor de fotos só pede a galeria, sem câmara nem microfone", () => {
     for (const v of ["development", "production"] as const) {
       const plugin = criarConfig(v, undefined).plugins?.find(
@@ -235,6 +264,25 @@ describe("app.config", () => {
       const c = config();
       expect(c.ios?.bundleIdentifier).toBe("com.gabriel98pt.finapp.dev");
       expect(c.ios).not.toHaveProperty("appleTeamId");
+    });
+    it("lê o Google de cada variante: esquema e cliente iOS próprios, o da web comum", () => {
+      process.env.GOOGLE_IOS_URL_SCHEME = "esquema-prod";
+      process.env.GOOGLE_IOS_URL_SCHEME_DEV = "esquema-dev";
+      process.env.GOOGLE_IOS_CLIENT_ID = "ios-prod";
+      process.env.GOOGLE_IOS_CLIENT_ID_DEV = "ios-dev";
+      process.env.GOOGLE_WEB_CLIENT_ID = "web";
+      process.env.APP_VARIANT = "production";
+      expect(config().plugins).toContainEqual([
+        "@react-native-google-signin/google-signin",
+        { iosUrlScheme: "esquema-prod" },
+      ]);
+      expect(config().extra?.googleIds).toEqual({ iosClientId: "ios-prod", webClientId: "web" });
+      process.env.APP_VARIANT = "development";
+      expect(config().plugins).toContainEqual([
+        "@react-native-google-signin/google-signin",
+        { iosUrlScheme: "esquema-dev" },
+      ]);
+      expect(config().extra?.googleIds).toEqual({ iosClientId: "ios-dev", webClientId: "web" });
     });
     it("lê EAS_PROJECT_ID", () => {
       // Só a variante dev tem OTA: não depender do APP_VARIANT de quem corre os testes.

@@ -112,6 +112,13 @@ export async function alterarSenha(senhaAtual: string, senhaNova: string): Promi
  *  que ninguém deslogado precisa. */
 export async function apagarConta(senha: string): Promise<void> {
   const user = await reautenticar(senha);
+  await apagarContaAutenticada(user);
+}
+
+/** O resto de `apagarConta`, depois de a identidade estar confirmada: caixa, dados, login (o porquê
+ *  da ordem está acima). Separado para a app nativa confirmar pela Apple ou pelo Google em vez da
+ *  senha; quem chama tem de ter reautenticado `user` antes. */
+export async function apagarContaAutenticada(user: User): Promise<void> {
   // A caixa de saída descarta-se ANTES do `remove` (só depois de a senha estar confirmada): num
   // intervalo entre os dois, um reenvio (a ligação volta, a app volta ao primeiro plano) mandava um
   // `update` depois do `remove` e recriava parte da conta. Os envios já pedidos ao SDK chegam antes
