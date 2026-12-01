@@ -9,6 +9,12 @@ import {
 } from "../../testes/casosParcelas";
 import type { OrdemParcela } from "./ordemParcelas";
 import { quadroDeParcelas } from "./quadroParcelas";
+import {
+  HOJE_DIVISAO,
+  MES_REAL_DIVISAO,
+  parcelasDivididas,
+  parcelasSemDivisao,
+} from "../../testes/divisaoImpress";
 
 const quadro = (mes: string, ordem: OrdemParcela = "recentes") =>
   quadroDeParcelas({
@@ -104,5 +110,33 @@ describe("quadroDeParcelas: a conta fixa de casosParcelas, mês a mês", () => {
       ordem: "recentes",
     });
     expect(q.ativas[0].debitoDireto).toBe(false);
+  });
+});
+
+describe("quadroDeParcelas: mês dividido no cartão", () => {
+  test("marca dividida só o mês da original que uma fatia divide", () => {
+    const q = quadroDeParcelas({
+      parcelas: parcelasDivididas,
+      cfg: cfgCartoes,
+      mes: MES_REAL_DIVISAO,
+      hoje: HOJE_DIVISAO,
+      ordem: "recentes",
+    });
+    const original = [...q.ativas, ...q.liquidadas].find((l) => l.id === "impress")!;
+    expect(original.meses.filter((m) => m.dividida).map((m) => m.mes)).toEqual(["2026-09"]);
+    const fatia = [...q.ativas, ...q.liquidadas].find((l) => l.id === "impress-set")!;
+    expect(fatia.meses.some((m) => "dividida" in m)).toBe(false);
+  });
+
+  test("sem a ligação, nenhum mês tem a marca", () => {
+    const q = quadroDeParcelas({
+      parcelas: parcelasSemDivisao,
+      cfg: cfgCartoes,
+      mes: MES_REAL_DIVISAO,
+      hoje: HOJE_DIVISAO,
+      ordem: "recentes",
+    });
+    const todos = [...q.ativas, ...q.liquidadas].flatMap((l) => l.meses);
+    expect(todos.some((m) => "dividida" in m)).toBe(false);
   });
 });

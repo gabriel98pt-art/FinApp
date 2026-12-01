@@ -36,6 +36,16 @@ import {
 import { valorQuitacao } from "@partilhado/utils/cartoes-e-parcelas/parcelas";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { rotuloMes } from "@partilhado/utils/lancamentos/calculos";
+import { push, ref } from "firebase/database";
+import { db } from "@partilhado/services/firebase";
+import { gravarPatch } from "@partilhado/services/outbox";
+import { snapshotHistorico } from "@partilhado/stores/historicoStore";
+import {
+  montarDesfazerDivisao,
+  montarDivisao,
+  type ContaDaDivisao,
+  type EntradaDivisao,
+} from "./divisaoParcela";
 import {
   gravar,
   MSG_ERRO_APAGAR,
@@ -48,16 +58,18 @@ type Avisar = ((mensagem: string) => void) | undefined;
 export const MSG_PARCELA_JA_NAO_EXISTE = "Esta parcela já não existe.";
 export const MSG_VALOR_MUDOU = "O valor mudou entretanto. Veja os valores e tente de novo.";
 
-/** Paga um mês: marca-o pago e cria o lançamento dele, no mesmo pacote. */
+/** Paga um mês: marca-o pago e cria o lançamento dele, no mesmo pacote. `contaCartao` é o cartão
+ *  ou conta escolhido na folha (pode não ser o da compra); sem ele, o de sempre. */
 export function pagarMes(
   uid: string,
   p: Parcela,
   mes: YearMonth,
   avisar?: Avisar,
+  contaCartao?: string,
 ): Promise<ResultadoRegisto> {
   return gravar(
     uid,
-    () => pagarMesParcela(uid, p, mes),
+    () => pagarMesParcela(uid, p, mes, contaCartao),
     `${p.descricao} · ${rotuloMes(mes)} paga`,
     avisar,
     MSG_ERRO_GRAVAR,
@@ -180,16 +192,18 @@ export function editarParcela(
   );
 }
 
-/** Apaga a parcela; os lançamentos dos meses pagos ficam, soltos da parcela (no mesmo pacote). */
+/** Apaga a parcela; os lançamentos dos meses pagos ficam, soltos da parcela (no mesmo pacote). Com
+ *  as parcelas da conta, o lançamento de um mês dividido no cartão fica ligado (ver `excluirParcela`). */
 export function apagarParcela(
   uid: string,
   p: Parcela,
   despesas: DespesaCorrente[],
   avisar?: Avisar,
+  parcelas?: Parcela[],
 ): Promise<ResultadoRegisto> {
   return gravar(
     uid,
-    () => excluirParcela(uid, p, despesas),
+    () => excluirParcela(uid, p, despesas, parcelas),
     "Parcela apagada",
     avisar,
     MSG_ERRO_APAGAR,
@@ -246,6 +260,54 @@ export function mudarCartaoDoPagamento(
     uid,
     () => atualizarDespesa(uid, { ...despesa, contaCartao: cartao || undefined }),
     "Cartão atualizado",
+    avisar,
+    MSG_ERRO_GRAVAR,
+  );
+}
+
+/** Divide no cartão um mês pago (`montarDivisao`): cria a fatia e tira o cartão ao lançamento do
+ *  mês, num só pacote e com um só ponto de desfazer. */
+export function dividirMes(
+  uid: string,
+  entrada: EntradaDivisao,
+  conta: ContaDaDivisao,
+  moeda: Currency,
+  avisar?: Avisar,
+): Promise<ResultadoRegisto> {
+  // O id nasce no telemóvel, sem rede: reenviar o pacote nunca duplica a fatia.
+  const idNovo = push(ref(db, `users/${uid}/fin_v5/parcelas`)).key!;
+  const r = montarDivisao(entrada, conta, idNovo);
+  if (!r.ok) return Promise.resolve({ estado: "invalido", erro: r.erro });
+  return gravar(
+    uid,
+    () => {
+      snapshotHistorico();
+      return gravarPatch(uid, r.patch);
+    },
+    `${entrada.original.descricao} · ${rotuloMes(entrada.mes)} dividida em ${r.fatia.numParcelas} × ${formatMoney(r.fatia.total / r.fatia.numParcelas, moeda)}`,
+    avisar,
+    MSG_ERRO_GRAVAR,
+  );
+}
+
+/** Desfaz a divisão (`montarDesfazerDivisao`): apaga a fatia e devolve o cartão ao lançamento. */
+export function desfazerDivisao(
+  uid: string,
+  fatia: Parcela,
+  conta: { parcelas: Parcela[]; despesas: DespesaCorrente[] },
+  mesRef: YearMonth,
+  hoje: IsoDate,
+  avisar?: Avisar,
+): Promise<ResultadoRegisto> {
+  const r = montarDesfazerDivisao(fatia, conta, mesRef, hoje);
+  if (!r.ok) return Promise.resolve({ estado: "invalido", erro: r.erro });
+  return gravar(
+    uid,
+    () => {
+      snapshotHistorico();
+      return gravarPatch(uid, r.patch);
+    },
+    "Divisão desfeita",
     avisar,
     MSG_ERRO_GRAVAR,
   );

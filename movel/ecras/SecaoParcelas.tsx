@@ -31,7 +31,8 @@ import {
 } from "@partilhado/utils/cartoes-e-parcelas/quadroParcelas";
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
-import { hojeIso, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
+import { mesesDaParcela, valorDaParcela } from "@partilhado/utils/cartoes-e-parcelas/parcelas";
+import { hojeIso, mesAtual, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import AnelProgresso from "../componentes/AnelProgresso";
 import AvisoDados from "../componentes/AvisoDados";
 import { estiloVidro, numeros } from "../componentes/base";
@@ -45,8 +46,16 @@ import LinhaDetalhe from "../componentes/LinhaDetalhe";
 import SeletorOrdemFolha from "../componentes/SeletorOrdemFolha";
 import { MSG_SEM_SESSAO, type ResultadoRegisto } from "../registo/registarLancamento";
 import {
+  ehFatia,
+  mesDividido,
+  mesParaDividir,
+  podeDesfazerDivisao,
+} from "../registo/divisaoParcela";
+import {
   apagarParcela,
+  desfazerDivisao,
   desfazerPagarTudo,
+  dividirMes,
   estornarMes,
   MSG_PARCELA_JA_NAO_EXISTE,
   MSG_VALOR_MUDOU,
@@ -56,7 +65,9 @@ import {
 import { altura, espaco, letra, peso, useTema, icones } from "../tema";
 import AcoesDaParcelaBotoes from "./AcoesDaParcela";
 import CabecalhoSecao from "./CabecalhoSecao";
+import FolhaDividirParcela from "./FolhaDividirParcela";
 import FolhaEditarParcela from "./FolhaEditarParcela";
+import FolhaPagarMes, { type PagamentoDoMes } from "./FolhaPagarMes";
 import FolhaValoresParcela from "./FolhaValoresParcela";
 import ServicosDePrestacoes from "./ServicosDePrestacoes";
 import Toque from "../componentes/Toque";
@@ -194,6 +205,13 @@ export default function SecaoParcelas() {
   const [detalheAberto, setDetalheAberto] = useState(false);
   const [editarAberto, setEditarAberto] = useState(false);
   const [valoresAberto, setValoresAberto] = useState(false);
+  // Pagar um mês e dividir um mês abrem a sua folha depois de o detalhe sair; o que se grava corre
+  // depois de essa folha sair também (nunca duas folhas, nunca um aviso por cima de uma a sair).
+  const [pagamento, setPagamento] = useState<(PagamentoDoMes & { mes: string }) | null>(null);
+  const [pagarAberto, setPagarAberto] = useState(false);
+  const [mesADividir, setMesADividir] = useState<string | null>(null);
+  const [dividirAberto, setDividirAberto] = useState(false);
+  const depoisDaFolha = useRef<(() => void) | null>(null);
   const uid = useAuthStore((s) => s.sessao?.uid);
   const despesas = useDespesasStore((s) => s.itens);
   // O que corre quando uma folha acaba de sair (abrir outra, ou uma pergunta): duas folhas nativas
@@ -208,7 +226,22 @@ export default function SecaoParcelas() {
   const dinheiro = (c: number) => (discreto ? VALOR_DISCRETO : formatMoney(c, moeda));
   const aberta = [...quadro.ativas, ...quadro.liquidadas].find((l) => l.id === abertaId) ?? null;
   const parcelaAberta = parcelas.find((x) => x.id === abertaId) ?? null;
-  const acoes = parcelaAberta ? acoesDaParcela(parcelaAberta, despesas, mes, hoje) : null;
+  const acoesBase = parcelaAberta ? acoesDaParcela(parcelaAberta, despesas, mes, hoje) : null;
+  // O estorno de um mês dividido no cartão fica bloqueado: as fatias contam esse dinheiro.
+  const acoes =
+    acoesBase?.estornar && parcelaAberta && mesDividido(parcelaAberta, acoesBase.estornar, parcelas)
+      ? { ...acoesBase, estornar: null }
+      : acoesBase;
+  const creditos = cfg.contasCartoes.filter((c) => cfg.tipoCartao[c] === "credit");
+  const divisao = {
+    dividir:
+      parcelaAberta !== null &&
+      creditos.length > 0 &&
+      mesParaDividir(parcelaAberta, parcelas, despesas) !== null,
+    desfazer:
+      parcelaAberta !== null &&
+      podeDesfazerDivisao(parcelaAberta, { parcelas, despesas }, mesAtual(), hoje),
+  };
   const abrir = (id: string) => {
     setAbertaId(id);
     setDetalheAberto(true);
@@ -217,6 +250,12 @@ export default function SecaoParcelas() {
   const abrirDeLiquidadas = (id: string) => {
     depoisDeLiquidadas.current = () => abrir(id);
     setLiquidadasAbertas(false);
+  };
+  /** O que ficou à espera de a folha de pagar ou de dividir sair; corre uma só vez. */
+  const correrDepoisDaFolha = () => {
+    const seguir = depoisDaFolha.current;
+    depoisDaFolha.current = null;
+    seguir?.();
   };
   /** Fecha o detalhe e só então corre `acao`. */
   const depoisDeFechar = (acao: () => void) => {
@@ -253,13 +292,52 @@ export default function SecaoParcelas() {
     Promise.resolve({ estado: "invalido", erro });
 
   const pedidos = {
-    aoPagarMes: () =>
-      depoisDeFechar(() =>
-        executar((u, p, d) => {
-          const m = acoesDaParcela(p, d, mes, hoje).pagarMes;
-          return m ? pagarMes(u, p, m) : mudouEntretanto("Já não há mês por pagar nesta parcela.");
-        }),
-      ),
+    // Abre a folha que escolhe com que cartão se paga; grava-se quando ela sai (`aoPagarNaFolha`).
+    aoPagarMes: () => {
+      const m = acoes?.pagarMes;
+      const p = parcelaAberta;
+      if (!m || !p) return;
+      depoisDeFechar(() => {
+        setPagamento({
+          mes: m,
+          titulo: `Pagar ${rotuloMes(m).split(" ")[0]}`,
+          descricao: `${p.descricao} · ${mesesDaParcela(p).indexOf(m) + 1}ª de ${p.numParcelas}`,
+          valor: valorDaParcela(p, m),
+          cartaoDaCompra: p.cartao ?? "",
+        });
+        setPagarAberto(true);
+      });
+    },
+    aoDividir: () => {
+      const m = parcelaAberta ? mesParaDividir(parcelaAberta, parcelas, despesas) : null;
+      if (!m) return;
+      depoisDeFechar(() => {
+        setMesADividir(m);
+        setDividirAberto(true);
+      });
+    },
+    aoDesfazerDivisao: () =>
+      depoisDeFechar(async () => {
+        const p = parcelaAberta;
+        if (!p?.divisaoDeMes) return;
+        const sim = await confirmarAcao(
+          fraseComDado(
+            `Desfazer a divisão de {}?\nEsta parcela é apagada e o pagamento de ${rotuloMes(p.divisaoDeMes)} volta a contar como antes.`,
+            p.descricao,
+          ),
+          { verbo: "Desfazer", perigo: true },
+        );
+        if (!sim) return;
+        await executar((u, atual, d) =>
+          desfazerDivisao(
+            u,
+            atual,
+            { parcelas: useParcelasStore.getState().itens, despesas: d },
+            mesAtual(),
+            hoje,
+          ),
+        );
+      }),
     // A pergunta diz o que sai da conta: o que se grava tem de ser exatamente isso. A parcela é lida
     // de novo ao gravar; se outro aparelho mudou os meses ou o valor entretanto, recusa-se.
     aoPagarTudo: () =>
@@ -299,7 +377,7 @@ export default function SecaoParcelas() {
         if (!sim) return;
         await executar((u, p, d) => {
           const agora = acoesDaParcela(p, d, mes, hoje).estornar;
-          return agora === m
+          return agora === m && !mesDividido(p, m, useParcelasStore.getState().itens)
             ? estornarMes(u, p, m, d)
             : mudouEntretanto("Este pagamento já mudou.");
         });
@@ -330,13 +408,23 @@ export default function SecaoParcelas() {
     aoApagar: () =>
       depoisDeFechar(async () => {
         if (!parcelaAberta) return;
+        // Uma fatia com meses pagos: ao apagá-la, o mês da original volta a contar nos gastos.
+        const voltaAContar =
+          ehFatia(parcelaAberta) && parcelaAberta.divisaoDeMes && (aberta?.pagas ?? 0) > 0
+            ? `\nA parcela original volta a contar ${rotuloMes(parcelaAberta.divisaoDeMes)}.`
+            : "";
         const sim = await confirmarAcao(
           fraseComDado(
-            "Apagar a parcela {}?\nOs meses já pagos continuam no histórico de despesas.",
+            `Apagar a parcela {}?\nOs meses já pagos continuam no histórico de despesas.${voltaAContar}`,
             parcelaAberta.descricao,
           ),
         );
-        if (sim) await executar((u, p, d) => apagarParcela(u, p, d));
+        // Com as parcelas da conta, o lançamento de um mês dividido fica ligado à original.
+        if (sim) {
+          await executar((u, p, d) =>
+            apagarParcela(u, p, d, undefined, useParcelasStore.getState().itens),
+          );
+        }
       }),
   };
 
@@ -444,7 +532,7 @@ export default function SecaoParcelas() {
                 valor={aberta.debitoDireto ? "Sim, entra na fatura do cartão" : "Não"}
               />
             </View>
-            {acoes && <AcoesDaParcelaBotoes acoes={acoes} pedidos={pedidos} />}
+            {acoes && <AcoesDaParcelaBotoes acoes={acoes} divisao={divisao} pedidos={pedidos} />}
             <Texto
               accessibilityRole="header"
               style={{
@@ -459,7 +547,7 @@ export default function SecaoParcelas() {
               {aberta.meses.map((m, i) => (
                 <LinhaDetalhe
                   key={m.mes}
-                  rotulo={`${rotuloMes(m.mes)} · ${m.paga ? "paga" : "em aberto"}`}
+                  rotulo={`${rotuloMes(m.mes)} · ${m.paga ? "paga" : "em aberto"}${m.dividida ? " · dividida" : ""}`}
                   valor={dinheiro(m.valor)}
                   primeira={i === 0}
                   cor={m.paga ? tema.verde : undefined}
@@ -472,6 +560,48 @@ export default function SecaoParcelas() {
 
       <ServicosDePrestacoes />
 
+      <FolhaPagarMes
+        aberta={pagarAberto}
+        pagamento={pagamento}
+        aoFechar={() => setPagarAberto(false)}
+        aoPagar={(cartao) => {
+          const m = pagamento?.mes;
+          if (!m) return;
+          // A parcela é lida de novo ao gravar: se outro aparelho pagou o mês, não se paga outra vez.
+          depoisDaFolha.current = () =>
+            void executar((u, p, d) => {
+              const agora = acoesDaParcela(p, d, mes, hoje).pagarMes;
+              return agora === m
+                ? pagarMes(u, p, m, undefined, cartao || undefined)
+                : mudouEntretanto("Já não há mês por pagar nesta parcela.");
+            });
+          setPagarAberto(false);
+        }}
+        aoFicarFechada={correrDepoisDaFolha}
+      />
+      <FolhaDividirParcela
+        aberta={dividirAberto}
+        parcelaId={abertaId}
+        mes={mesADividir}
+        aoFechar={() => setDividirAberto(false)}
+        aoDividir={(entrada) => {
+          depoisDaFolha.current = () =>
+            void executar((u, p, d) =>
+              dividirMes(
+                u,
+                { ...entrada, original: p },
+                {
+                  parcelas: useParcelasStore.getState().itens,
+                  despesas: d,
+                  tipoCartao: cfg.tipoCartao,
+                },
+                moeda,
+              ),
+            );
+          setDividirAberto(false);
+        }}
+        aoFicarFechada={correrDepoisDaFolha}
+      />
       <FolhaEditarParcela
         aberta={editarAberto}
         parcelaId={abertaId}

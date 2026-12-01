@@ -12,6 +12,8 @@ import type { Cents, Id, IsoDate, Parcela, YearMonth } from "../../types";
 import { nomeAtualDoMetodo, type ComInstituicoes } from "./instituicoes";
 import { parcelasVisiveis, type OrdemParcela } from "./ordemParcelas";
 import {
+  chaveDivisao,
+  chavesDivididas,
   debitoMensalDaParcela,
   estaEfetivamentePaga,
   mesesDaParcela,
@@ -29,6 +31,8 @@ export interface MesDaParcela {
   valor: Cents;
   /** Resolvido: marcado, quitado ou já cobrado em débito direto. */
   paga: boolean;
+  /** Mês pago e dividido no cartão (conta pelas fatias). Só aparece quando é verdade. */
+  dividida?: true;
 }
 
 export interface LinhaParcela {
@@ -72,6 +76,7 @@ function linhaDaParcela(
   cfg: ComInstituicoes,
   mes: YearMonth,
   hoje: IsoDate,
+  divididas: Set<string>,
 ): LinhaParcela {
   const { pagas, total } = progressoDaParcela(p, mes, hoje);
   const abertos = mesesNaoPagos(p, mes, hoje);
@@ -94,6 +99,7 @@ function linhaDaParcela(
       mes: m,
       valor: valorDaParcela(p, m),
       paga: estaEfetivamentePaga(p, m, mes, hoje),
+      ...(divididas.has(chaveDivisao(p.id, m)) ? { dividida: true as const } : {}),
     })),
   };
 }
@@ -107,7 +113,8 @@ export function quadroDeParcelas(p: {
 }): QuadroParcelas {
   const { parcelas, cfg, mes, hoje, ordem } = p;
   const dia = cfg.diaVencimentoFatura;
-  const linha = (x: Parcela) => linhaDaParcela(x, cfg, mes, hoje);
+  const divididas = chavesDivididas(parcelas);
+  const linha = (x: Parcela) => linhaDaParcela(x, cfg, mes, hoje, divididas);
   return {
     ativas: parcelasVisiveis(parcelas, ordem, "ocultar", mes, dia, hoje).map(linha),
     liquidadas: parcelasVisiveis(parcelas, ordem, "apenas", mes, dia, hoje).map(linha),

@@ -980,3 +980,149 @@ export const MUDANCAS_DE_FATURA: MudancaDeFatura[] = [
     muda: { "2027-02": -15000, "2027-03": -15000 },
   },
 ];
+
+// ---------------------------------------------------------------------------------------------
+// Pagar com outro cartão e dividir no cartão (só a nativa; plano dividir-prestacao-no-cartao.md)
+// ---------------------------------------------------------------------------------------------
+
+/** A conta de cima com mais duas compras ligadas por uma divisão:
+ *  - pM: Monitor, 300,00 em 6 x 50,00 (junho a novembro) no Visa A, sem débito direto; junho e
+ *    julho pagos (lançamentos dM6 e dM7). Junho foi dividido no cartão: o dM6 já não tem cartão.
+ *  - pN: a fatia de junho, 3 x 17,00 = 51,00 (julho a setembro) no Visa A em débito direto, com
+ *    `divisaoDeParcela: "pM"` e `divisaoDeMes: "2026-06"`. Nada pago: julho só sai do cartão no
+ *    fim do mês (sem dia de vencimento), por isso ainda se pode desfazer. */
+export const parcelasDivisaoEscrita: Parcela[] = [
+  ...parcelasEscrita,
+  {
+    id: "pM",
+    descricao: "Monitor",
+    total: 30000,
+    numParcelas: 6,
+    primeiroMes: "2026-06",
+    categoria: "Tecnologia",
+    cartao: "Visa A",
+    autoDebit: false,
+    pagoPorMes: { "2026-06": true, "2026-07": true },
+  },
+  {
+    id: "pN",
+    descricao: "Monitor parcela junho",
+    total: 5100,
+    numParcelas: 3,
+    primeiroMes: "2026-07",
+    categoria: "Tecnologia",
+    cartao: "Visa A",
+    autoDebit: true,
+    pagoPorMes: {},
+    divisaoDeParcela: "pM",
+    divisaoDeMes: "2026-06",
+  },
+];
+
+export const despesasDivisaoEscrita: DespesaCorrente[] = [
+  ...despesasEscrita,
+  espelho("dM6", "pM", "Monitor", "2026-06", "2026-06-05", 5000, "1ª de 6", "Tecnologia"),
+  espelho("dM7", "pM", "Monitor", "2026-07", "2026-07-05", 5000, "2ª de 6", "Tecnologia", "Visa A"),
+];
+
+export type OperacaoDivisao =
+  /** «Pagar {mês}» com o cartão escolhido na folha. */
+  | { tipo: "pagarComCartao"; cartao: string }
+  /** «Dividir no cartão»: o que se escreve na folha (o resto fica como abre). */
+  | { tipo: "dividir"; vezes?: string; digitosCada?: string }
+  | { tipo: "desfazerDivisao" }
+  | { tipo: "apagar" };
+
+export interface CasoDivisaoEscrita {
+  nome: string;
+  alvo: string;
+  operacao: OperacaoDivisao;
+  esperado: Esperado;
+  soNativa: string;
+}
+
+export const CASOS_DIVISAO_ESCRITA: CasoDivisaoEscrita[] = [
+  {
+    // pH (Visa A, sem débito direto), julho pago com o Mastercard B: 33,34 no Mastercard B.
+    nome: "pagar um mês com outro cartão",
+    alvo: "pH",
+    operacao: { tipo: "pagarComCartao", cartao: "Mastercard B" },
+    soNativa: "a web não escolhe o cartão ao pagar",
+    esperado: {
+      pacote: {
+        "despesasCorrentes/ID_FIXO": {
+          categoria: "Casa",
+          contaCartao: "Mastercard B",
+          data: "2026-07-15",
+          descricao: "Frigorífico",
+          nota: "1ª de 3",
+          origem: "parc",
+          parcelaId: "pH",
+          parcelaMes: "2026-07",
+          valor: 3334,
+        },
+        "parcelas/pH/pagoPorMes/2026-07": true,
+      },
+    },
+  },
+  {
+    // pM: o último mês pago e por dividir é julho (dM7, 50,00 no Visa A). Divide-se no Visa A em
+    // 3 x 17,00 = 51,00 a partir de agosto (o mês seguinte); o dM7 perde o cartão.
+    nome: "dividir um mês pago no cartão",
+    alvo: "pM",
+    operacao: { tipo: "dividir", digitosCada: "1700" },
+    soNativa: "dividir só existe na nativa",
+    esperado: {
+      pacote: {
+        "despesasCorrentes/dM7/contaCartao": null,
+        "parcelas/ID_FIXO": {
+          autoDebit: true,
+          cartao: "Visa A",
+          categoria: "Tecnologia",
+          descricao: "Monitor parcela julho",
+          divisaoDeMes: "2026-07",
+          divisaoDeParcela: "pM",
+          id: "ID_FIXO",
+          numParcelas: 3,
+          pagoPorMes: {},
+          primeiroMes: "2026-08",
+          total: 5100,
+        },
+      },
+    },
+  },
+  {
+    // Uma vez só não é dividir.
+    nome: "recusa dividir em 1 vez",
+    alvo: "pM",
+    operacao: { tipo: "dividir", vezes: "1", digitosCada: "5000" },
+    soNativa: "dividir só existe na nativa",
+    esperado: { recusado: "Divida em 2 a 120 vezes." },
+  },
+  {
+    // pN sem meses pagos: sai a fatia e o dM6 volta ao cartão da compra (Visa A, sem débito direto).
+    nome: "desfazer a divisão",
+    alvo: "pN",
+    operacao: { tipo: "desfazerDivisao" },
+    soNativa: "dividir só existe na nativa",
+    esperado: {
+      pacote: { "despesasCorrentes/dM6/contaCartao": "Visa A", "parcelas/pN": null },
+    },
+  },
+  {
+    // Apagar o Monitor: o dM7 solta-se como sempre; o dM6 (junho, dividido) fica ligado, senão
+    // contava outra vez como despesa solta o dinheiro que a fatia já conta.
+    nome: "apagar a original deixa ligado o mês dividido",
+    alvo: "pM",
+    operacao: { tipo: "apagar" },
+    soNativa: "a web não passa as parcelas a excluirParcela",
+    esperado: {
+      pacote: {
+        "despesasCorrentes/dM7/origem": null,
+        "despesasCorrentes/dM7/parcelaId": null,
+        "despesasCorrentes/dM7/parcelaMes": null,
+        "parcelas/pM": null,
+      },
+    },
+  },
+];

@@ -7,12 +7,16 @@ import { useParcelasStore } from "@partilhado/stores/parcelasStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import {
   canonico,
+  CASOS_DIVISAO_ESCRITA,
   CASOS_MENU_PARCELA,
   CASOS_PARCELAS_ESCRITA,
   cfgEscrita,
+  despesasDivisaoEscrita,
   despesasEscrita,
   MES_ESCRITA,
+  parcelasDivisaoEscrita,
   parcelasEscrita,
+  type CasoDivisaoEscrita,
   type CasoParcelaEscrita,
 } from "@partilhado/testes/casosParcelasEscrita";
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
@@ -142,6 +146,15 @@ async function escolher(gatilho: RegExp, opcao: string) {
   await fireEvent.press(screen.getByRole("button", { name: opcao }));
 }
 
+/** «Pagar {mês}» abre a folha que escolhe o cartão: escolhe-o (se vier) e paga; grava-se quando a
+ *  folha acaba de sair. */
+async function confirmarPagamento(cartao?: string) {
+  const titulo = String(screen.getByRole("header", { name: /^Pagar / }).props.children);
+  if (cartao !== undefined) await escolher(/^Pagar com/, cartao);
+  await fireEvent.press(screen.getByRole("button", { name: "Pagar" }));
+  await act(async () => fechadas[titulo]?.());
+}
+
 /** O campo de dinheiro recebe um dígito de cada vez (o teclado do telemóvel). */
 async function digitar(rotulo: string, digitos: string) {
   await fireEvent.changeText(screen.getByLabelText(rotulo), "");
@@ -196,6 +209,7 @@ async function fazer(c: CasoParcelaEscrita) {
     case "pagarMes": {
       await abrirDetalhe(id);
       await tocar(id, /^Pagar (?!tudo)/);
+      await confirmarPagamento();
       return;
     }
     case "pagarTudo":
@@ -419,6 +433,7 @@ describe("SecaoParcelas: confirmações, avisos e travas", () => {
   it("os avisos de sucesso são os da web", async () => {
     await abrirDetalhe("pH");
     await tocar("pH", /^Pagar (?!tudo)/);
+    await confirmarPagamento();
     await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("Frigorífico · julho 2026 paga"));
   });
 
@@ -427,6 +442,7 @@ describe("SecaoParcelas: confirmações, avisos e travas", () => {
     mockEscrita.resposta = () => new Promise<void>(() => {});
     await abrirDetalhe("pH");
     await tocar("pH", /^Pagar (?!tudo)/);
+    await confirmarPagamento();
     await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith(MSG_PENDENTE), { timeout: 4000 });
     // Um só pacote entrou na fila: o lançamento e a marca de pago juntos.
     expect(mockPacotes).toHaveLength(1);
@@ -440,6 +456,7 @@ describe("SecaoParcelas: confirmações, avisos e travas", () => {
     mockEscrita.resposta = () => Promise.reject(new Error("regra do servidor"));
     await abrirDetalhe("pH");
     await tocar("pH", /^Pagar (?!tudo)/);
+    await confirmarPagamento();
     await waitFor(() => expect(mostrarToast).toHaveBeenCalled());
     expect(mockPacotes).toHaveLength(1);
   });
@@ -448,6 +465,7 @@ describe("SecaoParcelas: confirmações, avisos e travas", () => {
     await abrirDetalhe("pH");
     await act(async () => useAuthStore.setState({ status: "deslogado", sessao: null }));
     await tocar("pH", /^Pagar (?!tudo)/);
+    await confirmarPagamento();
     expect(mostrarToast).toHaveBeenCalledWith("A sessão terminou. Entre de novo para guardar.");
     expect(mockPacotes).toEqual([]);
   });
@@ -464,6 +482,7 @@ describe("SecaoParcelas: confirmações, avisos e travas", () => {
     await tocarComMudanca("pH", /^Pagar (?!tudo)/, () =>
       useParcelasStore.setState(lista(parcelasEscrita.filter((p) => p.id !== "pH"))),
     );
+    await confirmarPagamento();
     expect(mostrarToast).toHaveBeenCalledWith("Esta parcela já não existe.");
     expect(mockPacotes).toEqual([]);
   });
@@ -481,6 +500,7 @@ describe("SecaoParcelas: confirmações, avisos e travas", () => {
         ),
       ),
     );
+    await confirmarPagamento();
     expect(mostrarToast).toHaveBeenCalledWith("Já não há mês por pagar nesta parcela.");
     expect(mockPacotes).toEqual([]);
   });
@@ -521,6 +541,12 @@ describe("SecaoParcelas: confirmações, avisos e travas", () => {
     await fireEvent.press(botao);
     await act(async () => fechadas["Frigorífico"]?.());
     await act(async () => fechadas["Frigorífico"]?.());
+    // Na folha de pagar, outra vez dois toques: grava-se uma só vez.
+    const pagar = screen.getByRole("button", { name: "Pagar" });
+    await fireEvent.press(pagar);
+    await fireEvent.press(pagar);
+    await act(async () => fechadas["Pagar julho"]?.());
+    await act(async () => fechadas["Pagar julho"]?.());
     await waitFor(() => expect(mockPacotes).toHaveLength(1));
   });
 });
@@ -758,5 +784,127 @@ describe("Serviços de prestações", () => {
     await fireEvent.press(screen.getByLabelText("Apagar Scalapay"));
     await waitFor(() => expect(mockConfirmar).toHaveBeenCalled());
     expect(mockPacotes).toEqual([]);
+  });
+});
+
+describe("SecaoParcelas: pagar com outro cartão e dividir no cartão (só a nativa)", () => {
+  const descricao = (id: string) => parcelasDivisaoEscrita.find((p) => p.id === id)!.descricao;
+
+  /** A conta com o Monitor e a fatia de junho; abre o detalhe da parcela. */
+  async function abrir(id: string) {
+    useParcelasStore.setState(lista(parcelasDivisaoEscrita));
+    useDespesasStore.setState(lista(despesasDivisaoEscrita));
+    await render(<SecaoParcelas />);
+    await fireEvent.press(linhaDe(descricao(id)));
+  }
+
+  async function tocarNo(id: string, nome: string | RegExp) {
+    await fireEvent.press(screen.getByRole("button", { name: nome }));
+    await act(async () => fechadas[descricao(id)]?.());
+  }
+
+  async function fazerDivisao(c: CasoDivisaoEscrita) {
+    const op = c.operacao;
+    await abrir(c.alvo);
+    switch (op.tipo) {
+      case "pagarComCartao":
+        await tocarNo(c.alvo, /^Pagar (?!tudo)/);
+        await confirmarPagamento(op.cartao);
+        return;
+      case "dividir":
+        await tocarNo(c.alvo, "Dividir no cartão");
+        expect(screen.getByRole("header", { name: "Dividir no cartão" })).toBeTruthy();
+        if (op.vezes !== undefined) {
+          await fireEvent.changeText(screen.getByLabelText("Nº de vezes"), op.vezes);
+        }
+        if (op.digitosCada !== undefined) await digitar("Valor de cada", op.digitosCada);
+        await fireEvent.press(screen.getByRole("button", { name: "Dividir" }));
+        await act(async () => fechadas["Dividir no cartão"]?.());
+        return;
+      case "desfazerDivisao":
+        await tocarNo(c.alvo, "Desfazer divisão");
+        return;
+      case "apagar":
+        await tocarNo(c.alvo, "Apagar");
+        return;
+    }
+  }
+
+  it.each(CASOS_DIVISAO_ESCRITA.map((c) => [c.nome, c] as const))("%s", async (_nome, c) => {
+    await fazerDivisao(c);
+    if ("recusado" in c.esperado) {
+      const frase = c.esperado.recusado ?? "";
+      await waitFor(() => expect(screen.queryByText(frase)).toBeTruthy());
+      expect(mockPacotes).toEqual([]);
+      return;
+    }
+    const esperados = "pacote" in c.esperado ? [c.esperado.pacote] : c.esperado.pacotes;
+    await waitFor(() => expect(mockPacotes.length).toBe(esperados.length));
+    expect(mockPacotes.map(canonico)).toEqual(esperados.map(canonico));
+  });
+
+  it("a original oferece dividir; a fatia oferece desfazer e nunca dividir", async () => {
+    await abrir("pM");
+    expect(screen.getByRole("button", { name: "Dividir no cartão" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Desfazer divisão" })).toBeNull();
+    await act(async () => fechadas[descricao("pM")]?.());
+    await fireEvent.press(linhaDe(descricao("pN")));
+    expect(screen.getByRole("button", { name: "Desfazer divisão" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Dividir no cartão" })).toBeNull();
+  });
+
+  it("o mês dividido aparece marcado e não se estorna", async () => {
+    // Só junho pago e dividido: o estorno de junho fica bloqueado.
+    useParcelasStore.setState(
+      lista(
+        parcelasDivisaoEscrita.map((p) =>
+          p.id === "pM" ? { ...p, pagoPorMes: { "2026-06": true } } : p,
+        ),
+      ),
+    );
+    useDespesasStore.setState(lista(despesasDivisaoEscrita.filter((d) => d.id !== "dM7")));
+    await render(<SecaoParcelas />);
+    await fireEvent.press(linhaDe("Monitor"));
+    expect(screen.getByText(/junho 2026 · paga · dividida/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Estornar / })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Dividir no cartão" })).toBeNull();
+  });
+
+  it("desfazer pergunta primeiro, e cancelar não grava", async () => {
+    mockConfirmar.mockImplementation(async () => false);
+    await abrir("pN");
+    await tocarNo("pN", "Desfazer divisão");
+    await waitFor(() => expect(mockConfirmar).toHaveBeenCalledTimes(1));
+    expect(mockConfirmar.mock.calls[0][0]).toContain(
+      "Desfazer a divisão de Monitor parcela junho?",
+    );
+    expect(mockPacotes).toEqual([]);
+  });
+
+  it("apagar uma fatia com meses pagos avisa que a original volta a contar", async () => {
+    useParcelasStore.setState(
+      lista(
+        parcelasDivisaoEscrita.map((p) =>
+          p.id === "pN" ? { ...p, pagoPorMes: { "2026-07": true } } : p,
+        ),
+      ),
+    );
+    useDespesasStore.setState(lista(despesasDivisaoEscrita));
+    await render(<SecaoParcelas />);
+    await fireEvent.press(linhaDe("Monitor parcela junho"));
+    // Com um mês pago já não se desfaz: só se apaga.
+    expect(screen.queryByRole("button", { name: "Desfazer divisão" })).toBeNull();
+    await tocarNo("pN", "Apagar");
+    await waitFor(() => expect(mockConfirmar).toHaveBeenCalledTimes(1));
+    expect(mockConfirmar.mock.calls[0][0]).toContain(
+      "A parcela original volta a contar junho 2026.",
+    );
+  });
+
+  it("a folha de dividir mostra o resumo com os juros", async () => {
+    await abrir("pM");
+    await tocarNo("pM", "Dividir no cartão");
+    await digitar("Valor de cada", "1700");
+    expect(screen.getByText("3 × € 17,00 = € 51,00 · juros € 1,00")).toBeTruthy();
   });
 });

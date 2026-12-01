@@ -3,6 +3,7 @@
 // `acoesDaParcela`) e o estorno e o desfazer pagar tudo a mais. Um só botão primário: o pagamento que a parcela deixa
 // fazer (o mês, ou tudo se a parcela é em débito direto); vermelho só para apagar. Quem usa fecha
 // a folha primeiro e só então corre a ação (um alerta por cima de uma folha a sair falha no iOS).
+// «Dividir no cartão» e «Desfazer divisão» vêm de `registo/divisaoParcela.ts` (só a nativa).
 import { View } from "react-native";
 import type { AcoesDaParcela } from "@partilhado/utils/cartoes-e-parcelas/acoesParcela";
 import { rotuloMes } from "@partilhado/utils/lancamentos/calculos";
@@ -19,13 +20,24 @@ export interface PedidosDaParcela {
   aoDesfazerPagarTudo: () => void;
   aoEditar: () => void;
   aoApagar: () => void;
+  aoDividir: () => void;
+  aoDesfazerDivisao: () => void;
+}
+
+/** O que a parcela deixa fazer com a divisão no cartão: dividir o mês pago (na original) ou
+ *  desfazer (na fatia sem meses pagos). */
+export interface DivisaoDaParcela {
+  dividir: boolean;
+  desfazer: boolean;
 }
 
 export default function AcoesDaParcelaBotoes({
   acoes,
+  divisao,
   pedidos,
 }: {
   acoes: AcoesDaParcela;
+  divisao: DivisaoDaParcela;
   pedidos: PedidosDaParcela;
 }) {
   const largo = { alignSelf: "stretch" } as const;
@@ -53,6 +65,16 @@ export default function AcoesDaParcelaBotoes({
       {acoes.estornar !== null && (
         <Botao variante="neutro" style={largo} aoTocar={pedidos.aoEstornar}>
           {`Estornar ${nomeDoMes(acoes.estornar)}`}
+        </Botao>
+      )}
+      {divisao.dividir && (
+        <Botao variante="neutro" style={largo} aoTocar={pedidos.aoDividir}>
+          Dividir no cartão
+        </Botao>
+      )}
+      {divisao.desfazer && (
+        <Botao variante="neutro" style={largo} aoTocar={pedidos.aoDesfazerDivisao}>
+          Desfazer divisão
         </Botao>
       )}
       {acoes.desfazerPagarTudo !== null && (
