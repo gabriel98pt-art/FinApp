@@ -12,6 +12,12 @@ import { mesDe } from "../lancamentos/calculos";
 import { resultadoDoMes } from "../lancamentos/resumoMensal";
 import { todasNotificacoes } from "./notificacoes";
 import { resumoParaWidget, type EntradaResumoWidget } from "./resumoWidget";
+import type { Parcela } from "../../types";
+import {
+  impressEspelhoSetembro,
+  parcelasDivididas,
+  parcelasSemDivisao,
+} from "../../testes/divisaoImpress";
 
 function entrada(hoje: string, extra: Partial<EntradaResumoWidget> = {}): EntradaResumoWidget {
   return {
@@ -178,5 +184,23 @@ describe("resumoParaWidget: no máximo 3, os mais atrasados", () => {
     expect(atrasos).toEqual([...atrasos].sort((a, b) => b - a));
     const cortados = todos.slice(3).map((n) => n.diasAtraso ?? 0);
     expect(Math.max(...cortados)).toBeLessThanOrEqual(Math.min(...atrasos));
+  });
+});
+
+describe("resumoParaWidget: prestação dividida no cartão", () => {
+  const despesas = (parcelas: Parcela[]) =>
+    resumoParaWidget(
+      entrada("2026-09-20", {
+        receitas: [],
+        despesas: [impressEspelhoSetembro],
+        despesasFixas: [],
+        parcelas,
+        veiculo: { cargas: [], despesas: [], despesasFixas: [], quilometragem: [] },
+      }),
+    ).despesasCent;
+
+  test("as despesas do mês deixam de contar o espelho do mês dividido", () => {
+    expect(despesas(parcelasDivididas)).toBe(0);
+    expect(despesas(parcelasSemDivisao)).toBe(18203);
   });
 });

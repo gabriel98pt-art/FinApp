@@ -821,3 +821,23 @@ describe("despesaPorCategoriaMes: prestação dividida no cartão", () => {
     expect(fatias(parcelasDivididas, "2026-10")[0].valor).toBe(18203 + 6172);
   });
 });
+
+describe("despesaPorCategoriaRegistradaMes: prestação dividida no cartão", () => {
+  const fatias = (parcelas?: Parcela[]) =>
+    despesaPorCategoriaRegistradaMes(
+      [impressEspelhoSetembro],
+      [],
+      VEICULO_VAZIO,
+      "2026-09",
+      MES_REAL_DIVISAO,
+      HOJE_DIVISAO,
+      parcelas,
+    );
+
+  test("com as parcelas, o espelho do mês dividido sai; sem elas, o de sempre", () => {
+    expect(fatias(parcelasDivididas)).toEqual([]);
+    const deSempre = [{ categoria: "Saúde", valor: 18203, pct: 100 }];
+    expect(fatias()).toEqual(deSempre);
+    expect(fatias(parcelasSemDivisao)).toEqual(deSempre);
+  });
+});

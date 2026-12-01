@@ -14,6 +14,7 @@ import type {
   DespesaFixa,
   Fundo,
   IsoDate,
+  Parcela,
   Receita,
   YearMonth,
 } from "../../types";
@@ -330,6 +331,8 @@ export function celulasDoResumo(
     despesas: DespesaCorrente[];
     fixas: DespesaFixa[];
     veiculo: DadosVeiculo;
+    /** Opcional: tira o espelho de um mês dividido no cartão (ver `resultadoDoMes`). */
+    parcelas?: Parcela[];
   },
   meses: number,
   ate: YearMonth | undefined,
@@ -347,6 +350,7 @@ export function celulasDoResumo(
           ym,
           mesReal,
           hoje,
+          dados.parcelas,
         );
     const saldo = receitas - despesas;
     const temValor = !futuro && saldo !== 0;

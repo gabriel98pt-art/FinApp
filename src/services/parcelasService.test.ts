@@ -43,6 +43,8 @@ vi.mock("firebase/database", () => ({
 }));
 
 const s = await import("./parcelasService");
+const { calcularFatura, montarDadosFatura } = await import("../utils/cartoes-e-parcelas/fatura");
+const { mesDe, somarMeses } = await import("../utils/lancamentos/calculos");
 
 const UID = "u1";
 const RAIZ = `users/${UID}/fin_v5`;
@@ -566,5 +568,40 @@ describe("excluirParcela com as parcelas da conta", () => {
     await s.excluirParcela(UID, parcela, espelhos);
     expect(Object.keys(updates[0].mudancas)).toHaveLength(7);
     expect(updates[0].mudancas["despesasCorrentes/d9/origem"]).toBeNull();
+  });
+});
+
+// Débito direto no cartão A, mas este mês pago com o cartão B: sai da fatura de A e entra na de B.
+describe("pagarMesParcela com outro cartão: a fatura de cada cartão", () => {
+  test("o mês sai da fatura do cartão da compra e entra na do cartão escolhido", async () => {
+    const debitoDireto: Parcela = { ...parcela, autoDebit: true };
+    await s.pagarMesParcela(UID, debitoDireto, "2026-08", "Revolut (C)");
+    const espelho: DespesaCorrente = { ...lancamentoCriado(), id: "esp" };
+    const paga: Parcela = { ...debitoDireto, pagoPorMes: { "2026-08": true } };
+    const fatura = (
+      cartao: string,
+      mes: string,
+      parcelas: Parcela[],
+      despesas: DespesaCorrente[],
+    ) =>
+      calcularFatura(
+        cartao,
+        mes,
+        montarDadosFatura({
+          despesas,
+          despesasFixas: [],
+          transferencias: [],
+          parcelas,
+          veiculo: { cargas: [], despesas: [], despesasFixas: [], quilometragem: [] },
+          receitas: [],
+        }),
+        {},
+      ).devido;
+    // Antes de pagar, agosto (fatura de setembro) era do cartão da compra.
+    expect(fatura("Cartão Gold", "2026-09", [debitoDireto], [])).toBe(10000);
+    expect(fatura("Cartão Gold", "2026-09", [paga], [espelho])).toBe(0);
+    // No cartão escolhido, entra no ciclo da data do pagamento.
+    const mesFaturaB = somarMeses(mesDe(espelho.data), 1);
+    expect(fatura("Revolut (C)", mesFaturaB, [paga], [espelho])).toBe(10000);
   });
 });

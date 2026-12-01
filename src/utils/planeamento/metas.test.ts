@@ -1,6 +1,14 @@
 import { describe, expect, test } from "vitest";
 import type { DadosVeiculo, DespesaCorrente, DespesaFixa, Fundo, Receita } from "../../types";
 import { calcularMetaMensal, poupancaMeses, totalFundos } from "./metas";
+import type { Parcela } from "../../types";
+import {
+  HOJE_DIVISAO,
+  MES_REAL_DIVISAO,
+  impressEspelhoSetembro,
+  parcelasDivididas,
+  parcelasSemDivisao,
+} from "../../testes/divisaoImpress";
 
 function veiculo(extra: Partial<DadosVeiculo> = {}): DadosVeiculo {
   return { cargas: [], despesas: [], despesasFixas: [], quilometragem: [], ...extra };
@@ -223,5 +231,48 @@ describe("poupancaMeses — soma só o saldo POSITIVO de cada mês", () => {
       "2026-07",
     );
     expect(total).toBe(100000);
+  });
+});
+
+describe("metas: prestação dividida no cartão", () => {
+  const rSet: Receita[] = [
+    { id: "r-set", descricao: "Salário", valor: 100000, data: "2026-09-01", fonte: "Trabalho" },
+  ];
+  const espelhos = [impressEspelhoSetembro];
+
+  test("calcularMetaMensal: setembro sem o espelho do mês dividido", () => {
+    const meta = (parcelas?: Parcela[]) =>
+      calcularMetaMensal(
+        rSet,
+        espelhos,
+        [],
+        veiculo(),
+        "2026-09",
+        MES_REAL_DIVISAO,
+        1,
+        50000,
+        HOJE_DIVISAO,
+        parcelas,
+      ).despesas;
+    expect(meta(parcelasDivididas)).toBe(0);
+    expect(meta(parcelasSemDivisao)).toBe(18203);
+    expect(meta()).toBe(18203);
+  });
+
+  test("poupancaMeses: o mês dividido deixa de baixar o poupado", () => {
+    const poupado = (parcelas?: Parcela[]) =>
+      poupancaMeses(
+        rSet,
+        espelhos,
+        [],
+        veiculo(),
+        ["2026-09"],
+        MES_REAL_DIVISAO,
+        HOJE_DIVISAO,
+        parcelas,
+      );
+    expect(poupado(parcelasDivididas)).toBe(100000);
+    expect(poupado(parcelasSemDivisao)).toBe(100000 - 18203);
+    expect(poupado()).toBe(100000 - 18203);
   });
 });

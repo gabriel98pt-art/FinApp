@@ -6,6 +6,7 @@ import {
   useDespesasStore,
   useReceitasStore,
 } from "@partilhado/stores/lancamentosStore";
+import { useParcelasStore } from "@partilhado/stores/parcelasStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import type { YearMonth } from "@partilhado/types";
 import { hojeIso, mesAtual } from "@partilhado/utils/lancamentos/calculos";
@@ -49,11 +50,18 @@ export default function ResumoAnual({
   const despesas = useDespesasStore((s) => s.itens);
   const fixas = useDespesasFixasStore((s) => s.itens);
   const veiculo = useVeiculoStore((s) => s.dados);
+  const parcelas = useParcelasStore((s) => s.itens);
 
   const celulas = useMemo(
     () =>
-      celulasDoResumo({ receitas, despesas, fixas, veiculo }, meses, ate, mesAtual(), hojeIso()),
-    [receitas, despesas, fixas, veiculo, meses, ate],
+      celulasDoResumo(
+        { receitas, despesas, fixas, veiculo, parcelas },
+        meses,
+        ate,
+        mesAtual(),
+        hojeIso(),
+      ),
+    [receitas, despesas, fixas, veiculo, parcelas, meses, ate],
   );
   const { exato, lidoExato } = formatadoresDaAnalise(moeda, discreto);
   const totais = totaisDoResumo(celulas);

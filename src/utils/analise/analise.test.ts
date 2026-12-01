@@ -11,6 +11,13 @@ import { analisarMes, primeiroMesDeDados, variarContraMedia, type DadosAnalise }
 import { mediaDeMeses, receitasNosTotais, totalDoMes } from "../lancamentos/calculos";
 import { calcularMetaMensal, taxaPoupanca } from "../planeamento/metas";
 import { despesaRegistradaMes, resultadoDoMes } from "../lancamentos/resumoMensal";
+import {
+  HOJE_DIVISAO,
+  MES_REAL_DIVISAO,
+  impressEspelhoSetembro,
+  parcelasDivididas,
+  parcelasSemDivisao,
+} from "../../testes/divisaoImpress";
 
 const VAZIO_VEICULO: DadosVeiculo = {
   cargas: [],
@@ -403,5 +410,30 @@ describe("primeiroMesDeDados", () => {
 
   test("sem dados é nulo", () => {
     expect(primeiroMesDeDados(dados())).toBeNull();
+  });
+});
+
+describe("analisarMes: prestação dividida no cartão", () => {
+  const analise = (parcelas: Parcela[]) =>
+    analisarMes(
+      dados({
+        receitas: [rec("r-set", "2026-09-01", 100000)],
+        despesasCorrentes: [impressEspelhoSetembro],
+        parcelas,
+      }),
+      CFG,
+      "2026-09",
+      MES_REAL_DIVISAO,
+      HOJE_DIVISAO,
+      3,
+    );
+
+  test("setembro deixa de contar o espelho do mês dividido, no total e nas categorias", () => {
+    const dividida = analise(parcelasDivididas);
+    expect(dividida.meses[dividida.meses.length - 1].despesas).toBe(0);
+    expect(dividida.categorias).toEqual([]);
+    const antes = analise(parcelasSemDivisao);
+    expect(antes.meses[antes.meses.length - 1].despesas).toBe(18203);
+    expect(antes.categorias.map((c) => [c.categoria, c.atual])).toEqual([["Saúde", 18203]]);
   });
 });

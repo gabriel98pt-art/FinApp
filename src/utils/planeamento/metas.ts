@@ -14,6 +14,7 @@ import type {
   DespesaFixa,
   Fundo,
   IsoDate,
+  Parcela,
   Receita,
   YearMonth,
 } from "../../types";
@@ -54,12 +55,23 @@ export function calcularMetaMensal(
    *  corrente, senão uma fixa/parcela em débito automático conta como paga
    *  antes do dia de vencimento (ver fixaEfetivamentePaga em fatura.ts). */
   hoje?: IsoDate,
+  /** Opcional: tira o espelho de um mês dividido no cartão (ver `resultadoDoMes`). */
+  parcelas?: Parcela[],
 ): MetaMensal {
   const {
     receitas: rec,
     despesas: desp,
     saldo,
-  } = resultadoDoMes(receitas, despesasCorrentes, despesasFixas, veiculo, ym, mesReal, hoje);
+  } = resultadoDoMes(
+    receitas,
+    despesasCorrentes,
+    despesasFixas,
+    veiculo,
+    ym,
+    mesReal,
+    hoje,
+    parcelas,
+  );
   const meta = metaConfigurada || META_POUPANCA_PADRAO;
   const pct = meta > 0 ? Math.max(0, Math.min(100, Math.round((saldo / meta) * 100))) : 0;
 
@@ -117,6 +129,8 @@ export function poupancaMeses(
   meses: YearMonth[],
   mesReal: YearMonth,
   hoje?: IsoDate,
+  /** Opcional: tira o espelho de um mês dividido no cartão (ver `resultadoDoMes`). */
+  parcelas?: Parcela[],
 ): Cents {
   return meses.reduce((s, ym) => {
     const { saldo } = resultadoDoMes(
@@ -127,6 +141,7 @@ export function poupancaMeses(
       ym,
       mesReal,
       hoje,
+      parcelas,
     );
     return s + Math.max(0, saldo);
   }, 0);

@@ -92,7 +92,16 @@ export function resumoParaWidget(e: EntradaResumoWidget): ResumoWidget {
 
   const base = { versao: 1 as const, mes, geradoEm: e.geradoEm, discreto, porPagar };
   if (discreto) return base;
-  const r = resultadoDoMes(e.receitas, e.despesas, e.despesasFixas, e.veiculo, mes, mes, e.hoje);
+  const r = resultadoDoMes(
+    e.receitas,
+    e.despesas,
+    e.despesasFixas,
+    e.veiculo,
+    mes,
+    mes,
+    e.hoje,
+    e.parcelas,
+  );
   const saldoMesCent = inteiro(r.saldo);
   const receitasCent = inteiro(r.receitas);
   const despesasCent = inteiro(r.despesas);

@@ -14,6 +14,7 @@ import {
   useReceitasStore,
 } from "@partilhado/stores/lancamentosStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
+import { useParcelasStore } from "@partilhado/stores/parcelasStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { hojeIso, mesAtual, mesesRecentes } from "@partilhado/utils/lancamentos/calculos";
@@ -92,6 +93,7 @@ export default function SecaoMetas() {
   const despesas = useDespesasStore((s) => s.itens);
   const fixas = useDespesasFixasStore((s) => s.itens);
   const veiculo = useVeiculoStore((s) => s.dados);
+  const parcelas = useParcelasStore((s) => s.itens);
   const fundos = useFundosStore((s) => s.itens);
   const fundosCarregados = useFundosStore((s) => s.carregado);
   const fundosErro = useFundosStore((s) => s.erro);
@@ -126,12 +128,23 @@ export default function SecaoMetas() {
         Number(hoje.slice(8, 10)),
         cfg.metaPoupanca,
         hoje,
+        parcelas,
       ),
-    [receitas, despesas, fixas, veiculo, mes, real, cfg.metaPoupanca, hoje],
+    [receitas, despesas, fixas, veiculo, mes, real, cfg.metaPoupanca, hoje, parcelas],
   );
   const poupado12m = useMemo(
-    () => poupancaMeses(receitas, despesas, fixas, veiculo, mesesRecentes(12, real), real, hoje),
-    [receitas, despesas, fixas, veiculo, real, hoje],
+    () =>
+      poupancaMeses(
+        receitas,
+        despesas,
+        fixas,
+        veiculo,
+        mesesRecentes(12, real),
+        real,
+        hoje,
+        parcelas,
+      ),
+    [receitas, despesas, fixas, veiculo, real, hoje, parcelas],
   );
   const totais = totalFundos(fundos);
   const taxa = taxaPoupanca(meta.receitas, meta.saldo);

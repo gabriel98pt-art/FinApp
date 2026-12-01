@@ -65,8 +65,8 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
   const hoje = hojeIso();
 
   const resumo = useMemo(
-    () => resultadoDoMes(receitas, despesas, despesasFixas, veiculo, mes, mesReal, hoje),
-    [receitas, despesas, despesasFixas, veiculo, mes, mesReal, hoje],
+    () => resultadoDoMes(receitas, despesas, despesasFixas, veiculo, mes, mesReal, hoje, parcelas),
+    [receitas, despesas, despesasFixas, veiculo, mes, mesReal, hoje, parcelas],
   );
   const status = useMemo(
     () => statusOrcamentoMes(despesas, parcelas, cfg.orcamentos, mes, mesReal, hoje),
@@ -77,8 +77,17 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
     [dadosFatura, cfg, mesReal, hoje],
   );
   const fatias = useMemo(
-    () => despesaPorCategoriaRegistradaMes(despesas, despesasFixas, veiculo, mes, mesReal, hoje),
-    [despesas, despesasFixas, veiculo, mes, mesReal, hoje],
+    () =>
+      despesaPorCategoriaRegistradaMes(
+        despesas,
+        despesasFixas,
+        veiculo,
+        mes,
+        mesReal,
+        hoje,
+        parcelas,
+      ),
+    [despesas, despesasFixas, veiculo, mes, mesReal, hoje, parcelas],
   );
   const movimentos = useMemo(
     () =>

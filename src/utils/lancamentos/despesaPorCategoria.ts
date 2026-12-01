@@ -125,6 +125,9 @@ export function despesaPorCategoriaRegistradaMes(
   ym: YearMonth,
   mesReal: YearMonth,
   hoje?: IsoDate,
+  /** Opcional, como em `despesaRegistradaMes`: tira o espelho de um mês
+   *  dividido no cartão (já conta nas fatias). Sem elas, o de sempre. */
+  parcelas?: Parcela[],
 ): FatiaCategoria[] {
   const porCategoria = new Map<string, Cents>();
   const somar = (categoria: string, valor: Cents) => {
@@ -135,7 +138,11 @@ export function despesaPorCategoriaRegistradaMes(
   // 'fat'/'recon' fora, como sempre; 'parc'/'fixa'/'reemb' ENTRAM — é a data
   // real deles que decide o mês aqui, não o cronograma que os gerou.
   const semDuplicar = (d: { origem?: string }) => d.origem !== "fat" && d.origem !== "recon";
+  const div = chavesDivididas(parcelas ?? []);
   for (const d of doMes(despesasCorrentes.filter(semDuplicar), ym)) {
+    if (d.origem === "parc" && d.parcelaId && d.parcelaMes) {
+      if (div.has(chaveDivisao(d.parcelaId, d.parcelaMes))) continue;
+    }
     somar(d.categoria, d.valor);
   }
 

@@ -277,7 +277,16 @@ export function analisarMes(
 ): AnaliseMes {
   const primeiro = primeiroMesDeDados(d);
   const resultado = (ym: YearMonth) =>
-    resultadoDoMes(d.receitas, d.despesasCorrentes, d.despesasFixas, d.veiculo, ym, mesReal, hoje);
+    resultadoDoMes(
+      d.receitas,
+      d.despesasCorrentes,
+      d.despesasFixas,
+      d.veiculo,
+      ym,
+      mesReal,
+      hoje,
+      d.parcelas,
+    );
 
   const vazioBase: AnaliseMes = {
     vazio: true,
@@ -347,6 +356,7 @@ export function analisarMes(
       m,
       mesReal,
       hoje,
+      d.parcelas,
     ),
   );
   const fatiasAtual = fatiasPorMes[fatiasPorMes.length - 1];
