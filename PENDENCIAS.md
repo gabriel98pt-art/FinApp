@@ -13,10 +13,6 @@ Entrada mais recente no topo.
 
 O Gabriel viu que o botão de reembolso continua na despesa e acha que não é o ideal. Pediu para deixar para depois. Quando se pegar nisto: perguntar o que ele prefere (tirar, esconder num menu, outro sítio) antes de mexer.
 
-## A seguir: data de vencimento de uma parcela (01/12/2026)
-
-O Gabriel pediu para tratar, logo depois de «Dividir uma prestação no cartão», a questão da data de vencimento de uma parcela. Ainda não explicou o problema: perguntar-lhe o que está errado antes de mexer.
-
 ## Densidade da nativa: o que fica (29/11/2026)
 
 - Pesquisa desalinhada (captura 3 do iPhone): não se reproduz no simulador com o código atual, nem com letra normal, grande ou de acessibilidade. A captura mostra o defeito que o commit 11e3911 corrigiu. Instalar a versão atual no iPhone e voltar a olhar; só mexer em `useAlturaDoCampo` se continuar.

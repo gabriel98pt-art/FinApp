@@ -17,7 +17,8 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 - Dá para desfazer a divisão enquanto nenhuma das prestações novas estiver paga. Apagar avisa o que acontece às contas.
 - As contas de gastos, orçamento, gráficos, análise, metas e widget passam a saltar o mês dividido. Os ecrãs da web não mudaram (a web está parada).
 - Desenho do advisor e do agente Fable, juntos pelo advisor. Revisto pelo finapp-revisor em 3 rondas; os problemas encontrados ao desfazer e ao apagar foram corrigidos.
-- Plano em `docs/planos/dividir-prestacao-no-cartao.md`. Por fazer: ligar a Impress de setembro e o monitor de novembro ao formato novo (com o OK do Gabriel) e instalar no iPhone.
+- Na app nova, ao registar uma compra a prestações, saiu a caixa «Dia do vencimento (opcional)»: o dia do vencimento passa a ser o dia da data do primeiro pagamento (por exemplo, 26/11 vence a dia 26). Em débito direto no cartão continua a valer o dia da fatura.
+- Plano em `docs/planos/dividir-prestacao-no-cartao.md`. A Impress de setembro e o monitor de novembro já foram ligados ao formato novo, com o OK do Gabriel.
 
 ## 30/11/2026 (Versão 1.0 enviada para revisão da Apple)
 
