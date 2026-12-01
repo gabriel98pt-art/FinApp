@@ -187,12 +187,12 @@ describe("FolhaCopiloto: as respostas dos casos escritos à mão, em texto e em 
 describe("FolhaCopiloto: o campo, as sugestões e a conversa", () => {
   beforeEach(() => carregar({ conta: "base" }));
 
-  it("estado vazio: só o sub, o campo e as 5 sugestões, sem legenda nem respostas", async () => {
+  it("estado vazio: o campo, a nota e as 5 sugestões em linhas, sem respostas", async () => {
     await render(<Folha />);
     expect(screen.getByRole("header", { name: "Copiloto" })).toBeTruthy();
-    expect(
-      screen.getByText("Pergunte sobre os seus dados. As contas são feitas aqui, sempre."),
-    ).toBeTruthy();
+    expect(screen.getByText("As contas são feitas aqui, no telemóvel.")).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Sugestões" })).toBeTruthy();
+    expect(screen.queryByText("Outras perguntas")).toBeNull();
     expect(campo().props.placeholder).toBe("Ex.: quanto gastei em mercado?");
     expect(campo().props.maxLength).toBe(200);
     for (const s of SUGESTOES_COPILOTO)
@@ -207,6 +207,9 @@ describe("FolhaCopiloto: o campo, as sugestões e a conversa", () => {
     expect(campo().props.value).toBe("qual é o meu saldo?");
     await fireEvent.press(screen.getByRole("button", { name: "resumo do mês" }));
     expect(respostas()).toHaveLength(2);
+    // Com conversa, as sugestões descem para o fim como «Outras perguntas».
+    expect(screen.getByRole("header", { name: "Outras perguntas" })).toBeTruthy();
+    expect(screen.queryByText("Sugestões")).toBeNull();
     expect(respostas()[0].props.accessibilityLabel).toMatch(/^Julho 2026: € 2\.300,00/);
     expect(respostas()[1].props.accessibilityLabel).toMatch(/^O saldo de julho 2026/);
     // Cada resposta traz a pergunta por cima.
@@ -247,6 +250,12 @@ describe("FolhaCopiloto: o campo, as sugestões e a conversa", () => {
     await fireEvent.changeText(campo(), "   ");
     await fireEvent(campo(), "submitEditing");
     expect(respostas()).toHaveLength(0);
+  });
+
+  it("o enviar é um botão só de ícone dentro do campo, com alvo de 44", async () => {
+    await render(<Folha />);
+    const estilo = StyleSheet.flatten(botaoPerguntar().props.style);
+    expect(estilo).toMatchObject({ minHeight: 44, minWidth: 44 });
   });
 
   it("a pergunta tem no máximo 200 caracteres", async () => {
