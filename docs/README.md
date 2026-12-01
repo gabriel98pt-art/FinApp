@@ -42,6 +42,7 @@ Escrito a partir da leitura do código. Se algo divergir do código, vale o cód
 - [planos/migracao-react-native.md](planos/migracao-react-native.md): plano da reescrita nativa em React Native + SwiftUI (11/11/2026; a P0 está feita, ver [movel.md](movel.md)).
 - [planos/lancamento-1.0-topicos.md](planos/lancamento-1.0-topicos.md): o que falta para a 1.0 grátis na App Store (28/11/2026).
 - [planos/b1-regras-banco.md](planos/b1-regras-banco.md): limites de tamanho nas regras do banco (B1, 30/11/2026), com a verificação, a publicação, a bateria de testes e como voltar atrás.
+- [planos/dividir-prestacao-no-cartao.md](planos/dividir-prestacao-no-cartao.md): pagar uma prestação com outro cartão e dividi-la no cartão sem contar a dobrar (plano de 01/12/2026, por implementar).
 - [planos/decisoes-auditoria-ui.md](planos/decisoes-auditoria-ui.md): decisões do Gabriel sobre a auditoria de UI e movimento da nativa (16/11/2026) e a ideia de plano pago.
 - [planos/quando-voltares.md](planos/quando-voltares.md): resumo curto para o Gabriel: estado, decisões, roteiro da primeira sessão no iPhone.
 - [arquivo/EQUIPES_AUDITORIA.md](arquivo/EQUIPES_AUDITORIA.md): equipas da auditoria.
