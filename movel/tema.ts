@@ -277,11 +277,12 @@ const anelLaranjaClaro: Tema = {
   contornoBotao: "#b4570a",
   // O laranja do ícone dá 2,2:1 no cartão branco; nos gráficos usa-se este, com 3,2:1.
   acentoGrafico: "#de6f0a",
-  degrade: ["#a05e26", "#885021"],
+  // O laranja escuro do ícone (o mesmo do contorno do botão), cor única: letra branca a 4,9:1.
+  degrade: ["#b4570a", "#b4570a"],
   vidro: "#ffffff",
   vidroContorno: "#dde3ea",
   sombraCartao: sombra("#0a1622", 6, 18, 0.07),
-  sombraDestaque: sombra("#885021", 12, 30, opacidadeSombraCor),
+  sombraDestaque: sombra("#b4570a", 12, 30, opacidadeSombraCor),
 };
 
 const anelLaranjaEscuro: Tema = {
@@ -294,10 +295,11 @@ const anelLaranjaEscuro: Tema = {
   botao: "#fa933c",
   sobreBotao: "#0a1622",
   acentoGrafico: "#fa933c",
-  degrade: ["#a05e26", "#885021"],
+  // O laranja escuro do ícone (o mesmo do contorno do botão), cor única: letra branca a 4,9:1.
+  degrade: ["#b4570a", "#b4570a"],
   vidro: "#142232",
   vidroContorno: "#24364a",
-  sombraDestaque: sombra("#885021", 12, 30, opacidadeSombraCor),
+  sombraDestaque: sombra("#b4570a", 12, 30, opacidadeSombraCor),
 };
 
 /** Papel e tinta: sóbrio como um extrato. Fundo liso (as manchas são o próprio fundo), cartões

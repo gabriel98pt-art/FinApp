@@ -37,7 +37,7 @@ Os três temas novos partilham a mesma base fria: tinta `#0a1622`, papel `#f5f7f
 - Os valores do Terracota são os que estão hoje no código, sem alteração.
 - Nos temas de cartões sólidos, `vidro` é uma cor opaca: o cartão continua a ser pintado por `estiloVidro`, sem código novo.
 - No Papel e tinta as três manchas são iguais ao fundo (fundo liso) e a sombra dos cartões tem opacidade 0.
-- O cartão de destaque (`degrade`) do Noite azul e do Anel laranja é o que a função `degradeDoAcento` já devolve para o acento do tema claro; usa-se o mesmo nos dois modos, como no Terracota.
+- O cartão de destaque (`degrade`) do Noite azul é o que a função `degradeDoAcento` já devolve para o acento do tema claro. O do Anel laranja é um valor próprio, o laranja escuro do ícone `#b4570a` (o mesmo do contorno do botão), numa cor única. Em ambos usa-se o mesmo nos dois modos, como no Terracota.
 - Contrastes pela fórmula da WCAG 2.2, truncados a uma casa. As cores translúcidas foram primeiro compostas sobre o que têm por baixo. «Pior mancha» é o pior caso entre o fundo e as três manchas. O teste (`movel/temasContraste.test.ts`) mede o cartão translúcido pousado no fundo liso: as manchas só têm a cor cheia nos cantos do ecrã. Sobre o centro de uma mancha, o Terracota claro (destaque no cartão, 2,8) e o Noite azul escuro (botão secundário, apagar e selo Estourou, entre 3,9 e 4,1) ficariam abaixo.
 - Botão secundário: letra `destaqueTexto` sobre o destaque a 14 %. Botão de apagar: letra `vermelho` sobre o vermelho a 12 %. Como em `movel/componentes/Botao.tsx`.
 
@@ -208,7 +208,7 @@ O tema por omissão: o laranja do anel sobre o azul-marinho e o papel do ícone.
 | `vermelho`       | Despesa, aviso negativo e apagar              | `#c2213f`                                                            | `#fc7188`                                                     |
 | `amarelo`        | Aviso                                         | `#7a5200`                                                            | `#f2c14e`                                                     |
 | `roxo`           | Roxo                                          | `#6d42c4`                                                            | `#b08dfc`                                                     |
-| `degrade`        | Cartão de destaque (início, fim)              | `#a05e26`, `#885021`                                                 | `#a05e26`, `#885021`                                          |
+| `degrade`        | Cartão de destaque (início, fim)              | `#b4570a`, `#b4570a`                                                 | `#b4570a`, `#b4570a`                                          |
 | `sobreDegrade`   | Letra sobre o cartão de destaque              | `#ffffff`                                                            | `#ffffff`                                                     |
 | `vidro`          | Fundo dos cartões                             | `#ffffff`                                                            | `#142232`                                                     |
 | `vidroSolido`    | Barra de abas e topo (com desfoque)           | `#ffffff`                                                            | `#142232`                                                     |
@@ -220,7 +220,7 @@ O tema por omissão: o laranja do anel sobre o azul-marinho e o papel do ícone.
 | `sobreAbaAtiva`  | Ícone da aba ativa                            | `#ffffff`                                                            | `#0a1622`                                                     |
 | `veu`            | Véu atrás de folhas                           | `rgba(0, 0, 0, 0.45)`                                                | `rgba(0, 0, 0, 0.45)`                                         |
 | `sombraCartao`   | Sombra dos cartões                            | `sombra("#0a1622", 6, 18, 0.07)`                                     | `sombra("#000000", 10, 30, 0.28)`                             |
-| `sombraDestaque` | Sombra do cartão de destaque                  | `sombra("#885021", 12, 30, 0.2)`                                     | `sombra("#885021", 12, 30, 0.2)`                              |
+| `sombraDestaque` | Sombra do cartão de destaque                  | `sombra("#b4570a", 12, 30, 0.2)`                                     | `sombra("#b4570a", 12, 30, 0.2)`                              |
 | `sombraBarra`    | Sombra da barra de abas                       | `0 1px 2px rgba(10, 22, 34, 0.1), 0 6px 24px rgba(10, 22, 34, 0.16)` | `0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5)` |
 | `vidroBrilho`    | Brilho no topo da barra                       | `rgba(255, 255, 255, 0.9)`                                           | `rgba(214, 230, 250, 0.14)`                                   |
 
@@ -249,7 +249,7 @@ O tema por omissão: o laranja do anel sobre o azul-marinho e o papel do ícone.
 | Aviso no cartão                                   | 4,5    | 6,9                   | 9,5    |
 | Aviso no seu fundo suave                          | 4,5    | 6,0                   | 6,7    |
 | Roxo no cartão                                    | 4,5    | 6,5                   | 6,1    |
-| Letra no cartão de destaque (ponto mais claro)    | 4,5    | 5,0                   | 5,0    |
+| Letra no cartão de destaque (ponto mais claro)    | 4,5    | 4,8                   | 4,8    |
 | Ícone da aba ativa no círculo                     | 4,5    | 18,2                  | 17,0   |
 | Círculo da aba ativa contra a barra               | 3,0    | 18,2                  | 15,0   |
 | Ícone de aba inativa (texto secundário) na barra  | 4,5    | 6,8                   | 6,7    |
