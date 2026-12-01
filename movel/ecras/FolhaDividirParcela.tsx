@@ -1,7 +1,7 @@
 // «Dividir no cartão» (plano `docs/planos/dividir-prestacao-no-cartao.md`, passo 4): um mês já
 // pago de uma parcela divide-se num cartão de crédito em várias vezes, com juros (como na app do
-// ActivoBank). Escolhe-se o cartão (só de crédito), o número de vezes, o valor de cada e o primeiro
-// mês; o resumo mostra o total e os juros. Valida-se aqui com `montarDivisao` (a frase fica na
+// ActivoBank). O cartão é o do pagamento do mês, fixo (divide-se onde se pagou); escolhe-se o
+// número de vezes, o valor de cada e o primeiro mês; o resumo mostra o total e os juros. Valida-se aqui com `montarDivisao` (a frase fica na
 // folha); quem abre grava (`dividirMes`) depois de ela sair, com a conta lida nesse momento.
 import { useAcessorioConcluir } from "../componentes/AcessorioConcluir";
 import { useState } from "react";
@@ -13,11 +13,11 @@ import type { Cents, Id, YearMonth } from "@partilhado/types";
 import { espelhosDoMes } from "@partilhado/utils/cartoes-e-parcelas/acoesParcela";
 import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
-import { rotuloMes } from "@partilhado/utils/lancamentos/calculos";
+import { mesAtual, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import Botao from "../componentes/Botao";
 import BottomSheet from "../componentes/BottomSheet";
 import CampoValorDestaque from "../componentes/CampoValorDestaque";
-import Seletor from "../componentes/Seletor";
+import LinhaDetalhe from "../componentes/LinhaDetalhe";
 import SeletorMes from "../componentes/SeletorMes";
 import Texto from "../componentes/Texto";
 import { useAlturaDoCampo } from "../componentes/useLetraGrande";
@@ -59,7 +59,6 @@ export default function FolhaDividirParcela({
       ? (espelhosDoMes(original, mes, despesas).find((d) => !d.fatPagId) ?? null)
       : null;
 
-  const [cartao, setCartao] = useState("");
   const [vezes, setVezes] = useState("3");
   const [valorCada, setValorCada] = useState<Cents | null>(null);
   const [primeiroMes, setPrimeiroMes] = useState<YearMonth>("");
@@ -68,8 +67,7 @@ export default function FolhaDividirParcela({
   if (aberta !== abertaAntes) {
     setAbertaAntes(aberta);
     if (aberta && espelho && mes) {
-      const ini = valoresIniciaisDaDivisao(espelho, mes, cfg);
-      setCartao(ini.cartao);
+      const ini = valoresIniciaisDaDivisao(espelho, mes, mesAtual());
       setVezes(String(ini.vezes));
       setValorCada(ini.valorCada);
       setPrimeiroMes(ini.primeiroMes);
@@ -77,7 +75,6 @@ export default function FolhaDividirParcela({
     }
   }
 
-  const creditos = cfg.contasCartoes.filter((c) => cfg.tipoCartao[c] === "credit");
   const nVezes = Number(vezes);
   const resumo = espelho ? resumoDaDivisao(nVezes, valorCada, espelho.valor) : null;
   const dinheiro = (c: Cents) => formatMoney(c, cfg.currency);
@@ -85,11 +82,12 @@ export default function FolhaDividirParcela({
 
   function dividir() {
     if (!original || !mes) return;
+    const cartao = espelho?.contaCartao ?? "";
     const entrada = { mes, cartao, vezes: nVezes, valorCada, primeiroMes };
     // Valida com a conta de agora; o id verdadeiro nasce ao gravar.
     const r = montarDivisao(
       { ...entrada, original },
-      { parcelas, despesas, tipoCartao: cfg.tipoCartao },
+      { parcelas, despesas, tipoCartao: cfg.tipoCartao, mesAtual: mesAtual() },
       "validar",
     );
     if (!r.ok) {
@@ -118,15 +116,13 @@ export default function FolhaDividirParcela({
           <Texto literal style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
             {`${original.descricao} · ${rotuloMes(mes)} · ${dinheiro(espelho.valor)}`}
           </Texto>
-          <Seletor
-            rotulo="Cartão"
-            valor={cartao}
-            opcoes={creditos}
-            aoMudar={setCartao}
-            rotuloOpcao={(c) => nomeAtualDoMetodo(cfg, c)}
-            semEscolha="Escolher cartão"
-            aviso="Nenhum cartão de crédito. Crie um em Definições."
-          />
+          <View>
+            <LinhaDetalhe
+              rotulo="Cartão"
+              valor={espelho.contaCartao ? nomeAtualDoMetodo(cfg, espelho.contaCartao) : ""}
+              primeira
+            />
+          </View>
           <View style={{ gap: espaco.rotulo }}>
             <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Nº de vezes</Texto>
             <TextInput

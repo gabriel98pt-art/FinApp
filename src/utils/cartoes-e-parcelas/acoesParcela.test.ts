@@ -7,6 +7,12 @@ import {
 } from "../../testes/casosParcelasEscrita";
 import type { DespesaCorrente, Parcela } from "../../types";
 import { acoesDaParcela, espelhosDoMes, mesEstornavel, quitacaoDesfazivel } from "./acoesParcela";
+import { chavesDivididas } from "./parcelas";
+import {
+  impressEspelhoSetembro,
+  impressOriginal,
+  parcelasDivididas,
+} from "../../testes/divisaoImpress";
 
 const parcela = (id: string) => parcelasEscrita.find((p) => p.id === id)!;
 const acoes = (id: string, mes = MES_ESCRITA) =>
@@ -199,5 +205,27 @@ describe("quitacaoDesfazivel: desfazer Pagar tudo", () => {
 
   test("duas liquidações desfazíveis da mesma parcela: não escolhe às cegas", () => {
     expect(quitacaoDesfazivel(p, [q1, { ...q1, id: "q2" }])).toBeNull();
+  });
+});
+
+describe("mesEstornavel: um mês dividido no cartão não se estorna", () => {
+  const despesas = [impressEspelhoSetembro];
+
+  test("com as chaves divididas, setembro (dividido) fica bloqueado", () => {
+    expect(mesEstornavel(impressOriginal, despesas, chavesDivididas(parcelasDivididas))).toBe(null);
+    expect(
+      acoesDaParcela(
+        impressOriginal,
+        despesas,
+        "2026-12",
+        "2026-12-01",
+        chavesDivididas(parcelasDivididas),
+      ).estornar,
+    ).toBe(null);
+  });
+
+  test("sem o parâmetro, ou sem divisão, o de sempre", () => {
+    expect(mesEstornavel(impressOriginal, despesas)).toBe("2026-09");
+    expect(mesEstornavel(impressOriginal, despesas, new Set())).toBe("2026-09");
   });
 });

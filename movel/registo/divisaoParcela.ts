@@ -29,31 +29,40 @@ export const MAX_FATIAS = 120;
 /** A parcela é uma fatia (a divisão de um mês de outra), com a ligação válida. */
 export const ehFatia = (p: Parcela): boolean => chavesDivididas([p]).size > 0;
 
-/** O único espelho do mês que se pode tirar do cartão: pago com `true`, um só lançamento e sem
- *  pagamento parcial de fatura (`fatPagId`), que pertence a esse pagamento. `null` se não houver. */
+/** O único espelho do mês que se pode dividir: pago com `true`, um só lançamento, sem pagamento
+ *  parcial de fatura (`fatPagId`, que pertence a esse pagamento) e num cartão de CRÉDITO. Divide-se
+ *  no cartão onde se pagou: noutro, o dinheiro saía de uma conta e a dívida ia para outro cartão.
+ *  `null` se não houver. */
 function espelhoDivisivel(
   p: Parcela,
   mes: YearMonth,
   despesas: DespesaCorrente[],
+  tipoCartao: ConfigConta["tipoCartao"],
 ): DespesaCorrente | null {
   if (p.pagoPorMes[mes] !== true) return null;
   const espelhos = espelhosDoMes(p, mes, despesas);
-  return espelhos.length === 1 && !espelhos[0].fatPagId ? espelhos[0] : null;
+  if (espelhos.length !== 1 || espelhos[0].fatPagId) return null;
+  const cartao = espelhos[0].contaCartao;
+  return cartao && tipoCartao[cartao] === "credit" ? espelhos[0] : null;
 }
 
-/** O mês que «Dividir no cartão» divide: o último do plano pago à mão (`true`), com o seu lançamento
- *  e ainda não dividido. Uma fatia não se divide. `null` se não houver. */
+/** O mês que «Dividir no cartão» divide: o último do plano pago à mão (`true`) com um cartão de
+ *  crédito, com o seu lançamento e ainda não dividido. Uma fatia não se divide. `null` se não houver
+ *  (um mês pago por uma conta à ordem paga-se primeiro com o cartão: «Cartão deste pagamento»). */
 export function mesParaDividir(
   p: Parcela,
   parcelas: Parcela[],
   despesas: DespesaCorrente[],
+  tipoCartao: ConfigConta["tipoCartao"],
 ): YearMonth | null {
   if (ehFatia(p)) return null;
   const divididos = chavesDivididas(parcelas);
   const meses = [...mesesDaParcela(p)].reverse();
   return (
     meses.find(
-      (m) => !divididos.has(chaveDivisao(p.id, m)) && espelhoDivisivel(p, m, despesas) !== null,
+      (m) =>
+        !divididos.has(chaveDivisao(p.id, m)) &&
+        espelhoDivisivel(p, m, despesas, tipoCartao) !== null,
     ) ?? null
   );
 }
@@ -65,6 +74,7 @@ export const mesDividido = (p: Parcela, mes: YearMonth, parcelas: Parcela[]): bo
 export interface EntradaDivisao {
   original: Parcela;
   mes: YearMonth;
+  /** Tem de ser o cartão do lançamento do mês (a folha não deixa escolher outro). */
   cartao: string;
   vezes: number;
   valorCada: Cents | null;
@@ -75,6 +85,8 @@ export interface ContaDaDivisao {
   parcelas: Parcela[];
   despesas: DespesaCorrente[];
   tipoCartao: ConfigConta["tipoCartao"];
+  /** O mês de hoje: a primeira fatia não pode ser num mês que já passou. */
+  mesAtual: YearMonth;
 }
 
 export type ResultadoDivisao =
@@ -91,10 +103,15 @@ export function montarDivisao(
   const { original: p, mes } = e;
   if (ehFatia(p)) return { ok: false, erro: "Esta parcela já é a divisão de outra." };
   if (mesDividido(p, mes, conta.parcelas)) return { ok: false, erro: "Este mês já está dividido." };
-  const espelho = espelhoDivisivel(p, mes, conta.despesas);
-  if (!espelho) return { ok: false, erro: "Só se divide um mês já pago, com o seu lançamento." };
-  if (conta.tipoCartao[e.cartao] !== "credit") {
-    return { ok: false, erro: "Escolha um cartão de crédito." };
+  const espelho = espelhoDivisivel(p, mes, conta.despesas, conta.tipoCartao);
+  if (!espelho) {
+    return {
+      ok: false,
+      erro: "Só se divide um mês já pago com um cartão de crédito, com o seu lançamento.",
+    };
+  }
+  if (e.cartao !== espelho.contaCartao) {
+    return { ok: false, erro: "Divide-se no cartão com que este mês foi pago." };
   }
   if (!Number.isInteger(e.vezes) || e.vezes < 2 || e.vezes > MAX_FATIAS) {
     return { ok: false, erro: `Divida em 2 a ${MAX_FATIAS} vezes.` };
@@ -103,6 +120,9 @@ export function montarDivisao(
     return { ok: false, erro: "Escreva o valor de cada vez." };
   }
   if (!MES_VALIDO.test(e.primeiroMes)) return { ok: false, erro: "Escolha o primeiro mês." };
+  if (e.primeiroMes < conta.mesAtual) {
+    return { ok: false, erro: "O primeiro mês já passou. Escolha este mês ou um dos seguintes." };
+  }
   const fatia: Parcela = {
     id: idNovo,
     descricao: `${p.descricao} parcela ${nomeDoMes(mes)}`,
@@ -139,21 +159,19 @@ export function resumoDaDivisao(
   return { total, juros: Math.max(0, total - valorDoMes) };
 }
 
-/** Os valores com que a folha abre: o cartão do espelho se for de crédito (senão o primeiro de
- *  crédito), 3 vezes, o valor do mês dividido por 3 (arredondado para cima) e o mês seguinte. */
+/** Os valores com que a folha abre: o cartão do lançamento (fixo), 3 vezes, o valor do mês dividido
+ *  por 3 (arredondado para cima) e o mês seguinte ao dividido, ou o de hoje se esse já passou. */
 export function valoresIniciaisDaDivisao(
   espelho: DespesaCorrente,
   mes: YearMonth,
-  cfg: Pick<ConfigConta, "contasCartoes" | "tipoCartao">,
+  mesAtual: YearMonth,
 ): { cartao: string; vezes: number; valorCada: Cents; primeiroMes: YearMonth } {
-  const creditos = cfg.contasCartoes.filter((c) => cfg.tipoCartao[c] === "credit");
-  const doEspelho = espelho.contaCartao;
-  const cartao = doEspelho && creditos.includes(doEspelho) ? doEspelho : (creditos[0] ?? "");
+  const seguinte = somarMeses(mes, 1);
   return {
-    cartao,
+    cartao: espelho.contaCartao ?? "",
     vezes: 3,
     valorCada: Math.ceil(espelho.valor / 3),
-    primeiroMes: somarMeses(mes, 1),
+    primeiroMes: seguinte < mesAtual ? mesAtual : seguinte,
   };
 }
 
@@ -171,34 +189,83 @@ export function faturaJaComPagamentos(
     : null;
 }
 
+type ContaDaFatia = { parcelas: Parcela[]; despesas: DespesaCorrente[] };
+
+const algumMesPago = (fatia: Parcela, mesRef: YearMonth, hoje: IsoDate) =>
+  mesesDaParcela(fatia).some((m) => estaEfetivamentePaga(fatia, m, mesRef, hoje));
+
+/** O pacote que tira a fatia: apaga-a e devolve ao lançamento do mês dividido o cartão onde se
+ *  dividiu (é onde o mês foi pago). Se a original já não existe, o lançamento solta-se também dela
+ *  e passa a despesa normal nesse cartão, que conta uma vez (ligado a uma parcela que não existe,
+ *  saía dos gastos e de todas as faturas). Os lançamentos da própria fatia (um «Pagar tudo») soltam-
+ *  se como em `excluirParcela`. */
+function pacoteSemFatia(fatia: Parcela, conta: ContaDaFatia): Record<string, unknown> {
+  const patch: Record<string, unknown> = { [`parcelas/${fatia.id}`]: null };
+  const soltar = (id: Id) => {
+    patch[`despesasCorrentes/${id}/origem`] = null;
+    patch[`despesasCorrentes/${id}/parcelaId`] = null;
+    patch[`despesasCorrentes/${id}/parcelaMes`] = null;
+  };
+  const originalExiste = conta.parcelas.some((p) => p.id === fatia.divisaoDeParcela);
+  for (const d of conta.despesas) {
+    if (d.origem !== "parc") continue;
+    if (d.parcelaId === fatia.id) soltar(d.id);
+    else if (
+      d.parcelaId === fatia.divisaoDeParcela &&
+      d.parcelaMes === fatia.divisaoDeMes &&
+      !d.fatPagId
+    ) {
+      patch[`despesasCorrentes/${d.id}/contaCartao`] = fatia.cartao ?? null;
+      if (!originalExiste) soltar(d.id);
+    }
+  }
+  return patch;
+}
+
 /** Desfazer a divisão: só enquanto nenhum mês da fatia está pago (marcado ou já cobrado em débito
- *  direto), porque esses já entraram numa fatura. Apaga a fatia e devolve ao espelho o cartão que
- *  `pagarMesParcela` lhe daria por omissão, num só pacote. */
+ *  direto), porque esses já entraram numa fatura. Ver `pacoteSemFatia`; um só pacote. */
 export function montarDesfazerDivisao(
   fatia: Parcela,
-  conta: { parcelas: Parcela[]; despesas: DespesaCorrente[] },
+  conta: ContaDaFatia,
   mesRef: YearMonth,
   hoje: IsoDate,
 ): { ok: true; patch: Record<string, unknown> } | { ok: false; erro: string } {
   if (!ehFatia(fatia)) return { ok: false, erro: "Esta parcela não é uma divisão." };
-  if (mesesDaParcela(fatia).some((m) => estaEfetivamentePaga(fatia, m, mesRef, hoje))) {
+  if (algumMesPago(fatia, mesRef, hoje)) {
     return { ok: false, erro: "Já há meses pagos desta divisão: não se pode desfazer." };
   }
-  const original = conta.parcelas.find((p) => p.id === fatia.divisaoDeParcela);
-  if (!original) return { ok: false, erro: "A parcela original já não existe." };
-  const patch: Record<string, unknown> = { [`parcelas/${fatia.id}`]: null };
-  const mes = fatia.divisaoDeMes as YearMonth;
-  const porOmissao = original.autoDebit ? null : (original.cartao ?? null);
-  for (const d of espelhosDoMes(original, mes, conta.despesas).filter((x) => !x.fatPagId)) {
-    patch[`despesasCorrentes/${d.id}/contaCartao`] = porOmissao;
-  }
-  return { ok: true, patch };
+  return { ok: true, patch: pacoteSemFatia(fatia, conta) };
 }
 
-/** «Desfazer divisão» oferece-se numa fatia sem meses pagos e com a original ainda na conta. */
+/** «Desfazer divisão» oferece-se numa fatia sem meses pagos. */
 export const podeDesfazerDivisao = (
   fatia: Parcela,
-  conta: { parcelas: Parcela[]; despesas: DespesaCorrente[] },
+  conta: ContaDaFatia,
   mesRef: YearMonth,
   hoje: IsoDate,
 ): boolean => montarDesfazerDivisao(fatia, conta, mesRef, hoje).ok;
+
+/** O que acontece ao apagar uma parcela que é fatia:
+ *  - `desfaz`: sem meses pagos, é o mesmo que «Desfazer divisão» (o cartão volta ao lançamento);
+ *  - `solta`: a original já não existe, o lançamento volta ao cartão como despesa normal;
+ *  - `volta`: há meses pagos e a original existe: apaga-se como qualquer parcela
+ *    (`excluirParcela`) e o mês da original volta a contar nos gastos.
+ *  `patch` é o pacote a gravar nos dois primeiros casos; `null` no último. `null` se não é fatia. */
+export function montarApagarFatia(
+  fatia: Parcela,
+  conta: ContaDaFatia,
+  mesRef: YearMonth,
+  hoje: IsoDate,
+):
+  | { efeito: "desfaz" | "solta"; patch: Record<string, unknown> }
+  | { efeito: "volta"; patch: null }
+  | null {
+  if (!ehFatia(fatia)) return null;
+  if (!conta.parcelas.some((p) => p.id === fatia.divisaoDeParcela)) {
+    return { efeito: "solta", patch: pacoteSemFatia(fatia, conta) };
+  }
+  if (!algumMesPago(fatia, mesRef, hoje)) {
+    return { efeito: "desfaz", patch: pacoteSemFatia(fatia, conta) };
+  }
+  return { efeito: "volta", patch: null };
+}

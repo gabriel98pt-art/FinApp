@@ -9,6 +9,7 @@ import {
   faturaJaComPagamentos,
   mesDividido,
   mesParaDividir,
+  montarApagarFatia,
   montarDesfazerDivisao,
   montarDivisao,
   resumoDaDivisao,
@@ -19,7 +20,12 @@ const AB = "AB Gold (C)";
 const tipoCartao = { [AB]: "credit", "Conta (D)": "debit" } as const;
 /** A Impress antes de dividir: setembro pago no AB Gold, sem fatia nenhuma. */
 const espelhoNoAB: DespesaCorrente = { ...impressEspelhoSetembro, contaCartao: AB };
-const conta = { parcelas: [impressOriginal], despesas: [espelhoNoAB], tipoCartao };
+const conta = {
+  parcelas: [impressOriginal],
+  despesas: [espelhoNoAB],
+  tipoCartao,
+  mesAtual: "2026-09",
+};
 const entrada = {
   original: impressOriginal,
   mes: "2026-09",
@@ -35,26 +41,34 @@ const semIndefinidos = (v: unknown): boolean =>
   (v === null || typeof v !== "object" || Object.values(v as object).every(semIndefinidos));
 
 describe("mesParaDividir", () => {
-  it("o último mês pago à mão, com o seu lançamento", () => {
-    expect(mesParaDividir(impressOriginal, [impressOriginal], [espelhoNoAB])).toBe("2026-09");
+  it("o último mês pago à mão com um cartão de crédito, com o seu lançamento", () => {
+    expect(mesParaDividir(impressOriginal, [impressOriginal], [espelhoNoAB], tipoCartao)).toBe(
+      "2026-09",
+    );
   });
 
   it("nada quando o mês já está dividido, sem lançamento, ou é uma fatia", () => {
-    expect(mesParaDividir(impressOriginal, [impressOriginal, impressFatia], [espelhoNoAB])).toBe(
-      null,
-    );
-    expect(mesParaDividir(impressOriginal, [impressOriginal], [])).toBe(null);
-    expect(mesParaDividir(impressFatia, [impressFatia], [])).toBe(null);
+    const divididas = [impressOriginal, impressFatia];
+    expect(mesParaDividir(impressOriginal, divididas, [espelhoNoAB], tipoCartao)).toBe(null);
+    expect(mesParaDividir(impressOriginal, [impressOriginal], [], tipoCartao)).toBe(null);
+    expect(mesParaDividir(impressFatia, [impressFatia], [], tipoCartao)).toBe(null);
+  });
+
+  it("nada quando o mês foi pago por uma conta à ordem ou sem cartão", () => {
+    const naConta = { ...espelhoNoAB, contaCartao: "Conta (D)" };
+    expect(mesParaDividir(impressOriginal, [impressOriginal], [naConta], tipoCartao)).toBe(null);
+    const semCartao = [impressEspelhoSetembro];
+    expect(mesParaDividir(impressOriginal, [impressOriginal], semCartao, tipoCartao)).toBe(null);
   });
 
   it("um lançamento de pagamento parcial de fatura não conta", () => {
     const parcial = { ...espelhoNoAB, fatPagId: "pg1" };
-    expect(mesParaDividir(impressOriginal, [impressOriginal], [parcial])).toBe(null);
+    expect(mesParaDividir(impressOriginal, [impressOriginal], [parcial], tipoCartao)).toBe(null);
   });
 
   it("um mês pago pela fatura não se divide", () => {
     const pelaFatura: Parcela = { ...impressOriginal, pagoPorMes: { "2026-09": "fatura" } };
-    expect(mesParaDividir(pelaFatura, [pelaFatura], [espelhoNoAB])).toBe(null);
+    expect(mesParaDividir(pelaFatura, [pelaFatura], [espelhoNoAB], tipoCartao)).toBe(null);
   });
 });
 
@@ -87,10 +101,22 @@ describe("montarDivisao", () => {
     expect(r.ok && r.fatia.categoria).toBe("Parcelas");
   });
 
+  it("o primeiro mês pode ser o de hoje, nunca um que já passou", () => {
+    expect(montarDivisao({ ...entrada, primeiroMes: "2026-09" }, conta, "n").ok).toBe(true);
+    expect(montarDivisao({ ...entrada, primeiroMes: "2026-08" }, conta, "n")).toEqual({
+      ok: false,
+      erro: "O primeiro mês já passou. Escolha este mês ou um dos seguintes.",
+    });
+  });
+
   it.each([
     ["uma fatia", { original: impressFatia }, "Esta parcela já é a divisão de outra."],
-    ["um mês por pagar", { mes: "2026-10" }, "Só se divide um mês já pago, com o seu lançamento."],
-    ["um cartão de débito", { cartao: "Conta (D)" }, "Escolha um cartão de crédito."],
+    [
+      "um mês por pagar",
+      { mes: "2026-10" },
+      "Só se divide um mês já pago com um cartão de crédito, com o seu lançamento.",
+    ],
+    ["outro cartão", { cartao: "Outro (C)" }, "Divide-se no cartão com que este mês foi pago."],
     ["1 vez", { vezes: 1 }, "Divida em 2 a 120 vezes."],
     ["121 vezes", { vezes: 121 }, "Divida em 2 a 120 vezes."],
     ["vezes partidas", { vezes: 2.5 }, "Divida em 2 a 120 vezes."],
@@ -99,6 +125,15 @@ describe("montarDivisao", () => {
     ["sem primeiro mês", { primeiroMes: "" }, "Escolha o primeiro mês."],
   ])("recusa %s", (_nome, muda, erro) => {
     expect(montarDivisao({ ...entrada, ...muda }, conta, "novo")).toEqual({ ok: false, erro });
+  });
+
+  it("recusa um mês pago por uma conta à ordem: o saldo dela subia sem razão", () => {
+    const naConta = { ...espelhoNoAB, contaCartao: "Conta (D)" };
+    const r = montarDivisao({ ...entrada, cartao: AB }, { ...conta, despesas: [naConta] }, "n");
+    expect(r).toEqual({
+      ok: false,
+      erro: "Só se divide um mês já pago com um cartão de crédito, com o seu lançamento.",
+    });
   });
 
   it("recusa um mês já dividido", () => {
@@ -116,18 +151,17 @@ describe("o que a folha mostra", () => {
   });
 
   it("abre no cartão do lançamento, em 3 vezes, a partir do mês seguinte", () => {
-    const cfg = { contasCartoes: ["Conta (D)", AB], tipoCartao };
-    expect(valoresIniciaisDaDivisao(espelhoNoAB, "2026-09", cfg)).toEqual({
+    expect(valoresIniciaisDaDivisao(espelhoNoAB, "2026-09", "2026-09")).toEqual({
       cartao: AB,
       vezes: 3,
       valorCada: 6068,
       primeiroMes: "2026-10",
     });
-    // Lançamento sem cartão de crédito: o primeiro cartão de crédito.
-    expect(valoresIniciaisDaDivisao(impressEspelhoSetembro, "2026-12", cfg).primeiroMes).toBe(
-      "2027-01",
-    );
-    expect(valoresIniciaisDaDivisao(impressEspelhoSetembro, "2026-09", cfg).cartao).toBe(AB);
+    expect(valoresIniciaisDaDivisao(espelhoNoAB, "2026-12", "2026-12").primeiroMes).toBe("2027-01");
+  });
+
+  it("se o mês seguinte ao dividido já passou, abre no mês de hoje", () => {
+    expect(valoresIniciaisDaDivisao(espelhoNoAB, "2026-09", "2026-12").primeiroMes).toBe("2026-12");
   });
 
   it("avisa se a fatura do ciclo do lançamento já tem pagamentos", () => {
@@ -145,30 +179,20 @@ describe("o que a folha mostra", () => {
 });
 
 describe("montarDesfazerDivisao", () => {
+  // Depois de dividir: o lançamento de setembro ficou sem cartão.
   const dividida = {
     parcelas: [impressOriginal, impressFatia],
     despesas: [impressEspelhoSetembro],
   };
 
-  it("apaga a fatia e devolve ao lançamento o cartão por omissão (aqui nenhum)", () => {
+  it("apaga a fatia e devolve ao lançamento o cartão onde se dividiu (a Impress não tem cartão)", () => {
     expect(montarDesfazerDivisao(impressFatia, dividida, "2026-09", "2026-09-20")).toEqual({
       ok: true,
       patch: {
         "parcelas/impress-set": null,
-        "despesasCorrentes/esp-impress-09/contaCartao": null,
+        "despesasCorrentes/esp-impress-09/contaCartao": AB,
       },
     });
-  });
-
-  it("a original paga no cartão (sem débito direto): o lançamento volta a esse cartão", () => {
-    const comCartao = { ...impressOriginal, cartao: AB };
-    const r = montarDesfazerDivisao(
-      impressFatia,
-      { ...dividida, parcelas: [comCartao, impressFatia] },
-      "2026-09",
-      "2026-09-20",
-    );
-    expect(r.ok && r.patch["despesasCorrentes/esp-impress-09/contaCartao"]).toBe(AB);
   });
 
   it("bloqueado com um mês da fatia pago, marcado ou já cobrado no cartão", () => {
@@ -178,15 +202,73 @@ describe("montarDesfazerDivisao", () => {
     expect(montarDesfazerDivisao(impressFatia, dividida, "2026-11", "2026-11-02").ok).toBe(false);
   });
 
-  it("bloqueado sem a original ou numa parcela que não é fatia", () => {
-    const semOriginal = { parcelas: [impressFatia], despesas: [] };
+  it("sem a original, o lançamento volta ao cartão e solta-se: conta uma vez, como despesa", () => {
+    const semOriginal = { parcelas: [impressFatia], despesas: [impressEspelhoSetembro] };
     expect(montarDesfazerDivisao(impressFatia, semOriginal, "2026-09", "2026-09-20")).toEqual({
-      ok: false,
-      erro: "A parcela original já não existe.",
+      ok: true,
+      patch: {
+        "parcelas/impress-set": null,
+        "despesasCorrentes/esp-impress-09/contaCartao": AB,
+        "despesasCorrentes/esp-impress-09/origem": null,
+        "despesasCorrentes/esp-impress-09/parcelaId": null,
+        "despesasCorrentes/esp-impress-09/parcelaMes": null,
+      },
     });
+  });
+
+  it("numa parcela que não é fatia, recusa", () => {
     expect(montarDesfazerDivisao(impressOriginal, dividida, "2026-09", "2026-09-20").ok).toBe(
       false,
     );
+  });
+});
+
+describe("montarApagarFatia", () => {
+  const dividida = {
+    parcelas: [impressOriginal, impressFatia],
+    despesas: [impressEspelhoSetembro],
+  };
+  const paga: Parcela = { ...impressFatia, pagoPorMes: { "2026-10": true } };
+
+  it("sem meses pagos é o mesmo que desfazer, num só pacote", () => {
+    const r = montarApagarFatia(impressFatia, dividida, "2026-09", "2026-09-20");
+    const desfeita = montarDesfazerDivisao(impressFatia, dividida, "2026-09", "2026-09-20");
+    expect(desfeita.ok && r).toEqual({ efeito: "desfaz", patch: desfeita.ok && desfeita.patch });
+  });
+
+  it("com meses pagos e a original na conta: apaga-se como sempre e a original volta a contar", () => {
+    expect(montarApagarFatia(paga, dividida, "2026-11", "2026-11-02")).toEqual({
+      efeito: "volta",
+      patch: null,
+    });
+  });
+
+  it("sem a original, mesmo com meses pagos: o lançamento passa a despesa normal no cartão", () => {
+    // A fatia pagou-se com um «Pagar tudo»: o lançamento dela solta-se também.
+    const quit: DespesaCorrente = {
+      ...impressEspelhoSetembro,
+      id: "quit",
+      parcelaId: "impress-set",
+      parcelaMes: "quit",
+    };
+    const semOriginal = { parcelas: [paga], despesas: [impressEspelhoSetembro, quit] };
+    expect(montarApagarFatia(paga, semOriginal, "2026-11", "2026-11-02")).toEqual({
+      efeito: "solta",
+      patch: {
+        "parcelas/impress-set": null,
+        "despesasCorrentes/esp-impress-09/contaCartao": AB,
+        "despesasCorrentes/esp-impress-09/origem": null,
+        "despesasCorrentes/esp-impress-09/parcelaId": null,
+        "despesasCorrentes/esp-impress-09/parcelaMes": null,
+        "despesasCorrentes/quit/origem": null,
+        "despesasCorrentes/quit/parcelaId": null,
+        "despesasCorrentes/quit/parcelaMes": null,
+      },
+    });
+  });
+
+  it("numa parcela que não é fatia, nada", () => {
+    expect(montarApagarFatia(impressOriginal, dividida, "2026-09", "2026-09-20")).toBe(null);
   });
 });
 

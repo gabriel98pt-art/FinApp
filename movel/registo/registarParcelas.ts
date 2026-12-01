@@ -41,6 +41,7 @@ import { db } from "@partilhado/services/firebase";
 import { gravarPatch } from "@partilhado/services/outbox";
 import { snapshotHistorico } from "@partilhado/stores/historicoStore";
 import {
+  montarApagarFatia,
   montarDesfazerDivisao,
   montarDivisao,
   type ContaDaDivisao,
@@ -310,5 +311,31 @@ export function desfazerDivisao(
     "Divisão desfeita",
     avisar,
     MSG_ERRO_GRAVAR,
+  );
+}
+
+/** Apaga uma parcela que é fatia (`montarApagarFatia`): sem meses pagos, ou sem a original, o
+ *  lançamento do mês dividido volta ao cartão no mesmo pacote; com meses pagos e a original na
+ *  conta, apaga-se como qualquer parcela e a original volta a contar esse mês. */
+export function apagarFatia(
+  uid: string,
+  fatia: Parcela,
+  conta: { parcelas: Parcela[]; despesas: DespesaCorrente[] },
+  mesRef: YearMonth,
+  hoje: IsoDate,
+  avisar?: Avisar,
+): Promise<ResultadoRegisto> {
+  const r = montarApagarFatia(fatia, conta, mesRef, hoje);
+  if (!r?.patch) return apagarParcela(uid, fatia, conta.despesas, avisar, conta.parcelas);
+  const patch = r.patch;
+  return gravar(
+    uid,
+    () => {
+      snapshotHistorico();
+      return gravarPatch(uid, patch);
+    },
+    "Parcela apagada",
+    avisar,
+    MSG_ERRO_APAGAR,
   );
 }

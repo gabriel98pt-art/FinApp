@@ -901,6 +901,47 @@ describe("SecaoParcelas: pagar com outro cartão e dividir no cartão (só a nat
     );
   });
 
+  it("sem a original, apagar a fatia devolve o lançamento ao cartão como despesa normal", async () => {
+    useParcelasStore.setState(lista(parcelasDivisaoEscrita.filter((p) => p.id !== "pM")));
+    useDespesasStore.setState(lista(despesasDivisaoEscrita));
+    await render(<SecaoParcelas />);
+    await fireEvent.press(linhaDe("Monitor parcela junho"));
+    await tocarNo("pN", "Apagar");
+    await waitFor(() => expect(mockPacotes).toHaveLength(1));
+    expect(mockConfirmar.mock.calls[0][0]).toContain(
+      "A parcela original já não existe: o pagamento de junho 2026 volta ao Visa A como despesa normal.",
+    );
+    expect(mockConfirmar.mock.calls[0][0]).not.toContain("volta a contar");
+    expect(canonico(mockPacotes[0])).toBe(
+      canonico({
+        "despesasCorrentes/dM6/contaCartao": "Visa A",
+        "despesasCorrentes/dM6/origem": null,
+        "despesasCorrentes/dM6/parcelaId": null,
+        "despesasCorrentes/dM6/parcelaMes": null,
+        "parcelas/pN": null,
+      }),
+    );
+  });
+
+  it("dividir não aparece num mês pago por uma conta à ordem", async () => {
+    useParcelasStore.setState(lista(parcelasDivisaoEscrita));
+    useDespesasStore.setState(
+      lista(
+        despesasDivisaoEscrita.map((d) => (d.id === "dM7" ? { ...d, contaCartao: "Conta D" } : d)),
+      ),
+    );
+    await render(<SecaoParcelas />);
+    await fireEvent.press(linhaDe("Monitor"));
+    expect(screen.queryByRole("button", { name: "Dividir no cartão" })).toBeNull();
+  });
+
+  it("a folha de dividir mostra o cartão do pagamento, sem o deixar trocar", async () => {
+    await abrir("pM");
+    await tocarNo("pM", "Dividir no cartão");
+    expect(screen.getByLabelText("Cartão: Visa A")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Cartão/ })).toBeNull();
+  });
+
   it("a folha de dividir mostra o resumo com os juros", async () => {
     await abrir("pM");
     await tocarNo("pM", "Dividir no cartão");

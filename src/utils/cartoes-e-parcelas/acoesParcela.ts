@@ -6,7 +6,13 @@
 // (`quitacaoDesfazivel`): só a nativa a oferece; a web não lê `acoesDaParcela`.
 
 import type { Cents, DespesaCorrente, IsoDate, Parcela, YearMonth } from "../../types";
-import { mesesDaParcela, mesesNaoPagos, parcelaQuitada, valorQuitacao } from "./parcelas";
+import {
+  chaveDivisao,
+  mesesDaParcela,
+  mesesNaoPagos,
+  parcelaQuitada,
+  valorQuitacao,
+} from "./parcelas";
 
 /** Lançamentos de despesa que espelham um mês pago da parcela — os mesmos que `pagarMesParcela`
  *  cria (e `estornarMesParcela` apaga). Vive aqui (pura) e o serviço re-exporta-a. */
@@ -21,10 +27,18 @@ export function espelhosDoMes(p: Parcela, mes: YearMonth, despesas: DespesaCorre
  *  marca de pago, e mais nada. Um mês pago por quitação (um só lançamento para vários meses), pelo
  *  pagamento da fatura (`"fatura"`) ou sem lançamento ligado não se estorna aqui: apagar-lhe só a
  *  marca deixava o dinheiro registado sem parcela. Um lançamento que só existe por um pagamento
- *  parcial de fatura (`fatPagId`) também não conta. */
-export function mesEstornavel(p: Parcela, despesas: DespesaCorrente[]): YearMonth | null {
+ *  parcial de fatura (`fatPagId`) também não conta.
+ *
+ *  `divididas` (opcional, de `chavesDivididas`): um mês dividido no cartão não se estorna, porque
+ *  as fatias contam esse dinheiro. Sem ele, o de sempre. */
+export function mesEstornavel(
+  p: Parcela,
+  despesas: DespesaCorrente[],
+  divididas?: Set<string>,
+): YearMonth | null {
   const ultimo = [...mesesDaParcela(p)].reverse().find((m) => Boolean(p.pagoPorMes[m]));
   if (ultimo === undefined || p.pagoPorMes[ultimo] !== true) return null;
+  if (divididas?.has(chaveDivisao(p.id, ultimo))) return null;
   // Os espelhos de um pagamento parcial de fatura (`fatPagId`) pertencem a esse pagamento e saem
   // com ele: estornar não pode apagá-los, por isso não contam como «o lançamento do mês».
   return espelhosDoMes(p, ultimo, despesas).some((d) => !d.fatPagId) ? ultimo : null;
@@ -79,6 +93,8 @@ export function acoesDaParcela(
   despesas: DespesaCorrente[],
   mesRef: YearMonth,
   hoje: IsoDate,
+  /** Opcional: os meses divididos no cartão (`chavesDivididas`), que não se estornam. */
+  divididas?: Set<string>,
 ): AcoesDaParcela {
   const quitada = parcelaQuitada(p, mesRef, hoje);
   const abertos = mesesNaoPagos(p, mesRef, hoje);
@@ -89,7 +105,7 @@ export function acoesDaParcela(
     pagarMes: !quitada && abertos[0] !== undefined && !p.autoDebit ? abertos[0] : null,
     pagarTudo: emAberto ? { meses: abertos.length, valor: valorQuitacao(p, mesRef, hoje) } : null,
     podeAjustar: emAberto,
-    estornar: mesEstornavel(p, despesas),
+    estornar: mesEstornavel(p, despesas, divididas),
     desfazerPagarTudo: quitacaoDesfazivel(p, despesas),
   };
 }

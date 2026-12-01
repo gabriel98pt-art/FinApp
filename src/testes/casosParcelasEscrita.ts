@@ -1110,6 +1110,16 @@ export const CASOS_DIVISAO_ESCRITA: CasoDivisaoEscrita[] = [
     },
   },
   {
+    // Apagar a fatia pN sem meses pagos é o mesmo que desfazer: o dM6 volta ao Visa A.
+    nome: "apagar a fatia sem meses pagos devolve o cartão ao lançamento",
+    alvo: "pN",
+    operacao: { tipo: "apagar" },
+    soNativa: "dividir só existe na nativa",
+    esperado: {
+      pacote: { "despesasCorrentes/dM6/contaCartao": "Visa A", "parcelas/pN": null },
+    },
+  },
+  {
     // Apagar o Monitor: o dM7 solta-se como sempre; o dM6 (junho, dividido) fica ligado, senão
     // contava outra vez como despesa solta o dinheiro que a fatia já conta.
     nome: "apagar a original deixa ligado o mês dividido",

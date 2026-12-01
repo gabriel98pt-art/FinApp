@@ -20,6 +20,8 @@ import { useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
 import { useParcelasStore } from "@partilhado/stores/parcelasStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
+import type { DespesaCorrente, Parcela } from "@partilhado/types";
+import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
 import { acoesDaParcela } from "@partilhado/utils/cartoes-e-parcelas/acoesParcela";
 import {
   LINHAS_ORDEM_PARCELA,
@@ -31,7 +33,11 @@ import {
 } from "@partilhado/utils/cartoes-e-parcelas/quadroParcelas";
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
-import { mesesDaParcela, valorDaParcela } from "@partilhado/utils/cartoes-e-parcelas/parcelas";
+import {
+  chavesDivididas,
+  mesesDaParcela,
+  valorDaParcela,
+} from "@partilhado/utils/cartoes-e-parcelas/parcelas";
 import { hojeIso, mesAtual, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import AnelProgresso from "../componentes/AnelProgresso";
 import AvisoDados from "../componentes/AvisoDados";
@@ -45,13 +51,9 @@ import { itensVisiveis } from "../componentes/ListaLancamentos";
 import LinhaDetalhe from "../componentes/LinhaDetalhe";
 import SeletorOrdemFolha from "../componentes/SeletorOrdemFolha";
 import { MSG_SEM_SESSAO, type ResultadoRegisto } from "../registo/registarLancamento";
+import { montarApagarFatia, mesParaDividir, podeDesfazerDivisao } from "../registo/divisaoParcela";
 import {
-  ehFatia,
-  mesDividido,
-  mesParaDividir,
-  podeDesfazerDivisao,
-} from "../registo/divisaoParcela";
-import {
+  apagarFatia,
   apagarParcela,
   desfazerDivisao,
   desfazerPagarTudo,
@@ -226,18 +228,17 @@ export default function SecaoParcelas() {
   const dinheiro = (c: number) => (discreto ? VALOR_DISCRETO : formatMoney(c, moeda));
   const aberta = [...quadro.ativas, ...quadro.liquidadas].find((l) => l.id === abertaId) ?? null;
   const parcelaAberta = parcelas.find((x) => x.id === abertaId) ?? null;
-  const acoesBase = parcelaAberta ? acoesDaParcela(parcelaAberta, despesas, mes, hoje) : null;
-  // O estorno de um mês dividido no cartão fica bloqueado: as fatias contam esse dinheiro.
-  const acoes =
-    acoesBase?.estornar && parcelaAberta && mesDividido(parcelaAberta, acoesBase.estornar, parcelas)
-      ? { ...acoesBase, estornar: null }
-      : acoesBase;
-  const creditos = cfg.contasCartoes.filter((c) => cfg.tipoCartao[c] === "credit");
+  // As ações vêm com os meses divididos no cartão: esses não se estornam (as fatias contam-nos).
+  // Ao gravar, lê-se a conta de AGORA (`acoesAgora`), como nas outras ações.
+  const acoesAgora = (p: Parcela, d: DespesaCorrente[]) =>
+    acoesDaParcela(p, d, mes, hoje, chavesDivididas(useParcelasStore.getState().itens));
+  const acoes = parcelaAberta
+    ? acoesDaParcela(parcelaAberta, despesas, mes, hoje, chavesDivididas(parcelas))
+    : null;
   const divisao = {
     dividir:
       parcelaAberta !== null &&
-      creditos.length > 0 &&
-      mesParaDividir(parcelaAberta, parcelas, despesas) !== null,
+      mesParaDividir(parcelaAberta, parcelas, despesas, cfg.tipoCartao) !== null,
     desfazer:
       parcelaAberta !== null &&
       podeDesfazerDivisao(parcelaAberta, { parcelas, despesas }, mesAtual(), hoje),
@@ -309,7 +310,9 @@ export default function SecaoParcelas() {
       });
     },
     aoDividir: () => {
-      const m = parcelaAberta ? mesParaDividir(parcelaAberta, parcelas, despesas) : null;
+      const m = parcelaAberta
+        ? mesParaDividir(parcelaAberta, parcelas, despesas, cfg.tipoCartao)
+        : null;
       if (!m) return;
       depoisDeFechar(() => {
         setMesADividir(m);
@@ -344,7 +347,7 @@ export default function SecaoParcelas() {
       depoisDeFechar(async () => {
         const p = useParcelasStore.getState().itens.find((x) => x.id === abertaId);
         if (!p) return mostrarToast(MSG_PARCELA_JA_NAO_EXISTE);
-        const confirmado = acoesDaParcela(p, despesas, mes, hoje).pagarTudo;
+        const confirmado = acoesAgora(p, despesas).pagarTudo;
         if (!confirmado) return;
         const valor = formatMoney(confirmado.valor, moeda);
         const sim = await confirmarAcao(
@@ -356,7 +359,7 @@ export default function SecaoParcelas() {
         );
         if (!sim) return;
         await executar((u, atual, d) => {
-          const agora = acoesDaParcela(atual, d, mes, hoje).pagarTudo;
+          const agora = acoesAgora(atual, d).pagarTudo;
           return agora?.meses === confirmado.meses && agora.valor === confirmado.valor
             ? pagarTudo(u, atual, mes, hoje, moeda, cfg.tipoCartao)
             : mudouEntretanto(MSG_VALOR_MUDOU);
@@ -376,8 +379,8 @@ export default function SecaoParcelas() {
         );
         if (!sim) return;
         await executar((u, p, d) => {
-          const agora = acoesDaParcela(p, d, mes, hoje).estornar;
-          return agora === m && !mesDividido(p, m, useParcelasStore.getState().itens)
+          const agora = acoesAgora(p, d).estornar;
+          return agora === m
             ? estornarMes(u, p, m, d)
             : mudouEntretanto("Este pagamento já mudou.");
         });
@@ -398,7 +401,7 @@ export default function SecaoParcelas() {
         );
         if (!sim) return;
         await executar((u, p, d) => {
-          const agora = acoesDaParcela(p, d, mes, hoje).desfazerPagarTudo;
+          const agora = acoesAgora(p, d).desfazerPagarTudo;
           return agora?.despesa.id === q.despesa.id && agora.meses.join() === q.meses.join()
             ? desfazerPagarTudo(u, p, d)
             : mudouEntretanto("Este pagamento já mudou.");
@@ -408,23 +411,34 @@ export default function SecaoParcelas() {
     aoApagar: () =>
       depoisDeFechar(async () => {
         if (!parcelaAberta) return;
-        // Uma fatia com meses pagos: ao apagá-la, o mês da original volta a contar nos gastos.
-        const voltaAContar =
-          ehFatia(parcelaAberta) && parcelaAberta.divisaoDeMes && (aberta?.pagas ?? 0) > 0
-            ? `\nA parcela original volta a contar ${rotuloMes(parcelaAberta.divisaoDeMes)}.`
-            : "";
+        // Uma fatia: a pergunta diz o que acontece ao mês dividido (ver `montarApagarFatia`).
+        const fatia = montarApagarFatia(parcelaAberta, { parcelas, despesas }, mesAtual(), hoje);
+        const mesDaFatia = rotuloMes(parcelaAberta.divisaoDeMes ?? "");
+        const cartaoDaFatia = parcelaAberta.cartao
+          ? nomeAtualDoMetodo(cfg, parcelaAberta.cartao)
+          : "";
+        const efeito =
+          fatia?.efeito === "volta"
+            ? `\nA parcela original volta a contar ${mesDaFatia}.`
+            : fatia?.efeito === "desfaz"
+              ? `\nO pagamento de ${mesDaFatia} volta ao ${cartaoDaFatia}, como antes da divisão.`
+              : fatia?.efeito === "solta"
+                ? `\nA parcela original já não existe: o pagamento de ${mesDaFatia} volta ao ${cartaoDaFatia} como despesa normal.`
+                : "";
         const sim = await confirmarAcao(
           fraseComDado(
-            `Apagar a parcela {}?\nOs meses já pagos continuam no histórico de despesas.${voltaAContar}`,
+            `Apagar a parcela {}?\nOs meses já pagos continuam no histórico de despesas.${efeito}`,
             parcelaAberta.descricao,
           ),
         );
+        if (!sim) return;
         // Com as parcelas da conta, o lançamento de um mês dividido fica ligado à original.
-        if (sim) {
-          await executar((u, p, d) =>
-            apagarParcela(u, p, d, undefined, useParcelasStore.getState().itens),
-          );
-        }
+        await executar((u, p, d) => {
+          const conta = { parcelas: useParcelasStore.getState().itens, despesas: d };
+          return montarApagarFatia(p, conta, mesAtual(), hoje)
+            ? apagarFatia(u, p, conta, mesAtual(), hoje)
+            : apagarParcela(u, p, d, undefined, conta.parcelas);
+        });
       }),
   };
 
@@ -570,7 +584,7 @@ export default function SecaoParcelas() {
           // A parcela é lida de novo ao gravar: se outro aparelho pagou o mês, não se paga outra vez.
           depoisDaFolha.current = () =>
             void executar((u, p, d) => {
-              const agora = acoesDaParcela(p, d, mes, hoje).pagarMes;
+              const agora = acoesAgora(p, d).pagarMes;
               return agora === m
                 ? pagarMes(u, p, m, undefined, cartao || undefined)
                 : mudouEntretanto("Já não há mês por pagar nesta parcela.");
@@ -594,6 +608,7 @@ export default function SecaoParcelas() {
                   parcelas: useParcelasStore.getState().itens,
                   despesas: d,
                   tipoCartao: cfg.tipoCartao,
+                  mesAtual: mesAtual(),
                 },
                 moeda,
               ),
