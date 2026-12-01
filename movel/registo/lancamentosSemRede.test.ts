@@ -258,7 +258,6 @@ describe("compra parcelada sem rede", () => {
     contasCartoes: ["Nubank"],
     numParcelas: 3,
     modo: "total",
-    diaVencimento: "",
     debitoDireto: true,
     intermediador: "",
   };
@@ -267,6 +266,7 @@ describe("compra parcelada sem rede", () => {
     total: 5599,
     numParcelas: 3,
     primeiroMes: "2026-07",
+    diaVencimento: 15,
     categoria: "Lazer",
     cartao: "Nubank",
     autoDebit: true,

@@ -898,7 +898,8 @@ export interface CasoParcelada {
   /** «Sei o valor total» (por omissão) ou «Sei o valor da parcela». */
   modo: "total" | "parcela";
   numParcelas: number;
-  /** O que se escreve em «Dia do vencimento»; vazio = não escreve. */
+  /** O que se escreve em «Dia do vencimento» na web; vazio = não escreve. A nativa não tem o campo:
+   *  o dia é o da data. Por isso, para dar o mesmo pacote, é o dia da data. */
   dia: string;
   /** Escolha explícita do débito direto; omitido = a sugestão do cartão (crédito liga). */
   debitoDireto?: boolean;
@@ -909,6 +910,8 @@ export interface CasoParcelada {
   /** A web barra este caso sem escrever texto nenhum (o `required` do HTML): fica sem nada gravado
    *  nos dois lados, mas só a nativa diz porquê. */
   webSemTexto?: true;
+  /** Só a web corre o caso: o campo que ele testa não existe na nativa (o porquê). */
+  soWeb?: string;
 }
 
 const MESES_POR_EXTENSO = [
@@ -948,7 +951,7 @@ const parceladaBase: Omit<CasoParcelada, "nome" | "esperado"> = {
   intermediadores: ["Klarna", "Scalapay"],
   modo: "total",
   numParcelas: 3,
-  dia: "",
+  dia: "15",
   intermediador: "",
 };
 
@@ -968,6 +971,7 @@ const parcela = (v: Record<string, unknown>) =>
     total: 60000,
     numParcelas: 3,
     primeiroMes: "2026-07",
+    diaVencimento: 15,
     categoria: "Lazer",
     cartao: "Nubank",
     autoDebit: true,
@@ -1031,8 +1035,14 @@ export const CASOS_PARCELADA: CasoParcelada[] = [
     nome: "as parcelas atravessam a virada de ano",
     data: "2026-11-20",
     numParcelas: 6,
-    dia: "5",
-    esperado: parcela({ numParcelas: 6, primeiroMes: "2026-11", diaVencimento: 5 }),
+    dia: "20",
+    esperado: parcela({ numParcelas: 6, primeiroMes: "2026-11", diaVencimento: 20 }),
+  }),
+  parcelada({
+    nome: "o 1.º pagamento a 26 de novembro vence no dia 26",
+    data: "2026-11-26",
+    dia: "26",
+    esperado: parcela({ primeiroMes: "2026-11", diaVencimento: 26 }),
   }),
   parcelada({
     nome: "começa no último dia do ano e vence no dia 31",
@@ -1042,11 +1052,11 @@ export const CASOS_PARCELADA: CasoParcelada[] = [
     esperado: parcela({ numParcelas: 4, primeiroMes: "2026-12", diaVencimento: 31 }),
   }),
   parcelada({
-    nome: "começa em fevereiro de 2027 e vence no dia 29",
+    nome: "começa no último dia de fevereiro de 2027 e vence no dia 28",
     data: "2027-02-28",
     numParcelas: 3,
-    dia: "29",
-    esperado: parcela({ primeiroMes: "2027-02", diaVencimento: 29 }),
+    dia: "28",
+    esperado: parcela({ primeiroMes: "2027-02", diaVencimento: 28 }),
   }),
   parcelada({
     nome: "cartão de débito: o débito direto sugerido fica desligado",
@@ -1094,6 +1104,7 @@ export const CASOS_PARCELADA: CasoParcelada[] = [
     nome: "dia do vencimento fora de 1 a 31 é recusado",
     dia: "32",
     esperado: { erro: "Dia do vencimento deve ser entre 1 e 31." },
+    soWeb: "a nativa não tem o campo: o dia é o da data, que já é válida",
   }),
   parcelada({
     nome: "descrição vazia é recusada",

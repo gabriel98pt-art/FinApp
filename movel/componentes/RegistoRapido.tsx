@@ -190,7 +190,6 @@ export default function RegistoRapido({
   const [parcelada, setParcelada] = useState(false);
   const [numParcelas, setNumParcelas] = useState(3);
   const [modoValor, setModoValor] = useState<"total" | "parcela">("total");
-  const [diaVencimento, setDiaVencimento] = useState("");
   // Débito direto: o cartão sugere (crédito liga) até a pessoa escolher; `null` = ainda não mexeu.
   const [debitoEscolhido, setDebitoEscolhido] = useState<boolean | null>(null);
   const [intermediador, setIntermediador] = useState("");
@@ -294,7 +293,6 @@ export default function RegistoRapido({
       setParcelada(false);
       setNumParcelas(3);
       setModoValor("total");
-      setDiaVencimento("");
       setDebitoEscolhido(null);
       setIntermediador("");
       reporVeiculo();
@@ -356,7 +354,6 @@ export default function RegistoRapido({
     parcelada,
     numParcelas,
     modoValor,
-    diaVencimento,
     debitoEscolhido,
     intermediador,
     local,
@@ -506,7 +503,6 @@ export default function RegistoRapido({
           contasCartoes: cfg.contasCartoes,
           numParcelas,
           modo: modoValor,
-          diaVencimento,
           debitoDireto,
           intermediador,
         },
@@ -865,24 +861,6 @@ export default function RegistoRapido({
                       rotuloOpcao={rotuloParcelas}
                     />
                   </Fixo>
-                  <View style={{ gap: espaco.rotulo }}>
-                    <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-                      Dia do vencimento (opcional)
-                    </Texto>
-                    <TextInput
-                      accessibilityLabel={adaptarAoIdioma("Dia do vencimento (opcional)")}
-                      value={diaVencimento}
-                      onChangeText={setDiaVencimento}
-                      editable={!salvando}
-                      {...propsCampo}
-                      keyboardType="number-pad"
-                      maxLength={2}
-                      placeholder="1-31"
-                      placeholderTextColor={tema.textoSuave}
-                      style={estiloCampo}
-                    />
-                    {acessorio}
-                  </View>
                   <View style={{ gap: espaco.rotulo }}>
                     <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                       Débito direto: entra na fatura do cartão

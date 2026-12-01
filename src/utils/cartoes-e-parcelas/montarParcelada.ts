@@ -28,7 +28,7 @@ export interface EntradaParcelada {
   descricao: string;
   /** Cêntimos, ou null se o campo está vazio. Vale como total ou como valor de cada parcela, conforme `modo`. */
   valor: Cents | null;
-  /** A data da primeira parcela: só conta o mês dela. */
+  /** A data da primeira parcela: dá o mês dela e o dia do vencimento. */
   data: IsoDate;
   /** Categoria; vazio cai em «Outros». */
   etiqueta: string;
@@ -39,8 +39,6 @@ export interface EntradaParcelada {
   numParcelas: number;
   /** «Sei o valor total» ou «Sei o valor da parcela». */
   modo: "total" | "parcela";
-  /** Dia do vencimento (1 a 31) como escrito no campo; vazio = sem dia. */
-  diaVencimento: string;
   /** Débito direto: entra na fatura do cartão. */
   debitoDireto: boolean;
   /** Vazio = sem intermediador. */
@@ -60,7 +58,8 @@ export function debitoDiretoSugerido(conta: string, tipoCartao: Record<string, T
  *  `undefined` (quem grava tira-o com `semIndefinidos`). A descrição vai como foi escrita, como na
  *  web. Diferenças para a web (que só tem o `required` do HTML e opções fixas no ecrã): a descrição
  *  só com espaços, o valor com fração de cêntimo e a data que não existe são recusados, e o número
- *  de parcelas fora de 2 a 36 também (o seletor da web nunca o deixa escolher). */
+ *  de parcelas fora de 2 a 36 também (o seletor da web nunca o deixa escolher). O dia do vencimento é
+ *  o da data (a web pergunta-o num campo opcional). */
 export function montarParcelada(e: EntradaParcelada): ResultadoParcelada {
   const v = validarCampos(e);
   if ("erro" in v) return { ok: false, erro: v.erro };
@@ -70,10 +69,6 @@ export function montarParcelada(e: EntradaParcelada): ResultadoParcelada {
   if (e.numParcelas > MAX_PARCELAS) {
     return { ok: false, erro: `No máximo ${MAX_PARCELAS} parcelas.` };
   }
-  const dia = e.diaVencimento.trim() === "" ? undefined : Number(e.diaVencimento);
-  if (dia !== undefined && (!Number.isInteger(dia) || dia < 1 || dia > 31)) {
-    return { ok: false, erro: "Dia do vencimento deve ser entre 1 e 31." };
-  }
   return {
     ok: true,
     dados: {
@@ -81,7 +76,9 @@ export function montarParcelada(e: EntradaParcelada): ResultadoParcelada {
       total: totalDaCompra(v.valor, e.numParcelas, e.modo),
       numParcelas: e.numParcelas,
       primeiroMes: mesDe(e.data),
-      diaVencimento: dia,
+      // A nativa não pergunta o dia (a web tem um campo à parte): é o da data do 1.º pagamento,
+      // já validada acima. Em débito direto manda o dia da fatura (`diaVencimentoEfetivo`).
+      diaVencimento: Number(e.data.slice(8, 10)),
       categoria: etiquetaOuOutros(e.etiqueta, e.opcoes),
       cartao: e.conta || null,
       autoDebit: e.debitoDireto,

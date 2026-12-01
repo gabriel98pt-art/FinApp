@@ -1111,7 +1111,6 @@ async function parcelar(c: CasoParcelada) {
   } else {
     await escolher(/^Outro número de parcelas/, `${c.numParcelas}x`);
   }
-  if (c.dia) await escrever("Dia do vencimento (opcional)", c.dia);
   if (c.debitoDireto !== undefined) {
     await fireEvent.press(screen.getByLabelText(c.debitoDireto ? "Sim" : "Não"));
   }
@@ -1121,7 +1120,9 @@ async function parcelar(c: CasoParcelada) {
 }
 
 describe("RegistoRapido: compra parcelada, paridade com a web (mesmos casos, mesmo pacote)", () => {
-  it.each(CASOS_PARCELADA.map((c) => [c.nome, c] as const))("%s", async (_nome, c) => {
+  // Os casos `soWeb` testam o campo do dia, que a nativa não tem.
+  const casos = CASOS_PARCELADA.filter((c) => c.soWeb === undefined);
+  it.each(casos.map((c) => [c.nome, c] as const))("%s", async (_nome, c) => {
     await parcelar(c);
     if ("erro" in c.esperado) {
       expect(await screen.findByText(c.esperado.erro)).toBeTruthy();
@@ -1162,7 +1163,8 @@ describe("RegistoRapido: compra parcelada", () => {
     expect(screen.queryByLabelText("Quanto?")).toBeNull();
     expect(screen.getByText("Data 1º pagamento")).toBeTruthy();
     expect(screen.getByLabelText("Nº de parcelas")).toBeTruthy();
-    expect(screen.getByLabelText("Dia do vencimento (opcional)")).toBeTruthy();
+    // Sem campo do dia: é o da data do 1.º pagamento.
+    expect(screen.queryByLabelText("Dia do vencimento (opcional)")).toBeNull();
     expect(screen.getAllByRole("button", { name: "Registar" })).toHaveLength(1);
     await fireEvent.press(screen.getByRole("radio", { name: "Valor da parcela" }));
     expect(campoDoValor("Valor da parcela")).toBeTruthy();

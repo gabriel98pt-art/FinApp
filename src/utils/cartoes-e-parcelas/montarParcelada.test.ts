@@ -12,7 +12,7 @@ import {
   OUTROS_NUMEROS_DE_PARCELAS,
   type EntradaParcelada,
 } from "./montarParcelada";
-import { mesesDaParcela, totalDaCompra, valorDaParcela } from "./parcelas";
+import { diaVencimentoEfetivo, mesesDaParcela, totalDaCompra, valorDaParcela } from "./parcelas";
 import { vencimentosDeParcelas } from "./vencimentos";
 
 const entrada = (e: Partial<EntradaParcelada> = {}): EntradaParcelada => ({
@@ -25,7 +25,6 @@ const entrada = (e: Partial<EntradaParcelada> = {}): EntradaParcelada => ({
   contasCartoes: ["Nubank", "Carteira"],
   numParcelas: 3,
   modo: "total",
-  diaVencimento: "",
   debitoDireto: true,
   intermediador: "",
   ...e,
@@ -43,7 +42,6 @@ function entradaDoCaso(c: CasoParcelada): EntradaParcelada {
     contasCartoes: c.contas,
     numParcelas: c.numParcelas,
     modo: c.modo,
-    diaVencimento: c.dia,
     debitoDireto: c.debitoDireto ?? debitoDiretoSugerido(c.conta, c.tipoCartao),
     intermediador: c.intermediador,
   });
@@ -57,7 +55,9 @@ function criar(e: Partial<EntradaParcelada> = {}): Parcela {
 }
 
 describe("montarParcelada: os casos partilhados com a web e a nativa", () => {
-  test.each(CASOS_PARCELADA.map((c) => [c.nome, c] as const))("%s", (_nome, c) => {
+  // Os casos `soWeb` testam o campo do dia, que a nativa não tem.
+  const casos = CASOS_PARCELADA.filter((c) => c.soWeb === undefined);
+  test.each(casos.map((c) => [c.nome, c] as const))("%s", (_nome, c) => {
     const r = montarParcelada(entradaDoCaso(c));
     if ("erro" in c.esperado) {
       expect(r).toEqual({ ok: false, erro: c.esperado.erro });
@@ -149,20 +149,22 @@ describe("montarParcelada: o número de parcelas", () => {
 
 describe("montarParcelada: o resto do formulário", () => {
   test.each([
-    ["", undefined],
-    ["   ", undefined],
-    ["1", 1],
-    ["31", 31],
-    [" 15 ", 15],
-  ])("dia do vencimento %j", (texto, esperado) => {
-    expect(criar({ diaVencimento: texto }).diaVencimento).toBe(esperado);
+    ["2026-11-26", 26],
+    ["2026-12-31", 31],
+    ["2026-10-31", 31],
+    ["2026-07-01", 1],
+    ["2027-02-28", 28],
+  ])("o dia do vencimento é o da data do 1.º pagamento (%s)", (data, dia) => {
+    expect(criar({ data }).diaVencimento).toBe(dia);
   });
 
-  test.each(["0", "32", "-1", "abc", "1.5"])("dia do vencimento %j é recusado", (texto) => {
-    expect(montarParcelada(entrada({ diaVencimento: texto }))).toEqual({
-      ok: false,
-      erro: "Dia do vencimento deve ser entre 1 e 31.",
-    });
+  test("em débito direto o dia também se grava, mas vale o da fatura do cartão", () => {
+    const p = criar({ data: "2026-11-26" });
+    expect(p.autoDebit).toBe(true);
+    expect(p.diaVencimento).toBe(26);
+    expect(diaVencimentoEfetivo(p, { Nubank: 10 })).toBe(10);
+    // Cartão sem dia de fatura configurado: fica o dia da data.
+    expect(diaVencimentoEfetivo(p, {})).toBe(26);
   });
 
   test("descrição vazia ou só com espaços é recusada; a escrita guarda-se como veio", () => {
@@ -191,7 +193,6 @@ describe("montarParcelada: o resto do formulário", () => {
     expect(criar({ etiqueta: "" }).categoria).toBe("Outros");
     const p = criar();
     expect(Object.keys(semIndefinidos(p))).not.toContain("intermediador");
-    expect(Object.keys(semIndefinidos(p))).not.toContain("diaVencimento");
     expect(p.pagoPorMes).toEqual({});
   });
 
@@ -275,7 +276,7 @@ describe("a parcela criada na fatura do cartão (mesmas funções da web)", () =
   });
 
   test("vence no fim do mês: o dia 31 prende-se ao último dia de fevereiro", () => {
-    const p = criar({ valor: 4001, numParcelas: 4, data: "2026-12-31", diaVencimento: "31" });
+    const p = criar({ valor: 4001, numParcelas: 4, data: "2026-12-31" });
     // Sem cartão em débito direto, vale o dia da própria parcela.
     const semFatura = { ...p, autoDebit: false };
     const dias = (ps: Parcela[], mes: string) =>
