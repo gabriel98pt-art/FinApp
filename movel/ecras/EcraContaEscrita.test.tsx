@@ -1,17 +1,16 @@
-// «Minha conta» na app nativa (P9g): foto, nome, e-mail, «Trocar senha», «Sair» e «Apagar a conta»
-// (P9i). O que a pessoa vê e toca, ligado a `BotaoPerfil` para provar a ordem das folhas (a «Minha
-// conta» sai antes de abrir a da senha, a de apagar a conta ou a pergunta de sair). Só o ponto de escrita, a rede, a galeria e o login são simulados;
-// os registos (`registarConta`, `acoesConta`) correm a sério.
-import { StyleSheet } from "react-native";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
+// «Minha conta» na app nativa (P9g, ecrã desde o lote A2): foto, nome, senha, «Sair» e «Apagar
+// conta» (P9i). O que a pessoa toca no `EcraConta` e o que grava (o que ele mostra está em
+// `EcraConta.test.tsx`). Só o ponto de escrita, a rede, a galeria e o login são simulados; os
+// registos (`registarConta`, `acoesConta`) correm a sério.
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { auth } from "@partilhado/services/firebase";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { MSG_SEM_REDE } from "@partilhado/utils/dados/erroDados";
-import BotaoPerfil, { abrirMinhaConta, FolhasDaConta } from "../componentes/BotaoPerfil";
 import { ErroDeFoto, escolherEReduzirFoto, MSG_IMAGEM_PESADA } from "../registo/reduzirFoto";
+import EcraConta from "./EcraConta";
 import { esquecerFolhas, instantaneos } from "./folhaDeTeste";
 
 const JPEG = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ";
@@ -68,13 +67,19 @@ function carregar(nome = "Ana", foto = "") {
 }
 
 async function abrir() {
-  await render(
-    <>
-      <BotaoPerfil />
-      <FolhasDaConta />
-    </>,
-  );
-  await act(async () => abrirMinhaConta());
+  await render(<EcraConta />);
+}
+
+/** Abre a folha do nome pela linha «Nome». */
+async function abrirNome() {
+  await abrir();
+  await fireEvent.press(screen.getByRole("button", { name: /^Nome,/ }));
+}
+
+/** Com foto, o avatar abre o menu; escolhe-se uma das ações. */
+async function noMenuDaFoto(acao: string) {
+  await fireEvent.press(botao("Alterar foto"));
+  await fireEvent.press(botao(acao));
 }
 
 beforeEach(() => {
@@ -91,67 +96,59 @@ beforeEach(() => {
 const botao = (nome: string) => screen.getByRole("button", { name: nome });
 
 describe("Minha conta: a vista", () => {
-  it("sem foto: «Escolher foto», sem «Apagar foto»; mostra o e-mail só de leitura", async () => {
+  it("sem foto: «Adicionar foto»; mostra o e-mail só de leitura", async () => {
     await abrir();
-    expect(botao("Escolher foto")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Apagar foto" })).toBeNull();
+    expect(botao("Adicionar foto")).toBeTruthy();
     expect(screen.getByText("ana@exemplo.pt")).toBeTruthy();
     expect(screen.getByText("E-mail")).toBeTruthy();
+    // O e-mail não é um botão: a mudança de e-mail é outro lote.
+    expect(screen.queryByRole("button", { name: /^E-mail/ })).toBeNull();
   });
 
-  it("com foto: «Trocar foto» e «Apagar foto»", async () => {
+  it("com foto: «Alterar foto» abre o menu com «Escolher outra foto» e «Apagar foto»", async () => {
     carregar("Ana", JPEG);
     await abrir();
-    expect(botao("Trocar foto")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Apagar foto" })).toBeNull();
+    await fireEvent.press(botao("Alterar foto"));
+    expect(botao("Escolher outra foto")).toBeTruthy();
     expect(botao("Apagar foto")).toBeTruthy();
   });
 
-  it("o campo do nome tem o aspeto do da web", async () => {
-    await abrir();
-    const campo = screen.getByLabelText("Nome (opcional)");
+  it("o campo do nome (na folha) tem o aspeto do da web", async () => {
+    await abrirNome();
+    const campo = screen.getByLabelText("Nome");
     expect(campo.props.maxLength).toBe(40);
     expect(campo.props.placeholder).toBe("Como quer ser chamado");
     expect(campo.props.autoComplete).toBe("name");
     expect(campo.props.value).toBe("Ana");
   });
-
-  it("«Apagar a conta» é o último botão, a vermelho como «Apagar foto» e diferente do «Sair»", async () => {
-    carregar("Ana", JPEG);
-    await abrir();
-    const fundo = (nome: string) =>
-      (StyleSheet.flatten(botao(nome).props.style) as { backgroundColor?: string }).backgroundColor;
-    expect(fundo("Apagar a conta")).toBe(fundo("Apagar foto"));
-    expect(fundo("Apagar a conta")).not.toBe(fundo("Sair"));
-    const botoes = within(screen.getByLabelText("Folha Minha conta")).getAllByRole("button");
-    expect(botoes.at(-1)).toBe(botao("Apagar a conta"));
-  });
 });
 
 describe("Minha conta: o nome", () => {
   it("«Guardar» está desligado sem mudanças, e também se só mudam os espaços", async () => {
-    await abrir();
+    await abrirNome();
     expect(botao("Guardar")).toBeDisabled();
-    await fireEvent.changeText(screen.getByLabelText("Nome (opcional)"), "  Ana  ");
+    await fireEvent.changeText(screen.getByLabelText("Nome"), "  Ana  ");
     expect(botao("Guardar")).toBeDisabled();
     await fireEvent.press(botao("Guardar"));
     expect(mockPacotes).toHaveLength(0);
   });
 
-  it("escrever um nome liga o botão; guardar grava UM valor limpo e limpa o campo", async () => {
-    await abrir();
-    await fireEvent.changeText(screen.getByLabelText("Nome (opcional)"), "  Ana    Silva ");
+  it("escrever um nome liga o botão; guardar grava UM valor limpo e fecha a folha", async () => {
+    await abrirNome();
+    await fireEvent.changeText(screen.getByLabelText("Nome"), "  Ana    Silva ");
     expect(botao("Guardar")).toBeEnabled();
     await fireEvent.press(botao("Guardar"));
     await waitFor(() => expect(mockPacotes).toEqual([{ "cfg/nome": "Ana Silva" }]));
     expect(mostrarToast).toHaveBeenCalledWith("Nome guardado");
-    expect(screen.getByLabelText("Nome (opcional)").props.value).toBe("Ana Silva");
+    expect(screen.queryByLabelText("Folha Nome")).toBeNull();
   });
 
   it("enquanto o nome grava, «Guardar» mostra que está a trabalhar e não aceita outro toque", async () => {
     let largar = () => {};
     mockSegurar.espera = new Promise<void>((r) => (largar = r));
-    await abrir();
-    await fireEvent.changeText(screen.getByLabelText("Nome (opcional)"), "Bia");
+    await abrirNome();
+    await fireEvent.changeText(screen.getByLabelText("Nome"), "Bia");
     await fireEvent.press(botao("Guardar"));
     await waitFor(() => expect(botao("Guardar").props.accessibilityState.busy).toBe(true));
     await fireEvent.press(botao("Guardar"));
@@ -161,45 +158,55 @@ describe("Minha conta: o nome", () => {
   });
 
   it("apagar o nome (campo vazio) grava vazio", async () => {
-    await abrir();
-    await fireEvent.changeText(screen.getByLabelText("Nome (opcional)"), "");
+    await abrirNome();
+    await fireEvent.changeText(screen.getByLabelText("Nome"), "");
     await fireEvent.press(botao("Guardar"));
     await waitFor(() => expect(mockPacotes).toEqual([{ "cfg/nome": "" }]));
   });
 
-  it("com a configuração por carregar, diz-o e o campo fica para corrigir", async () => {
-    await abrir();
-    await fireEvent.changeText(screen.getByLabelText("Nome (opcional)"), "Beatriz");
+  it("com a configuração por carregar, a folha diz-o e o campo fica para corrigir", async () => {
+    await abrirNome();
+    await fireEvent.changeText(screen.getByLabelText("Nome"), "Beatriz");
     useCfgStore.setState({ carregado: false });
     await fireEvent.press(botao("Guardar"));
-    await waitFor(() => expect(mostrarToast).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByRole("alert")).toBeTruthy());
     expect(mockPacotes).toHaveLength(0);
-    expect(screen.getByLabelText("Nome (opcional)").props.value).toBe("Beatriz");
+    expect(screen.getByLabelText("Nome").props.value).toBe("Beatriz");
   });
 
   it("cada abertura recomeça com o nome guardado", async () => {
-    await abrir();
-    await fireEvent.changeText(screen.getByLabelText("Nome (opcional)"), "Beatriz");
-    await fireEvent.press(screen.getByLabelText("Fechar Minha conta"));
-    await act(async () => abrirMinhaConta());
-    expect(screen.getByLabelText("Nome (opcional)").props.value).toBe("Ana");
+    await abrirNome();
+    await fireEvent.changeText(screen.getByLabelText("Nome"), "Beatriz");
+    await fireEvent.press(screen.getByLabelText("Fechar Nome"));
+    await fireEvent.press(screen.getByRole("button", { name: /^Nome,/ }));
+    expect(screen.getByLabelText("Nome").props.value).toBe("Ana");
   });
 });
 
 describe("Minha conta: a foto", () => {
-  it("escolher: pede rede, abre a galeria e grava `foto` como um valor", async () => {
+  it("sem foto abre logo a galeria: pede rede, reduz e grava `foto` como um valor", async () => {
     jest.mocked(escolherEReduzirFoto).mockResolvedValue(JPEG);
     await abrir();
-    await fireEvent.press(botao("Escolher foto"));
+    await fireEvent.press(botao("Adicionar foto"));
     await waitFor(() => expect(mockPacotes).toEqual([{ "cfg/foto": JPEG }]));
     expect(escolherEReduzirFoto).toHaveBeenCalledWith("A");
     expect(mostrarToast).toHaveBeenCalledWith("Foto guardada");
   });
 
+  it("com foto, «Escolher outra foto» abre a galeria só depois de o menu sair", async () => {
+    carregar("Ana", JPEG);
+    jest.mocked(escolherEReduzirFoto).mockResolvedValue(null);
+    await abrir();
+    await fireEvent.press(botao("Alterar foto"));
+    expect(escolherEReduzirFoto).not.toHaveBeenCalled();
+    await fireEvent.press(botao("Escolher outra foto"));
+    await waitFor(() => expect(escolherEReduzirFoto).toHaveBeenCalledTimes(1));
+  });
+
   it("sem rede: a frase, a galeria NEM abre e nada se grava", async () => {
     mockRede.erro = new Error(MSG_SEM_REDE);
     await abrir();
-    await fireEvent.press(botao("Escolher foto"));
+    await fireEvent.press(botao("Adicionar foto"));
     await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith(MSG_SEM_REDE));
     expect(escolherEReduzirFoto).not.toHaveBeenCalled();
     expect(mockPacotes).toHaveLength(0);
@@ -208,7 +215,7 @@ describe("Minha conta: a foto", () => {
   it("cancelar a galeria não grava nem avisa", async () => {
     jest.mocked(escolherEReduzirFoto).mockResolvedValue(null);
     await abrir();
-    await fireEvent.press(botao("Escolher foto"));
+    await fireEvent.press(botao("Adicionar foto"));
     await waitFor(() => expect(escolherEReduzirFoto).toHaveBeenCalled());
     expect(mockPacotes).toHaveLength(0);
     expect(mostrarToast).not.toHaveBeenCalled();
@@ -217,7 +224,7 @@ describe("Minha conta: a foto", () => {
   it("uma foto que não se consegue reduzir mostra a frase e não grava", async () => {
     jest.mocked(escolherEReduzirFoto).mockRejectedValue(new ErroDeFoto(MSG_IMAGEM_PESADA));
     await abrir();
-    await fireEvent.press(botao("Escolher foto"));
+    await fireEvent.press(botao("Adicionar foto"));
     await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith(MSG_IMAGEM_PESADA));
     expect(mockPacotes).toHaveLength(0);
   });
@@ -228,50 +235,49 @@ describe("Minha conta: a foto", () => {
       .mocked(escolherEReduzirFoto)
       .mockImplementation(() => new Promise<string | null>((r) => (terminar = r)));
     await abrir();
-    await fireEvent.press(botao("Escolher foto"));
+    await fireEvent.press(botao("Adicionar foto"));
     expect(botao("A processar…")).toBeDisabled();
     await fireEvent.press(botao("A processar…"));
     expect(escolherEReduzirFoto).toHaveBeenCalledTimes(1);
     await act(async () => terminar(null));
-    expect(botao("Escolher foto")).toBeEnabled();
+    expect(botao("Adicionar foto")).toBeEnabled();
   });
 
-  it("enquanto a foto nova reduz, «Apagar foto» está desligado (não anula o apagar)", async () => {
+  it("enquanto a foto nova reduz, o botão está desligado e não abre o menu (não anula o apagar)", async () => {
     carregar("Ana", JPEG);
     let terminar: (u: string | null) => void = () => {};
     jest
       .mocked(escolherEReduzirFoto)
       .mockImplementation(() => new Promise<string | null>((r) => (terminar = r)));
     await abrir();
-    await fireEvent.press(botao("Trocar foto"));
-    expect(botao("Apagar foto")).toBeDisabled();
-    await fireEvent.press(botao("Apagar foto"));
+    await noMenuDaFoto("Escolher outra foto");
+    expect(botao("A processar…")).toBeDisabled();
+    await fireEvent.press(botao("A processar…"));
+    expect(screen.queryByRole("button", { name: "Apagar foto" })).toBeNull();
     expect(mockPacotes).toHaveLength(0);
     await act(async () => terminar(null));
-    expect(botao("Apagar foto")).toBeEnabled();
+    expect(botao("Alterar foto")).toBeEnabled();
   });
 
-  it("enquanto a foto se apaga, a escolha da foto está desligada", async () => {
+  it("enquanto a foto se apaga, o botão da foto está desligado", async () => {
     carregar("Ana", JPEG);
     let largar: () => void = () => {};
     mockSegurar.espera = new Promise<void>((r) => (largar = r));
     await abrir();
-    await fireEvent.press(botao("Apagar foto"));
+    await noMenuDaFoto("Apagar foto");
     await waitFor(() => expect(mockPacotes).toEqual([{ "cfg/foto": "" }]));
-    // Só o botão que trabalha diz «A processar…»; «Trocar foto» só fica desligado.
-    expect(screen.queryByRole("button", { name: "A processar…" })).toBeNull();
-    expect(botao("Trocar foto")).toBeDisabled();
-    await fireEvent.press(botao("Trocar foto"));
+    expect(botao("A processar…")).toBeDisabled();
+    await fireEvent.press(botao("A processar…"));
     expect(escolherEReduzirFoto).not.toHaveBeenCalled();
     await act(async () => largar());
-    await waitFor(() => expect(botao("Trocar foto")).toBeEnabled());
+    await waitFor(() => expect(botao("Alterar foto")).toBeEnabled());
   });
 
   it('apagar: sem pergunta, sem rede, grava `foto: ""`', async () => {
     carregar("Ana", JPEG);
     mockRede.erro = new Error(MSG_SEM_REDE);
     await abrir();
-    await fireEvent.press(botao("Apagar foto"));
+    await noMenuDaFoto("Apagar foto");
     await waitFor(() => expect(mockPacotes).toEqual([{ "cfg/foto": "" }]));
     expect(mockConfirmar).not.toHaveBeenCalled();
     expect(mostrarToast).toHaveBeenCalledWith("Foto apagada");
@@ -279,46 +285,43 @@ describe("Minha conta: a foto", () => {
 });
 
 describe("Minha conta: as outras folhas", () => {
-  it("«Trocar senha» fecha a «Minha conta» e só abre a da senha depois de ela sair", async () => {
+  it("«Senha» abre a folha da senha, e só ela", async () => {
     await abrir();
-    await fireEvent.press(botao("Trocar senha"));
+    await fireEvent.press(botao("Senha"));
     expect(screen.queryByLabelText("Folha Trocar senha")).toBeTruthy();
-    // Nunca duas ao mesmo tempo: a nativa pisava-se a meio da saída.
-    expect(instantaneos.slice(3)).toEqual([["Minha conta"], [], ["Trocar senha"]]);
-    expect(screen.queryByLabelText("Folha Minha conta")).toBeNull();
+    // Um só nível de folha sobre o ecrã.
+    expect(instantaneos.at(-1)).toEqual(["Trocar senha"]);
   });
 
-  it("sem senha (só Apple ou Google) não há «Trocar senha»; com senha há", async () => {
+  it("sem senha (só Apple ou Google) não há «Senha»; com senha há", async () => {
     const sessao = auth as { currentUser: unknown };
     const antes = sessao.currentUser;
     try {
       sessao.currentUser = { uid: "A", providerData: [{ providerId: "apple.com" }] };
       await abrir();
-      expect(screen.queryByRole("button", { name: "Trocar senha" })).toBeNull();
+      expect(screen.queryByRole("button", { name: /^Senha/ })).toBeNull();
       expect(botao("Sair")).toBeTruthy();
-      expect(botao("Apagar a conta")).toBeTruthy();
+      expect(botao("Apagar conta")).toBeTruthy();
       sessao.currentUser = {
         uid: "A",
         providerData: [{ providerId: "google.com" }, { providerId: "password" }],
       };
       await abrir();
-      expect(botao("Trocar senha")).toBeTruthy();
+      expect(botao("Senha")).toBeTruthy();
     } finally {
       sessao.currentUser = antes;
     }
   });
 
-  it("«Apagar a conta» fecha a «Minha conta» e só abre a folha de apagar depois de ela sair", async () => {
+  it("«Apagar conta» abre a folha de apagar e não pergunta nem apaga nada", async () => {
     await abrir();
-    await fireEvent.press(botao("Apagar a conta"));
+    await fireEvent.press(botao("Apagar conta"));
     expect(screen.queryByLabelText("Folha Apagar a conta")).toBeTruthy();
-    expect(instantaneos.slice(3)).toEqual([["Minha conta"], [], ["Apagar a conta"]]);
-    expect(screen.queryByLabelText("Folha Minha conta")).toBeNull();
-    // Só abrir a folha não pergunta nem apaga nada.
+    expect(instantaneos.at(-1)).toEqual(["Apagar a conta"]);
     expect(mockConfirmar).not.toHaveBeenCalled();
   });
 
-  it("«Sair» continua igual: pergunta depois de a folha sair, e sai se confirmar", async () => {
+  it("«Sair» continua igual: pergunta e sai se confirmar, sem abrir folha nenhuma", async () => {
     const { sair } = jest.requireMock("@partilhado/services/authService");
     await abrir();
     await fireEvent.press(botao("Sair"));

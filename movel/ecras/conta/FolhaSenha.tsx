@@ -1,12 +1,19 @@
 // Trocar a senha (P9g), porte de `pages/definicoes/FolhaSenha.tsx`. Pede a senha atual porque o
 // Firebase exige login recente e porque é ela que impede que uma sessão deixada aberta num telemóvel
 // emprestado vire uma conta perdida. A senha nunca sai daqui para a caixa de saída, para o
-// `erros_app` nem para o toast (ver `registo/registarConta.ts`). Abre-se DEPOIS de a «Minha conta»
-// sair. Os campos recomeçam vazios em cada abertura: uma senha não fica à espera num campo.
-// Um só pedido por toque: o botão fica desligado enquanto o Firebase responde.
+// `erros_app` nem para o toast (ver `registo/registarConta.ts`). Abre-se do ecrã «Minha conta»
+// (lote A2). Os campos recomeçam vazios em cada abertura: uma senha não fica à espera num campo.
+// Um só pedido por toque: o botão fica desligado enquanto o Firebase responde. Um só primário
+// («Alterar senha», grande) e, por baixo, o fantasma «Esqueci-me da senha»: envia ao e-mail da
+// conta a ligação para escolher uma senha nova.
 import { useState } from "react";
 import { Keyboard, Pressable } from "react-native";
-import { SENHA_MINIMA } from "@partilhado/services/authService";
+import {
+  enviarRecuperacaoSenha,
+  mensagemDeErroAuth,
+  SENHA_MINIMA,
+} from "@partilhado/services/authService";
+import { useAuthStore } from "@partilhado/stores/authStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import Botao from "../../componentes/Botao";
 import BottomSheet from "../../componentes/BottomSheet";
@@ -16,6 +23,9 @@ import { trocarSenha } from "../../registo/registarConta";
 import { espaco, letra, useTema } from "../../tema";
 import { usePedidoUnico } from "../../componentes/usePedidoUnico";
 import Texto from "../../componentes/Texto";
+
+export const MSG_RECUPERACAO_ENVIADA = "Enviámos uma ligação para o seu e-mail.";
+const MSG_SEM_EMAIL = "Sem e-mail na sessão. Saia e entre de novo.";
 
 export default function FolhaSenha({
   aberta,
@@ -29,6 +39,9 @@ export default function FolhaSenha({
   const [atual, setAtual] = useState("");
   const [nova, setNova] = useState("");
   const { emCurso, correr } = usePedidoUnico();
+  const recuperacao = usePedidoUnico();
+  const email = useAuthStore((s) => s.sessao?.email);
+  const ocupada = emCurso || recuperacao.emCurso;
 
   // Cada abertura recomeça com os campos vazios ("ajustar estado durante o render").
   const [abertaAntes, setAbertaAntes] = useState(false);
@@ -53,6 +66,21 @@ export default function FolhaSenha({
     }
   }
 
+  async function esqueci() {
+    if (!email) {
+      mostrarToast(MSG_SEM_EMAIL);
+      return;
+    }
+    await recuperacao.correr(async () => {
+      try {
+        await enviarRecuperacaoSenha(email);
+        mostrarToast(MSG_RECUPERACAO_ENVIADA);
+      } catch (e) {
+        mostrarToast(mensagemDeErroAuth(e));
+      }
+    });
+  }
+
   return (
     <BottomSheet
       tituloFixo
@@ -74,7 +102,7 @@ export default function FolhaSenha({
           rotulo="Senha atual"
           value={atual}
           onChangeText={setAtual}
-          editable={!emCurso}
+          editable={!ocupada}
           secureTextEntry
           autoCapitalize="none"
           autoComplete="current-password"
@@ -84,14 +112,22 @@ export default function FolhaSenha({
           rotulo="Senha nova"
           value={nova}
           onChangeText={setNova}
-          editable={!emCurso}
+          editable={!ocupada}
           secureTextEntry
           autoCapitalize="none"
           autoComplete="new-password"
           textContentType="newPassword"
         />
-        <Botao variante="neutro" desativado={emCurso} aoTocar={() => void alterar()}>
+        <Botao
+          variante="primario"
+          tamanho="grande"
+          desativado={ocupada}
+          aoTocar={() => void alterar()}
+        >
           {emCurso ? "A alterar…" : "Alterar senha"}
+        </Botao>
+        <Botao variante="fantasma" desativado={ocupada} aoTocar={() => void esqueci()}>
+          {recuperacao.emCurso ? "A enviar…" : "Esqueci-me da senha"}
         </Botao>
       </Pressable>
     </BottomSheet>

@@ -11,7 +11,7 @@ Uma página curta por componente de `movel/componentes/`: para que serve, props,
 | [BarraAbas.md](BarraAbas.md)                   | Barra de abas flutuante com o «+»                    |
 | [BarraCresce.md](BarraCresce.md)               | Barra de progresso que cresce (e `useCrescer`)       |
 | [Botao.md](Botao.md)                           | O único botão (5 estilos, 3 tamanhos)                |
-| [BotaoPerfil.md](BotaoPerfil.md)               | Perfil no cabeçalho e folha Minha conta              |
+| [BotaoPerfil.md](BotaoPerfil.md)               | Perfil no cabeçalho (abre as Definições)             |
 | [BottomSheet.md](BottomSheet.md)               | Folha inferior sobre a folha nativa do iOS           |
 | [CabecalhoApp.md](CabecalhoApp.md)             | Cabeçalho: perfil ou Voltar, mês e sino              |
 | [CampoMoeda.md](CampoMoeda.md)                 | Campo de dinheiro em cêntimos                        |

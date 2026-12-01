@@ -3,7 +3,6 @@ import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { irPara } from "../navegacao/irPara";
-import { abrirApagarConta, abrirMinhaConta } from "../componentes/BotaoPerfil";
 import { URL_PRIVACIDADE, URL_SUPORTE } from "../conta/ligacoes";
 import EcraDefinicoes, { resumoDaCaixa, versaoDaApp } from "./EcraDefinicoes";
 
@@ -12,10 +11,6 @@ jest.mock("../sessao/useCaixaDeSaida", () => ({
   useCaixaDeSaida: () => ({ uid: "A", ...mockCaixa }),
 }));
 jest.mock("../navegacao/irPara", () => ({ irPara: jest.fn() }));
-jest.mock("../componentes/BotaoPerfil", () => ({
-  abrirMinhaConta: jest.fn(),
-  abrirApagarConta: jest.fn(),
-}));
 jest.mock("expo-constants", () => ({ __esModule: true, default: { expoConfig: { extra: {} } } }));
 const variante = (v: string) => {
   jest.requireMock("expo-constants").default.expoConfig.extra = { variante: v };
@@ -146,12 +141,12 @@ describe("EcraDefinicoes: Política de privacidade", () => {
     abrir.mockRestore();
   });
 
-  it("o cartão da conta e Apagar a conta abrem as folhas da conta", async () => {
+  it("o cartão da conta leva ao ecrã «Minha conta»; «Apagar a conta» já não está nas Definições", async () => {
     await render(<EcraDefinicoes />);
     await fireEvent.press(screen.getByLabelText(/^Minha conta/));
-    expect(abrirMinhaConta).toHaveBeenCalledTimes(1);
-    await fireEvent.press(screen.getByLabelText("Apagar a conta"));
-    expect(abrirApagarConta).toHaveBeenCalledTimes(1);
+    expect(irPara).toHaveBeenCalledWith("conta");
+    expect(screen.queryByLabelText("Apagar a conta")).toBeNull();
+    expect(screen.queryByText("Apagar a conta")).toBeNull();
   });
 
   it("o cartão da conta mostra o nome e o e-mail e lê-se como um só botão", async () => {

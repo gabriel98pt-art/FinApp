@@ -50,6 +50,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   delete mockEcras.caixa;
   delete mockEcras.definicoes;
+  delete mockEcras.conta;
   mockPronta = true;
   mockRota = "/";
   useAuthStore.setState({ status: "autenticado" });
@@ -250,5 +251,21 @@ describe("layout da conta", () => {
     jest.mocked(mockRouter.canGoBack).mockReturnValue(false);
     mockTopo.aoVoltar();
     expect(mockRouter.replace).toHaveBeenCalledWith("/");
+  });
+
+  it("a Minha conta (abre das Definições) é empurrada como elas e «Voltar» recua ou vai às Definições", async () => {
+    await render(<LayoutConta />);
+    const opcoes = mockEcras.conta.options;
+    expect(opcoes?.animation).toBe("default");
+    expect(opcoes?.gestureEnabled).toBe(true);
+    const header = opcoes?.header as () => unknown;
+    await render(header() as never);
+    expect(mockTopo.rota).toBe("conta");
+    jest.mocked(mockRouter.canGoBack).mockReturnValue(true);
+    mockTopo.aoVoltar();
+    expect(mockRouter.back).toHaveBeenCalled();
+    jest.mocked(mockRouter.canGoBack).mockReturnValue(false);
+    mockTopo.aoVoltar();
+    expect(mockRouter.replace).toHaveBeenCalledWith("/definicoes");
   });
 });

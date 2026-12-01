@@ -4,7 +4,6 @@ import { Redirect, router, Stack, usePathname } from "expo-router";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import FundoMesh from "../../componentes/FundoMesh";
-import { FolhasDaConta } from "../../componentes/BotaoPerfil";
 import EsqueletoArranque from "../../componentes/EsqueletoArranque";
 import TopoApp from "../../componentes/TopoApp";
 import { useFicheiroRecebidoStore } from "../../navegacao/ficheiroRecebido";
@@ -14,13 +13,13 @@ import { rotaDeArranque } from "../../sessao/modoDemo";
 import { useContaPronta, useSyncEstadoStore } from "../../sessao/syncEstado";
 import { duracao, useTema } from "../../tema";
 
-// Abertura a frio por link direto para /definicoes ou /caixa: a pilha começa nas abas e o ecrã
-// vai por cima.
+// Abertura a frio por link direto para /definicoes, /conta ou /caixa: a pilha começa nas abas e o
+// ecrã vai por cima.
 export const unstable_settings = { anchor: "(abas)" };
 
-/** «Voltar» da Caixa: com histórico recua; aberta a frio (link) não há para onde recuar e vai
- *  para as Definições, de onde ela se abre. */
-function voltarDaCaixa(): void {
+/** «Voltar» da Caixa e da Minha conta: com histórico recua; abertas a frio (link) não há para onde
+ *  recuar e vão para as Definições, de onde se abrem. */
+function voltarParaDefinicoes(): void {
   if (router.canGoBack()) router.back();
   else router.replace("/definicoes");
 }
@@ -34,7 +33,7 @@ function voltarDasDefinicoes(): void {
 
 /** A casca da app com sessão: sem sessão vai para o login; antes de a conta estar pronta
  *  (espelhos verificados) não mostra nada dela. Dentro, as abas e, por cima delas, as Definições
- *  (abrem do avatar) e a Caixa de saída, que deslizam da direita e voltam com o gesto da borda (a
+ *  (abrem do avatar), a Minha conta (abre das Definições) e a Caixa de saída, que deslizam da direita e voltam com o gesto da borda (a
  *  barra de abas fica por baixo). */
 export default function LayoutConta() {
   const tema = useTema();
@@ -107,12 +106,20 @@ export default function LayoutConta() {
             headerTransparent: true,
             animation: "default",
             gestureEnabled: true,
-            header: () => <TopoApp rota="caixa" irPara={irPara} aoVoltar={voltarDaCaixa} />,
+            header: () => <TopoApp rota="caixa" irPara={irPara} aoVoltar={voltarParaDefinicoes} />,
+          }}
+        />
+        <Stack.Screen
+          name="conta"
+          options={{
+            headerShown: true,
+            headerTransparent: true,
+            animation: "default",
+            gestureEnabled: true,
+            header: () => <TopoApp rota="conta" irPara={irPara} aoVoltar={voltarParaDefinicoes} />,
           }}
         />
       </Stack>
-      {/* Uma só vez, fora dos cabeçalhos: abrem das Definições (sem avatar no topo), por cima de tudo. */}
-      <FolhasDaConta />
     </Animated.View>
   );
 }

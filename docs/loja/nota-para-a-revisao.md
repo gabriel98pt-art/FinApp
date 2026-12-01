@@ -22,7 +22,7 @@ The interface is in Portuguese. Button names below are given exactly as they app
 DELETING THE ACCOUNT (guideline 5.1.1(v))
 
 1. Tap the profile photo or initials in the top-left corner of the screen. The "Definições" (Settings) screen opens.
-2. Scroll to the "Sobre" (About) section at the bottom and tap "Apagar a conta" (Delete the account). It is also at the bottom of the "Minha conta" (My account) sheet, opened from the account card at the top of Settings.
+2. Tap the account card at the top of "Definições" (Settings). The "Minha conta" (My account) screen opens. At the bottom, in a card of its own, tap "Apagar conta" (Delete account).
 3. Enter the password, tap "Apagar conta" (Delete account) and confirm with "Apagar conta" again in the alert.
 
 This deletes the account and all its data.

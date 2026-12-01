@@ -1,4 +1,4 @@
-// Apagar a conta (P9i), aberta DEPOIS de a «Minha conta» sair (ver `BotaoPerfil`). A senha É a
+// Apagar a conta (P9i), aberta do ecrã «Minha conta» (`EcraConta`, lote A2). A senha É a
 // confirmação escrita (não se pede mais nada para escrever) e o alerta a vermelho confirma. Nenhum
 // botão primário: vermelho só para apagar. A senha limpa-se ao abrir, ao fechar e depois de
 // qualquer resposta que não seja «nada pedido» (alerta cancelado, senha vazia); nunca sai daqui

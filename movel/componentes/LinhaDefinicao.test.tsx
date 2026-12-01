@@ -1,8 +1,13 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
-import { Text } from "react-native";
+import { fireEvent, render, screen, renderHook } from "@testing-library/react-native";
+import { StyleSheet, Text, type TextStyle } from "react-native";
 import { Inbox } from "lucide-react-native";
+import { useIdiomaStore } from "../idioma/idioma";
 import { definirEscalaDeLetra, ESCALA_GRANDE, ESCALA_NORMAL } from "./escalaDeLetraDeTeste";
+import { useTema } from "../tema";
 import LinhaDefinicao from "./LinhaDefinicao";
+
+/** Quantas setas de navegação (`ChevronRight`) há no ecrã. */
+const setas = () => JSON.stringify(screen.toJSON()).split("lucide-chevron-right").length - 1;
 
 describe("LinhaDefinicao", () => {
   afterEach(() => definirEscalaDeLetra(ESCALA_NORMAL));
@@ -81,5 +86,55 @@ describe("LinhaDefinicao", () => {
     expect(screen.getByText("Tema")).toBeTruthy();
     expect(screen.getByText("escolha")).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it('com tom="perigo" o título é vermelho; sem ele, o texto normal', async () => {
+    const { vermelho } = (await renderHook(() => useTema())).result.current;
+    await render(
+      <>
+        <LinhaDefinicao titulo="Apagar conta" tom="perigo" aoTocar={() => {}} />
+        <LinhaDefinicao titulo="Sair" aoTocar={() => {}} />
+      </>,
+    );
+    const cor = (t: string) =>
+      (StyleSheet.flatten(screen.getByText(t).props.style) as TextStyle).color;
+    expect(cor("Apagar conta")).toBe(vermelho);
+    expect(cor("Sair")).not.toBe(vermelho);
+  });
+
+  it("valorLiteral não adapta o valor ao PT-BR, nem no nome acessível; sem ele adapta", async () => {
+    useIdiomaStore.setState({ preferencia: "pt-BR" });
+    try {
+      await render(
+        <>
+          <LinhaDefinicao titulo="Nome" valor="Utilizador" valorLiteral aoTocar={() => {}} />
+          <LinhaDefinicao titulo="Outro" valor="Utilizador" aoTocar={() => {}} />
+        </>,
+      );
+      expect(screen.getByRole("button", { name: "Nome, Utilizador" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Outro, Usuário" })).toBeTruthy();
+    } finally {
+      useIdiomaStore.setState({ preferencia: "automatico" });
+    }
+  });
+
+  it("nomeAcessivel substitui «título, valor»", async () => {
+    await render(
+      <LinhaDefinicao titulo="Senha" valor="••••••••" nomeAcessivel="Senha" aoTocar={() => {}} />,
+    );
+    expect(screen.getByRole("button", { name: "Senha" })).toBeTruthy();
+  });
+
+  it("semSeta tira a seta mas a linha continua a tocar", async () => {
+    const aoTocar = jest.fn();
+    await render(
+      <>
+        <LinhaDefinicao titulo="Sair" semSeta aoTocar={aoTocar} />
+        <LinhaDefinicao titulo="Apagar" aoTocar={() => {}} />
+      </>,
+    );
+    expect(setas()).toBe(1);
+    await fireEvent.press(screen.getByRole("button", { name: "Sair" }));
+    expect(aoTocar).toHaveBeenCalledTimes(1);
   });
 });

@@ -82,9 +82,9 @@ export const ROTAS_COM_MES: string[] = [
 ];
 
 /** Ecrãs em que o canto esquerdo é «Voltar» e não o perfil (`SUBPAGINAS` da web: as Definições,
- *  que se abrem do avatar, mais a caixa de saída, que se abre delas, e o importar extrato, que se
- *  abre de Cartões). */
-export const ROTAS_SUBPAGINA: string[] = ["definicoes", "caixa", "importar"];
+ *  que se abrem do avatar, mais a Minha conta e a caixa de saída, que se abrem delas, e o importar
+ *  extrato, que se abre de Cartões). */
+export const ROTAS_SUBPAGINA: string[] = ["definicoes", "conta", "caixa", "importar"];
 
 /** Subpáginas que se abrem de outra aba: o «Voltar» leva à de origem, e a aba Mais da barra
  *  mostra a de origem enquanto elas estão abertas. A caixa (ecrã empurrado por cima das abas, sem

@@ -89,7 +89,8 @@ A1 Definições arrumadas · A2 Minha conta · A3 Mudar e-mail (antes, rever os 
 
 ## Estado
 
-| Tópico                    | Estado                                   |
-| ------------------------- | ---------------------------------------- |
-| A1                        | feito (01/12/2026; por rever e instalar) |
-| A2, A3, S, C, B1 a B6, A4 | por fazer                                |
+| Tópico                | Estado                                   |
+| --------------------- | ---------------------------------------- |
+| A1                    | feito (01/12/2026; por rever e instalar) |
+| A2                    | feito (01/12/2026; por rever e instalar) |
+| A3, S, C, B1 a B6, A4 | por fazer                                |

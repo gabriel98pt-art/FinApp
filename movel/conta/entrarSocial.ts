@@ -226,6 +226,20 @@ export function confirmacaoDaConta(user: User | null = auth.currentUser): "senha
   return "senha";
 }
 
+/** Os métodos de entrada da conta, em palavras para o ecrã «Minha conta»: «E-mail e senha»,
+ *  «Apple», «Google»; com vários, uma lista («E-mail, Apple e Google»). Só lê `providerData`. */
+export function metodosDeEntrada(user: User | null = auth.currentUser): string {
+  const ids = (user?.providerData ?? []).map((p) => p.providerId);
+  const nomes = [
+    ids.includes("password") && "E-mail",
+    ids.includes("apple.com") && "Apple",
+    ids.includes("google.com") && "Google",
+  ].filter((n): n is string => n !== false);
+  if (nomes.length === 0 || (nomes.length === 1 && nomes[0] === "E-mail")) return "E-mail e senha";
+  if (nomes.length === 1) return nomes[0];
+  return `${nomes.slice(0, -1).join(", ")} e ${nomes[nomes.length - 1]}`;
+}
+
 /** Ao terminar sessão: esquece a conta Google no aparelho, para a próxima entrada poder escolher
  *  outra. Chamar ANTES do `signOut` do Firebase (precisa da sessão para ler e para registar).
  *  Nunca lança nem bloqueia o sair. */

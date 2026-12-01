@@ -55,6 +55,12 @@ describe("CabecalhoApp", () => {
     expect(aoVoltar).toHaveBeenCalledTimes(1);
   });
 
+  it("a Minha conta também é sub-página, sem mês", async () => {
+    await montar("conta");
+    expect(screen.getByLabelText("Voltar")).toBeTruthy();
+    expect(screen.queryByLabelText(/Mês exibido/)).toBeNull();
+  });
+
   it("a caixa de saída também é sub-página", async () => {
     await montar("caixa");
     expect(screen.getByLabelText("Voltar")).toBeTruthy();

@@ -1,5 +1,5 @@
 // As ações de «Minha conta» que o ecrã chama (P9g). O fluxo completo (rede, galeria, gravar) já se
-// prova em `ecras/FolhaConta.test.tsx`; aqui ficam os casos que o ecrã não vê: sem sessão, e uma
+// prova em `ecras/EcraContaEscrita.test.tsx`; aqui ficam os casos que o ecrã não vê: sem sessão, e uma
 // falha inesperada, que não se esconde.
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";

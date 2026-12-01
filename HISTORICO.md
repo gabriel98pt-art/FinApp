@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 01/12/2026 (Ecrã «Minha conta» na app nova)
+
+- A conta passou a ter o seu próprio ecrã, que se abre ao tocar no cartão da conta no topo das Definições. Já não é uma folha.
+- Em cima, a foto grande: tocar nela ou em «Adicionar foto» / «Alterar foto». Sem foto abre logo a galeria; com foto aparece «Escolher outra foto» e «Apagar foto».
+- Por baixo, um cartão com o nome, o e-mail, o método de entrada («E-mail e senha», «Apple» ou «Google») e a senha. O e-mail só se lê (mudá-lo vem num passo seguinte). Quem entrou pela Apple ou pelo Google não tem a senha e vê uma nota a dizer onde se gere o e-mail.
+- O nome e a senha abrem folhas com um só botão grande no fim. Na folha da senha há ainda «Esqueci-me da senha», que envia ao seu e-mail uma ligação para escolher uma nova.
+- «Sair» tem o seu cartão e «Apagar conta», a vermelho, fica sozinha no fim. O «Apagar a conta» saiu da secção Sobre das Definições. Sair e apagar funcionam como antes.
+- Nada de dados mudou: só a arrumação. Ainda por fazer: mudar o e-mail, tirar o início da semana e o resto do plano.
+
 ## 01/12/2026 (Definições arrumadas na app nova)
 
 - Primeiro passo da remodelação das Definições da app nova. As linhas ficaram em blocos com mais espaço entre eles, e o cartão da conta no topo reage ao toque como um botão.

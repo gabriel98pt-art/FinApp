@@ -8,8 +8,8 @@
 
 **Regras que lhe tocam** ([estilos-e-design-system.md](../estilos-e-design-system.md), Regras 1 e 6): cores do tema, claro e escuro. Dados do banco passam por `fotoValida` (`src/utils/dados/perfil.ts`).
 
-**Exemplo** (`movel/ecras/conta/FolhaConta.tsx`):
+**Exemplo** (`movel/ecras/EcraConta.tsx`):
 
 ```tsx
-<Avatar foto={foto} nome={nomeGuardado} email={email} tamanho={72} />
+<Avatar foto={foto} nome={nome} email={email} tamanho={88} />
 ```

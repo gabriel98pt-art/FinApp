@@ -13,7 +13,11 @@ import Toque from "./Toque";
  *  - com `controlo`: linha só de apresentação com um controlo à direita (um `Seletor` inline).
  *  `Icone` e `descricao` (uma segunda linha por baixo do título) são opcionais. O alvo nunca
  *  fica abaixo de 44 e a linha cresce com a letra grande. `desativado`: a linha continua à vista,
- *  apagada e sem tocar (uma opção de um módulo desligado). */
+ *  apagada e sem tocar (uma opção de um módulo desligado). `tom="perigo"`: o título a vermelho, para
+ *  a linha que apaga (Apagar conta); o vermelho é só para isto. `valorLiteral`: o valor é um dado
+ *  da pessoa (nome, e-mail) e nunca se adapta ao PT-BR, nem no nome acessível. `nomeAcessivel`
+ *  substitui o nome acessível (um valor só de desenho, como os pontos da senha). `semSeta`: a
+ *  linha não leva a outro sítio (só abre um alerta), por isso não tem seta. */
 export default function LinhaDefinicao({
   titulo,
   valor,
@@ -22,6 +26,10 @@ export default function LinhaDefinicao({
   aoTocar,
   controlo,
   desativado = false,
+  tom,
+  valorLiteral = false,
+  nomeAcessivel,
+  semSeta = false,
 }: {
   titulo: string;
   valor?: string;
@@ -30,6 +38,10 @@ export default function LinhaDefinicao({
   aoTocar?: () => void;
   controlo?: ReactNode;
   desativado?: boolean;
+  tom?: "perigo";
+  valorLiteral?: boolean;
+  nomeAcessivel?: string;
+  semSeta?: boolean;
 }) {
   const tema = useTema();
   const { adaptar } = useIdioma();
@@ -54,14 +66,23 @@ export default function LinhaDefinicao({
         </View>
       ) : null}
       <View style={{ flex: 1, flexShrink: 1, gap: espaco.fino }}>
-        <Texto style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.leve }}>
+        <Texto
+          style={{
+            color: tom === "perigo" ? tema.vermelho : tema.texto,
+            fontSize: letra.titulo,
+            fontWeight: peso.leve,
+          }}
+        >
           {titulo}
         </Texto>
         {descricao ? (
           <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{descricao}</Texto>
         ) : null}
         {valorEmBaixo ? (
-          <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo, fontWeight: peso.medio }}>
+          <Texto
+            literal={valorLiteral}
+            style={{ color: tema.textoSuave, fontSize: letra.corpo, fontWeight: peso.medio }}
+          >
             {valor}
           </Texto>
         ) : null}
@@ -70,6 +91,7 @@ export default function LinhaDefinicao({
         // Sem `numberOfLines`: com letra grande o valor («Híbrido») parte-se em duas linhas em vez
         // de ser cortado; o teto de largura deixa sempre espaço ao título.
         <Texto
+          literal={valorLiteral}
           style={{
             color: tema.textoSuave,
             fontSize: letra.corpo,
@@ -83,7 +105,7 @@ export default function LinhaDefinicao({
         </Texto>
       ) : null}
       {controlo}
-      {aoTocar ? <ChevronRight size={icones.pequeno} color={tema.textoSuave} /> : null}
+      {aoTocar && !semSeta ? <ChevronRight size={icones.pequeno} color={tema.textoSuave} /> : null}
     </>
   );
   const estilo = {
@@ -100,7 +122,13 @@ export default function LinhaDefinicao({
     <Toque
       resposta="fundo"
       accessibilityRole="button"
-      accessibilityLabel={adaptar(resto ? `${titulo}, ${resto}` : titulo)}
+      accessibilityLabel={
+        nomeAcessivel
+          ? adaptar(nomeAcessivel)
+          : valorLiteral && valor
+            ? `${adaptar(titulo)}, ${valor}`
+            : adaptar(resto ? `${titulo}, ${resto}` : titulo)
+      }
       accessibilityState={{ disabled: desativado }}
       disabled={desativado}
       onPress={aoTocar}

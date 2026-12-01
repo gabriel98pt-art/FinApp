@@ -3,7 +3,8 @@
 // Veículo, Aparência (Tema, Claro ou escuro, Cores, Cor do botão, Número em destaque) e Dados.
 // Remodelação de 01/12/2026 (lote A1, ver `docs/planos/remodelacao-definicoes-temas-copiloto.md`):
 // a moeda sobe para a 1.ª linha de Geral, o Veículo é um interruptor aqui (as opções só aparecem
-// ligado) e o ritmo é o comum (`espaco.secao` entre blocos). A conta chega ao seu ecrã no lote A2.
+// ligado) e o ritmo é o comum (`espaco.secao` entre blocos). O lote A2 levou a conta (e o «Apagar a
+// conta») para o seu ecrã, `EcraConta`.
 import { useState } from "react";
 import { Platform, View } from "react-native";
 import Constants from "expo-constants";
@@ -19,7 +20,6 @@ import { OPCOES_IDIOMA, useIdioma, type PreferenciaIdioma } from "../idioma/idio
 import Avatar from "../componentes/Avatar";
 import { estiloVidro } from "../componentes/base";
 import Toque from "../componentes/Toque";
-import { abrirApagarConta, abrirMinhaConta } from "../componentes/BotaoPerfil";
 import LinhaDefinicao from "../componentes/LinhaDefinicao";
 import LinhaInterruptor from "../componentes/LinhaInterruptor";
 import Pagina from "../componentes/Pagina";
@@ -107,7 +107,7 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
     <Pagina titulo="Definições" style={{ paddingBottom: recuo }}>
       {/* Ritmo comum: `espaco.secao` entre blocos (o gap da Pagina é o de uma lista, mais curto). */}
       <View style={{ gap: espaco.secao }}>
-        {/* O cartão da conta (como o topo da Meu TVDE): abre a folha «Minha conta». Um só elemento
+        {/* O cartão da conta (como o topo da Meu TVDE): leva ao ecrã «Minha conta». Um só elemento
           acessível; cresce em altura com a letra grande (o avatar não). */}
         <Toque
           resposta="encolher"
@@ -115,7 +115,7 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
           accessibilityLabel={[cfg.nome ? `Minha conta, ${cfg.nome}` : "Minha conta", email]
             .filter(Boolean)
             .join(", ")}
-          onPress={abrirMinhaConta}
+          onPress={() => irPara("conta")}
           style={[
             estiloVidro(tema),
             {
@@ -293,8 +293,6 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
           />
           <LinhaDefinicao titulo="Política de privacidade" aoTocar={abrirPrivacidade} />
           {versao ? <LinhaDefinicao titulo="Versão" valor={versao} /> : null}
-          {/* Sai no lote A2: passa para o ecrã da conta. */}
-          <LinhaDefinicao titulo="Apagar a conta" aoTocar={abrirApagarConta} />
         </SecaoDefinicoes>
 
         {emDesenvolvimento && (

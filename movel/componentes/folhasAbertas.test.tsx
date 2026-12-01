@@ -5,7 +5,7 @@ import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { usePedidoRegistoStore } from "../navegacao/pedidoRegisto";
 import { MSG_FOLHA_ABERTA, useAbrirRegistoPorLink } from "../navegacao/useAbrirRegistoPorLink";
-import BotaoPerfil, { abrirMinhaConta, FolhasDaConta } from "./BotaoPerfil";
+import FolhaSenha from "../ecras/conta/FolhaSenha";
 import BottomSheet, { TEMPO_MAXIMO_DA_SAIDA_MS } from "./BottomSheet";
 import { haFolhaAberta } from "./folhasAbertas";
 
@@ -44,14 +44,9 @@ beforeEach(() => {
 
 describe("folhas abertas de toda a app e o link do registo", () => {
   it("com a folha do perfil aberta o link não abre outra: avisa", async () => {
-    await render(
-      <>
-        <BotaoPerfil />
-        <FolhasDaConta />
-      </>,
-    );
+    const { rerender } = await render(<FolhaSenha aberta={false} aoFechar={() => {}} />);
     expect(haFolhaAberta()).toBe(false);
-    await act(async () => abrirMinhaConta());
+    await rerender(<FolhaSenha aberta aoFechar={() => {}} />);
     expect(haFolhaAberta()).toBe(true);
 
     const abrir = jest.fn();
@@ -64,12 +59,7 @@ describe("folhas abertas de toda a app e o link do registo", () => {
   });
 
   it("sem nenhuma folha aberta o link abre", async () => {
-    await render(
-      <>
-        <BotaoPerfil />
-        <FolhasDaConta />
-      </>,
-    );
+    await render(<FolhaSenha aberta={false} aoFechar={() => {}} />);
     const abrir = jest.fn();
     await renderHook(() => useAbrirRegistoPorLink(false, abrir));
     await act(async () =>

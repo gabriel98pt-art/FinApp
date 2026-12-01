@@ -26,6 +26,7 @@ import {
   MSG_APPLE_FALHOU,
   MSG_CONTA_EXISTENTE,
   MSG_GOOGLE_FALHOU,
+  metodosDeEntrada,
   reautenticarComApple,
   reautenticarComGoogle,
   revogarAcessoApple,
@@ -272,6 +273,21 @@ describe("confirmacaoDaConta", () => {
     expect(confirmacaoDaConta(comFornecedores("apple.com"))).toBe("apple");
     expect(confirmacaoDaConta(comFornecedores("google.com"))).toBe("google");
     expect(confirmacaoDaConta(null)).toBe("senha");
+  });
+});
+
+describe("metodosDeEntrada", () => {
+  it("diz o método em palavras e junta vários", () => {
+    expect(metodosDeEntrada(comFornecedores("password"))).toBe("E-mail e senha");
+    expect(metodosDeEntrada(comFornecedores("apple.com"))).toBe("Apple");
+    expect(metodosDeEntrada(comFornecedores("google.com"))).toBe("Google");
+    expect(metodosDeEntrada(comFornecedores("google.com", "apple.com"))).toBe("Apple e Google");
+    expect(metodosDeEntrada(comFornecedores("password", "google.com"))).toBe("E-mail e Google");
+    expect(metodosDeEntrada(comFornecedores("password", "apple.com", "google.com"))).toBe(
+      "E-mail, Apple e Google",
+    );
+    // Sem sessão ou sem fornecedores, o mesmo que a confirmação: assume e-mail e senha.
+    expect(metodosDeEntrada(null)).toBe("E-mail e senha");
   });
 });
 
