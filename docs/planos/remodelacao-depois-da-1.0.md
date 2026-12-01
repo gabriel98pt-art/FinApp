@@ -32,7 +32,7 @@ Lista que o Gabriel pediu a 01/12/2026, depois do lançamento da 1.0. Faz-se um 
 - O ecrã está antigo e fraco.
 - Há 2 botões de apagar conta: um no cartão do nome da conta e outro direto nas Definições. Fica só um, menos exposto.
 - A moeda da conta passa para o topo da página, porque é muito útil.
-- **Início da semana:** o Gabriel diz que já não serve, porque era do TVDE. Atenção: o `diaInicioSemana` ainda é usado para agrupar por semanas nas Despesas, nas Receitas e na Análise. É preciso decidir um valor fixo (por exemplo, segunda-feira) antes de tirar a opção.
+- **Sem semanas (decidido a 01/12/2026):** a divisão por semanas era do TVDE e perde o sentido. Sai a opção «Início da semana» e sai o agrupamento por semanas nas Despesas, nas Receitas e na Análise. Tudo passa a ser por dia e por mês.
 - Tirar outras sobras do TVDE que apareçam pelo caminho.
 
 ## 5. Tutorial para quem não sabe mexer
@@ -42,6 +42,6 @@ Lista que o Gabriel pediu a 01/12/2026, depois do lançamento da 1.0. Faz-se um 
 
 ## Depois disto
 
-- Assinatura: o que é grátis e o que é pago, e o RevenueCat. Atenção: as recomendações de 01/12 sobre a assinatura apontavam o nicho TVDE como trunfo, mas o TVDE saiu da app, por isso essa parte tem de ser revista.
+- Assinatura: o que é grátis e o que é pago, e o RevenueCat. Atenção: as recomendações de 01/12 sobre a assinatura apontavam o nicho TVDE como trunfo, mas isso vinha da app antiga. O TVDE saiu da FinApp e tem agora uma app própria (Meu TVDE / TVDE Pro), por isso essa parte não conta.
 - O botão de reembolso na despesa (`PENDENCIAS.md`).
 - A atualização 1.0.1, com «Dividir no cartão» e o registo sem a caixa do dia (já prontos em commits locais), pode sair antes, sem esperar por esta lista.
