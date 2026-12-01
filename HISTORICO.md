@@ -12,6 +12,7 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 ## 01/12/2026 (Entrar com a Apple e o Google)
 
 - Na app nova, o ecrã de entrada mudou: mostra o ícone da app e o nome Control Fin, e três formas de entrar: Continuar com a Apple (só no iPhone), Continuar com o Google e Continuar com e-mail. O e-mail abre no mesmo ecrã os campos de sempre, com Esqueci a senha, Criar conta e Voltar.
+- O botão do e-mail ficou mais discreto, e o ecrã inicial tem também Não tem conta? Crie uma, que abre logo o criar conta.
 - Quem entra pela primeira vez pela Apple ou pelo Google ganha uma conta nova, tal como ao criar conta com e-mail.
 - Quem entrou pela Apple ou pelo Google, e por isso não tem senha, já pode apagar a conta: confirma com a Apple ou com o Google em vez de escrever a senha.
 - Ao sair da conta, a app também se esquece da conta Google, para na próxima vez se poder escolher outra.

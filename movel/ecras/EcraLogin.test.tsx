@@ -374,6 +374,14 @@ describe("EcraLogin: modo inicial", () => {
     expect(screen.queryByLabelText("E-mail")).toBeNull();
   });
 
+  it("«Crie uma» no modo inicial abre o modo criar", async () => {
+    await render(<EcraLogin />);
+    expect(screen.getByText("Não tem conta?")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("link", { name: "Crie uma" }));
+    expect(screen.getByText("Crie a sua conta")).toBeTruthy();
+    expect(screen.getByLabelText("Confirmar senha")).toBeTruthy();
+  });
+
   it("a política no modo inicial abre a página pública", async () => {
     const abrir = jest.spyOn(Linking, "openURL").mockResolvedValue();
     await render(<EcraLogin />);

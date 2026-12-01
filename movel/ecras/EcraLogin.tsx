@@ -328,13 +328,18 @@ export function EcraLogin() {
               </Botao>
             )}
             <Botao
-              variante="neutro"
+              variante="fantasma"
               tamanho="grande"
               desativado={ocupado}
               aoTocar={() => irPara("entrar")}
             >
               Continuar com e-mail
             </Botao>
+            <LinhaComLigacao
+              frase="Não tem conta?"
+              ligacao="Crie uma"
+              aoTocar={() => irPara("criar")}
+            />
 
             {mensagemDeErro}
 
