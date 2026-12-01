@@ -32,6 +32,8 @@ function carregar(extra: Record<string, unknown>) {
   });
 }
 
+const APOIO_FIXO_E_SUGESTOES =
+  "O que já tem na conta aparece marcado e fixo. Ligue as sugestões que quiser juntar.";
 const continuar = () => screen.getByRole("button", { name: "Continuar" });
 const saltar = () => screen.queryByRole("button", { name: "Saltar" });
 const desativado = (b: ReturnType<typeof continuar>) => b.props.accessibilityState?.disabled;
@@ -56,6 +58,7 @@ describe("conta nova", () => {
 
     expect(screen.getByText("O que costuma pagar?")).toBeTruthy();
     expect(screen.getByText("Passo 2 de 4")).toBeTruthy();
+    expect(screen.getByText("Escolha o que usa. Pode mudar depois.")).toBeTruthy();
     expect(saltar()).toBeNull();
     expect(screen.queryByText("TVDE")).toBeNull();
     // Tudo desligado: sem nenhuma ligada não se continua.
@@ -187,10 +190,15 @@ describe("conta antiga", () => {
     const existe = screen.getByRole("button", { name: "TVDE, já existe" });
     expect(existe.props.accessibilityState).toMatchObject({ disabled: true, selected: true });
     expect(screen.getByRole("button", { name: "Casa, já existe" })).toBeTruthy();
+    expect(screen.getByText(APOIO_FIXO_E_SUGESTOES)).toBeTruthy();
     // Sem nada novo ligado continua-se na mesma.
     expect(desativado(continuar())).toBe(false);
     await fireEvent.press(saltar()!);
+    expect(
+      screen.getByText("As contas que já tem aparecem esmaecidas. Pode juntar mais."),
+    ).toBeTruthy();
     await fireEvent.press(saltar()!);
+    expect(screen.getByText(APOIO_FIXO_E_SUGESTOES)).toBeTruthy();
     expect(screen.getByRole("button", { name: "TVDE, já existe" })).toBeTruthy();
     await fireEvent.press(saltar()!);
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));

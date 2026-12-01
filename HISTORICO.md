@@ -13,7 +13,7 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 - Na app nova, a primeira entrada mostra um cadastro curto em 4 passos: a moeda, as categorias de despesa, as contas e o cartão de crédito, e as fontes de receita. Aparece uma só vez.
 - A conta nova vem sem nada escolhido: é a pessoa que escolhe as categorias e as fontes. O TVDE já não aparece nas sugestões.
-- Quem já tinha conta também vê o cadastro uma vez, mas só pode acrescentar: o que já existe aparece marcado e não se apaga nada. Pode saltar quase todos os passos.
+- Quem já tinha conta também vê o cadastro uma vez, mas só pode acrescentar: o que já existe aparece marcado e não se apaga nada. Pode saltar quase todos os passos. A linha de apoio de cada passo explica o que já está na conta e o que é sugestão.
 - Nada fica guardado a meio: só ao tocar em Concluir, e só com rede. A web não mudou.
 
 ## 01/12/2026 (Entrar com a Apple e o Google)

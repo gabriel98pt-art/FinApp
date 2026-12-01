@@ -39,6 +39,13 @@ import { LARGURA_MAXIMA } from "./EcraLogin";
 
 const PASSOS = 4;
 
+// Conta antiga: o que já existe aparece fixo e as sugestões são extras.
+const APOIO_CONTA_ANTIGA: Record<number, string> = {
+  2: "O que já tem na conta aparece marcado e fixo. Ligue as sugestões que quiser juntar.",
+  3: "As contas que já tem aparecem esmaecidas. Pode juntar mais.",
+  4: "O que já tem na conta aparece marcado e fixo. Ligue as sugestões que quiser juntar.",
+};
+
 const TEXTOS: Record<number, { titulo: string; apoio: string }> = {
   1: { titulo: "Qual é a sua moeda?", apoio: "Pode mudar depois em Definições." },
   2: { titulo: "O que costuma pagar?", apoio: "Escolha o que usa. Pode mudar depois." },
@@ -483,7 +490,9 @@ export default function EcraCadastro() {
             {adaptar(TEXTOS[passo].titulo)}
           </Text>
           <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-            {TEXTOS[passo].apoio}
+            {adaptar(
+              contaNova ? TEXTOS[passo].apoio : (APOIO_CONTA_ANTIGA[passo] ?? TEXTOS[passo].apoio),
+            )}
           </Texto>
           {conteudo}
           {erro ? (
