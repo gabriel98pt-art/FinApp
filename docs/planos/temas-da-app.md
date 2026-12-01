@@ -38,7 +38,7 @@ Os três temas novos partilham a mesma base fria: tinta `#0a1622`, papel `#f5f7f
 - Nos temas de cartões sólidos, `vidro` é uma cor opaca: o cartão continua a ser pintado por `estiloVidro`, sem código novo.
 - No Papel e tinta as três manchas são iguais ao fundo (fundo liso) e a sombra dos cartões tem opacidade 0.
 - O cartão de destaque (`degrade`) do Noite azul é o que a função `degradeDoAcento` já devolve para o acento do tema claro. O do Anel laranja é um valor próprio, o laranja escuro do ícone `#b4570a` (o mesmo do contorno do botão), numa cor única. Em ambos usa-se o mesmo nos dois modos, como no Terracota.
-- Contrastes pela fórmula da WCAG 2.2, truncados a uma casa. As cores translúcidas foram primeiro compostas sobre o que têm por baixo. «Pior mancha» é o pior caso entre o fundo e as três manchas. O teste (`movel/temasContraste.test.ts`) mede o cartão translúcido pousado no fundo liso: as manchas só têm a cor cheia nos cantos do ecrã. Sobre o centro de uma mancha, o Terracota claro (destaque no cartão, 2,8) e o Noite azul escuro (botão secundário, apagar e selo Estourou, entre 3,9 e 4,1) ficariam abaixo.
+- Contrastes pela fórmula da WCAG 2.2, truncados a uma casa. As cores translúcidas foram primeiro compostas sobre o que têm por baixo. «Pior mancha» é o pior caso entre o fundo e as três manchas. Os valores das tabelas de contrastes são sobre o fundo liso. O teste (`movel/temasContraste.test.ts`) mede tudo também sobre o centro de cada mancha (ao rolar, os cartões passam pelos cantos do ecrã); ver Ajustes depois da medição sobre as manchas.
 - Botão secundário: letra `destaqueTexto` sobre o destaque a 14 %. Botão de apagar: letra `vermelho` sobre o vermelho a 12 %. Como em `movel/componentes/Botao.tsx`.
 
 ## Terracota (`terracota`)
@@ -128,13 +128,13 @@ Fria, calma e exata. Cartões de vidro frio sobre manchas azuis.
 | `contorno`       | Contorno                                      | `rgba(10, 22, 34, 0.12)`                                             | `rgba(214, 230, 250, 0.12)`                                   |
 | `separador`      | Linha entre itens                             | `rgba(10, 22, 34, 0.1)`                                              | `rgba(214, 230, 250, 0.1)`                                    |
 | `destaque`       | Destaque (anéis, barras)                      | `#1c64c8`                                                            | `#60a6fc`                                                     |
-| `destaqueTexto`  | Destaque como texto                           | `#1757b0`                                                            | `#60a6fc`                                                     |
+| `destaqueTexto`  | Destaque como texto                           | `#1757b0`                                                            | `#73b1fc`                                                     |
 | `sobreDestaque`  | Letra sobre o destaque                        | `#ffffff`                                                            | `#0a1622`                                                     |
 | `botao`          | Botão primário                                | `#1c64c8`                                                            | `#60a6fc`                                                     |
 | `sobreBotao`     | Letra do botão primário                       | `#ffffff`                                                            | `#0a1622`                                                     |
 | `contornoBotao`  | Contorno do botão primário (1 pt, por dentro) | `transparent`                                                        | `transparent`                                                 |
 | `verde`          | Receita                                       | `#12753a`                                                            | `#4bde80`                                                     |
-| `vermelho`       | Despesa, aviso negativo e apagar              | `#c2213f`                                                            | `#fc7188`                                                     |
+| `vermelho`       | Despesa, aviso negativo e apagar              | `#c0213e`                                                            | `#fc889b`                                                     |
 | `amarelo`        | Aviso                                         | `#7a5200`                                                            | `#f2c14e`                                                     |
 | `roxo`           | Roxo                                          | `#6d42c4`                                                            | `#b08dfc`                                                     |
 | `degrade`        | Cartão de destaque (início, fim)              | `#1752a4`, `#14468c`                                                 | `#1752a4`, `#14468c`                                          |
@@ -335,6 +335,21 @@ Só um par fica abaixo do mínimo:
 
 - É o laranja do ícone (`#fa933c`) usado em anéis e barras sobre cartão branco. Decidido: no claro, anéis e barras usam `acentoGrafico` `#de6f0a` (3,2:1 no cartão branco) e o botão mantém `#fa933c`. Já não há exceção.
 - O botão primário do Anel laranja claro dá 2,1:1 contra o fundo. Resolve-se com `contornoBotao`: 1 pt, por dentro, `#b4570a`, que dá 4,5:1 contra o fundo e 4,8:1 contra o cartão branco. A letra do botão é `#0a1622`: 8,1:1.
+
+## Ajustes depois da medição sobre as manchas
+
+Decidido a 01/12/2026 pelo advisor. Sobre o centro de uma mancha, o cartão translúcido fica mais escuro (claro) ou mais claro (escuro) e alguns pares desciam abaixo do mínimo. As manchas ficam como estão; mudam só estes valores, já postos nas tabelas acima:
+
+| Tema       | Modo   | Campo           | Antes     | Agora     | Porquê                                               |
+| ---------- | ------ | --------------- | --------- | --------- | ---------------------------------------------------- |
+| Terracota  | claro  | `acentoGrafico` | `#e8703a` | `#e16d38` | Anéis e barras a 3:1 (estavam a 2,8)                 |
+| Noite azul | claro  | `vermelho`      | `#c2213f` | `#c0213e` | Apagar a 4,5:1 (estava a 4,49)                       |
+| Noite azul | escuro | `vermelho`      | `#fc7188` | `#fc889b` | Apagar e selo Estourou a 4,5:1 (estavam a 4,1 e 3,9) |
+| Noite azul | escuro | `destaqueTexto` | `#60a6fc` | `#73b1fc` | Botão secundário a 4,5:1 (estava a 4,0)              |
+
+- O destaque do Terracota (botões, preenchimentos) não muda; só os gráficos. O fundo suave do selo e do botão de apagar também não muda.
+- O `destaqueTexto` do Noite azul escuro não estava no pedido do advisor; foi preciso para o botão secundário, pela mesma razão.
+- Nas tabelas de contrastes, as linhas destes pares mantêm os números de antes do ajuste (no fundo liso só sobem); o teste mede os valores de agora.
 
 ## Ecrã de arranque
 

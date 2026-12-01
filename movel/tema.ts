@@ -48,7 +48,7 @@ export interface Tema {
    *  se vê contra o fundo; só o Anel laranja claro o usa (o laranja dá 2,1:1 contra o papel). */
   contornoBotao: string;
   /** Só da nativa: o destaque quando é gráfico (anéis, barras, linhas). Igual a `destaque`, menos
-   *  no Anel laranja claro, mais escuro para dar 3:1 contra o cartão branco. */
+   *  no Anel laranja claro e no Terracota claro, mais escuro para dar 3:1 contra o cartão. */
   acentoGrafico: string;
   verde: string;
   vermelho: string;
@@ -113,7 +113,8 @@ export const claro: Tema = {
   botao: "#1c1712",
   sobreBotao: "#ffffff",
   contornoBotao: "transparent",
-  acentoGrafico: "#e8703a",
+  // 3 % mais escuro que o destaque: 3:1 no cartão também sobre o centro das manchas.
+  acentoGrafico: "#e16d38",
   verde: "#096b5e",
   vermelho: "#b11f4b",
   amarelo: "#7f520f",
@@ -239,6 +240,8 @@ const noiteAzulClaro: Tema = {
   botao: "#1c64c8",
   sobreBotao: "#ffffff",
   acentoGrafico: "#1c64c8",
+  // Um pouco mais escuro que o da base fria: 4,5:1 no apagar sobre o centro das manchas azuis.
+  vermelho: "#c0213e",
   degrade: ["#1752a4", "#14468c"],
   vidro: "rgba(255, 255, 255, 0.74)",
   vidroContorno: "rgba(255, 255, 255, 0.75)",
@@ -251,11 +254,14 @@ const noiteAzulEscuro: Tema = {
   fundo: "#0a1622",
   fundoMesh: ["#1b3a5e", "#16324f", "#18344f"],
   destaque: "#60a6fc",
-  destaqueTexto: "#60a6fc",
+  // Mais claro que o destaque: 4,5:1 no botão secundário sobre o centro das manchas azuis.
+  destaqueTexto: "#73b1fc",
   sobreDestaque: "#0a1622",
   botao: "#60a6fc",
   sobreBotao: "#0a1622",
   acentoGrafico: "#60a6fc",
+  // Mais claro que o da base fria: 4,5:1 no apagar e no selo Estourou sobre o centro das manchas.
+  vermelho: "#fc889b",
   degrade: ["#1752a4", "#14468c"],
   vidro: "rgba(28, 46, 66, 0.62)",
   vidroContorno: "rgba(214, 230, 250, 0.08)",

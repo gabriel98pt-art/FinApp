@@ -113,9 +113,10 @@ describe("temaComCores: lê o `coresApp` da base de dados e dá o tema esperado,
     for (const k of Object.keys(base) as (keyof Tema)[]) {
       // O degradê e a sua sombra seguem o acento (V6): têm teste próprio mais abaixo.
       if (k === "degrade" || k === "sombraDestaque") continue;
-      // No Terracota, o acento dos gráficos é sempre o próprio destaque.
+      // Com um destaque escolhido, o acento dos gráficos passa a ser esse destaque.
       if (k === "acentoGrafico") {
-        expect(tema.acentoGrafico).toBe(tema.destaque);
+        const escolhido = coresEscolhidas(c.bruto, c.modo).blu;
+        expect(tema.acentoGrafico).toBe(escolhido ?? base.acentoGrafico);
         continue;
       }
       if (!CAMPOS.includes(k as keyof AcentosEsperados)) expect(tema[k]).toBe(base[k]);
@@ -349,12 +350,16 @@ describe("os 4 temas", () => {
     expect(result.current).toBe(TEMAS["noite-azul"].escuro);
   });
 
-  it("só o Anel laranja claro tem contorno no botão e acento próprio nos gráficos", () => {
+  it("só o Anel laranja claro tem contorno no botão; só ele e o Terracota claro, acento próprio nos gráficos", () => {
+    const acentoProprio: Record<string, string> = {
+      "anel-laranja claro": "#de6f0a",
+      "terracota claro": "#e16d38",
+    };
     for (const [nome, par] of Object.entries(TEMAS)) {
       for (const [modo, t] of Object.entries(par)) {
-        const especial = nome === "anel-laranja" && modo === "claro";
-        expect(t.contornoBotao).toBe(especial ? "#b4570a" : "transparent");
-        expect(t.acentoGrafico).toBe(especial ? "#de6f0a" : t.destaque);
+        const chave = `${nome} ${modo}`;
+        expect(t.contornoBotao).toBe(chave === "anel-laranja claro" ? "#b4570a" : "transparent");
+        expect(t.acentoGrafico).toBe(acentoProprio[chave] ?? t.destaque);
       }
     }
   });

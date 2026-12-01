@@ -343,7 +343,7 @@ describe("Metas (nativa): os textos desenhados são os da conta fixa", () => {
       expect(screen.getByTestId("saldo-meta")).toHaveTextContent(c.saldo);
       expect(screen.getAllByTestId("barra-progresso")[0]).toHaveStyle({
         width: `${caso.numeros.pct}%`,
-        backgroundColor: caso.numeros.atingiu ? claro.verde : claro.destaque,
+        backgroundColor: caso.numeros.atingiu ? claro.verde : claro.acentoGrafico,
       });
 
       // Os fundos.
@@ -359,7 +359,7 @@ describe("Metas (nativa): os textos desenhados são os da conta fixa", () => {
         expect(dentro.queryByText(esperado.pct)).toBeNull();
         expect(dentro.getByTestId("barra-progresso")).toHaveStyle({
           width: `${esperado.pctNumero}%`,
-          backgroundColor: claro.destaque,
+          backgroundColor: claro.acentoGrafico,
         });
         if (esperado.emFalta) expect(dentro.getByText(esperado.emFalta)).toBeTruthy();
         else expect(dentro.queryByText(/^Em falta/)).toBeNull();
