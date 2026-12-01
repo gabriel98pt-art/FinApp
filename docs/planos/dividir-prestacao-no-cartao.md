@@ -67,5 +67,5 @@ Um só update, que só acrescenta os 2 campos às 2 fatias que já existem («im
 
 ## Perguntas ao Gabriel
 
-1. Mexer em `src/utils` e `src/services` (web congelada) para os gastos contarem uma vez só, também na web?
+1. ~~Mexer em `src/utils` e `src/services`?~~ Decidido a 01/12/2026: o Gabriel quer a web parada e só aceita mexer se for necessário e o advisor concordar. O advisor disse que é **necessário**, mas só nas contas partilhadas: `chavesDivididas` mais um filtro de uma linha em 9 funções, e parâmetros opcionais em `resumoMensal`, `pagarMesParcela` e `excluirParcela`. Dividir e desfazer ficam em `movel/registo/`. Nada em `src/pages`, `src/layout` nem `ios/`. Os testes atuais passam sem lhes tocar, e um teste novo prova que, sem os campos novos, o resultado é igual ao de antes.
 2. As fatias ficam na categoria da compra (Saúde, Eletrônicos) ou em «Parcelas»?
