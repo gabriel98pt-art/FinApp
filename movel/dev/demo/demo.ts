@@ -173,6 +173,20 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
       categoria: "Lazer",
       contaCartao: CARTAO,
     },
+    {
+      // O lançamento do 2.º mês pago do Telemóvel (demo-p1), pago com o cartão de crédito: é o que
+      // deixa o detalhe dele oferecer «Dividir no cartão».
+      id: "demo-d13",
+      descricao: "Telemóvel",
+      valor: 10000,
+      data: `${meses[1]}-18`,
+      categoria: "Compras",
+      contaCartao: CARTAO,
+      origem: "parc",
+      parcelaId: "demo-p1",
+      parcelaMes: meses[1],
+      nota: "2ª de 6",
+    },
   ];
 
   const pagoAte = (m: number) => Object.fromEntries(meses.slice(0, m).map((x) => [x, true]));
