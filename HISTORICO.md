@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 01/12/2026 (Definições arrumadas na app nova)
+
+- Primeiro passo da remodelação das Definições da app nova. As linhas ficaram em blocos com mais espaço entre eles, e o cartão da conta no topo reage ao toque como um botão.
+- A moeda da conta passou para o topo de Geral, junto do idioma, do modo discreto e das notificações. O idioma saiu de Aparência.
+- O Veículo é agora um interruptor nas Definições, com uma nota por baixo. A linha «Opções do veículo» só aparece com ele ligado.
+- A folha das opções do veículo ficou mais simples: três linhas para escolher a motorização (toca e fica guardado) e, por baixo, a cor do Veículo e o ícone das despesas. A altura da folha já não muda.
+- Em Aparência, a linha «Aparência» passou a chamar-se «Claro ou escuro». O bloco de desenvolvimento (só na versão de teste) passou a duas linhas normais.
+- Nada de dados mudou: só a arrumação e o desenho. Ainda por fazer: o ecrã «Minha conta», mudar o e-mail, tirar o início da semana e o resto do plano.
+
 ## 01/12/2026 (Cadastro do perfil)
 
 - Na app nova, a primeira entrada mostra um cadastro curto em 4 passos: a moeda, as categorias de despesa, as contas e o cartão de crédito, e as fontes de receita. Aparece uma só vez.

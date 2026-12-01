@@ -111,7 +111,7 @@ async function sairDoCampo(campo: ReturnType<typeof campoFecho>, texto: string) 
 }
 
 describe("a linha das Definições", () => {
-  it("fica entre as categorias e as fontes e diz quantas estão ativas, no singular quando é uma", async () => {
+  it("fica a seguir às categorias e às fontes e diz quantas estão ativas, no singular quando é uma", async () => {
     await render(<EcraDefinicoes />);
     const nomes = screen
       .getAllByRole("button")
@@ -119,8 +119,8 @@ describe("a linha das Definições", () => {
       .filter((n) => n && /^(Categorias de despesa|Contas e cartões|Fontes de receita), /.test(n));
     expect(nomes).toEqual([
       expect.stringMatching(/^Categorias de despesa, /),
-      "Contas e cartões, 3 ativas",
       expect.stringMatching(/^Fontes de receita, /),
+      "Contas e cartões, 3 ativas",
     ]);
     await act(async () => {
       const c = contaMigrada();

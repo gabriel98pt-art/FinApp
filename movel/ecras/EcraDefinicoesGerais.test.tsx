@@ -135,7 +135,8 @@ const folha = (titulo: string) => within(screen.getByTestId(`folha:${titulo}`));
 const rotuloMoeda = (v: string) => MOEDAS.find((m) => m.valor === v)?.rotulo ?? v;
 const rotuloTipo = (v: string) => TIPOS_VEICULO.find((t) => t.valor === v)?.rotulo ?? v;
 const rotuloTema = { light: "Claro", dark: "Escuro", system: "Sistema" } as const;
-const veiculo = () => screen.getByRole("button", { name: /^Veículo, / });
+const opcoesVeiculo = () => screen.getByRole("button", { name: /^Opções do veículo, / });
+const TITULO_FOLHA_VEICULO = "Opções do veículo";
 
 /** A função `aoAlternar` que o ecrã deu ao interruptor NESTE instante; guardá-la e chamá-la depois
  *  de a store mudar é o toque de um redesenho atrasado (a função do ecrã de antes da mudança). */
@@ -158,14 +159,13 @@ async function fazer(c: CasoDefinicoes) {
       await fireEvent.press(screen.getByRole("switch", { name: "Modo discreto" }));
       return;
     case "moduloVeiculo":
-      await fireEvent.press(veiculo());
-      await fireEvent.press(folha("Veículo").getByRole("switch", { name: "Módulo Veículo" }));
+      // O interruptor está nas Definições, sem folha.
+      await fireEvent.press(screen.getByRole("switch", { name: "Veículo" }));
       return;
     case "tipoVeiculo":
-      await fireEvent.press(veiculo());
-      await fireEvent.press(folha("Veículo").getByRole("button", { name: /^Tipo de veículo, / }));
+      await fireEvent.press(opcoesVeiculo());
       await fireEvent.press(
-        folha("Tipo de veículo").getByRole("button", { name: rotuloTipo(op.valor) }),
+        folha(TITULO_FOLHA_VEICULO).getByRole("radio", { name: rotuloTipo(op.valor) }),
       );
       return;
     case "moeda":
@@ -183,8 +183,10 @@ async function fazer(c: CasoDefinicoes) {
       );
       return;
     case "tema":
-      await fireEvent.press(screen.getByRole("button", { name: /^Aparência, / }));
-      await fireEvent.press(folha("Aparência").getByRole("button", { name: rotuloTema[op.valor] }));
+      await fireEvent.press(screen.getByRole("button", { name: /^Claro ou escuro, / }));
+      await fireEvent.press(
+        folha("Claro ou escuro").getByRole("button", { name: rotuloTema[op.valor] }),
+      );
       return;
   }
 }
@@ -232,17 +234,18 @@ describe("EcraDefinicoes: a escrita dá os pacotes e os avisos da web, byte a by
 });
 
 describe("o ecrã", () => {
-  it("tem as secções Geral, Aparência, Registo e Dados, sem linhas «Em breve»", async () => {
+  it("tem as secções Geral, Registo, Veículo, Aparência e Dados, sem linhas «Em breve»", async () => {
     carregar();
     await render(<EcraDefinicoes />);
-    for (const t of ["Geral", "Aparência", "Registo", "Dados"]) {
+    for (const t of ["Geral", "Registo", "Veículo", "Aparência", "Dados"]) {
       expect(screen.getByRole("header", { name: t })).toBeTruthy();
     }
     expect(screen.queryByText(/Em breve/i)).toBeNull();
     expect(screen.queryByRole("switch", { name: "Módulo TVDE" })).toBeNull();
     expect(screen.getByRole("switch", { name: "Modo discreto" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Veículo, Elétrico" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Aparência, Escuro" })).toBeTruthy();
+    expect(screen.getByRole("switch", { name: "Veículo" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Opções do veículo, Elétrico" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Claro ou escuro, Escuro" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Moeda da conta, Euro (€)" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Início da semana, Segunda-feira" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Caixa de saída, Tudo enviado" })).toBeTruthy();
@@ -253,7 +256,7 @@ describe("o ecrã", () => {
     carregar();
     useThemeStore.setState({ theme: "dark" });
     await render(<EcraDefinicoes />);
-    const seletor = screen.getByRole("button", { name: "Aparência, Sistema" });
+    const seletor = screen.getByRole("button", { name: "Claro ou escuro, Sistema" });
     // Escolher não mudaria nada: fica desativado e diz porquê.
     expect(seletor).toBeDisabled();
     expect(seletor.props.accessibilityHint).toBe(
@@ -275,7 +278,7 @@ describe("o ecrã", () => {
     await render(<EcraDefinicoes />);
     expect(screen.getByRole("button", { name: "Início da semana, Domingo" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Moeda da conta, Dólar ($)" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Veículo, Híbrido" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Opções do veículo, Híbrido" })).toBeTruthy();
   });
 
   it("o interruptor grava o contrário do que a CONFIGURAÇÃO tem agora, não do que o ecrã mostrava", async () => {
@@ -311,11 +314,10 @@ describe("o ecrã", () => {
     },
   );
 
-  it("Módulo Veículo: um toque com o redesenho atrasado grava o contrário da STORE", async () => {
+  it("Veículo: um toque com o redesenho atrasado grava o contrário da STORE", async () => {
     carregar({ showVeiculo: true });
     await render(<EcraDefinicoes />);
-    await fireEvent.press(veiculo());
-    const aoTocarAntigo = aoAlternarDe("Módulo Veículo");
+    const aoTocarAntigo = aoAlternarDe("Veículo");
     await act(async () => {
       useCfgStore.setState({ cfg: { ...useCfgStore.getState().cfg, showVeiculo: false } });
     });
@@ -323,28 +325,49 @@ describe("o ecrã", () => {
     await waitFor(() => expect(mockPacotes).toEqual([{ "cfg/showVeiculo": true }]));
   });
 
-  it("a folha do Veículo mostra o tipo desligado com o módulo desligado (o tamanho não muda)", async () => {
+  it("as Opções do veículo só aparecem com o Veículo ligado", async () => {
     carregar({ showVeiculo: false });
     await render(<EcraDefinicoes />);
-    await fireEvent.press(veiculo());
-    const tipo = folha("Veículo").getByRole("button", { name: /^Tipo de veículo, / });
-    expect(tipo.props.accessibilityState).toMatchObject({ disabled: true });
-    expect(
-      folha("Veículo").getByRole("switch", { name: "Módulo Veículo" }).props.accessibilityState,
-    ).toMatchObject({ checked: false });
+    expect(screen.getByRole("switch", { name: "Veículo" }).props.accessibilityState).toMatchObject({
+      checked: false,
+    });
+    expect(screen.queryByRole("button", { name: /^Opções do veículo/ })).toBeNull();
+    await act(async () => {
+      useCfgStore.setState({ cfg: { ...useCfgStore.getState().cfg, showVeiculo: true } });
+    });
+    expect(screen.getByRole("button", { name: /^Opções do veículo, / })).toBeTruthy();
   });
 
-  it("a folha do Veículo rola com letra muito grande (senão o tipo ficava fora de alcance)", async () => {
+  it("a folha das opções mostra a motorização com visto e fica desligada se o módulo desligar", async () => {
+    carregar({ showVeiculo: true, tipoVeiculo: "combustao" });
+    await render(<EcraDefinicoes />);
+    await fireEvent.press(opcoesVeiculo());
+    const f = folha(TITULO_FOLHA_VEICULO);
+    expect(f.getByRole("radio", { name: "Combustão" }).props.accessibilityState).toMatchObject({
+      checked: true,
+    });
+    expect(f.getByRole("radio", { name: "Elétrico" }).props.accessibilityState).toMatchObject({
+      checked: false,
+    });
+    await act(async () => {
+      useCfgStore.setState({ cfg: { ...useCfgStore.getState().cfg, showVeiculo: false } });
+    });
+    expect(
+      folha(TITULO_FOLHA_VEICULO).getByRole("radio", { name: "Elétrico" }).props.accessibilityState,
+    ).toMatchObject({ disabled: true });
+  });
+
+  it("a folha das opções rola com letra muito grande (senão a motorização ficava fora de alcance)", async () => {
     carregar();
     await render(<EcraDefinicoes />);
-    await fireEvent.press(veiculo());
-    expect(mockTamanhos["Veículo"]).toBe("conteudo");
+    await fireEvent.press(opcoesVeiculo());
+    expect(mockTamanhos[TITULO_FOLHA_VEICULO]).toBe("conteudo");
     await definirEscalaDeLetra(ESCALA_GRANDE);
-    expect(mockTamanhos["Veículo"]).toBe("grande");
+    expect(mockTamanhos[TITULO_FOLHA_VEICULO]).toBe("grande");
     await definirEscalaDeLetra(ESCALA_NORMAL);
   });
 
-  it("a linha Tema escolhe um dos 4 temas, só no aparelho, ao lado da Aparência", async () => {
+  it("a linha Tema escolhe um dos 4 temas, só no aparelho, ao lado do Claro ou escuro", async () => {
     carregar();
     useTemaEscolhidoStore.setState({ tema: "anel-laranja" });
     await render(<EcraDefinicoes />);
@@ -354,7 +377,7 @@ describe("o ecrã", () => {
     }
     await fireEvent.press(folha("Tema").getByRole("button", { name: "Noite azul" }));
     expect(useTemaEscolhidoStore.getState().tema).toBe("noite-azul");
-    expect(screen.getByRole("button", { name: /^Aparência, / })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Claro ou escuro, / })).toBeTruthy();
     expect(mockPacotes).toEqual([]);
     expect(mockSnapshot).not.toHaveBeenCalled();
   });
@@ -370,8 +393,8 @@ describe("o ecrã", () => {
   it("o tema é só do aparelho: não grava nada na conta", async () => {
     carregar();
     await render(<EcraDefinicoes />);
-    await fireEvent.press(screen.getByRole("button", { name: /^Aparência, / }));
-    await fireEvent.press(folha("Aparência").getByRole("button", { name: "Claro" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Claro ou escuro, / }));
+    await fireEvent.press(folha("Claro ou escuro").getByRole("button", { name: "Claro" }));
     expect(useThemeStore.getState().theme).toBe("light");
     expect(mockPacotes).toEqual([]);
     expect(mockSnapshot).not.toHaveBeenCalled();

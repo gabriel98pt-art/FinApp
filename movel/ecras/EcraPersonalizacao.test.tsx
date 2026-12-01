@@ -125,7 +125,7 @@ beforeEach(() => {
 });
 
 const folha = (titulo: string) => within(screen.getByTestId(`folha:${titulo}`));
-const veiculo = () => screen.getByRole("button", { name: /^Veículo, / });
+const veiculo = () => screen.getByRole("button", { name: /^Opções do veículo, / });
 const textoDaPilula = (pagina: string, chave: string) =>
   KPIS_POR_PAGINA.find((p) => p.id === pagina)?.textos?.[chave] ?? chave;
 const tituloDaPagina = (pagina: string) => KPIS_POR_PAGINA.find((p) => p.id === pagina)?.titulo;
@@ -149,7 +149,9 @@ async function fazer(c: CasoPersonalizacao) {
   switch (op.tipo) {
     case "corVeiculo":
       await fireEvent.press(veiculo());
-      await fireEvent.press(folha("Veículo").getByRole("button", { name: /^Cor do Veículo, / }));
+      await fireEvent.press(
+        folha("Opções do veículo").getByRole("button", { name: /^Cor do Veículo, / }),
+      );
       await fireEvent.press(
         folha("Cor do Veículo").getByRole("button", {
           name: op.valor ? `Cor ${nomeDaCor(op.valor)}` : "Cor automática",
@@ -172,7 +174,7 @@ async function fazer(c: CasoPersonalizacao) {
     case "iconeVeiculo":
       await fireEvent.press(veiculo());
       await fireEvent.press(
-        folha("Veículo").getByRole("button", { name: /^Ícone das despesas, / }),
+        folha("Opções do veículo").getByRole("button", { name: /^Ícone das despesas, / }),
       );
       await fireEvent.press(
         folha("Ícone das despesas do veículo").getByRole("button", {
@@ -237,7 +239,7 @@ describe("o ecrã", () => {
     // Personalização e Notificações eram secções de uma linha: juntaram-se a Aparência e Geral.
     expect(titulos).not.toContain("Personalização");
     expect(titulos).not.toContain("Notificações");
-    const ordem = ["Geral", "Aparência", "Registo", "Dados"];
+    const ordem = ["Geral", "Registo", "Veículo", "Aparência", "Dados"];
     expect(titulos.filter((t) => ordem.includes(t))).toEqual(ordem);
     expect(screen.getByRole("button", { name: "Cor do botão flutuante" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Número em destaque" })).toBeTruthy();
@@ -296,7 +298,9 @@ describe("o ecrã", () => {
     carregar();
     await render(<EcraDefinicoes />);
     await fireEvent.press(veiculo());
-    await fireEvent.press(folha("Veículo").getByRole("button", { name: /^Cor do Veículo, / }));
+    await fireEvent.press(
+      folha("Opções do veículo").getByRole("button", { name: /^Cor do Veículo, / }),
+    );
     const f = folha("Cor do Veículo");
     // #f97316 é a cor automática de Alimentação.
     const emUso = f.getByRole("button", { name: "Cor laranja, já usada por outra categoria" });
@@ -310,7 +314,9 @@ describe("o ecrã", () => {
     carregar({ categoriaIcone: { Veículo: "car" } });
     await render(<EcraDefinicoes />);
     await fireEvent.press(veiculo());
-    await fireEvent.press(folha("Veículo").getByRole("button", { name: /^Ícone das despesas, / }));
+    await fireEvent.press(
+      folha("Opções do veículo").getByRole("button", { name: /^Ícone das despesas, / }),
+    );
     const f = folha("Ícone das despesas do veículo");
     expect(f.getByRole("button", { name: "Sem ícone" })).toBeTruthy();
     expect(f.getByRole("button", { name: "carro" }).props.accessibilityState).toMatchObject({
@@ -326,28 +332,34 @@ describe("o ecrã", () => {
     carregar();
     const { unmount } = await render(<EcraDefinicoes />);
     await fireEvent.press(veiculo());
-    expect(folha("Veículo").getByRole("button", { name: "Cor do Veículo, Padrão" })).toBeTruthy();
     expect(
-      folha("Veículo").getByRole("button", { name: "Ícone das despesas, Padrão" }),
+      folha("Opções do veículo").getByRole("button", { name: "Cor do Veículo, Padrão" }),
+    ).toBeTruthy();
+    expect(
+      folha("Opções do veículo").getByRole("button", { name: "Ícone das despesas, Padrão" }),
     ).toBeTruthy();
     await unmount();
     carregar({ categoriaCor: { Veículo: "#ef4444" }, categoriaIcone: { Veículo: "car" } });
     await render(<EcraDefinicoes />);
     await fireEvent.press(veiculo());
     expect(
-      folha("Veículo").getByRole("button", { name: "Cor do Veículo, Personalizada" }),
+      folha("Opções do veículo").getByRole("button", { name: "Cor do Veículo, Personalizada" }),
     ).toBeTruthy();
     expect(
-      folha("Veículo").getByRole("button", { name: "Ícone das despesas, Escolhido" }),
+      folha("Opções do veículo").getByRole("button", { name: "Ícone das despesas, Escolhido" }),
     ).toBeTruthy();
   });
 
   it("com o módulo Veículo desligado a cor e o ícone ficam à vista e desligados", async () => {
-    carregar({}, { showVeiculo: false });
+    carregar();
     await render(<EcraDefinicoes />);
     await fireEvent.press(veiculo());
+    // Outro aparelho desliga o módulo com a folha aberta.
+    await act(async () => {
+      useCfgStore.setState({ cfg: { ...useCfgStore.getState().cfg, showVeiculo: false } });
+    });
     for (const nome of [/^Cor do Veículo, /, /^Ícone das despesas, /]) {
-      const linha = folha("Veículo").getByRole("button", { name: nome });
+      const linha = folha("Opções do veículo").getByRole("button", { name: nome });
       expect(linha.props.accessibilityState).toMatchObject({ disabled: true });
       await fireEvent.press(linha);
     }
@@ -362,7 +374,7 @@ describe("o ecrã", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Notificações" }));
     expect(mockTamanhos["Notificações"]).toBe("conteudo");
     await definirEscalaDeLetra(ESCALA_GRANDE);
-    expect(mockTamanhos["Veículo"]).toBe("grande");
+    expect(mockTamanhos["Opções do veículo"]).toBe("grande");
     expect(mockTamanhos["Notificações"]).toBe("grande");
     await definirEscalaDeLetra(ESCALA_NORMAL);
   });

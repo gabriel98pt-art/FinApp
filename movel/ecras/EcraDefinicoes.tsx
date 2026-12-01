@@ -1,10 +1,9 @@
 // Definições. P3: a porta da Caixa de saída (a quarentena tem de se ver FORA do modo de
-// desenvolvimento) e, na variante development, as ferramentas de prova. P9a: Geral (Modo discreto,
-// Veículo; o Módulo TVDE saiu a 28/11/2026), Aparência (Tema e Aparência) e Registo (Moeda da conta, Início
-// da semana). P9b: a Cor do botão flutuante e o Número em destaque (Aparência) e as Notificações
-// (Geral; eram secções de uma linha, juntadas a 28/11/2026). P9c: as Cores do aplicativo (Aparência, antes da cor do botão). P9e: as Categorias de
-// despesa e as Fontes de receita (Registo). P9f: Contas e cartões (Registo, entre as categorias e as
-// fontes, como na web). P9h: Backup (Dados, antes da Caixa de saída). O resto (conta) chega na P9i.
+// desenvolvimento) e, na variante development, as ferramentas de prova. P9a a P9h: Geral, Registo,
+// Veículo, Aparência (Tema, Claro ou escuro, Cores, Cor do botão, Número em destaque) e Dados.
+// Remodelação de 01/12/2026 (lote A1, ver `docs/planos/remodelacao-definicoes-temas-copiloto.md`):
+// a moeda sobe para a 1.ª linha de Geral, o Veículo é um interruptor aqui (as opções só aparecem
+// ligado) e o ritmo é o comum (`espaco.secao` entre blocos). A conta chega ao seu ecrã no lote A2.
 import { useState } from "react";
 import { Platform, View } from "react-native";
 import Constants from "expo-constants";
@@ -19,7 +18,6 @@ import { DIAS_SEMANA_NOMES, MOEDAS, OPCOES_TEMA } from "@partilhado/utils/dados/
 import { OPCOES_IDIOMA, useIdioma, type PreferenciaIdioma } from "../idioma/idioma";
 import Avatar from "../componentes/Avatar";
 import { estiloVidro } from "../componentes/base";
-import Botao from "../componentes/Botao";
 import Toque from "../componentes/Toque";
 import { abrirApagarConta, abrirMinhaConta } from "../componentes/BotaoPerfil";
 import LinhaDefinicao from "../componentes/LinhaDefinicao";
@@ -27,7 +25,12 @@ import LinhaInterruptor from "../componentes/LinhaInterruptor";
 import Pagina from "../componentes/Pagina";
 import Seletor from "../componentes/Seletor";
 import { irPara } from "../navegacao/irPara";
-import { alternarModoDiscreto, mudarInicioSemana, mudarMoeda } from "../registo/registarDefinicoes";
+import {
+  alternarModoDiscreto,
+  alternarModuloVeiculo,
+  mudarInicioSemana,
+  mudarMoeda,
+} from "../registo/registarDefinicoes";
 import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
 import { espaco, icones, letra, peso, useTema } from "../tema";
 import { OPCOES_TEMA_CORES, useTemaEscolhidoStore, type NomeTema } from "../temaEscolhido";
@@ -96,196 +99,211 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
   // Um pedido de cada vez por controlo.
   const discreto = useAlteracao();
   const moeda = useAlteracao();
+  const veiculo = useAlteracao();
   const semana = useAlteracao();
   const emDesenvolvimento = Constants.expoConfig?.extra?.variante === "development";
   const versao = versaoDaApp(Constants.expoConfig, Platform.OS);
   return (
     <Pagina titulo="Definições" style={{ paddingBottom: recuo }}>
-      {/* O cartão da conta (como o topo da Meu TVDE): abre a folha «Minha conta». Um só elemento
+      {/* Ritmo comum: `espaco.secao` entre blocos (o gap da Pagina é o de uma lista, mais curto). */}
+      <View style={{ gap: espaco.secao }}>
+        {/* O cartão da conta (como o topo da Meu TVDE): abre a folha «Minha conta». Um só elemento
           acessível; cresce em altura com a letra grande (o avatar não). */}
-      <Toque
-        resposta="fundo"
-        accessibilityRole="button"
-        accessibilityLabel={[cfg.nome ? `Minha conta, ${cfg.nome}` : "Minha conta", email]
-          .filter(Boolean)
-          .join(", ")}
-        onPress={abrirMinhaConta}
-        style={[
-          estiloVidro(tema),
-          {
-            flexDirection: "row",
-            alignItems: "center",
-            gap: espaco.bloco,
-            padding: espaco.margem,
-          },
-        ]}
-      >
-        <Avatar foto={cfg.foto} nome={cfg.nome} email={email} tamanho={56} />
-        <View style={{ flex: 1, gap: espaco.fino }}>
-          <Texto
-            literal={!!cfg.nome}
-            numberOfLines={1}
-            style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.forte }}
-          >
-            {cfg.nome || "Minha conta"}
-          </Texto>
-          {email ? (
+        <Toque
+          resposta="encolher"
+          accessibilityRole="button"
+          accessibilityLabel={[cfg.nome ? `Minha conta, ${cfg.nome}` : "Minha conta", email]
+            .filter(Boolean)
+            .join(", ")}
+          onPress={abrirMinhaConta}
+          style={[
+            estiloVidro(tema),
+            {
+              flexDirection: "row",
+              alignItems: "center",
+              gap: espaco.bloco,
+              padding: espaco.margem,
+            },
+          ]}
+        >
+          <Avatar foto={cfg.foto} nome={cfg.nome} email={email} tamanho={56} />
+          <View style={{ flex: 1, gap: espaco.fino }}>
             <Texto
-              literal
+              literal={!!cfg.nome}
               numberOfLines={1}
-              style={{ color: tema.textoSuave, fontSize: letra.corpo }}
+              style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.forte }}
             >
-              {email}
+              {cfg.nome || "Minha conta"}
             </Texto>
-          ) : null}
-        </View>
-        <ChevronRight size={icones.pequeno} color={tema.textoSuave} />
-      </Toque>
+            {email ? (
+              <Texto
+                literal
+                numberOfLines={1}
+                style={{ color: tema.textoSuave, fontSize: letra.corpo }}
+              >
+                {email}
+              </Texto>
+            ) : null}
+          </View>
+          <ChevronRight size={icones.pequeno} color={tema.textoSuave} />
+        </Toque>
 
-      <SecaoDefinicoes titulo="Geral">
-        <LinhaInterruptor
-          titulo="Modo discreto"
-          ligado={cfg.modoDiscreto}
-          desativado={discreto.emCurso}
-          aoAlternar={() => void discreto.alterar((uid) => alternarModoDiscreto(uid))}
-        />
-        <LinhaDefinicao
+        <SecaoDefinicoes titulo="Geral">
+          <LinhaDefinicao
+            titulo="Moeda da conta"
+            controlo={
+              <Seletor
+                variante="inline"
+                rotulo="Moeda da conta"
+                valor={cfg.currency}
+                opcoes={MOEDAS.map((m) => m.valor)}
+                rotuloOpcao={(v) => MOEDAS.find((m) => m.valor === v)?.rotulo ?? v}
+                aoMudar={(v) => void moeda.alterar((uid) => mudarMoeda(uid, v))}
+                desativado={moeda.emCurso}
+              />
+            }
+          />
+          <LinhaDefinicao
+            titulo="Idioma"
+            controlo={
+              <Seletor
+                variante="inline"
+                rotulo="Idioma"
+                valor={idioma}
+                opcoes={OPCOES_IDIOMA.map((o) => o.valor)}
+                rotuloOpcao={(v) => OPCOES_IDIOMA.find((o) => o.valor === v)?.rotulo ?? v}
+                aoMudar={(v) => definirIdioma(v as PreferenciaIdioma)}
+              />
+            }
+          />
+          <LinhaInterruptor
+            titulo="Modo discreto"
+            ligado={cfg.modoDiscreto}
+            desativado={discreto.emCurso}
+            aoAlternar={() => void discreto.alterar((uid) => alternarModoDiscreto(uid))}
+          />
+          <LinhaDefinicao titulo="Notificações" aoTocar={() => setNotificacoesAberto(true)} />
+        </SecaoDefinicoes>
+
+        <SecaoDefinicoes titulo="Registo">
+          <LinhaDefinicao
+            titulo="Categorias de despesa"
+            valor={ativas(cfg.categoriasDespesa.length)}
+            aoTocar={() => setCategoriasAberto(true)}
+          />
+          <LinhaDefinicao
+            titulo="Fontes de receita"
+            valor={ativas(cfg.fontesReceita.length)}
+            aoTocar={() => setFontesAberto(true)}
+          />
+          <LinhaDefinicao
+            titulo="Contas e cartões"
+            valor={ativas(cfg.contasCartoes.length)}
+            aoTocar={() => setContasAberto(true)}
+          />
+          {/* Sai no lote das semanas. */}
+          <LinhaDefinicao
+            titulo="Início da semana"
+            controlo={
+              <Seletor
+                variante="inline"
+                rotulo="Início da semana"
+                valor={String(cfg.diaInicioSemana)}
+                opcoes={OPCOES_INICIO_SEMANA}
+                rotuloOpcao={(v) => DIAS_SEMANA_NOMES[Number(v)] ?? v}
+                aoMudar={(v) => void semana.alterar((uid) => mudarInicioSemana(uid, v))}
+                desativado={semana.emCurso}
+              />
+            }
+          />
+        </SecaoDefinicoes>
+
+        <SecaoDefinicoes
           titulo="Veículo"
-          valor={rotuloTipoVeiculo(cfg.tipoVeiculo)}
-          aoTocar={() => setVeiculoAberto(true)}
-        />
-        <LinhaDefinicao titulo="Notificações" aoTocar={() => setNotificacoesAberto(true)} />
-      </SecaoDefinicoes>
+          rodape="Desligado, o Veículo sai da navegação e do registo rápido. Nada é apagado."
+        >
+          <LinhaInterruptor
+            titulo="Veículo"
+            ligado={cfg.showVeiculo}
+            desativado={veiculo.emCurso}
+            aoAlternar={() => void veiculo.alterar((uid) => alternarModuloVeiculo(uid))}
+          />
+          {cfg.showVeiculo ? (
+            <LinhaDefinicao
+              titulo="Opções do veículo"
+              valor={rotuloTipoVeiculo(cfg.tipoVeiculo)}
+              aoTocar={() => setVeiculoAberto(true)}
+            />
+          ) : null}
+        </SecaoDefinicoes>
 
-      <SecaoDefinicoes titulo="Aparência">
-        <LinhaDefinicao
-          titulo="Tema"
-          controlo={
-            <Seletor
-              variante="inline"
-              rotulo="Tema"
-              valor={temaCores}
-              opcoes={OPCOES_TEMA_CORES.map((t) => t.valor)}
-              rotuloOpcao={(v) => OPCOES_TEMA_CORES.find((t) => t.valor === v)?.rotulo ?? v}
-              aoMudar={(v) => definirTemaCores(v as NomeTema)}
-            />
-          }
-        />
-        <LinhaDefinicao
-          titulo="Aparência"
-          controlo={
-            <Seletor
-              variante="inline"
-              rotulo="Aparência"
-              valor={temaEscolhido}
-              opcoes={OPCOES_TEMA.map((t) => t.valor)}
-              rotuloOpcao={(v) => OPCOES_TEMA.find((t) => t.valor === v)?.rotulo ?? v}
-              aoMudar={(v) => definirTema(v as Theme)}
-              // No demo a app segue sempre o aparelho: escolher aqui não mudaria nada.
-              desativado={demoLigado()}
-              dica={demoLigado() ? "No modo demonstração a aparência segue o aparelho" : undefined}
-            />
-          }
-        />
-        <LinhaDefinicao
-          titulo="Idioma"
-          controlo={
-            <Seletor
-              variante="inline"
-              rotulo="Idioma"
-              valor={idioma}
-              opcoes={OPCOES_IDIOMA.map((o) => o.valor)}
-              rotuloOpcao={(v) => OPCOES_IDIOMA.find((o) => o.valor === v)?.rotulo ?? v}
-              aoMudar={(v) => definirIdioma(v as PreferenciaIdioma)}
-            />
-          }
-        />
-        {temaCores === "terracota" && (
-          <LinhaDefinicao titulo="Cores do aplicativo" aoTocar={() => setCoresAberto(true)} />
+        <SecaoDefinicoes titulo="Aparência">
+          <LinhaDefinicao
+            titulo="Tema"
+            controlo={
+              <Seletor
+                variante="inline"
+                rotulo="Tema"
+                valor={temaCores}
+                opcoes={OPCOES_TEMA_CORES.map((t) => t.valor)}
+                rotuloOpcao={(v) => OPCOES_TEMA_CORES.find((t) => t.valor === v)?.rotulo ?? v}
+                aoMudar={(v) => definirTemaCores(v as NomeTema)}
+              />
+            }
+          />
+          <LinhaDefinicao
+            titulo="Claro ou escuro"
+            controlo={
+              <Seletor
+                variante="inline"
+                rotulo="Claro ou escuro"
+                valor={temaEscolhido}
+                opcoes={OPCOES_TEMA.map((t) => t.valor)}
+                rotuloOpcao={(v) => OPCOES_TEMA.find((t) => t.valor === v)?.rotulo ?? v}
+                aoMudar={(v) => definirTema(v as Theme)}
+                // No demo a app segue sempre o aparelho: escolher aqui não mudaria nada.
+                desativado={demoLigado()}
+                dica={
+                  demoLigado() ? "No modo demonstração a aparência segue o aparelho" : undefined
+                }
+              />
+            }
+          />
+          {temaCores === "terracota" && (
+            <LinhaDefinicao titulo="Cores do aplicativo" aoTocar={() => setCoresAberto(true)} />
+          )}
+          <LinhaDefinicao titulo="Cor do botão flutuante" aoTocar={() => setCorBotaoAberto(true)} />
+          <LinhaDefinicao titulo="Número em destaque" aoTocar={() => setDestaqueAberto(true)} />
+        </SecaoDefinicoes>
+
+        <SecaoDefinicoes titulo="Dados">
+          <LinhaDefinicao titulo="Backup" aoTocar={() => setBackupAberto(true)} />
+          <LinhaDefinicao
+            titulo="Caixa de saída"
+            descricao={resumoDaCaixa(pendentes, quarentena.length)}
+            aoTocar={() => irPara("caixa")}
+          />
+        </SecaoDefinicoes>
+
+        <SecaoDefinicoes titulo="Sobre">
+          <LinhaDefinicao
+            titulo="Ajuda e suporte"
+            descricao="Resposta em 2 dias úteis"
+            aoTocar={abrirSuporte}
+          />
+          <LinhaDefinicao titulo="Política de privacidade" aoTocar={abrirPrivacidade} />
+          {versao ? <LinhaDefinicao titulo="Versão" valor={versao} /> : null}
+          {/* Sai no lote A2: passa para o ecrã da conta. */}
+          <LinhaDefinicao titulo="Apagar a conta" aoTocar={abrirApagarConta} />
+        </SecaoDefinicoes>
+
+        {emDesenvolvimento && (
+          <SecaoDefinicoes titulo="Desenvolvimento">
+            <LinhaDefinicao titulo="Ecrã de prova" aoTocar={() => irPara("prova")} />
+            <LinhaDefinicao titulo="Vitrine dos componentes" aoTocar={() => irPara("vitrine")} />
+          </SecaoDefinicoes>
         )}
-        <LinhaDefinicao titulo="Cor do botão flutuante" aoTocar={() => setCorBotaoAberto(true)} />
-        <LinhaDefinicao titulo="Número em destaque" aoTocar={() => setDestaqueAberto(true)} />
-      </SecaoDefinicoes>
-
-      <SecaoDefinicoes titulo="Registo">
-        <LinhaDefinicao
-          titulo="Categorias de despesa"
-          valor={ativas(cfg.categoriasDespesa.length)}
-          aoTocar={() => setCategoriasAberto(true)}
-        />
-        <LinhaDefinicao
-          titulo="Contas e cartões"
-          valor={ativas(cfg.contasCartoes.length)}
-          aoTocar={() => setContasAberto(true)}
-        />
-        <LinhaDefinicao
-          titulo="Fontes de receita"
-          valor={ativas(cfg.fontesReceita.length)}
-          aoTocar={() => setFontesAberto(true)}
-        />
-        <LinhaDefinicao
-          titulo="Moeda da conta"
-          controlo={
-            <Seletor
-              variante="inline"
-              rotulo="Moeda da conta"
-              valor={cfg.currency}
-              opcoes={MOEDAS.map((m) => m.valor)}
-              rotuloOpcao={(v) => MOEDAS.find((m) => m.valor === v)?.rotulo ?? v}
-              aoMudar={(v) => void moeda.alterar((uid) => mudarMoeda(uid, v))}
-              desativado={moeda.emCurso}
-            />
-          }
-        />
-        <LinhaDefinicao
-          titulo="Início da semana"
-          controlo={
-            <Seletor
-              variante="inline"
-              rotulo="Início da semana"
-              valor={String(cfg.diaInicioSemana)}
-              opcoes={OPCOES_INICIO_SEMANA}
-              rotuloOpcao={(v) => DIAS_SEMANA_NOMES[Number(v)] ?? v}
-              aoMudar={(v) => void semana.alterar((uid) => mudarInicioSemana(uid, v))}
-              desativado={semana.emCurso}
-            />
-          }
-        />
-      </SecaoDefinicoes>
-
-      <SecaoDefinicoes titulo="Dados">
-        <LinhaDefinicao titulo="Backup" aoTocar={() => setBackupAberto(true)} />
-        <LinhaDefinicao
-          titulo="Caixa de saída"
-          descricao={resumoDaCaixa(pendentes, quarentena.length)}
-          aoTocar={() => irPara("caixa")}
-        />
-      </SecaoDefinicoes>
-
-      <SecaoDefinicoes titulo="Sobre">
-        <LinhaDefinicao titulo="Política de privacidade" aoTocar={abrirPrivacidade} />
-        <LinhaDefinicao
-          titulo="Ajuda e suporte"
-          descricao="Resposta em 2 dias úteis"
-          aoTocar={abrirSuporte}
-        />
-        {versao ? <LinhaDefinicao titulo="Versão" valor={versao} /> : null}
-        <LinhaDefinicao titulo="Apagar a conta" aoTocar={abrirApagarConta} />
-      </SecaoDefinicoes>
-
-      {emDesenvolvimento && (
-        <View style={{ gap: espaco.medio }}>
-          <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
-            Só na versão de desenvolvimento
-          </Texto>
-          <Botao variante="neutro" aoTocar={() => irPara("prova")}>
-            Ecrã de prova
-          </Botao>
-          <Botao variante="neutro" aoTocar={() => irPara("vitrine")}>
-            Vitrine dos componentes
-          </Botao>
-        </View>
-      )}
+      </View>
 
       <FolhaCategorias
         aberta={categoriasAberto}
