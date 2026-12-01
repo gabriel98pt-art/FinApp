@@ -9,6 +9,16 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 01/12/2026 (Dividir uma prestação no cartão)
+
+- A Apple aprovou a versão 1.0. Ainda não foi lançada: falta desligar a opção do Mac.
+- Na app nova (iPhone): ao pagar uma prestação, pode escolher-se com que cartão ou conta, só para aquele mês.
+- Na app nova: uma prestação paga com o cartão de crédito pode ser dividida em várias vezes (por exemplo, a Impress de setembro em 3 × 61,72 € no AB Gold). A folha mostra o total e os juros. A prestação original fica paga e sai dos gastos; contam só as prestações novas, para o mesmo dinheiro não contar duas vezes. A fatura do cartão já estava certa e não muda.
+- Dá para desfazer a divisão enquanto nenhuma das prestações novas estiver paga. Apagar avisa o que acontece às contas.
+- As contas de gastos, orçamento, gráficos, análise, metas e widget passam a saltar o mês dividido. Os ecrãs da web não mudaram (a web está parada).
+- Desenho do advisor e do agente Fable, juntos pelo advisor. Revisto pelo finapp-revisor em 3 rondas; os problemas encontrados ao desfazer e ao apagar foram corrigidos.
+- Plano em `docs/planos/dividir-prestacao-no-cartao.md`. Por fazer: ligar a Impress de setembro e o monitor de novembro ao formato novo (com o OK do Gabriel) e instalar no iPhone.
+
 ## 30/11/2026 (Versão 1.0 enviada para revisão da Apple)
 
 - Push com as 175 mudanças guardadas no Mac. As verificações do GitHub passaram e a política de privacidade e a página de suporte ficaram no ar com o nome Control Fin.
