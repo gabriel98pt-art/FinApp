@@ -4,6 +4,10 @@ import { claro, escuro } from "../tema";
 import { useThemeStore } from "@partilhado/stores/themeStore";
 import { fraseComDado, useIdiomaStore } from "../idioma/idioma";
 import Botao, { type VarianteBotao } from "./Botao";
+import { useTemaEscolhidoStore } from "../temaEscolhido";
+
+// Estes testes medem as cores do Terracota (`claro` e `escuro`); o tema de omissão é o Anel laranja.
+beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota" }));
 
 const movimento = jest.requireMock("react-native-reanimated").reduzir as { valor: boolean };
 
@@ -52,6 +56,27 @@ describe("Botao", () => {
     expect(altura("grande")).toBe(52);
     expect(altura("pequeno")).toBeGreaterThanOrEqual(44);
     expect(estilo("pequeno").minHeight).toBe(34);
+  });
+
+  it("no Anel laranja claro o primário leva o contorno de 1 pt; os outros estilos não", async () => {
+    useTemaEscolhidoStore.setState({ tema: "anel-laranja" });
+    useThemeStore.setState({ theme: "light" });
+    await render(
+      <>
+        <Botao variante="primario" testID="p">
+          Guardar
+        </Botao>
+        <Botao variante="neutro" testID="n">
+          Cancelar
+        </Botao>
+      </>,
+    );
+    expect(estilo("p")).toMatchObject({
+      backgroundColor: "#fa933c",
+      borderWidth: 1,
+      borderColor: "#b4570a",
+    });
+    expect(estilo("n").borderWidth).toBe(0);
   });
 
   it("selecionado chega ao leitor de ecrã", async () => {

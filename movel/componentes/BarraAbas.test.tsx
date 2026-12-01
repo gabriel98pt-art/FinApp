@@ -12,6 +12,10 @@ import { MSG_FOLHA_ABERTA, MSG_VEICULO_DESLIGADO } from "../navegacao/useAbrirRe
 import { alvo, claro } from "../tema";
 import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 import { ALTURA_BARRA, BarraAbas, folgaIndicador, margemInferiorBarra } from "./BarraAbas";
+import { useTemaEscolhidoStore } from "../temaEscolhido";
+
+// Estes testes medem as cores do Terracota (`claro` e `escuro`); o tema de omissão é o Anel laranja.
+beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota" }));
 
 // O sistema avisa que a folha saiu de vez; aqui captura-se a prop de cada folha pelo título.
 const fechadas: Record<string, (() => void) | undefined> = {};

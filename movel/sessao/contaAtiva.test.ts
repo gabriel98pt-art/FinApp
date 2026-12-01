@@ -38,12 +38,14 @@ describe("contaAtiva", () => {
 
   it("esquecer apaga também o rasto no disco mas mantém as preferências do aparelho", () => {
     storageDosEspelhos.setItem("finapp-tema", '{"state":{"theme":"light"},"version":0}');
+    storageDosEspelhos.setItem("finapp-tema-cores", '{"state":{"tema":"noite-azul"},"version":0}');
     prepararConta("A");
     useReceitasStore.setState({ itens: [receita], carregado: true });
     flushPersistencia();
     mmkvAuth.set("firebase:authUser", "token");
     esquecerConta();
     expect(storageDosEspelhos.getItem("finapp-tema")).toContain("light");
+    expect(storageDosEspelhos.getItem("finapp-tema-cores")).toContain("noite-azul");
     expect(contaGuardada()).toBeNull();
     expect(mmkvAuth.getString("firebase:authUser")).toBeUndefined();
   });

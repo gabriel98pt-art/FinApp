@@ -72,7 +72,7 @@ function Barra({ pct, verde = false }: { pct: number; verde?: boolean }) {
         style={{
           height: "100%",
           borderRadius: raio.capsula,
-          backgroundColor: verde ? tema.verde : tema.destaque,
+          backgroundColor: verde ? tema.verde : tema.acentoGrafico,
         }}
       />
     </View>

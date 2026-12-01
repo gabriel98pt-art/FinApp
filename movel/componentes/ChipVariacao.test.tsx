@@ -2,6 +2,10 @@ import { render, screen } from "@testing-library/react-native";
 import { escuro } from "../tema";
 import { comOpacidade } from "./base";
 import ChipVariacao from "./ChipVariacao";
+import { useTemaEscolhidoStore } from "../temaEscolhido";
+
+// Estes testes medem as cores do Terracota (`claro` e `escuro`); o tema de omissão é o Anel laranja.
+beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota" }));
 
 const estilo = (nome: string) => {
   const no = screen.getByLabelText(nome);

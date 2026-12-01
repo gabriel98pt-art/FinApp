@@ -17,7 +17,7 @@ Escrito a partir do código das fases P0, P1, P2, P2b, P3, P4a, P4b, P4c, P4d, P
 ## Variantes (`APP_VARIANT`)
 
 - **Nome mostrado (30/11/2026):** debaixo do ícone aparece «Control Fin» (dev: «Control Fin Dev»), pelo `ios.infoPlist.CFBundleDisplayName` e pelos `locales`. O `name` continua «FinApp»/«FinApp Dev» porque dá o nome ao projeto e aos esquemas do Xcode (`ios/FinApp.xcworkspace`, `FinApp`, `FinAppDev`): os comandos de compilação não mudam. Id, esquema dos links, slug, Firebase e EAS também ficam.
-- `development` (omissão): «FinApp Dev», `com.gabriel98pt.finapp.dev`, esquema `finapp-dev`, ícone com faixa âmbar (`assets/icon-dev.png`, gerado por `node scripts/gerar-icone-dev.mjs` a partir de `assets/icon.png`; ambos são o ícone antigo da Capacitor, o anel de 3 arcos com a folha; sem ícone adaptativo próprio). **Ecrã de arranque** (28/11/2026): plugin `expo-splash-screen` 58.0.15 no `app.config.ts`, igual nas duas variantes: `assets/splash-icon.png` (o desenho do ícone sem o fundo quadrado, 600 px, mostrado a 200 pt) sobre `FUNDO_ARRANQUE` (claro `#fbf3ea`, escuro `#15100c`; o teste garante que são o `fundo` de `claro` e `escuro` em `tema.ts`). Só aparece depois de um prebuild. Convive no iPhone com a Capacitor (`com.gabriel98pt.finapp`).
+- `development` (omissão): «FinApp Dev», `com.gabriel98pt.finapp.dev`, esquema `finapp-dev`, ícone com faixa âmbar (`assets/icon-dev.png`, gerado por `node scripts/gerar-icone-dev.mjs` a partir de `assets/icon.png`; ambos são o ícone antigo da Capacitor, o anel de 3 arcos com a folha; sem ícone adaptativo próprio). **Ecrã de arranque** (28/11/2026): plugin `expo-splash-screen` 58.0.15 no `app.config.ts`, igual nas duas variantes: `assets/splash-icon.png` (o desenho do ícone sem o fundo quadrado, 600 px, mostrado a 200 pt) sobre `FUNDO_ARRANQUE` (claro `#f5f7fa`, escuro `#0a1622` desde 01/12/2026; o teste garante que são o `fundo` do Anel laranja, o tema de omissão, em `tema.ts`; antes era o creme do Terracota). Só aparece depois de um prebuild. Convive no iPhone com a Capacitor (`com.gabriel98pt.finapp`).
 - `production`: «FinApp», `com.gabriel98pt.finapp`, esquema `finapp`. Só para a troca final (P15).
 - A equipa de assinatura vem de `APPLE_TEAM_ID` e nunca entra no repositório.
 
@@ -97,7 +97,7 @@ As capturas não vão para o git.
 - `app/`: rotas. `login`, `vitrine` e `prova` ficam na raiz; o resto vive em `app/(conta)/` e `app/(conta)/(abas)/` (ver «Estrutura e ecrãs de leitura»). Nunca pôr `*.test.*` aqui (o `expo export` falha). `app/+not-found.tsx` leva qualquer ligação desconhecida ao Início (antes, o ecrã de erro do expo-router, em inglês). `app/+native-intent.ts` é o ponto de entrada dos links profundos (ver «Link do registo e Atalhos (P4g)»); a lógica e os testes ficam em `navegacao/`.
 - `ecras/`: ecrãs definitivos (`EcraLogin`, `EcraInicio`, `EcraReceitas`, `EcraDespesas`, `EcraPlaneamento` com `SecaoCalendario`, `EcraDefinicoes`, `EcraCaixaDeSaida`, `EcraEmBreve`; as abas de Cartões `SecaoTransacoes` e `SecaoParcelas`). `prova/`: ecrã de prova das fases P0 a P2b (dados reais da conta, estado da sincronização, fatura de cada cartão, leitura de PDF, botões de teste da caixa de saída); desde a P3 só se abre na variante development, a partir das Definições, e o Metro não o põe na produção.
 - `sessao/`: ligação à conta (ver «Sessão e sincronização»). `registo/`: o que a folha do registo chama para gravar (`registarLancamento`). `conta/ligacoes.ts`: as páginas públicas (privacidade e suporte), abertas pelo login (criar conta) e por Definições › Sobre.
-- `importacao/` (ler o ficheiro escolhido na importação, P6a), `pdf/`, `armazenamento/` (adaptador MMKV do Auth e fila adiada), `substitutos/`, `tipos/`, `tema.ts` (tokens de `tokens.css` e `motion.css`, claro e escuro, `useTema()` com as cores da conta, `useModoTema()`, `temaComCores`).
+- `importacao/` (ler o ficheiro escolhido na importação, P6a), `pdf/`, `armazenamento/` (adaptador MMKV do Auth e fila adiada), `substitutos/`, `tipos/`, `tema.ts` (tokens de `tokens.css` e `motion.css`, os 4 temas em `TEMAS`, cada um claro e escuro, `useTema()` com as cores da conta só no Terracota, `useModoTema()`, `temaComCores`), `temaEscolhido.ts` (o tema escolhido, só no aparelho).
 - Dependências todas com versão fixa; para atualizar, `npx expo install <pacote>` e voltar a fixar.
 
 ## Componentes base (P1, `componentes/`)
@@ -871,6 +871,15 @@ Passagem de segurança e qualidade feita sem conta paga e sem gerar o projeto na
 ## Por fazer
 
 `confirmarStore` e outros ficheiros que ainda não foram usados pela nativa não foram verificados no Hermes. Os testes jest correm em Node (V8) e não provam o Hermes; só o ecrã no aparelho prova.
+
+## Os 4 temas (01/12/2026)
+
+- **Especificação:** [planos/temas-da-app.md](planos/temas-da-app.md) (valores, contrastes e decisões). Anel laranja (omissão), Terracota (o de antes, sem mudar um valor), Noite azul e Papel e tinta; cada um em claro e escuro.
+- **Onde se escolhe:** Definições › Aparência › Tema (os 4 nomes). A linha Sistema, Escuro, Claro chama-se agora Aparência. Combinam-se. Fica só no telemóvel (`temaEscolhido.ts`, MMKV, chave `finapp-tema-cores`, que sobrevive à saída da conta); nada vai para a conta. Um valor desconhecido no aparelho volta ao Anel laranja. No modo demo vale o tema escolhido (só a Aparência segue o aparelho).
+- **No código:** `TEMAS` em `tema.ts`; os objetos `claro` e `escuro` continuam a ser o Terracota. `temaBase(modo, nome)`; os ecrãs continuam com `useTema()`. Campos novos do tipo `Tema`: `contornoBotao` (1 pt por dentro no primário, só no Anel laranja claro, `#b4570a`; nos outros `transparent`) e `acentoGrafico` (anéis, barras e linhas dos gráficos: `AnelProgresso`, barra das metas, `BarrasSemana`, `GraficoLinhas`; só no Anel laranja claro difere do destaque, `#de6f0a`). O cartão de destaque (`degrade`) é um valor fixo de cada tema.
+- **Cores do aplicativo (`cfg.coresApp`):** só no Terracota. Nos outros temas ignoram-se e a linha esconde-se; as cores guardadas na conta ficam intactas.
+- **Ecrã de arranque:** um só, com as cores do Anel laranja (ver Variantes). Pede prebuild.
+- **Testes:** `temasContraste.test.ts` (os 4 temas nos 2 modos: letra 4,5:1, gráficos e contorno do botão 3:1, com os selos Pago, A pagar e Estourou sobre o cartão), `temaEscolhido.test.ts`, os blocos novos de `tema.test.tsx`, `Botao.test.tsx` e `EcraDefinicoesGerais.test.tsx`. Os testes de componentes que medem cores do Terracota fixam o Terracota num `beforeEach`.
 
 ## Idioma: Português (Portugal) e Português (Brasil) (fase 1)
 

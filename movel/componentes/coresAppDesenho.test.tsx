@@ -13,6 +13,10 @@ import { comOpacidade } from "./base";
 import { BarraAbas } from "./BarraAbas";
 import Botao from "./Botao";
 import KpiCard from "./KpiCard";
+import { useTemaEscolhidoStore } from "../temaEscolhido";
+
+// Estes testes medem as cores do Terracota (`claro` e `escuro`); o tema de omissão é o Anel laranja.
+beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota" }));
 
 jest.mock("./BottomSheet", () => {
   const { View, Text } = jest.requireActual("react-native");

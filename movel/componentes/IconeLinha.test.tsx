@@ -5,6 +5,10 @@ import { PALETA_CATEGORIA } from "@partilhado/utils/interface/coresCategoria";
 import { razaoContraste } from "@partilhado/utils/interface/categoriaVisual";
 import { claro, escuro } from "../tema";
 import IconeLinha, { coresDoIconeDaCategoria, corComContraste } from "./IconeLinha";
+import { useTemaEscolhidoStore } from "../temaEscolhido";
+
+// Estes testes medem as cores do Terracota (`claro` e `escuro`); o tema de omissão é o Anel laranja.
+beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota" }));
 
 describe("IconeLinha", () => {
   beforeEach(() => {

@@ -1,6 +1,6 @@
 // Definições. P3: a porta da Caixa de saída (a quarentena tem de se ver FORA do modo de
 // desenvolvimento) e, na variante development, as ferramentas de prova. P9a: Geral (Modo discreto,
-// Veículo; o Módulo TVDE saiu a 28/11/2026), Aparência (Tema) e Registo (Moeda da conta, Início
+// Veículo; o Módulo TVDE saiu a 28/11/2026), Aparência (Tema e Aparência) e Registo (Moeda da conta, Início
 // da semana). P9b: a Cor do botão flutuante e o Número em destaque (Aparência) e as Notificações
 // (Geral; eram secções de uma linha, juntadas a 28/11/2026). P9c: as Cores do aplicativo (Aparência, antes da cor do botão). P9e: as Categorias de
 // despesa e as Fontes de receita (Registo). P9f: Contas e cartões (Registo, entre as categorias e as
@@ -30,6 +30,7 @@ import { irPara } from "../navegacao/irPara";
 import { alternarModoDiscreto, mudarInicioSemana, mudarMoeda } from "../registo/registarDefinicoes";
 import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
 import { espaco, icones, letra, peso, useTema } from "../tema";
+import { OPCOES_TEMA_CORES, useTemaEscolhidoStore, type NomeTema } from "../temaEscolhido";
 import FolhaBackup from "./definicoes/FolhaBackup";
 import FolhaCorBotao from "./definicoes/FolhaCorBotao";
 import FolhaCategorias from "./definicoes/FolhaCategorias";
@@ -78,6 +79,9 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
   // No demo a app segue o aparelho (ver `useModoTema`): o seletor diz o mesmo, não o tema guardado.
   const temaEscolhido = demoLigado() ? "system" : temaGuardado;
   const definirTema = useThemeStore((s) => s.definirTema);
+  // O tema de cores também é só do aparelho. As cores do aplicativo só valem no Terracota.
+  const temaCores = useTemaEscolhidoStore((s) => s.tema);
+  const definirTemaCores = useTemaEscolhidoStore((s) => s.definirTema);
   // O idioma é só do aparelho (MMKV): nada vai para a conta.
   const { preferencia: idioma, definir: definirIdioma } = useIdioma();
   const [veiculoAberto, setVeiculoAberto] = useState(false);
@@ -160,13 +164,26 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
             <Seletor
               variante="inline"
               rotulo="Tema"
+              valor={temaCores}
+              opcoes={OPCOES_TEMA_CORES.map((t) => t.valor)}
+              rotuloOpcao={(v) => OPCOES_TEMA_CORES.find((t) => t.valor === v)?.rotulo ?? v}
+              aoMudar={(v) => definirTemaCores(v as NomeTema)}
+            />
+          }
+        />
+        <LinhaDefinicao
+          titulo="Aparência"
+          controlo={
+            <Seletor
+              variante="inline"
+              rotulo="Aparência"
               valor={temaEscolhido}
               opcoes={OPCOES_TEMA.map((t) => t.valor)}
               rotuloOpcao={(v) => OPCOES_TEMA.find((t) => t.valor === v)?.rotulo ?? v}
               aoMudar={(v) => definirTema(v as Theme)}
               // No demo a app segue sempre o aparelho: escolher aqui não mudaria nada.
               desativado={demoLigado()}
-              dica={demoLigado() ? "No modo demonstração o tema segue o aparelho" : undefined}
+              dica={demoLigado() ? "No modo demonstração a aparência segue o aparelho" : undefined}
             />
           }
         />
@@ -183,7 +200,9 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
             />
           }
         />
-        <LinhaDefinicao titulo="Cores do aplicativo" aoTocar={() => setCoresAberto(true)} />
+        {temaCores === "terracota" && (
+          <LinhaDefinicao titulo="Cores do aplicativo" aoTocar={() => setCoresAberto(true)} />
+        )}
         <LinhaDefinicao titulo="Cor do botão flutuante" aoTocar={() => setCorBotaoAberto(true)} />
         <LinhaDefinicao titulo="Número em destaque" aoTocar={() => setDestaqueAberto(true)} />
       </SecaoDefinicoes>

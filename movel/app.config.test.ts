@@ -1,7 +1,9 @@
 import { getResolvedLocalesAsync } from "@expo/config-plugins/build/utils/locales";
 import { getUpdatesEnabled } from "@expo/config-plugins/build/utils/Updates";
 import config, { criarConfig, FUNDO_ARRANQUE, lerVariante } from "./app.config";
-import { claro, escuro } from "./tema";
+import { TEMAS } from "./tema";
+
+const { claro, escuro } = TEMAS["anel-laranja"];
 
 describe("app.config", () => {
   it("desenvolvimento usa o id .dev e o nome Dev", () => {
@@ -125,7 +127,7 @@ describe("app.config", () => {
     });
   });
 
-  it("o ecrã de arranque usa o fundo do tema e, no claro, o ícone completo", () => {
+  it("o ecrã de arranque usa o fundo do tema de omissão (Anel laranja) e, no claro, o ícone completo", () => {
     expect(FUNDO_ARRANQUE).toEqual({ claro: claro.fundo, escuro: escuro.fundo });
     const plugin = criarConfig("production", undefined).plugins?.find(
       (p) => Array.isArray(p) && p[0] === "expo-splash-screen",

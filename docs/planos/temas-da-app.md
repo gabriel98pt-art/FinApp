@@ -1,16 +1,17 @@
 # Temas da app
 
-Especificação dos 4 temas da app nativa (`movel/`), decidida a 01/12/2026 pelo Gabriel e pelo advisor. É o ponto 1 de [remodelacao-depois-da-1.0.md](remodelacao-depois-da-1.0.md). Ainda não está no código: este ficheiro é o que o `finapp-dev` segue para o fazer.
+Especificação dos 4 temas da app nativa (`movel/`), decidida a 01/12/2026 pelo Gabriel e pelo advisor. É o ponto 1 de [remodelacao-depois-da-1.0.md](remodelacao-depois-da-1.0.md). Está no código desde 01/12/2026 (ver [movel.md](../movel.md), secção Os 4 temas).
 
 ## Decisões
 
 - **4 temas:** Terracota, Noite azul, Anel laranja e Papel e tinta. Cada um tem claro e escuro.
 - **Por omissão:** Anel laranja (o tema do ícone).
-- **Claro e escuro:** continua como hoje, em Definições › Aparência › Tema (Sistema, Escuro, Claro). O tema junta-se numa linha ao lado; as duas escolhas são independentes.
+- **Claro e escuro:** em Definições › Aparência, a linha que era Tema (Sistema, Escuro, Claro) passa a chamar-se Aparência. A linha nova chama-se Tema e mostra os 4 nomes; as duas escolhas são independentes.
 - **Onde se guarda:** no aparelho, num store da nativa (`src/` está congelado). Não se usa `cfg.theme`.
-- **Cores do aplicativo (`cfg.coresApp`):** só valem no Terracota. Nos outros três temas ignoram-se.
+- **Cores do aplicativo (`cfg.coresApp`):** só valem no Terracota. Nos outros três temas ignoram-se e a linha esconde-se; as cores guardadas na conta ficam intactas.
 - **Botão primário:** usa o acento no Noite azul e no Anel laranja. No Terracota e no Papel e tinta fica a tinta ou creme, como hoje.
 - **`contornoBotao`:** campo novo do tipo `Tema`, presente nos 4 temas. Só o Anel laranja claro tem cor; nos outros é `transparent`.
+- **`acentoGrafico`:** campo novo do tipo `Tema`, para anéis, barras e linhas dos gráficos. Só o Anel laranja claro difere do destaque (`#de6f0a`); nos outros é igual ao `destaque`.
 - **Vidro:** a barra de abas e o topo mantêm o vidro com desfoque em todos os temas (padrão comum com a TVDE Pro). Os cartões só são translúcidos no Terracota e no Noite azul; no Anel laranja e no Papel e tinta são sólidos.
 
 ## Cores do ícone
@@ -37,7 +38,7 @@ Os três temas novos partilham a mesma base fria: tinta `#0a1622`, papel `#f5f7f
 - Nos temas de cartões sólidos, `vidro` é uma cor opaca: o cartão continua a ser pintado por `estiloVidro`, sem código novo.
 - No Papel e tinta as três manchas são iguais ao fundo (fundo liso) e a sombra dos cartões tem opacidade 0.
 - O cartão de destaque (`degrade`) do Noite azul e do Anel laranja é o que a função `degradeDoAcento` já devolve para o acento do tema claro; usa-se o mesmo nos dois modos, como no Terracota.
-- Contrastes pela fórmula da WCAG 2.2, truncados a uma casa. As cores translúcidas foram primeiro compostas sobre o que têm por baixo. «Pior mancha» é o pior caso entre o fundo e as três manchas.
+- Contrastes pela fórmula da WCAG 2.2, truncados a uma casa. As cores translúcidas foram primeiro compostas sobre o que têm por baixo. «Pior mancha» é o pior caso entre o fundo e as três manchas. O teste (`movel/temasContraste.test.ts`) mede o cartão translúcido pousado no fundo liso: as manchas só têm a cor cheia nos cantos do ecrã. Sobre o centro de uma mancha, o Terracota claro (destaque no cartão, 2,8) e o Noite azul escuro (botão secundário, apagar e selo Estourou, entre 3,9 e 4,1) ficariam abaixo.
 - Botão secundário: letra `destaqueTexto` sobre o destaque a 14 %. Botão de apagar: letra `vermelho` sobre o vermelho a 12 %. Como em `movel/componentes/Botao.tsx`.
 
 ## Terracota (`terracota`)
@@ -225,33 +226,33 @@ O tema por omissão: o laranja do anel sobre o azul-marinho e o papel do ícone.
 
 **Contrastes de Anel laranja** (mínimo: 4,5 para letra, 3 para formas)
 
-| Par                                               | Mínimo | Claro         | Escuro |
-| ------------------------------------------------- | ------ | ------------- | ------ |
-| Texto principal no fundo (pior mancha)            | 4,5    | 15,7          | 14,2   |
-| Texto principal no cartão                         | 4,5    | 18,2          | 14,9   |
-| Texto secundário no fundo (pior mancha)           | 4,5    | 5,9           | 6,4    |
-| Texto secundário no cartão                        | 4,5    | 6,8           | 6,7    |
-| Texto secundário na superfície 2                  | 4,5    | 5,8           | 5,9    |
-| Letra do botão primário                           | 4,5    | 8,0           | 8,0    |
-| Botão primário (ou o seu contorno) contra o fundo | 3,0    | 4,5           | 7,1    |
-| Botão secundário: letra no seu fundo              | 4,5    | 5,6           | 5,6    |
-| Botão neutro: letra no seu fundo                  | 4,5    | 15,6          | 13,2   |
-| Botão de apagar: letra no seu fundo               | 4,5    | 4,8           | 5,1    |
-| Destaque como texto no fundo                      | 4,5    | 5,4           | 6,7    |
-| Destaque como texto no cartão                     | 4,5    | 6,3           | 7,1    |
-| Letra sobre o destaque                            | 4,5    | 8,0           | 8,0    |
-| Destaque (anel, barra) contra o cartão            | 3,0    | 2,2 **falha** | 7,1    |
-| Receita no cartão                                 | 4,5    | 5,7           | 9,2    |
-| Receita no seu fundo suave                        | 4,5    | 5,0           | 6,5    |
-| Despesa no cartão                                 | 4,5    | 5,8           | 6,0    |
-| Despesa no seu fundo suave                        | 4,5    | 4,8           | 4,7    |
-| Aviso no cartão                                   | 4,5    | 6,9           | 9,5    |
-| Aviso no seu fundo suave                          | 4,5    | 6,0           | 6,7    |
-| Roxo no cartão                                    | 4,5    | 6,5           | 6,1    |
-| Letra no cartão de destaque (ponto mais claro)    | 4,5    | 5,0           | 5,0    |
-| Ícone da aba ativa no círculo                     | 4,5    | 18,2          | 17,0   |
-| Círculo da aba ativa contra a barra               | 3,0    | 18,2          | 15,0   |
-| Ícone de aba inativa (texto secundário) na barra  | 4,5    | 6,8           | 6,7    |
+| Par                                               | Mínimo | Claro                 | Escuro |
+| ------------------------------------------------- | ------ | --------------------- | ------ |
+| Texto principal no fundo (pior mancha)            | 4,5    | 15,7                  | 14,2   |
+| Texto principal no cartão                         | 4,5    | 18,2                  | 14,9   |
+| Texto secundário no fundo (pior mancha)           | 4,5    | 5,9                   | 6,4    |
+| Texto secundário no cartão                        | 4,5    | 6,8                   | 6,7    |
+| Texto secundário na superfície 2                  | 4,5    | 5,8                   | 5,9    |
+| Letra do botão primário                           | 4,5    | 8,0                   | 8,0    |
+| Botão primário (ou o seu contorno) contra o fundo | 3,0    | 4,5                   | 7,1    |
+| Botão secundário: letra no seu fundo              | 4,5    | 5,6                   | 5,6    |
+| Botão neutro: letra no seu fundo                  | 4,5    | 15,6                  | 13,2   |
+| Botão de apagar: letra no seu fundo               | 4,5    | 4,8                   | 5,1    |
+| Destaque como texto no fundo                      | 4,5    | 5,4                   | 6,7    |
+| Destaque como texto no cartão                     | 4,5    | 6,3                   | 7,1    |
+| Letra sobre o destaque                            | 4,5    | 8,0                   | 8,0    |
+| Destaque (anel, barra) contra o cartão            | 3,0    | 3,2 (`acentoGrafico`) | 7,1    |
+| Receita no cartão                                 | 4,5    | 5,7                   | 9,2    |
+| Receita no seu fundo suave                        | 4,5    | 5,0                   | 6,5    |
+| Despesa no cartão                                 | 4,5    | 5,8                   | 6,0    |
+| Despesa no seu fundo suave                        | 4,5    | 4,8                   | 4,7    |
+| Aviso no cartão                                   | 4,5    | 6,9                   | 9,5    |
+| Aviso no seu fundo suave                          | 4,5    | 6,0                   | 6,7    |
+| Roxo no cartão                                    | 4,5    | 6,5                   | 6,1    |
+| Letra no cartão de destaque (ponto mais claro)    | 4,5    | 5,0                   | 5,0    |
+| Ícone da aba ativa no círculo                     | 4,5    | 18,2                  | 17,0   |
+| Círculo da aba ativa contra a barra               | 3,0    | 18,2                  | 15,0   |
+| Ícone de aba inativa (texto secundário) na barra  | 4,5    | 6,8                   | 6,7    |
 
 ## Papel e tinta (`papel-e-tinta`)
 
@@ -332,8 +333,7 @@ Só um par fica abaixo do mínimo:
 | ------------ | ----- | -------------------------------------- | ----- |
 | Anel laranja | claro | Destaque (anel, barra) contra o cartão | 2,26  |
 
-- É o laranja do ícone (`#fa933c`) usado em anéis e barras sobre cartão branco. Fica como exceção aceite: o anel e a barra vêm sempre com o número escrito ao lado, por isso a informação não depende só da cor.
-- Se o advisor não aceitar a exceção: o claro passa a `#de6f0a` em anéis e barras (3,2:1 no cartão branco) e o botão mantém `#fa933c`. Isso pede um campo novo; não está nas tabelas.
+- É o laranja do ícone (`#fa933c`) usado em anéis e barras sobre cartão branco. Decidido: no claro, anéis e barras usam `acentoGrafico` `#de6f0a` (3,2:1 no cartão branco) e o botão mantém `#fa933c`. Já não há exceção.
 - O botão primário do Anel laranja claro dá 2,1:1 contra o fundo. Resolve-se com `contornoBotao`: 1 pt, por dentro, `#b4570a`, que dá 4,5:1 contra o fundo e 4,8:1 contra o cartão branco. A letra do botão é `#0a1622`: 8,1:1.
 
 ## Ecrã de arranque
@@ -360,11 +360,11 @@ Guia para o `finapp-dev`; o desenho final é dele e do advisor.
 4. `movel/componentes/Botao.tsx`: o primário desenha `contornoBotao` com 1 pt.
 5. `movel/ecras/EcraDefinicoes.tsx`: linha nova em Aparência para escolher o tema, ao lado de Tema (Sistema, Escuro, Claro).
 6. `FUNDO_ARRANQUE` e o seu teste, como acima. Mudar o arranque pede uma compilação nova da app.
-7. Testes: um teste que percorra os 4 temas nos 2 modos e confirme os mínimos desta página, com a exceção escrita.
+7. Testes: um teste que percorra os 4 temas nos 2 modos e confirme os mínimos desta página (`movel/temasContraste.test.ts`).
 
-## Por decidir
+## Decidido depois
 
-- O nome da linha nova em Definições (o seletor de claro e escuro já se chama Tema).
-- O que acontece à linha Cores do aplicativo fora do Terracota: esconder ou mostrar desligada com uma explicação.
-- Se a exceção do laranja em anéis e barras no claro fica aceite.
-- Os selos (Pago, A pagar, alerta) usam hoje cores próprias em `src/styles/tokens.css`; não estão no tipo `Tema` e não foram desenhados aqui.
+- A linha nova em Definições chama-se Tema; a de claro e escuro passa a Aparência.
+- A linha Cores do aplicativo esconde-se fora do Terracota.
+- O laranja em anéis e barras no claro usa `acentoGrafico` (sem exceção).
+- Os selos (Pago, A pagar, Estourou) ficam fora do tipo `Tema`: na nativa já são `verde`, `amarelo` e `vermelho` sobre o seu fundo suave, e o teste de contraste mede-os no cartão de cada tema. Todos passam.

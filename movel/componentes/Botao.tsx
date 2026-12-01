@@ -105,6 +105,9 @@ export default function Botao(props: Props) {
           paddingHorizontal: soIcone ? 0 : PADDING[tamanho],
           borderRadius: soIcone ? altura / 2 : raio.capsula,
           backgroundColor: cores.fundo,
+          // O RN desenha a borda por dentro: o tamanho do botão não muda.
+          borderWidth: variante === "primario" ? 1 : 0,
+          borderColor: tema.contornoBotao,
           alignItems: "center",
           justifyContent: "center",
           opacity: desativado && !carregando ? 0.5 : carregando ? 0.8 : 1,

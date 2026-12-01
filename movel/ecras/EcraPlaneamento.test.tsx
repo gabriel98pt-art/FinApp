@@ -42,6 +42,10 @@ import { claro } from "../tema";
 import { carregarContaExemplo, fixarRelogio } from "./dadosDeTeste";
 import EcraPlaneamento from "./EcraPlaneamento";
 import ResumoAnual from "./planeamento/ResumoAnual";
+import { useTemaEscolhidoStore } from "../temaEscolhido";
+
+// Estes testes medem as cores do Terracota (`claro` e `escuro`); o tema de omissão é o Anel laranja.
+beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota" }));
 
 // Prova de que o ecrã só lê: nenhuma gravação passa pelo ponto de entrada da caixa de saída nem
 // pelas escritas diretas do Firebase.

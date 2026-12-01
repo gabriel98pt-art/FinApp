@@ -6,6 +6,10 @@ import { claro } from "../tema";
 import { definirEscalaDeLetra, ESCALA_GRANDE, ESCALA_NORMAL } from "./escalaDeLetraDeTeste";
 import Segmentado from "./Segmentado";
 import SeletorVisao, { SeletorSemana } from "./SeletorVisao";
+import { useTemaEscolhidoStore } from "../temaEscolhido";
+
+// Estes testes medem as cores do Terracota (`claro` e `escuro`); o tema de omissão é o Anel laranja.
+beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota" }));
 
 beforeEach(() => useThemeStore.setState({ theme: "light" }));
 

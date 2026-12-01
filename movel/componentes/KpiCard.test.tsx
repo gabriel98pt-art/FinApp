@@ -3,6 +3,10 @@ import { useThemeStore } from "@partilhado/stores/themeStore";
 import { claro, escuro } from "../tema";
 import { definirEscalaDeLetra, ESCALA_GRANDE, ESCALA_NORMAL } from "./escalaDeLetraDeTeste";
 import KpiCard, { corDoTom, VALOR_DISCRETO } from "./KpiCard";
+import { useTemaEscolhidoStore } from "../temaEscolhido";
+
+// Estes testes medem as cores do Terracota (`claro` e `escuro`); o tema de omissão é o Anel laranja.
+beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota" }));
 
 describe("corDoTom", () => {
   it("cada tom tem a sua cor, em claro e em escuro", () => {

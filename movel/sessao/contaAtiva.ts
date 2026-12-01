@@ -2,6 +2,7 @@
 // ficariam no aparelho se a sessão de A acabasse fora da app (token revogado, reinstalação
 // parcial) e B os veria até a sua própria sincronização chegar.
 import { CHAVE_IDIOMA } from "../idioma/idioma";
+import { CHAVE_TEMA_ESCOLHIDO } from "../temaEscolhido";
 import { mmkvAuth } from "../armazenamento/adaptadorMmkv";
 import { useFicheiroRecebidoStore } from "../navegacao/ficheiroRecebido";
 import { usePedidoRegistoStore } from "../navegacao/pedidoRegisto";
@@ -14,7 +15,7 @@ import { limparEspelhos } from "./espelhos";
 
 const CHAVE = "finapp-conta-uid";
 /** Preferências do aparelho que ficam no mesmo armazém e sobrevivem à saída da conta. */
-const DO_APARELHO = ["finapp-tema", "finapp-cartoes-vista", CHAVE_IDIOMA];
+const DO_APARELHO = ["finapp-tema", CHAVE_TEMA_ESCOLHIDO, "finapp-cartoes-vista", CHAVE_IDIOMA];
 
 /** Limpa as stores e esvazia o armazém MMKV (com `removeItem` as chaves só ficavam marcadas). */
 function limparTudoDaConta(): void {

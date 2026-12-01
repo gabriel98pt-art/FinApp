@@ -19,6 +19,8 @@ import {
   coresEscolhidas,
   escuro,
   estiloBarraDeEstado,
+  TEMAS,
+  temaBase,
   temaComCores,
   useModoTema,
   useTema,
@@ -26,7 +28,13 @@ import {
   type Tema,
 } from "./tema";
 
+import { TEMA_POR_OMISSAO, useTemaEscolhidoStore } from "./temaEscolhido";
+
 jest.mock("react-native/Libraries/Utilities/useColorScheme", () => ({ default: jest.fn() }));
+
+// Os casos abaixo são do Terracota (`claro` e `escuro`), o único tema com as cores da conta. O tema
+// de omissão e os outros três têm o seu bloco no fim.
+beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota" }));
 
 const mockEsquema = jest.mocked(useColorScheme);
 
@@ -105,6 +113,11 @@ describe("temaComCores: lê o `coresApp` da base de dados e dá o tema esperado,
     for (const k of Object.keys(base) as (keyof Tema)[]) {
       // O degradê e a sua sombra seguem o acento (V6): têm teste próprio mais abaixo.
       if (k === "degrade" || k === "sombraDestaque") continue;
+      // No Terracota, o acento dos gráficos é sempre o próprio destaque.
+      if (k === "acentoGrafico") {
+        expect(tema.acentoGrafico).toBe(tema.destaque);
+        continue;
+      }
       if (!CAMPOS.includes(k as keyof AcentosEsperados)) expect(tema[k]).toBe(base[k]);
     }
     // Todas as cores que sobram servem ao `comOpacidade` (`#rrggbb`).
@@ -282,5 +295,84 @@ describe("useTemaNoSistema", () => {
     expect(definir).toHaveBeenLastCalledWith("unspecified");
     demo.mockRestore();
     definir.mockRestore();
+  });
+});
+
+describe("os 4 temas", () => {
+  afterEach(async () => {
+    await act(async () => {
+      useThemeStore.setState({ theme: "system" });
+      useCfgStore.setState({ cfg: CONFIG_PADRAO });
+    });
+  });
+
+  it("sem escolha guardada a app abre no Anel laranja", async () => {
+    mockEsquema.mockReturnValue("dark");
+    useThemeStore.setState({ theme: "system" });
+    useTemaEscolhidoStore.setState({ tema: TEMA_POR_OMISSAO });
+    expect((await renderHook(() => useTema())).result.current).toBe(TEMAS["anel-laranja"].escuro);
+  });
+
+  it("o Terracota é o tema de sempre, com os mesmos objetos", () => {
+    expect(TEMAS.terracota).toEqual({ claro, escuro });
+    expect(temaBase("light", "terracota")).toBe(claro);
+    expect(temaBase("dark", "terracota")).toBe(escuro);
+  });
+
+  it("todos os temas, em claro e escuro, têm as mesmas chaves que o Terracota", () => {
+    for (const par of Object.values(TEMAS)) {
+      expect(Object.keys(par.claro).sort()).toEqual(Object.keys(claro).sort());
+      expect(Object.keys(par.escuro).sort()).toEqual(Object.keys(claro).sort());
+    }
+  });
+
+  it("fora do Terracota as cores da conta não mudam nada (e ficam guardadas)", async () => {
+    const coresApp = { light: { blu: "#f97316" }, dark: { blu: "#f97316" } };
+    useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, coresApp } as typeof CONFIG_PADRAO });
+    useThemeStore.setState({ theme: "light" });
+    for (const nome of ["anel-laranja", "noite-azul", "papel-e-tinta"] as const) {
+      useTemaEscolhidoStore.setState({ tema: nome });
+      const { result, unmount } = await renderHook(() => useTema());
+      expect(result.current).toBe(TEMAS[nome].claro);
+      await unmount();
+    }
+    useTemaEscolhidoStore.setState({ tema: "terracota" });
+    expect((await renderHook(() => useTema())).result.current.destaque).toBe("#f97316");
+    expect(useCfgStore.getState().cfg.coresApp).toEqual(coresApp);
+  });
+
+  it("trocar de tema muda as cores na hora", async () => {
+    useThemeStore.setState({ theme: "dark" });
+    const { result } = await renderHook(() => useTema());
+    expect(result.current).toBe(escuro);
+    await act(async () => useTemaEscolhidoStore.setState({ tema: "noite-azul" }));
+    expect(result.current).toBe(TEMAS["noite-azul"].escuro);
+  });
+
+  it("só o Anel laranja claro tem contorno no botão e acento próprio nos gráficos", () => {
+    for (const [nome, par] of Object.entries(TEMAS)) {
+      for (const [modo, t] of Object.entries(par)) {
+        const especial = nome === "anel-laranja" && modo === "claro";
+        expect(t.contornoBotao).toBe(especial ? "#b4570a" : "transparent");
+        expect(t.acentoGrafico).toBe(especial ? "#de6f0a" : t.destaque);
+      }
+    }
+  });
+
+  it("o botão primário usa o acento no Noite azul e no Anel laranja", () => {
+    for (const nome of ["noite-azul", "anel-laranja"] as const) {
+      expect(TEMAS[nome].claro.botao).toBe(TEMAS[nome].claro.destaque);
+      expect(TEMAS[nome].escuro.botao).toBe(TEMAS[nome].escuro.destaque);
+    }
+    expect(TEMAS["anel-laranja"].claro.sobreBotao).toBe("#0a1622");
+  });
+
+  it("o Papel e tinta não tem manchas nem sombra nos cartões, mas a barra mantém o vidro", () => {
+    for (const t of Object.values(TEMAS["papel-e-tinta"])) {
+      expect(new Set(t.fundoMesh)).toEqual(new Set([t.fundo]));
+      expect(t.sombraCartao.shadowOpacity).toBe(0);
+      expect(t.sombraBarra).toContain("0 1px 2px");
+      expect(t.vidroBrilho).toMatch(/^rgba\(/);
+    }
   });
 });

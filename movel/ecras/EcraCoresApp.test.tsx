@@ -28,6 +28,10 @@ import {
 import EcraDefinicoes from "./EcraDefinicoes";
 import { BOTAO_DE_COR } from "../componentes/nomesAcessiveisDeTeste";
 import { nomeDaCor } from "../componentes/nomesAcessiveis";
+import { useTemaEscolhidoStore } from "../temaEscolhido";
+
+// Estes testes medem as cores do Terracota (`claro` e `escuro`); o tema de omissão é o Anel laranja.
+beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota" }));
 
 const mockPacotes: Record<string, unknown>[] = [];
 const mockEscrita = { resposta: (): Promise<void> => Promise.resolve(), ligado: true };

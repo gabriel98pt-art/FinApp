@@ -45,7 +45,7 @@ export default function FolhaCoresApp({
   const [editando, setEditando] = useState<TokenCorApp | null>(null);
   const escolhidas = coresEscolhidas(coresApp, modo);
   // As cores aparecem como texto sobre os dois fundos de cartão: é contra eles que se mede.
-  const fundos = [temaBase(modo).superficie, temaBase(modo).superficie2];
+  const fundos = [temaBase(modo, "terracota").superficie, temaBase(modo, "terracota").superficie2];
 
   /** Fechar a folha fecha também a grelha de cores que ela abre. */
   function fechar() {

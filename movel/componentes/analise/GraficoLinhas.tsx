@@ -52,7 +52,7 @@ export default function GraficoLinhas({
 
   const series = [
     { cor: tema.verde, grad: `${id}r`, pontos: pR, linha: linhaR },
-    { cor: tema.destaque, grad: `${id}d`, pontos: pD, linha: linhaD },
+    { cor: tema.acentoGrafico, grad: `${id}d`, pontos: pD, linha: linhaD },
   ];
 
   return (
@@ -67,7 +67,7 @@ export default function GraficoLinhas({
       >
         {[
           ["Receitas", tema.verde],
-          ["Despesas", tema.destaque],
+          ["Despesas", tema.acentoGrafico],
         ].map(([nome, cor]) => (
           <View
             key={nome}

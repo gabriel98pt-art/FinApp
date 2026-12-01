@@ -2,6 +2,10 @@ import { render, screen } from "@testing-library/react-native";
 import { escuro } from "../tema";
 import { definirEscalaDeLetra, ESCALA_GRANDE, ESCALA_NORMAL } from "./escalaDeLetraDeTeste";
 import LinhaDetalhe from "./LinhaDetalhe";
+import { useTemaEscolhidoStore } from "../temaEscolhido";
+
+// Estes testes medem as cores do Terracota (`claro` e `escuro`); o tema de omissão é o Anel laranja.
+beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota" }));
 
 describe("LinhaDetalhe", () => {
   it("é uma só frase para o leitor de ecrã: rótulo e valor", async () => {

@@ -5,6 +5,10 @@ import { useThemeStore } from "@partilhado/stores/themeStore";
 import { claro } from "../tema";
 import CampoValorDestaque from "./CampoValorDestaque";
 import { ESCALA_MAXIMA_NUMERO } from "./useLetraGrande";
+import { useTemaEscolhidoStore } from "../temaEscolhido";
+
+// Estes testes medem as cores do Terracota (`claro` e `escuro`); o tema de omissão é o Anel laranja.
+beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota" }));
 
 function Controlado(props: { inicial?: Cents | null; rotulo?: string; tom?: "receita" }) {
   const [valor, setValor] = useState<Cents | null>(props.inicial ?? null);

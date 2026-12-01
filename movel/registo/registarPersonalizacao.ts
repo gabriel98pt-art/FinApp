@@ -138,7 +138,8 @@ export function escolherCorApp(
   avisar?: Avisar,
 ): Promise<ResultadoRegisto> {
   if (cfgAgora() === null) return semSincronizar();
-  const base = temaBase(modo === "dark" ? "dark" : "light");
+  // As cores da conta só valem no Terracota: é contra os fundos dele que se medem.
+  const base = temaBase(modo === "dark" ? "dark" : "light", "terracota");
   const r = montarCorApp(modo, token, cor, [base.superficie, base.superficie2]);
   if (!r.ok) return invalido(r.erro);
   // `montarCorApp` já provou que o tema e o token são dos permitidos.

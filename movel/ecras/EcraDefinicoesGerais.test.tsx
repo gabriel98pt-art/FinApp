@@ -35,6 +35,10 @@ import {
 } from "../componentes/escalaDeLetraDeTeste";
 import * as modoDemo from "../sessao/modoDemo";
 import EcraDefinicoes from "./EcraDefinicoes";
+import { useTemaEscolhidoStore } from "../temaEscolhido";
+
+// Estes testes medem as cores do Terracota (`claro` e `escuro`); o tema de omissão é o Anel laranja.
+beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota" }));
 
 const mockPacotes: Record<string, unknown>[] = [];
 const mockEscrita = { resposta: (): Promise<void> => Promise.resolve(), ligado: true };
@@ -179,8 +183,8 @@ async function fazer(c: CasoDefinicoes) {
       );
       return;
     case "tema":
-      await fireEvent.press(screen.getByRole("button", { name: /^Tema, / }));
-      await fireEvent.press(folha("Tema").getByRole("button", { name: rotuloTema[op.valor] }));
+      await fireEvent.press(screen.getByRole("button", { name: /^Aparência, / }));
+      await fireEvent.press(folha("Aparência").getByRole("button", { name: rotuloTema[op.valor] }));
       return;
   }
 }
@@ -238,7 +242,7 @@ describe("o ecrã", () => {
     expect(screen.queryByRole("switch", { name: "Módulo TVDE" })).toBeNull();
     expect(screen.getByRole("switch", { name: "Modo discreto" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Veículo, Elétrico" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Tema, Escuro" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Aparência, Escuro" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Moeda da conta, Euro (€)" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Início da semana, Segunda-feira" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Caixa de saída, Tudo enviado" })).toBeTruthy();
@@ -249,10 +253,12 @@ describe("o ecrã", () => {
     carregar();
     useThemeStore.setState({ theme: "dark" });
     await render(<EcraDefinicoes />);
-    const seletor = screen.getByRole("button", { name: "Tema, Sistema" });
+    const seletor = screen.getByRole("button", { name: "Aparência, Sistema" });
     // Escolher não mudaria nada: fica desativado e diz porquê.
     expect(seletor).toBeDisabled();
-    expect(seletor.props.accessibilityHint).toBe("No modo demonstração o tema segue o aparelho");
+    expect(seletor.props.accessibilityHint).toBe(
+      "No modo demonstração a aparência segue o aparelho",
+    );
     demo.mockRestore();
   });
 
@@ -338,11 +344,34 @@ describe("o ecrã", () => {
     await definirEscalaDeLetra(ESCALA_NORMAL);
   });
 
+  it("a linha Tema escolhe um dos 4 temas, só no aparelho, ao lado da Aparência", async () => {
+    carregar();
+    useTemaEscolhidoStore.setState({ tema: "anel-laranja" });
+    await render(<EcraDefinicoes />);
+    await fireEvent.press(screen.getByRole("button", { name: "Tema, Anel laranja" }));
+    for (const nome of ["Anel laranja", "Terracota", "Noite azul", "Papel e tinta"]) {
+      expect(folha("Tema").getByRole("button", { name: nome })).toBeTruthy();
+    }
+    await fireEvent.press(folha("Tema").getByRole("button", { name: "Noite azul" }));
+    expect(useTemaEscolhidoStore.getState().tema).toBe("noite-azul");
+    expect(screen.getByRole("button", { name: /^Aparência, / })).toBeTruthy();
+    expect(mockPacotes).toEqual([]);
+    expect(mockSnapshot).not.toHaveBeenCalled();
+  });
+
+  it("as Cores do aplicativo só aparecem no Terracota", async () => {
+    carregar();
+    await render(<EcraDefinicoes />);
+    expect(screen.getByRole("button", { name: "Cores do aplicativo" })).toBeTruthy();
+    await act(async () => useTemaEscolhidoStore.setState({ tema: "papel-e-tinta" }));
+    expect(screen.queryByRole("button", { name: "Cores do aplicativo" })).toBeNull();
+  });
+
   it("o tema é só do aparelho: não grava nada na conta", async () => {
     carregar();
     await render(<EcraDefinicoes />);
-    await fireEvent.press(screen.getByRole("button", { name: /^Tema, / }));
-    await fireEvent.press(folha("Tema").getByRole("button", { name: "Claro" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Aparência, / }));
+    await fireEvent.press(folha("Aparência").getByRole("button", { name: "Claro" }));
     expect(useThemeStore.getState().theme).toBe("light");
     expect(mockPacotes).toEqual([]);
     expect(mockSnapshot).not.toHaveBeenCalled();

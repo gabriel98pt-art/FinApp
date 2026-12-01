@@ -56,13 +56,13 @@ export default function BarrasSemana({
                 borderRadius: raio.pequeno,
                 backgroundColor:
                   b.estado === "atual"
-                    ? tema.destaque
+                    ? tema.acentoGrafico
                     : b.estado === "futura"
                       ? "transparent"
-                      : comOpacidade(tema.destaque, 0.22),
+                      : comOpacidade(tema.acentoGrafico, 0.22),
                 borderWidth: b.estado === "futura" ? 1.5 : 0,
                 borderStyle: "dashed",
-                borderColor: comOpacidade(tema.destaque, 0.45),
+                borderColor: comOpacidade(tema.acentoGrafico, 0.45),
               }}
             />
           </View>

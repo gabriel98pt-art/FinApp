@@ -48,7 +48,7 @@ export default function AnelProgresso({
           cy={20}
           r={RAIO}
           fill="none"
-          stroke={quitada ? tema.verde : tema.destaque}
+          stroke={quitada ? tema.verde : tema.acentoGrafico}
           strokeWidth={TRACO}
           strokeLinecap="round"
           // Começa em cima, como o da web.
