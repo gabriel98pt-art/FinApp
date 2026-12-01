@@ -1039,6 +1039,22 @@ export const CASOS_PARCELADA: CasoParcelada[] = [
     esperado: parcela({ numParcelas: 6, primeiroMes: "2026-11", diaVencimento: 20 }),
   }),
   parcelada({
+    nome: "na web, uma compra de 20 de novembro com o dia 5 escrito vence no dia 5",
+    data: "2026-11-20",
+    numParcelas: 6,
+    dia: "5",
+    esperado: parcela({ numParcelas: 6, primeiroMes: "2026-11", diaVencimento: 5 }),
+    soWeb: "a nativa não tem o campo: o dia é o da data",
+  }),
+  parcelada({
+    nome: "na web, uma compra de 28 de fevereiro de 2027 com o dia 29 escrito vence no dia 29",
+    data: "2027-02-28",
+    numParcelas: 3,
+    dia: "29",
+    esperado: parcela({ primeiroMes: "2027-02", diaVencimento: 29 }),
+    soWeb: "a nativa não tem o campo: o dia é o da data",
+  }),
+  parcelada({
     nome: "o 1.º pagamento a 26 de novembro vence no dia 26",
     data: "2026-11-26",
     dia: "26",
