@@ -11,6 +11,8 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ## 01/12/2026 (Dividir uma prestação no cartão)
 
+- Na app nova há agora 4 temas à escolha, em Definições › Tema: Anel laranja (as cores do ícone, e o tema de quem instala a app), Terracota (o de antes), Noite azul e Papel e tinta. A antiga linha Tema (Sistema, Escuro, Claro) passou a chamar-se Aparência. A escolha fica guardada no telemóvel. Desenhados pelo agente Fable e decididos com o advisor; o botão laranja tem um contorno fino (ideia do Gabriel) e um teste confere que tudo se lê bem nos 4 temas, em claro e em escuro.
+- O ecrã de arranque passou às cores do ícone.
 - A Apple aprovou a versão 1.0 e ela foi lançada na App Store, só para iPhone (Mac e Vision Pro desligados). Antes, o advisor, o agente Fable e o council recomendaram o mesmo: desligar o Mac agora e, para ganhar dinheiro, uma assinatura dentro da app que vale em todos os aparelhos.
 - Na app nova (iPhone): ao pagar uma prestação, pode escolher-se com que cartão ou conta, só para aquele mês.
 - Na app nova: uma prestação paga com o cartão de crédito pode ser dividida em várias vezes (por exemplo, a Impress de setembro em 3 × 61,72 € no AB Gold). A folha mostra o total e os juros. A prestação original fica paga e sai dos gastos; contam só as prestações novas, para o mesmo dinheiro não contar duas vezes. A fatura do cartão já estava certa e não muda.

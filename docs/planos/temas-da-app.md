@@ -1,5 +1,7 @@
 # Temas da app
 
+> **Fonte certa dos contrastes: o teste `movel/temasContraste.test.ts`.** Mede os 4 temas, em claro e em escuro, sobre o fundo liso e sobre o centro de cada mancha, e fica com o pior caso. Algumas linhas das tabelas abaixo têm números de antes dos ajustes de 01/12/2026 (ver «Ajustes depois da medição sobre as manchas»).
+
 Especificação dos 4 temas da app nativa (`movel/`), decidida a 01/12/2026 pelo Gabriel e pelo advisor. É o ponto 1 de [remodelacao-depois-da-1.0.md](remodelacao-depois-da-1.0.md). Está no código desde 01/12/2026 (ver [movel.md](../movel.md), secção Os 4 temas).
 
 ## Decisões
