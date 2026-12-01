@@ -9,6 +9,10 @@ Entrada mais recente no topo.
 
 ---
 
+## Botão de reembolso na despesa (01/12/2026)
+
+O Gabriel viu que o botão de reembolso continua na despesa e acha que não é o ideal. Pediu para deixar para depois. Quando se pegar nisto: perguntar o que ele prefere (tirar, esconder num menu, outro sítio) antes de mexer.
+
 ## A seguir: data de vencimento de uma parcela (01/12/2026)
 
 O Gabriel pediu para tratar, logo depois de «Dividir uma prestação no cartão», a questão da data de vencimento de uma parcela. Ainda não explicou o problema: perguntar-lhe o que está errado antes de mexer.
