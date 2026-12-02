@@ -8,7 +8,6 @@ import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore, useReceitasStore } from "@partilhado/stores/lancamentosStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
-import { useThemeStore } from "@partilhado/stores/themeStore";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useParcelasStore } from "@partilhado/stores/parcelasStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
@@ -27,6 +26,7 @@ import EcraReceitas from "../ecras/EcraReceitas";
 import EcraVeiculo from "../ecras/EcraVeiculo";
 import { adaptarPtBr } from "./adaptarPtBr";
 import { useIdiomaStore } from "./idioma";
+import { useTemaEscolhidoStore } from "../temaEscolhido";
 
 jest.mock("../navegacao/irPara", () => ({ irPara: jest.fn() }));
 jest.mock("../sessao/useCaixaDeSaida", () => ({
@@ -87,7 +87,7 @@ beforeAll(fixarRelogio);
 afterAll(() => jest.useRealTimers());
 beforeEach(() => {
   jest.clearAllMocks();
-  useThemeStore.setState({ theme: "light" });
+  useTemaEscolhidoStore.setState({ tema: "anel-claro" });
   useAuthStore.setState({ status: "autenticado", sessao: { uid: "A", email: null } });
   carregarContaExemplo();
   // A conta de exemplo tem uma parcela «Telemóvel»: é um dado, por isso troca-se por um nome neutro.

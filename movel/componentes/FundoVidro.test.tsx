@@ -2,9 +2,9 @@ import { act, render, screen } from "@testing-library/react-native";
 import { AccessibilityInfo, Platform, StyleSheet, View } from "react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
-import { useThemeStore } from "@partilhado/stores/themeStore";
 import { claro, escuro } from "../tema";
 import FundoVidro, { useVidroAtivo } from "./FundoVidro";
+import { useTemaEscolhidoStore } from "../temaEscolhido";
 
 let aoMudar: ((v: boolean) => void) | undefined;
 const remover = jest.fn();
@@ -23,7 +23,7 @@ function pedirTransparenciaReduzida(valor: boolean) {
 beforeEach(() => {
   aoMudar = undefined;
   remover.mockClear();
-  useThemeStore.setState({ theme: "light" });
+  useTemaEscolhidoStore.setState({ tema: "terracota" });
   pedirTransparenciaReduzida(false);
   Platform.OS = "ios";
 });
@@ -40,14 +40,14 @@ describe("FundoVidro", () => {
   });
 
   it("o desfoque segue o tema escolhido", async () => {
-    useThemeStore.setState({ theme: "dark" });
+    useTemaEscolhidoStore.setState({ tema: "terracota-escura" });
     await montar();
     expect(screen.getByTestId("fundo-desfocado")).toHaveProp("tint", "dark");
     expect(escuro).not.toBe(claro);
   });
 
   it("com cores do aplicativo o tema já não é `escuro`, mas o desfoque continua a seguir o modo", async () => {
-    useThemeStore.setState({ theme: "dark" });
+    useTemaEscolhidoStore.setState({ tema: "terracota-escura" });
     useCfgStore.setState({
       cfg: { ...CONFIG_PADRAO, coresApp: { dark: { blu: "#f97316" } } },
     });

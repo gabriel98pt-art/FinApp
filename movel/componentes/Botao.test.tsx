@@ -1,7 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { Text } from "react-native";
 import { claro, escuro } from "../tema";
-import { useThemeStore } from "@partilhado/stores/themeStore";
 import { fraseComDado, useIdiomaStore } from "../idioma/idioma";
 import Botao, { type VarianteBotao } from "./Botao";
 import { useTemaEscolhidoStore } from "../temaEscolhido";
@@ -20,7 +19,7 @@ const estilo = (id: string) => {
 describe("Botao", () => {
   afterEach(async () => {
     movimento.valor = false;
-    await act(async () => useThemeStore.setState({ theme: "system" }));
+    await act(async () => useTemaEscolhidoStore.setState({ tema: "terracota" }));
   });
 
   it("tem papel de botão, texto e dispara ao tocar", async () => {
@@ -59,8 +58,7 @@ describe("Botao", () => {
   });
 
   it("no Anel laranja claro o primário leva o contorno de 1 pt; os outros estilos não", async () => {
-    useTemaEscolhidoStore.setState({ tema: "anel-laranja" });
-    useThemeStore.setState({ theme: "light" });
+    useTemaEscolhidoStore.setState({ tema: "anel-claro" });
     await render(
       <>
         <Botao variante="primario" testID="p">
@@ -164,10 +162,10 @@ describe("Botao", () => {
       ["fantasma", "transparente"],
     ];
     for (const [tema, cores] of [
-      ["light", claro],
-      ["dark", escuro],
+      ["terracota", claro],
+      ["terracota-escura", escuro],
     ] as const) {
-      await act(async () => useThemeStore.setState({ theme: tema }));
+      await act(async () => useTemaEscolhidoStore.setState({ tema }));
       for (const [v, fundo] of casos) {
         const { unmount } = await render(
           <Botao variante={v} testID="b">

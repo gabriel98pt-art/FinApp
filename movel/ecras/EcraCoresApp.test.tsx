@@ -8,7 +8,6 @@ import { StyleSheet } from "react-native";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { ROTULO_TOKEN, CORES_GRELHA } from "@partilhado/utils/dados/montarDefinicoes";
-import { useThemeStore } from "@partilhado/stores/themeStore";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
@@ -117,7 +116,7 @@ jest.mock("../componentes/LinhaInterruptor", () => {
 });
 
 function carregar(coresApp?: unknown, modo: "dark" | "light" = "dark") {
-  useThemeStore.setState({ theme: modo });
+  useTemaEscolhidoStore.setState({ tema: modo === "dark" ? "terracota-escura" : "terracota" });
   useCfgStore.setState({
     cfg: { ...CONFIG_PADRAO, showVeiculo: true, coresApp } as never,
     carregado: true,
@@ -134,7 +133,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   await act(async () => {
-    useThemeStore.setState({ theme: "system" });
+    useTemaEscolhidoStore.setState({ tema: "terracota" });
     useCfgStore.setState({ cfg: CONFIG_PADRAO });
   });
 });
@@ -163,8 +162,16 @@ async function fazer(c: CasoEscritaCoresApp) {
   );
 }
 
+// O Terracota claro de T1 (fundos mais escuros) reprova o verde-azulado escuro que a web aceita: este caso
+// da web fica fora daqui e tem o seu teste próprio logo a seguir.
+const CASO_QUE_O_NOVO_CLARO_REPROVA = "Claro, Positivo: verde-azulado escuro";
+
 describe("EcraDefinicoes: a escrita das Cores do aplicativo dá os pacotes da web, byte a byte", () => {
-  it.each(CASOS_ESCRITA_CORES_APP.map((c) => [c.nome, c] as const))("%s", async (_nome, c) => {
+  it.each(
+    CASOS_ESCRITA_CORES_APP.filter((c) => c.nome !== CASO_QUE_O_NOVO_CLARO_REPROVA).map(
+      (c) => [c.nome, c] as const,
+    ),
+  )("%s", async (_nome, c) => {
     await fazer(c);
     if ("recusado" in c.esperado) {
       const r = await escolherCorApp("A", c.modo, c.token, c.cor);
@@ -180,6 +187,23 @@ describe("EcraDefinicoes: a escrita das Cores do aplicativo dá os pacotes da we
     // UM ponto de desfazer (o serviço, como na web); a web não avisa o sucesso, e a nativa também não.
     expect(mockSnapshot).toHaveBeenCalledTimes(1);
     expect(mostrarToast).not.toHaveBeenCalled();
+  });
+});
+
+describe("o verde-azulado escuro no Terracota claro novo", () => {
+  it("fica desligado (contraste insuficiente) e o registo recusa-o", async () => {
+    carregar(undefined, "light");
+    await render(<EcraDefinicoes />);
+    const f = await abrirFolha();
+    await fireEvent.press(f.getByRole("button", { name: "Cor de Positivo" }));
+    const reprovada = folha("Cor de Positivo").getByRole("button", {
+      name: "Cor verde petróleo, contraste insuficiente",
+    });
+    expect(reprovada.props.accessibilityState).toMatchObject({ disabled: true });
+    expect(await escolherCorApp("A", "light", "grn", "#0f766e")).toMatchObject({
+      estado: "invalido",
+    });
+    expect(mockPacotes).toEqual([]);
   });
 });
 
@@ -309,13 +333,13 @@ describe("a folha «Editar cores»", () => {
     expect(todas.filter((b) => b.props.accessibilityState.disabled !== true)).toHaveLength(10);
   });
 
-  it("no claro a grelha desliga outras cores (7 passam)", async () => {
+  it("no claro a grelha desliga outras cores (6 passam)", async () => {
     carregar(undefined, "light");
     await render(<EcraDefinicoes />);
     const f = await abrirFolha();
     await fireEvent.press(f.getByRole("button", { name: "Cor de Destaque" }));
     const todas = folha("Cor de Destaque").getAllByRole("button", { name: BOTAO_DE_COR });
-    expect(todas.filter((b) => b.props.accessibilityState.disabled !== true)).toHaveLength(7);
+    expect(todas.filter((b) => b.props.accessibilityState.disabled !== true)).toHaveLength(6);
     expect(
       folha("Cor de Destaque").getByRole("button", {
         name: "Cor laranja, contraste insuficiente",

@@ -34,7 +34,7 @@ import {
   montarNotificacoesAtivas,
 } from "@partilhado/utils/dados/montarDefinicoes";
 import { ICONES_CATEGORIA } from "../componentes/iconesCategoria";
-import { temaBase } from "../tema";
+import { terracotaDoModo } from "../tema";
 import { cfgAgora, semSincronizar, type Avisar } from "./registarDefinicoes";
 import { gravar, type ResultadoRegisto } from "./registarLancamento";
 
@@ -139,7 +139,7 @@ export function escolherCorApp(
 ): Promise<ResultadoRegisto> {
   if (cfgAgora() === null) return semSincronizar();
   // As cores da conta só valem no Terracota: é contra os fundos dele que se medem.
-  const base = temaBase(modo === "dark" ? "dark" : "light", "terracota");
+  const base = terracotaDoModo(modo === "dark" ? "dark" : "light");
   const r = montarCorApp(modo, token, cor, [base.superficie, base.superficie2]);
   if (!r.ok) return invalido(r.erro);
   // `montarCorApp` já provou que o tema e o token são dos permitidos.

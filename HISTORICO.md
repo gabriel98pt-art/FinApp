@@ -9,6 +9,18 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 02/12/2026 (12 temas, cada um claro ou escuro)
+
+- A app nativa passa a ter 12 temas: 6 claros (Anel claro, Terracota, Céu, Papel e tinta, Menta, Lavanda) e 6 escuros (Anel laranja, Terracota escura, Noite azul, Grafite, Petróleo, Ameixa). Cada tema é claro ou escuro por natureza, como na Meu TVDE: já não depende do modo do telemóvel, e o teclado, os alertas e a barra de estado acompanham o tema.
+- Quem já tinha um tema escolhido fica com o que via: um tema em modo claro passa ao seu par claro (por exemplo, Noite azul claro passa a Céu), e em modo escuro mantém-se (Terracota escuro passa a Terracota escura). Nada se perde. Quem nunca tinha escolhido um tema e usava o modo claro fica no Anel claro, em vez de passar ao escuro.
+- Em Definições, a linha «Claro ou escuro» saiu: o modo é do tema. A linha Tema mostra o nome e o modo («Anel laranja · Escuro»).
+- A folha de temas ficou em duas secções, «Claros» e «Escuros», com três miniaturas por linha (duas com letra grande). A folha rola sempre, para nunca cortar os Escuros num iPhone pequeno. Cada miniatura mostra o aspeto do próprio tema; o escolhido leva um aro e um visto.
+- Quatro verdes e um vermelho ficaram um pouco mais escuros do que o desenhado (Céu, Papel e tinta, Menta e Lavanda; vermelho da Lavanda) para a leitura passar nos testes de contraste.
+- Com o fundo mais escuro do Terracota claro, o painel das cores do aplicativo oferece 6 cores em vez de 7. O fundo novo do Terracota claro ainda tem de ser confirmado pelo Gabriel (voltar atrás pede repor também as manchas, as superfícies e dois acentos).
+- Ficou para os lotes seguintes: o ecrã de arranque (T4) e a confirmação do fundo do Terracota claro (T2b).
+
+---
+
 ## 02/12/2026 (Copiloto: segunda volta à folha)
 
 - O campo de pergunta ficou maior e confortável: cresce até 4 linhas, a tecla Enter envia, e depois de enviar o campo esvazia-se e o teclado fecha. A seta de enviar fica dentro do campo, em baixo à direita.

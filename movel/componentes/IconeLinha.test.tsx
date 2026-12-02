@@ -7,8 +7,8 @@ import { claro, escuro } from "../tema";
 import IconeLinha, { coresDoIconeDaCategoria, corComContraste } from "./IconeLinha";
 import { useTemaEscolhidoStore } from "../temaEscolhido";
 
-// Estes testes medem as cores do Terracota (`claro` e `escuro`); o tema de omissão é o Anel laranja.
-beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota" }));
+// Estes testes medem as cores do Terracota escuro (o `escuro` da renderização); o tema de omissão é o Anel laranja.
+beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota-escura" }));
 
 describe("IconeLinha", () => {
   beforeEach(() => {
@@ -41,7 +41,7 @@ describe("IconeLinha", () => {
 
   it("sem categoria fica o cinzento neutro", async () => {
     await render(<IconeLinha entrada={false} />);
-    // O tema nos testes é o escuro (aparelho sem preferência no ambiente do jest).
+    // O tema nos testes é o Terracota escuro.
     expect(screen.toJSON()).toMatchObject({
       props: { style: { backgroundColor: escuro.superficie2 } },
     });

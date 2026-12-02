@@ -3,7 +3,6 @@ import { AccessibilityInfo, Alert, StyleSheet } from "react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore } from "@partilhado/stores/lancamentosStore";
-import { useThemeStore } from "@partilhado/stores/themeStore";
 import { useToastStore } from "@partilhado/stores/toastStore";
 import { useUiStore } from "@partilhado/stores/uiStore";
 import { redirecionarLink } from "../navegacao/redirecionarLink";
@@ -353,7 +352,6 @@ describe("BarraAbas", () => {
   });
 
   it("com transparência reduzida o fundo da barra fica sólido", async () => {
-    useThemeStore.setState({ theme: "light" });
     jest.spyOn(AccessibilityInfo, "isReduceTransparencyEnabled").mockResolvedValue(true);
     await montar("index");
     await act(async () => {});

@@ -14,7 +14,7 @@ Direção: «vidro + terracota». Fundo quente em mesh, superfícies de vidro, t
 2. Movimento só por `src/styles/motion.css`. Respeitar `prefers-reduced-motion`.
 3. Botões só pelo componente `Botao`: 5 estilos (primário, secundário, neutro, fantasma, perigo) e 3 tamanhos. Só um primário por ecrã. Em ações, vermelho só para apagar; como aviso (negativo, estourado, número de alertas) é permitido.
 4. Alvos de toque de pelo menos 44px.
-5. Claro e escuro sempre.
+5. Claro e escuro sempre. Na nativa cada tema é claro OU escuro (12 temas, 6 de cada); o modo é do tema, não do aparelho (`docs/planos/temas-12-modo-fixo.md`).
 6. Textos sem «» e sem legendas a mais.
 7. Nada novo no cabeçalho sem o Gabriel pedir.
 8. Antes de mudar uma tela, ver como as outras resolvem o mesmo caso.

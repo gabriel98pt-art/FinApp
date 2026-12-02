@@ -39,12 +39,14 @@ Pares mais apertados (mínimo 4,5): grafite apagar 4,53 · terracota secundário
 - Modo demo e vitrine: `anel-claro` ou `anel-laranja` conforme o aparelho.
 - Arranque: `userInterfaceStyle` fica `"automatic"`. O ecrã de arranque passa a uma só cor de marca `#0a1622` nos dois modos (`backgroundColor` e `dark.backgroundColor`), com o logótipo sem quadrado nos dois; `FUNDO_ARRANQUE` passa a um só valor e `app.config.test.ts` compara-o com `TEMAS["anel-laranja"].fundo`. Exige compilação nativa nova.
 - Folha «Tema»: duas secções «Claros» e «Escuros», grelha de 3 colunas (2 com letra grande); mini-cartão de cerca de 104 × 72 com o fundo do tema, 2 manchas nos cantos, um cartão `vidroSolido` com a pílula no `destaque`, o «12» em `verde` e um traço em `textoSuave`; nome por baixo; escolhido com aro de 2 pt no `destaque` e visto. `MiniTema` usa o modo do próprio tema. `OPCOES_TEMA_CORES` ganha `modo` e a ordem é a da lista acima.
-- O fundo do Terracota claro muda de `#fbf3ea` para `#f8dabd`: commit próprio e o Gabriel confirma (é o tema de sempre). Se recusar, reverte-se esse commit e o vizinho afasta-se para cumprir o piso de distância.
+- O fundo do Terracota claro muda de `#fbf3ea` para `#f8dabd` (reverter exige repor também `fundoMesh`, `superficie2`, `superficie3`, `destaqueTexto` e `acentoGrafico` do `terracota`): commit próprio e o Gabriel confirma (é o tema de sempre). Se recusar, reverte-se esse commit e o vizinho afasta-se para cumprir o piso de distância.
 
 ## Testes (cada um nasce no mesmo commit da sua mudança)
 
 26 pares nos 12 temas; pelo menos 40 % claros; pisos de distância de fundo 5,5 nos claros e 7 nos escuros, superficie2 3,5 e 7, com manchas 4,5 e 3,5; `modo` coerente com a luminância do fundo; `OPCOES_TEMA_CORES` igual às chaves de `TEMAS`; o mapa completo da migração (6 ids em claro e em escuro, `system`, lixo, migrar duas vezes); Definições sem «Claro ou escuro»; o par do modo demo; `NEUTROS` = papel-e-tinta e grafite (croma ≤ 0,02); roxo azul só em ameixa e lavanda; o `PAR_FIXO` e o teste «Anel e Terracota não se aproximam» saem.
 
 ## Lotes
+
+**Estado a 02/12/2026: T1, T2 e T3 feitos** (T3: sai a linha «Claro ou escuro»; a linha Tema diz nome e modo; folha com «Claros» e «Escuros»; sem commit ainda). Faltam T2b e T4.
 
 C2 (Copiloto, em curso) fecha primeiro. T1 (modelo e 12 temas e testes) + T2 (migração e `OPCOES_TEMA_CORES`) juntos, instalar. T3 (sai a linha, folha Tema com 2 secções, Cores do aplicativo nos 2 Terracota), instalar. T2b (Terracota claro, commit próprio). T4 (arranque, docs, `HISTORICO.md`, instalar).

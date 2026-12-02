@@ -1,13 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
-import { useThemeStore } from "@partilhado/stores/themeStore";
 import { claro, letra } from "../tema";
 import { VALOR_DISCRETO } from "./KpiCard";
 import { Kpis, NotaDoQuadro, ValorGrande } from "./QuadroResumo";
+import { useTemaEscolhidoStore } from "../temaEscolhido";
 
 beforeEach(() => {
-  useThemeStore.setState({ theme: "light" });
+  useTemaEscolhidoStore.setState({ tema: "anel-claro" });
   useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, modoDiscreto: false } });
 });
 

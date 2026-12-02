@@ -1,11 +1,10 @@
-// Tokens de `src/styles/tokens.css` e `motion.css` em TS ("vidro + terracota"), mais os 6 temas de
-// cores da nativa (`docs/planos/temas-da-app.md`). O Terracota mantém os valores iguais aos do CSS. O fundo em mesh é desenhado por `FundoMesh`, a partir de
-// `fundoMesh` (as manchas de `--fundo-mesh`).
+// Tokens de `src/styles/tokens.css` e `motion.css` em TS ("vidro + terracota"), mais os 12 temas de
+// cores da nativa, cada um claro OU escuro por natureza (`docs/planos/temas-12-modo-fixo.md`). O fundo
+// em mesh é desenhado por `FundoMesh`, a partir de `fundoMesh` (as manchas de `--fundo-mesh`).
 
 import { useEffect, useMemo } from "react";
 import { Appearance, useColorScheme } from "react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
-import { useThemeStore } from "@partilhado/stores/themeStore";
 import type { TokenCorApp } from "@partilhado/types";
 import { TOKENS_COR_APP } from "@partilhado/utils/dados/montarDefinicoes";
 import { hexParaRgb, razaoContraste } from "@partilhado/utils/interface/categoriaVisual";
@@ -22,6 +21,8 @@ export interface Sombra {
 }
 
 export interface Tema {
+  /** Cada tema é claro OU escuro: o modo do aparelho e da barra de estado seguem este. */
+  modo: "claro" | "escuro";
   /** `--bg` */
   fundo: string;
   /** Manchas de `--fundo-mesh` (canto de cima à esquerda, direita em cima, canto de baixo à direita). */
@@ -79,6 +80,9 @@ export interface Tema {
   vidroBrilho: string;
 }
 
+/** Os valores de um tema sem o modo: as bases de que os 12 temas finais partem. */
+type SemModo = Omit<Tema, "modo">;
+
 const sombra = (cor: string, y: number, blur: number, opacidade: number): Sombra => ({
   shadowColor: cor,
   shadowOffset: { width: 0, height: y },
@@ -95,8 +99,8 @@ export const opacidadeSombraCor = 0.2;
  *  passa por trás não se ler meio cortado (era 0,9). */
 export const opacidadeVidroBarra = 0.96;
 
-/** Terracota claro: o tema de sempre, igual à web. */
-export const claro: Tema = {
+/** Base do Terracota claro (o tema de sempre, igual à web); o tema final está mais abaixo. */
+const baseTerracotaClaro: SemModo = {
   fundo: "#fbf3ea",
   fundoMesh: ["#ffe2c8", "#ffd3b0", "#f9d9bf"],
   superficie: "#fffaf5",
@@ -137,8 +141,8 @@ export const claro: Tema = {
   vidroBrilho: "rgba(255, 255, 255, 0.9)",
 };
 
-/** Terracota escuro. */
-export const escuro: Tema = {
+/** Base do Terracota escuro. */
+const baseTerracotaEscuro: SemModo = {
   fundo: "#15100c",
   fundoMesh: ["#3a2416", "#40220f", "#3a2215"],
   superficie: "#2a201a",
@@ -231,7 +235,7 @@ const friaEscura = {
 
 /** Noite azul: fria, calma e exata. Fundo e manchas azuis a sério (claro: céu de manhã; escuro:
  *  azul-marinho profundo), cartões de vidro frio, botão no acento. Base própria: não herda de ninguém. */
-const noiteAzulClaro: Tema = {
+const noiteAzulClaro: SemModo = {
   fundo: "#c5dafc",
   fundoMesh: ["#afcafb", "#e3eefa", "#bfcefb"],
   superficie: "#f4f9ff",
@@ -269,7 +273,7 @@ const noiteAzulClaro: Tema = {
   vidroBrilho: "rgba(255, 255, 255, 0.9)",
 };
 
-const noiteAzulEscuro: Tema = {
+const noiteAzulEscuro: SemModo = {
   fundo: "#020728",
   fundoMesh: ["#0f2a5f", "#00204b", "#172259"],
   superficie: "#081538",
@@ -309,7 +313,7 @@ const noiteAzulEscuro: Tema = {
 
 /** Anel laranja (o de omissão): o laranja do anel sobre o azul-marinho e o papel do ícone. Cartões
  *  sólidos (`vidro` opaco), manchas muito leves das três cores do anel; botão no acento. */
-const anelLaranjaClaro: Tema = {
+const anelLaranjaClaro: SemModo = {
   ...friaClara,
   fundo: "#f5f7fa",
   fundoMesh: ["#ffd9b8", "#cfe0fb", "#cdeedd"],
@@ -330,7 +334,7 @@ const anelLaranjaClaro: Tema = {
   sombraDestaque: sombra("#b4570a", 12, 30, opacidadeSombraCor),
 };
 
-const anelLaranjaEscuro: Tema = {
+const anelLaranjaEscuro: SemModo = {
   ...friaEscura,
   fundo: "#0a1622",
   fundoMesh: ["#352214", "#133250", "#0f3629"],
@@ -351,7 +355,7 @@ const anelLaranjaEscuro: Tema = {
  *  carvão. Superfícies e texto com croma muito baixa (OKLCH 0,005 a 0,02), contorno fino, cartões
  *  sólidos sem sombra, SEM manchas (as três são o próprio fundo) e acento neutro-escuro. O topo e a barra
  *  mantêm o vidro. Base própria: não herda de ninguém. */
-const papelETintaClaro: Tema = {
+const papelETintaClaro: SemModo = {
   fundo: "#dad9d2",
   fundoMesh: ["#dad9d2", "#dad9d2", "#dad9d2"],
   superficie: "#f8f7f2",
@@ -389,7 +393,7 @@ const papelETintaClaro: Tema = {
   vidroBrilho: "rgba(255, 255, 255, 0.9)",
 };
 
-const papelETintaEscuro: Tema = {
+const papelETintaEscuro: SemModo = {
   fundo: "#292a2b",
   fundoMesh: ["#292a2b", "#292a2b", "#292a2b"],
   superficie: "#343637",
@@ -429,7 +433,7 @@ const papelETintaEscuro: Tema = {
 
 /** Ameixa: violeta calmo, claro de lavanda e escuro de ameixa. O `roxo` passa a azul só aqui, para não
  *  se confundir com o acento (é a cor das despesas fixas no calendário). Base própria. */
-const ameixaClaro: Tema = {
+const ameixaClaro: SemModo = {
   fundo: "#f1dffe",
   fundoMesh: ["#e1c4f3", "#f6ecf9", "#ddd1fc"],
   superficie: "#fcf9fe",
@@ -467,7 +471,7 @@ const ameixaClaro: Tema = {
   vidroBrilho: "rgba(255, 255, 255, 0.9)",
 };
 
-const ameixaEscuro: Tema = {
+const ameixaEscuro: SemModo = {
   fundo: "#1e0b2c",
   fundoMesh: ["#42255e", "#451749", "#261d57"],
   superficie: "#2a1839",
@@ -507,7 +511,7 @@ const ameixaEscuro: Tema = {
 
 /** Petróleo: azul-esverdeado calmo (matiz perto de 200 graus). O acento fica a 45 graus ou mais do verde
  *  do dinheiro, para a receita não se confundir com ele. Cartões de vidro frio. Base própria. */
-const petroleoClaro: Tema = {
+const petroleoClaro: SemModo = {
   fundo: "#c3f2f4",
   fundoMesh: ["#99dfe5", "#e3f6f6", "#aee6f4"],
   superficie: "#f3fcfd",
@@ -545,7 +549,7 @@ const petroleoClaro: Tema = {
   vidroBrilho: "rgba(255, 255, 255, 0.9)",
 };
 
-const petroleoEscuro: Tema = {
+const petroleoEscuro: SemModo = {
   fundo: "#002428",
   fundoMesh: ["#0c3d42", "#023536", "#083740"],
   superficie: "#053035",
@@ -583,15 +587,196 @@ const petroleoEscuro: Tema = {
   vidroBrilho: "rgba(190, 235, 245, 0.14)",
 };
 
-/** Os 6 temas, cada um em claro e escuro. */
-export const TEMAS: Record<NomeTema, { claro: Tema; escuro: Tema }> = {
-  "anel-laranja": { claro: anelLaranjaClaro, escuro: anelLaranjaEscuro },
-  terracota: { claro, escuro },
-  "noite-azul": { claro: noiteAzulClaro, escuro: noiteAzulEscuro },
-  "papel-e-tinta": { claro: papelETintaClaro, escuro: papelETintaEscuro },
-  petroleo: { claro: petroleoClaro, escuro: petroleoEscuro },
-  ameixa: { claro: ameixaClaro, escuro: ameixaEscuro },
+// Os 12 temas. Cada um parte de uma das bases de cima e muda só o que o documento
+// `docs/planos/temas-12-modo-fixo.md` lista; o resto herda da base.
+
+/** Pêssego quente. T2b (decidido a 02/12/2026, o Gabriel ainda confirma): o fundo passa de `#fbf3ea`
+ *  para `#f8dabd`. ATENÇÃO: isto não se reverte trocando só este valor. O `terracota` mudou junto o
+ *  `fundoMesh`, a `superficie2`, a `superficie3`, o `destaqueTexto` e o `acentoGrafico` (valores de
+ *  `docs/planos/temas-12-modo-fixo.md`); reverter exige repor todos pelo valor do commit anterior
+ *  (`baseTerracotaClaro` abaixo tem os de antes) e o vizinho afasta-se, pelo piso de distância. */
+const FUNDO_TERRACOTA_CLARO = "#f8dabd";
+
+const terracota: Tema = {
+  ...baseTerracotaClaro,
+  modo: "claro",
+  fundo: FUNDO_TERRACOTA_CLARO,
+  fundoMesh: ["#ffcfa8", "#ffc79c", "#f5ccaa"],
+  superficie2: "#f2d9bf",
+  superficie3: "#e8cbae",
+  destaqueTexto: "#8c4322",
+  acentoGrafico: "#d8642f",
 };
+
+const terracotaEscura: Tema = {
+  ...baseTerracotaEscuro,
+  modo: "escuro",
+  fundo: "#2d170c",
+  fundoMesh: ["#56301a", "#5e2f10", "#522c18"],
+  superficie: "#33241b",
+  superficie2: "#3d2c22",
+  superficie3: "#48362b",
+  vidro: "rgba(62, 45, 35, 0.62)",
+  vidroSolido: "#33241b",
+  destaqueTexto: "#f7a274",
+  vermelho: "#ff9cb0",
+};
+
+const anelClaro: Tema = { ...anelLaranjaClaro, modo: "claro" };
+
+// Só as manchas sobem: o fundo continua o do ecrã de arranque.
+const anelLaranja: Tema = {
+  ...anelLaranjaEscuro,
+  modo: "escuro",
+  fundoMesh: ["#4a2c14", "#143a66", "#0f3629"],
+};
+
+// O verde do documento (`#12753a`) dava 4,38:1 sobre a superfície 2 (mínimo 4,5): o mínimo que passa.
+const ceu: Tema = { ...noiteAzulClaro, modo: "claro", verde: "#127239" };
+
+const noiteAzul: Tema = {
+  ...noiteAzulEscuro,
+  modo: "escuro",
+  fundo: "#0b1f5e",
+  fundoMesh: ["#16399a", "#0a2f80", "#2a2f93"],
+  superficie: "#13296d",
+  superficie2: "#1b337c",
+  superficie3: "#263f8c",
+  vidro: "rgba(30, 54, 128, 0.62)",
+  vidroSolido: "#13296d",
+  textoSuave: "#b3c3e6",
+  destaqueTexto: "#9cc8fe",
+  sobreDestaque: "#0b1f5e",
+  sobreBotao: "#0b1f5e",
+  sobreAbaAtiva: "#0b1f5e",
+  vermelho: "#ffa3b3",
+  roxo: "#c3aaff",
+};
+
+const papelETinta: Tema = {
+  ...papelETintaClaro,
+  modo: "claro",
+  fundo: "#d0cfc8",
+  fundoMesh: ["#d0cfc8", "#d0cfc8", "#d0cfc8"],
+  superficie: "#f8f7f2",
+  superficie2: "#dddcd8",
+  superficie3: "#cdccc6",
+  vidro: "#f8f7f2",
+  textoSuave: "#504f48",
+  contorno: "rgba(24, 24, 23, 0.1)",
+  sobreDestaque: "#f8f7f2",
+  sobreBotao: "#f8f7f2",
+  // O verde do documento dava 4,21:1 sobre a superfície 2: o mínimo que passa.
+  verde: "#117038",
+};
+
+const grafite: Tema = {
+  ...papelETintaEscuro,
+  modo: "escuro",
+  fundo: "#333435",
+  fundoMesh: ["#333435", "#333435", "#333435"],
+  superficie: "#3e4041",
+  superficie2: "#494b4d",
+  superficie3: "#555759",
+  vidro: "#3e4041",
+  vidroSolido: "#3e4041",
+  vidroContorno: "#555759",
+  textoSuave: "#c4c3bf",
+  sobreDestaque: "#333435",
+  sobreBotao: "#333435",
+  sobreAbaAtiva: "#333435",
+  verde: "#6ee69a",
+  vermelho: "#ffa9b7",
+  amarelo: "#f5cb62",
+  roxo: "#c3aaff",
+};
+
+const menta: Tema = {
+  ...petroleoClaro,
+  modo: "claro",
+  fundo: "#bfeed6",
+  fundoMesh: ["#98dfc0", "#e2f7eb", "#aee8d8"],
+  superficie: "#f4fcf8",
+  superficie2: "#c5ead8",
+  superficie3: "#b1dec9",
+  vidroSolido: "#f4fcf8",
+  texto: "#0b211c",
+  textoSuave: "#39584f",
+  abaAtiva: "#0b211c",
+  // O verde do documento dava 4,44:1 sobre a superfície 2: o mínimo que passa.
+  verde: "#12743a",
+};
+
+const lavanda: Tema = {
+  ...ameixaClaro,
+  modo: "claro",
+  fundo: "#efd3f6",
+  fundoMesh: ["#e2b6ee", "#f7e8f9", "#dcc6fa"],
+  superficie2: "#e7cdef",
+  superficie3: "#dbbfe4",
+  textoSuave: "#55486b",
+  // O verde e o vermelho do documento davam 3,96:1 e 4,36:1 sobre a superfície 2: o mínimo que passa.
+  verde: "#116b35",
+  vermelho: "#b51c39",
+};
+
+const petroleo: Tema = {
+  ...petroleoEscuro,
+  modo: "escuro",
+  fundo: "#002b31",
+  fundoMesh: ["#08464c", "#003f3f", "#073d4c"],
+  superficie: "#04363b",
+  superficie2: "#0c4348",
+  superficie3: "#165156",
+  vidro: "rgba(12, 67, 72, 0.62)",
+  vidroSolido: "#04363b",
+  textoSuave: "#a9c9d0",
+  destaqueTexto: "#8fe0f2",
+  sobreDestaque: "#002b31",
+  sobreBotao: "#002b31",
+  sobreAbaAtiva: "#002b31",
+  verde: "#7dedaa",
+  vermelho: "#ffb3c0",
+  amarelo: "#f7d070",
+  roxo: "#cbb5ff",
+};
+
+const ameixa: Tema = {
+  ...ameixaEscuro,
+  modo: "escuro",
+  fundo: "#2c0f40",
+  fundoMesh: ["#552c78", "#5a1c5e", "#33266f"],
+  superficie: "#38194d",
+  superficie2: "#46255d",
+  superficie3: "#55316e",
+  vidro: "rgba(70, 37, 93, 0.62)",
+  vidroSolido: "#38194d",
+  textoSuave: "#c0b0db",
+  sobreDestaque: "#2c0f40",
+  sobreBotao: "#2c0f40",
+  sobreAbaAtiva: "#2c0f40",
+  vermelho: "#ffa0b2",
+};
+
+/** Os 12 temas, pela ordem de Definições: primeiro os claros, depois os escuros. */
+export const TEMAS: Record<NomeTema, Tema> = {
+  "anel-claro": anelClaro,
+  terracota,
+  ceu,
+  "papel-e-tinta": papelETinta,
+  menta,
+  lavanda,
+  "anel-laranja": anelLaranja,
+  "terracota-escura": terracotaEscura,
+  "noite-azul": noiteAzul,
+  grafite,
+  petroleo,
+  ameixa,
+};
+
+/** O Terracota claro e o escuro: os dois que aceitam as Cores do aplicativo (`cfg.coresApp`). */
+export const claro = TEMAS.terracota;
+export const escuro = TEMAS["terracota-escura"];
 
 /** Escala própria da nativa, à medida do iPhone (V11): texto corrente `titulo` 17, secundário `corpo` 14,
  *  terciário `rotulo` 13. `micro` fica em 11: é o nome da barra de abas e o número dos selos e anéis de tamanho fixo. */
@@ -777,7 +962,7 @@ export function temaComCores(base: Tema, modo: "dark" | "light", coresApp: unkno
   }
   const destaque = escolhidas.blu;
   if (destaque !== undefined) {
-    // Só o Terracota recebe as cores da conta, e lá o acento dos gráficos é o próprio destaque.
+    // Só os dois Terracota recebem as cores da conta, e lá o acento dos gráficos é o próprio destaque.
     tema.acentoGrafico = destaque;
     const rgb = hexParaRgb(destaque) as [number, number, number];
     // `* 65 / 100` e não `* 0.65`: a conta inteira não tem ruído de vírgula flutuante.
@@ -790,47 +975,58 @@ export function temaComCores(base: Tema, modo: "dark" | "light", coresApp: unkno
   return tema;
 }
 
-/** Que tema está em uso: a escolha manual (themeStore) manda; "system" segue o aparelho (claro por
- *  omissão). Para quem precisa de saber o modo (o desfoque, o painel das cores). No modo demo segue
- *  sempre o aparelho: a escolha guardada no telemóvel não pode fixar as capturas num só tema. */
-export function useModoTema(): "dark" | "light" {
-  const guardada = useThemeStore((s) => s.theme);
-  const escolha = demoLigado() ? "system" : guardada;
+/** O tema escolhido que está em uso. No modo demo segue o aparelho (`anel-claro` ou `anel-laranja`):
+ *  a escolha guardada no telemóvel não pode fixar as capturas num só tema. */
+export function useNomeTema(): NomeTema {
+  const escolhido = useTemaEscolhidoStore((s) => s.tema);
   const aparelho = useColorScheme();
-  const escuroAtivo = escolha === "system" ? aparelho === "dark" : escolha === "dark";
-  return escuroAtivo ? "dark" : "light";
+  if (!demoLigado()) return escolhido;
+  return aparelho === "dark" ? "anel-laranja" : "anel-claro";
 }
 
-/** Os elementos do sistema (alertas de confirmação, menus, seletores) seguem o tema escolhido na
- *  app e não só o do aparelho. Forma comum do RN: no iOS muda o estilo das janelas, no Android o
- *  modo noturno da app. "system" (e o modo demo) devolve a decisão ao aparelho. Chamar uma vez, na raiz. */
+/** O modo do tema em uso (cada tema é claro OU escuro). Para quem precisa de saber o modo (o
+ *  desfoque, o painel das cores). */
+export function useModoTema(): "dark" | "light" {
+  return TEMAS[useNomeTema()].modo === "escuro" ? "dark" : "light";
+}
+
+/** Os elementos do sistema (teclado, alertas de confirmação, menus, barra de estado) seguem o modo
+ *  do tema e não o do aparelho. Forma comum do RN: no iOS muda o estilo das janelas, no Android o
+ *  modo noturno da app. Só no modo demo a decisão fica com o aparelho (o tema segue-o, ver
+ *  `useNomeTema`; fixá-lo aqui prendia o demo ao primeiro modo). Chamar uma vez, na raiz. */
 export function useTemaNoSistema(): void {
-  const guardada = useThemeStore((s) => s.theme);
-  const escolha = demoLigado() ? "system" : guardada;
+  const modo = useModoTema();
+  const demo = demoLigado();
   useEffect(() => {
-    Appearance.setColorScheme(escolha === "system" ? "unspecified" : escolha);
-  }, [escolha]);
+    Appearance.setColorScheme(demo ? "unspecified" : modo);
+  }, [modo, demo]);
 }
 
 /** Estilo da barra de estado para o modo EFETIVO da app (não o do sistema): fundo escuro, texto claro. */
 export const estiloBarraDeEstado = (modo: "dark" | "light"): "light" | "dark" =>
   modo === "dark" ? "light" : "dark";
 
-/** O tema base do modo e do tema escolhido, SEM as cores da conta (os fundos, onde se mede o
- *  contraste de uma cor). */
-export const temaBase = (modo: "dark" | "light", nome: NomeTema): Tema =>
-  modo === "dark" ? TEMAS[nome].escuro : TEMAS[nome].claro;
+/** O tema base, SEM as cores da conta (os fundos, onde se mede o contraste de uma cor). */
+export const temaBase = (nome: NomeTema): Tema => TEMAS[nome];
 
-/** O tema de agora: o tema escolhido, o modo e, só no Terracota, as cores da conta (`cfg.coresApp`;
- *  nos outros temas ignoram-se e ficam guardadas). Quem precisa de uma cor do tema chama isto; nada
- *  compara o tema com `claro` ou `escuro` (com cores da conta já não são o mesmo objeto): para
- *  saber o modo, `useModoTema`. */
+/** O Terracota do modo: o único par de temas que aceita as cores da conta. */
+export const terracotaDoModo = (modo: "dark" | "light"): Tema =>
+  modo === "dark" ? TEMAS["terracota-escura"] : TEMAS.terracota;
+
+/** Um tema, com as cores da conta (`cfg.coresApp`) só se for um dos dois Terracota (`terracota` lê
+ *  `coresApp.light`, `terracota-escura` lê `coresApp.dark`); nos outros temas ignoram-se e ficam guardadas. */
+export function temaComCoresDaConta(nome: NomeTema, coresApp: unknown): Tema {
+  const base = TEMAS[nome];
+  if (nome === "terracota") return temaComCores(base, "light", coresApp);
+  if (nome === "terracota-escura") return temaComCores(base, "dark", coresApp);
+  return base;
+}
+
+/** O tema de agora: o tema escolhido e, só nos dois Terracota, as cores da conta. Quem precisa de
+ *  uma cor do tema chama isto; nada compara o tema com `claro` ou `escuro` (com cores da conta já
+ *  não são o mesmo objeto): para saber o modo, `useModoTema`. */
 export function useTema(): Tema {
-  const modo = useModoTema();
-  const nome = useTemaEscolhidoStore((s) => s.tema);
+  const nome = useNomeTema();
   const coresApp = useCfgStore((s) => s.cfg.coresApp);
-  return useMemo(() => {
-    const base = temaBase(modo, nome);
-    return nome === "terracota" ? temaComCores(base, modo, coresApp) : base;
-  }, [modo, nome, coresApp]);
+  return useMemo(() => temaComCoresDaConta(nome, coresApp), [nome, coresApp]);
 }

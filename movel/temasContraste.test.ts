@@ -1,4 +1,4 @@
-// Contrastes dos 6 temas, em claro e escuro: os pares da tabela de `docs/planos/temas-da-app.md`
+// Contrastes dos 12 temas (cada um claro OU escuro): os pares da tabela de `docs/planos/temas-da-app.md`
 // (WCAG 2.2: letra 4,5:1; elementos gráficos e contorno do botão 3:1). As cores translúcidas
 // compõem-se primeiro sobre o que têm por baixo. Tudo se mede sobre o fundo liso e sobre o centro de
 // cada mancha (ao rolar, os cartões passam pelos cantos do ecrã) e conta o pior caso. Os selos
@@ -115,31 +115,18 @@ function pares(t: Tema): [string, number, number][] {
   ];
 }
 
-const casos = Object.entries(TEMAS).flatMap(([nome, par]) =>
-  (["claro", "escuro"] as const).flatMap((modo) =>
-    pares(par[modo]).map(([par2, minimo, valor]) => [nome, modo, par2, minimo, valor] as const),
-  ),
+const NOMES = Object.keys(TEMAS) as NomeTema[];
+const casos = NOMES.flatMap((nome) =>
+  pares(TEMAS[nome]).map(([par, minimo, valor]) => [nome, par, minimo, valor] as const),
 );
 
-/** Pares que ainda ficam abaixo do mínimo, à espera do lote que refaz as cores dos temas (o verde da
- *  nota de sucesso do Separar sobre a superfície 2, no claro: 4,38, 4,21 e 4,36 contra 4,5). */
-const LACUNAS = new Set([
-  "noite-azul claro Receita (nota de sucesso do Separar) na superfície 2",
-  "papel-e-tinta claro Receita (nota de sucesso do Separar) na superfície 2",
-  "ameixa claro Receita (nota de sucesso do Separar) na superfície 2",
-]);
-
-describe("contraste dos 6 temas", () => {
-  it("cobre os 6 temas nos 2 modos", () => {
-    expect(new Set(casos.map(([nome, modo]) => `${nome} ${modo}`)).size).toBe(12);
+describe("contraste dos 12 temas", () => {
+  it("cobre os 12 temas, seis claros e seis escuros", () => {
+    expect(new Set(casos.map(([nome]) => nome)).size).toBe(12);
+    expect(NOMES.filter((n) => TEMAS[n].modo === "claro")).toHaveLength(6);
   });
 
-  it.each(casos)("%s %s: %s (mínimo %s)", (nome, modo, par, minimo, valor) => {
-    if (LACUNAS.has(`${nome} ${modo} ${par}`)) {
-      // Lacuna conhecida: falha de propósito se alguém a corrigir sem tirar o par da lista.
-      expect(valor).toBeLessThan(minimo);
-      return;
-    }
+  it.each(casos)("%s: %s (mínimo %s)", (_nome, _par, minimo, valor) => {
     expect(valor).toBeGreaterThanOrEqual(minimo);
   });
 
@@ -150,20 +137,11 @@ describe("contraste dos 6 temas", () => {
   });
 });
 
-// Diferença real entre temas (remodelação B, 01/12/2026). Os testes de baixo valem só para os temas
-// já refeitos; a lista cresce a cada lote (B1 a B4: os 6 temas já estão cá), para os testes
-// nunca nascerem a falhar.
-const REFEITOS: NomeTema[] = [
-  "terracota",
-  "noite-azul",
-  "anel-laranja",
-  "papel-e-tinta",
-  "ameixa",
-  "petroleo",
-];
-const MODOS = ["claro", "escuro"] as const;
+// Diferença real entre temas (remodelação de 01/12/2026, refeita a 02/12/2026 com o modo fixo).
 /** Temas em que o acento é cinzento: ficam fora do teste de matiz do destaque. */
-const NEUTROS: NomeTema[] = ["papel-e-tinta"];
+const NEUTROS: NomeTema[] = ["papel-e-tinta", "grafite"];
+const MODOS = ["claro", "escuro"] as const;
+const doModo = (modo: (typeof MODOS)[number]) => NOMES.filter((n) => TEMAS[n].modo === modo);
 
 function matiz(cor: string): number {
   const [r, g, b] = lerCor(cor)
@@ -180,65 +158,61 @@ const distanciaAngular = (a: number, b: number) => Math.min(Math.abs(a - b), 360
 const cartaoSobreFundo = (t: Tema) => compor(t.vidro, t.fundo);
 
 describe("temas diferentes de verdade", () => {
-  it.each(MODOS)("os fundos dos temas refeitos nunca são iguais (%s)", (modo) => {
-    const fundos = REFEITOS.map((nome) => TEMAS[nome][modo].fundo);
+  it("os fundos dos 12 temas nunca são iguais", () => {
+    const fundos = NOMES.map((nome) => TEMAS[nome].fundo);
     expect(new Set(fundos).size).toBe(fundos.length);
   });
 
-  it.each(REFEITOS.flatMap((nome) => MODOS.map((modo) => [nome, modo] as const)))(
-    "%s %s: uma mancha a pelo menos 1,12:1 do fundo (isento só no tema neutro e liso)",
-    (nome, modo) => {
-      const t = TEMAS[nome][modo];
+  it.each(NOMES)(
+    "%s: uma mancha a pelo menos 1,12:1 do fundo (isento só nos temas neutros e lisos)",
+    (nome) => {
+      const t = TEMAS[nome];
       if (NEUTROS.includes(nome)) return;
       const melhor = Math.max(...t.fundoMesh.map((m) => razaoContraste(m, t.fundo)));
       expect(melhor).toBeGreaterThanOrEqual(1.12);
     },
   );
 
-  it.each(REFEITOS.flatMap((nome) => MODOS.map((modo) => [nome, modo] as const)))(
-    "%s %s: cartão a pelo menos 1,06:1 do fundo",
-    (nome, modo) => {
-      const t = TEMAS[nome][modo];
-      expect(razaoContraste(cartaoSobreFundo(t), t.fundo)).toBeGreaterThanOrEqual(1.06);
-    },
-  );
-
-  it.each(Object.keys(TEMAS) as NomeTema[])(
-    "%s: verde e vermelho na faixa fixa de matiz e destaque a 30 graus de ambos",
-    (nome) => {
-      for (const modo of MODOS) {
-        const t = TEMAS[nome][modo];
-        const verde = matiz(t.verde);
-        const vermelho = matiz(t.vermelho);
-        expect(verde).toBeGreaterThanOrEqual(135);
-        expect(verde).toBeLessThanOrEqual(180);
-        expect(vermelho).toBeGreaterThanOrEqual(335);
-        expect(vermelho).toBeLessThanOrEqual(360);
-        if (NEUTROS.includes(nome)) continue;
-        const destaque = matiz(t.destaque);
-        expect(distanciaAngular(destaque, verde)).toBeGreaterThanOrEqual(30);
-        expect(distanciaAngular(destaque, vermelho)).toBeGreaterThanOrEqual(30);
-      }
-    },
-  );
-
-  it.each(MODOS)("nenhum tema refeito reutiliza as superfícies de outro (%s)", (modo) => {
-    const objetos = REFEITOS.map((nome) => TEMAS[nome][modo]);
-    const conjuntos = objetos.map((t) => [t.superficie, t.superficie2, t.superficie3].join());
-    expect(new Set(conjuntos).size).toBe(conjuntos.length);
-    expect(new Set(objetos).size).toBe(objetos.length);
-    // Nem as listas de dentro (manchas e cartão de destaque) são o mesmo objeto.
-    expect(new Set(objetos.map((t) => t.fundoMesh)).size).toBe(objetos.length);
-    expect(new Set(objetos.map((t) => t.degrade)).size).toBe(objetos.length);
+  it.each(NOMES)("%s: cartão a pelo menos 1,07:1 do fundo", (nome) => {
+    const t = TEMAS[nome];
+    expect(razaoContraste(cartaoSobreFundo(t), t.fundo)).toBeGreaterThanOrEqual(1.07);
   });
 
-  it("só o Ameixa troca o roxo por azul (o roxo não se confunde com o acento)", () => {
-    for (const modo of MODOS) {
-      const hAmeixa = matiz(TEMAS.ameixa[modo].roxo);
-      expect(hAmeixa).toBeGreaterThanOrEqual(200);
-      expect(hAmeixa).toBeLessThanOrEqual(230);
-      for (const nome of REFEITOS.filter((n) => n !== "ameixa")) {
-        const h = matiz(TEMAS[nome][modo].roxo);
+  it.each(NOMES)(
+    "%s: verde e vermelho na faixa fixa de matiz e destaque a 32 graus de ambos",
+    (nome) => {
+      const t = TEMAS[nome];
+      // Arredondados ao grau: é assim que o documento dá as faixas.
+      const verde = Math.round(matiz(t.verde));
+      const vermelho = Math.round(matiz(t.vermelho));
+      expect(verde).toBeGreaterThanOrEqual(142);
+      expect(verde).toBeLessThanOrEqual(172);
+      expect(vermelho).toBeGreaterThanOrEqual(342);
+      expect(vermelho).toBeLessThanOrEqual(350);
+      if (NEUTROS.includes(nome)) return;
+      const destaque = matiz(t.destaque);
+      expect(Math.round(distanciaAngular(destaque, verde))).toBeGreaterThanOrEqual(32);
+      expect(Math.round(distanciaAngular(destaque, vermelho))).toBeGreaterThanOrEqual(32);
+    },
+  );
+
+  it("nenhum tema reutiliza as superfícies, as manchas ou o cartão de destaque de outro", () => {
+    const temas = NOMES.map((nome) => TEMAS[nome]);
+    const conjuntos = temas.map((t) => [t.superficie, t.superficie2, t.superficie3].join());
+    expect(new Set(conjuntos).size).toBe(conjuntos.length);
+    expect(new Set(temas).size).toBe(temas.length);
+    // Nem as listas de dentro (manchas e cartão de destaque) são o mesmo objeto.
+    expect(new Set(temas.map((t) => t.fundoMesh)).size).toBe(temas.length);
+    expect(new Set(temas.map((t) => t.degrade)).size).toBe(temas.length);
+  });
+
+  it("só a Ameixa e a Lavanda trocam o roxo por azul (o roxo não se confunde com o acento)", () => {
+    for (const nome of NOMES) {
+      const h = matiz(TEMAS[nome].roxo);
+      if (nome === "ameixa" || nome === "lavanda") {
+        expect(h).toBeGreaterThanOrEqual(200);
+        expect(h).toBeLessThanOrEqual(230);
+      } else {
         expect(h).toBeGreaterThanOrEqual(250);
       }
     }
@@ -290,54 +264,54 @@ function fundoComManchas(t: Tema): number[] {
   return [0, 1, 2].map((i) => labs.reduce((soma, x) => soma + x[i], 0) / labs.length);
 }
 
-/** Todos os pares de temas diferentes, com o mesmo modo. */
-const PARES_DE_TEMAS = REFEITOS.flatMap((a, i) =>
-  REFEITOS.slice(i + 1).map((b) => [a, b] as const),
-);
-/** O Anel laranja e o Terracota têm o fundo fixo (o do ecrã de arranque e o tema de sempre, que não
- *  se pode mexer): já estão perto no claro e ficam com um piso próprio, mais baixo. */
-const PAR_FIXO = (a: NomeTema, b: NomeTema) =>
-  (a === "anel-laranja" && b === "terracota") || (a === "terracota" && b === "anel-laranja");
-
-// Limiares fixados a 01/12/2026 depois de subir a croma dos fundos (o Gabriel achava os temas «a mesma
-// app pintada»). Um tema que se aproxime de outro abaixo disto faz o teste falhar.
-const MIN_FUNDO = { claro: 6, escuro: 5 } as const;
-// Com manchas o limiar é mais baixo: o Papel e tinta é liso e o Anel laranja tem manchas escuras e fracas.
-const MIN_COM_MANCHAS = { claro: 4, escuro: 2 } as const;
-const MIN_SUPERFICIE2 = { claro: 3.5, escuro: 4 } as const;
-
-describe("distância visível entre temas (OKLab x 100)", () => {
-  const casosPares = MODOS.flatMap((modo) =>
-    PARES_DE_TEMAS.filter(([a, b]) => !PAR_FIXO(a, b)).map(([a, b]) => [modo, a, b] as const),
+/** Todos os pares de temas do mesmo modo (claro com claro, escuro com escuro). */
+const paresDoModo = (modo: (typeof MODOS)[number]) =>
+  doModo(modo).flatMap((a, i) =>
+    doModo(modo)
+      .slice(i + 1)
+      .map((b) => [modo, a, b] as const),
   );
 
+// Limiares de 02/12/2026 (`docs/planos/temas-12-modo-fixo.md`; mínimos medidos: 5,6 nos claros e 7,4
+// nos escuros). Um tema que se aproxime de outro abaixo disto faz o teste falhar.
+const MIN_FUNDO = { claro: 5.5, escuro: 7 } as const;
+const MIN_SUPERFICIE2 = { claro: 3.5, escuro: 7 } as const;
+// Com manchas o limiar é mais baixo: o Papel e tinta e o Grafite são lisos.
+const MIN_COM_MANCHAS = { claro: 4.5, escuro: 3.5 } as const;
+
+describe("distância visível entre temas do mesmo modo (OKLab x 100)", () => {
+  const casosPares = MODOS.flatMap(paresDoModo);
+
+  it("há 15 pares em cada modo", () => {
+    expect(paresDoModo("claro")).toHaveLength(15);
+    expect(paresDoModo("escuro")).toHaveLength(15);
+  });
+
   it.each(casosPares)("%s: %s e %s têm fundos bem diferentes", (modo, a, b) => {
-    const d = distancia(oklab(TEMAS[a][modo].fundo), oklab(TEMAS[b][modo].fundo));
+    const d = distancia(oklab(TEMAS[a].fundo), oklab(TEMAS[b].fundo));
     expect(d).toBeGreaterThanOrEqual(MIN_FUNDO[modo]);
   });
 
   it.each(casosPares)("%s: %s e %s têm fundo com manchas bem diferente", (modo, a, b) => {
-    const d = distancia(fundoComManchas(TEMAS[a][modo]), fundoComManchas(TEMAS[b][modo]));
+    const d = distancia(fundoComManchas(TEMAS[a]), fundoComManchas(TEMAS[b]));
     expect(d).toBeGreaterThanOrEqual(MIN_COM_MANCHAS[modo]);
   });
 
   it.each(casosPares)("%s: %s e %s têm superfícies 2 diferentes", (modo, a, b) => {
-    const d = distancia(oklab(TEMAS[a][modo].superficie2), oklab(TEMAS[b][modo].superficie2));
+    const d = distancia(oklab(TEMAS[a].superficie2), oklab(TEMAS[b].superficie2));
     expect(d).toBeGreaterThanOrEqual(MIN_SUPERFICIE2[modo]);
-  });
-
-  it.each(MODOS)("Anel laranja e Terracota (fundo fixo) não se aproximam mais (%s)", (modo) => {
-    const d = distancia(
-      oklab(TEMAS["anel-laranja"][modo].fundo),
-      oklab(TEMAS.terracota[modo].fundo),
-    );
-    expect(d).toBeGreaterThanOrEqual(modo === "claro" ? 2 : 4);
   });
 });
 
-describe("Papel e tinta: neutro de verdade", () => {
-  it.each(MODOS)("fundo, superfícies, texto e acento com croma até 0,02 (%s)", (modo) => {
-    const t = TEMAS["papel-e-tinta"][modo];
+describe("Papel e tinta e Grafite: neutros de verdade", () => {
+  it("os neutros são o Papel e tinta (claro) e o Grafite (escuro)", () => {
+    expect(NEUTROS).toEqual(["papel-e-tinta", "grafite"]);
+    expect(TEMAS["papel-e-tinta"].modo).toBe("claro");
+    expect(TEMAS.grafite.modo).toBe("escuro");
+  });
+
+  it.each(NEUTROS)("%s: fundo, superfícies, texto e acento com croma até 0,02", (nome) => {
+    const t = TEMAS[nome];
     const neutros = [
       t.fundo,
       t.superficie,

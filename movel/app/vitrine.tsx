@@ -3,16 +3,17 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import Constants from "expo-constants";
 import { Redirect, router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useThemeStore } from "@partilhado/stores/themeStore";
 import { seccoes } from "../dev/vitrine/indice";
 import Botao from "../componentes/Botao";
-import { alvo, espaco, letra, useTema } from "../tema";
+import { alvo, espaco, letra, useModoTema, useTema } from "../tema";
+import { useTemaEscolhidoStore } from "../temaEscolhido";
 
 export default function Vitrine() {
   const tema = useTema();
   const { top } = useSafeAreaInsets();
-  const escolha = useThemeStore((s) => s.theme);
-  const definirTema = useThemeStore((s) => s.definirTema);
+  // Cada tema é claro ou escuro: o botão alterna entre o par do Anel.
+  const escuro = useModoTema() === "dark";
+  const definirTema = useTemaEscolhidoStore((s) => s.definirTema);
   if (Constants.expoConfig?.extra?.variante !== "development") return <Redirect href="/" />;
   return (
     <ScrollView
@@ -40,9 +41,9 @@ export default function Vitrine() {
         <Botao
           variante="neutro"
           tamanho="pequeno"
-          aoTocar={() => definirTema(escolha === "dark" ? "light" : "dark")}
+          aoTocar={() => definirTema(escuro ? "anel-claro" : "anel-laranja")}
         >
-          {escolha === "dark" ? "Tema claro" : "Tema escuro"}
+          {escuro ? "Tema claro" : "Tema escuro"}
         </Botao>
       </View>
       {seccoes.map((s) => (

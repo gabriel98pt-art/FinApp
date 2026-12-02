@@ -1,6 +1,6 @@
 // Definições. P3: a porta da Caixa de saída (a quarentena tem de se ver FORA do modo de
 // desenvolvimento) e, na variante development, as ferramentas de prova. P9a a P9h: Geral, Registo,
-// Veículo, Aparência (Tema, Claro ou escuro, Cores, Cor do botão, Número em destaque) e Dados.
+// Veículo, Aparência (Tema, Cores, Cor do botão, Número em destaque) e Dados.
 // Remodelação de 01/12/2026 (lote A1, ver `docs/planos/remodelacao-definicoes-temas-copiloto.md`):
 // a moeda sobe para a 1.ª linha de Geral, o Veículo é um interruptor aqui (as opções só aparecem
 // ligado) e o ritmo é o comum (`espaco.secao` entre blocos). O lote A2 levou a conta (e o «Apagar a
@@ -12,10 +12,7 @@ import { ChevronRight } from "lucide-react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { rotuloTipoVeiculo } from "@partilhado/constants/veiculoPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
-import { useThemeStore } from "@partilhado/stores/themeStore";
-import { demoLigado } from "../sessao/modoDemo";
-import type { Theme } from "@partilhado/types";
-import { DIAS_SEMANA_NOMES, MOEDAS, OPCOES_TEMA } from "@partilhado/utils/dados/montarDefinicoes";
+import { DIAS_SEMANA_NOMES, MOEDAS } from "@partilhado/utils/dados/montarDefinicoes";
 import { OPCOES_IDIOMA, useIdioma, type PreferenciaIdioma } from "../idioma/idioma";
 import Avatar from "../componentes/Avatar";
 import { estiloVidro } from "../componentes/base";
@@ -32,8 +29,8 @@ import {
   mudarMoeda,
 } from "../registo/registarDefinicoes";
 import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
-import { espaco, icones, letra, peso, useTema } from "../tema";
-import { OPCOES_TEMA_CORES, useTemaEscolhidoStore } from "../temaEscolhido";
+import { espaco, icones, letra, peso, useNomeTema, useTema } from "../tema";
+import { OPCOES_TEMA_CORES, type NomeTema } from "../temaEscolhido";
 import FolhaBackup from "./definicoes/FolhaBackup";
 import FolhaCorBotao from "./definicoes/FolhaCorBotao";
 import FolhaCategorias from "./definicoes/FolhaCategorias";
@@ -68,6 +65,12 @@ export function versaoDaApp(
   return compilacao ? `${config.version} (${compilacao})` : config.version;
 }
 
+/** «Anel laranja · Escuro»: o nome do tema e o seu modo (cada tema é claro ou escuro). */
+function valorDoTema(nome: NomeTema): string | undefined {
+  const o = OPCOES_TEMA_CORES.find((x) => x.valor === nome);
+  return o ? `${o.rotulo} · ${o.modo === "claro" ? "Claro" : "Escuro"}` : undefined;
+}
+
 const OPCOES_INICIO_SEMANA = DIAS_SEMANA_NOMES.map((_, i) => String(i));
 
 /** «N ativas» (a web diz «1 ativas»; aqui concorda-se, e como o último item não se apaga pode haver 1). */
@@ -78,13 +81,8 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
   const { pendentes, quarentena } = useCaixaDeSaida();
   const cfg = useCfgStore((s) => s.cfg);
   const email = useAuthStore((s) => s.sessao?.email);
-  // O tema é só do aparelho: não grava nada na conta.
-  const temaGuardado = useThemeStore((s) => s.theme);
-  // No demo a app segue o aparelho (ver `useModoTema`): o seletor diz o mesmo, não o tema guardado.
-  const temaEscolhido = demoLigado() ? "system" : temaGuardado;
-  const definirTema = useThemeStore((s) => s.definirTema);
-  // O tema de cores também é só do aparelho. As cores do aplicativo só valem no Terracota.
-  const temaCores = useTemaEscolhidoStore((s) => s.tema);
+  // O tema é só do aparelho: não grava nada na conta. As cores do aplicativo só valem nos dois Terracota.
+  const temaCores = useNomeTema();
   // O idioma é só do aparelho (MMKV): nada vai para a conta.
   const { preferencia: idioma, definir: definirIdioma } = useIdioma();
   const [veiculoAberto, setVeiculoAberto] = useState(false);
@@ -241,28 +239,10 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
         <SecaoDefinicoes titulo="Aparência">
           <LinhaDefinicao
             titulo="Tema"
-            valor={OPCOES_TEMA_CORES.find((o) => o.valor === temaCores)?.rotulo}
+            valor={valorDoTema(temaCores)}
             aoTocar={() => setTemaAberto(true)}
           />
-          <LinhaDefinicao
-            titulo="Claro ou escuro"
-            controlo={
-              <Seletor
-                variante="inline"
-                rotulo="Claro ou escuro"
-                valor={temaEscolhido}
-                opcoes={OPCOES_TEMA.map((t) => t.valor)}
-                rotuloOpcao={(v) => OPCOES_TEMA.find((t) => t.valor === v)?.rotulo ?? v}
-                aoMudar={(v) => definirTema(v as Theme)}
-                // No demo a app segue sempre o aparelho: escolher aqui não mudaria nada.
-                desativado={demoLigado()}
-                dica={
-                  demoLigado() ? "No modo demonstração a aparência segue o aparelho" : undefined
-                }
-              />
-            }
-          />
-          {temaCores === "terracota" && (
+          {(temaCores === "terracota" || temaCores === "terracota-escura") && (
             <LinhaDefinicao titulo="Cores do aplicativo" aoTocar={() => setCoresAberto(true)} />
           )}
           <LinhaDefinicao titulo="Cor do botão flutuante" aoTocar={() => setCorBotaoAberto(true)} />

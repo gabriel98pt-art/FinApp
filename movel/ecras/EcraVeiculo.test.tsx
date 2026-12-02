@@ -11,7 +11,6 @@ import { update, set, runTransaction } from "firebase/database";
 import { gravarPatch, gravarValor } from "@partilhado/services/outbox";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
-import { useThemeStore } from "@partilhado/stores/themeStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import {
   CASOS_DISCRETO,
@@ -24,6 +23,7 @@ import {
 } from "@partilhado/testes/casosVeiculo";
 import { fixarRelogio } from "./dadosDeTeste";
 import EcraVeiculo from "./EcraVeiculo";
+import { useTemaEscolhidoStore } from "../temaEscolhido";
 
 // Prova de que o ecrã só lê: nenhuma gravação passa pelo ponto de entrada da caixa de saída nem
 // pelas escritas diretas do Firebase.
@@ -53,7 +53,7 @@ beforeAll(fixarRelogio);
 afterAll(() => jest.useRealTimers());
 beforeEach(() => {
   jest.clearAllMocks();
-  useThemeStore.setState({ theme: "light" });
+  useTemaEscolhidoStore.setState({ tema: "anel-claro" });
 });
 
 const ABAS: Record<CasoVeiculo["aba"], string> = {

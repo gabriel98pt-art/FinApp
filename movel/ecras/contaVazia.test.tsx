@@ -17,7 +17,6 @@ import {
 } from "@partilhado/stores/lancamentosStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
 import { useParcelasStore } from "@partilhado/stores/parcelasStore";
-import { useThemeStore } from "@partilhado/stores/themeStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import { fixarRelogio } from "./dadosDeTeste";
 import EcraAnalise from "./EcraAnalise";
@@ -86,7 +85,6 @@ const vazia = { itens: [], carregado: true, erro: false };
 beforeAll(fixarRelogio);
 afterAll(() => jest.useRealTimers());
 beforeEach(() => {
-  useThemeStore.setState({ theme: "dark" });
   useAuthStore.setState({ status: "autenticado", sessao: { uid: "A", email: null } });
   useCfgStore.setState({ cfg: CONFIG_PADRAO, carregado: true });
   useReceitasStore.setState(vazia);

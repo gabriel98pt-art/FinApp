@@ -31,7 +31,6 @@ import {
   type CasoMetas,
   type CasoOrcamento,
 } from "@partilhado/testes/casosPlaneamento";
-import { useThemeStore } from "@partilhado/stores/themeStore";
 import {
   definirEscalaDeLetra,
   ESCALA_GRANDE,
@@ -87,7 +86,6 @@ beforeAll(fixarRelogio);
 afterAll(() => jest.useRealTimers());
 beforeEach(() => {
   jest.clearAllMocks();
-  useThemeStore.setState({ theme: "light" });
   carregarContaExemplo();
   useFundosStore.setState({ itens: [], carregado: true, erro: false });
 });

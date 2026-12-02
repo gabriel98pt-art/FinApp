@@ -99,9 +99,8 @@ jest.mock("../componentes/BottomSheet", () => {
   };
 });
 
-/** A cor em todos os temas e modos (o tema de omissão varia). */
-const coresDoTema = (c: "verde" | "textoSuave") =>
-  Object.values(TEMAS).flatMap((t) => [t.claro[c], t.escuro[c]]);
+/** A cor em todos os 12 temas (o tema de omissão varia). */
+const coresDoTema = (c: "verde" | "textoSuave") => Object.values(TEMAS).map((t) => t[c]);
 
 type HostElement = ReturnType<typeof screen.getByTestId>;
 

@@ -1,5 +1,4 @@
 import { render, screen } from "@testing-library/react-native";
-import { useThemeStore } from "@partilhado/stores/themeStore";
 import * as FundoVidro from "./FundoVidro";
 import FundoMesh from "./FundoMesh";
 import { claro, escuro } from "../tema";
@@ -19,7 +18,6 @@ describe("FundoMesh", () => {
   });
 
   it("com «Reduzir transparência» fica liso, da cor do fundo", async () => {
-    useThemeStore.setState({ theme: "light" });
     jest.spyOn(FundoVidro, "useReduzirTransparencia").mockReturnValue(true);
     await render(<FundoMesh />);
     expect(screen.getByTestId("fundo-liso")).toHaveStyle({ backgroundColor: claro.fundo });

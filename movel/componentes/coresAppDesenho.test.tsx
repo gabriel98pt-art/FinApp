@@ -7,7 +7,6 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react-n
 import { StyleSheet } from "react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
-import { useThemeStore } from "@partilhado/stores/themeStore";
 import { claro, escuro } from "../tema";
 import { comOpacidade } from "./base";
 import { BarraAbas } from "./BarraAbas";
@@ -43,7 +42,7 @@ const estilo = (el: { props: { style?: unknown } }) =>
 
 async function comTema(theme: "dark" | "light", coresApp?: unknown) {
   await act(async () => {
-    useThemeStore.setState({ theme });
+    useTemaEscolhidoStore.setState({ tema: theme === "dark" ? "terracota-escura" : "terracota" });
     useCfgStore.setState({
       cfg: { ...CONFIG_PADRAO, showTvde: false, showVeiculo: true, coresApp } as never,
     });
@@ -52,7 +51,7 @@ async function comTema(theme: "dark" | "light", coresApp?: unknown) {
 
 afterEach(async () => {
   await act(async () => {
-    useThemeStore.setState({ theme: "system" });
+    useTemaEscolhidoStore.setState({ tema: "terracota" });
     useCfgStore.setState({ cfg: CONFIG_PADRAO });
   });
 });

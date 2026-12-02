@@ -1,6 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import * as Haptics from "expo-haptics";
-import { useThemeStore } from "@partilhado/stores/themeStore";
 import { semanasDoMes } from "@partilhado/utils/datas-e-semanas/semanas";
 import { claro } from "../tema";
 import { definirEscalaDeLetra, ESCALA_GRANDE, ESCALA_NORMAL } from "./escalaDeLetraDeTeste";
@@ -10,8 +9,6 @@ import { useTemaEscolhidoStore } from "../temaEscolhido";
 
 // Estes testes medem as cores do Terracota (`claro` e `escuro`); o tema de omissão é o Anel laranja.
 beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota" }));
-
-beforeEach(() => useThemeStore.setState({ theme: "light" }));
 
 const opcoes = [
   { valor: "a", rotulo: "Correntes" },

@@ -9,8 +9,8 @@
 // interruptores gravam o contrário do valor lido AGORA (absoluto). Valores fora da lista recusam-se
 // antes de gravar (`montarDefinicoes`). Limite aceite, o de toda a `cfg`: a última gravação ganha.
 //
-// O tema (claro, escuro, sistema) NÃO passa por aqui: é só do aparelho (`useThemeStore`) e não
-// grava nada na conta.
+// O tema (12 temas, cada um claro ou escuro) NÃO passa por aqui: é só do aparelho
+// (`temaEscolhido.ts`) e não grava nada na conta.
 import { atualizarConfig } from "@partilhado/services/cfgService";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";

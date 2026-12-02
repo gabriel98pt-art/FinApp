@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { useThemeStore } from "@partilhado/stores/themeStore";
+import { useTemaEscolhidoStore } from "../../temaEscolhido";
 import Vitrine from "../../app/vitrine";
 import { seccoes } from "./indice";
 
@@ -46,11 +46,12 @@ describe("Vitrine", () => {
 
   it("o botão de tema alterna entre claro e escuro", async () => {
     definir("development");
-    useThemeStore.setState({ theme: "dark" });
+    // Cada tema é claro ou escuro: o botão alterna entre o par do Anel.
+    useTemaEscolhidoStore.setState({ tema: "anel-laranja" });
     await montar();
     await fireEvent.press(screen.getByRole("button", { name: "Tema claro" }));
-    expect(useThemeStore.getState().theme).toBe("light");
+    expect(useTemaEscolhidoStore.getState().tema).toBe("anel-claro");
     await fireEvent.press(screen.getByRole("button", { name: "Tema escuro" }));
-    expect(useThemeStore.getState().theme).toBe("dark");
+    expect(useTemaEscolhidoStore.getState().tema).toBe("anel-laranja");
   });
 });

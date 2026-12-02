@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { Cents } from "@partilhado/types";
-import { useThemeStore } from "@partilhado/stores/themeStore";
 import { claro } from "../tema";
 import CampoValorDestaque from "./CampoValorDestaque";
 import { ESCALA_MAXIMA_NUMERO } from "./useLetraGrande";
@@ -18,8 +17,6 @@ function Controlado(props: { inicial?: Cents | null; rotulo?: string; tom?: "rec
 }
 
 describe("CampoValorDestaque", () => {
-  beforeEach(() => useThemeStore.setState({ theme: "light" }));
-
   it("o rótulo por omissão é «Quanto?» e dá o nome ao campo", async () => {
     await render(<Controlado />);
     expect(screen.getByText("Quanto?")).toBeTruthy();

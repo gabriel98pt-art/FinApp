@@ -9,8 +9,8 @@ import { escuro } from "../tema";
 import LinhaDoExtrato from "./LinhaDoExtrato";
 import { useTemaEscolhidoStore } from "../temaEscolhido";
 
-// Estes testes medem as cores do Terracota (`claro` e `escuro`); o tema de omissão é o Anel laranja.
-beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota" }));
+// Estes testes medem as cores do Terracota escuro (`escuro`); o tema de omissão é o Anel laranja.
+beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota-escura" }));
 
 const base = {
   moeda: "EUR" as const,

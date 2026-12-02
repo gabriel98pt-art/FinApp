@@ -48,9 +48,10 @@ export const MANIFESTO_DE_PRIVACIDADE = {
   ],
 };
 
-// Ecrã de arranque: um só para os 6 temas (o sistema mostra-o antes de a app saber qual está
-// escolhido), com os fundos do tema de omissão, o Anel laranja (`TEMAS["anel-laranja"]` de `tema.ts`,
-// que não se pode importar aqui por puxar o React Native; o teste garante que coincidem).
+// Ecrã de arranque: um só para os 12 temas (o sistema mostra-o antes de a app saber qual está
+// escolhido), com os fundos do par do Anel (`anel-claro` e `anel-laranja` de `TEMAS`, em `tema.ts`,
+// que não se pode importar aqui por puxar o React Native; o teste garante que coincidem). O lote T4
+// passa-o a uma só cor de marca.
 // No claro vai o ícone completo (com o quadrado escuro): a folha branca do `splash-icon.png` sumia
 // no papel. No escuro fica o logótipo sem quadrado, sobre a mesma cor do fundo do ícone.
 export const FUNDO_ARRANQUE = { claro: "#f5f7fa", escuro: "#0a1622" };

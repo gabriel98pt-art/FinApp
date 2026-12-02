@@ -4,8 +4,8 @@ import { comOpacidade } from "./base";
 import ChipVariacao from "./ChipVariacao";
 import { useTemaEscolhidoStore } from "../temaEscolhido";
 
-// Estes testes medem as cores do Terracota (`claro` e `escuro`); o tema de omissão é o Anel laranja.
-beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota" }));
+// Estes testes medem as cores do Terracota escuro (`escuro`); o tema de omissão é o Anel laranja.
+beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota-escura" }));
 
 const estilo = (nome: string) => {
   const no = screen.getByLabelText(nome);

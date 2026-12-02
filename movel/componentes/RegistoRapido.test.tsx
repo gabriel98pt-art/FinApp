@@ -6,7 +6,6 @@ import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore, useReceitasStore } from "@partilhado/stores/lancamentosStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
-import { useThemeStore } from "@partilhado/stores/themeStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import { VEICULO_VAZIO } from "@partilhado/constants/veiculoPadrao";
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
@@ -34,6 +33,7 @@ import RegistoRapido, {
   type TipoFolha,
   type TipoRegisto,
 } from "./RegistoRapido";
+import { useTemaEscolhidoStore } from "../temaEscolhido";
 
 // Só o ponto de escrita e o servidor são simulados: o serviço de lançamentos, o limite de espera e
 // o `montarRegisto` partilhado correm a sério, para o pacote final se poder comparar com o da web.
@@ -113,7 +113,7 @@ beforeEach(() => {
   mockEscrita.resposta = () => Promise.resolve();
   mockEscrita.chamadas = 0;
   mockEscrita.ligado = true;
-  useThemeStore.setState({ theme: "light" });
+  useTemaEscolhidoStore.setState({ tema: "anel-claro" });
   useAuthStore.setState({ status: "autenticado", sessao: { uid: "A", email: null } });
   definirConta();
   useDespesasStore.setState({ itens: [], carregado: true });

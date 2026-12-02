@@ -9,12 +9,10 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
-import { useThemeStore } from "@partilhado/stores/themeStore";
 import { canonico } from "@partilhado/testes/casosParcelasEscrita";
 import {
   CASOS_DEFINICOES_GERAIS,
   contaDoCasoDefinicoes,
-  TEMA_INICIAL,
   VALORES_NUNCA_OFERECIDOS,
   type CasoDefinicoes,
 } from "@partilhado/testes/casosDefinicoesGerais";
@@ -35,10 +33,16 @@ import {
 } from "../componentes/escalaDeLetraDeTeste";
 import * as modoDemo from "../sessao/modoDemo";
 import EcraDefinicoes from "./EcraDefinicoes";
-import { useTemaEscolhidoStore } from "../temaEscolhido";
+import { OPCOES_TEMA_CORES, useTemaEscolhidoStore } from "../temaEscolhido";
 
 // Estes testes medem as cores do Terracota (`claro` e `escuro`); o tema de omissão é o Anel laranja.
 beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota" }));
+
+// O modo do aparelho (só o modo demo o lê: a app segue-o).
+const mockAparelho = { modo: "light" as "light" | "dark" };
+jest.mock("react-native/Libraries/Utilities/useColorScheme", () => ({
+  default: () => mockAparelho.modo,
+}));
 
 const mockPacotes: Record<string, unknown>[] = [];
 const mockEscrita = { resposta: (): Promise<void> => Promise.resolve(), ligado: true };
@@ -128,13 +132,11 @@ beforeEach(() => {
   mockPacotes.length = 0;
   mockEscrita.resposta = () => Promise.resolve();
   mockEscrita.ligado = true;
-  useThemeStore.setState({ theme: TEMA_INICIAL });
 });
 
 const folha = (titulo: string) => within(screen.getByTestId(`folha:${titulo}`));
 const rotuloMoeda = (v: string) => MOEDAS.find((m) => m.valor === v)?.rotulo ?? v;
 const rotuloTipo = (v: string) => TIPOS_VEICULO.find((t) => t.valor === v)?.rotulo ?? v;
-const rotuloTema = { light: "Claro", dark: "Escuro", system: "Sistema" } as const;
 const opcoesVeiculo = () => screen.getByRole("button", { name: /^Opções do veículo, / });
 const TITULO_FOLHA_VEICULO = "Opções do veículo";
 
@@ -183,11 +185,8 @@ async function fazer(c: CasoDefinicoes) {
       );
       return;
     case "tema":
-      await fireEvent.press(screen.getByRole("button", { name: /^Claro ou escuro, / }));
-      await fireEvent.press(
-        folha("Claro ou escuro").getByRole("button", { name: rotuloTema[op.valor] }),
-      );
-      return;
+      // A linha «Claro ou escuro» saiu no T3: o modo vem do tema escolhido.
+      throw new Error("O modo claro ou escuro já não se escolhe nas Definições.");
   }
 }
 
@@ -200,8 +199,11 @@ function pedirForcado(c: CasoDefinicoes) {
   throw new Error(`Caso forçado sem registo: ${c.nome}`);
 }
 
-// O TVDE saiu da nativa (tem app própria); os casos dele ficam só para a web.
-const CASOS = CASOS_DEFINICOES_GERAIS.filter((c) => c.operacao.tipo !== "tvde");
+// O TVDE saiu da nativa (tem app própria); os casos dele ficam só para a web. O mesmo vale para o
+// «Claro ou escuro» (`tema`): cada tema é claro ou escuro e a linha saiu das Definições (lote T3).
+const CASOS = CASOS_DEFINICOES_GERAIS.filter(
+  (c) => c.operacao.tipo !== "tvde" && c.operacao.tipo !== "tema",
+);
 
 describe("EcraDefinicoes: a escrita dá os pacotes e os avisos da web, byte a byte, em cada caso", () => {
   it.each(CASOS.map((c) => [c.nome, c] as const))("%s", async (_nome, c) => {
@@ -217,8 +219,6 @@ describe("EcraDefinicoes: a escrita dá os pacotes e os avisos da web, byte a by
       expect(mockPacotes).toEqual([]);
       expect(mockSnapshot).not.toHaveBeenCalled();
       expect(mostrarToast).not.toHaveBeenCalled();
-      // O tema muda no aparelho, não na conta.
-      if (c.esperado.tema) expect(useThemeStore.getState().theme).toBe(c.esperado.tema);
       return;
     }
     const { pacote, aviso } = c.esperado;
@@ -245,23 +245,25 @@ describe("o ecrã", () => {
     expect(screen.getByRole("switch", { name: "Modo discreto" })).toBeTruthy();
     expect(screen.getByRole("switch", { name: "Veículo" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Opções do veículo, Elétrico" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Claro ou escuro, Escuro" })).toBeTruthy();
+    // O modo vem do tema: a linha «Claro ou escuro» saiu (T3) e o Tema diz o nome e o modo.
+    expect(screen.queryByText("Claro ou escuro")).toBeNull();
+    expect(screen.getByRole("button", { name: "Tema, Terracota · Claro" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Moeda da conta, Euro (€)" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Início da semana, Segunda-feira" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Caixa de saída, Tudo enviado" })).toBeTruthy();
   });
 
-  it("no modo demo o tema diz Sistema, mesmo com Escuro guardado (a app segue o aparelho)", async () => {
+  it("no modo demo a app segue o aparelho: o tema é o Anel claro ou o Anel laranja, mesmo com outro guardado", async () => {
     const demo = jest.spyOn(modoDemo, "demoLigado").mockReturnValue(true);
     carregar();
-    useThemeStore.setState({ theme: "dark" });
+    useTemaEscolhidoStore.setState({ tema: "ameixa" });
+    mockAparelho.modo = "light";
+    const { unmount } = await render(<EcraDefinicoes />);
+    expect(screen.getByRole("button", { name: "Tema, Anel claro · Claro" })).toBeTruthy();
+    await unmount();
+    mockAparelho.modo = "dark";
     await render(<EcraDefinicoes />);
-    const seletor = screen.getByRole("button", { name: "Claro ou escuro, Sistema" });
-    // Escolher não mudaria nada: fica desativado e diz porquê.
-    expect(seletor).toBeDisabled();
-    expect(seletor.props.accessibilityHint).toBe(
-      "No modo demonstração a aparência segue o aparelho",
-    );
+    expect(screen.getByRole("button", { name: "Tema, Anel laranja · Escuro" })).toBeTruthy();
     demo.mockRestore();
   });
 
@@ -367,45 +369,42 @@ describe("o ecrã", () => {
     await definirEscalaDeLetra(ESCALA_NORMAL);
   });
 
-  it("a linha Tema escolhe um dos 6 temas, só no aparelho, ao lado do Claro ou escuro", async () => {
+  it("a linha Tema escolhe um dos 12 temas, só no aparelho, e diz o nome e o modo do atual", async () => {
     carregar();
     useTemaEscolhidoStore.setState({ tema: "anel-laranja" });
     await render(<EcraDefinicoes />);
-    await fireEvent.press(screen.getByRole("button", { name: "Tema, Anel laranja" }));
-    for (const nome of [
-      "Anel laranja",
-      "Terracota",
-      "Noite azul",
-      "Papel e tinta",
-      "Petróleo",
-      "Ameixa",
-    ]) {
+    await fireEvent.press(screen.getByRole("button", { name: "Tema, Anel laranja · Escuro" }));
+    for (const nome of OPCOES_TEMA_CORES.map((o) => o.rotulo)) {
       expect(folha("Tema").getByRole("radio", { name: nome })).toBeTruthy();
     }
     await fireEvent.press(folha("Tema").getByRole("radio", { name: "Noite azul" }));
     expect(useTemaEscolhidoStore.getState().tema).toBe("noite-azul");
     // A folha fica aberta (a app atrás é a pré-visualização) e a linha passa a dizer o novo tema.
     expect(screen.getByTestId("folha:Tema")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Tema, Noite azul" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /^Claro ou escuro, / })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Tema, Noite azul · Escuro" })).toBeTruthy();
+    // O modo é o do tema: para o Céu passa a Claro.
+    await fireEvent.press(folha("Tema").getByRole("radio", { name: "Céu" }));
+    expect(screen.getByRole("button", { name: "Tema, Céu · Claro" })).toBeTruthy();
     expect(mockPacotes).toEqual([]);
     expect(mockSnapshot).not.toHaveBeenCalled();
   });
 
-  it("as Cores do aplicativo só aparecem no Terracota", async () => {
+  it("as Cores do aplicativo só aparecem nos dois Terracota", async () => {
     carregar();
     await render(<EcraDefinicoes />);
+    expect(screen.getByRole("button", { name: "Cores do aplicativo" })).toBeTruthy();
+    await act(async () => useTemaEscolhidoStore.setState({ tema: "terracota-escura" }));
     expect(screen.getByRole("button", { name: "Cores do aplicativo" })).toBeTruthy();
     await act(async () => useTemaEscolhidoStore.setState({ tema: "papel-e-tinta" }));
     expect(screen.queryByRole("button", { name: "Cores do aplicativo" })).toBeNull();
   });
 
-  it("o tema é só do aparelho: não grava nada na conta", async () => {
+  it("o tema é só do aparelho: escolher um não grava nada na conta", async () => {
     carregar();
     await render(<EcraDefinicoes />);
-    await fireEvent.press(screen.getByRole("button", { name: /^Claro ou escuro, / }));
-    await fireEvent.press(folha("Claro ou escuro").getByRole("button", { name: "Claro" }));
-    expect(useThemeStore.getState().theme).toBe("light");
+    await fireEvent.press(screen.getByRole("button", { name: /^Tema, / }));
+    await fireEvent.press(folha("Tema").getByRole("radio", { name: "Grafite" }));
+    expect(useTemaEscolhidoStore.getState().tema).toBe("grafite");
     expect(mockPacotes).toEqual([]);
     expect(mockSnapshot).not.toHaveBeenCalled();
   });

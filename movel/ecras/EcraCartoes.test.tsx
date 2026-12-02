@@ -33,8 +33,8 @@ import { fixarRelogio } from "./dadosDeTeste";
 import EcraCartoes from "./EcraCartoes";
 import { useTemaEscolhidoStore } from "../temaEscolhido";
 
-// Estes testes medem as cores do Terracota (`claro` e `escuro`); o tema de omissão é o Anel laranja.
-beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota" }));
+// Estes testes medem as cores do Terracota escuro (`escuro`); o tema de omissão é o Anel laranja.
+beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota-escura" }));
 
 // Prova de que o ecrã só lê: nenhuma gravação passa pelo ponto de entrada da caixa de saída.
 jest.mock("../navegacao/irPara", () => ({ irPara: jest.fn() }));

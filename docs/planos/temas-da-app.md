@@ -1,19 +1,23 @@
 # Temas da app
 
+> **Atualização de 02/12/2026 (lotes T1 e T2): são 12 temas de modo fixo.** Cada tema é claro OU escuro por natureza (como na Meu TVDE); já não há uma escolha de Aparência à parte, e o aparelho (teclado, alertas, barra de estado) segue o modo do tema. Os valores, o mapa da migração e os lotes estão em [temas-12-modo-fixo.md](temas-12-modo-fixo.md), que manda sobre esta página. As secções por tema e as tabelas abaixo descrevem os 6 temas de 01/12/2026 (cada um com claro e escuro): os 6 claros e os 6 escuros de hoje partem deles, e só os valores do documento novo mudaram. Ficou de fora do T1 e T2 (lotes T2b, T3 e T4): o fundo `#f8dabd` do Terracota claro (o Gabriel ainda confirma; está numa constante `FUNDO_TERRACOTA_CLARO`), e o ecrã de arranque. O T3 (folha Tema com «Claros» e «Escuros», sem a linha «Claro ou escuro») já está feito.
+>
+> **Contrastes que o T1 ajustou:** o verde do Céu (`#127239`), do Papel e tinta (`#117038`), da Menta (`#12743a`) e da Lavanda (`#116b35`), e o vermelho da Lavanda (`#b51c39`), eram um pouco mais claros no documento e davam menos de 4,5:1 sobre a superfície 2; são o mínimo que passa. Pares mais apertados: Menta e Papel e tinta, receita na superfície 2 (4,50), Lavanda, despesa (4,51) e receita (4,52), Grafite, apagar (4,53).
+
 > **Fonte certa dos contrastes: o teste `movel/temasContraste.test.ts`.** Mede os 6 temas, em claro e em escuro, sobre o fundo liso e sobre o centro de cada mancha, e fica com o pior caso. Algumas linhas das tabelas abaixo têm números de antes dos ajustes de 01/12/2026 (ver «Ajustes depois da medição sobre as manchas»).
 
 Especificação dos temas da app nativa (4 em 01/12/2026 de manhã, 6 depois da remodelação: ver `remodelacao-definicoes-temas-copiloto.md`) (`movel/`), decidida a 01/12/2026 pelo Gabriel e pelo advisor. É o ponto 1 de [remodelacao-depois-da-1.0.md](remodelacao-depois-da-1.0.md). Está no código desde 01/12/2026 (ver [movel.md](../movel.md), secção Os 4 temas).
 
 ## Decisões
 
-- **6 temas:** Terracota, Noite azul, Anel laranja, Papel e tinta, Petróleo e Ameixa (os dois últimos nascem na remodelação, lote B4). Cada um tem claro e escuro.
+- **12 temas (desde 02/12/2026):** 6 claros (Anel claro, Terracota, Céu, Papel e tinta, Menta, Lavanda) e 6 escuros (Anel laranja, Terracota escura, Noite azul, Grafite, Petróleo, Ameixa). Antes eram 6, cada um com claro e escuro (Terracota, Noite azul, Anel laranja, Papel e tinta, Petróleo e Ameixa).
 - **Por omissão:** Anel laranja (o tema do ícone).
-- **Claro e escuro:** em Definições › Aparência, a linha que era Tema (Sistema, Escuro, Claro) passa a chamar-se Aparência. A linha nova chama-se Tema e mostra os 6 nomes; as duas escolhas são independentes.
+- **Claro e escuro:** o modo é do tema (`Tema.modo`). A linha «Claro ou escuro» saiu das Definições (lote T3). Perde-se o «Automático» (seguir o aparelho); só o modo demo segue o aparelho, com o Anel claro ou o Anel laranja. Quem tinha o tema antigo é migrado em `temaEscolhido.ts` (`version` 1 e `mapearTemaAntigo`): o modo antigo, lido de `finapp-tema`, decide entre o par claro e o escuro.
 - **Onde se guarda:** no aparelho, num store da nativa (`src/` está congelado). Não se usa `cfg.theme`.
-- **Cores do aplicativo (`cfg.coresApp`):** só valem no Terracota. Nos outros três temas ignoram-se e a linha esconde-se; as cores guardadas na conta ficam intactas.
+- **Cores do aplicativo (`cfg.coresApp`):** só valem no Terracota (lê `coresApp.light`) e na Terracota escura (lê `coresApp.dark`). Nos outros temas ignoram-se e a linha esconde-se; as cores guardadas na conta ficam intactas. Com o fundo mais escuro do Terracota claro, a grelha oferece 6 cores em vez de 7 (o verde-azulado escuro `#0f766e` já não passa).
 - **Botão primário:** usa o acento no Noite azul, no Anel laranja, no Petróleo e na Ameixa. No Terracota fica a tinta ou creme, como hoje; no Papel e tinta, a tinta (claro) ou o marfim (escuro), que é também o acento dele.
-- **`contornoBotao`:** campo novo do tipo `Tema`, presente nos 6 temas. Só o Anel laranja claro tem cor; nos outros é `transparent`.
-- **`acentoGrafico`:** campo novo do tipo `Tema`, para anéis, barras e linhas dos gráficos. Só o Anel laranja claro difere do destaque (`#de6f0a`); nos outros é igual ao `destaque`.
+- **`contornoBotao`:** campo do tipo `Tema`, presente nos 12 temas. Só o Anel claro tem cor; nos outros é `transparent`.
+- **`acentoGrafico`:** campo do tipo `Tema`, para anéis, barras e linhas dos gráficos. Só o Anel claro (`#de6f0a`) e o Terracota (`#d8642f`) diferem do destaque; nos outros é igual ao `destaque`.
 - **Vidro:** a barra de abas e o topo mantêm o vidro com desfoque em todos os temas (padrão comum com a TVDE Pro). Os cartões só são translúcidos no Terracota e no Noite azul; no Anel laranja e no Papel e tinta são sólidos.
 
 ## Cores do ícone

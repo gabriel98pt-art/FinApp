@@ -4,7 +4,6 @@ import { cadastrar, enviarRecuperacaoSenha, entrar } from "@partilhado/services/
 import { atualizarConfig } from "@partilhado/services/cfgService";
 import { registrarErro } from "@partilhado/services/erroService";
 import { mostrarToast } from "@partilhado/stores/toastStore";
-import { useThemeStore } from "@partilhado/stores/themeStore";
 import * as AppleAuthentication from "expo-apple-authentication";
 import {
   entrarComApple,
@@ -20,6 +19,7 @@ import {
 } from "../componentes/escalaDeLetraDeTeste";
 import { altura } from "../tema";
 import { EcraLogin } from "./EcraLogin";
+import { useTemaEscolhidoStore } from "../temaEscolhido";
 
 jest.mock("@partilhado/services/authService", () => ({
   cadastrar: jest.fn(),
@@ -70,7 +70,7 @@ describe("EcraLogin", () => {
     mockCadastrar.mockReset();
     mockAtualizarConfig.mockReset();
     jest.mocked(fornecedoresAtivos).mockReturnValue({ apple: true, google: true });
-    useThemeStore.setState({ theme: "light" });
+    useTemaEscolhidoStore.setState({ tema: "anel-claro" });
   });
 
   it("o botão só fica ativo com e-mail e senha", async () => {
@@ -246,7 +246,7 @@ describe("EcraLogin: modo inicial", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.mocked(fornecedoresAtivos).mockReturnValue({ apple: true, google: true });
-    useThemeStore.setState({ theme: "light" });
+    useTemaEscolhidoStore.setState({ tema: "anel-claro" });
   });
   afterEach(async () => {
     await definirEscalaDeLetra(ESCALA_NORMAL);
@@ -277,7 +277,7 @@ describe("EcraLogin: modo inicial", () => {
       cornerRadius: 26,
       style: { width: "100%", height: 52 },
     });
-    await act(async () => useThemeStore.setState({ theme: "dark" }));
+    await act(async () => useTemaEscolhidoStore.setState({ tema: "anel-laranja" }));
     expect(botaoApple().props.buttonStyle).toBe(
       AppleAuthentication.AppleAuthenticationButtonStyle.WHITE,
     );
