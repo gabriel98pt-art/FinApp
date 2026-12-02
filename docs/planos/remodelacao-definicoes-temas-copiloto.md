@@ -89,13 +89,15 @@ A1 Definições arrumadas · A2 Minha conta · A3 Mudar e-mail (antes, rever os 
 
 ## Estado
 
-| Tópico        | Estado                                   |
-| ------------- | ---------------------------------------- |
-| A1            | feito (01/12/2026; por rever e instalar) |
-| A2            | feito (01/12/2026; por rever e instalar) |
-| C             | feito (01/12/2026; por rever e instalar) |
-| C, 2.ª volta  | feito (02/12/2026; por rever e instalar) |
-| B1, B2        | feito (01/12/2026; por rever e instalar) |
-| B3, B4        | feito (01/12/2026; por rever e instalar) |
-| B5            | feito (01/12/2026; por rever e instalar) |
-| A3, S, B6, A4 | por fazer                                |
+| Tópico       | Estado                                                                                            |
+| ------------ | ------------------------------------------------------------------------------------------------- |
+| A1           | feito (01/12/2026; por rever e instalar)                                                          |
+| A2           | feito (01/12/2026; por rever e instalar)                                                          |
+| C            | feito (01/12/2026; por rever e instalar)                                                          |
+| C, 2.ª volta | feito (02/12/2026; por rever e instalar)                                                          |
+| B1, B2       | feito (01/12/2026; por rever e instalar)                                                          |
+| B3, B4       | feito (01/12/2026; por rever e instalar)                                                          |
+| B5           | feito (01/12/2026; por rever e instalar)                                                          |
+| A3           | feito (02/12/2026; por rever e instalar). Falta rever os modelos de e-mail na consola do Firebase |
+| A4           | feito (02/12/2026; só texto de `public/suporte.html`, sai com o próximo push)                     |
+| S, B6        | por fazer                                                                                         |

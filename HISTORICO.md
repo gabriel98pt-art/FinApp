@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 02/12/2026 (mudar e-mail e texto da página de suporte)
+
+- Em Minha conta, quem entrou com e-mail e senha pode tocar na linha E-mail para o mudar. A folha pede o e-mail novo e a senha atual e envia uma ligação para o endereço novo. O e-mail só muda quando a pessoa abre essa ligação; depois tem de entrar de novo com o e-mail novo. Quem entrou só pela Apple ou pelo Google continua a ver o e-mail sem poder tocar.
+- Se o e-mail estiver mal escrito, for igual ao atual, já tiver conta, ou a senha estiver errada, a folha avisa e fica aberta, sem enviar nada.
+- Falta rever os modelos de e-mail na consola do Firebase antes de isto ir para as pessoas.
+- A página de suporte (`suporte.html`) ficou com o texto atualizado: onde se apaga a conta (agora em Minha conta, e quem entrou pela Apple ou pelo Google confirma com a Apple ou o Google), uma resposta sobre entrar com a Apple ou o Google e outra sobre mudar o e-mail ou a senha. Só sai para o ar com o próximo envio para a Vercel.
+
+---
+
 ## 02/12/2026 (12 temas, cada um claro ou escuro)
 
 - A app nativa passa a ter 12 temas: 6 claros (Anel claro, Terracota, Céu, Papel e tinta, Menta, Lavanda) e 6 escuros (Anel laranja, Terracota escura, Noite azul, Grafite, Petróleo, Ameixa). Cada tema é claro ou escuro por natureza, como na Meu TVDE: já não depende do modo do telemóvel, e o teclado, os alertas e a barra de estado acompanham o tema.

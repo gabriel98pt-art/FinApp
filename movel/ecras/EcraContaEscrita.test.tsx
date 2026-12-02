@@ -96,13 +96,13 @@ beforeEach(() => {
 const botao = (nome: string) => screen.getByRole("button", { name: nome });
 
 describe("Minha conta: a vista", () => {
-  it("sem foto: «Adicionar foto»; mostra o e-mail só de leitura", async () => {
+  it("sem foto: «Adicionar foto»; mostra o e-mail", async () => {
     await abrir();
     expect(botao("Adicionar foto")).toBeTruthy();
     expect(screen.getByText("ana@exemplo.pt")).toBeTruthy();
     expect(screen.getByText("E-mail")).toBeTruthy();
-    // O e-mail não é um botão: a mudança de e-mail é outro lote.
-    expect(screen.queryByRole("button", { name: /^E-mail/ })).toBeNull();
+    // Com senha (o aparelho de teste não diz o contrário) o e-mail abre a folha «E-mail».
+    expect(botao("E-mail, ana@exemplo.pt")).toBeTruthy();
   });
 
   it("com foto: «Alterar foto» abre o menu com «Escolher outra foto» e «Apagar foto»", async () => {

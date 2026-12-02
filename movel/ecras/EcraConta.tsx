@@ -2,8 +2,9 @@
 // o ecrã da conta, aberto do cartão da conta nas Definições (antes era uma folha). De cima a baixo:
 // a foto (toca-se no avatar ou no «Alterar foto»; sem foto abre logo a galeria, com foto um menu
 // com «Escolher outra foto» e «Apagar foto»), o cartão com Nome, E-mail, Método de entrada e
-// Senha, «Sair» e, sozinho no fim, «Apagar conta» (vermelho só aqui). O e-mail é só de leitura: a
-// mudança de e-mail é o lote A3. As folhas (Nome, Senha, Apagar conta, menu da foto) abrem daqui,
+// Senha, «Sair» e, sozinho no fim, «Apagar conta» (vermelho só aqui). O e-mail abre a folha
+// «E-mail» (lote A3) só para quem tem senha; com Apple ou Google é só de leitura. As folhas (Nome,
+// E-mail, Senha, Apagar conta, menu da foto) abrem daqui,
 // num só nível por cima do ecrã; «Sair» é só o alerta de confirmação. Quem entrou pela Apple ou
 // pelo Google não tem senha para mudar: a nota diz onde se gere o e-mail.
 // A foto (escolher e apagar) faz um pedido de cada vez (mexem na mesma `cfg/foto`).
@@ -28,6 +29,7 @@ import { apagarFotoComAviso, escolherEGuardarFoto } from "../registo/acoesConta"
 import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
 import { espaco } from "../tema";
 import FolhaApagarConta from "./conta/FolhaApagarConta";
+import FolhaEmail from "./conta/FolhaEmail";
 import FolhaNome from "./conta/FolhaNome";
 import FolhaSenha from "./conta/FolhaSenha";
 import SecaoDefinicoes from "./definicoes/SecaoDefinicoes";
@@ -59,6 +61,7 @@ export default function EcraConta({ recuo = 0 }: { recuo?: number }) {
   const nome = useCfgStore((s) => s.cfg.nome);
   const foto = useCfgStore((s) => s.cfg.foto);
   const [nomeAberto, setNomeAberto] = useState(false);
+  const [emailAberto, setEmailAberto] = useState(false);
   const [senhaAberta, setSenhaAberta] = useState(false);
   const [apagarAberta, setApagarAberta] = useState(false);
   const [menuFotoAberto, setMenuFotoAberto] = useState(false);
@@ -126,6 +129,8 @@ export default function EcraConta({ recuo = 0 }: { recuo?: number }) {
             titulo="E-mail"
             valor={emailPrivado ? "E-mail privado da Apple" : (email ?? "Sem e-mail")}
             valorLiteral={!!email && !emailPrivado}
+            // Só quem tem senha muda o e-mail aqui; Apple e Google gerem-no na sua conta.
+            aoTocar={confirmacao === "senha" ? () => setEmailAberto(true) : undefined}
           />
           <LinhaDefinicao titulo="Método de entrada" valor={metodo} />
           {confirmacao === "senha" ? (
@@ -154,6 +159,7 @@ export default function EcraConta({ recuo = 0 }: { recuo?: number }) {
       </View>
 
       <FolhaNome aberta={nomeAberto} aoFechar={() => setNomeAberto(false)} />
+      <FolhaEmail aberta={emailAberto} aoFechar={() => setEmailAberto(false)} />
       <FolhaSenha aberta={senhaAberta} aoFechar={() => setSenhaAberta(false)} />
       <FolhaApagarConta aberta={apagarAberta} aoFechar={() => setApagarAberta(false)} />
       <MenuAcoesItem

@@ -78,10 +78,11 @@ describe("EcraConta: quem entrou com e-mail e senha", () => {
     expect(screen.getByRole("header", { name: "Minha conta" })).toBeTruthy();
   });
 
-  it("o e-mail e o método são só de leitura: sem toque, com ou sem senha", async () => {
+  it("o método é só de leitura; o e-mail toca-se e abre a folha «E-mail»", async () => {
     await render(<EcraConta />);
-    expect(screen.queryByRole("button", { name: /^E-mail/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /^Método de entrada/ })).toBeNull();
+    await fireEvent.press(botao("E-mail, ana@exemplo.pt"));
+    expect(screen.getByLabelText("Folha E-mail")).toBeTruthy();
   });
 
   it("sem nome a linha diz «Sem nome» e continua a abrir a folha do nome", async () => {
@@ -173,9 +174,9 @@ describe("EcraConta: texto da pessoa e nomes acessíveis", () => {
     expect(botao("Senha").props.accessibilityLabel).toBe("Senha");
   });
 
-  it("só «Sair» não leva seta: nome, senha e apagar conta têm", async () => {
+  it("só «Sair» não leva seta: nome, e-mail, senha e apagar conta têm", async () => {
     await render(<EcraConta />);
-    expect(setas()).toBe(3);
+    expect(setas()).toBe(4);
   });
 });
 
