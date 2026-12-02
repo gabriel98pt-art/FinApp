@@ -6,6 +6,7 @@ Uma página curta por componente de `movel/componentes/`: para que serve, props,
 | ---------------------------------------------- | ---------------------------------------------------- |
 | [AcessorioConcluir.md](AcessorioConcluir.md)   | Barra Concluir por cima do teclado numérico (só iOS) |
 | [AnelProgresso.md](AnelProgresso.md)           | Círculo pagas/total de uma parcela                   |
+| [ArranqueAnimado.md](ArranqueAnimado.md)       | Camada animada do arranque a frio                    |
 | [Avatar.md](Avatar.md)                         | Foto ou iniciais da pessoa                           |
 | [AvisoDados.md](AvisoDados.md)                 | Linha amarela de dados por sincronizar               |
 | [BarraAbas.md](BarraAbas.md)                   | Barra de abas flutuante com o «+»                    |

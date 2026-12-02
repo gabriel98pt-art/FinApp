@@ -1,8 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Stack, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { LucideProvider } from "lucide-react-native";
+import ArranqueAnimado from "../componentes/ArranqueAnimado";
 import Toast from "../componentes/Toast";
 import { entrarNoDemo } from "../dev/demo/demo";
 import { demoLigado } from "../sessao/modoDemo";
@@ -23,21 +24,26 @@ export default function Layout() {
   // Erros que ninguém tratou vão para `erros_app` da conta, com a rota em que aconteceram.
   useCapturarErros();
   const rota = usePathname();
+  // O arranque animado tem fundo escuro mesmo nos temas claros: enquanto se vê, a barra de estado
+  // leva letra clara; ao começar a desvanecer volta ao que o tema manda.
+  const [arranque, setArranque] = useState(true);
+  const barra = arranque ? "light" : estiloBarraDeEstado(modo);
   useEffect(() => definirLocalAtual(rota), [rota]);
   return (
     <SafeAreaProvider>
       {/* Um traço só para todos os ícones Lucide (DESIGN.md): nenhum ícone escreve o seu. */}
       <LucideProvider strokeWidth={icones.traco}>
-        <StatusBar style={estiloBarraDeEstado(modo)} />
+        <StatusBar style={barra} />
         <Stack
           screenOptions={{
             headerShown: false,
             contentStyle: { backgroundColor: tema.fundo },
             // Com o Info.plist em UIViewControllerBasedStatusBarAppearance, quem manda na barra é o
             // ecrã da pilha nativa; sem isto segue o tema do telemóvel e ignora o `StatusBar` acima.
-            statusBarStyle: estiloBarraDeEstado(modo),
+            statusBarStyle: barra,
           }}
         />
+        <ArranqueAnimado aoSair={() => setArranque(false)} />
         <Toast />
       </LucideProvider>
     </SafeAreaProvider>

@@ -1,7 +1,7 @@
 import { getResolvedLocalesAsync } from "@expo/config-plugins/build/utils/locales";
 import { getUpdatesEnabled } from "@expo/config-plugins/build/utils/Updates";
 import config, { criarConfig, FUNDO_ARRANQUE, lerVariante } from "./app.config";
-import { TEMAS } from "./tema";
+import { CORES_ARRANQUE, TEMAS } from "./tema";
 
 describe("app.config", () => {
   it("desenvolvimento usa o id .dev e o nome Dev", () => {
@@ -156,6 +156,7 @@ describe("app.config", () => {
 
   it("o ecrã de arranque tem uma só cor e a mesma imagem no claro e no escuro", () => {
     expect(FUNDO_ARRANQUE).toBe(TEMAS["anel-laranja"].fundo);
+    expect(FUNDO_ARRANQUE).toBe(CORES_ARRANQUE.fundo);
     const plugin = criarConfig("production", undefined).plugins?.find(
       (p) => Array.isArray(p) && p[0] === "expo-splash-screen",
     );

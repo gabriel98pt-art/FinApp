@@ -894,6 +894,29 @@ export const duracao = {
   /** Atraso entre barras vizinhas a entrar (uma de cada vez, da esquerda para a direita). Só da
    *  nativa: a web não escalona. */
   escalonar: 60,
+  /** Arranque animado (`componentes/ArranqueAnimado.tsx`): uma volta do anel e a pausa a seguir. */
+  arranqueVolta: 1200,
+  arranquePausa: 200,
+  /** Uma linha do papel a escrever-se (as duas primeiras; a curta, rosa, leva `arranqueLinhaCurta`,
+   *  à mesma velocidade de caneta). */
+  arranqueLinha: 300,
+  arranqueLinhaCurta: 220,
+  /** Quanto a camada fica, no mínimo e no máximo, em todos os arranques a frio. */
+  arranqueMinimo: 1400,
+  arranqueMaximo: 4200,
+} as const;
+
+/** As cores do arranque animado: fixas e iguais nos 12 temas (tiradas do `icon.png`), porque o
+ *  sistema mostra a imagem parada antes de a app saber o tema. `fundo` é o `FUNDO_ARRANQUE` do
+ *  `app.config.ts` e o fundo do Anel laranja. */
+export const CORES_ARRANQUE = {
+  fundo: "#0a1622",
+  laranja: "#fa933c",
+  verde: "#4bde80",
+  azul: "#60a6fc",
+  papel: "#f5f7fa",
+  tinta: "#0a1622",
+  rosa: "#fc7188",
 } as const;
 
 /** `motion.css`: mola crítica de resposta 0,35 s (rigidez (2π/0,35)², amortecimento

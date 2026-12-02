@@ -9,6 +9,17 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 02/12/2026 (arranque animado na app nativa)
+
+- Ao abrir a app de novo, o anel de três cores do ícone dá uma volta e, dentro dele, o papel começa em branco e as três linhas escrevem-se sozinhas, uma a uma. Depois desvanece para a app.
+- Fica no mínimo um segundo e meio e no máximo pouco mais de quatro segundos, mesmo que a conta demore ou não haja rede. Enquanto se vê, não deixa tocar no que está por baixo; ao desvanecer, deixa.
+- Com «Reduzir movimento» ligado no iPhone, nada gira: as linhas aparecem juntas e a animação é mais curta.
+- Voltar à app que estava em segundo plano, ou sair da conta e entrar noutra, não repete a animação.
+- Falta ver no iPhone (compilar e instalar por cabo, por causa da imagem nova do arranque): se a passagem da imagem parada para a animação não tem salto, se o giro é fluido e como fica a saída nos temas claros.
+- A app web não mudou.
+
+---
+
 ## 02/12/2026 (ecrã de arranque da app nativa com uma só cor)
 
 - O ecrã que aparece enquanto a app abre passou a ter a mesma cor escura e a mesma imagem (o anel do ícone com o papel em branco) quando o telemóvel está em claro e em escuro. Antes, em claro, aparecia um fundo claro que depois saltava.
