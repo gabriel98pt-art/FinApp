@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, {
+  cancelAnimation,
   Easing,
   useAnimatedStyle,
   useSharedValue,
@@ -146,7 +147,15 @@ export default function ArranqueAnimado({ aoSair }: { aoSair?: () => void }) {
         -1,
       ),
     );
+    // A volta repete-se sem fim: pára-se ao desmontar e, abaixo, ao sair.
+    return () => cancelAnimation(giro);
   }, [reduzir, giro]);
+
+  // O componente devolve `null` depois de sair mas os hooks continuam no layout da raiz: sem isto o
+  // giro seguia a correr na thread de UI durante toda a sessão.
+  useEffect(() => {
+    if (fora) cancelAnimation(giro);
+  }, [fora, giro]);
 
   useEffect(() => {
     const a = setTimeout(() => setMinimo(true), reduzir ? MINIMO_REDUZIDO : duracao.arranqueMinimo);

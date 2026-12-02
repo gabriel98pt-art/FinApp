@@ -7,10 +7,15 @@ import ArranqueAnimado from "./ArranqueAnimado";
 
 // O mock comum do Reanimated não tem `Easing.inOut` nem `Easing.linear` (o ficheiro é protegido):
 // juntam-se aqui, só para este teste. O objeto `reduzir` é o mesmo.
+const mockCancelar = jest.fn();
 jest.mock("react-native-reanimated", () => {
   const base = jest.requireActual("../jest.reanimated-mock");
   const igual = (f: unknown) => f;
-  return { ...base, Easing: { ...base.Easing, inOut: igual, linear: igual } };
+  return {
+    ...base,
+    Easing: { ...base.Easing, inOut: igual, linear: igual },
+    cancelAnimation: (v: unknown) => mockCancelar(v),
+  };
 });
 jest.mock("../sessao/syncEstado", () => ({ useContaPronta: jest.fn() }));
 
@@ -28,6 +33,7 @@ const camada = () => screen.queryByTestId("arranque-animado", { includeHiddenEle
 beforeEach(() => {
   jest.useFakeTimers();
   contaPronta.mockReturnValue(false);
+  mockCancelar.mockClear();
   Object.assign(movimento, { valor: false, repeticoes: 0, duracoes: [], atrasos: [] });
 });
 afterEach(() => jest.useRealTimers());
@@ -128,5 +134,23 @@ describe("ArranqueAnimado", () => {
     await render(<ArranqueAnimado />);
     expect(camada()?.props.accessibilityElementsHidden).toBe(true);
     expect(camada()?.props.importantForAccessibility).toBe("no-hide-descendants");
+  });
+
+  it("desmontar a meio não deixa temporizadores pendentes e pára o giro", async () => {
+    await render(<ArranqueAnimado />);
+    await avancar(500);
+    expect(jest.getTimerCount()).toBeGreaterThan(0);
+    await screen.unmount();
+    expect(jest.getTimerCount()).toBe(0);
+    expect(mockCancelar).toHaveBeenCalled();
+  });
+
+  it("ao sair pára o giro (a volta não fica a repetir-se com a camada já desmontada)", async () => {
+    contaPronta.mockReturnValue(true);
+    await render(<ArranqueAnimado />);
+    await avancar(duracao.arranqueMinimo);
+    await avancar(duracao.saida);
+    expect(camada()).toBeNull();
+    expect(mockCancelar).toHaveBeenCalled();
   });
 });
