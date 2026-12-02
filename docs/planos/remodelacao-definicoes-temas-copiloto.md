@@ -94,6 +94,7 @@ A1 Definições arrumadas · A2 Minha conta · A3 Mudar e-mail (antes, rever os 
 | A1            | feito (01/12/2026; por rever e instalar) |
 | A2            | feito (01/12/2026; por rever e instalar) |
 | C             | feito (01/12/2026; por rever e instalar) |
+| C, 2.ª volta  | feito (02/12/2026; por rever e instalar) |
 | B1, B2        | feito (01/12/2026; por rever e instalar) |
 | B3, B4        | feito (01/12/2026; por rever e instalar) |
 | B5            | feito (01/12/2026; por rever e instalar) |

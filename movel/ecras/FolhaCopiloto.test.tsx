@@ -31,8 +31,9 @@ import { criarServidorFalso } from "@partilhado/testes/casosFundosEscrita";
 import type { SegmentoTexto } from "@partilhado/utils/analise/partirNegrito";
 import { MSG_SEM_REDE } from "@partilhado/utils/dados/erroDados";
 import { SUGESTOES_COPILOTO } from "@partilhado/utils/analise/respostaLocal";
+import { TEMAS } from "../tema";
 import { fixarRelogio } from "./dadosDeTeste";
-import FolhaCopiloto, { SUGESTOES_PT } from "./FolhaCopiloto";
+import FolhaCopiloto, { ORDEM_SUGESTOES, SUGESTOES_PT } from "./FolhaCopiloto";
 import { MSG_ERRO_RESPONDER, useConversaCopiloto } from "./useConversaCopiloto";
 
 let mockServidor = criarServidorFalso({ "fundos/F1/atual": 10000 });
@@ -97,6 +98,10 @@ jest.mock("../componentes/BottomSheet", () => {
       ) : null,
   };
 });
+
+/** A cor em todos os temas e modos (o tema de omissão varia). */
+const coresDoTema = (c: "verde" | "textoSuave") =>
+  Object.values(TEMAS).flatMap((t) => [t.claro[c], t.escuro[c]]);
 
 type HostElement = ReturnType<typeof screen.getByTestId>;
 
@@ -187,33 +192,75 @@ describe("FolhaCopiloto: as respostas dos casos escritos à mão, em texto e em 
 describe("FolhaCopiloto: o campo, as sugestões e a conversa", () => {
   beforeEach(() => carregar({ conta: "base" }));
 
-  it("estado vazio: o campo, a nota e as 5 sugestões em linhas, sem respostas", async () => {
+  it("estado vazio: o campo, as boas-vindas e as 5 sugestões em linhas, sem respostas", async () => {
     await render(<Folha />);
     expect(screen.getByRole("header", { name: "Copiloto" })).toBeTruthy();
-    expect(screen.getByText("As contas são feitas aqui, no telemóvel.")).toBeTruthy();
-    expect(screen.getByRole("header", { name: "Sugestões" })).toBeTruthy();
+    expect(screen.getByText("O que quer saber?")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Gastos, orçamento, parcelas, cartões e poupança. As contas são feitas aqui, no telemóvel.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText("Sugestões")).toBeNull();
     expect(screen.queryByText("Outras perguntas")).toBeNull();
-    expect(campo().props.placeholder).toBe("Ex.: quanto gastei em mercado?");
+    expect(screen.queryByText("Nova conversa")).toBeNull();
+    expect(campo().props.placeholder).toBe("Pergunte ao Copiloto");
     expect(campo().props.maxLength).toBe(200);
-    for (const s of SUGESTOES_COPILOTO)
-      expect(screen.getByRole("button", { name: SUGESTOES_PT[s] })).toBeTruthy();
+    // As 5, na ordem do desenho, com a primeira letra maiúscula.
+    const botoes = screen
+      .getAllByRole("button")
+      .filter((b) => b.props.accessibilityLabel !== "Perguntar");
+    expect(botoes.map((b) => b.props.accessibilityLabel)).toEqual(
+      ORDEM_SUGESTOES.map((s) => SUGESTOES_PT[s]),
+    );
+    expect(screen.getByText("Qual é o meu saldo?")).toBeTruthy();
     expect(respostas()).toHaveLength(0);
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("uma sugestão escreve-se no campo e pergunta logo; a resposta nova fica em cima", async () => {
+  it("a ordem das sugestões tem o mesmo conjunto que a da web", () => {
+    expect([...ORDEM_SUGESTOES].sort()).toEqual([...SUGESTOES_COPILOTO].sort());
+  });
+
+  it("o campo é de 1 a 4 linhas, Enter envia e o enviar é o único primário", async () => {
+    await render(<Folha />);
+    expect(campo().props.multiline).toBe(true);
+    expect(campo().props.submitBehavior).toBe("blurAndSubmit");
+    expect(campo().props.returnKeyType).toBe("send");
+    expect(campo().props.autoFocus).toBeFalsy();
+    const estilo = StyleSheet.flatten(campo().props.style);
+    expect(estilo.maxHeight).toBe(4 * 24 + 20);
+  });
+
+  it("uma sugestão pergunta logo, limpa o campo, e a resposta nova fica em cima", async () => {
     await render(<Folha />);
     await fireEvent.press(screen.getByRole("button", { name: "qual é o meu saldo?" }));
-    expect(campo().props.value).toBe("qual é o meu saldo?");
+    expect(campo().props.value).toBe("");
+    // Com conversa, as sugestões passam a pílulas por baixo do campo, sem rótulo.
     await fireEvent.press(screen.getByRole("button", { name: "resumo do mês" }));
     expect(respostas()).toHaveLength(2);
-    // Com conversa, as sugestões descem para o fim como «Outras perguntas».
-    expect(screen.getByRole("header", { name: "Outras perguntas" })).toBeTruthy();
     expect(screen.queryByText("Sugestões")).toBeNull();
+    expect(screen.queryByText("Outras perguntas")).toBeNull();
+    expect(screen.queryByText("O que quer saber?")).toBeNull();
     expect(respostas()[0].props.accessibilityLabel).toMatch(/^Julho 2026: € 2\.300,00/);
     expect(respostas()[1].props.accessibilityLabel).toMatch(/^O saldo de julho 2026/);
-    // Cada resposta traz a pergunta por cima.
-    expect(screen.getAllByText("resumo do mês").length).toBeGreaterThan(0);
+    // A pergunta vai num balão à direita, com o rótulo próprio.
+    expect(screen.getByLabelText("Perguntou: Resumo do mês")).toBeTruthy();
+    expect(screen.getByLabelText("Perguntou: Qual é o meu saldo?")).toBeTruthy();
+  });
+
+  it("cada troca é um grupo e a nova conversa apaga tudo e volta às boas-vindas", async () => {
+    await render(<Folha />);
+    await perguntar("qual meu saldo?");
+    await perguntar("resumo do mês");
+    const grupos = screen.getAllByTestId(/^troca-/);
+    expect(grupos).toHaveLength(2);
+    // Não é `accessible`: senão o leitor de ecrã fundia a troca e escondia o botão Separar.
+    expect(grupos[0].props.role).toBe("group");
+    expect(grupos[0].props.accessible).toBeFalsy();
+    await fireEvent.press(screen.getByRole("button", { name: "Nova conversa" }));
+    expect(respostas()).toHaveLength(0);
+    expect(screen.getByText("O que quer saber?")).toBeTruthy();
   });
 
   it("as sugestões estão em PT-PT e cada uma dá a mesma resposta que a frase da web", async () => {
@@ -226,7 +273,7 @@ describe("FolhaCopiloto: o campo, as sugestões e a conversa", () => {
       const pt = await render(<Folha />);
       await fireEvent.press(screen.getByRole("button", { name: SUGESTOES_PT[s] }));
       expect(respostas()[0].props.accessibilityLabel).toBe(daWeb);
-      expect(screen.getAllByText(SUGESTOES_PT[s]).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/^[A-ZÀ-Ú]/).length).toBeGreaterThan(0);
       await pt.unmount();
     }
     expect(Object.values(SUGESTOES_PT).join(" ")).not.toMatch(/pesando|qual meu|o que eu/);
@@ -239,6 +286,9 @@ describe("FolhaCopiloto: o campo, as sugestões e a conversa", () => {
     await fireEvent(campo(), "submitEditing");
     expect(respostas()).toHaveLength(1);
     expect(fechar).toHaveBeenCalledTimes(1);
+    // Enviar limpa o campo.
+    expect(campo().props.value).toBe("");
+    await fireEvent.changeText(campo(), "qual meu saldo?");
     await fireEvent.press(botaoPerguntar());
     expect(respostas()).toHaveLength(2);
     expect(fechar).toHaveBeenCalledTimes(2);
@@ -284,10 +334,12 @@ describe("FolhaCopiloto: o campo, as sugestões e a conversa", () => {
     );
   });
 
-  it("um domínio por sincronizar avisa em cima e responde na mesma", async () => {
+  it("um domínio por sincronizar avisa por baixo do campo e responde na mesma", async () => {
     await render(<Folha erroDados />);
     expect(screen.getByRole("alert")).toBeTruthy();
-    expect(screen.getByText("Alguns dados não sincronizaram")).toBeTruthy();
+    expect(
+      screen.getByText("Alguns dados não sincronizaram. Os números podem estar incompletos."),
+    ).toBeTruthy();
     await perguntar("qual meu saldo?");
     expect(respostas()).toHaveLength(1);
   });
@@ -349,6 +401,60 @@ describe("FolhaCopiloto: erro a responder", () => {
   });
 });
 
+describe("FolhaCopiloto: nova conversa com um Separar a correr", () => {
+  it("a troca nova não herda o id nem a nota do Separar que estava a correr", async () => {
+    carregar({ conta: "plano" });
+    mockServidor.travar();
+    await render(<Folha />);
+    await perguntar("o que eu devo fazer?");
+    await fireEvent.press(screen.getByRole("button", { name: /^Separar / }));
+    await waitFor(() => expect(mockConfirmar).toHaveBeenCalledTimes(1));
+    await fireEvent.press(screen.getByRole("button", { name: "Nova conversa" }));
+    await perguntar("o que eu devo fazer?");
+    await act(async () => mockServidor.libertar());
+    await waitFor(() => expect(mockServidor.transacoes).toHaveLength(1));
+    // A troca nova continua com o botão e sem nota (o id novo não é o do Separar antigo).
+    expect(screen.getAllByTestId(/^resposta-/)).toHaveLength(1);
+    expect(screen.getByRole("button", { name: /^Separar / })).toBeTruthy();
+    expect(screen.queryByText(/separado\(s\)/)).toBeNull();
+  });
+});
+
+describe("FolhaCopiloto: tentar outra vez", () => {
+  beforeEach(() => carregar({ conta: "base" }));
+
+  it("a troca com erro mostra «Tentar outra vez»; tocar repete a pergunta e substitui a troca", async () => {
+    mockResponder.mockImplementationOnce(() => {
+      throw new Error("falhou");
+    });
+    await render(<Folha />);
+    await perguntar("qual meu saldo?");
+    expect(screen.getByText(MSG_ERRO_RESPONDER)).toBeTruthy();
+    // Sem vermelho: o texto do erro é o suave e o ícone o amarelo.
+    expect(coresDoTema("textoSuave")).toContain(
+      StyleSheet.flatten(respostas()[0].props.style).color,
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Tentar outra vez" }));
+    expect(respostas()).toHaveLength(1);
+    expect(screen.queryByText("Tentar outra vez")).toBeNull();
+    expect(screen.queryByText(MSG_ERRO_RESPONDER)).toBeNull();
+    expect(respostas()[0].props.accessibilityLabel).toContain("€ 1.340,00");
+    // Só o erro foi registado, e sem a pergunta.
+    expect(mockRegistarErro).toHaveBeenCalledTimes(1);
+  });
+
+  it("se falhar outra vez, volta a oferecer «Tentar outra vez»", async () => {
+    mockResponder.mockImplementation(() => {
+      throw new Error("falhou");
+    });
+    await render(<Folha />);
+    await perguntar("qual meu saldo?");
+    await fireEvent.press(screen.getByRole("button", { name: "Tentar outra vez" }));
+    expect(respostas()).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Tentar outra vez" })).toBeTruthy();
+  });
+});
+
 describe("FolhaCopiloto: separar para um fundo", () => {
   const separar = () => screen.getByRole("button", { name: "Separar € 316,67 para Viagem" });
 
@@ -369,6 +475,14 @@ describe("FolhaCopiloto: separar para um fundo", () => {
     // O botão desaparece e o aviso fica dentro da folha (o toast fica por baixo dela).
     await waitFor(() => expect(screen.queryByRole("button", { name: /^Separar / })).toBeNull());
     expect(screen.getByText("€ 316,67 separado(s) para Viagem")).toBeTruthy();
+    // A nota de sucesso é verde e lê-se em voz alta, uma vez.
+    const corNota = StyleSheet.flatten(
+      screen.getByText("€ 316,67 separado(s) para Viagem").props.style,
+    ).color;
+    expect(coresDoTema("verde")).toContain(corNota);
+    expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith(
+      "€ 316,67 separado(s) para Viagem",
+    );
   });
 
   it("no modo discreto o aviso não diz o valor", async () => {

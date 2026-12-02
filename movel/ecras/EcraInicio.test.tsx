@@ -204,6 +204,9 @@ describe("EcraInicio", () => {
     useDespesasStore.setState({ erro: true });
     await render(<EcraInicio />);
     await fireEvent.press(screen.getByRole("button", { name: "Perguntar ao Copiloto" }));
-    expect(screen.getAllByText("Alguns dados não sincronizaram")).toHaveLength(2);
+    expect(screen.getAllByText("Alguns dados não sincronizaram")).toHaveLength(1);
+    expect(
+      screen.getByText("Alguns dados não sincronizaram. Os números podem estar incompletos."),
+    ).toBeTruthy();
   });
 });

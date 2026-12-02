@@ -46,6 +46,8 @@ export interface Troca {
   /** O resultado de separar: o aviso de sucesso ou a frase do erro (dentro da folha, o toast fica
    *  por baixo dela). */
   nota: { texto: string; erro: boolean } | null;
+  /** A resposta não saiu (`MSG_ERRO_RESPONDER`): a folha mostra «Tentar outra vez». Só em memória. */
+  erro?: true;
 }
 
 export interface ConversaCopiloto {
@@ -53,6 +55,11 @@ export interface ConversaCopiloto {
   trocas: Troca[];
   perguntar: (pergunta: string) => void;
   separar: (id: number) => void;
+  /** Volta a mandar a pergunta de uma troca com erro (a que está em memória; nunca vai para disco)
+   *  e substitui essa troca pela nova. */
+  tentarOutraVez: (id: number) => void;
+  /** Nova conversa: apaga as trocas em memória. */
+  limpar: () => void;
   /** Esta conversa está a separar (a confirmar ou a gravar). */
   aSeparar: boolean;
 }
@@ -96,11 +103,12 @@ export function useConversaCopiloto(): ConversaCopiloto {
     }));
   }
 
-  function perguntar(texto: string) {
+  function perguntar(texto: string, substituir?: number) {
     const pergunta = texto.trim().slice(0, MAX_PERGUNTA);
     if (pergunta === "") return;
     let resposta: string;
     let acao: AcaoPlano | null = null;
+    let erro = false;
     try {
       const dados = {
         receitas: useReceitasStore.getState().itens,
@@ -124,6 +132,7 @@ export function useConversaCopiloto(): ConversaCopiloto {
       if (uid) registarFalha(uid, erroSemPergunta(e, pergunta));
       resposta = MSG_ERRO_RESPONDER;
       acao = null;
+      erro = true;
     }
     const segmentos = partirNegrito(resposta);
     // Uma pergunta nova apaga a ação das anteriores: só a resposta mais recente pode oferecê-la.
@@ -131,8 +140,17 @@ export function useConversaCopiloto(): ConversaCopiloto {
       ...e,
       feitas: e.feitas + 1,
       trocas: [
-        { id: e.feitas + 1, pergunta, segmentos, acao, nota: null },
-        ...e.trocas.map((t) => (t.acao ? { ...t, acao: null } : t)),
+        {
+          id: e.feitas + 1,
+          pergunta,
+          segmentos,
+          acao,
+          nota: null,
+          ...(erro ? { erro: true as const } : {}),
+        },
+        ...e.trocas
+          .filter((t) => t.id !== substituir)
+          .map((t) => (t.acao ? { ...t, acao: null } : t)),
       ].slice(0, MAX_TROCAS),
     }));
     AccessibilityInfo.announceForAccessibility(textoSimples(segmentos));
@@ -157,5 +175,22 @@ export function useConversaCopiloto(): ConversaCopiloto {
     }
   }
 
-  return { trocas: conversa.trocas, perguntar, separar: (id) => void separar(id), aSeparar };
+  function tentarOutraVez(id: number) {
+    const troca = conversa.trocas.find((t) => t.id === id);
+    if (troca?.erro) perguntar(troca.pergunta, id);
+  }
+
+  function limpar() {
+    // `feitas` fica: dá os ids das trocas, e um «Separar» a correr não pode cair numa troca nova.
+    mudar((e) => ({ ...e, trocas: [] }));
+  }
+
+  return {
+    trocas: conversa.trocas,
+    perguntar: (pergunta) => perguntar(pergunta),
+    separar: (id) => void separar(id),
+    tentarOutraVez,
+    limpar,
+    aSeparar,
+  };
 }

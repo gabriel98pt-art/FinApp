@@ -9,6 +9,17 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 02/12/2026 (Copiloto: segunda volta à folha)
+
+- O campo de pergunta ficou maior e confortável: cresce até 4 linhas, a tecla Enter envia, e depois de enviar o campo esvazia-se e o teclado fecha. A seta de enviar fica dentro do campo, em baixo à direita.
+- Sem conversa, a folha dá as boas-vindas («O que quer saber?») e mostra as 5 perguntas sugeridas numa lista simples. Com conversa, as sugestões passam a pílulas por baixo do campo.
+- Cada pergunta aparece num balão à direita e a resposta num cartão por baixo, com letra maior e negrito, que se pode copiar e partilhar. Uma conversa nova (botão «Nova conversa» no fim) apaga tudo.
+- Se uma resposta falhar, aparece «Tentar outra vez» e a pergunta é repetida sem ficar guardada em lado nenhum.
+- O aviso de dados por sincronizar passou para baixo do campo e diz que os números podem estar incompletos.
+- Testes atualizados e novos: boas-vindas, ordem das sugestões, campo de várias linhas, tentar outra vez, nova conversa e o contraste do texto no balão.
+
+---
+
 ## 01/12/2026 (Folha para escolher o tema)
 
 - Em Definições, a linha Tema mostra agora o nome do tema atual e abre uma folha com os 6 temas, um por linha.

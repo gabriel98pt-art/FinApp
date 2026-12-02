@@ -630,9 +630,9 @@ export const espaco = {
   balao: 10,
 } as const;
 
-/** Entrelinha do texto corrido: 1,5 vezes o corpo de 14 (as respostas do Copiloto, que quebram em
- *  várias linhas e levam negrito no meio). */
-export const entrelinha = { corpo: 21 } as const;
+/** Entrelinha do texto corrido: 1,5 vezes o corpo de 14, e a do `titulo` de 17 (as perguntas e as
+ *  respostas do Copiloto, que quebram em várias linhas e levam negrito no meio). */
+export const entrelinha = { corpo: 21, titulo: 24 } as const;
 
 /** Larguras de referência. `campoComBotao`: o campo de texto com um botão ao lado ocupa pelo menos
  *  isto; com letra grande o botão passa para a linha de baixo em vez de o esmagar. */
