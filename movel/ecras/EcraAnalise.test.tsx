@@ -101,8 +101,25 @@ function textosDaNativa(caso: CasoAnalise, t: string): string[] {
   return curto ? [t.replace(/^(Média dos \d+ m[eê]s(?:es)?):/, "$1 com registos:")] : [t];
 }
 
+/** O cartão «Gasto por semana» saiu da nativa (lote S), mas os casos partilhados com a web ainda o
+ *  descrevem: tira-se o título, a média («média € 443»), os rótulos S1, S2... e a leitura. */
+function semCartaoDasSemanas(caso: CasoAnalise): CasoAnalise {
+  const rotulos = new Set(caso.semanas.barras.map((b) => b.rotulo));
+  const euros = String(Math.round((caso.semanas.media ?? 0) / 100)).replace(
+    /\B(?=(\d{3})+(?!\d))/g,
+    ".",
+  );
+  const media = caso.semanas.media === null ? null : `média € ${euros}`;
+  const textos = caso.textos.filter(
+    (t) => t !== "Gasto por semana" && t !== media && !rotulos.has(t),
+  );
+  const leituras = caso.leituras.filter((l) => !l.startsWith("Gasto por semana."));
+  return { ...caso, textos, leituras };
+}
+
 describe("Análise (nativa): os textos desenhados são os da conta fixa", () => {
-  for (const caso of CASOS_ANALISE) {
+  for (const completo of CASOS_ANALISE) {
+    const caso = semCartaoDasSemanas(completo);
     it(caso.nome, async () => {
       await desenhar(caso);
       // Cada lista tem de dar [] (o que falta ou o que sobra), para o erro dizer o texto.
@@ -200,14 +217,14 @@ describe("Análise (nativa): as formas dos gráficos", () => {
     expect(areas).toHaveLength(2);
   });
 
-  it("as barras das semanas e as mini-barras têm as alturas escritas à mão (julho)", async () => {
+  it("as mini-barras têm as alturas escritas à mão (julho)", async () => {
     const julho = CASOS_ANALISE[0];
     await desenhar(julho);
     const estilos: Record<string, unknown>[] = [];
     const visitar = (n: unknown) => {
       if (!n || typeof n !== "object") return;
       const no = n as { props?: { style?: unknown }; children?: unknown };
-      // As barras das semanas animam a altura: o estilo vem em matriz (base + animado).
+      // As mini-barras animam a altura: o estilo vem em matriz (base + animado).
       const cru = no.props?.style;
       const st = Array.isArray(cru) ? Object.assign({}, ...(cru.flat(3) as object[])) : cru;
       if (st && typeof st === "object") estilos.push(st as never);
@@ -215,13 +232,6 @@ describe("Análise (nativa): as formas dos gráficos", () => {
     };
     const raiz = screen.toJSON();
     for (const r of Array.isArray(raiz) ? raiz : [raiz]) visitar(r);
-    // Semanas: trilho de 100 pontos × % da coluna (88; 27,27; 5,45); o mínimo visível é 4.
-    const barras = estilos
-      .filter((e) => e.width === "100%" && typeof e.height === "number" && e.borderRadius === 9)
-      .map((e) => e.height as number);
-    const pct = julho.alturasSemanas ?? [];
-    expect(barras).toHaveLength(pct.length);
-    for (const [i, h] of barras.entries()) expect(h).toBeCloseTo(Math.max(4, pct[i]), 1);
     // Mini-barras, 5 por categoria (Casa, Alimentação, Veículo, Saúde).
     const minis = estilos.filter((e) => e.width === 5).map((e) => e.height as number);
     expect(minis).toHaveLength(20);
@@ -253,11 +263,6 @@ describe("Análise (nativa): modo discreto", () => {
     expect(
       screen.queryAllByLabelText(
         "Receitas e despesas de mar a jul. No último mês, receitas valor oculto e despesas valor oculto. As receitas foram de valor oculto a valor oculto, as despesas de valor oculto a valor oculto.",
-      ),
-    ).toHaveLength(1);
-    expect(
-      screen.queryAllByLabelText(
-        "Gasto por semana. S1 (29/06 – 05/07): valor oculto; S2 (06/07 – 12/07): valor oculto; S3 (13/07 – 19/07): valor oculto, semana atual; S4 (20/07 – 26/07): valor oculto, ainda não começou; S5 (27/07 – 02/08): valor oculto, ainda não começou.",
       ),
     ).toHaveLength(1);
     expect(nos("RNSVGPath").length).toBeGreaterThan(0);

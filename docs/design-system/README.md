@@ -49,7 +49,6 @@ Uma página curta por componente de `movel/componentes/`: para que serve, props,
 | [SeletorMes.md](SeletorMes.md)                 | Setas e folha dos 12 meses                           |
 | [SeletorOrdem.md](SeletorOrdem.md)             | Ordenação simples das listas                         |
 | [SeletorOrdemFolha.md](SeletorOrdemFolha.md)   | Ordenação com pares de sentido                       |
-| [SeletorVisao.md](SeletorVisao.md)             | Alternador Mês e Semana                              |
 | [SinoNotificacoes.md](SinoNotificacoes.md)     | Sino dos lembretes                                   |
 | [Texto.md](Texto.md)                           | Text com o idioma da app                             |
 | [Toast.md](Toast.md)                           | Aviso curto que desce do topo                        |

@@ -45,7 +45,7 @@ describe("EcraReceitas", () => {
     expect(screen.getByRole("header", { name: "Receitas" })).toBeTruthy();
     expect(screen.getByLabelText("€ 2.450,00")).toBeTruthy();
     expect(screen.getAllByText("Projeto").length).toBeGreaterThan(0);
-    // No mês o rodapé Total repetiria o quadro: só aparece na vista Semana.
+    // No mês o rodapé Total repetiria o quadro: não aparece.
     expect(screen.queryByText("Total")).toBeNull();
   });
 
@@ -61,22 +61,6 @@ describe("EcraReceitas", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Apagar" }));
     await act(async () => fechadas["Projeto"]?.());
     expect(excluirLancamento).toHaveBeenCalledWith("receita", expect.any(String));
-  });
-
-  it("«Semana» mostra as setas e muda o total da lista para o da semana", async () => {
-    await render(<EcraReceitas />);
-    expect(screen.queryByLabelText("Próxima semana")).toBeNull();
-    await fireEvent.press(screen.getByLabelText("Semana"));
-    // Hoje (15/07) cai na semana de 13 a 19, que não tem receitas.
-    // O quadro e o seletor dizem a mesma semana.
-    expect(screen.getAllByText("13/07 – 19/07")).toHaveLength(2);
-    expect(screen.getByText("Nenhuma receita em 13/07 – 19/07")).toBeTruthy();
-    expect(screen.getByText("Total da semana")).toBeTruthy();
-    expect(screen.getByLabelText("€ 0,00")).toBeTruthy();
-    // A semana anterior (06/07 a 12/07) tem o projeto de dia 10.
-    await fireEvent.press(screen.getByLabelText("Semana anterior"));
-    expect(screen.getByLabelText("€ 450,00")).toBeTruthy();
-    expect(screen.getByText("Total")).toBeTruthy();
   });
 
   it("um mês sem receitas diz-o, e o «vs» diz «Novo» ou «Sem dados» em vez de ∞", async () => {

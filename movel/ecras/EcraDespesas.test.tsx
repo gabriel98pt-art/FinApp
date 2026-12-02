@@ -181,22 +181,10 @@ describe("EcraDespesas", () => {
     expect(screen.getByText("Nenhuma despesa fixa em julho 2026")).toBeTruthy();
   });
 
-  it("«Semana» só muda o primeiro número e o rodapé", async () => {
-    await render(<EcraDespesas />);
-    await fireEvent.press(screen.getByLabelText("Semana"));
-    // Semana de 13 a 19: só o jantar de dia 14.
-    expect(screen.getByText("Total da semana")).toBeTruthy();
-    expect(screen.getByLabelText("€ 80,00")).toBeTruthy();
-    expect(screen.getByText("Dia a dia")).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText("Ver detalhe"));
-    expect(screen.getByLabelText(/^Maior categoria: /)).toBeTruthy();
-  });
-
-  it("Mês e Semana e a ordem estão na linha do título da lista, antes da lista", async () => {
+  it("a ordem está na linha do título da lista, antes da lista", async () => {
     await render(<EcraDespesas />);
     const cab = screen.getByText("Movimentos").parent?.parent;
     expect(cab).toBeTruthy();
-    expect(within(cab!).getByLabelText("Período")).toBeTruthy();
     expect(within(cab!).getByLabelText(/^Ordenar por/)).toBeTruthy();
   });
 

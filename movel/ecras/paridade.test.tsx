@@ -221,7 +221,7 @@ describe("paridade: Início", () => {
 });
 
 describe("paridade: Receitas", () => {
-  it("os quatro quadros (o rodapé da lista só na vista Semana)", async () => {
+  it("os quatro quadros (sem rodapé na lista)", async () => {
     await render(<EcraReceitas />);
     const contadas = receitasNosTotais(receitasExemplo);
     const totalMes = totalDoMes(contadas, mes);
@@ -242,8 +242,21 @@ describe("paridade: Receitas", () => {
     expect(screen.getByLabelText(`Média (3 meses): ${eur(media!.media)}`)).toBeTruthy();
     expect(media!.meses).toBe(2);
 
-    // 14. Rodapé da lista: no mês não aparece (o quadro já diz a mesma soma); só na vista Semana.
+    // 14. Rodapé da lista: no mês não aparece (o quadro já diz a mesma soma).
     expect(screen.queryByText("Total")).toBeNull();
+  });
+});
+
+describe("Receitas e Despesas já não têm a vista por semana", () => {
+  it.each([
+    ["Receitas", EcraReceitas],
+    ["Despesas", EcraDespesas],
+  ] as const)("%s mostra sempre o total do mês, sem «Semana»", async (_nome, Ecra) => {
+    await render(<Ecra />);
+    expect(screen.queryByLabelText("Semana")).toBeNull();
+    expect(screen.queryByLabelText("Período")).toBeNull();
+    expect(screen.queryByText("Semana")).toBeNull();
+    expect(screen.getByText("Total do mês")).toBeTruthy();
   });
 });
 

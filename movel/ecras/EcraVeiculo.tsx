@@ -1,6 +1,6 @@
 // Veículo (P8a e P8c): porte de `pages/Veiculo.tsx` para o mês do cabeçalho. Quatro quadros (Gasto do
 // mês, Abastecimentos, Despesas, Km no mês), as 5 abas (Resumo, Abastecimentos, Despesas, Fixas, Km)
-// e, nos Abastecimentos, Mês ou Semana. Desde a P8c GRAVA: o «+» de Abastecimentos e Despesas abre o
+// e os Abastecimentos. Desde a P8c GRAVA: o «+» de Abastecimentos e Despesas abre o
 // registo rápido (pelo `uiStore`, como a web) e o de Km a folha de km; cada abastecimento, despesa e
 // km abre Editar e Apagar; e o selo de uma fixa marca e desmarca como paga. Desde a P8d também se
 // cria, edita e encerra («Apagar») uma despesa fixa, e se registam, renomeiam e apagam os locais de
@@ -15,7 +15,6 @@ import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
 import { useUiStore } from "@partilhado/stores/uiStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import type { Id } from "@partilhado/types";
-import { indiceDaSemana, semanasDoMes } from "@partilhado/utils/datas-e-semanas/semanas";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { hojeIso, mesAtual } from "@partilhado/utils/lancamentos/calculos";
 import {
@@ -24,7 +23,6 @@ import {
   linhasDoVeiculo,
   type LinhaVeiculo,
   type AbaVeiculo,
-  type VisaoCargas,
 } from "@partilhado/utils/tvde-e-veiculo/textosVeiculo";
 import AvisoDados from "../componentes/AvisoDados";
 import Pagina from "../componentes/Pagina";
@@ -94,18 +92,6 @@ function ConteudoVeiculo({
     if (abaInicial) setAba(abaInicial);
   }
 
-  // Mês ou Semana nos Abastecimentos: já nasce na semana de hoje e trocar de mês reposiciona-a.
-  const [visao, setVisao] = useState<VisaoCargas>("mes");
-  const semanas = semanasDoMes(mes, cfg.diaInicioSemana);
-  const idxPadrao = indiceDaSemana(semanas, hoje);
-  const [semanaIdx, setSemanaIdx] = useState(idxPadrao);
-  const [mesDaSemana, setMesDaSemana] = useState(mes);
-  if (mesDaSemana !== mes) {
-    setMesDaSemana(mes);
-    setSemanaIdx(idxPadrao);
-  }
-  const semana = semanas[Math.min(semanaIdx, semanas.length - 1)];
-
   const moeda = cfg.currency;
   // O modo discreto dos quadros é do próprio `Kpis` (lê a configuração): aqui o dinheiro vai por inteiro.
   const kpis = kpisDoVeiculo({
@@ -114,8 +100,6 @@ function ConteudoVeiculo({
     mesReal,
     hoje,
     formatar: (c) => formatMoney(c, moeda),
-    // O segundo quadro acompanha a lista só na aba Abastecimentos com a vista Semana.
-    semana: aba === "cargas" && visao === "semana" ? semana : undefined,
   });
   const { linhas: linhasDaConta, vazio } = linhasDoVeiculo({
     aba,
@@ -123,8 +107,9 @@ function ConteudoVeiculo({
     mes,
     mesReal,
     hoje,
-    visao,
-    semana,
+    // A nativa só tem a vista do mês: a vista por semana saiu (lote S).
+    visao: "mes",
+    semana: undefined,
     formatadores: formatadoresDoVeiculo(moeda, cfg.modoDiscreto),
   });
   // Uma carga sem kWh (vinda do extrato, kWh 0) diz o que falta em vez de «0,00 kWh» e preço 0;
@@ -189,11 +174,6 @@ function ConteudoVeiculo({
         <SecaoAbastecimentos
           {...secao}
           tipoVeiculo={cfg.tipoVeiculo}
-          visao={visao}
-          aoMudarVisao={setVisao}
-          semanas={semanas}
-          semanaIdx={Math.min(semanaIdx, semanas.length - 1)}
-          aoMudarSemana={setSemanaIdx}
           locais={cfg.locaisCarregamento}
           aoRenomearLocal={setRenomeando}
           aoApagarLocal={(nome) => void excluirLocal(nome)}

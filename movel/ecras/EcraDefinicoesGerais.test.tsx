@@ -1,5 +1,5 @@
 // A escrita das Definições gerais na app nativa (P9a): Modo discreto, Veículo (módulo e tipo), Moeda
-// da conta, Início da semana e Tema (o Módulo TVDE saiu da nativa, ver `CASOS` abaixo). Os casos são
+// da conta e Tema (o Módulo TVDE saiu da nativa, ver `CASOS` abaixo). Os casos são
 // os de `testes/casosDefinicoesGerais.ts` (conta fictícia, pacote e aviso escritos à mão): o pacote que o
 // ecrã grava e o aviso que a pessoa vê têm de ser IGUAIS, byte a byte, aos da web
 // (`pages/DefinicoesGeraisParidade.test.tsx`) e aos que os serviços dão sozinhos
@@ -17,12 +17,11 @@ import {
   type CasoDefinicoes,
 } from "@partilhado/testes/casosDefinicoesGerais";
 import { TIPOS_VEICULO } from "@partilhado/constants/veiculoPadrao";
-import { DIAS_SEMANA_NOMES, MOEDAS } from "@partilhado/utils/dados/montarDefinicoes";
+import { MOEDAS } from "@partilhado/utils/dados/montarDefinicoes";
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import {
   alternarModoDiscreto,
   alternarModuloVeiculo,
-  mudarInicioSemana,
   mudarMoeda,
   mudarTipoVeiculo,
 } from "../registo/registarDefinicoes";
@@ -176,14 +175,6 @@ async function fazer(c: CasoDefinicoes) {
         folha("Moeda da conta").getByRole("button", { name: rotuloMoeda(op.valor) }),
       );
       return;
-    case "inicioSemana":
-      await fireEvent.press(screen.getByRole("button", { name: /^Início da semana, / }));
-      await fireEvent.press(
-        folha("Início da semana").getByRole("button", {
-          name: DIAS_SEMANA_NOMES[Number(op.valor)],
-        }),
-      );
-      return;
     case "tema":
       // A linha «Claro ou escuro» saiu no T3: o modo vem do tema escolhido.
       throw new Error("O modo claro ou escuro já não se escolhe nas Definições.");
@@ -194,15 +185,16 @@ async function fazer(c: CasoDefinicoes) {
 function pedirForcado(c: CasoDefinicoes) {
   const op = c.operacao;
   if (op.tipo === "moeda") return mudarMoeda("A", op.valor);
-  if (op.tipo === "inicioSemana") return mudarInicioSemana("A", op.valor);
   if (op.tipo === "tipoVeiculo") return mudarTipoVeiculo("A", op.valor);
   throw new Error(`Caso forçado sem registo: ${c.nome}`);
 }
 
 // O TVDE saiu da nativa (tem app própria); os casos dele ficam só para a web. O mesmo vale para o
 // «Claro ou escuro» (`tema`): cada tema é claro ou escuro e a linha saiu das Definições (lote T3).
+// O mesmo para o «Início da semana»: saiu das Definições com a vista por semana (lote S).
 const CASOS = CASOS_DEFINICOES_GERAIS.filter(
-  (c) => c.operacao.tipo !== "tvde" && c.operacao.tipo !== "tema",
+  (c) =>
+    c.operacao.tipo !== "tvde" && c.operacao.tipo !== "tema" && c.operacao.tipo !== "inicioSemana",
 );
 
 describe("EcraDefinicoes: a escrita dá os pacotes e os avisos da web, byte a byte, em cada caso", () => {
@@ -249,8 +241,15 @@ describe("o ecrã", () => {
     expect(screen.queryByText("Claro ou escuro")).toBeNull();
     expect(screen.getByRole("button", { name: "Tema, Terracota · Claro" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Moeda da conta, Euro (€)" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Início da semana, Segunda-feira" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Caixa de saída, Tudo enviado" })).toBeTruthy();
+  });
+
+  // A vista por semana saiu (lote S); `cfg.diaInicioSemana` fica nos dados para o calendário.
+  it("já não tem a linha «Início da semana»", async () => {
+    carregar();
+    await render(<EcraDefinicoes />);
+    expect(screen.queryByText("Início da semana")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Início da semana/ })).toBeNull();
   });
 
   it("no modo demo a app segue o aparelho: o tema é o Anel claro ou o Anel laranja, mesmo com outro guardado", async () => {
@@ -275,10 +274,9 @@ describe("o ecrã", () => {
     expect(discreto).toHaveStyle({ minHeight: 56 });
   });
 
-  it("mostra o valor que a conta tem (domingo, dólar, híbrido)", async () => {
-    carregar({ diaInicioSemana: 0, currency: "USD", tipoVeiculo: "hibrido" });
+  it("mostra o valor que a conta tem (dólar, híbrido)", async () => {
+    carregar({ currency: "USD", tipoVeiculo: "hibrido" });
     await render(<EcraDefinicoes />);
-    expect(screen.getByRole("button", { name: "Início da semana, Domingo" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Moeda da conta, Dólar ($)" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Opções do veículo, Híbrido" })).toBeTruthy();
   });
@@ -459,7 +457,6 @@ describe("recusas", () => {
     ["Modo discreto", () => alternarModoDiscreto("A")],
     ["Módulo Veículo", () => alternarModuloVeiculo("A")],
     ["Moeda", () => mudarMoeda("A", "BRL")],
-    ["Início da semana", () => mudarInicioSemana("A", 0)],
     ["Tipo de veículo", () => mudarTipoVeiculo("A", "hibrido")],
   ])("%s com a configuração com erro de sincronização: não grava", async (_nome, pedir) => {
     carregar();
@@ -496,17 +493,6 @@ describe("recusas", () => {
     async (v) => {
       carregar();
       expect(await mudarMoeda("A", v)).toEqual({ estado: "invalido", erro: "Valor inválido." });
-      expect(mockPacotes).toEqual([]);
-    },
-  );
-  it.each(VALORES_NUNCA_OFERECIDOS.inicioSemana.map((v) => [v] as const))(
-    "início da semana %j: recusado, nada grava",
-    async (v) => {
-      carregar();
-      expect(await mudarInicioSemana("A", v)).toEqual({
-        estado: "invalido",
-        erro: "Valor inválido.",
-      });
       expect(mockPacotes).toEqual([]);
     },
   );

@@ -9,6 +9,16 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 02/12/2026 (a app nativa já não tem a vista por semana)
+
+- Em Despesas e em Receitas já não há o botão Mês e Semana nem as setas das semanas: a lista e o quadro de cima mostram sempre o mês.
+- No Veículo, nos Abastecimentos, também saiu o Mês e Semana: a lista é a do mês.
+- Na Análise saiu o cartão «Gasto por semana».
+- Nas Definições saiu a linha «Início da semana». O dia em que a semana começa continua guardado na conta, sem mudar nada, e o calendário do Planeamento e o seletor de datas continuam a usá-lo.
+- A app web não mudou.
+
+---
+
 ## 02/12/2026 (mudar e-mail e texto da página de suporte)
 
 - Em Minha conta, quem entrou com e-mail e senha pode tocar na linha E-mail para o mudar. A folha pede o e-mail novo e a senha atual e envia uma ligação para o endereço novo. O e-mail só muda quando a pessoa abre essa ligação; depois tem de entrar de novo com o e-mail novo. Quem entrou só pela Apple ou pelo Google continua a ver o e-mail sem poder tocar.

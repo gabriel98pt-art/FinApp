@@ -12,7 +12,7 @@ import { ChevronRight } from "lucide-react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { rotuloTipoVeiculo } from "@partilhado/constants/veiculoPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
-import { DIAS_SEMANA_NOMES, MOEDAS } from "@partilhado/utils/dados/montarDefinicoes";
+import { MOEDAS } from "@partilhado/utils/dados/montarDefinicoes";
 import { OPCOES_IDIOMA, useIdioma, type PreferenciaIdioma } from "../idioma/idioma";
 import Avatar from "../componentes/Avatar";
 import { estiloVidro } from "../componentes/base";
@@ -25,7 +25,6 @@ import { irPara } from "../navegacao/irPara";
 import {
   alternarModoDiscreto,
   alternarModuloVeiculo,
-  mudarInicioSemana,
   mudarMoeda,
 } from "../registo/registarDefinicoes";
 import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
@@ -71,8 +70,6 @@ function valorDoTema(nome: NomeTema): string | undefined {
   return o ? `${o.rotulo} · ${o.modo === "claro" ? "Claro" : "Escuro"}` : undefined;
 }
 
-const OPCOES_INICIO_SEMANA = DIAS_SEMANA_NOMES.map((_, i) => String(i));
-
 /** «N ativas» (a web diz «1 ativas»; aqui concorda-se, e como o último item não se apaga pode haver 1). */
 const ativas = (n: number) => `${n} ${n === 1 ? "ativa" : "ativas"}`;
 
@@ -99,7 +96,6 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
   const discreto = useAlteracao();
   const moeda = useAlteracao();
   const veiculo = useAlteracao();
-  const semana = useAlteracao();
   const emDesenvolvimento = Constants.expoConfig?.extra?.variante === "development";
   const versao = versaoDaApp(Constants.expoConfig, Platform.OS);
   return (
@@ -199,21 +195,6 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
             titulo="Contas e cartões"
             valor={ativas(cfg.contasCartoes.length)}
             aoTocar={() => setContasAberto(true)}
-          />
-          {/* Sai no lote das semanas. */}
-          <LinhaDefinicao
-            titulo="Início da semana"
-            controlo={
-              <Seletor
-                variante="inline"
-                rotulo="Início da semana"
-                valor={String(cfg.diaInicioSemana)}
-                opcoes={OPCOES_INICIO_SEMANA}
-                rotuloOpcao={(v) => DIAS_SEMANA_NOMES[Number(v)] ?? v}
-                aoMudar={(v) => void semana.alterar((uid) => mudarInicioSemana(uid, v))}
-                desativado={semana.emCurso}
-              />
-            }
           />
         </SecaoDefinicoes>
 

@@ -2,7 +2,7 @@
 // `historicoStore` e a caixa de saída verdadeiros sobre um «disco» que sobrevive a fechar a app
 // (reimportar os módulos); só o banco é simulado, como uma árvore (um caminho com várias partes
 // escreve a folha certa, como o RTDB). Prova, em cada mudança (Modo discreto, Módulo
-// Veículo, Tipo de veículo, Moeda e Início da semana), que o pedido fica guardado no telemóvel como
+// Veículo, Tipo de veículo e Moeda), que o pedido fica guardado no telemóvel como
 // UM pacote com UM valor, que nada chega a meio, que reabrir com rede grava uma só vez (sem
 // duplicar) e que as contas A e B não se misturam. `atualizarConfig` não faz ponto de desfazer
 // (como na web): as preferências não entram no histórico.
@@ -167,12 +167,6 @@ const OPERACOES: {
     chave: "cfg/currency",
     depois: "BRL",
   },
-  {
-    nome: "mudar o início da semana para domingo (0)",
-    pedir: () => definicoes.mudarInicioSemana("A", 0),
-    chave: "cfg/diaInicioSemana",
-    depois: 0,
-  },
 ];
 
 describe("cada mudança sem rede é UM pacote na caixa, e chega uma só vez", () => {
@@ -247,7 +241,6 @@ describe("o pedido pelo caminho verdadeiro da nativa", () => {
       estado: "invalido",
       erro: "Valor inválido.",
     });
-    expect(await definicoes.mudarInicioSemana("A", 7)).toMatchObject({ estado: "invalido" });
     expect(await definicoes.mudarTipoVeiculo("A", "diesel")).toMatchObject({
       estado: "invalido",
     });

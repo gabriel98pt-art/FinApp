@@ -24,7 +24,7 @@ export interface OpcaoSegmentada<T extends string> {
  *  `abas` (`styles/segmentado.module.css`): pílula de vidro, a aba ativa em branco (creme no
  *  escuro), para trocar de secção (Correntes e Fixas, Orçamento, Metas e Calendário);
  *  `pilulas` (`styles/pilulas.module.css`): pílulas soltas, a ativa preenchida com a cor do
- *  texto, para o período (Mês e Semana).
+ *  texto, para escolhas curtas (o tipo de registo, a conta).
  *  O tamanho de letra 13 é a exceção aceite para pílulas e segmentados. Cada opção tem alvo de 44.
  *  `rolavel` (só nas abas): para mais opções do que cabem na largura (as 5 do Veículo, com
  *  «Abastecimentos»), a fila rola na horizontal e cada opção ocupa o que o texto pede, em vez de

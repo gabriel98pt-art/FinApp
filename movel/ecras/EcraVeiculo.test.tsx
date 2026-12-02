@@ -78,7 +78,7 @@ function carregar(
   useMesVisivelStore.setState({ mes: caso.mes });
 }
 
-/** Abre o ecrã como a pessoa: a aba, a vista Semana e as setas da semana. */
+/** Abre o ecrã como a pessoa: a aba. */
 async function desenhar(caso: CasoVeiculo, extra: Record<string, unknown> = {}) {
   carregar(caso, extra);
   await render(<EcraVeiculo />);
@@ -86,15 +86,6 @@ async function desenhar(caso: CasoVeiculo, extra: Record<string, unknown> = {}) 
   await fireEvent.press(screen.getByLabelText("Ver detalhe"));
   if (caso.aba !== "resumo")
     await fireEvent.press(screen.getByRole("tab", { name: ABAS[caso.aba] }));
-  if (caso.visao === "semana") {
-    await fireEvent.press(screen.getByRole("radio", { name: "Semana" }));
-    const recuos = caso.semanasParaTras ?? 0;
-    for (let i = 0; i < Math.abs(recuos); i++) {
-      await fireEvent.press(
-        screen.getByLabelText(recuos > 0 ? "Semana anterior" : "Próxima semana"),
-      );
-    }
-  }
 }
 
 /** A fixa que paga sozinha (débito automático): o selo só se lê, não é botão. */
@@ -198,10 +189,6 @@ function conferirCaso(caso: CasoVeiculo, discreto = false) {
     expect(screen.queryByText(/^Nenhum/)).toBeNull();
   }
   if (caso.nota) expect(screen.getByText(caso.nota)).toBeTruthy();
-  if (caso.semana) {
-    // O seletor e (fora do modo discreto) o quadro de Abastecimentos dizem o mesmo intervalo.
-    expect(screen.getAllByText(caso.semana).length).toBe(discreto ? 1 : 2);
-  }
   if (caso.locais) {
     const pilulas = within(screen.getByTestId("locais-veiculo"));
     for (const local of caso.locais) expect(pilulas.getByText(local)).toBeTruthy();
@@ -212,8 +199,11 @@ function conferirCaso(caso: CasoVeiculo, discreto = false) {
   expect(screen.queryByRole("alert") !== null).toBe(caso.erro === true);
 }
 
+// A vista por semana saiu da nativa (lote S): os casos dela, que a web ainda tem, não se desenham.
+const CASOS_DO_MES = CASOS_VEICULO.filter((c) => c.visao !== "semana");
+
 describe("EcraVeiculo: a conta fictícia dá os textos escritos à mão (os mesmos da web)", () => {
-  it.each(CASOS_VEICULO.map((c) => [c.nome, c] as const))("%s", async (_nome, caso) => {
+  it.each(CASOS_DO_MES.map((c) => [c.nome, c] as const))("%s", async (_nome, caso) => {
     await desenhar(caso);
     conferirCaso(caso);
   });
@@ -347,30 +337,7 @@ describe("EcraVeiculo: estrutura", () => {
     expect(runTransaction).not.toHaveBeenCalled();
   });
 
-  it("as setas andam entre semanas e desligam na primeira", async () => {
-    carregar({ mes: "2026-07" });
-    await render(<EcraVeiculo abaInicial="cargas" pedidoDeAba="1" />);
-    await fireEvent.press(screen.getByRole("radio", { name: "Semana" }));
-    expect(screen.getAllByText("13/07 – 19/07").length).toBeGreaterThan(0);
-    await fireEvent.press(screen.getByLabelText("Semana anterior"));
-    expect(screen.getAllByText("06/07 – 12/07").length).toBeGreaterThan(0);
-    await fireEvent.press(screen.getByLabelText("Semana anterior"));
-    await fireEvent.press(screen.getByLabelText("Semana anterior"));
-    expect(screen.getByLabelText("Semana anterior")).toBeDisabled();
-  });
-
-  it("trocar o mês do cabeçalho reposiciona a semana (a última, num mês que já passou)", async () => {
-    carregar({ mes: "2026-07" });
-    await render(<EcraVeiculo abaInicial="cargas" pedidoDeAba="1" />);
-    await fireEvent.press(screen.getByRole("radio", { name: "Semana" }));
-    await fireEvent.press(screen.getByLabelText("Semana anterior"));
-    await act(async () => useMesVisivelStore.setState({ mes: "2026-06" }));
-    // Hoje (15/07) já está depois de junho: abre na última semana do mês.
-    expect(screen.getAllByText("29/06 – 05/07").length).toBeGreaterThan(0);
-    expect(screen.getByLabelText("Próxima semana")).toBeDisabled();
-  });
-
-  it("a recarga da frota fica na lista mas fora do total da semana e do mês", async () => {
+  it("a recarga da frota fica na lista mas fora do total do mês", async () => {
     carregar({ mes: "2026-07", cfg: { diaInicioSemana: 0 } });
     await render(<EcraVeiculo abaInicial="cargas" pedidoDeAba="1" />);
     expect(screen.getByLabelText(/^Hub Frota, /)).toBeTruthy();
@@ -425,6 +392,17 @@ describe("EcraVeiculo: carga vinda da Meu TVDE", () => {
     await fireEvent.press(screen.getByRole("tab", { name: "Resumo" }));
     await fireEvent.press(screen.getByLabelText("Ver detalhe"));
     expect(JSON.stringify(screen.toJSON())).not.toContain("SEGREDO");
+  });
+});
+
+describe("EcraVeiculo: sem a vista por semana", () => {
+  it("nos Abastecimentos não há «Semana» nem setas de semana", async () => {
+    carregar({ mes: "2026-07" });
+    await render(<EcraVeiculo abaInicial="cargas" pedidoDeAba="1" />);
+    expect(screen.queryByRole("radio", { name: "Semana" })).toBeNull();
+    expect(screen.queryByText("Semana")).toBeNull();
+    expect(screen.queryByLabelText("Semana anterior")).toBeNull();
+    expect(screen.queryByLabelText("Próxima semana")).toBeNull();
   });
 });
 

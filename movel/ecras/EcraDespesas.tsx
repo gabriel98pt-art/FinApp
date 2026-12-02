@@ -25,12 +25,6 @@ import { useParcelasStore } from "@partilhado/stores/parcelasStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import { fixaAtivaNoMes, fixaEfetivamentePaga } from "@partilhado/utils/cartoes-e-parcelas/fatura";
 import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
-import {
-  indiceDaSemana,
-  naSemana,
-  rotuloDaSemana,
-  semanasDoMes,
-} from "@partilhado/utils/datas-e-semanas/semanas";
 import { formatMoney, semQuebra } from "@partilhado/utils/dinheiro/money";
 import { hojeIso, mesAtual, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import { kpisDeDespesas } from "@partilhado/utils/lancamentos/kpisDeLista";
@@ -48,7 +42,6 @@ import { Kpis } from "../componentes/QuadroResumo";
 import Segmentado from "../componentes/Segmentado";
 import { parcelasCobradasComoLinhas } from "./parcelasCobradas";
 import SeletorOrdem from "../componentes/SeletorOrdem";
-import { AlternadorVisao, SeletorSemana, type Visao } from "../componentes/SeletorVisao";
 import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
 import { alternarPagoFixaComAviso, excluirDespesaFixa } from "../registo/acoesDespesaFixa";
 import { adaptarAoIdioma } from "../idioma/idioma";
@@ -98,20 +91,6 @@ export default function EcraDespesas({
     if (abaInicial) setAba(abaInicial);
   }
   const [ordem, setOrdem] = useState<Ordem>("recentes");
-  const [visao, setVisao] = useState<Visao>("mes");
-
-  // Já nasce na semana de hoje, e trocar de mês reposiciona-a (ver `indiceDaSemana`).
-  const semanas = semanasDoMes(mes, cfg.diaInicioSemana);
-  const idxPadrao = indiceDaSemana(semanas, hoje);
-  const [semanaIdx, setSemanaIdx] = useState(idxPadrao);
-  const [mesDaSemana, setMesDaSemana] = useState(mes);
-  if (mesDaSemana !== mes) {
-    setMesDaSemana(mes);
-    setSemanaIdx(idxPadrao);
-  }
-  const semana = semanas[Math.min(semanaIdx, semanas.length - 1)];
-  // O primeiro número só fala da semana na aba Correntes, onde vive o alternador Mês e Semana.
-  const porSemana = aba === "correntes" && visao === "semana" && semana !== undefined;
 
   const k = useMemo(
     () =>
@@ -124,33 +103,14 @@ export default function EcraDespesas({
         mes,
         mesReal,
         hoje,
-        semana: porSemana ? semana : undefined,
       }),
-    [
-      itens,
-      despesasFixas,
-      parcelas,
-      veiculo,
-      cfg.orcamentos,
-      mes,
-      mesReal,
-      hoje,
-      porSemana,
-      semana,
-    ],
+    [itens, despesasFixas, parcelas, veiculo, cfg.orcamentos, mes, mesReal, hoje],
   );
   // Parcelas em débito direto já cobradas, sem despesa gravada: linhas só de leitura (já contam no total).
-  const linhasDeParcelas = useMemo(() => {
-    const todas = parcelasCobradasComoLinhas({
-      despesas: itens,
-      parcelas,
-      veiculo,
-      mes,
-      mesReal,
-      hoje,
-    });
-    return porSemana && semana ? naSemana(todas, semana) : todas;
-  }, [itens, parcelas, veiculo, mes, mesReal, hoje, porSemana, semana]);
+  const linhasDeParcelas = useMemo(
+    () => parcelasCobradasComoLinhas({ despesas: itens, parcelas, veiculo, mes, mesReal, hoje }),
+    [itens, parcelas, veiculo, mes, mesReal, hoje],
+  );
   const fixasVisiveis = despesasFixas.filter((f) => fixaAtivaNoMes(f, mes));
   // Um só menu para a lista toda. A fixa fica guardada ao fechar: o título não some na saída.
   const [menuFixaId, setMenuFixaId] = useState<string | null>(null);
@@ -207,12 +167,11 @@ export default function EcraDespesas({
         carregando={!carregado}
         kpis={[
           {
-            rotulo: porSemana ? "Total da semana" : "Total do mês",
-            chave: "Total do mês",
+            rotulo: "Total do mês",
             valor: formatMoney(k.totalKpi, moeda),
             // O cartão soma quatro coisas (correntes, fixas, parcelas e veículo) e o rodapé da
             // lista só as correntes: o sub diz o que entra.
-            sub: porSemana && semana ? rotuloDaSemana(semana) : "Inclui fixas, parcelas e veículo",
+            sub: "Inclui fixas, parcelas e veículo",
             tom: "vermelho",
           },
           {
@@ -240,22 +199,16 @@ export default function EcraDespesas({
       {aba === "correntes" && (
         <View style={{ gap: espaco.medio }}>
           <CabecalhoSecao titulo="Movimentos">
-            <AlternadorVisao valor={visao} aoMudar={setVisao} />
             <SeletorOrdem valor={ordem} aoMudar={setOrdem} />
           </CabecalhoSecao>
-          {visao === "semana" && (
-            <SeletorSemana semanas={semanas} indice={semanaIdx} aoMudar={setSemanaIdx} />
-          )}
           <ListaLancamentos
-            key={`${mes}-${ordem}-${visao}-${semanaIdx}`}
+            key={`${mes}-${ordem}`}
             agruparPorDia={ordemPorData(ordem)}
             aoEditar={(id) => editarLancamento("despesa", id)}
             aoExcluir={(id) => void excluirLancamento("despesa", id)}
             itens={[
               ...linhasDeParcelas,
               ...k.doPeriodo.map((d) => {
-                // O líquido conta contra o mês INTEIRO e não contra o período: na visão por
-                // semana o reembolso costuma cair noutra semana que não a do jantar.
                 const liq = liquidoDaDespesa(d, itens);
                 return {
                   id: d.id,
@@ -279,11 +232,7 @@ export default function EcraDespesas({
             // soma também fixas, parcelas e veículo.
             rotuloTotal="Dia a dia"
             total={k.totalLista}
-            vazio={
-              visao === "semana" && semana
-                ? `Nenhuma despesa em ${rotuloDaSemana(semana)}`
-                : `Nenhuma despesa em ${rotuloMes(mes)}`
-            }
+            vazio={`Nenhuma despesa em ${rotuloMes(mes)}`}
             vazioSub="Toque em + para registar."
             vazioIcone={TrendingDown}
           />

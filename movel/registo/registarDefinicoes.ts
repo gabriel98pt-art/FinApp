@@ -1,5 +1,5 @@
 // Gravar na nativa as definições gerais (P9a): Modo discreto, Módulo Veículo, Tipo de veículo,
-// Moeda da conta e Início da semana. Cada uma é UM valor absoluto em `cfg/{chave}` pelo
+// Moeda da conta. Cada uma é UM valor absoluto em `cfg/{chave}` pelo
 // `atualizarConfig` da web, sem mudanças, e vai pelo mesmo caminho do registo (`gravar`: caixa de
 // saída e limite de 2 s), SEM ponto de desfazer (o `atualizarConfig` não chama o
 // `snapshotHistorico`, como na web). Reenviar é idempotente. Nunca se grava a `cfg` inteira.
@@ -15,11 +15,7 @@ import { atualizarConfig } from "@partilhado/services/cfgService";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import type { ConfigConta } from "@partilhado/types";
-import {
-  montarInicioSemana,
-  montarMoeda,
-  montarTipoVeiculo,
-} from "@partilhado/utils/dados/montarDefinicoes";
+import { montarMoeda, montarTipoVeiculo } from "@partilhado/utils/dados/montarDefinicoes";
 import { MSG_SEM_SINCRONIZAR } from "./registarFaturas";
 import { gravar, type ResultadoRegisto } from "./registarLancamento";
 
@@ -76,18 +72,6 @@ export function mudarMoeda(uid: string, valor: string, avisar?: Avisar): Promise
   const r = montarMoeda(valor);
   if (!r.ok) return Promise.resolve({ estado: "invalido", erro: r.erro });
   return alterar(uid, { currency: r.valor }, "Moeda atualizada", avisar);
-}
-
-/** Muda o dia em que a semana começa (0 = domingo a 6 = sábado). */
-export function mudarInicioSemana(
-  uid: string,
-  valor: string | number,
-  avisar?: Avisar,
-): Promise<ResultadoRegisto> {
-  if (cfgAgora() === null) return semSincronizar();
-  const r = montarInicioSemana(valor);
-  if (!r.ok) return Promise.resolve({ estado: "invalido", erro: r.erro });
-  return alterar(uid, { diaInicioSemana: r.valor }, "Início da semana atualizado", avisar);
 }
 
 /** Muda o tipo de veículo. Escolher o que já está não grava nada (como na web). */

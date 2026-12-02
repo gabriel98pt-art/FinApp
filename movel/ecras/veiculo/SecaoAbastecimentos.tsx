@@ -1,20 +1,16 @@
-// Aba Abastecimentos do Veículo: o «+» (abre o registo rápido), a nota do tipo de veículo, Mês ou
-// Semana, a lista (com Editar e Apagar) e os locais de abastecimento (pílulas com menu e o campo para
-// registar um novo, P8d). A vista e a semana vivem no ecrã (o segundo quadro do topo acompanha a
-// semana).
+// Aba Abastecimentos do Veículo: o «+» (abre o registo rápido), a nota do tipo de veículo, a lista
+// (com Editar e Apagar) e os locais de abastecimento (pílulas com menu e o campo para registar um
+// novo, P8d).
 import { View } from "react-native";
 import { Fuel, Plus, Zap } from "lucide-react-native";
-import type { Semana } from "@partilhado/utils/datas-e-semanas/semanas";
 import type { TipoVeiculo } from "@partilhado/types";
 import {
   TITULO_SECAO,
   notaDoTipoVeiculo,
   type LinhaVeiculo,
   type Vazio,
-  type VisaoCargas,
 } from "@partilhado/utils/tvde-e-veiculo/textosVeiculo";
 import Botao from "../../componentes/Botao";
-import SeletorVisao from "../../componentes/SeletorVisao";
 import { espaco, letra, useTema, icones } from "../../tema";
 import CabecalhoSecao from "../CabecalhoSecao";
 import BlocoLocais from "./BlocoLocais";
@@ -27,11 +23,6 @@ export default function SecaoAbastecimentos({
   vazio,
   carregado,
   tipoVeiculo,
-  visao,
-  aoMudarVisao,
-  semanas,
-  semanaIdx,
-  aoMudarSemana,
   locais,
   aoRenomearLocal,
   aoApagarLocal,
@@ -43,11 +34,6 @@ export default function SecaoAbastecimentos({
   vazio: Vazio;
   carregado: boolean;
   tipoVeiculo: TipoVeiculo;
-  visao: VisaoCargas;
-  aoMudarVisao: (v: VisaoCargas) => void;
-  semanas: Semana[];
-  semanaIdx: number;
-  aoMudarSemana: (i: number) => void;
   locais: string[];
   aoRenomearLocal: (nome: string) => void;
   aoApagarLocal: (nome: string) => void;
@@ -74,13 +60,6 @@ export default function SecaoAbastecimentos({
       <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
         {notaDoTipoVeiculo(tipoVeiculo)}
       </Texto>
-      <SeletorVisao
-        valor={visao}
-        aoMudar={aoMudarVisao}
-        semanas={semanas}
-        semanaIdx={semanaIdx}
-        aoMudarSemana={aoMudarSemana}
-      />
       <ListaVeiculo
         linhas={linhas}
         vazio={vazio}

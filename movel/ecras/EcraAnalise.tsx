@@ -25,7 +25,6 @@ import {
   type Variacao,
 } from "@partilhado/utils/analise/analise";
 import {
-  apoioDasSemanas,
   fraseDaTaxa,
   notaDaMediaDaTaxa,
   rotuloPct,
@@ -38,7 +37,6 @@ import {
 import { hojeIso, mesAtual } from "@partilhado/utils/lancamentos/calculos";
 import AvisoDados from "../componentes/AvisoDados";
 import { numeros } from "../componentes/base";
-import BarrasSemana from "../componentes/analise/BarrasSemana";
 import AnelTaxa from "../componentes/analise/AnelTaxa";
 import GraficoLinhas from "../componentes/analise/GraficoLinhas";
 import MiniBarras from "../componentes/analise/MiniBarras";
@@ -227,7 +225,6 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
   // «últimos 3 meses» com o seletor em 6 (Gate 2).
   const curto = nMeses < periodo;
   const t = a.taxa;
-  const apoioSemanas = apoioDasSemanas(a.semanas.media, inteiro);
   const textoSobreDestaque = { color: tema.sobreDegrade } as const;
 
   return (
@@ -283,14 +280,6 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
           </View>
         </CartaoAnalise>
       )}
-
-      <CartaoAnalise
-        titulo="Gasto por semana"
-        apoio={apoioSemanas}
-        apoioLido={apoioDasSemanas(a.semanas.media, lidoInteiro) ?? undefined}
-      >
-        <BarrasSemana barras={a.semanas.barras} formatar={lidoInteiro} />
-      </CartaoAnalise>
 
       {a.categorias.length > 0 && (
         <CartaoAnalise titulo="Categorias mês a mês">

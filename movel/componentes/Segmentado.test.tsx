@@ -1,10 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import * as Haptics from "expo-haptics";
-import { semanasDoMes } from "@partilhado/utils/datas-e-semanas/semanas";
 import { claro } from "../tema";
 import { definirEscalaDeLetra, ESCALA_GRANDE, ESCALA_NORMAL } from "./escalaDeLetraDeTeste";
 import Segmentado from "./Segmentado";
-import SeletorVisao, { SeletorSemana } from "./SeletorVisao";
 import { useTemaEscolhidoStore } from "../temaEscolhido";
 
 // Estes testes medem as cores do Terracota (`claro` e `escuro`); o tema de omissão é o Anel laranja.
@@ -180,54 +178,5 @@ describe("Segmentado: fundo que desliza", () => {
     );
     await medir("Correntes", 0);
     expect(screen.queryByTestId("segmentado-fundo")).toBeNull();
-  });
-});
-
-describe("SeletorVisao e SeletorSemana", () => {
-  const semanas = semanasDoMes("2026-07", 1);
-
-  it("só mostra as semanas com «Semana» escolhida", async () => {
-    const { rerender } = await render(
-      <SeletorVisao
-        valor="mes"
-        aoMudar={jest.fn()}
-        semanas={semanas}
-        semanaIdx={2}
-        aoMudarSemana={jest.fn()}
-      />,
-    );
-    expect(screen.queryByLabelText("Semana anterior")).toBeNull();
-    await rerender(
-      <SeletorVisao
-        valor="semana"
-        aoMudar={jest.fn()}
-        semanas={semanas}
-        semanaIdx={2}
-        aoMudarSemana={jest.fn()}
-      />,
-    );
-    expect(screen.getByText("13/07 – 19/07")).toBeTruthy();
-  });
-
-  it("as setas andam entre semanas e desligam nas pontas", async () => {
-    const aoMudar = jest.fn();
-    const { rerender } = await render(
-      <SeletorSemana semanas={semanas} indice={2} aoMudar={aoMudar} />,
-    );
-    await fireEvent.press(screen.getByLabelText("Próxima semana"));
-    expect(aoMudar).toHaveBeenCalledWith(3);
-    await fireEvent.press(screen.getByLabelText("Semana anterior"));
-    expect(aoMudar).toHaveBeenCalledWith(1);
-    await rerender(<SeletorSemana semanas={semanas} indice={0} aoMudar={aoMudar} />);
-    expect(screen.getByLabelText("Semana anterior")).toBeDisabled();
-    await rerender(
-      <SeletorSemana semanas={semanas} indice={semanas.length - 1} aoMudar={aoMudar} />,
-    );
-    expect(screen.getByLabelText("Próxima semana")).toBeDisabled();
-  });
-
-  it("as setas têm 44 de alvo", async () => {
-    await render(<SeletorSemana semanas={semanas} indice={1} aoMudar={jest.fn()} />);
-    expect(screen.getByLabelText("Próxima semana")).toHaveStyle({ width: 44, height: 44 });
   });
 });
