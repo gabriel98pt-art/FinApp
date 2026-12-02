@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 02/12/2026 (ecrã de arranque da app nativa com uma só cor)
+
+- O ecrã que aparece enquanto a app abre passou a ter a mesma cor escura e a mesma imagem (o anel do ícone com o papel em branco) quando o telemóvel está em claro e em escuro. Antes, em claro, aparecia um fundo claro que depois saltava.
+- Só se vê depois de compilar a app de novo e instalar por cabo. A app web não mudou.
+
+---
+
 ## 02/12/2026 (a app nativa já não tem a vista por semana)
 
 - Em Despesas e em Receitas já não há o botão Mês e Semana nem as setas das semanas: a lista e o quadro de cima mostram sempre o mês.

@@ -47,6 +47,6 @@ Pares mais apertados (mínimo 4,5): grafite apagar 4,53 · terracota secundário
 
 ## Lotes
 
-**Estado a 02/12/2026: T1, T2 e T3 feitos** (T3: sai a linha «Claro ou escuro»; a linha Tema diz nome e modo; folha com «Claros» e «Escuros»; sem commit ainda). Faltam T2b e T4.
+**Estado a 02/12/2026: T1, T2, T3 e T4 feitos** (T3: sai a linha «Claro ou escuro»; a linha Tema diz nome e modo; folha com «Claros» e «Escuros». T4: splash de uma só cor e imagem, papel em branco; a animação vem no desenho `arranque-animado.md`). Falta T2b.
 
 C2 (Copiloto, em curso) fecha primeiro. T1 (modelo e 12 temas e testes) + T2 (migração e `OPCOES_TEMA_CORES`) juntos, instalar. T3 (sai a linha, folha Tema com 2 secções, Cores do aplicativo nos 2 Terracota), instalar. T2b (Terracota claro, commit próprio). T4 (arranque, docs, `HISTORICO.md`, instalar).

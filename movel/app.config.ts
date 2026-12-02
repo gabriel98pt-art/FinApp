@@ -48,13 +48,12 @@ export const MANIFESTO_DE_PRIVACIDADE = {
   ],
 };
 
-// Ecrã de arranque: um só para os 12 temas (o sistema mostra-o antes de a app saber qual está
-// escolhido), com os fundos do par do Anel (`anel-claro` e `anel-laranja` de `TEMAS`, em `tema.ts`,
-// que não se pode importar aqui por puxar o React Native; o teste garante que coincidem). O lote T4
-// passa-o a uma só cor de marca.
-// No claro vai o ícone completo (com o quadrado escuro): a folha branca do `splash-icon.png` sumia
-// no papel. No escuro fica o logótipo sem quadrado, sobre a mesma cor do fundo do ícone.
-export const FUNDO_ARRANQUE = { claro: "#f5f7fa", escuro: "#0a1622" };
+// Ecrã de arranque: um só para os 12 temas e para o claro e o escuro (o sistema mostra-o antes de a
+// app saber qual está escolhido). O fundo é o do tema «anel-laranja» de `TEMAS` (em `tema.ts`, que
+// não se pode importar aqui por puxar o React Native; o teste garante que coincidem). A imagem é o
+// logótipo sem quadrado e com o papel em branco: é o primeiro quadro do arranque animado
+// (`componentes/ArranqueAnimado.tsx`), por isso a passagem não tem salto.
+export const FUNDO_ARRANQUE = "#0a1622";
 
 // A frase do pedido de acesso às fotos, nas duas variantes do português (ver `locales`).
 export const PERMISSAO_FOTOS = {
@@ -157,11 +156,11 @@ export function criarConfig(
       [
         "expo-splash-screen",
         {
-          image: "./assets/icon.png",
+          image: "./assets/splash-icon.png",
           imageWidth: 200,
           resizeMode: "contain",
-          backgroundColor: FUNDO_ARRANQUE.claro,
-          dark: { image: "./assets/splash-icon.png", backgroundColor: FUNDO_ARRANQUE.escuro },
+          backgroundColor: FUNDO_ARRANQUE,
+          dark: { image: "./assets/splash-icon.png", backgroundColor: FUNDO_ARRANQUE },
         },
       ],
       // Só a galeria, para a foto de perfil. Câmara e microfone ficam de fora (nem entram no

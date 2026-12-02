@@ -3,10 +3,6 @@ import { getUpdatesEnabled } from "@expo/config-plugins/build/utils/Updates";
 import config, { criarConfig, FUNDO_ARRANQUE, lerVariante } from "./app.config";
 import { TEMAS } from "./tema";
 
-// O arranque de hoje: o par do Anel (claro e escuro). O lote T4 passa a uma só cor de marca.
-const claro = TEMAS["anel-claro"];
-const escuro = TEMAS["anel-laranja"];
-
 describe("app.config", () => {
   it("desenvolvimento usa o id .dev e o nome Dev", () => {
     const c = criarConfig("development", undefined);
@@ -158,20 +154,17 @@ describe("app.config", () => {
     });
   });
 
-  it("o ecrã de arranque usa o fundo do par do Anel (claro e escuro) e, no claro, o ícone completo", () => {
-    expect(FUNDO_ARRANQUE).toEqual({ claro: claro.fundo, escuro: escuro.fundo });
+  it("o ecrã de arranque tem uma só cor e a mesma imagem no claro e no escuro", () => {
+    expect(FUNDO_ARRANQUE).toBe(TEMAS["anel-laranja"].fundo);
     const plugin = criarConfig("production", undefined).plugins?.find(
       (p) => Array.isArray(p) && p[0] === "expo-splash-screen",
     );
     expect(plugin).toEqual([
       "expo-splash-screen",
       expect.objectContaining({
-        image: "./assets/icon.png",
-        backgroundColor: claro.fundo,
-        dark: expect.objectContaining({
-          image: "./assets/splash-icon.png",
-          backgroundColor: escuro.fundo,
-        }),
+        image: "./assets/splash-icon.png",
+        backgroundColor: FUNDO_ARRANQUE,
+        dark: { image: "./assets/splash-icon.png", backgroundColor: FUNDO_ARRANQUE },
       }),
     ]);
   });
