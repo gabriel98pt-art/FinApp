@@ -187,14 +187,18 @@ describe("folhas abertas de toda a app e o link do registo", () => {
       await unmount();
     });
 
-    it("reabrir a meio da saída cancela o temporizador e a folha continua a contar", async () => {
+    it("reabrir a meio da saída espera pelo fim dela (o temporizador mantém-se) e a folha continua a contar", async () => {
       const aoFicarFechada = jest.fn();
       const { rerender, unmount } = await render(folha(true, aoFicarFechada));
       await rerender(folha(false, aoFicarFechada));
       expect(pendentes.size).toBe(1);
       await rerender(folha(true, aoFicarFechada));
-      expect(pendentes.size).toBe(0);
+      // A saída ainda corre: o mesmo ecrã não volta já (o iOS recusava), por isso o temporizador fica.
+      expect(pendentes.size).toBe(1);
+      expect(haFolhaAberta()).toBe(true);
       await act(async () => disparar());
+      // Acabou a saída: a folha entra de novo e conta como aberta.
+      expect(pendentes.size).toBe(0);
       expect(haFolhaAberta()).toBe(true);
       expect(aoFicarFechada).not.toHaveBeenCalled();
       await unmount();

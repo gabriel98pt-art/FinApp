@@ -1,6 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import * as Haptics from "expo-haptics";
 import SeletorMes from "./SeletorMes";
+import { terminarSaidasDeTeste } from "./terminarSaidasDeTeste";
+
+// A saída das folhas acaba quando o teste o diz (ver `mockScreensComControlo.ts`).
+jest.mock("react-native-screens", () => jest.requireActual("./mockScreensComControlo").criarMock());
 import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 
 describe("SeletorMes", () => {
@@ -38,6 +42,8 @@ describe("SeletorMes", () => {
     expect(Haptics.selectionAsync).toHaveBeenCalledTimes(1);
     await fireEvent.press(screen.getByRole("button", { name: "março 2025" }));
     expect(Haptics.selectionAsync).toHaveBeenCalledTimes(2);
+    // A folha só abre de novo quando a saída da anterior acaba.
+    await terminarSaidasDeTeste();
     await fireEvent.press(screen.getByRole("button", { name: /Mês exibido/ }));
     await fireEvent.press(screen.getByRole("button", { name: "julho 2026" }));
     expect(Haptics.selectionAsync).toHaveBeenCalledTimes(2);

@@ -1,8 +1,8 @@
 import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
 import { Alert, ScrollView, Text } from "react-native";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react-native";
 import { useIdiomaStore } from "../idioma/idioma";
-import BottomSheet from "./BottomSheet";
+import BottomSheet, { TEMPO_MAXIMO_DA_SAIDA_MS } from "./BottomSheet";
 
 // A folha nativa não existe no jest: o substituto guarda as props de cada ecrã para os testes
 // confirmarem o que se pede ao sistema, e desenha só o conteúdo.
@@ -238,6 +238,44 @@ describe("BottomSheet", () => {
     expect(aoFicarFechada).toHaveBeenCalledTimes(1);
   });
 
+  // Reabrir durante a animação de saída punha o mesmo ecrã de volta: o iOS recusava e a folha
+  // deixava de abrir até reiniciar a app.
+  it("reaberta durante a saída espera o fim dela e entra com chave nova, sem ficar presa", async () => {
+    const aoFicarFechada = jest.fn();
+    const folhaCom = (aberta: boolean) => (
+      <BottomSheet aberta={aberta} aoFechar={() => {}} titulo="T" aoFicarFechada={aoFicarFechada}>
+        <Text>Conteúdo</Text>
+      </BottomSheet>
+    );
+    const { rerender } = await render(folhaCom(true));
+    const antes = folha().screenId;
+    await rerender(folhaCom(false));
+    await rerender(folhaCom(true));
+    // A saída ainda corre: nada de pôr o mesmo ecrã de volta.
+    expect(screen.queryByText("Conteúdo")).toBeNull();
+    expect(aoFicarFechada).not.toHaveBeenCalled();
+    await act(async () => {
+      pilha().onFinishTransitioning();
+    });
+    expect(screen.getByText("Conteúdo")).toBeTruthy();
+    expect(folha().screenId).not.toBe(antes);
+    // A folha não chegou a fechar: quem a abriu não é avisado (uma ação pendente correria por cima).
+    expect(aoFicarFechada).not.toHaveBeenCalled();
+    // A transição de entrada que se segue não a fecha.
+    await act(async () => {
+      pilha().onFinishTransitioning();
+    });
+    expect(screen.getByText("Conteúdo")).toBeTruthy();
+    expect(aoFicarFechada).not.toHaveBeenCalled();
+    // E fecha como sempre.
+    await rerender(folhaCom(false));
+    await act(async () => {
+      pilha().onFinishTransitioning();
+    });
+    expect(screen.queryByText("Conteúdo")).toBeNull();
+    expect(aoFicarFechada).toHaveBeenCalledTimes(1);
+  });
+
   it("a transição de entrada não conta como fecho", async () => {
     const aoFicarFechada = jest.fn();
     await render(
@@ -322,5 +360,33 @@ describe("BottomSheet", () => {
       await act(async () => folha().onDisappear());
       expect(folha().screenId).toBe(antes);
     });
+  });
+});
+
+// No fim do ficheiro de propósito: depois de `jest.useRealTimers()` o `setTimeout` global deixa de
+// existir neste ambiente de teste, e os testes que vinham a seguir falhavam.
+describe("BottomSheet: rede de segurança da saída", () => {
+  it("reaberta durante a saída sem aviso do sistema entra pela rede de segurança", async () => {
+    jest.useFakeTimers({ doNotFake: ["nextTick", "setImmediate", "queueMicrotask"] });
+    try {
+      const folhaCom = (aberta: boolean) => (
+        <BottomSheet aberta={aberta} aoFechar={() => {}} titulo="T">
+          <Text>Conteúdo</Text>
+        </BottomSheet>
+      );
+      const { rerender } = await render(folhaCom(true));
+      await rerender(folhaCom(false));
+      await rerender(folhaCom(true));
+      expect(screen.queryByText("Conteúdo")).toBeNull();
+      await act(async () => {
+        jest.advanceTimersByTime(TEMPO_MAXIMO_DA_SAIDA_MS);
+      });
+      expect(screen.getByText("Conteúdo")).toBeTruthy();
+    } finally {
+      // Desmonta antes de repor o relógio: depois de `useRealTimers` o `clearTimeout` global deixa
+      // de existir neste ambiente de teste (ver SeletorData.test.tsx).
+      await cleanup();
+      jest.useRealTimers();
+    }
   });
 });

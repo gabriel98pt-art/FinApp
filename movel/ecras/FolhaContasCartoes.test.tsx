@@ -321,6 +321,21 @@ describe("apagar", () => {
 });
 
 describe("renomear", () => {
+  it("é um passo da folha do menu: nenhuma folha fecha ou abre, e ao gravar fecha tudo", async () => {
+    await abrir();
+    await fireEvent.press(contas().getByRole("button", { name: "Ações de Nubank" }));
+    const aoAbrirOMenu = instantaneos.length;
+    await fireEvent.press(folha("Nubank").getByRole("button", { name: "Renomear" }));
+    expect(instantaneos).toHaveLength(aoAbrirOMenu);
+    await fireEvent.changeText(screen.getByLabelText("Nome novo"), "Nubank Roxo");
+    await fireEvent.press(folha("Renomear Nubank").getByRole("button", { name: "Renomear" }));
+    await waitFor(() => expect(mockPacotes).toHaveLength(1));
+    // O aviso de sucesso fecha a folha do menu de uma vez.
+    await waitFor(() =>
+      expect(screen.queryByRole("header", { name: "Renomear Nubank" })).toBeNull(),
+    );
+  });
+
   it("abre com o nome da instituição, o aviso e grava só o ramo do nome", async () => {
     await abrir();
     await menuDe("Itaú · Crédito", "Renomear");
@@ -349,14 +364,16 @@ describe("renomear", () => {
 });
 
 describe("registar método", () => {
-  it("abre a folha pequena SÓ depois de o menu sair, com o tipo e um só primário", async () => {
+  it("aparece como passo na própria folha do menu (sem a fechar), com o tipo e um só primário", async () => {
     await abrir();
-    await menuDe("Nubank", "Registar método");
+    await fireEvent.press(contas().getByRole("button", { name: "Ações de Nubank" }));
+    const aoAbrirOMenu = instantaneos.length;
+    await fireEvent.press(folha("Nubank").getByRole("button", { name: "Registar método" }));
     expect(screen.getByRole("header", { name: "Registar método em Nubank" })).toBeTruthy();
-    // Nunca duas folhas ao mesmo tempo além da das contas por baixo.
-    expect(instantaneos.at(-1)).toEqual(["Contas e cartões", "Registar método em Nubank"]);
-    expect(instantaneos.some((a) => a.includes("Nubank"))).toBe(true);
-    expect(instantaneos.at(-1)).not.toContain("Nubank");
+    expect(screen.queryByRole("header", { name: "Nubank" })).toBeNull();
+    // Nenhuma folha abriu nem fechou: o menu fica e mostra o passo (só as das contas e do menu).
+    expect(instantaneos).toHaveLength(aoAbrirOMenu);
+    expect(instantaneos.at(-1)).toEqual(["Contas e cartões", "Nubank"]);
     await fireEvent.press(
       folha("Registar método em Nubank").getByRole("radio", { name: "Débito" }),
     );
@@ -368,6 +385,18 @@ describe("registar método", () => {
       tipo: "debito",
     });
     await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("Conta de débito registada"));
+  });
+
+  it("a seta volta ao menu na mesma folha, sem fechar nada", async () => {
+    await abrir();
+    await fireEvent.press(contas().getByRole("button", { name: "Ações de Nubank" }));
+    await fireEvent.press(folha("Nubank").getByRole("button", { name: "Registar método" }));
+    const aberturas = instantaneos.length;
+    await fireEvent.press(screen.getByRole("button", { name: "Voltar ao menu" }));
+    expect(screen.getByRole("header", { name: "Nubank" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Renomear" })).toBeTruthy();
+    expect(screen.queryByRole("header", { name: "Registar método em Nubank" })).toBeNull();
+    expect(instantaneos).toHaveLength(aberturas);
   });
 
   it("reabrir recomeça em crédito, mesmo que tenha ficado em débito", async () => {

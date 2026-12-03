@@ -68,9 +68,9 @@ import {
 import CabecalhoSecao from "./CabecalhoSecao";
 import FolhaTransferencia from "./FolhaTransferencia";
 import {
-  FolhaPagarFatura,
-  FolhaSaldo,
-  FolhaValorManual,
+  CorpoPagarFatura,
+  CorpoSaldo,
+  CorpoValorManual,
   type DadosDoPagamento,
   type DadosDoValorManual,
 } from "./FolhasDeFatura";
@@ -82,6 +82,8 @@ import Texto from "../componentes/Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
 
 type Aba = "transacoes" | "parcelas";
+/** O formulário que a folha da conta mostra no lugar do resumo, ou nenhum. */
+type PassoConta = "pagar" | "manual" | "saldo" | null;
 const ABAS = [
   { valor: "transacoes", rotulo: "Transações" },
   { valor: "parcelas", rotulo: "Parcelas" },
@@ -272,13 +274,18 @@ export default function EcraCartoes({
   // Cada folha guarda os dados do que abriu à parte do estado «aberta»: ao fechar, o conteúdo fica
   // até ela sair.
   const [pagar, setPagar] = useState<DadosDoPagamento | null>(null);
-  const [pagarAberta, setPagarAberta] = useState(false);
   const [manual, setManual] = useState<
     (DadosDoValorManual & { cartao: string; mes: string }) | null
   >(null);
-  const [manualAberta, setManualAberta] = useState(false);
   const [saldo, setSaldo] = useState<{ id: string; titulo: string } | null>(null);
-  const [saldoAberta, setSaldoAberta] = useState(false);
+  // O formulário que a folha da conta mostra no lugar do resumo (passo com seta de voltar), ou nenhum.
+  // Pagar, ajustar o valor e ajustar o saldo não fecham a folha da conta para abrir outra por baixo.
+  const [passo, setPassoEstado] = useState<PassoConta>(null);
+  const passoAtual = useRef<PassoConta>(null);
+  const mudarPasso = (novo: PassoConta) => {
+    passoAtual.current = novo;
+    setPassoEstado(novo);
+  };
   const [contasAberta, setContasAberta] = useState(false);
   // Um só pedido de escrita de cada vez, em todo o ecrã: os botões ficam desligados até haver
   // resposta (também depois de «sem resposta do servidor», até a escrita pendente se resolver).
@@ -292,7 +299,7 @@ export default function EcraCartoes({
     setTfAberta(true);
   };
 
-  // O que corre quando a folha da conta acaba de sair (abrir outra folha ou um alerta).
+  // O que corre quando a folha da conta acaba de sair (abrir um alerta do sistema).
   const depoisDaConta = useRef<(() => void) | null>(null);
 
   const linhas = useMemo(() => {
@@ -347,7 +354,14 @@ export default function EcraCartoes({
   const fatura = aberta?.fatura ?? null;
   const paga = aberta?.estado === "Pago";
 
-  /** Fecha a folha da conta e só então corre `acao` (quando ela acaba de sair). */
+  /** Fecha a folha da conta depois de gravar um formulário, se ele ainda é o que está à vista (a
+   *  resposta pode chegar quando a pessoa já fechou a folha e abriu outra). */
+  const fecharPasso = (qual: Exclude<PassoConta, null>) => {
+    if (passoAtual.current === qual) setFolhaAberta(false);
+  };
+
+  /** Fecha a folha da conta e só então corre `acao` (quando ela acaba de sair). Só para o que abre
+   *  um alerta do sistema (Apagar, Reabrir): os formulários ficam dentro da própria folha. */
   const depoisDeFecharConta = (acao: () => void) => {
     depoisDaConta.current = acao;
     setFolhaAberta(false);
@@ -401,20 +415,18 @@ export default function EcraCartoes({
     const vista = vistaDe(l);
     if (!vista || !l.fatura) return;
     const contasDebito = cfg.contasCartoes.filter((c) => cfg.tipoCartao[c] !== "credit");
-    depoisDeFecharConta(() => {
-      setPagar({
-        vista,
-        titulo: `Pagar fatura · ${l.nome} · ${rotuloMes(vista.mes)}`,
-        pago: l.fatura?.pago ?? 0,
-        restante: l.fatura?.restante ?? 0,
-        contasDebito,
-        valorInicial: l.fatura?.restante ?? 0,
-        // O débito do MESMO banco do cartão, quando existir; senão a primeira conta de débito.
-        deInicial: debitoDaMesmaInstituicao(cfg, l.id) ?? contasDebito[0] ?? "",
-        dataInicial: hojeIso(),
-      });
-      setPagarAberta(true);
+    setPagar({
+      vista,
+      titulo: `Pagar fatura · ${l.nome} · ${rotuloMes(vista.mes)}`,
+      pago: l.fatura?.pago ?? 0,
+      restante: l.fatura?.restante ?? 0,
+      contasDebito,
+      valorInicial: l.fatura?.restante ?? 0,
+      // O débito do MESMO banco do cartão, quando existir; senão a primeira conta de débito.
+      deInicial: debitoDaMesmaInstituicao(cfg, l.id) ?? contasDebito[0] ?? "",
+      dataInicial: hojeIso(),
     });
+    mudarPasso("pagar");
   };
 
   async function submeterPagamento(valor: Cents | null, de: string, data: string) {
@@ -422,7 +434,7 @@ export default function EcraCartoes({
     if (!uid) return void mostrarToast(MSG_SEM_SESSAO);
     const vista = pagar.vista;
     fecharQuando(await correr(() => pagarFaturaNativa(uid, { vista, valor, de, data })), () =>
-      setPagarAberta(false),
+      fecharPasso("pagar"),
     );
   }
 
@@ -459,16 +471,14 @@ export default function EcraCartoes({
   const aoAjustarValor = (l: LinhaCartao) => {
     const f = l.fatura;
     if (!f) return;
-    depoisDeFecharConta(() => {
-      setManual({
-        cartao: l.id,
-        mes: f.mes,
-        titulo: `Fatura · ${l.nome} · ${rotuloMes(f.mes)}`,
-        devidoAutomatico: f.devidoAutomatico,
-        valorInicial: f.overrideManual,
-      });
-      setManualAberta(true);
+    setManual({
+      cartao: l.id,
+      mes: f.mes,
+      titulo: `Fatura · ${l.nome} · ${rotuloMes(f.mes)}`,
+      devidoAutomatico: f.devidoAutomatico,
+      valorInicial: f.overrideManual,
     });
+    mudarPasso("manual");
   };
 
   async function submeterManual(valor: Cents | null) {
@@ -476,15 +486,14 @@ export default function EcraCartoes({
     if (!uid) return void mostrarToast(MSG_SEM_SESSAO);
     const { cartao, mes: mesDaFatura } = manual;
     fecharQuando(await correr(() => definirValorManual(uid, cartao, mesDaFatura, valor)), () =>
-      setManualAberta(false),
+      fecharPasso("manual"),
     );
   }
 
-  const aoAjustarSaldo = (l: LinhaCartao) =>
-    depoisDeFecharConta(() => {
-      setSaldo({ id: l.id, titulo: `Saldo · ${l.nome}` });
-      setSaldoAberta(true);
-    });
+  const aoAjustarSaldo = (l: LinhaCartao) => {
+    setSaldo({ id: l.id, titulo: `Saldo · ${l.nome}` });
+    mudarPasso("saldo");
+  };
 
   async function submeterSaldo(alvoSaldo: Cents | null) {
     if (!saldo) return;
@@ -495,10 +504,15 @@ export default function EcraCartoes({
     if (!l) return void mostrarToast("Esta conta já não existe.");
     const inicial = cfg.saldosIniciais?.[l.id] ?? 0;
     fecharQuando(await correr(() => ajustarSaldo(uid, l, inicial, alvoSaldo)), () =>
-      setSaldoAberta(false),
+      fecharPasso("saldo"),
     );
   }
   const linhaDoSaldo = saldo ? linhas.find((x) => x.id === saldo.id) : undefined;
+  // O passo à vista dentro da folha da conta: o título dele e o formulário (nulo se faltam os dados).
+  const passoPagar = passo === "pagar" && pagar ? pagar : null;
+  const passoManual = passo === "manual" && manual ? manual : null;
+  const passoSaldo = passo === "saldo" && saldo ? saldo : null;
+  const tituloDoPasso = passoPagar?.titulo ?? passoManual?.titulo ?? passoSaldo?.titulo ?? null;
   const semContas = cfgCarregada && cfg.contasCartoes.length === 0;
   // Abre o ecrã de importar extrato (P6a). Vive no cabeçalho «Cartões e contas», que está sempre lá
   // (qualquer mês, as duas abas), em vez de ocupar uma linha só sua.
@@ -604,16 +618,47 @@ export default function EcraCartoes({
       <BottomSheet
         aberta={folhaAberta}
         aoFechar={() => setFolhaAberta(false)}
-        titulo={aberta ? aberta.nome : ""}
+        titulo={tituloDoPasso ?? (aberta ? aberta.nome : "")}
+        aoVoltar={tituloDoPasso !== null ? () => mudarPasso(null) : undefined}
+        rotuloVoltar="Voltar à conta"
         // A lista de pagamentos pode crescer: o crédito rola. O débito cabe sempre.
         tamanho={aberta?.tipo === "credit" ? "grande" : "conteudo"}
         aoFicarFechada={() => {
+          mudarPasso(null);
           const seguir = depoisDaConta.current;
           depoisDaConta.current = null;
           seguir?.();
         }}
       >
-        {aberta && (
+        {passoPagar && (
+          <CorpoPagarFatura
+            dados={passoPagar}
+            nomeDe={(id) => nomeAtualDoMetodo(cfg, id)}
+            moeda={moeda}
+            discreto={discreto}
+            ocupado={emCurso}
+            aoPagar={(valor, de, data) => void submeterPagamento(valor, de, data)}
+          />
+        )}
+        {passoManual && (
+          <CorpoValorManual
+            dados={passoManual}
+            moeda={moeda}
+            discreto={discreto}
+            ocupado={emCurso}
+            aoGuardar={(valor) => void submeterManual(valor)}
+          />
+        )}
+        {passoSaldo && (
+          <CorpoSaldo
+            saldoAtual={linhaDoSaldo?.saldoAtual ?? 0}
+            moeda={moeda}
+            discreto={discreto}
+            ocupado={emCurso}
+            aoGuardar={(valor) => void submeterSaldo(valor)}
+          />
+        )}
+        {tituloDoPasso === null && aberta && (
           <View style={{ gap: espaco.bloco, paddingBottom: espaco.margem }}>
             <View>
               {linhaDetalhe("Tipo", aberta.tipo === "credit" ? "Crédito" : "Débito", true)}
@@ -810,35 +855,6 @@ export default function EcraCartoes({
         editandoId={tfId}
         aoFechar={() => setTfAberta(false)}
         aoPedirApagar={(id) => void excluirTransferencia(id)}
-      />
-      <FolhaPagarFatura
-        aberta={pagarAberta}
-        dados={pagar}
-        nomeDe={(id) => nomeAtualDoMetodo(cfg, id)}
-        moeda={moeda}
-        discreto={discreto}
-        ocupado={emCurso}
-        aoPagar={(valor, de, data) => void submeterPagamento(valor, de, data)}
-        aoFechar={() => setPagarAberta(false)}
-      />
-      <FolhaValorManual
-        aberta={manualAberta}
-        dados={manual}
-        moeda={moeda}
-        discreto={discreto}
-        ocupado={emCurso}
-        aoGuardar={(valor) => void submeterManual(valor)}
-        aoFechar={() => setManualAberta(false)}
-      />
-      <FolhaSaldo
-        aberta={saldoAberta}
-        titulo={saldo?.titulo ?? ""}
-        saldoAtual={linhaDoSaldo?.saldoAtual ?? 0}
-        moeda={moeda}
-        discreto={discreto}
-        ocupado={emCurso}
-        aoGuardar={(valor) => void submeterSaldo(valor)}
-        aoFechar={() => setSaldoAberta(false)}
       />
       <FolhaContasCartoes aberta={contasAberta} aoFechar={() => setContasAberta(false)} />
     </Pagina>

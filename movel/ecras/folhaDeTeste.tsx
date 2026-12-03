@@ -20,6 +20,9 @@ export default function FolhaDeTeste(props: {
   aoFechar: () => void;
   aoFicarFechada?: () => void;
   titulo: string;
+  /** Seta de voltar, quando a folha a tem (passo dentro de um menu). */
+  aoVoltar?: () => void;
+  rotuloVoltar?: string;
   children: unknown;
 }) {
   const estavaAberta = useRef(props.aberta);
@@ -39,6 +42,13 @@ export default function FolhaDeTeste(props: {
         accessibilityLabel={`Fechar ${props.titulo}`}
         onPress={props.aoFechar}
       />
+      {props.aoVoltar ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={props.rotuloVoltar ?? "Voltar"}
+          onPress={props.aoVoltar}
+        />
+      ) : null}
       {props.children as never}
     </View>
   ) : null;

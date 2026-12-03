@@ -27,6 +27,10 @@ import {
 } from "@partilhado/testes/casosRegisto";
 import type { Abastecimento, DespesaCorrente, Receita } from "@partilhado/types";
 import { definirEscalaDeLetra, ESCALA_GRANDE, ESCALA_NORMAL } from "./escalaDeLetraDeTeste";
+import { terminarSaidasDeTeste } from "./terminarSaidasDeTeste";
+
+// A saída das folhas acaba quando o teste o diz (ver `mockScreensComControlo.ts`).
+jest.mock("react-native-screens", () => jest.requireActual("./mockScreensComControlo").criarMock());
 import RegistoRapido, {
   MSG_JA_NAO_EXISTE,
   MSG_SEM_SESSAO,
@@ -152,6 +156,8 @@ async function digitar(digitos: string) {
 async function escolher(gatilho: RegExp, opcao: string) {
   await fireEvent.press(screen.getByRole("button", { name: gatilho }));
   await fireEvent.press(screen.getByRole("button", { name: opcao }));
+  // A folha do seletor sai; só quando acaba pode abrir outra vez.
+  await terminarSaidasDeTeste();
 }
 
 const registar = () => fireEvent.press(screen.getByRole("button", { name: "Registar" }));
@@ -213,6 +219,7 @@ describe("RegistoRapido: formulário", () => {
     await digitar("250");
     expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("2,50");
     await rerender(<RegistoRapido aberta={false} tipo="despesa" aoFechar={aoFechar} />);
+    await terminarSaidasDeTeste();
     await rerender(<RegistoRapido aberta tipo="despesa" aoFechar={aoFechar} />);
     expect(screen.getByLabelText("Descrição")).toHaveDisplayValue("");
     expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("0,00");
@@ -299,6 +306,7 @@ describe("RegistoRapido: pré-preenchido pelo link do registo (P4g)", () => {
       <RegistoRapido aberta tipo="despesa" preenchimento={{ valor: 1250 }} aoFechar={aoFechar} />,
     );
     await rerender(<RegistoRapido aberta={false} tipo="despesa" aoFechar={aoFechar} />);
+    await terminarSaidasDeTeste();
     await rerender(<RegistoRapido aberta tipo="despesa" aoFechar={aoFechar} />);
     expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("0,00");
   });
@@ -516,6 +524,7 @@ describe("RegistoRapido: sem rede", () => {
     await digitar("250");
     await registar();
     await rerender(<RegistoRapido aberta={false} tipo="despesa" aoFechar={aoFechar} />);
+    await terminarSaidasDeTeste();
     await rerender(<RegistoRapido aberta tipo="despesa" aoFechar={aoFechar} />);
     await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith(MSG_PENDENTE), ATE);
     // A folha nova não herda o estado da anterior.
@@ -1242,6 +1251,7 @@ describe("RegistoRapido: compra parcelada", () => {
     expect(mostrarToast).toHaveBeenCalledWith("Parcela criada em 3x");
     expect(Object.keys(mockGravado)).toEqual([`parcelas/${ID_FIXO}`]);
     await rerender(<RegistoRapido aberta={false} tipo="despesa" aoFechar={aoFechar} />);
+    await terminarSaidasDeTeste();
     await rerender(<RegistoRapido aberta tipo="despesa" aoFechar={aoFechar} />);
     expect(screen.queryByLabelText("Valor total")).toBeNull();
     expect(screen.getByLabelText("Quanto?")).toBeTruthy();
@@ -1492,6 +1502,7 @@ describe("RegistoRapido: veículo", () => {
     expect(mostrarToast).toHaveBeenCalledWith("Abastecimento registado");
     expect(mockEscrita.chamadas).toBe(1);
     await rerender(<RegistoRapido aberta={false} tipo="carga" aoFechar={aoFechar} />);
+    await terminarSaidasDeTeste();
     await rerender(<RegistoRapido aberta tipo="carga" aoFechar={aoFechar} />);
     expect(screen.getByLabelText("kWh")).toHaveDisplayValue("");
     expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("0,00");

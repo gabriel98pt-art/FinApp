@@ -102,7 +102,7 @@ jest.mock("../componentes/ConfirmarAcao", () => ({
 const fechadas: Record<string, (() => void) | undefined> = {};
 const tamanhos: Record<string, string | undefined> = {};
 jest.mock("../componentes/BottomSheet", () => {
-  const { View, Text } = jest.requireActual("react-native");
+  const { View, Text, Pressable } = jest.requireActual("react-native");
   return {
     __esModule: true,
     default: (props: {
@@ -111,12 +111,21 @@ jest.mock("../componentes/BottomSheet", () => {
       tamanho?: string;
       children: unknown;
       aoFicarFechada?: () => void;
+      aoVoltar?: () => void;
+      rotuloVoltar?: string;
     }) => {
       fechadas[props.titulo] = props.aoFicarFechada;
       tamanhos[props.titulo] = props.tamanho;
       return props.aberta ? (
         <View>
           <Text accessibilityRole="header">{props.titulo}</Text>
+          {props.aoVoltar ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={props.rotuloVoltar}
+              onPress={props.aoVoltar}
+            />
+          ) : null}
           {props.children as never}
         </View>
       ) : null;
@@ -184,7 +193,12 @@ async function sairDaConta(c: Pick<CasoFatura, "conta" | "ajuste">) {
   await act(async () => fechadas[nomeDe(c)]?.());
 }
 
-/** Toca num botão da folha da conta e espera que ela saia. */
+/** Toca num botão da folha da conta que abre um formulário: ele aparece na mesma folha, sem a fechar. */
+async function abrirPasso(nome: string | RegExp) {
+  await fireEvent.press(screen.getByRole("button", { name: nome }));
+}
+
+/** Toca num botão da folha da conta que abre um alerta e espera que a folha saia. */
 async function tocar(c: Pick<CasoFatura, "conta" | "ajuste">, nome: string | RegExp) {
   await fireEvent.press(screen.getByRole("button", { name: nome }));
   await sairDaConta(c);
@@ -212,7 +226,7 @@ async function fazer(c: CasoFatura) {
   const op = c.operacao;
   switch (op.tipo) {
     case "pagar": {
-      await tocar(c, "Pagar");
+      await abrirPasso("Pagar");
       expect(screen.getByRole("header", { name: tituloPagar(c) })).toBeTruthy();
       if (op.digitos !== undefined) await digitar("Valor (€), pode ser parcial", op.digitos);
       if (op.data === "ontem") await fireEvent.press(screen.getByRole("button", { name: "Ontem" }));
@@ -235,7 +249,7 @@ async function fazer(c: CasoFatura) {
       await tocar(c, "Reabrir");
       return;
     case "valorManual":
-      await tocar(c, "Ajustar valor");
+      await abrirPasso("Ajustar valor");
       expect(
         screen.getByRole("header", { name: `Fatura · ${nomeDe(c)} · ${rotuloMes(c.mes)}` }),
       ).toBeTruthy();
@@ -243,7 +257,7 @@ async function fazer(c: CasoFatura) {
       await fireEvent.press(screen.getByRole("button", { name: "Guardar" }));
       return;
     case "saldo":
-      await tocar(c, "Ajustar saldo");
+      await abrirPasso("Ajustar saldo");
       expect(screen.getByRole("header", { name: `Saldo · ${nomeDe(c)}` })).toBeTruthy();
       await digitar("Saldo que a conta tem hoje (€)", op.digitos);
       await fireEvent.press(screen.getByRole("button", { name: "Guardar" }));
@@ -336,7 +350,7 @@ describe("pagar, apagar e reabrir: só com rede, uma escrita direta, nunca pela 
     ]) {
       await screen.unmount?.();
       await abrirConta(c);
-      await tocar(c, "Pagar");
+      await abrirPasso("Pagar");
       await act(async () => estado());
       await fireEvent.press(screen.getByRole("button", { name: "Registar pagamento" }));
       await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith(MSG_SEM_SINCRONIZAR));
@@ -583,15 +597,18 @@ describe("um só pedido por toque", () => {
 });
 
 describe("as folhas de escrita: o que mostram e protegem", () => {
-  it("Pagar abre depois de a folha da conta sair, nunca empilhada, com o que a web sugere", async () => {
+  it("Pagar aparece dentro da folha da conta (sem a fechar), com a seta de voltar e o que a web sugere", async () => {
     const c = caso("pagar o total, com uma parcela");
     await abrirConta(c);
     await fireEvent.press(screen.getByRole("button", { name: "Pagar" }));
-    // A folha da conta já pediu para fechar; a de pagar só abre quando a primeira acaba de sair.
-    expect(screen.queryByRole("header", { name: tituloPagar(c) })).toBeNull();
-    await sairDaConta(c);
+    // A folha da conta não fecha: o formulário toma o lugar do resumo, com o título dele.
     expect(screen.getByRole("header", { name: tituloPagar(c) })).toBeTruthy();
     expect(screen.queryByRole("header", { name: nomeDe(c) })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Reabrir" })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Voltar à conta" }));
+    expect(screen.getByRole("header", { name: nomeDe(c) })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Pagar" })).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Pagar" }));
     // O que falta pagar vem preenchido e o resumo é o da web.
     expect(screen.getByLabelText("Valor (€), pode ser parcial").props.value).toBe("525,00");
     expect(screen.getByText("A pagar € 525,00 · Pago € 0,00 · Restante € 525,00")).toBeTruthy();
@@ -612,7 +629,7 @@ describe("as folhas de escrita: o que mostram e protegem", () => {
     });
     await render(<EcraCartoes />);
     await fireEvent.press(screen.getByLabelText(/^Visa A, /));
-    await tocar(c, "Pagar");
+    await abrirPasso("Pagar");
     expect(screen.getByText("Adicione primeiro uma conta/cartão de débito.")).toBeTruthy();
     expect(
       screen.getByRole("button", { name: "Registar pagamento" }).props.accessibilityState.disabled,
@@ -622,14 +639,14 @@ describe("as folhas de escrita: o que mostram e protegem", () => {
   it("o valor manual arranca no valor guardado e o saldo no calculado", async () => {
     const m = caso("valor manual: repor");
     await abrirConta(m);
-    await tocar(m, "Ajustar valor");
+    await abrirPasso("Ajustar valor");
     expect(screen.getByLabelText("Valor manual").props.value).toBe("110,00");
     expect(screen.getByText("Cálculo automático: € 100,00")).toBeTruthy();
     await screen.unmount?.();
 
     const s = caso("saldo: ajustar");
     await abrirConta(s);
-    await tocar(s, "Ajustar saldo");
+    await abrirPasso("Ajustar saldo");
     expect(screen.getByLabelText("Saldo que a conta tem hoje (€)").props.value).toBe("4.629,99");
     expect(screen.getByText("Calculado agora: € 4.629,99")).toBeTruthy();
   });
@@ -640,14 +657,14 @@ describe("as folhas de escrita: o que mostram e protegem", () => {
     useCfgStore.setState({ cfg: { ...useCfgStore.getState().cfg, modoDiscreto: true } });
     await render(<EcraCartoes />);
     await fireEvent.press(screen.getByLabelText(/^Visa A, /));
-    await tocar(c, "Pagar");
+    await abrirPasso("Pagar");
     expect(screen.getByText(/^A pagar ••••/)).toBeTruthy();
   });
 
   it("sem sessão diz que a sessão terminou e não grava", async () => {
     const c = caso("pagar o total, com uma parcela");
     await abrirConta(c);
-    await tocar(c, "Pagar");
+    await abrirPasso("Pagar");
     await act(async () => useAuthStore.setState({ status: "deslogado", sessao: null }));
     await fireEvent.press(screen.getByRole("button", { name: "Registar pagamento" }));
     expect(mostrarToast).toHaveBeenCalledWith("A sessão terminou. Entre de novo para guardar.");

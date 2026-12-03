@@ -21,8 +21,8 @@ import {
 import Botao from "../../componentes/Botao";
 import BottomSheet from "../../componentes/BottomSheet";
 import CampoTexto from "../../componentes/CampoTexto";
-import FolhaRenomear from "../../componentes/FolhaRenomear";
-import MenuAcoesItem from "../../componentes/MenuAcoesItem";
+import { CorpoRenomear } from "../../componentes/FolhaRenomear";
+import MenuAcoesItem, { type AcaoItem } from "../../componentes/MenuAcoesItem";
 import Segmentado from "../../componentes/Segmentado";
 import { useLetraGrande } from "../../componentes/useLetraGrande";
 import {
@@ -32,7 +32,7 @@ import {
 } from "../../registo/acoesContas";
 import { renomearConta, type CampoDiaFatura } from "../../registo/registarContas";
 import { alvo, espaco, letra, raio, useTema, icones } from "../../tema";
-import FolhaRegistarMetodo, { OPCOES_TIPO_CONTA } from "./FolhaRegistarMetodo";
+import { CorpoRegistarMetodo, OPCOES_TIPO_CONTA } from "./FolhaRegistarMetodo";
 import Toque from "../../componentes/Toque";
 import Texto from "../../componentes/Texto";
 import { adaptarAoIdioma } from "../../idioma/idioma";
@@ -109,22 +109,55 @@ function CampoDia({
 }
 
 /** Uma conta ou cartão: o nome e o tipo, o botão do menu e, no crédito, os dois dias. */
-function LinhaConta({
-  id,
-  aoRegistarMetodo,
-  aoRenomear,
-}: {
-  id: string;
-  aoRegistarMetodo: () => void;
-  aoRenomear: () => void;
-}) {
+function LinhaConta({ id }: { id: string }) {
   const tema = useTema();
   const letraGrande = useLetraGrande();
   const cfg = useCfgStore((s) => s.cfg);
   const [menuAberto, setMenuAberto] = useState(false);
   const nome = nomeAtualDoMetodo(cfg, id);
+  const instituicao = localizarMetodo(cfg, id)?.instituicao;
   const metodo = localizarMetodo(cfg, id)?.metodo;
   const credito = metodo?.tipo === "credito";
+  // Registar método e Renomear são formulários: aparecem dentro da mesma folha do menu, sem
+  // fechá-la e abrir outra por baixo. Sem instituição (a conta foi apagada noutro aparelho) só resta
+  // Apagar.
+  const acoes: AcaoItem[] = [];
+  if (instituicao) {
+    acoes.push(
+      {
+        rotulo: "Registar método",
+        Icone: Wallet,
+        passo: {
+          titulo: `Registar método em ${instituicao.nome}`,
+          corpo: ({ aoFechar }) => (
+            <CorpoRegistarMetodo instituicaoId={instituicao.id} aoFechar={aoFechar} />
+          ),
+        },
+      },
+      {
+        rotulo: "Renomear",
+        Icone: Pencil,
+        passo: {
+          titulo: `Renomear ${instituicao.nome}`,
+          corpo: ({ aoFechar, aoAlterar }) => (
+            <CorpoRenomear
+              nomeAtual={instituicao.nome}
+              aviso="O nome novo aparece em tudo, no que já está registado também."
+              aoFechar={aoFechar}
+              aoAlterar={aoAlterar}
+              aoConfirmar={(uid, _de, para, avisar) => renomearConta(uid, id, para, avisar)}
+            />
+          ),
+        },
+      },
+    );
+  }
+  acoes.push({
+    rotulo: "Apagar",
+    Icone: Trash2,
+    aoTocar: () => void excluirContaOuCartao(id),
+    tom: "perigo",
+  });
   return (
     <View style={{ borderRadius: raio.pequeno, backgroundColor: tema.superficie2 }}>
       <Toque
@@ -168,30 +201,10 @@ function LinhaConta({
         aberta={menuAberto}
         aoFechar={() => setMenuAberto(false)}
         titulo={nome}
-        acoes={[
-          { rotulo: "Registar método", Icone: Wallet, aoTocar: aoRegistarMetodo },
-          { rotulo: "Renomear", Icone: Pencil, aoTocar: aoRenomear },
-          {
-            rotulo: "Apagar",
-            Icone: Trash2,
-            aoTocar: () => void excluirContaOuCartao(id),
-            tom: "perigo",
-          },
-        ]}
+        acoes={acoes}
       />
     </View>
   );
-}
-
-/** A conta escolhida para uma folha e se ela está aberta. Fechar guarda-a: o título não salta
- *  enquanto a folha ainda sai. `nome` é o da instituição (é ela que se renomeia e a que se junta). */
-function useAlvoConta() {
-  const [estado, setEstado] = useState({ id: "", nome: "", aberto: false });
-  return {
-    ...estado,
-    abrir: (id: string, nome: string) => setEstado({ id, nome, aberto: true }),
-    fechar: () => setEstado((a) => ({ ...a, aberto: false })),
-  };
 }
 
 export default function FolhaContasCartoes({
@@ -207,13 +220,6 @@ export default function FolhaContasCartoes({
   const [nome, setNome] = useState("");
   const [tipo, setTipo] = useState<TipoCartao>("credit");
   const [registando, setRegistando] = useState(false);
-  const metodoDe = useAlvoConta();
-  const renomeando = useAlvoConta();
-
-  /** A instituição de um método, lida agora: a conta pode ter sido apagada noutro aparelho entretanto
-   *  (então não abre nada). */
-  const instituicaoDe = (id: string) =>
-    localizarMetodo(useCfgStore.getState().cfg, id)?.instituicao;
 
   async function registar() {
     if (registando) return;
@@ -243,18 +249,7 @@ export default function FolhaContasCartoes({
           conta.
         </Texto>
         {cfg.contasCartoes.map((id) => (
-          <LinhaConta
-            key={id}
-            id={id}
-            aoRegistarMetodo={() => {
-              const i = instituicaoDe(id);
-              if (i) metodoDe.abrir(i.id, i.nome);
-            }}
-            aoRenomear={() => {
-              const i = instituicaoDe(id);
-              if (i) renomeando.abrir(id, i.nome);
-            }}
-          />
+          <LinhaConta key={id} id={id} />
         ))}
 
         <View style={{ flexDirection: "row" }}>
@@ -292,20 +287,6 @@ export default function FolhaContasCartoes({
           </Botao>
         </View>
       </Pressable>
-
-      <FolhaRenomear
-        aberta={renomeando.aberto}
-        nomeAtual={renomeando.nome}
-        aoFechar={renomeando.fechar}
-        aviso="O nome novo aparece em tudo, no que já está registado também."
-        aoConfirmar={(uid, _de, para, avisar) => renomearConta(uid, renomeando.id, para, avisar)}
-      />
-      <FolhaRegistarMetodo
-        aberta={metodoDe.aberto}
-        instituicaoId={metodoDe.id}
-        instituicaoNome={metodoDe.nome}
-        aoFechar={metodoDe.fechar}
-      />
     </BottomSheet>
   );
 }

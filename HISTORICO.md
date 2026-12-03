@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 03/12/2026 (folhas da app nativa deixam de descer e subir)
+
+- Ao tocar numa ação de um menu em folha, a folha já não fecha para abrir outra a seguir (via-se tudo descer e subir). Em Contas e cartões, «Renomear» e «Registar método» aparecem dentro da mesma folha do menu, com uma seta para voltar ao menu. Em Cartões, «Pagar», «Ajustar valor» e «Ajustar saldo» aparecem dentro da folha da conta, com a seta «Voltar à conta». Ao gravar, a folha fecha de uma vez. «Apagar» e «Reabrir» continuam como estavam (o alerta do sistema abre depois de a folha sair).
+- Corrigido um bloqueio provável: se uma folha era aberta de novo enquanto ainda saía, o iOS recusava e a folha deixava de abrir até reiniciar a app (era o caso de «Cartões e contas»). Agora a folha espera o fim da saída e só então entra.
+- A folha não encolhe depois de crescer, para não saltar entre o menu e o formulário. Falta ver no iPhone se a altura se ajusta bem a cada passo.
+- A app web não mudou.
+
+---
+
 ## 03/12/2026 (Minha conta na app nativa: «Sair» e «Apagar conta» mais discretos)
 
 - No fim do ecrã «Minha conta», «Sair» passou a um botão pequeno em forma de pílula, de cor cheia e ao centro, e «Apagar conta» a uma frase discreta: «Para apagar os seus dados para sempre, apague a conta.», com «apague a conta» sublinhado. Deixaram de ser duas linhas largas, e o vermelho saiu do ecrã (fica só na folha de apagar).

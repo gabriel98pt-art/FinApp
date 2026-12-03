@@ -75,13 +75,20 @@ export default function BottomSheet({
   // Fechar é tirar o ecrã da pilha (o `activityState` não pode baixar numa pilha nativa).
   const [montada, setMontada] = useState(aberta);
   if (aberta && !montada) setMontada(true);
+  // `saindo`: a folha já saiu da pilha e o sistema ainda anima. Se `aberta` voltar a true nesse
+  // intervalo, não se volta a pôr o mesmo ecrã (o iOS recusa e a folha deixava de abrir até
+  // reiniciar a app): espera-se pelo fim da saída e só então entra uma folha com chave nova.
+  const [saindo, setSaindo] = useState(false);
+  if (!aberta && montada && !saindo) setSaindo(true);
   // Os eventos do sistema chegam depois do desenho: leem o estado mais recente por refs.
   const abertaRef = useRef(aberta);
   const montadaRef = useRef(montada);
+  const saindoRef = useRef(saindo);
   useEffect(() => {
     abertaRef.current = aberta;
     montadaRef.current = montada;
-  }, [aberta, montada]);
+    saindoRef.current = saindo;
+  }, [aberta, montada, saindo]);
 
   // Conta como aberta enquanto a pilha está montada (inclui a animação de saída, em que a folha
   // ainda está no ecrã) e deixa de contar se o componente desaparecer com ela aberta.
@@ -111,9 +118,18 @@ export default function BottomSheet({
     temAlteracoesRef.current = temAlteracoes;
   }, [temAlteracoes]);
 
-  /** A folha já saiu de vez: desmonta a pilha e avisa, uma só vez. */
+  /** A folha já saiu de vez: desmonta a pilha e avisa, uma só vez. Se entretanto foi pedida de
+   *  novo (`aberta`), a pilha fica, a folha volta a entrar com a chave seguinte e NÃO se avisa: a
+   *  folha não chegou a fechar (uma ação pendente de quem a abriu não pode correr por cima dela). */
   const terminar = useCallback(() => {
     if (!montadaRef.current) return;
+    const reaberta = saindoRef.current && abertaRef.current;
+    saindoRef.current = false;
+    setSaindo(false);
+    if (reaberta) {
+      setApresentacao((n) => n + 1);
+      return;
+    }
     montadaRef.current = false;
     setMontada(false);
     aoFicarFechada?.();
@@ -144,10 +160,10 @@ export default function BottomSheet({
     terminarRef.current = terminar;
   }, [terminar]);
   useEffect(() => {
-    if (aberta || !montada) return undefined;
+    if (!saindo) return undefined;
     const t = setTimeout(() => terminarRef.current(), TEMPO_MAXIMO_DA_SAIDA_MS);
     return () => clearTimeout(t);
-  }, [aberta, montada]);
+  }, [saindo]);
 
   if (!montada) return null;
 
@@ -193,11 +209,11 @@ export default function BottomSheet({
       style={{ position: "absolute", width: 0, height: 0 }}
       // Acaba a animação de entrar ou de sair; só interessa a de sair.
       onFinishTransitioning={() => {
-        if (!abertaRef.current) terminar();
+        if (saindoRef.current) terminar();
       }}
     >
       <Screen style={{ position: "absolute", width: 0, height: 0 }} />
-      {aberta && (
+      {aberta && !saindo && (
         <ScreenStackItem
           key={apresentacao}
           screenId={`${idEcra}-${apresentacao}`}

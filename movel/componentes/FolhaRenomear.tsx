@@ -6,9 +6,11 @@
 // folha renomeia fixa-se ao abrir (o título não pode saltar na saída). Fechar com o nome mexido
 // pergunta «Descartar alterações?» (é o `BottomSheet`). Tamanho `conteudo`: um campo e um aviso cabem
 // sem rolar, e um toque no espaço livre fecha o teclado.
+// O formulário vive em `CorpoRenomear`, sem folha: um menu de ações (`MenuAcoesItem`) mostra-o como
+// passo dentro da sua própria folha, em vez de fechar o menu e abrir esta por baixo.
 // Usa o `useGravacaoDaFolha` do Veículo (um só pedido por toque, a «geração» de cada abertura e os
 // desfechos); se a P9 a usar noutro sítio, esse hook sobe para uma pasta comum.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Keyboard, Pressable } from "react-native";
 import { useGravacaoDaFolha } from "./useGravacaoDaFolha";
 import CampoTexto from "./CampoTexto";
@@ -17,6 +19,84 @@ import { espaco, letra, useTema } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
 import Texto from "./Texto";
+
+type AoConfirmarRenomear = (
+  uid: string,
+  nomeAntigo: string,
+  nomeNovo: string,
+  avisar: (mensagem: string) => void,
+) => Promise<ResultadoRegisto>;
+
+/** O formulário de renomear, sem folha. Nasce com o nome atual (fixo enquanto está no ecrã) e
+ *  `aoAlterar` diz a quem o hospeda se há texto mexido por gravar (para barrar o fecho). */
+export function CorpoRenomear({
+  nomeAtual,
+  aviso,
+  aoFechar,
+  aoConfirmar,
+  aoAlterar,
+}: {
+  nomeAtual: string;
+  aviso: string;
+  aoFechar: () => void;
+  aoConfirmar: AoConfirmarRenomear;
+  aoAlterar?: (alterado: boolean) => void;
+}) {
+  const tema = useTema();
+  // O corpo desmonta ao sair: um aviso de gravação que chegue depois não pode fechar a abertura
+  // seguinte (a geração do hook só muda ao `recomecar`, que aqui já não se chama).
+  const viva = useRef(true);
+  useEffect(() => {
+    viva.current = true;
+    return () => {
+      viva.current = false;
+    };
+  }, []);
+  const { erro, salvando, gravarAgora } = useGravacaoDaFolha(() => {
+    if (viva.current) aoFechar();
+  });
+  // O nome de partida fixa-se ao abrir: se mudar por fora enquanto se escreve, não conta como edição.
+  const [alvo] = useState(nomeAtual);
+  const [nome, setNome] = useState(nomeAtual);
+  const alterado = nome !== alvo && !salvando;
+  useEffect(() => {
+    aoAlterar?.(alterado);
+    return () => aoAlterar?.(false);
+  }, [alterado, aoAlterar]);
+
+  return (
+    <Pressable
+      accessible={false}
+      onPress={Keyboard.dismiss}
+      style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
+    >
+      <CampoTexto
+        rotulo="Nome novo"
+        value={nome}
+        onChangeText={setNome}
+        editable={!salvando}
+        maxLength={60}
+      />
+      <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{aviso}</Texto>
+      {erro !== null ? (
+        <Texto
+          accessibilityRole="alert"
+          style={{ color: tema.vermelho, fontSize: letra.corpo, textAlign: "center" }}
+        >
+          {erro}
+        </Texto>
+      ) : null}
+      <Botao
+        variante="primario"
+        tamanho="grande"
+        carregando={salvando}
+        aoTocar={() => void gravarAgora((uid, avisar) => aoConfirmar(uid, alvo, nome, avisar))}
+      >
+        Renomear
+      </Botao>
+    </Pressable>
+  );
+}
 
 export default function FolhaRenomear({
   aberta,
@@ -34,27 +114,16 @@ export default function FolhaRenomear({
   titulo?: string;
   aoFechar: () => void;
   /** Grava o nome novo. `avisar` fecha a folha e mostra o aviso de sucesso. */
-  aoConfirmar: (
-    uid: string,
-    nomeAntigo: string,
-    nomeNovo: string,
-    avisar: (mensagem: string) => void,
-  ) => Promise<ResultadoRegisto>;
+  aoConfirmar: AoConfirmarRenomear;
 }) {
-  const tema = useTema();
-  const { erro, salvando, recomecar, gravarAgora } = useGravacaoDaFolha(aoFechar);
   const [alvo, setAlvo] = useState("");
-  const [nome, setNome] = useState("");
+  const [alterado, setAlterado] = useState(false);
 
-  // Recomeça ao abrir ("ajustar estado durante o render", como as outras folhas).
+  // Fixa o nome ao abrir ("ajustar estado durante o render", como as outras folhas).
   const [abertaAntes, setAbertaAntes] = useState(false);
   if (aberta !== abertaAntes) {
     setAbertaAntes(aberta);
-    if (aberta) {
-      recomecar();
-      setAlvo(nomeAtual ?? "");
-      setNome(nomeAtual ?? "");
-    }
+    if (aberta) setAlvo(nomeAtual ?? "");
   }
 
   return (
@@ -62,38 +131,15 @@ export default function FolhaRenomear({
       aberta={aberta}
       aoFechar={aoFechar}
       titulo={alvo ? `${titulo} ${alvo}` : titulo}
-      temAlteracoes={aberta && nome !== alvo && !salvando}
+      temAlteracoes={aberta && alterado}
     >
-      <Pressable
-        accessible={false}
-        onPress={Keyboard.dismiss}
-        style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
-      >
-        <CampoTexto
-          rotulo="Nome novo"
-          value={nome}
-          onChangeText={setNome}
-          editable={!salvando}
-          maxLength={60}
-        />
-        <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{aviso}</Texto>
-        {erro !== null ? (
-          <Texto
-            accessibilityRole="alert"
-            style={{ color: tema.vermelho, fontSize: letra.corpo, textAlign: "center" }}
-          >
-            {erro}
-          </Texto>
-        ) : null}
-        <Botao
-          variante="primario"
-          tamanho="grande"
-          carregando={salvando}
-          aoTocar={() => void gravarAgora((uid, avisar) => aoConfirmar(uid, alvo, nome, avisar))}
-        >
-          Renomear
-        </Botao>
-      </Pressable>
+      <CorpoRenomear
+        nomeAtual={alvo}
+        aviso={aviso}
+        aoFechar={aoFechar}
+        aoConfirmar={aoConfirmar}
+        aoAlterar={setAlterado}
+      />
     </BottomSheet>
   );
 }
