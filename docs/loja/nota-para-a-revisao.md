@@ -7,10 +7,12 @@ Control Fin is a free personal finance app: expenses, income, cards and card sta
 Sign-in is required because each user's records are stored in their own account and synced across their devices. Control Fin is a personal record-keeping tool: it does not connect to banks, does not move money, does not ask for bank credentials and does not give financial advice.
 
 ACCOUNT
-The app opens on a sign-in screen (email and password). You can either:
+The app opens on a sign-in screen with "Continuar com a Apple" (Continue with Apple), "Continuar com o Google" (Continue with Google) and "Continuar com e-mail" (Continue with email). You can either:
 
-- use the demo account whose credentials are in the Sign-In Information fields of App Store Connect; or
-- create a new account on that screen: tap "Criar conta" (Create account), fill in email, password and "Confirmar senha" (Confirm password), then tap "Criar conta" again.
+- use the demo account whose credentials are in the Sign-In Information fields of App Store Connect: tap "Continuar com e-mail" (Continue with email) and sign in with that email and password; or
+- create a new account: tap "Continuar com a Apple" (Sign in with Apple creates the account on first use), or tap "Crie uma" (Create one) under the buttons, fill in email, password and "Confirmar senha" (Confirm password), then tap "Criar conta" (Create account).
+
+After the first sign-in, a short profile setup screen is shown once; follow the on-screen steps.
 
 To test account deletion, please use a new account created as above, so the demo account stays available for the rest of the review.
 
@@ -23,7 +25,7 @@ DELETING THE ACCOUNT (guideline 5.1.1(v))
 
 1. Tap the profile photo or initials in the top-left corner of the screen. The "Definições" (Settings) screen opens.
 2. Tap the account card at the top of "Definições" (Settings). The "Minha conta" (My account) screen opens. At the bottom, in a card of its own, tap "Apagar conta" (Delete account).
-3. Enter the password, tap "Apagar conta" (Delete account) and confirm with "Apagar conta" again in the alert.
+3. Accounts created with email: enter the password, tap "Apagar conta" (Delete account) and confirm with "Apagar conta" again in the alert. Accounts created with Apple (or Google): tap "Confirmar com a Apple" (Confirm with Apple) or "Confirmar com o Google" (Confirm with Google), follow the prompts (a new sign-in with that provider and the confirmation alert). For Apple accounts the app also revokes the Sign in with Apple token.
 
 This deletes the account and all its data.
 
