@@ -1,9 +1,9 @@
 // A folha «Contas e cartões» das Definições (P9f), porte de `pages/definicoes/FolhaContasCartoes.tsx`.
 // Uma linha por conta ou cartão, um botão de 44 que abre o menu (Registar método, Renomear, Apagar);
-// nos cartões de crédito, por baixo, os dois dias da fatura; no fim, o campo do nome, o tipo e
-// «Registar». Quem decide e grava são `registo/registarContas.ts` e `registo/acoesContas.ts`; aqui só
-// se mostra e se pede. O campo do nome só se esvazia quando o pedido seguiu: numa recusa o texto
-// fica para corrigir.
+// em dois grupos (Contas e Cartões de crédito; um grupo vazio não aparece); nos cartões de crédito,
+// por baixo, os dois dias da fatura; no fim, o campo do nome, o tipo e «Registar». Quem decide e
+// grava são `registo/registarContas.ts` e `registo/acoesContas.ts`; aqui só se mostra e se pede.
+// O campo do nome só se esvazia quando o pedido seguiu: numa recusa o texto fica para corrigir.
 //
 // Diferenças para a web, de propósito (a web não muda): um menu por linha em vez de três botões
 // pequenos; os dias da fatura gravam ao sair do campo (não a cada tecla) e só se mudaram, e fora de
@@ -31,9 +31,11 @@ import {
   guardarDiaComAviso,
   registarContaComAviso,
 } from "../../registo/acoesContas";
+import { agruparContasECartoes } from "../../registo/agruparContas";
 import { renomearConta, type CampoDiaFatura } from "../../registo/registarContas";
 import { alvo, espaco, letra, raio, useTema, icones } from "../../tema";
 import { CorpoRegistarMetodo, OPCOES_TIPO_CONTA } from "./FolhaRegistarMetodo";
+import TituloGrupo from "../../componentes/TituloGrupo";
 import Toque from "../../componentes/Toque";
 import Texto from "../../componentes/Texto";
 import { adaptarAoIdioma } from "../../idioma/idioma";
@@ -179,7 +181,7 @@ function LinhaConta({ id }: { id: string }) {
         <View style={{ flex: 1 }}>
           <Text style={{ color: tema.texto, fontSize: letra.titulo }}>{nome}</Text>
           <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-            {credito ? "crédito" : "débito"}
+            {credito ? "crédito" : "conta"}
           </Texto>
         </View>
         <MoreHorizontal size={icones.pequeno} color={tema.textoSuave} />
@@ -218,6 +220,7 @@ export default function FolhaContasCartoes({
   const tema = useTema();
   const letraGrande = useLetraGrande();
   const cfg = useCfgStore((s) => s.cfg);
+  const grupos = agruparContasECartoes(cfg);
   const [nome, setNome] = useState("");
   const [tipo, setTipo] = useState<TipoCartao>("credit");
   const [registando, setRegistando] = useState(false);
@@ -250,9 +253,19 @@ export default function FolhaContasCartoes({
             Cada conta ou cartão fica disponível em Transações, Registo Rápido e nos filtros por
             conta.
           </Texto>
-          {cfg.contasCartoes.map((id) => (
-            <LinhaConta key={id} id={id} />
-          ))}
+          {[
+            { titulo: "Contas", ids: grupos.contas },
+            { titulo: "Cartões de crédito", ids: grupos.cartoes },
+          ].map(({ titulo, ids }) =>
+            ids.length === 0 ? null : (
+              <View key={titulo} style={{ gap: espaco.medio }}>
+                <TituloGrupo titulo={titulo} />
+                {ids.map((id) => (
+                  <LinhaConta key={id} id={id} />
+                ))}
+              </View>
+            ),
+          )}
         </View>
 
         {/* O formulário Adicionar é um bloco à parte da lista: título, e espaço entre as peças. */}

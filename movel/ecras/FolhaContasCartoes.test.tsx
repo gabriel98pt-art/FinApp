@@ -144,8 +144,23 @@ describe("a folha", () => {
     expect(screen.getByPlaceholderText("Nome (ex. AB Gold)")).toBeTruthy();
     expect(screen.getByLabelText("Nome da conta ou cartão")).toBeTruthy();
     expect(screen.getByRole("radio", { name: "Crédito" })).toBeTruthy();
-    expect(screen.getByRole("radio", { name: "Débito" })).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "Conta" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Registar" })).toBeTruthy();
+  });
+
+  it("separa em Contas e Cartões de crédito, e um grupo vazio não aparece", async () => {
+    await abrir();
+    // contaMigrada: Nubank e Itaú · Crédito são cartões; Itaú · Débito é conta.
+    const titulos = contas()
+      .getAllByRole("header")
+      .map((h) => h.props.children as string);
+    expect(titulos).toEqual(expect.arrayContaining(["Contas", "Cartões de crédito"]));
+    expect(titulos.indexOf("Contas")).toBeLessThan(titulos.indexOf("Cartões de crédito"));
+    await act(async () => {
+      useCfgStore.setState({ cfg: { ...contaMigrada(), contasCartoes: ["Nubank"] } });
+    });
+    expect(screen.queryByRole("header", { name: "Contas" })).toBeNull();
+    expect(screen.getByRole("header", { name: "Cartões de crédito" })).toBeTruthy();
   });
 
   it("só os cartões de crédito têm os dois dias da fatura, com os rótulos da web", async () => {
@@ -206,7 +221,7 @@ describe("registar", () => {
   it("grava, esvazia o campo e avisa", async () => {
     await abrir();
     await fireEvent.changeText(screen.getByLabelText("Nome da conta ou cartão"), "Revolut");
-    await fireEvent.press(screen.getByRole("radio", { name: "Débito" }));
+    await fireEvent.press(screen.getByRole("radio", { name: "Conta" }));
     await fireEvent.press(screen.getByRole("button", { name: "Registar" }));
     await waitFor(() => expect(mockPacotes).toHaveLength(1));
     expect(mockPacotes[0]["cfg/contasCartoes"]).toEqual([
@@ -219,7 +234,7 @@ describe("registar", () => {
     await waitFor(() =>
       expect(screen.getByLabelText("Nome da conta ou cartão").props.value).toBe(""),
     );
-    expect(mostrarToast).toHaveBeenCalledWith("Conta de débito registada");
+    expect(mostrarToast).toHaveBeenCalledWith("Conta registada");
   });
 
   it("numa conta por migrar grava a árvore inteira", async () => {
@@ -374,9 +389,7 @@ describe("registar método", () => {
     // Nenhuma folha abriu nem fechou: o menu fica e mostra o passo (só as das contas e do menu).
     expect(instantaneos).toHaveLength(aoAbrirOMenu);
     expect(instantaneos.at(-1)).toEqual(["Contas e cartões", "Nubank"]);
-    await fireEvent.press(
-      folha("Registar método em Nubank").getByRole("radio", { name: "Débito" }),
-    );
+    await fireEvent.press(folha("Registar método em Nubank").getByRole("radio", { name: "Conta" }));
     await fireEvent.press(
       folha("Registar método em Nubank").getByRole("button", { name: "Registar método" }),
     );
@@ -384,7 +397,7 @@ describe("registar método", () => {
     expect(mockPacotes[0]["cfg/instituicoes/Nubank/metodos/Nubank · Débito"]).toEqual({
       tipo: "debito",
     });
-    await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("Conta de débito registada"));
+    await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("Conta registada"));
   });
 
   it("a seta volta ao menu na mesma folha, sem fechar nada", async () => {
@@ -402,15 +415,13 @@ describe("registar método", () => {
   it("reabrir recomeça em crédito, mesmo que tenha ficado em débito", async () => {
     await abrir();
     await menuDe("Nubank", "Registar método");
-    await fireEvent.press(
-      folha("Registar método em Nubank").getByRole("radio", { name: "Débito" }),
-    );
+    await fireEvent.press(folha("Registar método em Nubank").getByRole("radio", { name: "Conta" }));
     await fireEvent.press(screen.getByLabelText("Fechar Registar método em Nubank"));
     await menuDe("Nubank", "Registar método");
     const tipo = (nome: string) =>
       folha("Registar método em Nubank").getByRole("radio", { name: nome });
     expect(tipo("Crédito").props.accessibilityState.checked).toBe(true);
-    expect(tipo("Débito").props.accessibilityState.checked).toBe(false);
+    expect(tipo("Conta").props.accessibilityState.checked).toBe(false);
   });
 
   it("sem rede: a frase fica na folha e nada se grava", async () => {

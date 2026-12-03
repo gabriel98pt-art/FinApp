@@ -1,5 +1,5 @@
 // Os três formulários de escrita do ecrã Cartões (P5d): pagar a fatura (total ou em parte), acertar o
-// valor da fatura à mão e ajustar o saldo de uma conta de débito. São os formulários da web
+// valor da fatura à mão e ajustar o saldo de uma conta. São os formulários da web
 // (`submeterPagamento`, `submeterAjuste` e `submeterSaldo` de `pages/Cartoes.tsx`), com os mesmos
 // textos. Cada um só guarda o que a pessoa escreve e entrega-o a quem o mostra: quem decide, grava
 // e fecha é o ecrã (`EcraCartoes`), que também garante um só pedido de cada vez (`ocupado`). Não têm
@@ -88,7 +88,7 @@ export function CorpoPagarFatura({
       />
       {dados.contasDebito.length === 0 && (
         <Texto style={{ color: tema.amarelo, fontSize: letra.corpo }}>
-          Adicione primeiro uma conta/cartão de débito.
+          Adicione primeiro uma conta.
         </Texto>
       )}
       <Botao
@@ -179,7 +179,7 @@ export function CorpoValorManual({
 }
 
 // ---------------------------------------------------------------------------------------------
-// Ajustar o saldo de uma conta de débito
+// Ajustar o saldo de uma conta
 // ---------------------------------------------------------------------------------------------
 
 export function CorpoSaldo({

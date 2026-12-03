@@ -43,7 +43,7 @@ export default function SeccaoCampos() {
         valor={tipo}
         opcoes={["credit", "debit"]}
         aoMudar={setTipo}
-        rotuloOpcao={(v) => (v === "credit" ? "Crédito" : "Débito")}
+        rotuloOpcao={(v) => (v === "credit" ? "Crédito" : "Conta")}
       />
       <SeletorCategoria
         valor={categoria}

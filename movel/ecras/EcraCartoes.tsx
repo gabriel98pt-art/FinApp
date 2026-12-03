@@ -43,6 +43,7 @@ import AvisoDados from "../componentes/AvisoDados";
 import { estiloVidro, numeros } from "../componentes/base";
 import Botao from "../componentes/Botao";
 import FolhaContasCartoes from "./definicoes/FolhaContasCartoes";
+import TituloGrupo from "../componentes/TituloGrupo";
 import BottomSheet from "../componentes/BottomSheet";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import EstadoVazio from "../componentes/EstadoVazio";
@@ -53,6 +54,8 @@ import Segmentado from "../componentes/Segmentado";
 import { useLetraGrande } from "../componentes/useLetraGrande";
 import { irPara } from "../navegacao/irPara";
 import { excluirTransferencia } from "../registo/acoesCartoes";
+import { excluirContaOuCartao } from "../registo/acoesContas";
+import { agruparContasECartoes } from "../registo/agruparContas";
 import { MSG_SEM_SESSAO } from "../registo/registarLancamento";
 import {
   ajustarSaldo,
@@ -514,6 +517,20 @@ export default function EcraCartoes({
   const passoSaldo = passo === "saldo" && saldo ? saldo : null;
   const tituloDoPasso = passoPagar?.titulo ?? passoManual?.titulo ?? passoSaldo?.titulo ?? null;
   const semContas = cfgCarregada && cfg.contasCartoes.length === 0;
+  // A lista em dois grupos, com a ordem das contas dentro de cada um; um grupo vazio não aparece.
+  const gruposDaLista = (() => {
+    const g = agruparContasECartoes(cfg);
+    const porId = new Map(linhas.map((l) => [l.id, l]));
+    const doGrupo = (ids: string[]) =>
+      ids.flatMap((id) => {
+        const l = porId.get(id);
+        return l ? [l] : [];
+      });
+    return [
+      { titulo: "Contas", linhas: doGrupo(g.contas) },
+      { titulo: "Cartões de crédito", linhas: doGrupo(g.cartoes) },
+    ].filter((x) => x.linhas.length > 0);
+  })();
   // Abre o ecrã de importar extrato (P6a). Vive no cabeçalho «Cartões e contas», que está sempre lá
   // (qualquer mês, as duas abas), em vez de ocupar uma linha só sua.
   const importar = (
@@ -577,18 +594,25 @@ export default function EcraCartoes({
                   { paddingHorizontal: espaco.margem, paddingVertical: espaco.fino },
                 ]}
               >
-                {linhas.map((l, i) => (
-                  <LinhaDaLista
-                    key={l.id}
-                    linha={l}
-                    moeda={moeda}
-                    discreto={discreto}
-                    primeira={i === 0}
-                    aoAbrir={() => {
-                      setContaAberta(l.id);
-                      setFolhaAberta(true);
-                    }}
-                  />
+                {gruposDaLista.map(({ titulo, linhas: doGrupo }) => (
+                  <View key={titulo}>
+                    <View style={{ paddingTop: espaco.medio }}>
+                      <TituloGrupo titulo={titulo} />
+                    </View>
+                    {doGrupo.map((l, i) => (
+                      <LinhaDaLista
+                        key={l.id}
+                        linha={l}
+                        moeda={moeda}
+                        discreto={discreto}
+                        primeira={i === 0}
+                        aoAbrir={() => {
+                          setContaAberta(l.id);
+                          setFolhaAberta(true);
+                        }}
+                      />
+                    ))}
+                  </View>
                 ))}
               </View>
             )}
@@ -661,7 +685,7 @@ export default function EcraCartoes({
         {tituloDoPasso === null && aberta && (
           <View style={{ gap: espaco.bloco, paddingBottom: espaco.margem }}>
             <View>
-              {linhaDetalhe("Tipo", aberta.tipo === "credit" ? "Crédito" : "Débito", true)}
+              {linhaDetalhe("Tipo", aberta.tipo === "credit" ? "Crédito" : "Conta", true)}
               {/* A fatura do mês cobra um ciclo JÁ FECHADO (o do mês anterior; nos cartões que vencem
                   depois de fechar, a partir de dez/2026, o que fechou nesse mês); o que se gasta
                   agora é a fatura do mês seguinte, na linha de baixo. */}
@@ -847,6 +871,18 @@ export default function EcraCartoes({
                 </View>
               </View>
             )}
+
+            {/* O mesmo Apagar das Definições (mesma pergunta e mesmos avisos), depois de a folha sair. */}
+            <View style={{ alignItems: "flex-start" }}>
+              <Botao
+                variante="perigo"
+                tamanho="pequeno"
+                desativado={emCurso}
+                aoTocar={() => depoisDeFecharConta(() => void excluirContaOuCartao(aberta.id))}
+              >
+                {aberta.tipo === "credit" ? "Apagar cartão" : "Apagar conta"}
+              </Botao>
+            </View>
           </View>
         )}
       </BottomSheet>

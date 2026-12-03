@@ -1,5 +1,5 @@
 // A folha pequena «Registar método» (P9f), porte do formulário da web: junta um cartão de crédito ou
-// uma conta de débito a uma instituição que já existe. Não pede nome (é o da instituição; o tipo
+// uma conta a uma instituição que já existe. Não pede nome (é o da instituição; o tipo
 // desempata). Um só primário. O destino fixa-se ao abrir (o título não salta na saída); uma recusa
 // deixa a folha aberta com a frase e deixa repetir. O formulário vive em `CorpoRegistarMetodo`, sem
 // folha: o menu da conta mostra-o como passo dentro da sua folha (ver `MenuAcoesItem`).
@@ -16,7 +16,7 @@ import Texto from "../../componentes/Texto";
 
 export const OPCOES_TIPO_CONTA = [
   { valor: "credit", rotulo: "Crédito" },
-  { valor: "debit", rotulo: "Débito" },
+  { valor: "debit", rotulo: "Conta" },
 ] as const;
 
 /** O formulário, sem folha. O destino (`instituicaoId`) fixa-se enquanto está no ecrã. */

@@ -212,8 +212,30 @@ async function fazer(c: CasoTransferencia) {
   );
 }
 
+// Desde 03/12/2026 a folha só oferece contas em De e Para: escolher um cartão de crédito numa
+// transferência nova já não se faz por toques. Estes três casos partilhados escolhem-no (o pacote
+// continua a ser o da web, provado nas funções de `registo/`); aqui prova-se, mais abaixo, que o
+// cartão não é oferecido. Os restantes correm pela folha como antes.
+const COM_CARTAO_ESCOLHIDO = [
+  "criar: débito para crédito, sem descrição",
+  "criar: crédito para débito, ontem (entra na fatura do ciclo)",
+  "editar: as duas contas",
+];
+const CASO_ENTRE_CONTAS = CASOS_TRANSFERENCIAS.find(
+  (c) => c.nome === "criar: débito para débito, com descrição",
+)!;
+
 describe("EcraCartoes: a escrita das transferências dá os pacotes da web, byte a byte, em cada caso", () => {
-  it.each(CASOS_TRANSFERENCIAS.map((c) => [c.nome, c] as const))("%s", async (_nome, c) => {
+  it("os casos saltados existem em casosTransferencias (renomear um deles tem de falhar aqui)", () => {
+    const nomes = CASOS_TRANSFERENCIAS.map((c) => c.nome);
+    for (const n of COM_CARTAO_ESCOLHIDO) expect(nomes).toContain(n);
+  });
+
+  it.each(
+    CASOS_TRANSFERENCIAS.filter((c) => !COM_CARTAO_ESCOLHIDO.includes(c.nome)).map(
+      (c) => [c.nome, c] as const,
+    ),
+  )("%s", async (_nome, c) => {
     await fazer(c);
     if ("recusado" in c.esperado) {
       // A frase aparece na própria folha, que fica aberta com os dados; nada se grava.
@@ -227,6 +249,65 @@ describe("EcraCartoes: a escrita das transferências dá os pacotes da web, byte
     expect(mockPacotes.map(canonico)).toEqual([canonico(c.esperado.pacote)]);
     // UM ponto de desfazer por operação.
     expect(mockSnapshot).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("De e Para só oferecem contas", () => {
+  const abrirLista = async (gatilho: RegExp) => {
+    await fireEvent.press(folha("Nova transferência").getByRole("button", { name: gatilho }));
+  };
+
+  it("numa transferência nova não há cartões de crédito, só contas", async () => {
+    carregar(contaDoCasoTransferencias());
+    await render(<EcraCartoes />);
+    await fireEvent.press(screen.getByRole("button", { name: "Registar transferência" }));
+    await abrirLista(/^De,/);
+    expect(screen.getByRole("button", { name: opcaoDeConta("Conta D") })).toBeTruthy();
+    expect(screen.getByRole("button", { name: opcaoDeConta("Conta E") })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: opcaoDeConta("Visa A") })).toBeNull();
+  });
+
+  it("uma antiga que acaba num cartão continua a mostrá-lo ao editar, sem a corromper", async () => {
+    const conta = contaDoCasoTransferencias();
+    carregar(conta);
+    await render(<EcraCartoes />);
+    await menuDaLinha(conta, "tD1", "Editar");
+    // A tD1 vai da Conta D para o cartão B: o Para mostra-o.
+    const gatilho = folha("Editar transferência").getByRole("button", { name: /^Para,/ });
+    expect(gatilho.props.accessibilityLabel).toMatch(/Mastercard B/);
+    await fireEvent.press(gatilho);
+    expect(screen.getByRole("button", { name: opcaoDeConta("Mastercard B") })).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: opcaoDeConta("Mastercard B") }));
+    await escolher("Editar transferência", /^De,/, "Conta E");
+    // Guardar só com o De mudado: o Para continua o cartão que já tinha.
+    await fireEvent.press(
+      folha("Editar transferência").getByRole("button", { name: "Guardar alterações" }),
+    );
+    await waitFor(() => expect(mockPacotes).toHaveLength(1));
+    expect(mockPacotes[0]["transferencias/tD1"]).toMatchObject({
+      de: "Conta E",
+      para: "Mastercard B",
+    });
+  });
+});
+
+describe("editar uma transferência antiga com um cartão", () => {
+  it("trocar o cartão por uma conta grava só essa mudança (o que o caso «editar: as duas contas» provava)", async () => {
+    const conta = contaDoCasoTransferencias();
+    carregar(conta);
+    await render(<EcraCartoes />);
+    await menuDaLinha(conta, "tD1", "Editar");
+    await escolher("Editar transferência", /^Para,/, "Conta E");
+    await fireEvent.press(
+      folha("Editar transferência").getByRole("button", { name: "Guardar alterações" }),
+    );
+    await waitFor(() => expect(mockPacotes).toHaveLength(1));
+    expect(mockPacotes[0]["transferencias/tD1"]).toEqual({
+      data: "2026-07-10",
+      de: "Conta D",
+      para: "Conta E",
+      valor: 15000,
+    });
   });
 });
 
@@ -330,7 +411,7 @@ describe("a folha da transferência: o que mostra e protege", () => {
 
   it("dois toques seguidos em Registar gravam uma vez", async () => {
     mockEscrita.resposta = () => new Promise<void>((r) => setTimeout(r, 30));
-    await fazer(CASOS_TRANSFERENCIAS[0]);
+    await fazer(CASO_ENTRE_CONTAS);
     const botao = folha("Nova transferência").getByRole("button", {
       name: "Registar transferência",
     });
@@ -357,7 +438,7 @@ describe("a folha da transferência: o que mostra e protege", () => {
 
   it("um erro do servidor dentro do limite deixa a folha aberta com a frase e regista o erro", async () => {
     mockEscrita.resposta = () => Promise.reject(new Error("regra do servidor"));
-    await fazer(CASOS_TRANSFERENCIAS[0]);
+    await fazer(CASO_ENTRE_CONTAS);
     await waitFor(() => expect(screen.getByText("regra do servidor")).toBeTruthy());
     expect(mockRegistarErro).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("header", { name: "Nova transferência" })).toBeTruthy();
@@ -369,7 +450,7 @@ describe("a folha da transferência: o que mostra e protege", () => {
   });
 
   it("os avisos são os da web", async () => {
-    await fazer(CASOS_TRANSFERENCIAS[0]);
+    await fazer(CASO_ENTRE_CONTAS);
     await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("Transferência registada"));
     (mostrarToast as jest.Mock).mockClear();
     await screen.unmount?.();
@@ -385,7 +466,7 @@ describe("a folha da transferência: o que mostra e protege", () => {
   it("guardada no telemóvel (sem rede passados 2 s) a folha diz-o e dá «Concluir»", async () => {
     mockEscrita.resposta = () => new Promise<void>(() => {});
     jest.requireMock("@partilhado/services/outbox").estaLigado = () => false;
-    await fazer(CASOS_TRANSFERENCIAS[0]);
+    await fazer(CASO_ENTRE_CONTAS);
     await waitFor(() => expect(screen.getByText(MSG_PENDENTE)).toBeTruthy(), { timeout: 4000 });
     expect(screen.getByRole("button", { name: "Concluir" })).toBeTruthy();
     jest.requireMock("@partilhado/services/outbox").estaLigado = () => true;

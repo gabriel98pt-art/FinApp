@@ -288,6 +288,58 @@ describe("EcraCartoes: a escrita das faturas dá os pacotes da web, byte a byte,
 
 const caso = (nome: string) => CASOS_FATURAS.find((c) => c.nome.startsWith(nome))!;
 
+describe("apagar a conta ou o cartão pela folha da conta", () => {
+  /** Como `abrirConta`, com a conta já migrada (só então se acha o método a apagar). */
+  async function abrirContaMigrada(c: CasoFatura) {
+    carregar(c);
+    const { cfg } = useCfgStore.getState();
+    useCfgStore.setState({
+      cfg: {
+        ...cfg,
+        instituicoes: cfg.contasCartoes.map((id) => ({
+          id,
+          nome: id,
+          metodos: [{ id, tipo: cfg.tipoCartao[id] === "credit" ? "credito" : "debito" }],
+        })),
+      },
+    });
+    await render(<EcraCartoes />);
+    await fireEvent.press(screen.getByLabelText(new RegExp(`^${nomeDe(c)}, `)));
+  }
+
+  it.each([
+    ["cartão de crédito", "pagar o total, com uma parcela", "Apagar cartão"],
+    ["conta", "saldo: ajustar para 5000,00", "Apagar conta"],
+  ])(
+    "%s: o mesmo Apagar das Definições, depois de a folha sair",
+    async (_tipo, nomeCaso, botao) => {
+      const c = caso(nomeCaso);
+      await abrirContaMigrada(c);
+      await fireEvent.press(screen.getByRole("button", { name: botao }));
+      // Só pergunta quando a folha da conta acabou de sair.
+      expect(mockConfirmar).not.toHaveBeenCalled();
+      await sairDaConta(c);
+      await waitFor(() => expect(mockConfirmar).toHaveBeenCalledTimes(1));
+      expect(mockConfirmar.mock.calls[0][0]).toContain(`Apagar ${nomeDe(c)}?`);
+      expect(mockConfirmar.mock.calls[0][0]).toContain("Os lançamentos que já a usam não mudam.");
+      // Sem segundo argumento: o `confirmarAcao` usa «Apagar» a vermelho.
+      expect(mockConfirmar.mock.calls[0][1]).toBeUndefined();
+      await waitFor(() => expect(mockPacotes).toHaveLength(1));
+      expect(chavesIndefinidas(mockPacotes)).toEqual([]);
+    },
+  );
+
+  it("cancelar a pergunta não grava nada", async () => {
+    mockConfirmar.mockImplementation(async () => false);
+    const c = caso("pagar o total, com uma parcela");
+    await abrirContaMigrada(c);
+    await fireEvent.press(screen.getByRole("button", { name: "Apagar cartão" }));
+    await sairDaConta(c);
+    await waitFor(() => expect(mockConfirmar).toHaveBeenCalled());
+    expect(mockPacotes).toEqual([]);
+  });
+});
+
 describe("pagar, apagar e reabrir: só com rede, uma escrita direta, nunca pela caixa", () => {
   it.each([
     ["pagar o total", "pagar o total, com uma parcela"],
@@ -630,7 +682,7 @@ describe("as folhas de escrita: o que mostram e protegem", () => {
     await render(<EcraCartoes />);
     await fireEvent.press(screen.getByLabelText(/^Visa A, /));
     await abrirPasso("Pagar");
-    expect(screen.getByText("Adicione primeiro uma conta/cartão de débito.")).toBeTruthy();
+    expect(screen.getByText("Adicione primeiro uma conta.")).toBeTruthy();
     expect(
       screen.getByRole("button", { name: "Registar pagamento" }).props.accessibilityState.disabled,
     ).toBe(true);

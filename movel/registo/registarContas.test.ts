@@ -138,7 +138,7 @@ const CASOS: Caso[] = [
       "cfg/tipoCartao/Revolut": "debit",
       "cfg/instituicoes": { Nubank: NUBANK_CREDITO, Carteira: CARTEIRA, Revolut: REVOLUT },
     },
-    aviso: "Conta de débito registada",
+    aviso: "Conta registada",
     depois: (cfg) => {
       expect(cfg.contasCartoes).toEqual(["Nubank", "Carteira", "Revolut"]);
       expect(nomeAtualDoMetodo(cfg, "Revolut")).toBe("Revolut");
@@ -160,7 +160,7 @@ const CASOS: Caso[] = [
         Carteira: CARTEIRA,
       },
     },
-    aviso: "Conta de débito registada",
+    aviso: "Conta registada",
     depois: (cfg) => {
       expect(nomeAtualDoMetodo(cfg, "Nubank · Débito")).toBe("Nubank · Débito");
       expect(nomeAtualDoMetodo(cfg, "Nubank")).toBe("Nubank · Crédito");
@@ -253,7 +253,7 @@ const CASOS: Caso[] = [
       "cfg/tipoCartao/Revolut": "debit",
       "cfg/instituicoes/Revolut": REVOLUT,
     },
-    aviso: "Conta de débito registada",
+    aviso: "Conta registada",
     depois: (cfg) => {
       expect(cfg.contasCartoes).toEqual(["Nubank", "Itaú", "Itaú · Crédito", "Revolut"]);
       expect(nomeAtualDoMetodo(cfg, "Revolut")).toBe("Revolut");
@@ -269,7 +269,7 @@ const CASOS: Caso[] = [
       "cfg/tipoCartao/Nubank · Débito": "debit",
       "cfg/instituicoes/Nubank/metodos/Nubank · Débito": { tipo: "debito" },
     },
-    aviso: "Conta de débito registada",
+    aviso: "Conta registada",
     depois: (cfg) => {
       expect(nomeAtualDoMetodo(cfg, "Nubank · Débito")).toBe("Nubank · Débito");
       expect(nomeAtualDoMetodo(cfg, "Itaú")).toBe("Itaú · Débito");

@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 03/12/2026 (lote F4: contas separadas dos cartões)
+
+- Onde a app dizia «Débito» para uma conta, passa a dizer «Conta»: nas escolhas ao adicionar, nas linhas das Definições, no detalhe de Cartões e nos avisos. Os dados continuam como estavam. Um nome que a pessoa escolheu (como «Nu Débito CPF») não muda.
+- As contas e os cartões de crédito aparecem em dois grupos, «Contas» e «Cartões de crédito», nas Definições e no ecrã Cartões. Um grupo sem nada não aparece.
+- No ecrã Cartões, a folha de cada conta ou cartão ganhou «Apagar cartão» ou «Apagar conta», com a mesma pergunta e os mesmos avisos das Definições.
+- Na Transferência, De e Para só oferecem contas. Uma transferência antiga que já tinha um cartão continua a mostrá-lo ao editar.
+- Gastos no cartão de débito: não foi preciso código novo. Uma conta é o próprio débito, e um gasto nela já desce o saldo dessa conta (provado nos testes dos saldos).
+
 ## 03/12/2026 (lote F3: folha de contas arrumada e tipo ao lado do nome)
 
 - Em Definições, Contas e cartões, o formulário para adicionar ganhou o título «Adicionar» e fica separado da lista de contas. As escolhas Crédito e Débito ficaram maiores, com mais espaço entre elas, e o botão Registar passou a tamanho normal. O mesmo vale para as escolhas ao registar um método numa conta que já existe.

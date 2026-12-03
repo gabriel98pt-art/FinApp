@@ -14,6 +14,7 @@ import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useTransferenciasStore } from "@partilhado/stores/lancamentosStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import type { Cents, Id, IsoDate } from "@partilhado/types";
+import { contasParaTransferir } from "../registo/agruparContas";
 import { rotuloContaComTipo } from "../registo/rotuloConta";
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import { hojeIso } from "@partilhado/utils/lancamentos/calculos";
@@ -130,6 +131,8 @@ export default function FolhaTransferencia({
     campos.descricao !== inicial.descricao;
   const mudar = (parte: Partial<Campos>) => setCampos((c) => ({ ...c, ...parte }));
   const nomeDe = (id: string) => rotuloContaComTipo(cfg, id);
+  // De e Para só oferecem contas; o que a transferência já tinha (um cartão, numa antiga) fica.
+  const opcoesContas = contasParaTransferir(cfg, [inicial.de, inicial.para]);
 
   async function guardar() {
     // Um segundo toque enquanto o primeiro corre não pode criar outra transferência.
@@ -228,7 +231,7 @@ export default function FolhaTransferencia({
             <Seletor
               rotulo="De"
               valor={campos.de}
-              opcoes={cfg.contasCartoes}
+              opcoes={opcoesContas}
               rotuloOpcao={nomeDe}
               aoMudar={(de) => mudar({ de })}
               desativado={salvando}
@@ -236,7 +239,7 @@ export default function FolhaTransferencia({
             <Seletor
               rotulo="Para"
               valor={campos.para}
-              opcoes={cfg.contasCartoes}
+              opcoes={opcoesContas}
               rotuloOpcao={nomeDe}
               aoMudar={(para) => mudar({ para })}
               desativado={salvando}

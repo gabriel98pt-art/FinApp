@@ -8,7 +8,7 @@ import { useTemaEscolhidoStore } from "../temaEscolhido";
 beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota-escura" }));
 
 const OPCOES = ["credit", "debit"];
-const rotuloOpcao = (v: string) => (v === "credit" ? "Crédito" : "Débito");
+const rotuloOpcao = (v: string) => (v === "credit" ? "Crédito" : "Conta");
 
 describe("Seletor", () => {
   it("o gatilho diz de que campo é e qual o valor", async () => {
@@ -47,7 +47,7 @@ describe("Seletor", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Tipo, Crédito" }));
     expect(screen.getByRole("header")).toHaveTextContent("Tipo");
     expect(screen.getAllByRole("button", { name: "Crédito" }).at(-1)).toBeSelected();
-    await fireEvent.press(screen.getByRole("button", { name: "Débito" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Conta" }));
     expect(aoMudar).toHaveBeenCalledWith("debit");
   });
 

@@ -85,6 +85,29 @@ beforeEach(() => {
   carregarConta("2026-07");
 });
 
+describe("EcraCartoes: a lista em dois grupos", () => {
+  it("mostra Contas e Cartões de crédito, cada conta no seu grupo, na ordem da conta", async () => {
+    await render(<EcraCartoes />);
+    expect(screen.getByRole("header", { name: "Contas" })).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Cartões de crédito" })).toBeTruthy();
+    const ordem = screen
+      .getAllByLabelText(/^(Conta D|Conta E|Visa A|Mastercard B|Amex Platinum), /)
+      .map((e) => (e.props.accessibilityLabel as string).split(",")[0]);
+    // Primeiro as contas, depois os cartões; dentro de cada grupo a ordem de `cfg.contasCartoes`.
+    expect(ordem).toEqual(["Conta D", "Conta E", "Visa A", "Mastercard B", "Amex Platinum"]);
+  });
+
+  it("sem cartões de crédito o grupo não aparece", async () => {
+    const soContas = cfgCartoes.contasCartoes.filter(
+      (id) => cfgCartoes.tipoCartao[id] !== "credit",
+    );
+    useCfgStore.setState({ cfg: { ...cfgCartoes, contasCartoes: soContas } });
+    await render(<EcraCartoes />);
+    expect(screen.getByRole("header", { name: "Contas" })).toBeTruthy();
+    expect(screen.queryByRole("header", { name: "Cartões de crédito" })).toBeNull();
+  });
+});
+
 describe("EcraCartoes: os números desenhados são os da conta fixa de casosCartoes", () => {
   for (const caso of CASOS_CARTOES) {
     describe(caso.mes, () => {
@@ -114,7 +137,7 @@ describe("EcraCartoes: os números desenhados são os da conta fixa de casosCart
           const linhaDe = (rotulo: string) =>
             screen.getByLabelText(new RegExp(`^${escapar(rotulo)}: `));
           expect(
-            within(linhaDe("Tipo")).getByText(e.tipo === "credit" ? "Crédito" : "Débito"),
+            within(linhaDe("Tipo")).getByText(e.tipo === "credit" ? "Crédito" : "Conta"),
           ).toBeTruthy();
           expect(
             within(linhaDe(`Despesas em ${caso.rotulo}`)).getByText(String(e.despesas)),

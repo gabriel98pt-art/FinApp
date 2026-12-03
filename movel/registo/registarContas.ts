@@ -68,7 +68,7 @@ async function umDeCadaVez(
 
 /** O aviso concorda com o género: o cartão é registado, a conta é registada. */
 const avisoRegistado = (tipo: TipoCartao) =>
-  tipo === "credit" ? "Cartão de crédito registado" : "Conta de débito registada";
+  tipo === "credit" ? "Cartão de crédito registado" : "Conta registada";
 
 /** Regista uma conta ou um cartão novo (uma instituição com um método). Recusa o nome vazio, o
  *  repetido e `. # $ [ ] /`, antes de gravar. */

@@ -52,6 +52,7 @@ Uma página curta por componente de `movel/componentes/`: para que serve, props,
 | [SeletorOrdemFolha.md](SeletorOrdemFolha.md)   | Ordenação com pares de sentido                       |
 | [SinoNotificacoes.md](SinoNotificacoes.md)     | Sino dos lembretes                                   |
 | [Texto.md](Texto.md)                           | Text com o idioma da app                             |
+| [TituloGrupo.md](TituloGrupo.md)               | Título discreto de um grupo numa lista               |
 | [Toast.md](Toast.md)                           | Aviso curto que desce do topo                        |
 | [TopoApp.md](TopoApp.md)                       | Topo flutuante com vidro ao rolar                    |
 | [Toque.md](Toque.md)                           | As duas respostas ao toque                           |
