@@ -168,13 +168,31 @@ describe("o que a folha mostra", () => {
     // Pago a 15/09 no AB Gold (sem fecho): ciclo de setembro, fatura de outubro.
     const pago = {
       diaFechamentoFatura: {},
+      diaVencimentoFatura: {},
       faturasPagas: { [AB]: { "2026-10": { pagamentos: [{ id: "p", data: "", valor: 1 }] } } },
     };
     expect(faturaJaComPagamentos(espelhoNoAB, pago)).toEqual({ cartao: AB, mesFatura: "2026-10" });
-    expect(faturaJaComPagamentos(espelhoNoAB, { diaFechamentoFatura: {}, faturasPagas: {} })).toBe(
-      null,
-    );
+    expect(
+      faturaJaComPagamentos(espelhoNoAB, {
+        diaFechamentoFatura: {},
+        diaVencimentoFatura: {},
+        faturasPagas: {},
+      }),
+    ).toBe(null);
     expect(faturaJaComPagamentos(impressEspelhoSetembro, pago)).toBe(null);
+  });
+
+  it("cartão que vence depois de fechar: a fatura do ciclo é a do próprio mês (a partir de dez/2026)", () => {
+    // Fecha 2, vence 9: compra a 15/12 cai no ciclo de janeiro, fatura de janeiro.
+    const espelho = { ...espelhoNoAB, data: "2026-12-15" };
+    const cfg = {
+      diaFechamentoFatura: { [AB]: 2 },
+      diaVencimentoFatura: { [AB]: 9 },
+      faturasPagas: { [AB]: { "2027-01": { pagamentos: [{ id: "p", data: "", valor: 1 }] } } },
+    };
+    expect(faturaJaComPagamentos(espelho, cfg)).toEqual({ cartao: AB, mesFatura: "2027-01" });
+    // Ciclo de nov/2026 (3/10 a 2/11): nenhuma fatura o cobra, nada a avisar.
+    expect(faturaJaComPagamentos({ ...espelhoNoAB, data: "2026-10-15" }, cfg)).toBe(null);
   });
 });
 

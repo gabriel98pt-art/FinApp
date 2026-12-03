@@ -85,6 +85,28 @@ describe("montarPagamentoFatura", () => {
     expect(telemovel.pagoPorMes).toEqual({});
   });
 
+  test("fecha 2, vence 9, a partir de dez/2026: quitar marca a parcela do próprio mês da fatura", () => {
+    const dezembro = { ...telemovel, primeiroMes: "2026-12" };
+    const r = montarPagamentoFatura(
+      {
+        ...base,
+        mes: "2026-12",
+        valor: 40000,
+        parcelas: [dezembro],
+        diaFechamento: 2,
+        diaVencimento: 9,
+      },
+      ids(),
+    );
+    expect(r.atualizacoes["parcelas/pA/pagoPorMes/2026-12"]).toBe("fatura");
+    // Sem os dias, o ciclo é o de novembro e a parcela de dezembro fica por resolver.
+    const sem = montarPagamentoFatura(
+      { ...base, mes: "2026-12", valor: 40000, parcelas: [dezembro] },
+      ids(),
+    );
+    expect(sem.atualizacoes["parcelas/pA/pagoPorMes/2026-12"]).toBeUndefined();
+  });
+
   test("o estado seguinte alimenta o pagamento seguinte (a prestação não se conta duas vezes)", () => {
     const novoId = ids();
     const a = montarPagamentoFatura({ ...base, valor: 10000 }, novoId);

@@ -109,7 +109,14 @@ function ControlesFatura({
       <div className={styles.topo}>
         <div>
           <p className={styles.ciclo}>
-            Compras de {rotuloMes(cicloDaFatura(fatura.mes))}
+            Compras de{" "}
+            {rotuloMes(
+              cicloDaFatura(
+                fatura.mes,
+                cfg.diaFechamentoFatura?.[fatura.cartao],
+                cfg.diaVencimentoFatura?.[fatura.cartao],
+              ),
+            )}
             {fatura.overrideManual !== null && (
               <span className={styles.badgeManual}> · valor manual</span>
             )}
@@ -164,6 +171,8 @@ function ControlesFatura({
                         fatura.devido,
                         parcelas,
                         despesas,
+                        cfg.diaFechamentoFatura?.[fatura.cartao],
+                        cfg.diaVencimentoFatura?.[fatura.cartao],
                       )
                         .then(() => mostrarToast("↩ Pagamento apagado"))
                         .catch(() => mostrarToast("Não foi possível apagar."));
@@ -209,6 +218,8 @@ function ControlesFatura({
                   calcularPagamentos(fatura),
                   parcelas,
                   despesas,
+                  cfg.diaFechamentoFatura?.[fatura.cartao],
+                  cfg.diaVencimentoFatura?.[fatura.cartao],
                 )
                   .then(() => mostrarToast("↩ Fatura reaberta"))
                   .catch(() => mostrarToast("Não foi possível reabrir."));
@@ -418,8 +429,9 @@ export default function Cartoes() {
     () => cartoesCredito.map((c) => calcularFatura(c, mes, dados, cfg)),
     [cartoesCredito, mes, dados, cfg],
   );
-  // A fatura do mês SEGUINTE é a que o ciclo do mês exibido está a formar
-  // (ver `cicloDaFatura`): é ela que dá sentido aos gastos lançados agora no
+  // A fatura do mês SEGUINTE é a que está a formar-se com o que se gasta agora
+  // (ver `cicloDaFatura`; vale também nos cartões que vencem depois de fechar,
+  // onde o gasto depois do fecho cai no ciclo, e na fatura, do mês seguinte): é ela que dá sentido aos gastos lançados agora no
   // cartão, e é o número que o sino do header mostra quando o mês exibido é o
   // corrente. Sem ela, o quadro do cartão mostrava o "gasto do mês" da conta —
   // que nem sequer inclui as parcelas em débito automático que vão cair nessa
@@ -545,6 +557,8 @@ export default function Cartoes() {
         devido: pagando.devido,
         parcelas,
         despesas,
+        diaFechamento: cfg.diaFechamentoFatura?.[pagando.cartao],
+        diaVencimento: cfg.diaVencimentoFatura?.[pagando.cartao],
       });
       const quitou = valor >= pagando.restante;
       mostrarToast(quitou ? "Fatura paga" : "Pagamento parcial registado");

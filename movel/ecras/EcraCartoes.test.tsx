@@ -136,7 +136,7 @@ describe("EcraCartoes: os números desenhados são os da conta fixa de casosCart
           const seguinte = `Fatura de ${caso.rotuloSeguinte}${caso.emFormacao ? " (em formação)" : ""}`;
           expect(within(linhaDe(seguinte)).getByText(eur(f.seguinte))).toBeTruthy();
 
-          expect(screen.getByText(`Compras de ${caso.ciclo}`)).toBeTruthy();
+          expect(screen.getByText(`Compras de ${e.ciclo ?? caso.ciclo}`)).toBeTruthy();
           expect(screen.queryByText("valor manual") !== null).toBe(f.manual);
           const selo = screen.getByLabelText(/^Estado da fatura: /);
           expect(within(selo).getByText(e.estado ?? "")).toBeTruthy();

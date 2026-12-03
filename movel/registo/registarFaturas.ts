@@ -200,6 +200,9 @@ async function direto(
     devido: Cents;
     parcelas: Parcela[];
     despesas: DespesaCorrente[];
+    /** Fecho e vencimento do cartão: decidem o ciclo que a fatura cobra. */
+    diaFechamento?: number;
+    diaVencimento?: number;
   }) => Promise<void>,
   avisar: Avisar,
 ): Promise<ResultadoFatura> {
@@ -222,6 +225,8 @@ async function direto(
     devido: agora.devido,
     parcelas: conta.parcelas,
     despesas: conta.despesas,
+    diaFechamento: conta.cfg.diaFechamentoFatura?.[vista.cartao],
+    diaVencimento: conta.cfg.diaVencimentoFatura?.[vista.cartao],
   });
   return esperarResposta(uid, escrita, mensagemErro, ok(agora.restante), dizer);
 }
@@ -259,6 +264,8 @@ export async function pagarFaturaNativa(
         devido: c.devido,
         parcelas: c.parcelas,
         despesas: c.despesas,
+        diaFechamento: c.diaFechamento,
+        diaVencimento: c.diaVencimento,
       }),
     avisar,
   );
@@ -286,6 +293,8 @@ export function removerPagamento(
         c.devido,
         c.parcelas,
         c.despesas,
+        c.diaFechamento,
+        c.diaVencimento,
       ),
     avisar,
   );
@@ -302,7 +311,17 @@ export function reabrir(
     vista,
     "Não foi possível reabrir.",
     () => "↩ Fatura reaberta",
-    (c) => reabrirFatura(uid, vista.cartao, vista.mes, c.pagamentos, c.parcelas, c.despesas),
+    (c) =>
+      reabrirFatura(
+        uid,
+        vista.cartao,
+        vista.mes,
+        c.pagamentos,
+        c.parcelas,
+        c.despesas,
+        c.diaFechamento,
+        c.diaVencimento,
+      ),
     avisar,
   );
 }

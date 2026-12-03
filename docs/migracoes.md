@@ -26,6 +26,10 @@ Como a versão não é gravada, uma conta antiga volta a passar por toda a norma
 - **Nunca apagar dados da conta** numa migração. Campos obsoletos deixam de ser lidos; o que está no banco fica.
 - Antes de mudar o formato de algo que já existe na conta: **backup** (a app já o faz) e um teste com uma conta no formato antigo.
 
+## Mudança de cálculo sem migração: ciclo da fatura (03/12/2026)
+
+`cicloDaFatura` passou a cobrir o ciclo do próprio mês nos cartões com vencimento depois do fecho, mas só a partir de `MES_CORTE_CICLO_CERTO` (`2026-12`, `utils/cartoes-e-parcelas/fatura.ts`). O corte é fixo no código e igual para todos: não há campo novo, nada se grava e nada se migra. Faturas, pagamentos (`faturasPagas`, `fatMes`), ajustes manuais, `pagoPorMes="fatura"` e espelhos `parc` de nov/2026 para trás mantêm o mesmo ciclo e o mesmo valor. Consequência aceite: nesses cartões o ciclo de nov/2026 (compras de 3/10 a 2/11, por exemplo com fecho dia 2) não é cobrado por nenhuma fatura. Se o corte mudar, as faturas já gravadas mudam de ciclo: não o mexer sem este cuidado.
+
 ## Para uma mudança de formato
 
 1. Escrever o tipo novo e a constante dos valores aceites.

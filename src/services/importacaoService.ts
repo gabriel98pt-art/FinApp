@@ -199,6 +199,7 @@ export function pagamentoDaLinha(linha: LinhaAnalisada) {
 export interface ContextoFaturas {
   faturasPagas: ConfigConta["faturasPagas"];
   diaFechamentoFatura?: ConfigConta["diaFechamentoFatura"];
+  diaVencimentoFatura?: ConfigConta["diaVencimentoFatura"];
   parcelas: Parcela[];
   dados: DadosFatura;
 }
@@ -350,7 +351,10 @@ export async function confirmarImportacao(
             p.mes,
             ctx.dados,
             ctx.diaFechamentoFatura?.[p.cartao],
+            ctx.diaVencimentoFatura?.[p.cartao],
           ),
+          diaFechamento: ctx.diaFechamentoFatura?.[p.cartao],
+          diaVencimento: ctx.diaVencimentoFatura?.[p.cartao],
           parcelas: ctx.parcelas,
           despesas: ctx.dados.despesasCorrentes,
         }),

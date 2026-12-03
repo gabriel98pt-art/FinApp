@@ -14,7 +14,11 @@ import type {
   YearMonth,
 } from "@partilhado/types";
 import { espelhosDoMes } from "@partilhado/utils/cartoes-e-parcelas/acoesParcela";
-import { mesDoCiclo, pagamentosDaFatura } from "@partilhado/utils/cartoes-e-parcelas/fatura";
+import {
+  faturaDoCiclo,
+  mesDoCiclo,
+  pagamentosDaFatura,
+} from "@partilhado/utils/cartoes-e-parcelas/fatura";
 import {
   chaveDivisao,
   chavesDivididas,
@@ -179,11 +183,18 @@ export function valoresIniciaisDaDivisao(
  *  dever menos e pode mostrar pago a mais. Devolve o cartão e o mês da fatura, ou `null`. */
 export function faturaJaComPagamentos(
   espelho: DespesaCorrente,
-  cfg: Pick<ConfigConta, "faturasPagas" | "diaFechamentoFatura">,
+  cfg: Pick<ConfigConta, "faturasPagas" | "diaFechamentoFatura" | "diaVencimentoFatura">,
 ): { cartao: string; mesFatura: YearMonth } | null {
   const cartao = espelho.contaCartao;
   if (!cartao) return null;
-  const mesFatura = somarMeses(mesDoCiclo(espelho.data, cfg.diaFechamentoFatura?.[cartao]), 1);
+  const fecho = cfg.diaFechamentoFatura?.[cartao];
+  // `null`: o ciclo não cai em fatura nenhuma (ver `faturaDoCiclo`), por isso não há pagamentos a estragar.
+  const mesFatura = faturaDoCiclo(
+    mesDoCiclo(espelho.data, fecho),
+    fecho,
+    cfg.diaVencimentoFatura?.[cartao],
+  );
+  if (mesFatura === null) return null;
   return pagamentosDaFatura(cfg.faturasPagas?.[cartao]?.[mesFatura]).length > 0
     ? { cartao, mesFatura }
     : null;

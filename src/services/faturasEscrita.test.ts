@@ -105,6 +105,8 @@ async function executar(c: CasoFatura, conta: ContaFaturas) {
         devido: fatura.devido,
         parcelas: conta.parcelas,
         despesas: conta.despesas,
+        diaFechamento: conta.cfg.diaFechamentoFatura?.[c.conta],
+        diaVencimento: conta.cfg.diaVencimentoFatura?.[c.conta],
       });
       return;
     }
@@ -119,11 +121,22 @@ async function executar(c: CasoFatura, conta: ContaFaturas) {
         fatura.devido,
         conta.parcelas,
         conta.despesas,
+        conta.cfg.diaFechamentoFatura?.[c.conta],
+        conta.cfg.diaVencimentoFatura?.[c.conta],
       );
       return;
     }
     case "reabrir":
-      await reabrirFatura(UID, c.conta, c.mes, pagamentos, conta.parcelas, conta.despesas);
+      await reabrirFatura(
+        UID,
+        c.conta,
+        c.mes,
+        pagamentos,
+        conta.parcelas,
+        conta.despesas,
+        conta.cfg.diaFechamentoFatura?.[c.conta],
+        conta.cfg.diaVencimentoFatura?.[c.conta],
+      );
       return;
     case "valorManual":
       await definirFaturaManual(UID, c.conta, c.mes, op.digitos === "" ? null : Number(op.digitos));

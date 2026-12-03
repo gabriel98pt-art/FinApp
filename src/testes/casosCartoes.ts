@@ -8,7 +8,8 @@
 // `calcularFatura` ou outra função sob teste. «Hoje» é 15/07/2026.
 //
 // Como se lê a conta (regras de `utils/cartoes-e-parcelas/fatura.ts` e `contas.ts`):
-//  - a fatura do mês F cobra o ciclo do mês civil ANTERIOR (F-1);
+//  - a fatura do mês F cobra o ciclo do mês civil ANTERIOR (F-1); exceção, desde dez/2026: cartão
+//    com fecho e vencimento DEPOIS dele (A: fecha 10, vence 25) cobra o ciclo do próprio mês F;
 //  - com dia de fecho, uma compra depois dele pertence ao ciclo do mês seguinte (fecho 10: uma
 //    compra a 20/05 entra no ciclo de junho, a 05/06 fica em junho);
 //  - sem dia de fecho, a compra fica no mês em que aconteceu;
@@ -442,6 +443,9 @@ export interface ContaEsperada {
   receitas: number;
   /** A data de vencimento da fatura do mês; nula sem dia configurado ou sem nada a pagar. */
   vencimento: string | null;
+  /** O mês do ciclo que a fatura desta conta cobra, quando difere do do caso («Compras de …»):
+   *  os cartões que vencem depois de fechar cobrem, desde dez/2026, o ciclo do próprio mês. */
+  ciclo?: string;
 }
 
 export interface CasoMesCartoes {
@@ -680,16 +684,19 @@ export const CASOS_CARTOES: CasoMesCartoes[] = [
     rotuloSeguinte: "fevereiro 2027",
     emFormacao: true,
     contas: [
-      // A, janeiro de 2027 (ciclo de dezembro): fixa 3000 + dA7 5000 = 8000. Seguinte (fevereiro,
-      //   ciclo de janeiro): fixa 3000 + dA8 12000 = 15000. Despesas em janeiro: a fixa = 1.
+      // A, janeiro de 2027: fecha a 10 e vence a 25 (depois do fecho), por isso, desde dez/2026, a
+      //   fatura de janeiro cobre o ciclo de JANEIRO: fixa 3000 + dA8 12000 = 15000 (dA7, de 8/12,
+      //   é do ciclo de dezembro, fatura de dezembro). Seguinte (fevereiro, ciclo de fevereiro):
+      //   só a fixa 3000. Despesas em janeiro: a fixa = 1.
       {
         id: VISA_A,
         nome: VISA_A,
         tipo: "credit",
-        valor: 8000,
+        valor: 15000,
         estado: "A pagar",
         sub: SUB_A,
-        fatura: { devido: 8000, pago: 0, falta: 8000, manual: false, seguinte: 15000 },
+        ciclo: "janeiro 2027",
+        fatura: { devido: 15000, pago: 0, falta: 15000, manual: false, seguinte: 3000 },
         pagamentos: [],
         despesas: 1,
         receitas: 0,

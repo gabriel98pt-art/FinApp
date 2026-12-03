@@ -151,7 +151,7 @@ function compromissosProximos30Dias(ctx: ContextoCopiloto, hoje: string): Compro
     // Bug corrigido: uma parcela em débito automático no cartão (`p.cartao &&
     // p.autoDebit`) já entra inteira no `devido`/`restante` de ALGUMA fatura
     // desse cartão (`debitoAutomaticoParcelas`, utils/fatura.ts soma-a ao
-    // ciclo que ela cobre — sempre mesFatura-1, `cicloDaFatura` — e este loop
+    // ciclo que ela cobre — `cicloDaFatura`: mesFatura-1, ou o próprio mês nos cartões que vencem depois de fechar (a partir de dez/2026) — e este loop
     // varre `ctx.mesReal` até `mesLimite` inteiro, por isso esse ciclo é
     // sempre coberto por alguma iteração). `vencimentosDeParcelas` continua a
     // listá-la À PARTE (contrato certo e testado para quem a usa sozinha,

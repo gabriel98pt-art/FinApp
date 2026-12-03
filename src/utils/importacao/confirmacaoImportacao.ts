@@ -223,6 +223,7 @@ function encadearPagamentos(
       p.mes,
       ctx.dados,
       ctx.diaFechamentoFatura?.[p.cartao],
+      ctx.diaVencimentoFatura?.[p.cartao],
     );
     const r = montarPagamentoFatura(
       {
@@ -236,6 +237,8 @@ function encadearPagamentos(
         devido,
         parcelas,
         despesas,
+        diaFechamento: ctx.diaFechamentoFatura?.[p.cartao],
+        diaVencimento: ctx.diaVencimentoFatura?.[p.cartao],
       },
       novoId,
     );
@@ -287,6 +290,7 @@ export function vistasDasFaturas(linhas: LinhaAnalisada[], ctx: ContextoFaturas)
         p.mes,
         ctx.dados,
         ctx.diaFechamentoFatura?.[p.cartao],
+        ctx.diaVencimentoFatura?.[p.cartao],
       ),
       pagamentos: pagamentosDaFatura(ctx.faturasPagas?.[p.cartao]?.[p.mes]),
     });

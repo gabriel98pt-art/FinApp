@@ -662,8 +662,9 @@ export default function EcraCartoes({
           <View style={{ gap: espaco.bloco, paddingBottom: espaco.margem }}>
             <View>
               {linhaDetalhe("Tipo", aberta.tipo === "credit" ? "Crédito" : "Débito", true)}
-              {/* A fatura do mês cobra o ciclo JÁ FECHADO do mês anterior; o que se gasta agora é
-                  a fatura do mês seguinte, na linha de baixo. */}
+              {/* A fatura do mês cobra um ciclo JÁ FECHADO (o do mês anterior; nos cartões que vencem
+                  depois de fechar, a partir de dez/2026, o que fechou nesse mês); o que se gasta
+                  agora é a fatura do mês seguinte, na linha de baixo. */}
               {linhaDetalhe(
                 aberta.tipo === "credit" ? `Fatura de ${rotuloMes(mes)}` : "Saldo atual",
                 dinheiro(aberta.tipo === "credit" ? (fatura?.devido ?? 0) : aberta.saldoAtual),
@@ -710,7 +711,7 @@ export default function EcraCartoes({
                 >
                   <View style={{ flex: 1, gap: espaco.fino }}>
                     <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
-                      {`Compras de ${rotuloMes(cicloDaFatura(fatura.mes))}`}
+                      {`Compras de ${rotuloMes(cicloDaFatura(fatura.mes, aberta.diaFecho ?? undefined, aberta.diaVencimento ?? undefined))}`}
                     </Texto>
                     {fatura.overrideManual !== null && (
                       <Texto style={{ color: tema.amarelo, fontSize: letra.rotulo }}>

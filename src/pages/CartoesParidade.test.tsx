@@ -123,7 +123,7 @@ describe("Cartões (web): os números desenhados são os da conta fixa", () => {
           const seguinte = `Fatura de ${caso.rotuloSeguinte}${caso.emFormacao ? " (em formação)" : ""}`;
           expect(valorDaLinha(folha, seguinte)).toBe(eur(f.seguinte));
 
-          const ciclo = within(folha).getByText(`Compras de ${caso.ciclo}`);
+          const ciclo = within(folha).getByText(`Compras de ${esperado.ciclo ?? caso.ciclo}`);
           expect(
             within(ciclo.closest("div")?.parentElement ?? folha).queryByText(/valor manual/) !==
               null,

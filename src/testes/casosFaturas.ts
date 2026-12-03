@@ -494,9 +494,10 @@ export const CASOS_FATURAS: CasoFatura[] = [
     depois: { fatura: { devido: 5000, pago: 5000, falta: 0 } },
   },
   {
-    // Visa A janeiro de 2027 (ciclo de dezembro de 2026): fixa 3000 + dA7 5000 + a prestação de
-    // dezembro da Viagem 10000 = 18000. Quita: o lançamento do pagamento tem fatMes 2027-01 e a
-    // prestação de dezembro (2026-12) fica marcada «fatura», com o seu lançamento de 100,00.
+    // Visa A janeiro de 2027: fecha a 10 e vence a 25 (depois do fecho), por isso, desde dez/2026,
+    // a fatura de janeiro cobre o ciclo de JANEIRO: fixa 3000 + dA8 12000 + a prestação de janeiro
+    // da Viagem 10000 = 25000. Quita: o lançamento do pagamento tem fatMes 2027-01 e a prestação
+    // de janeiro (2027-01, a 2.ª) fica marcada «fatura», com o seu lançamento de 100,00.
     nome: "virada de ano: pagar a fatura de janeiro de 2027",
     conta: VISA_A,
     mes: "2027-01",
@@ -504,26 +505,26 @@ export const CASOS_FATURAS: CasoFatura[] = [
     operacao: { tipo: "pagar" },
     esperado: {
       pacote: {
-        "despesasCorrentes/ID_1": pagamentoGravado(VISA_A, "2027-01", 18000, "2026-07-15"),
+        "despesasCorrentes/ID_1": pagamentoGravado(VISA_A, "2027-01", 25000, "2026-07-15"),
         "cfg/faturasPagas/Visa A/2027-01": {
-          pagamentos: [{ data: "2026-07-15", de: CONTA_D, id: "ID_1", valor: 18000 }],
+          pagamentos: [{ data: "2026-07-15", de: CONTA_D, id: "ID_1", valor: 25000 }],
         },
-        "parcelas/pV/pagoPorMes/2026-12": "fatura",
+        "parcelas/pV/pagoPorMes/2027-01": "fatura",
         "despesasCorrentes/ID_2": {
           categoria: "Lazer",
           data: "2026-07-15",
           descricao: "Viagem",
-          nota: "1ª de 3 — via fatura",
+          nota: "2ª de 3 — via fatura",
           origem: "parc",
           parcelaId: "pV",
-          parcelaMes: "2026-12",
+          parcelaMes: "2027-01",
           valor: 10000,
         },
       },
     },
     depois: {
-      fatura: { devido: 18000, pago: 18000, falta: 0 },
-      marcas: [{ parcela: "pV", mes: "2026-12", valor: "fatura" }],
+      fatura: { devido: 25000, pago: 25000, falta: 0 },
+      marcas: [{ parcela: "pV", mes: "2027-01", valor: "fatura" }],
     },
   },
   {

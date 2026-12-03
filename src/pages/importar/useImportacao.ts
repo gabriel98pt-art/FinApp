@@ -419,6 +419,7 @@ export function useImportacao() {
         // registar um pagamento de fatura sai daqui, onde já está carregado.
         faturasPagas: cfg.faturasPagas,
         diaFechamentoFatura: cfg.diaFechamentoFatura,
+        diaVencimentoFatura: cfg.diaVencimentoFatura,
         parcelas,
         dados: montarDadosFatura({
           despesas,

@@ -10,11 +10,14 @@ import type {
   Transferencia,
 } from "../../types";
 import { despesasNosTotais } from "../lancamentos/calculos";
+import { estaEfetivamentePaga } from "./parcelas";
 import {
   calcularFatura,
   calcularFaturaAutomatica,
   cicloDaFatura,
+  faturaDoCiclo,
   fixaEfetivamentePaga,
+  MES_CORTE_CICLO_CERTO,
   mesDoCiclo,
   montarDadosFatura,
   pagamentosDaFatura,
@@ -830,5 +833,144 @@ describe("calcularFatura: prestação dividida no cartão", () => {
 
   test("a fatura de novembro (ciclo de outubro) cobra a fatia de 61,72 €", () => {
     expect(fatura(parcelasDivididas, "2026-11").devido).toBe(6172);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Cartão que vence DEPOIS de fechar (fecha 2, vence 9, no mesmo mês): a partir
+// de `MES_CORTE_CICLO_CERTO` a fatura do mês cobra o ciclo que fecha nesse mês.
+// ---------------------------------------------------------------------------
+
+describe("ciclo da fatura com fecho e vencimento", () => {
+  test("o corte é dez/2026", () => {
+    expect(MES_CORTE_CICLO_CERTO).toBe("2026-12");
+  });
+
+  test("fecha 2, vence 9: antes do corte fica como sempre (mês anterior)", () => {
+    expect(cicloDaFatura("2026-11", 2, 9)).toBe("2026-10");
+    expect(cicloDaFatura("2026-01", 2, 9)).toBe("2025-12");
+  });
+
+  test("fecha 2, vence 9: a partir do corte a fatura cobra o próprio mês, também na virada do ano", () => {
+    expect(cicloDaFatura("2026-12", 2, 9)).toBe("2026-12");
+    expect(cicloDaFatura("2027-01", 2, 9)).toBe("2027-01");
+    expect(cicloDaFatura("2027-02", 2, 9)).toBe("2027-02");
+  });
+
+  test("vencimento antes do fecho (fecha 25, vence 5): sempre o mês anterior", () => {
+    expect(cicloDaFatura("2026-12", 25, 5)).toBe("2026-11");
+    expect(cicloDaFatura("2027-01", 25, 5)).toBe("2026-12");
+  });
+
+  test("fecho igual ao vencimento: o mês anterior", () => {
+    expect(cicloDaFatura("2026-12", 9, 9)).toBe("2026-11");
+  });
+
+  test("sem fecho ou sem vencimento: o mês anterior", () => {
+    expect(cicloDaFatura("2026-12")).toBe("2026-11");
+    expect(cicloDaFatura("2026-12", undefined, 9)).toBe("2026-11");
+    expect(cicloDaFatura("2026-12", 2, undefined)).toBe("2026-11");
+    expect(cicloDaFatura("2026-12", 0, 0)).toBe("2026-11");
+  });
+
+  test("dia 31 em fevereiro: só conta a comparação dos dias configurados", () => {
+    // Fecha 28, vence 31: em fevereiro o vencimento prende-se ao dia 28, mas a regra
+    // olha para os dias configurados (31 > 28) e é igual em todos os meses.
+    expect(cicloDaFatura("2027-02", 28, 31)).toBe("2027-02");
+    // Fecha 31, vence 5: vence antes do fecho.
+    expect(cicloDaFatura("2027-02", 31, 5)).toBe("2027-01");
+  });
+
+  test("faturaDoCiclo é o inverso de cicloDaFatura", () => {
+    expect(faturaDoCiclo("2026-06")).toBe("2026-07");
+    expect(faturaDoCiclo("2026-12", 25, 5)).toBe("2027-01");
+    expect(faturaDoCiclo("2026-12", 2, 9)).toBe("2026-12");
+    expect(faturaDoCiclo("2027-01", 2, 9)).toBe("2027-01");
+    expect(faturaDoCiclo("2026-10", 2, 9)).toBe("2026-11");
+    for (const ciclo of ["2026-10", "2026-12", "2027-01", "2027-06"]) {
+      const f = faturaDoCiclo(ciclo, 2, 9);
+      expect(f && cicloDaFatura(f, 2, 9)).toBe(ciclo);
+    }
+  });
+
+  test("o ciclo de nov/2026 dos cartões que vencem depois de fechar não tem fatura", () => {
+    expect(faturaDoCiclo("2026-11", 2, 9)).toBeNull();
+    // Noutros cartões a fatura de dezembro cobre-o, como sempre.
+    expect(faturaDoCiclo("2026-11", 25, 5)).toBe("2026-12");
+    expect(faturaDoCiclo("2026-11")).toBe("2026-12");
+  });
+});
+
+describe("fatura de um cartão que fecha dia 2 e vence dia 9", () => {
+  const devido = (mes: string, datas: string[]) =>
+    calcularFaturaAutomatica(
+      CARTAO,
+      mes,
+      { ...vazio, despesasCorrentes: datas.map((data) => dc({ data, valor: 100 })) },
+      2,
+      9,
+    );
+
+  test("a compra de 2/12 fica na fatura de dezembro; as de 3/12, 31/12 e 2/01 na de janeiro", () => {
+    const datas = ["2026-12-02", "2026-12-03", "2026-12-31", "2027-01-02"];
+    expect(devido("2026-12", datas)).toBe(100);
+    expect(devido("2027-01", datas)).toBe(300);
+  });
+
+  test("a compra de 3/01 vai para a fatura de fevereiro", () => {
+    expect(devido("2027-01", ["2027-01-03"])).toBe(0);
+    expect(devido("2027-02", ["2027-01-03"])).toBe(100);
+  });
+
+  test("antes do corte a regra de sempre: fatura de novembro cobre o ciclo de outubro", () => {
+    // Compra de 3/10 = ciclo de novembro por mesDoCiclo; a fatura de novembro cobre o ciclo
+    // de outubro (compras de 3/09 a 2/10).
+    expect(devido("2026-11", ["2026-10-02"])).toBe(100);
+    expect(devido("2026-11", ["2026-10-03"])).toBe(0);
+  });
+
+  test("uma compra de 3/10 a 2/11 (ciclo de nov/2026) não cai em fatura nenhuma", () => {
+    const datas = ["2026-10-03", "2026-11-02"];
+    for (const mes of ["2026-10", "2026-11", "2026-12", "2027-01"]) {
+      expect(devido(mes, datas)).toBe(0);
+    }
+  });
+
+  test("sem vencimento ou com vencimento antes do fecho, tudo como sempre", () => {
+    const dados = { ...vazio, despesasCorrentes: [dc({ data: "2026-12-03", valor: 100 })] };
+    // Ciclo de janeiro: só a fatura de fevereiro o cobre.
+    expect(calcularFaturaAutomatica(CARTAO, "2027-01", dados, 2)).toBe(0);
+    expect(calcularFaturaAutomatica(CARTAO, "2027-02", dados, 2)).toBe(100);
+    expect(calcularFaturaAutomatica(CARTAO, "2027-02", dados, 2, 1)).toBe(100);
+  });
+
+  test("as parcelas em débito automático do ciclo que sai continuam pagas, sem contar a dobrar", () => {
+    // Parcela do mês de nov/2026 (ciclo que nenhuma fatura cobra neste cartão).
+    const p: Parcela = {
+      id: "p1",
+      descricao: "Telemóvel",
+      total: 30000,
+      numParcelas: 3,
+      primeiroMes: "2026-11",
+      cartao: CARTAO,
+      autoDebit: true,
+      pagoPorMes: {},
+    };
+    const dados = { ...vazio, parcelas: [p] };
+    // Já conta como paga (é a promessa do débito automático)...
+    expect(estaEfetivamentePaga(p, "2026-11", "2026-12")).toBe(true);
+    // ...e não volta a entrar em fatura nenhuma por esse mês.
+    expect(calcularFaturaAutomatica(CARTAO, "2026-11", dados, 2, 9)).toBe(0);
+    // Dezembro e janeiro cobram só a parcela do seu próprio mês.
+    expect(calcularFaturaAutomatica(CARTAO, "2026-12", dados, 2, 9)).toBe(10000);
+    expect(calcularFaturaAutomatica(CARTAO, "2027-01", dados, 2, 9)).toBe(10000);
+    expect(calcularFaturaAutomatica(CARTAO, "2027-02", dados, 2, 9)).toBe(0);
+  });
+
+  test("calcularFatura lê fecho e vencimento da configuração", () => {
+    const dados = { ...vazio, despesasCorrentes: [dc({ data: "2026-12-01", valor: 100 })] };
+    const cfg = { diaFechamentoFatura: { [CARTAO]: 2 }, diaVencimentoFatura: { [CARTAO]: 9 } };
+    expect(calcularFatura(CARTAO, "2026-12", dados, cfg).devido).toBe(100);
+    expect(calcularFatura(CARTAO, "2026-12", dados, {}).devido).toBe(0);
   });
 });

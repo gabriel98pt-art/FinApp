@@ -29,12 +29,51 @@ import { diaDoMes, mesDe, somarMeses } from "../lancamentos/calculos";
 import { mesesDaParcela, valorDaParcela } from "./parcelas";
 import { toCents } from "../dinheiro/money";
 
-/** Ciclo coberto pela fatura de um mês: o mês civil ANTERIOR inteiro — o
- *  cartão fecha no fim do mês e cobra no seguinte (fatura de julho = gastos
- *  de junho; regra confirmada pelo dono no app de referência). Isolado aqui
- *  para um futuro ciclo configurável por cartão. */
-export function cicloDaFatura(mesFatura: YearMonth): YearMonth {
-  return somarMeses(mesFatura, -1);
+/** Primeira fatura (mês de vencimento) a usar o ciclo certo nos cartões que vencem DEPOIS de
+ *  fechar. Fixo no código e igual para todos, sem campo novo nem migração: o banco cobra a 9/12 as
+ *  compras de 3/11 a 2/12, mas a app mostrava as de 3/10 a 2/11, um mês atrasada. As faturas até
+ *  nov/2026 (já pagas: `faturasPagas`, `faturaManual`, `fatMes`, `pagoPorMes="fatura"` e espelhos
+ *  `parc`) ficam como estão. Consequência aceite: uma compra de out/nov 2026 (ciclo nov/2026)
+ *  nesses cartões já não cai em fatura nenhuma. */
+export const MES_CORTE_CICLO_CERTO: YearMonth = "2026-12";
+
+/** Este cartão (fecho e vencimento no mesmo mês, vencimento depois do fecho) cobra, a partir do
+ *  corte, o ciclo que fecha no próprio mês do vencimento? Sem fecho, ou vencimento antes ou igual
+ *  ao fecho, a fatura vence no mês seguinte ao fecho e o ciclo é o anterior. */
+function cicloNoMesDaFatura(mes: YearMonth, diaFechamento?: number, diaVencimento?: number) {
+  return (
+    !!diaFechamento &&
+    !!diaVencimento &&
+    diaVencimento > diaFechamento &&
+    mes >= MES_CORTE_CICLO_CERTO
+  );
+}
+
+/** Ciclo coberto pela fatura de um mês. Por regra, o mês civil ANTERIOR inteiro — o cartão fecha
+ *  no fim do mês e cobra no seguinte (fatura de julho = gastos de junho). Exceção a partir de
+ *  `MES_CORTE_CICLO_CERTO`: se o cartão tem fecho e vence DEPOIS dele no mesmo mês (fecha 2, vence
+ *  9), a fatura do mês cobra o ciclo que fecha nesse mesmo mês. */
+export function cicloDaFatura(
+  mesFatura: YearMonth,
+  diaFechamento?: number,
+  diaVencimento?: number,
+): YearMonth {
+  return cicloNoMesDaFatura(mesFatura, diaFechamento, diaVencimento)
+    ? mesFatura
+    : somarMeses(mesFatura, -1);
+}
+
+/** O inverso de `cicloDaFatura`: a fatura (mês de vencimento) que cobra um ciclo. `null` quando
+ *  nenhuma o cobra: o ciclo de nov/2026 dos cartões que vencem depois de fechar, que a mudança de
+ *  regra deixou de fora (ver `MES_CORTE_CICLO_CERTO`). */
+export function faturaDoCiclo(
+  ciclo: YearMonth,
+  diaFechamento?: number,
+  diaVencimento?: number,
+): YearMonth | null {
+  if (cicloNoMesDaFatura(ciclo, diaFechamento, diaVencimento)) return ciclo;
+  const seguinte = somarMeses(ciclo, 1);
+  return cicloNoMesDaFatura(seguinte, diaFechamento, diaVencimento) ? null : seguinte;
 }
 
 /** A que ciclo (mês civil) uma DATA pertence, dado o dia de fechamento do
@@ -202,8 +241,10 @@ export function calcularFaturaAutomatica(
    *  civil inteiro (comportamento de sempre). Fixas e parcelas ficam de fora:
    *  já são bucketed por YearMonth, independente da data exata. */
   diaFechamento?: number,
+  /** Dia de vencimento do cartão — com o fecho, decide o ciclo (ver `cicloDaFatura`). */
+  diaVencimento?: number,
 ): Cents {
-  const ciclo = cicloDaFatura(mesFatura);
+  const ciclo = cicloDaFatura(mesFatura, diaFechamento, diaVencimento);
   const fixas = dados.despesasFixas
     .filter((d) => d.contaCartao === cartao && fixaAtivaNoMes(d, ciclo))
     .reduce((s, d) => s + d.valor, 0);
@@ -300,6 +341,8 @@ export interface ConfigFatura {
   faturasPagas?: Record<string, Record<YearMonth, EntradaPagamentosLegada>>;
   /** Dia de fechamento por cartão — ver `mesDoCiclo`. */
   diaFechamentoFatura?: Record<string, number>;
+  /** Dia de vencimento por cartão — com o fecho, decide o ciclo (`cicloDaFatura`). */
+  diaVencimentoFatura?: Record<string, number>;
 }
 
 /** Visão completa da fatura de um cartão num mês — sempre derivada, nunca
@@ -315,6 +358,7 @@ export function calcularFatura(
     mesFatura,
     dados,
     cfg.diaFechamentoFatura?.[cartao],
+    cfg.diaVencimentoFatura?.[cartao],
   );
   const overrideManual = cfg.faturaManual?.[cartao]?.[mesFatura] ?? null;
   const devido = overrideManual ?? devidoAutomatico;

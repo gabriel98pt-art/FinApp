@@ -48,6 +48,10 @@ export interface ContextoPagamentoFatura {
   despesas?: DespesaCorrente[];
   /** Dia em que o pagamento foi feito (também a data das parcelas que ele arrasta). */
   data: IsoDate;
+  /** Fecho e vencimento do cartão: com eles se sabe que ciclo esta fatura cobra
+   *  (`cicloDaFatura`). Sem eles, o ciclo é o do mês anterior, como sempre. */
+  diaFechamento?: number;
+  diaVencimento?: number;
 }
 
 export interface PagamentoMontado {
@@ -77,7 +81,7 @@ export function montarPagamentoFatura(
   ctx: ContextoPagamentoFatura,
   novoId: () => string,
 ): PagamentoMontado {
-  const ciclo = cicloDaFatura(ctx.mes);
+  const ciclo = cicloDaFatura(ctx.mes, ctx.diaFechamento, ctx.diaVencimento);
   const atualizacoes: Record<string, unknown> = {};
 
   const dcId = novoId();

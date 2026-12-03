@@ -491,6 +491,14 @@ describe("reabrirFatura", () => {
     expect(updates[0].mudancas["despesasCorrentes/dc-parc"]).toBeNull();
   });
 
+  test("cartão que vence depois de fechar (dez/2026 em diante): desfaz a quitação do ciclo do próprio mês", async () => {
+    const quitada: Parcela = { ...parcelaAuto, pagoPorMes: { "2026-12": "fatura" } };
+
+    await s.reabrirFatura(UID, "Cartão Gold", "2026-12", [], [quitada], [], 2, 9);
+
+    expect(updates[0].mudancas["parcelas/p1/pagoPorMes/2026-12"]).toBeNull();
+  });
+
   test("não mexe em parcela marcada paga à mão (true), só na quitada pela fatura", async () => {
     const parcelaManual: Parcela = { ...parcelaAuto, pagoPorMes: { [CICLO]: true } };
 

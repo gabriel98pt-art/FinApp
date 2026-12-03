@@ -141,7 +141,13 @@ export async function confirmarImportacaoNativa(
     if (conta === null) return { estado: "invalido", erro: MSG_SEM_SINCRONIZAR };
     const agora = conta;
     const devidoAgora = (cartao: string, mes: string) =>
-      calcularFaturaAutomatica(cartao, mes, agora.dados, agora.cfg.diaFechamentoFatura?.[cartao]);
+      calcularFaturaAutomatica(
+        cartao,
+        mes,
+        agora.dados,
+        agora.cfg.diaFechamentoFatura?.[cartao],
+        agora.cfg.diaVencimentoFatura?.[cartao],
+      );
     const esperadas = vistasDasFaturas(linhas, faturasDaConta(agora));
     // Cada fatura dos pagamentos tem de ter sido vista, e igual.
     const cobertas = esperadas.every((e) =>
@@ -246,6 +252,7 @@ export function faturasDaConta(conta: NonNullable<ReturnType<typeof lerConta>>) 
   return {
     faturasPagas: conta.cfg.faturasPagas,
     diaFechamentoFatura: conta.cfg.diaFechamentoFatura,
+    diaVencimentoFatura: conta.cfg.diaVencimentoFatura,
     parcelas: conta.parcelas,
     dados: conta.dados,
   };

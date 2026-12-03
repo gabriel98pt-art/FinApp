@@ -72,8 +72,10 @@ function reverterQuitacaoDeParcelas(
   parcelas: Parcela[],
   despesas: DespesaCorrente[],
   atualizacoes: Record<string, unknown>,
+  diaFechamento?: number,
+  diaVencimento?: number,
 ) {
-  const ciclo = cicloDaFatura(mes);
+  const ciclo = cicloDaFatura(mes, diaFechamento, diaVencimento);
   const idsQuitadosPelaFatura = new Set(
     parcelas
       .filter((p) => p.cartao === cartao && p.pagoPorMes[ciclo] === "fatura")
@@ -108,6 +110,8 @@ export async function removerPagamentoFatura(
   devido: Cents,
   parcelas: Parcela[],
   despesas: DespesaCorrente[],
+  diaFechamento?: number,
+  diaVencimento?: number,
 ) {
   await exigirRede(uid);
   snapshotHistorico();
@@ -122,7 +126,16 @@ export async function removerPagamentoFatura(
   for (const d of despesas)
     if (d.fatPagId === pagamento.id) atualizacoes[`despesasCorrentes/${d.id}`] = null;
   const aindaQuitada = restantes.reduce((s, p) => s + p.valor, 0) >= devido;
-  if (!aindaQuitada) reverterQuitacaoDeParcelas(cartao, mes, parcelas, despesas, atualizacoes);
+  if (!aindaQuitada)
+    reverterQuitacaoDeParcelas(
+      cartao,
+      mes,
+      parcelas,
+      despesas,
+      atualizacoes,
+      diaFechamento,
+      diaVencimento,
+    );
   await update(ref(db, raiz(uid)), atualizacoes);
 }
 
@@ -135,6 +148,8 @@ export async function reabrirFatura(
   pagamentos: PagamentoFatura[],
   parcelas: Parcela[],
   despesas: DespesaCorrente[],
+  diaFechamento?: number,
+  diaVencimento?: number,
 ) {
   await exigirRede(uid);
   snapshotHistorico();
@@ -145,6 +160,14 @@ export async function reabrirFatura(
   const ids = new Set(pagamentos.map((p) => p.id));
   for (const d of despesas)
     if (d.fatPagId && ids.has(d.fatPagId)) atualizacoes[`despesasCorrentes/${d.id}`] = null;
-  reverterQuitacaoDeParcelas(cartao, mes, parcelas, despesas, atualizacoes);
+  reverterQuitacaoDeParcelas(
+    cartao,
+    mes,
+    parcelas,
+    despesas,
+    atualizacoes,
+    diaFechamento,
+    diaVencimento,
+  );
   await update(ref(db, raiz(uid)), atualizacoes);
 }

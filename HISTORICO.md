@@ -9,6 +9,17 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 03/12/2026 (fatura dos cartões que vencem depois de fechar)
+
+- Num cartão que vence depois de fechar no mesmo mês (por exemplo, fecha dia 2 e vence dia 9), a fatura passa a mostrar as compras certas a partir de dezembro de 2026: a de dezembro mostra as compras de 3/11 a 2/12 (o que o banco cobra a 9/12). Até agora a app mostrava um mês atrasado (as de 3/10 a 2/11). Vale na app nativa e na web, porque a conta é a mesma.
+- Os cartões que vencem antes de fechar, ou sem dia de fecho, ficam como estavam.
+- Nada se grava nem se muda nas faturas até novembro de 2026: as já pagas ficam como estão, com os mesmos valores. A mudança é só no cálculo, a partir de dezembro (corte fixo no código).
+- Risco: nesses cartões, uma compra feita de 3/10 a 2/11 de 2026 (o ciclo de novembro) já não aparece em fatura nenhuma. Se houver um cartão assim com compras nesse período, confere se a fatura de novembro, já paga, as incluiu.
+- As parcelas em débito automático desse ciclo continuam contadas como pagas e não contam duas vezes.
+- Ao pagar, reabrir ou apagar um pagamento, e na importação de extratos, a fatura passa a usar o mesmo ciclo.
+
+---
+
 ## 03/12/2026 (folhas da app nativa deixam de descer e subir)
 
 - Ao tocar numa ação de um menu em folha, a folha já não fecha para abrir outra a seguir (via-se tudo descer e subir). Em Contas e cartões, «Renomear» e «Registar método» aparecem dentro da mesma folha do menu, com uma seta para voltar ao menu. Em Cartões, «Pagar», «Ajustar valor» e «Ajustar saldo» aparecem dentro da folha da conta, com a seta «Voltar à conta». Ao gravar, a folha fecha de uma vez. «Apagar» e «Reabrir» continuam como estavam (o alerta do sistema abre depois de a folha sair).
