@@ -24,7 +24,7 @@ The interface is in Portuguese. Button names below are given exactly as they app
 DELETING THE ACCOUNT (guideline 5.1.1(v))
 
 1. Tap the profile photo or initials in the top-left corner of the screen. The "Definições" (Settings) screen opens.
-2. Tap the account card at the top of "Definições" (Settings). The "Minha conta" (My account) screen opens. At the bottom, in a card of its own, tap "Apagar conta" (Delete account).
+2. Tap the account card at the top of "Definições" (Settings). The "Minha conta" (My account) screen opens. At the bottom, tap the underlined link "apague a conta" (delete the account), in the sentence "Para apagar os seus dados para sempre, apague a conta." (To delete your data permanently, delete the account).
 3. Accounts created with email: enter the password, tap "Apagar conta" (Delete account) and confirm with "Apagar conta" again in the alert. Accounts created with Apple (or Google): tap "Confirmar com a Apple" (Confirm with Apple) or "Confirmar com o Google" (Confirm with Google), follow the prompts (a new sign-in with that provider and the confirmation alert). For Apple accounts the app also revokes the Sign in with Apple token.
 
 This deletes the account and all its data.

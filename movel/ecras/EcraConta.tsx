@@ -2,7 +2,8 @@
 // o ecrã da conta, aberto do cartão da conta nas Definições (antes era uma folha). De cima a baixo:
 // a foto (toca-se no avatar ou no «Alterar foto»; sem foto abre logo a galeria, com foto um menu
 // com «Escolher outra foto» e «Apagar foto»), o cartão com Nome, E-mail, Método de entrada e
-// Senha, «Sair» e, sozinho no fim, «Apagar conta» (vermelho só aqui). O e-mail abre a folha
+// Senha e, no fim, centrados: «Sair» (pílula pequena, o primário do ecrã) e a frase «Para apagar os seus
+// dados para sempre, apague a conta.» com a ligação sublinhada. O e-mail abre a folha
 // «E-mail» (lote A3) só para quem tem senha; com Apple ou Google é só de leitura. As folhas (Nome,
 // E-mail, Senha, Apagar conta, menu da foto) abrem daqui,
 // num só nível por cima do ecrã; «Sair» é só o alerta de confirmação. Quem entrou pela Apple ou
@@ -21,13 +22,14 @@ import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import LinhaDefinicao from "../componentes/LinhaDefinicao";
 import MenuAcoesItem from "../componentes/MenuAcoesItem";
 import Pagina from "../componentes/Pagina";
+import Texto from "../componentes/Texto";
 import Toque from "../componentes/Toque";
 import { usePedidoUnico } from "../componentes/usePedidoUnico";
 import { confirmacaoDaConta, metodosDeEntrada, sairDoGoogle } from "../conta/entrarSocial";
 import { adaptarAoIdioma } from "../idioma/idioma";
 import { apagarFotoComAviso, escolherEGuardarFoto } from "../registo/acoesConta";
 import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
-import { espaco } from "../tema";
+import { alvo, espaco, letra, useTema } from "../tema";
 import FolhaApagarConta from "./conta/FolhaApagarConta";
 import FolhaEmail from "./conta/FolhaEmail";
 import FolhaNome from "./conta/FolhaNome";
@@ -56,6 +58,7 @@ const NOTAS_SOCIAL: Record<string, string> = {
 };
 
 export default function EcraConta({ recuo = 0 }: { recuo?: number }) {
+  const tema = useTema();
   const { pendentes } = useCaixaDeSaida();
   const email = useAuthStore((s) => s.sessao?.email);
   const nome = useCfgStore((s) => s.cfg.nome);
@@ -144,18 +147,33 @@ export default function EcraConta({ recuo = 0 }: { recuo?: number }) {
           ) : null}
         </SecaoDefinicoes>
 
-        <SecaoDefinicoes>
-          {/* Só abre um alerta: sem seta de navegação. */}
-          <LinhaDefinicao titulo="Sair" semSeta aoTocar={() => void aoSair()} />
-        </SecaoDefinicoes>
-
-        <SecaoDefinicoes>
-          <LinhaDefinicao
-            titulo="Apagar conta"
-            tom="perigo"
-            aoTocar={() => setApagarAberta(true)}
-          />
-        </SecaoDefinicoes>
+        {/* Os dois no fim, centrados: «Sair» é o único primário do ecrã (pílula pequena, contraste de forma) e
+            «Apagar conta» só uma frase discreta com a ligação sublinhada (vermelho fica para a folha). */}
+        <View style={{ alignItems: "center", gap: espaco.bloco }}>
+          <Botao
+            variante="primario"
+            tamanho="pequeno"
+            // O Botao fixa `flex-start`: sem isto a pílula ficava à esquerda.
+            style={{ alignSelf: "center" }}
+            accessibilityLabel="Sair"
+            aoTocar={() => void aoSair()}
+          >
+            Sair
+          </Botao>
+          <Toque
+            resposta="encolher"
+            accessibilityRole="button"
+            accessibilityLabel="Apagar conta"
+            onPress={() => setApagarAberta(true)}
+            testID="ligacao-apagar-conta"
+            style={{ minHeight: alvo, justifyContent: "center", paddingHorizontal: espaco.margem }}
+          >
+            <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo, textAlign: "center" }}>
+              Para apagar os seus dados para sempre,{" "}
+              <Texto style={{ textDecorationLine: "underline" }}>apague a conta</Texto>.
+            </Texto>
+          </Toque>
+        </View>
       </View>
 
       <FolhaNome aberta={nomeAberto} aoFechar={() => setNomeAberto(false)} />

@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 03/12/2026 (Minha conta na app nativa: «Sair» e «Apagar conta» mais discretos)
+
+- No fim do ecrã «Minha conta», «Sair» passou a um botão pequeno em forma de pílula, de cor cheia e ao centro, e «Apagar conta» a uma frase discreta: «Para apagar os seus dados para sempre, apague a conta.», com «apague a conta» sublinhado. Deixaram de ser duas linhas largas, e o vermelho saiu do ecrã (fica só na folha de apagar).
+- Tudo funciona como antes: «Sair» pergunta primeiro, e a frase abre a mesma folha de apagar a conta. A zona de toque da frase tem pelo menos 44 pontos.
+
+---
+
 ## 02/12/2026 (arranque animado na app nativa)
 
 - Ao abrir a app de novo, o anel de três cores do ícone dá uma volta e, dentro dele, o papel começa em branco e as três linhas escrevem-se sozinhas, uma a uma. Depois desvanece para a app.

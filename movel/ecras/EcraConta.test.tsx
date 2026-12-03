@@ -1,7 +1,7 @@
 // O ecrã «Minha conta» (lote A2): o que mostra para quem entrou com senha, só pela Apple, só pelo
-// Google e sem nome, e o «Sair». O que grava (foto, nome, senha, apagar) está em
+// Google e sem nome, e o «Sair» e a ligação «Apagar conta». O que grava (foto, nome, senha, apagar) está em
 // `EcraContaEscrita.test.tsx`.
-import { StyleSheet, type TextStyle } from "react-native";
+import { StyleSheet, type TextStyle, type ViewStyle } from "react-native";
 import { act, fireEvent, render, screen, waitFor, renderHook } from "@testing-library/react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { auth } from "@partilhado/services/firebase";
@@ -92,16 +92,36 @@ describe("EcraConta: quem entrou com e-mail e senha", () => {
     expect(screen.getByLabelText("Folha Nome")).toBeTruthy();
   });
 
-  it("«Sair», «Apagar conta» no fim e em vermelho, cada um no seu cartão", async () => {
-    const { vermelho } = (await renderHook(() => useTema())).result.current;
+  it("«Sair» (pílula neutra) e «Apagar conta» (ligação discreta) no fim, nenhum em vermelho", async () => {
+    const { vermelho, textoSuave } = (await renderHook(() => useTema())).result.current;
     await render(<EcraConta />);
     const botoes = screen.getAllByRole("button");
     expect(botoes.at(-1)).toBe(botao("Apagar conta"));
     expect(botoes.at(-2)).toBe(botao("Sair"));
-    const cor = (t: string) =>
-      (StyleSheet.flatten(screen.getByText(t).props.style) as TextStyle).color;
-    expect(cor("Apagar conta")).toBe(vermelho);
-    expect(cor("Sair")).not.toBe(vermelho);
+    const estilo = (t: string | RegExp) =>
+      StyleSheet.flatten(screen.getByText(t).props.style) as TextStyle;
+    expect(estilo("Sair").color).not.toBe(vermelho);
+    expect(estilo(/^Para apagar os seus dados/).color).toBe(textoSuave);
+    expect(estilo("apague a conta").textDecorationLine).toBe("underline");
+  });
+
+  it("«Sair» é o botão primário pequeno e fica centrado (não à esquerda)", async () => {
+    const { botao: fundoBotao } = (await renderHook(() => useTema())).result.current;
+    await render(<EcraConta />);
+    const estilo = StyleSheet.flatten(botao("Sair").props.style) as ViewStyle;
+    expect(estilo.alignSelf).toBe("center");
+    expect(estilo.backgroundColor).toBe(fundoBotao);
+    expect(estilo.minHeight).toBe(34);
+  });
+
+  it("tocar em «Apagar conta» abre a folha, e o alvo de toque tem 44 pontos", async () => {
+    await render(<EcraConta />);
+    const alvoToque = StyleSheet.flatten(botao("Apagar conta").props.style) as {
+      minHeight: number;
+    };
+    expect(alvoToque.minHeight).toBeGreaterThanOrEqual(44);
+    await fireEvent.press(botao("Apagar conta"));
+    expect(screen.getByLabelText("Folha Apagar a conta")).toBeTruthy();
   });
 });
 
@@ -174,9 +194,9 @@ describe("EcraConta: texto da pessoa e nomes acessíveis", () => {
     expect(botao("Senha").props.accessibilityLabel).toBe("Senha");
   });
 
-  it("só «Sair» não leva seta: nome, e-mail, senha e apagar conta têm", async () => {
+  it("só nome, e-mail e senha levam seta: «Sair» e «Apagar conta» já não são linhas", async () => {
     await render(<EcraConta />);
-    expect(setas()).toBe(4);
+    expect(setas()).toBe(3);
   });
 });
 
