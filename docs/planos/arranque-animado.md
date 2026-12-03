@@ -16,19 +16,19 @@ Especificação de design para o `finapp-dev` implementar. Só a app nativa (`mo
 
 Tempos em ms, contados desde que a camada aparece. Tamanho e posição: quadrado de 200 pt no centro exato do ecrã inteiro (não da área segura), igual ao `imageWidth: 200` do splash.
 
-| Quando | O que acontece | Curva |
-| --- | --- | --- |
-| antes de 0 | Imagem parada do iOS: anel parado, papel em branco, fundo `#0a1622`. | |
-| 0 | A camada aparece igual à imagem parada. O anel começa a girar. | |
-| 0 a 1200 | O anel dá **uma volta completa** (360°) no sentido dos ponteiros do relógio: arranca devagar, acelera, abranda e pousa na posição do ícone. O papel **não** gira. | entra e sai suave (cúbica, `Easing.inOut(Easing.cubic)`) |
-| 200 a 500 | Linha 1 (escura, a de cima) escreve-se da esquerda para a direita. | linear (velocidade de caneta) |
-| 560 a 860 | Linha 2 (escura) igual. | linear |
-| 920 a 1140 | Linha 3 (rosa, mais curta) igual; dura menos porque é mais curta, à mesma velocidade. | linear |
-| 1200 a 1400 | Pausa: tudo parado, o desenho é exatamente o ícone. | |
-| 1400 | **Duração mínima.** Se a conta já está pronta, sai. | |
-| depois | Se a conta ainda não está pronta: o anel repete voltas de 1200 + 200 de pausa. As linhas ficam escritas (não se reescrevem). | a mesma |
-| 4200 | **Duração máxima** (3 voltas). Sai mesmo sem conta pronta; por baixo fica o esqueleto de hoje. | |
-| saída | A camada inteira desvanece em 200 (`duracao.saida`), sem mexer no tamanho. Pode sair a meio de uma volta: o desvanecer cobre. | linear |
+| Quando      | O que acontece                                                                                                                                                    | Curva                                                    |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| antes de 0  | Imagem parada do iOS: anel parado, papel em branco, fundo `#0a1622`.                                                                                              |                                                          |
+| 0           | A camada aparece igual à imagem parada. O anel começa a girar.                                                                                                    |                                                          |
+| 0 a 1200    | O anel dá **uma volta completa** (360°) no sentido dos ponteiros do relógio: arranca devagar, acelera, abranda e pousa na posição do ícone. O papel **não** gira. | entra e sai suave (cúbica, `Easing.inOut(Easing.cubic)`) |
+| 200 a 500   | Linha 1 (escura, a de cima) escreve-se da esquerda para a direita.                                                                                                | linear (velocidade de caneta)                            |
+| 560 a 860   | Linha 2 (escura) igual.                                                                                                                                           | linear                                                   |
+| 920 a 1140  | Linha 3 (rosa, mais curta) igual; dura menos porque é mais curta, à mesma velocidade.                                                                             | linear                                                   |
+| 1200 a 1400 | Pausa: tudo parado, o desenho é exatamente o ícone.                                                                                                               |                                                          |
+| 1400        | **Duração mínima.** Se a conta já está pronta, sai.                                                                                                               |                                                          |
+| depois      | Se a conta ainda não está pronta: o anel repete voltas de 1200 + 200 de pausa. As linhas ficam escritas (não se reescrevem).                                      | a mesma                                                  |
+| 4200        | **Duração máxima** (3 voltas). Sai mesmo sem conta pronta; por baixo fica o esqueleto de hoje.                                                                    |                                                          |
+| saída       | A camada inteira desvanece em 200 (`duracao.saida`), sem mexer no tamanho. Pode sair a meio de uma volta: o desvanecer cobre.                                     | linear                                                   |
 
 Regras do movimento:
 
@@ -66,15 +66,15 @@ Geometria, nas coordenadas do `icon.png` (1024 × 1024). O `Svg` usa `viewBox="2
 
 Ficheiros:
 
-| Ficheiro | Mudança |
-| --- | --- |
-| `movel/componentes/ArranqueAnimado.tsx` (novo) + teste ao lado | A camada, o desenho e os tempos. |
-| `movel/tema.ts` | Tempos novos em `duracao` (`arranqueVolta` 1200, `arranquePausa` 200, `arranqueLinha` 300, `arranqueMinimo` 1400, `arranqueMaximo` 4200) e as 6 cores do arranque num objeto `CORES_ARRANQUE`. |
-| `movel/app/_layout.tsx` | Monta a camada. |
-| `movel/app.config.ts` + teste | T4: `FUNDO_ARRANQUE` passa a um só valor; splash com a imagem nova nos dois modos. |
-| `movel/assets/splash-icon.png` | Refeito: o mesmo anel, papel **sem linhas**, fundo transparente, 600 × 600 (hoje tem 600 × 599). |
-| `movel/jest.reanimated-mock.js` | Só se faltar algum `with…` que o componente use. |
-| `docs/movel.md`, `docs/estilos-e-design-system.md`, `HISTORICO.md` | Registo da mudança. |
+| Ficheiro                                                           | Mudança                                                                                                                                                                                        |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `movel/componentes/ArranqueAnimado.tsx` (novo) + teste ao lado     | A camada, o desenho e os tempos.                                                                                                                                                               |
+| `movel/tema.ts`                                                    | Tempos novos em `duracao` (`arranqueVolta` 1200, `arranquePausa` 200, `arranqueLinha` 300, `arranqueMinimo` 1400, `arranqueMaximo` 4200) e as 6 cores do arranque num objeto `CORES_ARRANQUE`. |
+| `movel/app/_layout.tsx`                                            | Monta a camada.                                                                                                                                                                                |
+| `movel/app.config.ts` + teste                                      | T4: `FUNDO_ARRANQUE` passa a um só valor; splash com a imagem nova nos dois modos.                                                                                                             |
+| `movel/assets/splash-icon.png`                                     | Refeito: o mesmo anel, papel **sem linhas**, fundo transparente, 600 × 600 (hoje tem 600 × 599).                                                                                               |
+| `movel/jest.reanimated-mock.js`                                    | Só se faltar algum `with…` que o componente use.                                                                                                                                               |
+| `docs/movel.md`, `docs/estilos-e-design-system.md`, `HISTORICO.md` | Registo da mudança.                                                                                                                                                                            |
 
 Ativos: o PNG não chega para animar (é uma imagem só, não dá para rodar o anel sem rodar o papel). O anel, o papel e as linhas são redesenhados em vetor **no código**, com as medidas acima; não é preciso ficheiro SVG. O único ativo de imagem novo é o `splash-icon.png` de papel em branco, exportado do mesmo desenho para coincidir ao ponto. Trocar o splash obriga a compilar o nativo de novo e a instalar por cabo (não vai por atualização pela internet). O ícone da app (`icon.png`, `icon-dev.png`) não muda.
 
@@ -82,15 +82,15 @@ Ativos: o PNG não chega para animar (é uma imagem só, não dá para rodar o a
 
 Fixas, tiradas do `icon.png`, iguais em todos os temas. Ficam em `CORES_ARRANQUE` no `tema.ts` (não soltas no componente).
 
-| Peça | Cor | Contraste |
-| --- | --- | --- |
-| Fundo | `#0a1622` (igual a `FUNDO_ARRANQUE` e ao fundo do tema Anel laranja) | |
-| Arco laranja | `#fa933c` | 8,1:1 contra o fundo |
-| Arco verde | `#4bde80` | 10,5:1 |
-| Arco azul | `#60a6fc` | 7,3:1 |
-| Papel | `#f5f7fa` | 17:1 contra o fundo |
-| Linhas 1 e 2 | `#0a1622` | 17:1 contra o papel |
-| Linha 3 | `#fc7188` | 2,5:1 contra o papel |
+| Peça         | Cor                                                                  | Contraste            |
+| ------------ | -------------------------------------------------------------------- | -------------------- |
+| Fundo        | `#0a1622` (igual a `FUNDO_ARRANQUE` e ao fundo do tema Anel laranja) |                      |
+| Arco laranja | `#fa933c`                                                            | 8,1:1 contra o fundo |
+| Arco verde   | `#4bde80`                                                            | 10,5:1               |
+| Arco azul    | `#60a6fc`                                                            | 7,3:1                |
+| Papel        | `#f5f7fa`                                                            | 17:1 contra o fundo  |
+| Linhas 1 e 2 | `#0a1622`                                                            | 17:1 contra o papel  |
+| Linha 3      | `#fc7188`                                                            | 2,5:1 contra o papel |
 
 Mínimo pedido: 3:1 para formas gráficas. Tudo cumpre menos a linha rosa (2,5:1). Fica assim de propósito: é a cor do ícone, é decoração e não informação, e mudá-la fazia a animação diferir do ícone. Se o Gabriel preferir cumprir à risca, a alternativa é `#f43f5e` (3,5:1), mudando também o ícone.
 
