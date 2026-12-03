@@ -150,6 +150,8 @@ export function criarConfig(
     android: { package: id },
     locales: { "pt-PT": lingua(PERMISSAO_FOTOS.ptPT), "pt-BR": lingua(PERMISSAO_FOTOS.ptBR) },
     plugins: [
+      // `expo-notifications` fica SEM plugin de propósito: só há avisos locais (F5) e o plugin
+      // acrescentava `aps-environment` (push), que pode estragar a assinatura dos perfis.
       "expo-router",
       "expo-status-bar",
       "expo-asset",

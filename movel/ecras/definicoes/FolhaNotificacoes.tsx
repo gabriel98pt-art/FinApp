@@ -1,11 +1,19 @@
 // A folha «Notificações» (P9b), porte de `pages/definicoes/FolhaNotificacoes.tsx`: quais tipos
-// aparecem no sino do cabeçalho. Só filtra o que o sino já mostra (`SinoNotificacoes`); não há
-// notificações push, por isso não se pede nenhuma permissão ao sistema. Ausente em `cfg` quer dizer
-// os quatro ligados.
-import { View } from "react-native";
+// aparecem no sino do cabeçalho. Só filtra o que o sino já mostra (`SinoNotificacoes`). Ausente em
+// `cfg` quer dizer os quatro ligados.
+//
+// Avisos no telemóvel (F5): não há push, só avisos locais dos lançamentos agendados, e a licença do
+// sistema pede-se uma vez, no 1.º «Agendar» (nunca aqui). Esta folha não tem interruptor para isso;
+// só quando a licença foi recusada mostra «Avisos no iPhone desligados» com o atalho para os
+// Ajustes, onde se volta a ligar.
+import { useEffect, useState } from "react";
+import { AppState, Linking, View } from "react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { tiposAtivos } from "@partilhado/utils/dados/montarDefinicoes";
 import type { TipoNotificacao } from "@partilhado/utils/dados/notificacoes";
+import { mostrarToast } from "@partilhado/stores/toastStore";
+import { lerLicenca, type Licenca } from "../../agendadas/avisos";
+import Botao from "../../componentes/Botao";
 import BottomSheet from "../../componentes/BottomSheet";
 import { useLetraGrande } from "../../componentes/useLetraGrande";
 import LinhaInterruptor from "../../componentes/LinhaInterruptor";
@@ -50,6 +58,25 @@ export default function FolhaNotificacoes({
 }) {
   const tema = useTema();
   const letraGrande = useLetraGrande();
+  const [licenca, setLicenca] = useState<Licenca>("por-decidir");
+  // Lê a licença ao abrir e ao voltar dos Ajustes. Se a leitura falhar, não se mostra nada.
+  useEffect(() => {
+    if (!aberta) return;
+    let ativo = true;
+    const ler = () =>
+      lerLicenca().then(
+        (l) => ativo && setLicenca(l),
+        () => ativo && setLicenca("por-decidir"),
+      );
+    void ler();
+    const ouvinte = AppState.addEventListener("change", (estado) => {
+      if (estado === "active") void ler();
+    });
+    return () => {
+      ativo = false;
+      ouvinte.remove();
+    };
+  }, [aberta]);
   return (
     <BottomSheet
       tituloFixo
@@ -65,6 +92,23 @@ export default function FolhaNotificacoes({
         {ITENS.map(({ tipo, titulo }) => (
           <LinhaNotificacao key={tipo} tipo={tipo} titulo={titulo} />
         ))}
+        {licenca === "recusada" ? (
+          <View style={{ gap: espaco.medio }}>
+            <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+              Avisos no iPhone desligados
+            </Texto>
+            <Botao
+              variante="neutro"
+              aoTocar={() =>
+                void Linking.openSettings().catch(() =>
+                  mostrarToast("Não foi possível abrir os Ajustes."),
+                )
+              }
+            >
+              Abrir Ajustes
+            </Botao>
+          </View>
+        ) : null}
       </View>
     </BottomSheet>
   );

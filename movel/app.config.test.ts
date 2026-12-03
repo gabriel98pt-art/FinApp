@@ -42,6 +42,19 @@ describe("app.config", () => {
     expect(lerVariante("production")).toBe("production");
   });
 
+  it("as notificações dos agendados são só locais: o plugin do expo-notifications não entra", () => {
+    // O plugin acrescentava `aps-environment` (push) e podia estragar a assinatura dos perfis; os
+    // avisos locais funcionam com a ligação automática do Expo.
+    for (const variante of ["development", "production"] as const) {
+      for (const equipa of [undefined, "EQUIPA123"]) {
+        const plugins = (criarConfig(variante, equipa).plugins ?? []).map((p) =>
+          Array.isArray(p) ? p[0] : p,
+        );
+        expect(plugins).not.toContain("expo-notifications");
+      }
+    }
+  });
+
   it("a equipa Apple só entra quando existe", () => {
     expect(criarConfig("development", undefined).ios).not.toHaveProperty("appleTeamId");
     expect(criarConfig("development", "EQUIPA123").ios?.appleTeamId).toBe("EQUIPA123");

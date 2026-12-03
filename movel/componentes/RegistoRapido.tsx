@@ -9,6 +9,7 @@ import { mostrarToast } from "@partilhado/stores/toastStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import type { Cents, Id, IsoDate } from "@partilhado/types";
 import { rotuloContaComTipo } from "../registo/rotuloConta";
+import type { PedidoAgendada } from "../agendadas/pedidoAgendada";
 import {
   ATALHOS_PARCELAS,
   debitoDiretoSugerido,
@@ -26,6 +27,11 @@ import {
   type Dimensao,
   type ModoCusto,
 } from "@partilhado/utils/tvde-e-veiculo/montarVeiculo";
+import {
+  agendarLancamento,
+  confirmarComEdicao,
+  editarAgendada,
+} from "../registo/registarAgendadas";
 import {
   atualizarLancamento,
   MSG_SEM_SESSAO,
@@ -130,12 +136,18 @@ const DIMENSOES = [
  *  inicial (fechar sem mexer não pergunta nada) e só se grava ao tocar em Registar.
  *  Seta de voltar ao menu do «+» (`aoVoltar`): só a criar, vinda do menu, e some enquanto grava e no
  *  ecrã «Guardado no telemóvel» (já não há nada a descartar).
+ *  Agendar (F5): num registo novo simples com data depois de hoje aparece o interruptor «Agendar e
+ *  lembrar no dia» (desligado: o registo é o de sempre). Ligado, o botão diz «Agendar» e grava em
+ *  `agendadas` (`agendarLancamento`), que o sino mostra. Com `agendada` a folha abre um agendado
+ *  do sino: «editar» guarda por cima dele; «confirmar» (Editar e confirmar) cria o lançamento e
+ *  apaga o agendado num só pacote. Nestes dois modos não há reembolso nem parcelas.
  *  O formulário recomeça de novo cada vez que a folha abre. */
 export default function RegistoRapido({
   aberta,
   tipo,
   editandoId = null,
   preenchimento,
+  agendada,
   aoFechar,
   aoVoltar,
   aoFicarFechada,
@@ -147,6 +159,8 @@ export default function RegistoRapido({
   /** Valor e descrição que o link do registo (P4g) sugere. Só pré-preenche um registo NOVO: a
    *  pessoa confirma e toca em Registar; nada se grava sozinho. */
   preenchimento?: { valor?: Cents; descricao?: string };
+  /** Um agendado vindo do sino (ver acima). Só conta ao abrir. */
+  agendada?: PedidoAgendada | null;
   aoFechar: () => void;
   /** Dado só quando a folha veio do menu do «+»: mostra a seta que volta a esse menu (nunca na
    *  edição, no pedido de um ecrã ou no link do registo). Com alterações pergunta antes. */
@@ -177,6 +191,12 @@ export default function RegistoRapido({
   // o id) e o título não pode saltar durante a animação de saída.
   const [tipoAtual, setTipoAtual] = useState<TipoFolha>(tipo);
   const [editandoAtual, setEditandoAtual] = useState<Id | null>(editandoId);
+  // Fixado ao abrir, como o título: o agendado que a folha edita ou confirma.
+  const [agendadaAtual, setAgendadaAtual] = useState<PedidoAgendada | null>(null);
+  // O interruptor «Agendar e lembrar no dia» (só aparece com data futura num registo novo simples).
+  const [agendar, setAgendar] = useState(false);
+  // O porquê de se ter aberto a confirmar (ex.: o cartão já não existe); some ao tocar no botão.
+  const [avisoInicial, setAvisoInicial] = useState<string | null>(null);
   // Fixado ao abrir, como o título: a seta não some a meio da animação de saída.
   const [comVoltar, setComVoltar] = useState(false);
   const [descricao, setDescricao] = useState("");
@@ -253,34 +273,47 @@ export default function RegistoRapido({
     setAbertaAntes(aberta);
     if (aberta) {
       setGeracao((g) => g + 1);
-      setTipoAtual(tipo);
+      setTipoAtual(agendada ? agendada.agendada.tipo : tipo);
       setEditandoAtual(editandoId);
-      setComVoltar(aoVoltar !== undefined && editandoId === null);
+      setAgendadaAtual(agendada ?? null);
+      setAgendar(false);
+      setAvisoInicial(agendada?.aviso ?? null);
+      setComVoltar(aoVoltar !== undefined && editandoId === null && !agendada);
       const doRegisto =
         editandoId === null
           ? undefined
           : (tipo === "receita" ? receitas : despesas).find((i) => i.id === editandoId);
       // Um reembolso está guardado negativo; o campo mostra-o positivo, como o pediu ao criá-lo.
       const eraReembolso = doRegisto?.origem === "reemb";
-      const campos = doRegisto
+      const campos = agendada
         ? {
-            descricao: doRegisto.descricao,
-            valor: (eraReembolso ? Math.abs(doRegisto.valor) : doRegisto.valor) as Cents | null,
-            data: doRegisto.data,
-            etiqueta: "fonte" in doRegisto ? doRegisto.fonte : doRegisto.categoria,
-            conta: ("fonte" in doRegisto ? doRegisto.conta : doRegisto.contaCartao) ?? "",
-            reembolso: eraReembolso,
-            reembolsoDe: ("reembolsoDeId" in doRegisto && doRegisto.reembolsoDeId) || "",
-          }
-        : {
-            descricao: preenchimento?.descricao ?? "",
-            valor: preenchimento?.valor ?? null,
-            data: hojeIso(),
-            etiqueta: "",
-            conta: "",
+            descricao: agendada.agendada.descricao,
+            valor: agendada.agendada.valor as Cents | null,
+            data: agendada.agendada.data,
+            etiqueta: agendada.agendada.etiqueta,
+            conta: agendada.agendada.conta,
             reembolso: false,
             reembolsoDe: "",
-          };
+          }
+        : doRegisto
+          ? {
+              descricao: doRegisto.descricao,
+              valor: (eraReembolso ? Math.abs(doRegisto.valor) : doRegisto.valor) as Cents | null,
+              data: doRegisto.data,
+              etiqueta: "fonte" in doRegisto ? doRegisto.fonte : doRegisto.categoria,
+              conta: ("fonte" in doRegisto ? doRegisto.conta : doRegisto.contaCartao) ?? "",
+              reembolso: eraReembolso,
+              reembolsoDe: ("reembolsoDeId" in doRegisto && doRegisto.reembolsoDeId) || "",
+            }
+          : {
+              descricao: preenchimento?.descricao ?? "",
+              valor: preenchimento?.valor ?? null,
+              data: hojeIso(),
+              etiqueta: "",
+              conta: "",
+              reembolso: false,
+              reembolsoDe: "",
+            };
       setInicial(campos);
       setDescricao(campos.descricao);
       setValor(campos.valor);
@@ -307,7 +340,7 @@ export default function RegistoRapido({
   const emEdicao = editandoAtual !== null;
   // Numa receita nova, a pílula Reembolso faz da folha o reembolso de sempre (uma despesa negativa):
   // as categorias, a gravação e a despesa de origem passam a ser as do lado da despesa.
-  const reembolsoNaReceita = lado === "receita" && !emEdicao;
+  const reembolsoNaReceita = lado === "receita" && !emEdicao && !agendadaAtual;
   const reembolsoAtivo = reembolso && (lado === "despesa" || reembolsoNaReceita);
   const ladoEfetivo = reembolsoAtivo ? "despesa" : lado;
   const ehReceita = ladoEfetivo === "receita";
@@ -364,12 +397,23 @@ export default function RegistoRapido({
     precoKwh,
     precoLitro,
     frota,
+    agendar,
   ]);
   const [assinaturaDoErro, setAssinaturaDoErro] = useState("");
   if (erro !== null && assinatura !== assinaturaDoErro) setErro(null);
   // Um reembolso não se parcela (dinheiro que volta), e uma edição não cria parcelas.
-  const podeParcelar = !emEdicao && lado === "despesa" && !reembolso;
+  const podeParcelar = !emEdicao && !agendadaAtual && lado === "despesa" && !reembolso;
   const parceladaAtiva = podeParcelar && parcelada;
+  // Agendar: só num registo novo simples (nem edição, nem veículo, nem parcelado, nem reembolso) e
+  // com a data depois de hoje.
+  const agendarVisivel =
+    !emEdicao &&
+    !agendadaAtual &&
+    !ehVeiculo &&
+    !parceladaAtiva &&
+    !reembolsoAtivo &&
+    data > hojeIso();
+  const agendarAtivo = agendarVisivel && agendar;
   const debitoDireto = debitoEscolhido ?? debitoDiretoSugerido(conta, cfg.tipoCartao);
   // As despesas que podem ter gerado este reembolso. Na edição o próprio registo fica de fora (a
   // web deixa-o aparecer como candidato a reembolsar-se a si mesmo).
@@ -447,6 +491,7 @@ export default function RegistoRapido({
     const minha = geracaoAtual.current;
     setSalvando(true);
     setErro(null);
+    setAvisoInicial(null);
     const avisar = (mensagem: string) => {
       if (geracaoAtual.current === minha && mensagem === MSG_PENDENTE) {
         setGuardadoNoTelemovel(true);
@@ -490,6 +535,11 @@ export default function RegistoRapido({
             { descricao, valor, data, conta, contasCartoes: cfg.contasCartoes },
             avisar,
           );
+    } else if (agendadaAtual) {
+      resultado =
+        agendadaAtual.modo === "editar"
+          ? await editarAgendada(uid, agendadaAtual.agendada, entrada, avisar)
+          : await confirmarComEdicao(uid, agendadaAtual.agendada.id, entrada, avisar);
     } else if (parceladaAtiva) {
       resultado = await registarParcelada(
         uid,
@@ -508,7 +558,8 @@ export default function RegistoRapido({
         },
         avisar,
       );
-    } else if (!emEdicao) resultado = await registarLancamento(uid, entrada, avisar);
+    } else if (agendarAtivo) resultado = await agendarLancamento(uid, entrada, avisar);
+    else if (!emEdicao) resultado = await registarLancamento(uid, entrada, avisar);
     // Apagado entretanto (por exemplo noutro aparelho): gravar criaria o registo outra vez.
     else if (!editando) resultado = { estado: "invalido", erro: MSG_JA_NAO_EXISTE };
     else if (lado !== tipoAtual) {
@@ -575,6 +626,17 @@ export default function RegistoRapido({
       aoMudar={setData}
       rotulo={parceladaAtiva ? "Data 1º pagamento" : undefined}
     />,
+    ...(agendarVisivel
+      ? [
+          <LinhaInterruptor
+            key="agendar"
+            titulo="Agendar e lembrar no dia"
+            ligado={agendar}
+            aoAlternar={() => setAgendar((a) => !a)}
+            desativado={salvando}
+          />,
+        ]
+      : []),
     ...(categoriaCartaoEl ? [<View key="categoria-cartao">{categoriaCartaoEl}</View>] : []),
   ];
 
@@ -583,13 +645,17 @@ export default function RegistoRapido({
       aberta={aberta}
       aoFechar={aoFechar}
       titulo={
-        reembolsoAtivo
-          ? emEdicao
-            ? "Editar reembolso"
-            : "Novo reembolso"
-          : emEdicao
-            ? "Editar lançamento"
-            : TITULOS[tipoAtual]
+        agendadaAtual
+          ? agendadaAtual.modo === "editar"
+            ? "Editar agendado"
+            : "Confirmar lançamento"
+          : reembolsoAtivo
+            ? emEdicao
+              ? "Editar reembolso"
+              : "Novo reembolso"
+            : emEdicao
+              ? "Editar lançamento"
+              : TITULOS[tipoAtual]
       }
       tituloFixo
       aoVoltar={comVoltar && !salvando && !guardadoNoTelemovel ? voltar : undefined}
@@ -772,7 +838,7 @@ export default function RegistoRapido({
           </View>
           {/* Reembolso e compra parcelada: duas pílulas fixas, sempre no mesmo sítio. Ativa fica
               realçada; a que não se pode usar fica esbatida em vez de desaparecer. */}
-          {lado === "despesa" || reembolsoNaReceita ? (
+          {!agendadaAtual && (lado === "despesa" || reembolsoNaReceita) ? (
             <View style={{ gap: espaco.bloco }}>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: espaco.medio }}>
                 <Botao
@@ -887,7 +953,7 @@ export default function RegistoRapido({
               ) : null}
             </View>
           ) : null}
-          {erro !== null ? (
+          {erro !== null || avisoInicial !== null ? (
             <Texto
               accessibilityRole="alert"
               style={{
@@ -896,7 +962,7 @@ export default function RegistoRapido({
                 textAlign: "center",
               }}
             >
-              {erro}
+              {erro ?? avisoInicial}
             </Texto>
           ) : null}
           <Botao
@@ -904,10 +970,18 @@ export default function RegistoRapido({
             tamanho="grande"
             carregando={salvando}
             // Numa edição, sem nada mudado não há o que guardar.
-            desativado={emEdicao && !sujo}
+            desativado={(emEdicao || agendadaAtual?.modo === "editar") && !sujo}
             aoTocar={() => void registar()}
           >
-            {emEdicao ? "Guardar alterações" : "Registar"}
+            {agendadaAtual
+              ? agendadaAtual.modo === "editar"
+                ? "Guardar alterações"
+                : "Confirmar"
+              : emEdicao
+                ? "Guardar alterações"
+                : agendarAtivo
+                  ? "Agendar"
+                  : "Registar"}
           </Botao>
         </Pressable>
       )}

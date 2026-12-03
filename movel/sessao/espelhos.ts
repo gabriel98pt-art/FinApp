@@ -15,6 +15,7 @@ import {
 import { useParcelasStore } from "@partilhado/stores/parcelasStore";
 import { useTvdeStore } from "@partilhado/stores/tvdeStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
+import { useAgendadasStore } from "../agendadas/agendadasStore";
 import { usePendentesImportacao } from "../importacao/pendentesImportacao";
 import { storageDosEspelhos } from "../substitutos/persistenciaAdiada.native";
 
@@ -63,17 +64,23 @@ const ESPELHOS: Espelho[] = [
   espelho(useVeiculoStore),
 ];
 
-/** Chaves MMKV de tudo o que é da conta (os 10 espelhos, o rascunho da importação e os movimentos
- *  guardados para rever). O tema e a vista de Cartões são do aparelho e ficam. */
+// Os agendados (F5) são um espelho à parte: ficam no MMKV, limpam-se e guardam-se com os outros, mas
+// NÃO contam para `estadoDosEspelhos`. Uma lista de avisos que ainda não carregou (ou a app aberta
+// sem rede depois de atualizar) nunca pode deixar a app em «a carregar».
+const ESPELHO_AGENDADAS = espelho(useAgendadasStore);
+const TODOS = [...ESPELHOS, ESPELHO_AGENDADAS];
+
+/** Chaves MMKV de tudo o que é da conta (os 10 espelhos, o dos agendados, o rascunho da importação
+ *  e os movimentos guardados para rever). O tema e a vista de Cartões são do aparelho e ficam. */
 export const CHAVES_DA_CONTA = [
-  ...ESPELHOS.map((e) => e.nome),
+  ...TODOS.map((e) => e.nome),
   "finapp-importacao-rascunho",
   "finapp-importacao-pendentes",
 ];
 
 /** Deixa as stores e o MMKV como numa instalação nova, quanto aos dados da conta. */
 export function limparEspelhos(): void {
-  for (const e of ESPELHOS) e.repor();
+  for (const e of TODOS) e.repor();
   useImportacaoStore.getState().resetar();
   usePendentesImportacao.setState({ porConta: {} });
   // `removeItem` limpa também a fila adiada: nada que o `repor` acabou de enfileirar ressuscita.
@@ -82,7 +89,7 @@ export function limparEspelhos(): void {
 
 /** Guarda o estado dos espelhos; chamar a função devolvida volta a pô-lo (sem erro). */
 export function guardarEspelhos(): () => void {
-  const repostos = ESPELHOS.map((e) => e.guardar());
+  const repostos = TODOS.map((e) => e.guardar());
   return () => repostos.forEach((repor) => repor());
 }
 

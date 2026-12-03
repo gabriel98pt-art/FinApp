@@ -40,6 +40,36 @@
               }
             }
           },
+          "agendadas": {
+            ".validate": "newData.hasChildren()",
+            "$id": {
+              ".validate": "newData.hasChildren(['tipo', 'descricao', 'valor', 'data', 'etiqueta', 'conta', 'criadoEm'])",
+              "tipo": {
+                ".validate": "newData.isString() && newData.val().matches(/^(despesa|receita)$/)"
+              },
+              "descricao": {
+                ".validate": "newData.isString() && newData.val().length <= 4000"
+              },
+              "valor": {
+                ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() % 1 === 0"
+              },
+              "data": {
+                ".validate": "newData.isString() && newData.val().matches(/^\\d{4}-\\d{2}-\\d{2}$/)"
+              },
+              "etiqueta": {
+                ".validate": "newData.isString() && newData.val().length <= 4000"
+              },
+              "conta": {
+                ".validate": "newData.isString() && newData.val().length <= 4000"
+              },
+              "criadoEm": {
+                ".validate": "newData.isNumber()"
+              },
+              "$outro": {
+                ".validate": false
+              }
+            }
+          },
           "iaUso": {
             ".validate": "newData.hasChildren()",
             "$dia": {

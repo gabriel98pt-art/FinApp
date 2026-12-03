@@ -13,6 +13,7 @@ import { useParcelasStore } from "@partilhado/stores/parcelasStore";
 import { useTvdeStore } from "@partilhado/stores/tvdeStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import type { Receita } from "@partilhado/types";
+import { useAgendadasStore } from "../agendadas/agendadasStore";
 import { usePendentesImportacao } from "../importacao/pendentesImportacao";
 import { flushPersistencia, storageDosEspelhos } from "../substitutos/persistenciaAdiada.native";
 import {
@@ -48,7 +49,7 @@ describe("espelhos", () => {
   beforeEach(() => limparEspelhos());
   afterAll(() => flushPersistencia()); // não deixa o temporizador da fila pendente
 
-  it("guarda os 10 espelhos, o rascunho e os pendentes da importação como dados da conta", () => {
+  it("guarda os 10 espelhos, o dos agendados, o rascunho e os pendentes da importação como dados da conta", () => {
     expect(CHAVES_DA_CONTA.sort()).toEqual(
       [
         "finapp-cfg",
@@ -61,6 +62,7 @@ describe("espelhos", () => {
         "finapp-fundos",
         "finapp-tvde",
         "finapp-veiculo",
+        "finapp-agendadas",
         "finapp-importacao-rascunho",
         "finapp-importacao-pendentes",
       ].sort(),
@@ -134,5 +136,28 @@ describe("espelhos", () => {
     parar();
     useEventosStore.setState({ carregado: false });
     expect(aoMudar).toHaveBeenCalledTimes(1);
+  });
+  it("os agendados limpam-se e guardam-se com os outros, mas não contam para o estado de carregado", () => {
+    marcarTodosCarregados();
+    // Sem a lista de agendados carregada (ou com erro nela) a app não fica «a carregar».
+    useAgendadasStore.setState({ carregado: false, erro: true });
+    expect(estadoDosEspelhos()).toBe("carregados");
+
+    const agendada = {
+      id: "g1",
+      tipo: "despesa" as const,
+      descricao: "Renda",
+      valor: 85000,
+      data: "2026-12-20",
+      etiqueta: "Casa",
+      conta: "",
+      criadoEm: 1,
+    };
+    useAgendadasStore.setState({ itens: [agendada], carregado: true, erro: false });
+    const repor = guardarEspelhos();
+    limparEspelhos();
+    expect(useAgendadasStore.getState().itens).toEqual([]);
+    repor();
+    expect(useAgendadasStore.getState().itens).toEqual([agendada]);
   });
 });

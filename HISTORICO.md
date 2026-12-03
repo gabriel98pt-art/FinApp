@@ -9,6 +9,18 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 03/12/2026 (lote F5: agendar um lançamento)
+
+- Ao registar uma despesa ou receita com a data depois de hoje, aparece o interruptor «Agendar e lembrar no dia». Vem desligado: sem lhe tocar, o registo é igual ao de sempre. Ligado, o botão passa a «Agendar», o lançamento fica guardado à parte e a mensagem diz «Agendado para DD/MM». Não aparece ao editar, no veículo, nas compras parceladas nem nos reembolsos.
+- Os agendados vivem no sino, sem ecrã novo. Os de hoje e os atrasados ficam em «Para confirmar», por cima dos lembretes, e contam no número vermelho do sino. Cada um tem «Confirmar» (grava tal como está, com a data agendada), «Editar e confirmar» (abre o formulário preenchido) e «Não aconteceu» (descarta, avisa «Descartado»). As futuras ficam em «Agendadas», no fim; tocar numa abre «Editar» ou «Apagar» (com pergunta).
+- Confirmar cria o lançamento e apaga o agendado numa só gravação, também sem rede. Se o cartão ou a conta do agendado já não existir, abre «Editar e confirmar» a dizer porquê.
+- Às 9h do dia, o iPhone mostra um aviso («Confirmar lançamento»). A licença para avisar pede-se uma só vez, depois do primeiro «Agendar» gravado, nunca ao abrir a app. Se for recusada, tudo funciona só com o sino, e Definições › Notificações ganha «Avisos no iPhone desligados» com o botão «Abrir Ajustes». Os avisos são só do telemóvel (sem servidor): a app agenda os 60 mais próximos.
+- Para a web nada muda: os agendados não entram nos totais dela nem os vê.
+- Riscos aceites: «Desfazer» depois de confirmar tira o lançamento mas não devolve o agendado; só entra em vigor com a regra nova do banco publicada (sem ela as gravações de agendados são recusadas) e com uma compilação nova da app (traz o módulo de notificações). Restaurar um backup antigo repõe os agendados que ele tinha.
+- Em cada sino com vários «Para confirmar», só o primeiro «Confirmar» é o botão forte (a regra do botão primário único).
+
+---
+
 ## 03/12/2026 (lote F4: contas separadas dos cartões)
 
 - Onde a app dizia «Débito» para uma conta, passa a dizer «Conta»: nas escolhas ao adicionar, nas linhas das Definições, no detalhe de Cartões e nos avisos. Os dados continuam como estavam. Um nome que a pessoa escolheu (como «Nu Débito CPF») não muda.

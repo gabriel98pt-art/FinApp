@@ -57,6 +57,12 @@ Lista do que hoje existe por causa do iPhone ou do WebKit. Quando o Android entr
 
 **Regra para código novo:** o que só serve o iPhone fica isolado e comentado (como acima); preferir soluções neutras (CSS `env()`, `visualViewport`, `Capacitor.isNativePlatform()`).
 
+## Agendar lançamentos (lote F5): o que a compilação e a publicação têm de fazer
+
+- A app nativa (`movel/`) ganhou a dependência `expo-notifications` (avisos locais, sem push): o dev client precisa de **compilação nova** (prebuild, pods e `xcodebuild`); uma atualização pela internet não chega. Sem plugin em `app.config.ts`, de propósito (o plugin juntava `aps-environment`, o direito de push, e podia estragar a assinatura dos perfis).
+- A regra nova de `fin_v5/agendadas` em `database.rules.json` tem de ser **publicada** (`firebase deploy --only database`) antes de usar «Agendar»; sem ela o banco recusa as gravações dos agendados.
+- A licença de notificações pede-se uma vez, no primeiro «Agendar». Para a testar de novo no simulador ou no iPhone: apagar a app e instalar outra vez (o sistema só pergunta uma vez).
+
 ## Vercel
 
 - `vercel.json` só tem cabeçalhos: CSP em modo `Report-Only` (`default-src 'self'`, ligações a `*.firebasedatabase.app` e aos domínios de login da Google), `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` sem câmara, microfone e localização. Não há `rewrites` nem `redirects`.

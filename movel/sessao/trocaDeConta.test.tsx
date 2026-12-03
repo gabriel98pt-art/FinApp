@@ -12,6 +12,8 @@ import { useFicheiroRecebidoStore } from "../navegacao/ficheiroRecebido";
 import { usePedidoRegistoStore } from "../navegacao/pedidoRegisto";
 import { contaGuardada, reiniciarMemoriaDeContas } from "./contaAtiva";
 import { useSyncEstadoStore } from "./syncEstado";
+import { cancelarAvisos } from "../agendadas/avisos";
+import { useAgendadasStore } from "../agendadas/agendadasStore";
 import { useSessaoConta } from "./useSessaoConta";
 
 type Sucesso = (snap: { val: () => unknown }) => void;
@@ -20,6 +22,13 @@ const mockObservadores = new Map<string, Observador>();
 
 jest.mock("@partilhado/services/firebase", () => ({ db: {}, auth: { currentUser: null } }));
 jest.mock("@partilhado/services/authService", () => ({ observarSessao: jest.fn() }));
+// Os avisos do sistema não correm aqui (o módulo nativo só existe no telemóvel).
+jest.mock("../agendadas/avisos", () => ({
+  prepararAvisos: jest.fn(async () => {}),
+  reconciliarAvisos: jest.fn(async () => {}),
+  cancelarAvisos: jest.fn(async () => {}),
+  pedirLicencaSePorDecidir: jest.fn(async () => {}),
+}));
 jest.mock("firebase/database", () => ({
   ref: (_db: unknown, caminho: string) => ({ caminho }),
   onValue: (r: { caminho: string }, sucesso: Sucesso, erro?: (e: Error) => void) => {
@@ -41,8 +50,9 @@ const entrarComo = (uid: string) =>
   act(async () => useAuthStore.setState({ status: "autenticado", sessao: { uid, email: null } }));
 const sairDaConta = () =>
   act(async () => useAuthStore.setState({ status: "deslogado", sessao: null }));
-// 9 domínios + 4 sub-coleções do veículo (syncService) e `.info/connected` (ligação).
-const SUBSCRICOES = 14;
+// 9 domínios + 4 sub-coleções do veículo (syncService), `.info/connected` (ligação) e os
+// agendados (F5, ramo só da nativa).
+const SUBSCRICOES = 15;
 
 const RECEITAS_A = {
   r1: { descricao: "Salário A", valor: 150000, data: "2026-11-01", categoria: "S" },
@@ -73,6 +83,31 @@ describe("troca de conta", () => {
       descricao: "Salário A",
     });
     expect(storageDosEspelhos.getItem("finapp-receitas")).toContain("Salário A");
+  });
+
+  it("os agendados da conta entram no espelho; sair limpa-os e cancela os avisos do sistema", async () => {
+    await renderHook(() => useSessaoConta());
+    await entrarComo("A");
+    await emitir("A", "agendadas", {
+      g1: {
+        tipo: "despesa",
+        descricao: "Renda",
+        valor: 85000,
+        data: "2026-12-20",
+        etiqueta: "Casa",
+        conta: "",
+        criadoEm: 1,
+      },
+      // O que não tem a forma certa nunca chega ao espelho.
+      mau: { tipo: "despesa", valor: -1 },
+    });
+    expect(useAgendadasStore.getState().itens.map((a) => a.id)).toEqual(["g1"]);
+    expect(useAgendadasStore.getState().carregado).toBe(true);
+
+    await sairDaConta();
+    expect(cancelarAvisos).toHaveBeenCalled();
+    expect(useAgendadasStore.getState().itens).toEqual([]);
+    expect(mockObservadores.size).toBe(0);
   });
 
   it("sair não deixa nada: stores, MMKV, marca da conta, histórico e subscrições", async () => {

@@ -40,6 +40,8 @@ Como a versão não é gravada, uma conta antiga volta a passar por toda a norma
 
 **Nós novos e regras do banco (B1).** Um domínio ou nó novo logo abaixo de `fin_v5`, de `users/{uid}` ou de `_seguranca` tem de entrar primeiro em `database.rules.json`, e as regras têm de ser publicadas antes de sair a versão que o grava. Senão, as gravações são recusadas. O mesmo vale para textos com mais de 4000 caracteres ou registos com mais de 10 níveis em `fin_v5`. Ver `docs/planos/b1-regras-banco.md`.
 
+**Agendadas (F5, 03/12/2026).** `fin_v5/agendadas` é um nó novo só da nativa: a regra está em `database.rules.json` e tem de ser publicada (`firebase deploy --only database`) antes de a versão que o grava sair. A web nunca o lê nem o escreve, e a normalização da `cfg` não lhe toca. O backup e o restauro levam-no (copiam `fin_v5` inteiro); o desfazer não lhe toca. Sem migração: ao ler, `agendadasDoBanco` ignora o que não tem a forma certa, sem apagar nada.
+
 ## Pacotes guardados na caixa de saída (app nativa)
 
 A caixa de saída (`docs/movel.md`) guarda pacotes de escrita no telemóvel e pode reenviá-los horas ou dias depois, até depois de uma versão nova da app. Por isso:

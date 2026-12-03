@@ -4,7 +4,9 @@ import { useEffect } from "react";
 import { iniciarReenvio } from "@partilhado/services/outbox";
 import { iniciarSyncConta } from "@partilhado/services/syncService";
 import { useAuthStore } from "@partilhado/stores/authStore";
+import { cancelarAvisos } from "../agendadas/avisos";
 import { carregarDadosDemo } from "../dev/demo/demo";
+import { iniciarAgendadas, registarErroDeAviso } from "../registo/registarAgendadas";
 import { esquecerConta, prepararConta } from "./contaAtiva";
 import { demoLigado } from "./modoDemo";
 import { observarLigacao } from "./ligacao";
@@ -22,12 +24,15 @@ export function useSessaoConta(): void {
     // No demo a sessão real fica guardada para quando se sair dele.
     if (status !== "deslogado" || demoLigado()) return;
     esquecerConta();
+    // Sair da conta: nenhum aviso dos agendados fica no sistema.
+    void cancelarAvisos(registarErroDeAviso(null));
     useSyncEstadoStore.setState({ contaPreparada: null });
   }, [status]);
 
   useEffect(() => {
     if (!uid) return;
-    prepararConta(uid);
+    // Outra conta (os espelhos foram limpos): os avisos da anterior saem do sistema.
+    if (prepararConta(uid)) void cancelarAvisos(registarErroDeAviso(uid));
     if (demoLigado()) {
       // Sem sincronizar, sem reenviar e sem vigiar a ligação: os dados de exemplo ficam só aqui.
       carregarDadosDemo();
@@ -41,6 +46,8 @@ export function useSessaoConta(): void {
     // Caixa de saída: reenvia o que ficou por enviar DESTA conta (a fila é por conta) e volta a
     // reenviar quando a app regressa ao primeiro plano. Os pacotes de outra conta ficam guardados.
     const pararReenvio = iniciarReenvio(uid);
+    // Os agendados (F5): espelho em memória e avisos do sistema; o ramo é só da nativa.
+    const pararAgendadas = iniciarAgendadas(uid);
     // Reinício manual: repõe já, antes de qualquer callback do banco, o que estava no ecrã.
     repor?.();
     useSyncEstadoStore.setState({ contaPreparada: uid });
@@ -51,6 +58,7 @@ export function useSessaoConta(): void {
       pararLigacao();
       useSyncEstadoStore.setState({ ligacaoConfirmada: false });
       pararReenvio();
+      pararAgendadas();
       parar();
     };
   }, [uid, tentativa]);

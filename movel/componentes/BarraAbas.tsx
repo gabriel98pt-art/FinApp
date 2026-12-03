@@ -20,6 +20,7 @@ import {
   ORIGEM_DA_SUBPAGINA,
   type AbaDef,
 } from "../navegacao/abas";
+import { usePedidoAgendadaStore } from "../agendadas/pedidoAgendada";
 import type { PedidoRegisto } from "../navegacao/linkRegisto";
 import { useAbrirRegistoPorLink } from "../navegacao/useAbrirRegistoPorLink";
 import {
@@ -97,13 +98,20 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
   // Um pedido de registo NOVO vindo de um ecrã (o «+» de Abastecimentos e Despesas, no Veículo) pelo
   // `uiStore`, sem `editandoId`: a mesma folha única, no tipo pedido.
   const criacaoAberta = useUiStore((s) => s.registroAberto && s.editandoId === null);
+  // Um agendado que o sino pede para editar ou confirmar (F5): a mesma folha única.
+  const pedidoAgendada = usePedidoAgendadaStore((s) => s.pedido);
   // Editar o lançamento de um pagamento de parcela só muda o cartão (P5c): outra folha, como na web.
   const editaPagamentoDeParcela = useDespesasStore(
     (s) => edicaoAberta && s.itens.find((d) => d.id === editandoId)?.origem === "parc",
   );
   // O link `finapp://registo/<tipo>` abre a folha diretamente, sem passar pelo menu do «+».
   useAbrirRegistoPorLink(
-    maisAberto || menuRegistoAberto || registoAberto || edicaoAberta || criacaoAberta,
+    maisAberto ||
+      menuRegistoAberto ||
+      registoAberto ||
+      edicaoAberta ||
+      criacaoAberta ||
+      pedidoAgendada !== null,
     ({ tipo, ...sugestao }) => {
       setTipoRegisto(tipo);
       setPreenchimento(sugestao);
@@ -274,20 +282,28 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
         aoFechar={() => useUiStore.getState().fecharRegistro()}
       />
       <RegistoRapido
-        aberta={registoAberto || criacaoAberta || (edicaoAberta && !editaPagamentoDeParcela)}
+        aberta={
+          registoAberto ||
+          criacaoAberta ||
+          (edicaoAberta && !editaPagamentoDeParcela) ||
+          pedidoAgendada !== null
+        }
+        agendada={pedidoAgendada}
         tipo={
-          edicaoAberta
-            ? tipoEdicao === "receita"
-              ? "receita"
-              : "despesa"
-            : criacaoAberta
-              ? tipoEdicao
-              : tipoRegisto
+          pedidoAgendada
+            ? pedidoAgendada.agendada.tipo
+            : edicaoAberta
+              ? tipoEdicao === "receita"
+                ? "receita"
+                : "despesa"
+              : criacaoAberta
+                ? tipoEdicao
+                : tipoRegisto
         }
         editandoId={edicaoAberta ? editandoId : null}
         preenchimento={edicaoAberta || criacaoAberta ? undefined : preenchimento}
         aoVoltar={
-          veioDoMenu && !edicaoAberta && !criacaoAberta
+          veioDoMenu && !edicaoAberta && !criacaoAberta && pedidoAgendada === null
             ? () => {
                 aposRegisto.current = () => setMenuRegistoAberto(true);
                 setRegistoAberto(false);
@@ -302,6 +318,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
         aoFechar={() => {
           setRegistoAberto(false);
           useUiStore.getState().fecharRegistro();
+          usePedidoAgendadaStore.getState().fechar();
         }}
       />
 

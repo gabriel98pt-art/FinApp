@@ -1,0 +1,108 @@
+// Os avisos locais dos agendados (F5): uma notificação do sistema às 9h do dia, escrita no
+// próprio telemóvel (nada passa por servidor nem por push). O que se agenda vem de
+// `planoDeAvisos` (puro, testado); aqui só se fala com o `expo-notifications`.
+//
+// O módulo carrega-se só quando uma função daqui corre (`import()`): ecrãs e testes que apenas
+// importam o registo não puxam o módulo nativo.
+//
+// Sem a licença do sistema (recusada ou ainda por decidir) tudo funciona só com o sino: nada
+// aqui falha nem avisa. A licença pede-se uma vez, depois do 1.º «Agendar» gravado, nunca no
+// arranque.
+import { Platform } from "react-native";
+import type { Currency } from "@partilhado/types";
+import { hojeIso } from "@partilhado/utils/lancamentos/calculos";
+import { planoDeAvisos, type Agendada } from "./agendadas";
+
+const notificacoes = () => import("expo-notifications");
+
+export type Licenca = "concedida" | "recusada" | "por-decidir";
+
+const PREFIXO = "agendada-";
+/** Só Android: os avisos precisam de um canal (no iOS não existe e é ignorado). */
+const CANAL_ANDROID = "agendadas";
+
+export async function lerLicenca(): Promise<Licenca> {
+  const N = await notificacoes();
+  const p = await N.getPermissionsAsync();
+  if (p.granted) return "concedida";
+  // `canAskAgain` falso depois de recusar: só se muda nos Ajustes do sistema.
+  return p.canAskAgain ? "por-decidir" : "recusada";
+}
+
+let preparado = false;
+
+/** Mostra o aviso mesmo com a app aberta (por omissão o iOS cala-o) e cria o canal no Android.
+ *  Corre uma vez por execução da app. */
+export async function prepararAvisos(): Promise<void> {
+  if (preparado) return;
+  preparado = true;
+  const N = await notificacoes();
+  N.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: false,
+      shouldSetBadge: false,
+    }),
+  });
+  if (Platform.OS === "android") {
+    await N.setNotificationChannelAsync(CANAL_ANDROID, {
+      name: "Lançamentos agendados",
+      importance: N.AndroidImportance.DEFAULT,
+    });
+  }
+}
+
+/** Pede a licença se ainda não foi decidida (o diálogo do sistema só aparece uma vez). */
+export async function pedirLicencaSePorDecidir(): Promise<void> {
+  if ((await lerLicenca()) !== "por-decidir") return;
+  const N = await notificacoes();
+  await N.requestPermissionsAsync();
+}
+
+async function reconciliar(lista: Agendada[], moeda: Currency): Promise<void> {
+  if ((await lerLicenca()) !== "concedida") return;
+  const N = await notificacoes();
+  const antigos = await N.getAllScheduledNotificationsAsync();
+  await Promise.all(
+    antigos
+      .filter((a) => a.identifier.startsWith(PREFIXO))
+      .map((a) => N.cancelScheduledNotificationAsync(a.identifier)),
+  );
+  for (const aviso of planoDeAvisos(lista, hojeIso(), new Date(), moeda)) {
+    await N.scheduleNotificationAsync({
+      identifier: aviso.identificador,
+      content: { title: aviso.titulo, body: aviso.corpo },
+      trigger: {
+        type: N.SchedulableTriggerInputTypes.DATE,
+        date: aviso.quando,
+        ...(Platform.OS === "android" ? { channelId: CANAL_ANDROID } : {}),
+      },
+    });
+  }
+}
+
+// Um pedido de cada vez: duas reconciliações a cruzar-se agendavam o mesmo aviso duas vezes.
+let fila: Promise<void> = Promise.resolve();
+
+/** Põe os avisos do sistema iguais à lista (as 60 futuras mais próximas). Corre a cada mudança da
+ *  lista. `aoErro` recebe o que falhar (nunca lança). */
+export function reconciliarAvisos(
+  lista: Agendada[],
+  moeda: Currency,
+  aoErro: (erro: unknown) => void,
+): Promise<void> {
+  fila = fila.then(() => reconciliar(lista, moeda)).catch(aoErro);
+  return fila;
+}
+
+/** Sair ou trocar de conta: nenhum aviso da conta anterior fica no sistema. */
+export function cancelarAvisos(aoErro: (erro: unknown) => void): Promise<void> {
+  fila = fila
+    .then(async () => {
+      const N = await notificacoes();
+      await N.cancelAllScheduledNotificationsAsync();
+    })
+    .catch(aoErro);
+  return fila;
+}
