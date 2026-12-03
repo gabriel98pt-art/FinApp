@@ -4,7 +4,7 @@
 // textos são os da web.
 import { View } from "react-native";
 import type { ConfigConta } from "@partilhado/types";
-import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
+import { rotuloContaComTipo } from "../registo/rotuloConta";
 import Botao from "../componentes/Botao";
 import Seletor from "../componentes/Seletor";
 import { espaco } from "../tema";
@@ -44,7 +44,7 @@ export default function AcoesEmMassa({
         rotulo="Conta de todas as linhas"
         valor={contaEmMassa}
         opcoes={cfg.contasCartoes}
-        rotuloOpcao={(c) => nomeAtualDoMetodo(cfg, c)}
+        rotuloOpcao={(c) => rotuloContaComTipo(cfg, c)}
         rotuloVazio="Conta de todas…"
         aviso="Nenhuma conta guardada. As contas vêm de Definições."
         aoMudar={aoMarcarContaParaTodas}

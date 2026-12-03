@@ -40,6 +40,7 @@ import { lerFicheiroEscolhido } from "../importacao/lerFicheiro";
 import { usePendentesImportacao } from "../importacao/pendentesImportacao";
 import { getDocumentAsync } from "expo-document-picker";
 import { fixarRelogio } from "./dadosDeTeste";
+import { opcaoDeConta } from "../prova/opcaoDeConta";
 import { esquecerFolhas, instantaneos } from "./folhaDeTeste";
 import EcraImportar from "./EcraImportar";
 
@@ -126,7 +127,7 @@ async function percorrer(c: CasoEscrita) {
   await render(<EcraImportar />);
   if (c.contaEmMassa) {
     await fireEvent.press(botao("Conta de todas as linhas, Conta de todas…"));
-    await fireEvent.press(botao(c.contaEmMassa));
+    await fireEvent.press(botao(opcaoDeConta(c.contaEmMassa)));
   }
   await fireEvent.press(botao(`Importar ${c.total}`));
   if (c.comFolhaDuplicatas) {
@@ -195,7 +196,7 @@ describe("EcraImportar (nativa): só na nativa", () => {
     await fireEvent.press(screen.getByLabelText(/^PAGAMENTO CARTAO EXEMPLO,/));
     const editar = await screen.findByLabelText("Folha Editar linha");
     expect(within(editar).queryByText(/ainda não se importam/)).toBeNull();
-    expect(within(editar).getByLabelText("Conta que pagou, Conta D")).toBeTruthy();
+    expect(within(editar).getByLabelText("Conta que pagou, Conta D · conta")).toBeTruthy();
     await fireEvent.press(within(editar).getByRole("button", { name: "Fechar Editar linha" }));
 
     // Desmarcar a linha liberta o botão (e fica de fora).
@@ -575,7 +576,7 @@ describe("EcraImportar (nativa): a revisão", () => {
     await fireEvent.press(
       within(editar).getByRole("button", { name: "Conta ou cartão, Escolher conta ou cartão" }),
     );
-    await fireEvent.press(within(editar).getByRole("button", { name: "Conta D" }));
+    await fireEvent.press(within(editar).getByRole("button", { name: opcaoDeConta("Conta D") }));
     expect(useImportacaoStore.getState().linhas?.[0].contaEscolhida).toBe("Conta D");
     // A linha não salta de grupo a meio da edição: continua em «Atenção» até a folha fechar.
     expect(screen.getByLabelText(/^Descrição nova,.*Atenção/)).toBeTruthy();
@@ -648,7 +649,7 @@ describe("EcraImportar (nativa): a revisão", () => {
     await fireEvent.press(botao("Marcar tudo p/ pular"));
     expect(useImportacaoStore.getState().linhas?.map((l) => l.acao)).toEqual(["skip", "skip"]);
     await fireEvent.press(botao("Conta de todas as linhas, Conta de todas…"));
-    await fireEvent.press(botao("Visa A"));
+    await fireEvent.press(botao(opcaoDeConta("Visa A")));
     expect(useImportacaoStore.getState().linhas?.map((l) => l.contaEscolhida)).toEqual([
       "Visa A",
       "Visa A",

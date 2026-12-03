@@ -27,6 +27,7 @@ import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import { irPara } from "../navegacao/irPara";
 import { fixarRelogio } from "./dadosDeTeste";
 import EcraCartoes from "./EcraCartoes";
+import { opcaoDeConta } from "../prova/opcaoDeConta";
 
 // Só o ponto de escrita e o servidor são simulados: os serviços de lançamentos e de veículo, o
 // limite de espera e a lógica pura partilhada correm a sério, para o pacote final se poder comparar
@@ -147,7 +148,7 @@ async function digitar(rotulo: string, digitos: string) {
 
 async function escolher(titulo: string, gatilho: RegExp, opcao: string) {
   await fireEvent.press(folha(titulo).getByRole("button", { name: gatilho }));
-  await fireEvent.press(screen.getByRole("button", { name: opcao }));
+  await fireEvent.press(screen.getByRole("button", { name: opcaoDeConta(opcao) }));
 }
 
 /** A folha de um menu ou do detalhe sai e só então a ação corre. */

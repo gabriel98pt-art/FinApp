@@ -31,6 +31,7 @@ import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import { fixarRelogio } from "./dadosDeTeste";
 import SecaoTransacoes, { rotuloDoPeriodo } from "./SecaoTransacoes";
+import { opcaoDeConta } from "../prova/opcaoDeConta";
 
 // Prova de que o ecrã só lê: nenhuma gravação passa pelo ponto de entrada da caixa de saída.
 jest.mock("@partilhado/services/outbox", () => ({
@@ -140,7 +141,7 @@ describe("SecaoTransacoes: os números desenhados são os da conta fixa de casos
 describe("SecaoTransacoes: filtros", () => {
   const escolher = async (seletor: string, opcao: string) => {
     await fireEvent.press(screen.getByLabelText(new RegExp(`^${seletor}, `)));
-    await fireEvent.press(screen.getByRole("button", { name: opcao }));
+    await fireEvent.press(screen.getByRole("button", { name: opcaoDeConta(opcao) }));
   };
 
   for (const c of CASOS_FILTRO_EXTRATO) {
@@ -174,7 +175,7 @@ describe("SecaoTransacoes: filtros", () => {
     await fireEvent.press(screen.getByLabelText(/^Categoria, /));
     await fireEvent.press(screen.getByRole("button", { name: "Receita" }));
     await fireEvent.press(screen.getByLabelText(/^Conta\/cartão, /));
-    await fireEvent.press(screen.getByRole("button", { name: "Conta D" }));
+    await fireEvent.press(screen.getByRole("button", { name: opcaoDeConta("Conta D") }));
     expect(screen.getByLabelText("Filtrar transações, 2 ativos")).toBeTruthy();
     expect(rotulos()).toHaveLength(2);
     await fireEvent.press(screen.getByRole("button", { name: "Limpar tudo" }));

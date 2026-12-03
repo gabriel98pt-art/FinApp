@@ -21,6 +21,7 @@ import {
 import Botao from "../../componentes/Botao";
 import BottomSheet from "../../componentes/BottomSheet";
 import CampoTexto from "../../componentes/CampoTexto";
+import CabecalhoSecao from "../CabecalhoSecao";
 import { CorpoRenomear } from "../../componentes/FolhaRenomear";
 import MenuAcoesItem, { type AcaoItem } from "../../componentes/MenuAcoesItem";
 import Segmentado from "../../componentes/Segmentado";
@@ -242,49 +243,51 @@ export default function FolhaContasCartoes({
       <Pressable
         accessible={false}
         onPress={Keyboard.dismiss}
-        style={{ gap: espaco.medio, paddingBottom: espaco.margem }}
+        style={{ gap: espaco.secao, paddingBottom: espaco.margem }}
       >
-        <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-          Cada conta ou cartão fica disponível em Transações, Registo Rápido e nos filtros por
-          conta.
-        </Texto>
-        {cfg.contasCartoes.map((id) => (
-          <LinhaConta key={id} id={id} />
-        ))}
-
-        <View style={{ flexDirection: "row" }}>
-          <CampoTexto
-            rotulo="Nome da conta ou cartão"
-            rotuloOculto
-            placeholder="Nome (ex. AB Gold)"
-            value={nome}
-            onChangeText={setNome}
-            editable={!registando}
-          />
+        <View style={{ gap: espaco.medio }}>
+          <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+            Cada conta ou cartão fica disponível em Transações, Registo Rápido e nos filtros por
+            conta.
+          </Texto>
+          {cfg.contasCartoes.map((id) => (
+            <LinhaConta key={id} id={id} />
+          ))}
         </View>
-        <View
-          style={{
-            flexDirection: letraGrande ? "column" : "row",
-            alignItems: letraGrande ? "stretch" : "center",
-            justifyContent: "space-between",
-            gap: espaco.medio,
-          }}
-        >
-          <Segmentado
-            rotulo="Tipo"
-            estilo="pilulas"
-            opcoes={OPCOES_TIPO_CONTA}
-            valor={tipo}
-            aoMudar={setTipo}
-          />
-          <Botao
-            variante="neutro"
-            tamanho="pequeno"
-            carregando={registando}
-            aoTocar={() => void registar()}
+
+        {/* O formulário Adicionar é um bloco à parte da lista: título, e espaço entre as peças. */}
+        <View style={{ gap: espaco.margem }}>
+          <CabecalhoSecao titulo="Adicionar" />
+          <View style={{ flexDirection: "row" }}>
+            <CampoTexto
+              rotulo="Nome da conta ou cartão"
+              rotuloOculto
+              placeholder="Nome (ex. AB Gold)"
+              value={nome}
+              onChangeText={setNome}
+              editable={!registando}
+            />
+          </View>
+          <View
+            style={{
+              flexDirection: letraGrande ? "column" : "row",
+              alignItems: letraGrande ? "stretch" : "center",
+              justifyContent: "space-between",
+              gap: espaco.margem,
+            }}
           >
-            Registar
-          </Botao>
+            <Segmentado
+              rotulo="Tipo"
+              estilo="pilulas"
+              alto
+              opcoes={OPCOES_TIPO_CONTA}
+              valor={tipo}
+              aoMudar={setTipo}
+            />
+            <Botao variante="neutro" carregando={registando} aoTocar={() => void registar()}>
+              Registar
+            </Botao>
+          </View>
         </View>
       </Pressable>
     </BottomSheet>

@@ -13,7 +13,7 @@ import { Keyboard, Pressable } from "react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import type { Cents, Id, IsoDate } from "@partilhado/types";
-import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
+import { rotuloContaComTipo } from "../../registo/rotuloConta";
 import { CURRENCY_SYMBOLS } from "@partilhado/utils/dinheiro/money";
 import { hojeIso } from "@partilhado/utils/lancamentos/calculos";
 import { ordenarLocaisPorUso } from "@partilhado/utils/tvde-e-veiculo/locais";
@@ -245,7 +245,7 @@ export default function FolhaAbastecimento({
               rotulo="Cartão"
               valor={campos.conta}
               opcoes={cfg.contasCartoes}
-              rotuloOpcao={(c) => nomeAtualDoMetodo(cfg, c)}
+              rotuloOpcao={(c) => rotuloContaComTipo(cfg, c)}
               aoMudar={(conta) => mudar({ conta })}
               rotuloVazio="Sem conta"
               desativado={salvando}

@@ -5,7 +5,7 @@ import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import type { Id } from "@partilhado/types";
-import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
+import { rotuloContaComTipo } from "../registo/rotuloConta";
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { mudarCartaoDoPagamento } from "../registo/registarParcelas";
@@ -106,7 +106,7 @@ export default function CartaoDoPagamento({
             valor={cartao}
             opcoes={cfg.contasCartoes}
             aoMudar={setCartao}
-            rotuloOpcao={(c) => nomeAtualDoMetodo(cfg, c)}
+            rotuloOpcao={(c) => rotuloContaComTipo(cfg, c)}
             rotuloVazio="Sem cartão"
             desativado={salvando}
           />

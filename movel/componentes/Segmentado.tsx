@@ -36,6 +36,7 @@ export default function Segmentado<T extends string>({
   rotulo,
   estilo = "abas",
   rolavel = false,
+  alto = false,
 }: {
   opcoes: readonly OpcaoSegmentada<T>[];
   valor: T;
@@ -44,10 +45,14 @@ export default function Segmentado<T extends string>({
   rotulo: string;
   estilo?: "abas" | "pilulas";
   rolavel?: boolean;
+  /** Só nas pílulas: cada uma desenha os 44 do alvo (não 30 com folga de toque) e a fila abre mais
+   *  espaço entre elas. Para formulários onde as pílulas são o gesto principal. */
+  alto?: boolean;
 }) {
   const tema = useTema();
   const claro = useModoTema() === "light";
   const abas = estilo === "abas";
+  const cheia = alto && !abas;
   // Letra muito grande: as opções não cabem lado a lado com o texto inteiro; ficam em coluna e a
   // pílula cresce com o texto (nas pílulas, que já quebram de linha, só cresce).
   const letraGrande = useLetraGrande();
@@ -108,14 +113,14 @@ export default function Segmentado<T extends string>({
           aoMudar(o.valor);
         }}
         // O desenho tem 30 de altura; `hitSlop` completa os 44 de alvo.
-        hitSlop={{ top: FOLGA_DO_ALVO, bottom: FOLGA_DO_ALVO }}
+        hitSlop={cheia ? undefined : { top: FOLGA_DO_ALVO, bottom: FOLGA_DO_ALVO }}
         style={{
           flex: abas && !rolavel && !letraGrande ? 1 : undefined,
           // Rolável: se couberem todas, crescem até encher a fila (sem sobra à direita).
           flexGrow: rolavel ? 1 : undefined,
           // Rolável: com letra grande a aba cresce com o texto em vez de o cortar.
-          height: rolavel || letraGrande ? undefined : ALTURA_ABA,
-          minHeight: ALTURA_ABA,
+          height: rolavel || letraGrande ? undefined : cheia ? alvo : ALTURA_ABA,
+          minHeight: cheia ? alvo : ALTURA_ABA,
           paddingHorizontal: espaco.bloco,
           borderRadius: raio.capsula,
           alignItems: "center",
@@ -145,7 +150,12 @@ export default function Segmentado<T extends string>({
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={adaptarAoIdioma(rotulo)}
-        style={{ flexDirection: "row", flexWrap: "wrap", gap: espaco.rotulo, alignItems: "center" }}
+        style={{
+          flexDirection: "row",
+          flexWrap: "wrap",
+          gap: alto ? espaco.bloco : espaco.rotulo,
+          alignItems: "center",
+        }}
       >
         {itens}
       </View>

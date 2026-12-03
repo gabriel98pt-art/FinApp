@@ -14,7 +14,7 @@ import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useTransferenciasStore } from "@partilhado/stores/lancamentosStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import type { Cents, Id, IsoDate } from "@partilhado/types";
-import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
+import { rotuloContaComTipo } from "../registo/rotuloConta";
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import { hojeIso } from "@partilhado/utils/lancamentos/calculos";
 import {
@@ -129,7 +129,7 @@ export default function FolhaTransferencia({
     campos.para !== inicial.para ||
     campos.descricao !== inicial.descricao;
   const mudar = (parte: Partial<Campos>) => setCampos((c) => ({ ...c, ...parte }));
-  const nomeDe = (id: string) => nomeAtualDoMetodo(cfg, id);
+  const nomeDe = (id: string) => rotuloContaComTipo(cfg, id);
 
   async function guardar() {
     // Um segundo toque enquanto o primeiro corre não pode criar outra transferência.

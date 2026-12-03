@@ -68,6 +68,17 @@ O que tem hipótese por confirmar está marcado.
 3. Nova dependência `expo-notifications`: o iPhone passa a pedir licença para notificar. O advisor recomenda sim.
 4. Pedir ao amigo: que botões o confundiram nas cores; 1 ou 2 extratos reais (OFX/CSV) de um banco brasileiro, sem dados pessoais; os passos exatos que travaram «Cartões e contas».
 
+## Auditoria dos botões (F3, 03/12/2026)
+
+Lida no código (`movel/`), sem capturas. Nenhum desvio claro contra o CLAUDE.md: nada foi mudado.
+
+- Primário: um por ecrã ou folha. Onde há dois no mesmo ficheiro (Importar, Registo Rápido, Transferência, Fatura, Parcela) são estados que não aparecem juntos (escolher ficheiro e rever; formulário e «Concluir»).
+- Secundário: ações de apoio (Contas e cartões em Cartões, Seleção em massa, Ordenar), nunca ao lado de outro primário que lhe tire destaque.
+- Neutro: ações de lista e de folha (Registar conta, Exportar, Ver mais, Tentar de novo). Fantasma: Cancelar, Limpar, Ver todos.
+- Vermelho em apagar de verdade: Apagar despesa, abastecimento, transferência, teto, parcela, fundo, pagamento, conta, «Apagar o existente».
+- Vermelho que não diz «Apagar», para o Gabriel decidir: «Descartar» na Caixa de saída e em Importar (deita fora registos por enviar ou linhas), e «Restaurar backup» (substitui os dados atuais). São destrutivos, por isso o vermelho é defensável; a alternativa é neutro com confirmação.
+- Pedir ao amigo que botão o confundiu: sem isso não há como saber se o problema é a cor ou o tamanho (o tamanho já foi tratado na folha de contas).
+
 ## Não verificado
 
 O ponto 4 no simulador (é hipótese), se a altura ajustável das folhas anima bem, e se o Gabriel tem algum cartão com vencimento depois do fecho.

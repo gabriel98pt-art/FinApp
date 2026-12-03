@@ -38,6 +38,7 @@ import RegistoRapido, {
   type TipoRegisto,
 } from "./RegistoRapido";
 import { useTemaEscolhidoStore } from "../temaEscolhido";
+import { opcaoDeConta } from "../prova/opcaoDeConta";
 
 // Só o ponto de escrita e o servidor são simulados: o serviço de lançamentos, o limite de espera e
 // o `montarRegisto` partilhado correm a sério, para o pacote final se poder comparar com o da web.
@@ -155,7 +156,7 @@ async function digitar(digitos: string) {
 
 async function escolher(gatilho: RegExp, opcao: string) {
   await fireEvent.press(screen.getByRole("button", { name: gatilho }));
-  await fireEvent.press(screen.getByRole("button", { name: opcao }));
+  await fireEvent.press(screen.getByRole("button", { name: opcaoDeConta(opcao) }));
   // A folha do seletor sai; só quando acaba pode abrir outra vez.
   await terminarSaidasDeTeste();
 }
@@ -619,7 +620,7 @@ describe("RegistoRapido: editar", () => {
     expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("12,50");
     expect(screen.getByText("10/07/2026")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Categoria, Alimentação" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Cartão, Nubank" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Cartão, Nubank · conta" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Registar" })).toBeNull();
     // Um só primário, como no registo novo.
     expect(screen.getAllByRole("button", { name: "Guardar alterações" })).toHaveLength(1);
@@ -953,7 +954,7 @@ describe("RegistoRapido: reembolso", () => {
     });
     await montar("despesa");
     await escolher(/^Cartão/, "Nubank");
-    expect(screen.getByRole("button", { name: "Cartão, Nubank" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Cartão, Nubank · conta" })).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "Reembolso" }));
     expect(screen.getByRole("button", { name: "Cartão, Escolher" })).toBeTruthy();
     // O cartão fica vazio sem legenda a explicar (cortada a 28/11/2026).

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { cfgImportacao } from "@partilhado/testes/casosImportacaoEscrita";
 import AcoesEmMassa from "./AcoesEmMassa";
+import { opcaoDeConta } from "../prova/opcaoDeConta";
 
 jest.mock("../componentes/BottomSheet", () => ({
   __esModule: true,
@@ -27,7 +28,7 @@ describe("AcoesEmMassa", () => {
     await fireEvent.press(
       screen.getByRole("button", { name: "Conta de todas as linhas, Conta de todas…" }),
     );
-    await fireEvent.press(screen.getByRole("button", { name: "Conta D" }));
+    await fireEvent.press(screen.getByRole("button", { name: opcaoDeConta("Conta D") }));
     expect(p.aoMarcarContaParaTodas).toHaveBeenCalledWith("Conta D");
   });
 
@@ -41,6 +42,8 @@ describe("AcoesEmMassa", () => {
 
   it("mostra a conta escolhida pelo nome atual", async () => {
     await render(<AcoesEmMassa {...props()} contaEmMassa="Visa A" />);
-    expect(screen.getByRole("button", { name: "Conta de todas as linhas, Visa A" })).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Conta de todas as linhas, Visa A · crédito" }),
+    ).toBeTruthy();
   });
 });

@@ -11,6 +11,7 @@ import {
 } from "@partilhado/testes/casosParcelasEscrita";
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import CartaoDoPagamento, { MSG_PAGAMENTO_JA_NAO_EXISTE } from "./CartaoDoPagamento";
+import { opcaoDeConta } from "../prova/opcaoDeConta";
 
 // Só o ponto de escrita e o servidor são simulados: o serviço de lançamentos e o limite de espera
 // correm a sério, para o pacote se poder comparar com o esperado à mão (e igual ao da web).
@@ -70,7 +71,7 @@ async function montar(id: string) {
 }
 const escolher = async (nome: string) => {
   await fireEvent.press(screen.getByRole("button", { name: /^Cartão/ }));
-  await fireEvent.press(screen.getByRole("button", { name: nome }));
+  await fireEvent.press(screen.getByRole("button", { name: opcaoDeConta(nome) }));
 };
 const guardar = () => fireEvent.press(screen.getByRole("button", { name: "Guardar" }));
 

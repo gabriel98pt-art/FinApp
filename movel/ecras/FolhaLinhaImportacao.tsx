@@ -24,7 +24,7 @@ import type {
   ExistenteParaDedup,
   LinhaAnalisada,
 } from "@partilhado/types";
-import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
+import { rotuloContaComTipo } from "../registo/rotuloConta";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { estimarKwh } from "@partilhado/utils/importacao/importacao";
 import { rotuloMes } from "@partilhado/utils/lancamentos/calculos";
@@ -129,7 +129,7 @@ export default function FolhaLinhaImportacao({
       invalido: Boolean(de(campo)?.bloqueia),
     });
     const atualizar = (m: Partial<LinhaAnalisada>) => aoMudar(l.id, m);
-    const nomeConta = (c: string) => nomeAtualDoMetodo(cfg, c);
+    const nomeConta = (c: string) => rotuloContaComTipo(cfg, c);
     const ehReceita = l.tipoEscolhido === "receita";
     const Icone = ICONE_DECISAO[l.decisao];
     const dup = l.duplicata.status !== "new" ? l.duplicata.correspondencia : null;

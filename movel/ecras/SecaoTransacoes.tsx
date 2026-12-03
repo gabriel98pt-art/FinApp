@@ -25,6 +25,7 @@ import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
 import { useParcelasStore } from "@partilhado/stores/parcelasStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
+import { rotuloContaComTipo } from "../registo/rotuloConta";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { diasDoMes, hojeIso, mesAtual, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import {
@@ -428,7 +429,7 @@ export default function SecaoTransacoes({
             rotulo="Conta/cartão"
             valor={filtros.conta}
             opcoes={cfg.contasCartoes}
-            rotuloOpcao={nomeDaConta}
+            rotuloOpcao={(c) => rotuloContaComTipo(cfg, c)}
             aoMudar={(conta) => mudar({ conta })}
             rotuloVazio="Todas"
           />

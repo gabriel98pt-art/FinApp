@@ -8,6 +8,7 @@ import {
 import type { LinhaAnalisada } from "@partilhado/types";
 import FolhaLinhaImportacao from "./FolhaLinhaImportacao";
 import { opcoesImportacao } from "./opcoesImportacao";
+import { opcaoDeConta } from "../prova/opcaoDeConta";
 
 jest.mock("../componentes/BottomSheet", () => ({
   __esModule: true,
@@ -46,7 +47,7 @@ describe("FolhaLinhaImportacao", () => {
     await fireEvent.press(
       screen.getByRole("button", { name: "Conta ou cartão, Escolher conta ou cartão" }),
     );
-    await fireEvent.press(screen.getByRole("button", { name: "Conta D" }));
+    await fireEvent.press(screen.getByRole("button", { name: opcaoDeConta("Conta D") }));
     expect(aoMudar).toHaveBeenLastCalledWith(4, { contaEscolhida: "Conta D" });
     await fireEvent.press(screen.getByRole("button", { name: "Categoria, Sem categoria" }));
     await fireEvent.press(screen.getByRole("button", { name: "Lazer" }));
@@ -110,17 +111,17 @@ describe("FolhaLinhaImportacao", () => {
         contaDestino: "Conta D",
       }),
     );
-    expect(screen.getByRole("button", { name: "De onde veio, Conta D" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Conta que recebeu, Conta D" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "De onde veio, Conta D · conta" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Conta que recebeu, Conta D · conta" })).toBeTruthy();
     expect(screen.getByText("A conta que recebeu tem de ser diferente da de origem.")).toBeTruthy();
   });
 
   it("pagamento de fatura: já não há frase que trava e os campos da fatura estão à vista", async () => {
     const { aoMudar } = await montar(LINHA_PAGAMENTO_FATURA);
     expect(screen.queryByText(/ainda não se importam/)).toBeNull();
-    expect(screen.getByRole("button", { name: "Cartão da fatura, Visa A" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Cartão da fatura, Visa A · crédito" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Mês da fatura, julho 2026" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Conta que pagou, Conta D" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Conta que pagou, Conta D · conta" })).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "Mês da fatura, julho 2026" }));
     expect(
       screen.getAllByRole("button", { name: /^(maio|junho|julho|agosto) 2026$/ }).length,

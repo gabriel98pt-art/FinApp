@@ -46,6 +46,7 @@ export function CorpoRegistarMetodo({
       <Segmentado
         rotulo="Tipo"
         estilo="pilulas"
+        alto
         opcoes={OPCOES_TIPO_CONTA}
         valor={tipo}
         aoMudar={setTipo}

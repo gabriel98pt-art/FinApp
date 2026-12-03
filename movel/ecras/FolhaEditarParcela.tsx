@@ -13,7 +13,7 @@ import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useParcelasStore } from "@partilhado/stores/parcelasStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import type { Id } from "@partilhado/types";
-import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
+import { rotuloContaComTipo } from "../registo/rotuloConta";
 import {
   camposDaEdicao,
   mesesPagosAfetados,
@@ -292,7 +292,7 @@ export default function FolhaEditarParcela({
             valor={campos.cartao}
             opcoes={cfg.contasCartoes}
             aoMudar={(c) => mudar({ cartao: c })}
-            rotuloOpcao={(c) => nomeAtualDoMetodo(cfg, c)}
+            rotuloOpcao={(c) => rotuloContaComTipo(cfg, c)}
             rotuloVazio="Sem cartão"
             desativado={salvando}
           />

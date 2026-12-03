@@ -23,6 +23,7 @@ import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import { somarMeses } from "@partilhado/utils/lancamentos/calculos";
 import { fixarRelogio } from "./dadosDeTeste";
 import SecaoParcelas from "./SecaoParcelas";
+import { opcaoDeConta } from "../prova/opcaoDeConta";
 
 // Só o ponto de escrita e o servidor são simulados: os serviços de parcelas, o limite de espera e a
 // lógica pura partilhada correm a sério, para o pacote final se poder comparar com o da web.
@@ -143,7 +144,7 @@ async function tocar(id: string, nome: string | RegExp) {
 
 async function escolher(gatilho: RegExp, opcao: string) {
   await fireEvent.press(screen.getByRole("button", { name: gatilho }));
-  await fireEvent.press(screen.getByRole("button", { name: opcao }));
+  await fireEvent.press(screen.getByRole("button", { name: opcaoDeConta(opcao) }));
 }
 
 /** «Pagar {mês}» abre a folha que escolhe o cartão: escolhe-o (se vier) e paga; grava-se quando a

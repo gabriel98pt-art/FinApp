@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 03/12/2026 (lote F3: folha de contas arrumada e tipo ao lado do nome)
+
+- Em Definições, Contas e cartões, o formulário para adicionar ganhou o título «Adicionar» e fica separado da lista de contas. As escolhas Crédito e Débito ficaram maiores, com mais espaço entre elas, e o botão Registar passou a tamanho normal. O mesmo vale para as escolhas ao registar um método numa conta que já existe.
+- Nas listas de contas (Registo Rápido, Transferência, Pagar mês, Editar parcela, ações em massa, filtro de Transações e despesa fixa) o nome passa a mostrar o tipo: «Nubank · crédito» ou «Nubank · conta». Só muda o texto; os dados ficam como estavam.
+- Auditoria dos botões feita e escrita no plano do feedback do amigo: não havia nenhum botão claramente errado, ficaram duas perguntas para o Gabriel (o vermelho em «Descartar» e em «Restaurar backup»).
+
+---
+
 ## 03/12/2026 (fatura dos cartões que vencem depois de fechar)
 
 - Num cartão que vence depois de fechar no mesmo mês (por exemplo, fecha dia 2 e vence dia 9), a fatura passa a mostrar as compras certas a partir de dezembro de 2026: a de dezembro mostra as compras de 3/11 a 2/12 (o que o banco cobra a 9/12). Até agora a app mostrava um mês atrasado (as de 3/10 a 2/11). Vale na app nativa e na web, porque a conta é a mesma.

@@ -7,7 +7,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import type { Cents } from "@partilhado/types";
-import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
+import { rotuloContaComTipo } from "../registo/rotuloConta";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import Botao from "../componentes/Botao";
 import BottomSheet from "../componentes/BottomSheet";
@@ -66,7 +66,7 @@ export default function FolhaPagarMes({
             valor={cartao}
             opcoes={cfg.contasCartoes}
             aoMudar={setCartao}
-            rotuloOpcao={(c) => nomeAtualDoMetodo(cfg, c)}
+            rotuloOpcao={(c) => rotuloContaComTipo(cfg, c)}
             // Sem cartão só quando a compra também não tem: com cartão, o vazio volta ao da compra.
             rotuloVazio={pagamento.cartaoDaCompra ? undefined : "Sem cartão"}
           />

@@ -8,7 +8,7 @@ import { useDespesasStore, useReceitasStore } from "@partilhado/stores/lancament
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import type { Cents, Id, IsoDate } from "@partilhado/types";
-import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
+import { rotuloContaComTipo } from "../registo/rotuloConta";
 import {
   ATALHOS_PARCELAS,
   debitoDiretoSugerido,
@@ -551,7 +551,7 @@ export default function RegistoRapido({
         valor={conta}
         opcoes={cfg.contasCartoes}
         aoMudar={setConta}
-        rotuloOpcao={(c) => nomeAtualDoMetodo(cfg, c)}
+        rotuloOpcao={(c) => rotuloContaComTipo(cfg, c)}
       />
     ) : null;
   const categoriaCartaoEl =

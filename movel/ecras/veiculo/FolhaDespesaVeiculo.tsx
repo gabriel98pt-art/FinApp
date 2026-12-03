@@ -11,7 +11,7 @@ import { Keyboard, Pressable } from "react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import type { Cents, Id, IsoDate } from "@partilhado/types";
-import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
+import { rotuloContaComTipo } from "../../registo/rotuloConta";
 import { hojeIso } from "@partilhado/utils/lancamentos/calculos";
 import { juntarDescricao } from "@partilhado/utils/tvde-e-veiculo/montarEdicaoVeiculo";
 import Botao from "../../componentes/Botao";
@@ -131,7 +131,7 @@ export default function FolhaDespesaVeiculo({
               rotulo="Cartão"
               valor={campos.conta}
               opcoes={cfg.contasCartoes}
-              rotuloOpcao={(c) => nomeAtualDoMetodo(cfg, c)}
+              rotuloOpcao={(c) => rotuloContaComTipo(cfg, c)}
               aoMudar={(conta) => mudar({ conta })}
               rotuloVazio="Sem conta"
               desativado={salvando}

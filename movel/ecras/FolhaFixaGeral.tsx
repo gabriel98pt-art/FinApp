@@ -12,7 +12,7 @@ import { Keyboard, Pressable } from "react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasFixasStore } from "@partilhado/stores/lancamentosStore";
 import type { Id, YearMonth } from "@partilhado/types";
-import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
+import { rotuloContaComTipo } from "../registo/rotuloConta";
 import { mesAtual, rotuloMes, somarMeses } from "@partilhado/utils/lancamentos/calculos";
 import Botao from "../componentes/Botao";
 import BottomSheet from "../componentes/BottomSheet";
@@ -169,12 +169,7 @@ export default function FolhaFixaGeral({
             valor={campos.conta}
             opcoes={cfg.contasCartoes}
             aoMudar={(conta) => mudar({ conta })}
-            rotuloOpcao={(c) => {
-              // O aviso «· crédito» é sobre entrar na fatura; sem repetir quando o nome já o diz.
-              const nome = nomeAtualDoMetodo(cfg, c);
-              if (cfg.tipoCartao[c] !== "credit" || nome.endsWith("Crédito")) return nome;
-              return `${nome} · crédito`;
-            }}
+            rotuloOpcao={(c) => rotuloContaComTipo(cfg, c)}
             rotuloVazio="Sem conta"
           />
           <Seletor
