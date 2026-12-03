@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<?OFX OFXHEADER="200" VERSION="211" SECURITY="NONE" OLDFILEUID="NONE" NEWFILEUID="NONE"?>
+<OFX>
+  <BANKMSGSRSV1>
+    <STMTTRNRS>
+      <STMTRS>
+        <CURDEF>BRL</CURDEF>
+        <BANKTRANLIST>
+          <STMTTRN>
+            <TRNTYPE>DEBIT</TRNTYPE>
+            <DTPOSTED>20261203103000.000[-3:BRT]</DTPOSTED>
+            <TRNAMT>-19.99</TRNAMT>
+            <FITID>X-1</FITID>
+            <NAME>Assinatura Música</NAME>
+            <MEMO>Assinatura Música mensal</MEMO>
+          </STMTTRN>
+          <STMTTRN>
+            <TRNTYPE>PAYMENT</TRNTYPE>
+            <DTPOSTED>20261204</DTPOSTED>
+            <TRNAMT>-0.10</TRNAMT>
+            <FITID>X-2</FITID>
+            <PAYEE><NAME>Loja Fictícia</NAME></PAYEE>
+          </STMTTRN>
+        </BANKTRANLIST>
+      </STMTRS>
+    </STMTTRNRS>
+  </BANKMSGSRSV1>
+</OFX>

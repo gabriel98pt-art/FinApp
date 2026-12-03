@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 03/12/2026 (lote F6: extratos do Brasil)
+
+- A importação passa a ler ficheiros OFX (e QFX), o formato que muitos bancos brasileiros dão. Escolhe-se o ficheiro como um CSV e a lista de revisão, com os duplicados assinalados, é a de sempre. Entradas e saídas, datas e acentos (incluindo os ficheiros em Windows-1252, onde «ção» aparecia estragado) ficam certos. Um ficheiro vazio ou que não é um extrato dá um aviso em português.
+- Os CSV do Nubank (cartão e conta) são reconhecidos: no cartão o valor positivo é compra, por isso passa a saída; na conta já era assim. Também se lê a coluna «Histórico». Os CSV que já funcionavam não mudam.
+- Tudo foi feito e testado com extratos inventados. A prova real é com um extrato verdadeiro de um banco brasileiro, que ainda falta. No iPhone falta confirmar que o seletor de ficheiros mostra os `.ofx`. Um pagamento de fatura do Nubank cartão aparece como entrada e corrige-se na revisão.
+
+---
+
 ## 03/12/2026 (lote F5: agendar um lançamento)
 
 - Ao registar uma despesa ou receita com a data depois de hoje, aparece o interruptor «Agendar e lembrar no dia». Vem desligado: sem lhe tocar, o registo é igual ao de sempre. Ligado, o botão passa a «Agendar», o lançamento fica guardado à parte e a mensagem diz «Agendado para DD/MM». Não aparece ao editar, no veículo, nas compras parceladas nem nos reembolsos.

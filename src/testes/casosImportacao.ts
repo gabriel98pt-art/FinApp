@@ -365,7 +365,7 @@ export const CASOS_SO_NATIVA: CasoSoNativa[] = [
   {
     nome: "uma folha de cálculo",
     ficheiro: { nome: "extrato.xlsx", tamanho: 100, inicio: "PK" },
-    mensagem: "Escolha um ficheiro CSV, TXT ou PDF.",
+    mensagem: "Escolha um ficheiro CSV, TXT, OFX ou PDF.",
   },
 ];
 

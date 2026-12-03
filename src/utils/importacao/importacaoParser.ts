@@ -125,6 +125,9 @@ interface CabecalhoAchado {
   colValor: number;
   colDebito: number;
   colCredito: number;
+  /** Só o CSV do cartão do Nubank (`date,category,title,amount`): lá o valor positivo é a
+   *  compra. Inverte-se para a convenção do app (despesa negativa). */
+  inverterSinal: boolean;
 }
 
 /** Testa se UMA linha, sozinha, é um cabeçalho de colunas reconhecível. Só
@@ -145,8 +148,11 @@ function acharCabecalho(linha: string): CabecalhoAchado | null {
     "description",
     "memo",
     "historico",
+    "histórico",
     "narrativa",
     "obs",
+    // Nubank cartão (`date,category,title,amount`): o nome do comerciante vem em `title`.
+    "title",
   ]);
   // Exclui TODAS as colunas que batem como data, não só a escolhida como
   // `colData`: "data valor" contém "valor" como substring, e um cabeçalho com
@@ -186,7 +192,15 @@ function acharCabecalho(linha: string): CabecalhoAchado | null {
     excluirData,
   );
   if (colData < 0 || (colValor < 0 && colDebito < 0 && colCredito < 0)) return null;
-  return { delim, colData, colDesc, colValor, colDebito, colCredito };
+  // Escolha mais segura para o sinal: só se inverte com as três colunas `date`, `category` e
+  // `title` juntas (a assinatura do Nubank cartão). Um pagamento da fatura (valor negativo no
+  // ficheiro) fica como entrada, e a pessoa corrige na revisão.
+  const inverterSinal =
+    colValor >= 0 &&
+    cabecalho.includes("date") &&
+    cabecalho.includes("category") &&
+    cabecalho.includes("title");
+  return { delim, colData, colDesc, colValor, colDebito, colCredito, inverterSinal };
 }
 
 /** Parser genérico de CSV/texto delimitado (_impCSV). Detecta ; , ou tab;
@@ -223,7 +237,8 @@ export function parseExtratoCsv(texto: string): LinhaExtrato[] {
       continue;
     }
 
-    const { delim, colData, colDesc, colValor, colDebito, colCredito } = cabecalhoAtual;
+    const { delim, colData, colDesc, colValor, colDebito, colCredito, inverterSinal } =
+      cabecalhoAtual;
     const cols = dividirLinhaCsv(linha, delim);
     if (cols.length < 2) continue;
     // Uma linha pode ter menos colunas que o cabeçalho quando o exportador
@@ -242,7 +257,7 @@ export function parseExtratoCsv(texto: string): LinhaExtrato[] {
       valor = credito > 0 ? credito : -Math.abs(debito);
     }
     if (valor === null || valor === 0) continue;
-    linhasExtrato.push({ data, descricao, valor });
+    linhasExtrato.push({ data, descricao, valor: inverterSinal ? -valor : valor });
   }
   return linhasExtrato;
 }

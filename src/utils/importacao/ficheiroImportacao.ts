@@ -74,7 +74,7 @@ export function tipoDoFicheiro(e: EntradaTipoFicheiro): TipoFicheiro {
 
   const ehTexto =
     EXTENSOES_TEXTO.has(extensao) || MIME_TEXTO.has(mime) || (extensao === "" && mime === "");
-  if (!ehTexto) return { erro: "Escolha um ficheiro CSV, TXT ou PDF." };
+  if (!ehTexto) return { erro: "Escolha um ficheiro CSV, TXT, OFX ou PDF." };
   return e.tamanho > LIMITES_IMPORTACAO.bytesTexto
     ? { erro: `O ficheiro é grande demais (máximo ${MAX_TEXTO_MB} MB).` }
     : "texto";

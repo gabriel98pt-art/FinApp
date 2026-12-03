@@ -1,4 +1,4 @@
-// Importar extrato (P6a a P6c): escolher um ficheiro CSV, TXT ou PDF, ou colar o texto, analisá-lo,
+// Importar extrato (P6a a P6c): escolher um ficheiro CSV, TXT, OFX ou PDF, ou colar o texto, analisá-lo,
 // REVER as linhas (editar, tratar as duplicatas) e CONFIRMAR a importação, que grava. A confirmação
 // é UM pacote pela caixa de saída (`registo/confirmarImportacao.ts`). O PDF lê-se numa WebView
 // escondida (`pdf/`) e passa por `linhasDoPdf`, a mesma função da web. O rascunho (texto e linhas
@@ -64,6 +64,7 @@ import {
   type LinhasTvde,
 } from "../importacao/carregamentosTvde";
 import { lerFicheiroEscolhido, type FicheiroEscolhido } from "../importacao/lerFicheiro";
+import { lerExtratoOfx } from "../importacao/lerOfx";
 import { apagarCopia, useFicheiroRecebidoStore } from "../navegacao/ficheiroRecebido";
 import {
   desmarcadosParaGuardar,
@@ -299,6 +300,17 @@ export default function EcraImportar({
     analisarBrutas(brutas, "ler", MSG_FALHA_CSV);
   }
 
+  /** Lê o texto como extrato OFX (a frase do porquê, se falhar, vai para o aviso) e analisa-o. */
+  function analisarOfx(conteudo: string) {
+    if (!contaPronta()) return;
+    const lido = lerExtratoOfx(conteudo);
+    if (!lido.ok) {
+      mostrarToast(lido.erro);
+      return;
+    }
+    analisarBrutas(lido.linhas, "ler", MSG_FALHA_CSV);
+  }
+
   /** Os carregamentos da Meu TVDE: os já importados nem aparecem, e diz-se quantos (o id de cada
    *  um nunca se mostra). */
   function analisarTvde(conteudo: string) {
@@ -361,6 +373,7 @@ export default function EcraImportar({
       if (leitura.tipo === "erro") mostrarToast(leitura.erro);
       else if (leitura.tipo === "pdf") await lerPdf(leitura.base64);
       else if (leitura.tipo === "json") analisarTvde(leitura.texto);
+      else if (leitura.tipo === "ofx") analisarOfx(leitura.texto);
       else analisar(leitura.texto);
     } catch (e) {
       falhar("ficheiro", e);
@@ -381,6 +394,11 @@ export default function EcraImportar({
           "text/comma-separated-values",
           "application/pdf",
           "application/json",
+          // OFX/QFX dos bancos. O sistema não os conhece pelo nome: o `octet-stream` deixa
+          // escolhê-los (e outros, que a leitura recusa com a frase do tipo).
+          "application/x-ofx",
+          "application/vnd.intu.qfx",
+          "application/octet-stream",
         ],
         copyToCacheDirectory: true,
         multiple: false,
@@ -786,8 +804,8 @@ export default function EcraImportar({
           <>
             <View style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}>
               <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-                Ficheiro CSV, TXT ou PDF do banco, com data, descrição e valor, ou um ficheiro de
-                carregamentos.
+                Ficheiro CSV, TXT, OFX ou PDF do banco, com data, descrição e valor, ou um ficheiro
+                de carregamentos.
               </Texto>
               <Botao
                 variante="primario"

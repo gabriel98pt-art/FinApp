@@ -50,7 +50,7 @@ describe("tipoDoFicheiro", () => {
   });
 
   test("outros tipos são recusados", () => {
-    const frase = { erro: "Escolha um ficheiro CSV, TXT ou PDF." };
+    const frase = { erro: "Escolha um ficheiro CSV, TXT, OFX ou PDF." };
     expect(texto("folha.xlsx")).toEqual(frase);
     expect(texto("foto.png", { mime: "image/png" })).toEqual(frase);
   });

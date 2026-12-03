@@ -140,4 +140,24 @@ describe("lerFicheiroEscolhido", () => {
     expect(mockEventos).not.toContain("ler");
     expect(mockEventos.at(-1)).toBe("apagar");
   });
+
+  it("um OFX (pela extensão) lê-se em Windows-1252 e não passa pelo tipo CSV/TXT/PDF", async () => {
+    // «ç» e «ã» em Windows-1252 (0xE7, 0xE3): como UTF-8 seriam byte inválido.
+    const bytes = new Uint8Array([...ascii("<OFX><NAME>Presta"), 0xe7, 0xe3, ...ascii("o</OFX>")]);
+    const f = { ...poe("extrato.ofx", bytes), mimeType: "application/octet-stream" };
+    expect(await lerFicheiroEscolhido(f)).toEqual({
+      tipo: "ofx",
+      texto: "<OFX><NAME>Prestação</OFX>",
+    });
+    expect(mockEventos.at(-1)).toBe("apagar");
+  });
+
+  it("um OFX grande demais não se lê", async () => {
+    const f = poe("grande.qfx", ascii("<OFX>"), 3 * 1024 * 1024);
+    expect(await lerFicheiroEscolhido(f)).toEqual({
+      tipo: "erro",
+      erro: "O ficheiro é grande demais (máximo 2 MB).",
+    });
+    expect(mockEventos).not.toContain("ler");
+  });
 });

@@ -9,6 +9,7 @@ import {
   decodificarTexto,
   tipoDoFicheiro,
 } from "@partilhado/utils/importacao/ficheiroImportacao";
+import { decodificarOfx } from "./lerOfx";
 
 export interface FicheiroEscolhido {
   uri: string;
@@ -22,6 +23,8 @@ export type LeituraFicheiro =
   | { tipo: "pdf"; base64: string }
   /** Os carregamentos da Meu TVDE (ver `carregamentosTvde.ts`). */
   | { tipo: "json"; texto: string }
+  /** Um extrato OFX/QFX já descodificado (Windows-1252 ou UTF-8; ver `lerOfx.ts`). */
+  | { tipo: "ofx"; texto: string }
   | { tipo: "erro"; erro: string };
 
 /** Um JSON pela extensão ou pelo tipo do sistema (o `tipoDoFicheiro` partilhado só aceita CSV, TXT
@@ -29,6 +32,13 @@ export type LeituraFicheiro =
 const pareceJson = (e: FicheiroEscolhido) =>
   e.name.trim().toLowerCase().endsWith(".json") ||
   (e.mimeType ?? "").toLowerCase().split(";")[0].trim() === "application/json";
+
+/** Um OFX ou QFX pela extensão ou pelo tipo do sistema (o `tipoDoFicheiro` partilhado não o conhece). */
+const pareceOfx = (e: FicheiroEscolhido) =>
+  /\.(ofx|qfx)$/.test(e.name.trim().toLowerCase()) ||
+  ["application/x-ofx", "application/ofx", "application/vnd.intu.qfx"].includes(
+    (e.mimeType ?? "").toLowerCase().split(";")[0].trim(),
+  );
 
 /** Os primeiros bytes (chegam 5 para reconhecer um PDF), sem ler o ficheiro todo. */
 function primeirosBytes(ficheiro: File, tamanho: number): Uint8Array {
@@ -54,6 +64,13 @@ export async function lerFicheiroEscolhido(escolhido: FicheiroEscolhido): Promis
         return { tipo: "erro", erro: `O ficheiro é grande demais (máximo ${mb} MB).` };
       }
       return { tipo: "json", texto: decodificarTexto(await ficheiro.bytes()) };
+    }
+    if (pareceOfx(escolhido)) {
+      if (tamanho > LIMITES_IMPORTACAO.bytesTexto) {
+        const mb = LIMITES_IMPORTACAO.bytesTexto / (1024 * 1024);
+        return { tipo: "erro", erro: `O ficheiro é grande demais (máximo ${mb} MB).` };
+      }
+      return { tipo: "ofx", texto: decodificarOfx(await ficheiro.bytes()) };
     }
     const tipo = tipoDoFicheiro({
       nome: escolhido.name,

@@ -450,6 +450,36 @@ describe("EcraImportar: só lê", () => {
   });
 });
 
+describe("EcraImportar: OFX", () => {
+  it("um OFX inventado chega à mesma revisão do CSV (conta e cartão)", async () => {
+    escolhe(
+      "extrato.ofx",
+      ascii(
+        "OFXHEADER:100\n\n<OFX><STMTTRN><DTPOSTED>20261103<TRNAMT>-45.90<FITID>1<NAME>Mercado Exemplo</STMTTRN></OFX>",
+      ),
+      { mime: "application/octet-stream" },
+    );
+    await render(<EcraImportar />);
+    await escolherFicheiro();
+    await waitFor(() => expect(linhasDoRascunho()).not.toBeNull());
+    expect(
+      linhasDoRascunho()?.map(({ data, descricao, valor }) => ({ data, descricao, valor })),
+    ).toEqual([{ data: "2026-11-03", descricao: "Mercado Exemplo", valor: -4590 }]);
+  });
+
+  it("um OFX sem movimentos avisa em português e não cria rascunho", async () => {
+    escolhe("vazio.ofx", ascii("<OFX></OFX>"), { mime: "application/octet-stream" });
+    await render(<EcraImportar />);
+    await escolherFicheiro();
+    await waitFor(() =>
+      expect(mostrarToast).toHaveBeenCalledWith(
+        "O extrato OFX não tem nenhum movimento que a app consiga ler.",
+      ),
+    );
+    expect(linhasDoRascunho()).toBeNull();
+  });
+});
+
 // ---- PDF (P6b): o leitor da WebView é simulado e devolve as páginas escritas à mão ------------
 const PDF_BYTES = ascii("%PDF-1.7\n1 0 obj\n");
 const escolhePdf = (nome = "Extrato_Nome_Pessoal.pdf") =>

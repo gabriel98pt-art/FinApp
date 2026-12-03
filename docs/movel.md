@@ -483,6 +483,16 @@ Só na nativa. O formato do ficheiro está em `docs/formato-carregamentos-meu-tv
 - **Pendentes:** as linhas da Meu TVDE desmarcadas não se guardam para rever (voltam ao reimportar o ficheiro; guardadas perdiam os kWh).
 - **Testes:** `carregamentosTvde.test.ts`, `lerFicheiro.test.ts`, `EcraImportarEscrita.test.tsx` («carregamentos da Meu TVDE»: a chave `tvde_`, reimportar, duplicado e o id ausente de toda a árvore e dos avisos), `EcraVeiculo.test.tsx` (o id ausente das listas) e `pendentesImportacao.test.ts`.
 
+## Extratos do Brasil: OFX e CSV (03/12/2026, lote F6)
+
+Feito com exemplos inventados (`importacao/__fixtures__/`, sem nomes nem números reais). A prova real é com um extrato verdadeiro de um banco brasileiro: falta.
+
+- **OFX/QFX** (`importacao/lerOfx.ts`, puro): lê SGML v1 e XML v2 (`STMTTRN` do extrato de conta e do de cartão). `TRNAMT` negativo é saída, positivo é entrada (ponto ou vírgula decimal, só inteiros, cêntimos); `DTPOSTED` usa só o dia escrito, sem converter o fuso; a descrição é `MEMO`, `NAME` ou os dois (`NAME - MEMO`, se o `MEMO` não repetir o `NAME`), com o `TRNTYPE` só se faltarem os dois. O mesmo `FITID` com a mesma data e valor entra uma só vez no ficheiro. A linha não leva o `FITID`: depois de importado, a deteção de duplicados contra a conta é a de sempre (data, valor e descrição). Se um banco escrever compras com valor positivo, aparecem como entradas e corrige-se na revisão.
+- **Windows-1252:** `decodificarOfx` lê UTF-8 (ou BOM) e, se houver byte inválido, Windows-1252 (cobre o `CHARSET:1252` dos bancos e o Latin-1). Só o OFX; o CSV continua como na web (um Latin-1 sozinho dá U+FFFD).
+- **Ficheiro:** `lerFicheiro.ts` reconhece `.ofx`/`.qfx` (ou o tipo `application/x-ofx`, `application/ofx`, `application/vnd.intu.qfx`) antes do `tipoDoFicheiro`, com o limite de 2 MB, e devolve `{ tipo: "ofx", texto }`; `EcraImportar` passa-o a `lerExtratoOfx` e daí às mesmas `analisarBrutas`. Inválido ou sem movimentos: `MSG_OFX_INVALIDO` / `MSG_OFX_SEM_MOVIMENTOS` no aviso; nada lança. O seletor passou a aceitar também `application/x-ofx`, `application/vnd.intu.qfx` e `application/octet-stream` (o iOS não conhece `.ofx`; o octet-stream deixa escolher e a leitura recusa o que não for suportado). Sem plugin novo nem mudança de `app.config.ts`. Por provar no iPhone: se o seletor do iOS mostra os `.ofx`.
+- **CSV** (`src/utils/importacao/importacaoParser.ts`, só acrescenta nomes): `title` e `histórico` como coluna de descrição. Nubank cartão (`date,category,title,amount`): só com as três colunas `date`, `category` e `title` juntas o sinal inverte (positivo é compra); o pagamento da fatura (negativo no ficheiro) fica como entrada, para rever. Nubank conta (`Data,Valor,Identificador,Descrição`): já funcionava (negativo é despesa). Datas `DD/MM/AAAA` e `AAAA-MM-DD`, `;` ou `,`, BOM, aspas e `1.234,56` ou `1234.56` já eram aceites.
+- **Testes:** `lerOfx.test.ts`, `lerFicheiro.test.ts`, `EcraImportar.test.tsx` («OFX») e, na raiz, `importacaoParserBrasil.test.ts`.
+
 ## Receber ficheiros: Partilhar › FinApp (29/11/2026)
 
 A FinApp aparece na folha de partilha do iOS e na app Ficheiros para JSON, CSV, texto e PDF; o ficheiro abre direto no Importar, só para revisão (gravar continua a pedir a folha de confirmação).
