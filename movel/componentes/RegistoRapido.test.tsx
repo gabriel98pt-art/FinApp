@@ -1479,6 +1479,7 @@ describe("RegistoRapido: veículo", () => {
     await registar();
     const frase = await screen.findByRole("alert");
     expect(fechar).toHaveBeenCalled();
+    ScrollView.prototype.scrollToEnd.mockClear();
     await fireEvent(frase, "layout");
     expect(ScrollView.prototype.scrollToEnd).toHaveBeenCalled();
     await escrever("Descrição (opcional)", "x");

@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 05/12/2026 (o teclado deixa de esconder os campos das folhas, na app nativa)
+
+- Nas janelas altas que sobem de baixo (registar, editar um abastecimento, pagar uma fatura e as outras do mesmo tamanho), o campo onde se escreve passa a ficar à vista por cima do teclado, e dá para rolar até ao botão do fim sem o fechar. O título não sai do sítio.
+- Visto no simulador no registo de despesa (também com Parcelar aberto), na Carga Elétrica, a editar um abastecimento e a pagar uma fatura. As outras janelas usam a mesma peça, mas não foram vistas uma a uma. Falta confirmar no iPhone.
+
+---
+
 ## 05/12/2026 (recarga paga com cashback, a zero, na app nativa)
 
 - Uma recarga a 0,00 (paga com cashback, ou num carregador grátis) já não pede cartão: escreve-se 0, os kWh e o local, e grava. Se escolher um cartão, ele fica guardado. Com valor acima de zero o cartão continua obrigatório.

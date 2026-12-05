@@ -279,6 +279,8 @@ export default function BottomSheet({
               </View>
               <ScrollView
                 ref={refRolagem}
+                // Só o iOS usa; no Android o sistema já encolhe o ecrã com o teclado.
+                automaticallyAdjustKeyboardInsets
                 onAccessibilityEscape={escapar}
                 style={{ flex: 1 }}
                 contentContainerStyle={{
