@@ -6,11 +6,26 @@ const mockN = {
   agendados: [] as { identifier: string }[],
   chamadas: [] as string[],
   novos: [] as { identifier: string; content: { title: string; body: string }; trigger: unknown }[],
+  ultima: null as unknown,
+  ouvinte: null as ((r: unknown) => void) | null,
 };
 jest.mock("expo-notifications", () => ({
   SchedulableTriggerInputTypes: { DATE: "date" },
   AndroidImportance: { DEFAULT: 3 },
   setNotificationHandler: jest.fn(),
+  addNotificationResponseReceivedListener: jest.fn((ouvinte: (r: unknown) => void) => {
+    mockN.ouvinte = ouvinte;
+    return {
+      remove: () => {
+        mockN.ouvinte = null;
+      },
+    };
+  }),
+  getLastNotificationResponse: jest.fn(() => mockN.ultima),
+  clearLastNotificationResponse: jest.fn(() => {
+    mockN.ultima = null;
+    mockN.chamadas.push("consumir");
+  }),
   setNotificationChannelAsync: jest.fn(async () => {}),
   getPermissionsAsync: jest.fn(async () => mockN.permissao),
   requestPermissionsAsync: jest.fn(async () => {
@@ -23,6 +38,9 @@ jest.mock("expo-notifications", () => ({
   }),
   cancelAllScheduledNotificationsAsync: jest.fn(async () => {
     mockN.chamadas.push("cancelar tudo");
+  }),
+  dismissAllNotificationsAsync: jest.fn(async () => {
+    mockN.chamadas.push("dispensar entregues");
   }),
   scheduleNotificationAsync: jest.fn(
     async (r: {
@@ -39,6 +57,7 @@ jest.mock("expo-notifications", () => ({
 import {
   cancelarAvisos,
   lerLicenca,
+  ouvirToques,
   pedirLicencaSePorDecidir,
   prepararAvisos,
   reconciliarAvisos,
@@ -64,7 +83,14 @@ beforeEach(() => {
   mockN.agendados = [];
   mockN.chamadas = [];
   mockN.novos = [];
+  mockN.ultima = null;
+  mockN.ouvinte = null;
 });
+
+const toque = (identifier: string, date: number) => ({
+  notification: { date, request: { identifier } },
+});
+const assentar = () => new Promise((r) => setImmediate(r));
 
 describe("licença", () => {
   it("lê concedida, por decidir e recusada", async () => {
@@ -131,8 +157,73 @@ describe("reconciliarAvisos", () => {
 });
 
 describe("cancelarAvisos", () => {
-  it("sair da conta chama cancelAllScheduledNotificationsAsync", async () => {
+  it("sair da conta cancela os agendados, tira os já entregues e consome o último toque", async () => {
     await cancelarAvisos(jest.fn());
-    expect(mockN.chamadas).toEqual(["cancelar tudo"]);
+    expect(mockN.chamadas).toEqual(["cancelar tudo", "dispensar entregues", "consumir"]);
+  });
+
+  it("um ouvinte novo só lê depois da limpeza: o toque da conta anterior não passa", async () => {
+    mockN.ultima = toque("agendada-velha", 9);
+    const aoTocar = jest.fn();
+    void cancelarAvisos(jest.fn());
+    ouvirToques(aoTocar, jest.fn());
+    await assentar();
+    expect(aoTocar).not.toHaveBeenCalled();
+    expect(mockN.chamadas).toEqual(["cancelar tudo", "dispensar entregues", "consumir"]);
+    // O ouvinte ficou montado: um toque depois da limpeza chega, e nada o limpa antes.
+    mockN.ouvinte!(toque("agendada-nova", 10));
+    expect(aoTocar).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("ouvirToques", () => {
+  it("o toque que abriu a app a frio chega uma vez e é consumido", async () => {
+    mockN.ultima = toque("agendada-a", 1);
+    const aoTocar = jest.fn();
+    const parar = ouvirToques(aoTocar, jest.fn());
+    await assentar();
+    expect(aoTocar).toHaveBeenCalledTimes(1);
+    expect(mockN.chamadas).toEqual(["consumir"]);
+    // O mesmo toque entregue também pelo ouvinte não repete.
+    mockN.ouvinte!(toque("agendada-a", 1));
+    expect(aoTocar).toHaveBeenCalledTimes(1);
+    parar();
+    expect(mockN.ouvinte).toBeNull();
+  });
+
+  it("com a app aberta ou em segundo plano chega pelo ouvinte", async () => {
+    const aoTocar = jest.fn();
+    ouvirToques(aoTocar, jest.fn());
+    await assentar();
+    expect(aoTocar).not.toHaveBeenCalled();
+    mockN.ouvinte!(toque("agendada-b", 2));
+    expect(aoTocar).toHaveBeenCalledTimes(1);
+  });
+
+  it("um aviso de outro tipo é ignorado e não é consumido", async () => {
+    mockN.ultima = toque("outra-coisa", 3);
+    const aoTocar = jest.fn();
+    ouvirToques(aoTocar, jest.fn());
+    await assentar();
+    expect(aoTocar).not.toHaveBeenCalled();
+    expect(mockN.chamadas).toEqual([]);
+  });
+
+  it("desligar antes de o módulo carregar não deixa ouvinte", async () => {
+    ouvirToques(jest.fn(), jest.fn())();
+    await assentar();
+    expect(mockN.ouvinte).toBeNull();
+  });
+
+  it("um erro do sistema vai para quem chamou", async () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const N = require("expo-notifications");
+    N.getLastNotificationResponse.mockImplementationOnce(() => {
+      throw new Error("sem módulo");
+    });
+    const aoErro = jest.fn();
+    ouvirToques(jest.fn(), aoErro);
+    await assentar();
+    expect(aoErro).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,6 +1,7 @@
 // A que conta pertencem os espelhos guardados no MMKV. Sem esta marca, os dados de A
 // ficariam no aparelho se a sessão de A acabasse fora da app (token revogado, reinstalação
 // parcial) e B os veria até a sua própria sincronização chegar.
+import { usePedidoLembretesStore } from "../agendadas/pedidoLembretes";
 import { CHAVE_IDIOMA } from "../idioma/idioma";
 import { CHAVE_TEMA_ESCOLHIDO } from "../temaEscolhido";
 import { mmkvAuth } from "../armazenamento/adaptadorMmkv";
@@ -32,10 +33,12 @@ export function reiniciarMemoriaDeContas(): void {
   ultimaConta = null;
 }
 
-/** O link do registo e o ficheiro recebido (que se apaga) não atravessam a troca de conta. */
+/** O link do registo, o ficheiro recebido (que se apaga) e o toque num aviso não atravessam a
+ *  troca de conta. */
 function descartarPedidos(): void {
   usePedidoRegistoStore.getState().descartar();
   useFicheiroRecebidoStore.getState().descartar();
+  usePedidoLembretesStore.getState().limpar();
 }
 
 export function contaGuardada(): string | null {

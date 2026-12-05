@@ -9,6 +9,7 @@ import { useDespesasStore, useReceitasStore } from "@partilhado/stores/lancament
 import { flushPersistencia, storageDosEspelhos } from "../substitutos/persistenciaAdiada.native";
 import { CHAVES_DA_CONTA, limparEspelhos } from "./espelhos";
 import { useFicheiroRecebidoStore } from "../navegacao/ficheiroRecebido";
+import { usePedidoLembretesStore } from "../agendadas/pedidoLembretes";
 import { usePedidoRegistoStore } from "../navegacao/pedidoRegisto";
 import { contaGuardada, reiniciarMemoriaDeContas } from "./contaAtiva";
 import { useSyncEstadoStore } from "./syncEstado";
@@ -28,6 +29,7 @@ jest.mock("../agendadas/avisos", () => ({
   reconciliarAvisos: jest.fn(async () => {}),
   cancelarAvisos: jest.fn(async () => {}),
   pedirLicencaSePorDecidir: jest.fn(async () => {}),
+  ouvirToques: jest.fn(() => () => {}),
 }));
 jest.mock("firebase/database", () => ({
   ref: (_db: unknown, caminho: string) => ({ caminho }),
@@ -256,6 +258,14 @@ describe("troca de conta", () => {
       await entrarComo("A");
       expect(pendente()).not.toBeNull();
     });
+  });
+
+  it("sair da conta leva o toque num aviso que ainda esperava", async () => {
+    await renderHook(() => useSessaoConta());
+    await entrarComo("A");
+    await act(async () => usePedidoLembretesStore.getState().pedir());
+    await sairDaConta();
+    expect(usePedidoLembretesStore.getState().pedido).toBeNull();
   });
 
   describe("ficheiro recebido de fora (Partilhar › FinApp)", () => {

@@ -9,6 +9,7 @@
 // aqui falha nem avisa. A licença pede-se uma vez, depois do 1.º «Agendar» gravado, nunca no
 // arranque.
 import { Platform } from "react-native";
+import type { NotificationResponse } from "expo-notifications";
 import type { Currency } from "@partilhado/types";
 import { hojeIso } from "@partilhado/utils/lancamentos/calculos";
 import { planoDeAvisos, type Agendada } from "./agendadas";
@@ -96,12 +97,53 @@ export function reconciliarAvisos(
   return fila;
 }
 
-/** Sair ou trocar de conta: nenhum aviso da conta anterior fica no sistema. */
+// O toque já atendido: o sistema pode entregar o mesmo pelo ouvinte e pela última resposta.
+let ultimoToque = "";
+
+/** Chama `aoTocar` quando a pessoa toca no aviso de um agendado, também no toque que abriu a app
+ *  a frio (a última resposta do sistema, que se consome para não voltar a abrir). Toques noutros
+ *  avisos são ignorados. Devolve quem deixa de ouvir; `aoErro` recebe o que falhar. */
+export function ouvirToques(aoTocar: () => void, aoErro: (erro: unknown) => void): () => void {
+  let parado = false;
+  let parar: (() => void) | undefined;
+  // Espera pela fila: uma limpeza de conta (`cancelarAvisos`) pedida antes acaba primeiro, senão
+  // este ouvinte lia a resposta da conta anterior.
+  fila
+    .then(notificacoes)
+    .then((N) => {
+      if (parado) return;
+      const tratar = ({ notification }: NotificationResponse) => {
+        const { identifier } = notification.request;
+        if (!identifier.startsWith(PREFIXO)) return;
+        const toque = `${identifier}@${notification.date}`;
+        if (toque !== ultimoToque) {
+          ultimoToque = toque;
+          aoTocar();
+        }
+        N.clearLastNotificationResponse();
+      };
+      const ouvinte = N.addNotificationResponseReceivedListener(tratar);
+      parar = () => ouvinte.remove();
+      const ultima = N.getLastNotificationResponse();
+      if (ultima) tratar(ultima);
+    })
+    .catch(aoErro);
+  return () => {
+    parado = true;
+    parar?.();
+  };
+}
+
+/** Sair ou trocar de conta: nenhum aviso da conta anterior fica no sistema, nem um toque por
+ *  atender. */
 export function cancelarAvisos(aoErro: (erro: unknown) => void): Promise<void> {
   fila = fila
     .then(async () => {
       const N = await notificacoes();
       await N.cancelAllScheduledNotificationsAsync();
+      // Os já entregues saem do Centro de Notificações: tocá-los depois abria na conta seguinte.
+      await N.dismissAllNotificationsAsync();
+      N.clearLastNotificationResponse();
     })
     .catch(aoErro);
   return fila;

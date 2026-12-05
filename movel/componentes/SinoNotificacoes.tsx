@@ -5,7 +5,7 @@
 // Os lançamentos agendados (F5) vivem aqui, sem ecrã próprio: «Para confirmar» (os de hoje e os
 // atrasados, ficam até serem confirmados ou descartados) por cima dos lembretes, e «Agendadas»
 // (as futuras) no fim. O selo conta os lembretes e os que há para confirmar.
-import { Fragment, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import {
   Bell,
@@ -20,6 +20,7 @@ import {
 } from "lucide-react-native";
 import { useNotificacoes } from "@partilhado/hooks/useNotificacoes";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { mostrarToast } from "@partilhado/stores/toastStore";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { hojeIso } from "@partilhado/utils/lancamentos/calculos";
 import type { Notificacao, TipoNotificacao } from "@partilhado/utils/dados/notificacoes";
@@ -31,6 +32,8 @@ import {
   type Agendada,
 } from "../agendadas/agendadas";
 import { useAgendadasStore } from "../agendadas/agendadasStore";
+import { usePedidoLembretesStore } from "../agendadas/pedidoLembretes";
+import { MSG_FOLHA_ABERTA } from "../navegacao/useAbrirRegistoPorLink";
 import {
   abrirAgendada,
   apagarDoSino,
@@ -43,6 +46,7 @@ import { estiloVidro, numeros } from "./base";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
 import EstadoVazio from "./EstadoVazio";
+import { haFolhaAberta } from "./folhasAbertas";
 import MenuAcoesItem from "./MenuAcoesItem";
 import TituloGrupo from "./TituloGrupo";
 import Toque from "./Toque";
@@ -97,7 +101,14 @@ function QuadradoIcone({ fundo, children }: { fundo: string; children: ReactNode
   );
 }
 
-export default function SinoNotificacoes({ irPara }: { irPara: IrPara }) {
+export default function SinoNotificacoes({
+  irPara,
+  rota,
+}: {
+  irPara: IrPara;
+  /** O ecrã deste cabeçalho: diz se o toque num aviso se atende neste sino (há vários montados). */
+  rota?: string;
+}) {
   const tema = useTema();
   const moeda = useCfgStore((s) => s.cfg.currency);
   const notificacoes = useNotificacoes();
@@ -112,6 +123,18 @@ export default function SinoNotificacoes({ irPara }: { irPara: IrPara }) {
   // título não saltar durante a saída.
   const [menuItem, setMenuItem] = useState<Agendada | null>(null);
   const [menuAberto, setMenuAberto] = useState(false);
+  // Toque num aviso (`pedidoLembretes`): abre a folha. Com outra folha no ecrã não se empilha nem
+  // se fecha a que lá está (pode ter dados por gravar): só se avisa.
+  useEffect(() => {
+    if (rota === undefined) return undefined;
+    const atender = () => {
+      if (!usePedidoLembretesStore.getState().tomar(rota) || aberta) return;
+      if (haFolhaAberta()) mostrarToast(MSG_FOLHA_ABERTA);
+      else setAberta(true);
+    };
+    atender();
+    return usePedidoLembretesStore.subscribe(atender);
+  }, [rota, aberta]);
   const hoje = hojeIso();
   const paraConfirmar = useMemo(() => agendadasParaConfirmar(agendadas, hoje), [agendadas, hoje]);
   const futuras = useMemo(() => agendadasFuturas(agendadas, hoje), [agendadas, hoje]);

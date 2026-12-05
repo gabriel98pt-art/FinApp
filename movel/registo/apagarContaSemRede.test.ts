@@ -115,6 +115,14 @@ jest.mock("firebase/auth", () => {
   };
 });
 mockAuth.ouvintes = (jest.requireMock("firebase/auth") as { __ouvintes: Ouvinte[] }).__ouvintes;
+// Os avisos do sistema não correm aqui (o módulo nativo só existe no telemóvel).
+jest.mock("../agendadas/avisos", () => ({
+  prepararAvisos: jest.fn(async () => {}),
+  reconciliarAvisos: jest.fn(async () => {}),
+  cancelarAvisos: jest.fn(async () => {}),
+  pedirLicencaSePorDecidir: jest.fn(async () => {}),
+  ouvirToques: jest.fn(() => () => {}),
+}));
 jest.mock("@partilhado/services/firebase", () => ({
   db: {},
   auth: {

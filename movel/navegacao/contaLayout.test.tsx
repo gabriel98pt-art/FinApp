@@ -7,6 +7,7 @@ import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import type { ConfigConta } from "@partilhado/types";
+import { usePedidoLembretesStore } from "../agendadas/pedidoLembretes";
 import { useSyncEstadoStore } from "../sessao/syncEstado";
 import { dadosDemo } from "../dev/demo/demo";
 import { useFicheiroRecebidoStore } from "./ficheiroRecebido";
@@ -267,5 +268,34 @@ describe("layout da conta", () => {
     jest.mocked(mockRouter.canGoBack).mockReturnValue(false);
     mockTopo.aoVoltar();
     expect(mockRouter.replace).toHaveBeenCalledWith("/definicoes");
+  });
+});
+
+describe("toque num aviso de um agendado", () => {
+  beforeEach(() => {
+    mockPronta = true;
+    mockRota = "/";
+    usePedidoLembretesStore.getState().pedir();
+  });
+  afterEach(() => usePedidoLembretesStore.getState().limpar());
+
+  it("com a conta pronta entrega o pedido ao ecrã à vista, sem navegar", async () => {
+    mockRota = "/definicoes";
+    await render(<LayoutConta />);
+    expect(usePedidoLembretesStore.getState().pedido).toEqual({ rota: "definicoes" });
+    expect(mockRouter.navigate).not.toHaveBeenCalled();
+  });
+
+  it("no Início é a rota index", async () => {
+    await render(<LayoutConta />);
+    expect(usePedidoLembretesStore.getState().pedido).toEqual({ rota: "index" });
+  });
+
+  it("espera pela conta pronta", async () => {
+    useCfgStore.setState({ carregado: false });
+    await render(comMargens(<LayoutConta />));
+    expect(usePedidoLembretesStore.getState().pedido).toEqual({ rota: null });
+    await act(async () => useCfgStore.setState({ carregado: true }));
+    expect(usePedidoLembretesStore.getState().pedido).toEqual({ rota: "index" });
   });
 });

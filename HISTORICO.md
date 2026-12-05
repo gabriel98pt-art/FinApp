@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 05/12/2026 (tocar no aviso de um agendado abre os Lembretes)
+
+- Tocar na notificação das 9h abria a app e não mostrava nada: era preciso tocar no sino. Agora abre logo os Lembretes, com a app fechada, em segundo plano ou aberta.
+- Abre no ecrã onde estava, sem mudar de sítio. Se houver outra janela aberta, não a fecha (para não perder o que estava a escrever): só avisa «Já há uma folha aberta.».
+- Tocar noutros avisos não faz nada de novo, e sair da conta esquece o toque.
+- Falta confirmar no iPhone com um aviso verdadeiro; precisa de compilação nova (ou atualização por OTA na Dev).
+
+---
+
 ## 03/12/2026 (lote F6: extratos do Brasil)
 
 - A importação passa a ler ficheiros OFX (e QFX), o formato que muitos bancos brasileiros dão. Escolhe-se o ficheiro como um CSV e a lista de revisão, com os duplicados assinalados, é a de sempre. Entradas e saídas, datas e acentos (incluindo os ficheiros em Windows-1252, onde «ção» aparecia estragado) ficam certos. Um ficheiro vazio ou que não é um extrato dá um aviso em português.

@@ -4,7 +4,8 @@ import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { registrarErro } from "@partilhado/services/erroService";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useAgendadasStore } from "../agendadas/agendadasStore";
-import { prepararAvisos, reconciliarAvisos } from "../agendadas/avisos";
+import { ouvirToques, prepararAvisos, reconciliarAvisos } from "../agendadas/avisos";
+import { usePedidoLembretesStore } from "../agendadas/pedidoLembretes";
 import { iniciarAgendadas } from "./registarAgendadas";
 
 type Sucesso = (snap: { val: () => unknown }) => void;
@@ -29,6 +30,7 @@ jest.mock("../agendadas/avisos", () => ({
   prepararAvisos: jest.fn(async () => {}),
   pedirLicencaSePorDecidir: jest.fn(async () => {}),
   reconciliarAvisos: jest.fn(async () => {}),
+  ouvirToques: jest.fn(() => jest.fn()),
 }));
 
 const bom = {
@@ -48,6 +50,18 @@ beforeEach(() => {
 });
 
 describe("iniciarAgendadas", () => {
+  it("o toque num aviso pede os Lembretes, e desligar deixa de ouvir", () => {
+    usePedidoLembretesStore.getState().limpar();
+    const parar = iniciarAgendadas("A");
+    const [aoTocar] = (ouvirToques as jest.Mock).mock.calls[0];
+    const desligar = (ouvirToques as jest.Mock).mock.results[0].value;
+    aoTocar();
+    expect(usePedidoLembretesStore.getState().pedido).toEqual({ rota: null });
+    parar();
+    expect(desligar).toHaveBeenCalled();
+    usePedidoLembretesStore.getState().limpar();
+  });
+
   it("prepara os avisos e acerta-os já com o que está guardado no telemóvel", () => {
     const parar = iniciarAgendadas("A");
     expect(prepararAvisos).toHaveBeenCalledTimes(1);

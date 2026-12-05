@@ -13,12 +13,15 @@ import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import { cfgExemplo } from "@partilhado/testes/contaExemplo";
 import type { Agendada } from "../agendadas/agendadas";
 import { useAgendadasStore } from "../agendadas/agendadasStore";
+import { usePedidoLembretesStore } from "../agendadas/pedidoLembretes";
+import { useToastStore } from "@partilhado/stores/toastStore";
 import {
   abrirAgendada,
   apagarDoSino,
   confirmarDoSino,
   descartarDoSino,
 } from "../registo/acoesAgendadas";
+import { registarFolhaAberta } from "./folhasAbertas";
 import SinoNotificacoes from "./SinoNotificacoes";
 
 // As ações falam com o banco: aqui só se confirma que o sino as chama.
@@ -211,5 +214,48 @@ describe("o sino com lançamentos agendados", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Apagar" }));
     await act(async () => fechadas.Futura?.());
     expect(apagarDoSino).toHaveBeenCalledWith(futura);
+  });
+});
+
+describe("toque num aviso de um agendado", () => {
+  const pedir = (caminho: string) =>
+    act(async () => {
+      usePedidoLembretesStore.getState().pedir();
+      usePedidoLembretesStore.getState().entregar(caminho);
+    });
+  const tresSinos = () => (
+    <>
+      <SinoNotificacoes irPara={jest.fn()} rota="index" />
+      <SinoNotificacoes irPara={jest.fn()} rota="despesas" />
+      <SinoNotificacoes irPara={jest.fn()} rota="despesas" />
+    </>
+  );
+  beforeEach(() => {
+    usePedidoLembretesStore.getState().limpar();
+    useToastStore.setState({ mensagem: "" });
+    dados([], [ag("a", "2026-07-15", { descricao: "Hoje" })]);
+  });
+
+  it("só um sino do ecrã à vista abre a folha, mesmo com vários montados", async () => {
+    await render(tresSinos());
+    await pedir("/despesas");
+    expect(screen.getAllByText("Para confirmar")).toHaveLength(1);
+    expect(usePedidoLembretesStore.getState().pedido).toBeNull();
+  });
+
+  it("um sino que monta com o pedido já entregue (app aberta a frio) atende-o", async () => {
+    await pedir("/");
+    await render(tresSinos());
+    expect(screen.getAllByText("Para confirmar")).toHaveLength(1);
+  });
+
+  it("com outra folha no ecrã não abre nem a fecha: só avisa", async () => {
+    const fechar = registarFolhaAberta();
+    await render(tresSinos());
+    await pedir("/");
+    expect(screen.queryByText("Para confirmar")).toBeNull();
+    expect(useToastStore.getState().mensagem).toBe("Já há uma folha aberta.");
+    expect(usePedidoLembretesStore.getState().pedido).toBeNull();
+    fechar();
   });
 });

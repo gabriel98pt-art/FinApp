@@ -26,7 +26,13 @@ import {
   type Agendada,
 } from "../agendadas/agendadas";
 import { useAgendadasStore } from "../agendadas/agendadasStore";
-import { pedirLicencaSePorDecidir, prepararAvisos, reconciliarAvisos } from "../agendadas/avisos";
+import {
+  ouvirToques,
+  pedirLicencaSePorDecidir,
+  prepararAvisos,
+  reconciliarAvisos,
+} from "../agendadas/avisos";
+import { usePedidoLembretesStore } from "../agendadas/pedidoLembretes";
 import {
   gravar,
   MSG_ERRO_APAGAR,
@@ -61,7 +67,8 @@ function reconciliarAgora(uid: string): void {
   );
 }
 
-/** Liga o espelho (e, com ele, os avisos do sistema) à conta `uid`. Devolve quem desliga. */
+/** Liga o espelho (e, com ele, os avisos do sistema e o toque neles) à conta `uid`. Devolve quem
+ *  desliga. */
 export function iniciarAgendadas(uid: string): () => void {
   const aoErro = registarErroDeAviso(uid);
   void prepararAvisos().catch(aoErro);
@@ -84,9 +91,12 @@ export function iniciarAgendadas(uid: string): () => void {
     if (s.itens !== antes.itens) reconciliarAgora(uid);
   });
   reconciliarAgora(uid);
+  // Tocar num aviso (com a app aberta, em segundo plano ou o toque que a abriu) pede os Lembretes.
+  const pararToques = ouvirToques(() => usePedidoLembretesStore.getState().pedir(), aoErro);
   return () => {
     parar();
     pararAvisos();
+    pararToques();
   };
 }
 

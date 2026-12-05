@@ -3,6 +3,7 @@ import Animated, { FadeIn } from "react-native-reanimated";
 import { Redirect, router, Stack, usePathname } from "expo-router";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
+import { usePedidoLembretesStore } from "../../agendadas/pedidoLembretes";
 import FundoMesh from "../../componentes/FundoMesh";
 import EsqueletoArranque from "../../componentes/EsqueletoArranque";
 import TopoApp from "../../componentes/TopoApp";
@@ -46,7 +47,8 @@ export default function LayoutConta() {
   const estado = useCfgStore((s) => (s.carregado && !s.erro ? estadoDoCadastro(s.cfg) : null));
   const ligado = useSyncEstadoStore((s) => s.ligado);
   const ligacaoConfirmada = useSyncEstadoStore((s) => s.ligacaoConfirmada);
-  const noCadastro = usePathname() === "/cadastro";
+  const caminho = usePathname();
+  const noCadastro = caminho === "/cadastro";
   const porFazer = estado === "novo" || estado === "antigo";
   // Sem rede ao abrir, o cadastro fica para a próxima abertura com rede: o Concluir e o Saltar
   // pedem rede e a pessoa ficava presa nele. Decidido uma vez por abertura (não volta a meio).
@@ -64,6 +66,12 @@ export default function LayoutConta() {
     const rota = useFicheiroRecebidoStore.getState().ficheiro ? "importar" : rotaDeArranque();
     if (rota) irPara(rota);
   }, [livre]);
+  // Toque num aviso de um agendado: com a conta pronta, atende-o o sino do ecrã à vista (todos os
+  // ecrãs daqui, fora o cadastro, têm sino), sem mudar de ecrã nem largar o que se estava a fazer.
+  const pedidoLembretes = usePedidoLembretesStore((s) => s.pedido);
+  useEffect(() => {
+    if (livre && pedidoLembretes) usePedidoLembretesStore.getState().entregar(caminho);
+  }, [livre, pedidoLembretes, caminho]);
   if (!pronta) return <EsqueletoArranque />;
   if (status === "deslogado") return <Redirect href="/login" />;
   if (esperar) return <EsqueletoArranque />;
