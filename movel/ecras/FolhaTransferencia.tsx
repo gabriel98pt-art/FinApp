@@ -277,7 +277,13 @@ export default function FolhaTransferencia({
             {editandoAtual === null ? "Registar transferência" : "Guardar alterações"}
           </Botao>
           {editandoAtual !== null ? (
-            <Botao variante="perigo" tamanho="pequeno" desativado={salvando} aoTocar={pedirApagar}>
+            <Botao
+              variante="perigo"
+              tamanho="pequeno"
+              desativado={salvando}
+              aoTocar={pedirApagar}
+              style={{ alignSelf: "center", marginTop: espaco.bloco }}
+            >
               Apagar transferência
             </Botao>
           ) : null}

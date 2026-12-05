@@ -281,7 +281,13 @@ export default function FolhaAbastecimento({
           <Botao variante="primario" tamanho="grande" carregando={salvando} aoTocar={guardar}>
             Guardar alterações
           </Botao>
-          <Botao variante="perigo" tamanho="pequeno" desativado={salvando} aoTocar={pedirApagar}>
+          <Botao
+            variante="perigo"
+            tamanho="pequeno"
+            desativado={salvando}
+            aoTocar={pedirApagar}
+            style={{ alignSelf: "center", marginTop: espaco.bloco }}
+          >
             Apagar abastecimento
           </Botao>
         </Pressable>

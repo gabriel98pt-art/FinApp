@@ -160,7 +160,7 @@ describe("EcraCartoes: os números desenhados são os da conta fixa de casosCart
           expect(within(linhaDe(seguinte)).getByText(eur(f.seguinte))).toBeTruthy();
 
           expect(screen.getByText(`Compras de ${e.ciclo ?? caso.ciclo}`)).toBeTruthy();
-          expect(screen.queryByText("valor manual") !== null).toBe(f.manual);
+          expect(screen.queryByText("Valor manual") !== null).toBe(f.manual);
           const selo = screen.getByLabelText(/^Estado da fatura: /);
           expect(within(selo).getByText(e.estado ?? "")).toBeTruthy();
           expect(within(linhaDe("Total")).getByText(eur(f.devido))).toBeTruthy();
@@ -289,7 +289,7 @@ describe("EcraCartoes: pagamentos e faturas fora do comum", () => {
     expect(within(linhaDe("Total")).getByText(eur(-2000))).toBeTruthy();
     expect(within(linhaDe("Pago")).getByText(eur(0))).toBeTruthy();
     expect(within(linhaDe("Falta pagar")).getByText(eur(0))).toBeTruthy();
-    expect(screen.getByText("valor manual")).toBeTruthy();
+    expect(screen.getByText("Valor manual")).toBeTruthy();
   });
 
   it("pagamento sem data (formato antigo): mostra só a conta, nunca uma barra solta", async () => {

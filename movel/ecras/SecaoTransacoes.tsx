@@ -490,33 +490,46 @@ export default function SecaoTransacoes({
       )}
 
       {todas.length > 0 && (
-        <View
-          style={{
-            minHeight: alvo,
-            flexDirection: "row",
-            alignItems: "center",
-            gap: espaco.medio,
-            paddingHorizontal: espaco.bloco,
-            borderWidth: 1,
-            // Cápsula, como o segmentado e o botão de filtros ao lado.
-            borderRadius: raio.capsula,
-            borderColor: tema.contorno,
-            backgroundColor: tema.superficie2,
-          }}
-        >
-          <Search size={icones.medio} color={tema.textoSuave} />
+        // A estrutura do `CampoTexto`: a caixa é o próprio campo e a lupa fica por cima dele.
+        <View>
           <TextInput
             accessibilityLabel={adaptarAoIdioma("Pesquisar transações")}
             value={escolhidos.busca}
             onChangeText={(busca) => mudar({ busca })}
-            placeholder="Pesquisar por descrição"
+            placeholder={adaptarAoIdioma("Pesquisar por descrição")}
             placeholderTextColor={tema.textoSuave}
             returnKeyType="search"
             autoCorrect={false}
             // Só iOS (o Android ignora): o x de limpar enquanto se escreve.
             clearButtonMode="while-editing"
-            style={{ flex: 1, ...alturaDoCampo, color: tema.texto, fontSize: letra.titulo }}
+            style={{
+              ...alturaDoCampo,
+              borderWidth: 1,
+              // Cápsula, como o segmentado e o botão de filtros ao lado.
+              borderRadius: raio.capsula,
+              borderColor: tema.contorno,
+              backgroundColor: tema.superficie2,
+              paddingLeft: alvo,
+              paddingRight: espaco.bloco,
+              color: tema.texto,
+              fontSize: letra.titulo,
+            }}
           />
+          <View
+            // O toque na lupa passa para o campo.
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: alvo,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Search size={icones.medio} color={tema.textoSuave} />
+          </View>
         </View>
       )}
 

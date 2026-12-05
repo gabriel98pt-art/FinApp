@@ -150,7 +150,13 @@ export default function FolhaFixaVeiculo({
             {editandoAtual === null ? "Criar fixa" : "Guardar alterações"}
           </Botao>
           {editandoAtual !== null ? (
-            <Botao variante="perigo" tamanho="pequeno" desativado={salvando} aoTocar={pedirApagar}>
+            <Botao
+              variante="perigo"
+              tamanho="pequeno"
+              desativado={salvando}
+              aoTocar={pedirApagar}
+              style={{ alignSelf: "center", marginTop: espaco.bloco }}
+            >
               Apagar despesa fixa
             </Botao>
           ) : null}

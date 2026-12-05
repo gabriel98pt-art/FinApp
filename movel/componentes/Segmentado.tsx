@@ -168,8 +168,8 @@ export default function Segmentado<T extends string>({
       style={{
         flexDirection: letraGrande && !rolavel ? "column" : "row",
         flexGrow: rolavel ? 1 : undefined,
-        gap: espaco.fino,
-        padding: espaco.fino,
+        gap: espaco.pequeno,
+        padding: espaco.pequeno,
         borderRadius: raio.capsula,
         backgroundColor: tema.vidro,
         borderWidth: 1,

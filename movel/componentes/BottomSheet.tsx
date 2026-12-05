@@ -168,40 +168,54 @@ export default function BottomSheet({
   if (!montada) return null;
 
   const cabecalho = (
-    <View style={{ minHeight: alvo, justifyContent: "center", paddingTop: espaco.medio }}>
-      <Texto
-        literal={!tituloFixo}
-        accessibilityRole="header"
+    <>
+      {/* O `minHeight` conta as folgas: o título fica numa faixa de `alvo`, à altura da seta. */}
+      <View
         style={{
-          color: tema.texto,
-          fontSize: letra.cabecalho,
-          fontWeight: peso.forte,
-          textAlign: "center",
-          paddingHorizontal: aoVoltar ? alvo : 0,
+          minHeight: alvo + espaco.secao + espaco.bloco,
+          justifyContent: "center",
+          paddingTop: espaco.secao,
+          paddingBottom: espaco.bloco,
         }}
       >
-        {titulo}
-      </Texto>
-      {aoVoltar ? (
-        <Pressable
-          onPress={aoVoltar}
-          accessibilityRole="button"
-          accessibilityLabel={rotuloVoltar}
+        <Texto
+          literal={!tituloFixo}
+          accessibilityRole="header"
           style={{
-            position: "absolute",
-            left: -espaco.medio,
-            top: espaco.medio,
-            width: alvo,
-            height: alvo,
-            alignItems: "center",
-            justifyContent: "center",
-            borderRadius: alvo / 2,
+            color: tema.texto,
+            fontSize: letra.destaque,
+            fontWeight: peso.forte,
+            textAlign: "center",
+            paddingHorizontal: aoVoltar ? alvo : 0,
           }}
         >
-          <ArrowLeft size={icones.medio} color={tema.textoSuave} />
-        </Pressable>
-      ) : null}
-    </View>
+          {titulo}
+        </Texto>
+        {aoVoltar ? (
+          <Pressable
+            onPress={aoVoltar}
+            accessibilityRole="button"
+            accessibilityLabel={rotuloVoltar}
+            style={{
+              position: "absolute",
+              left: -espaco.medio,
+              top: espaco.secao,
+              width: alvo,
+              height: alvo,
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: alvo / 2,
+            }}
+          >
+            <ArrowLeft size={icones.medio} color={tema.textoSuave} />
+          </Pressable>
+        ) : null}
+      </View>
+      {/* A linha que separa o título do conteúdo vai de borda a borda da folha. */}
+      <View
+        style={{ height: 1, backgroundColor: tema.separador, marginHorizontal: -espaco.margem }}
+      />
+    </>
   );
 
   return (
@@ -263,6 +277,7 @@ export default function BottomSheet({
                 style={{ flex: 1 }}
                 contentContainerStyle={{
                   paddingHorizontal: espaco.margem,
+                  paddingTop: espaco.bloco,
                   paddingBottom: espaco.margem,
                 }}
                 keyboardShouldPersistTaps="handled"
@@ -286,7 +301,7 @@ export default function BottomSheet({
               }}
             >
               {cabecalho}
-              <View>
+              <View style={{ paddingTop: espaco.bloco }}>
                 <ContextoFolhaMae.Provider value={contarFilha}>
                   {children}
                 </ContextoFolhaMae.Provider>

@@ -356,6 +356,16 @@ export default function EcraCartoes({
 
   const fatura = aberta?.fatura ?? null;
   const paga = aberta?.estado === "Pago";
+  const letraGrande = useLetraGrande();
+  // Os blocos do quadro da fatura: o 1.º só tem a folga, os seguintes levam um fio por cima.
+  const blocoDaFatura = {
+    paddingVertical: espaco.bloco,
+    borderTopWidth: 1,
+    borderTopColor: tema.separador,
+  } as const;
+  const botaoDaFatura = letraGrande
+    ? ({ alignSelf: "stretch" } as const)
+    : ({ flex: 1, alignSelf: "center" } as const);
 
   /** Fecha a folha da conta depois de gravar um formulário, se ele ainda é o que está à vista (a
    *  resposta pode chegar quando a pessoa já fechou a folha e abriu outra). */
@@ -719,34 +729,38 @@ export default function EcraCartoes({
             {fatura && (
               <View
                 style={{
-                  gap: espaco.bloco,
-                  padding: espaco.margem,
+                  paddingHorizontal: espaco.margem,
                   borderRadius: raio.cartao,
-                  backgroundColor: tema.superficie2,
+                  borderWidth: 1,
+                  borderColor: tema.contorno,
+                  backgroundColor: tema.superficie,
                 }}
               >
                 <View
                   style={{
                     flexDirection: "row",
-                    alignItems: "flex-start",
+                    alignItems: "center",
                     justifyContent: "space-between",
                     gap: espaco.medio,
+                    paddingVertical: espaco.bloco,
                   }}
                 >
                   <View style={{ flex: 1, gap: espaco.fino }}>
-                    <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
+                    <Texto
+                      style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio }}
+                    >
                       {`Compras de ${rotuloMes(cicloDaFatura(fatura.mes, aberta.diaFecho ?? undefined, aberta.diaVencimento ?? undefined))}`}
                     </Texto>
                     {fatura.overrideManual !== null && (
                       <Texto style={{ color: tema.amarelo, fontSize: letra.rotulo }}>
-                        valor manual
+                        Valor manual
                       </Texto>
                     )}
                   </View>
                   {aberta.estado && <Selo texto={aberta.estado} pago={paga} tema={tema} />}
                 </View>
 
-                <View style={{ flexDirection: "row", gap: espaco.medio }}>
+                <View style={[blocoDaFatura, { flexDirection: "row", gap: espaco.medio }]}>
                   {(
                     [
                       ["Total", fatura.devido, tema.texto],
@@ -777,7 +791,7 @@ export default function EcraCartoes({
                         numberOfLines={1}
                         adjustsFontSizeToFit
                         style={{
-                          color: cor,
+                          color: valor === 0 ? tema.textoSuave : cor,
                           fontSize: letra.titulo,
                           fontWeight: peso.forte,
                           ...numeros,
@@ -790,7 +804,7 @@ export default function EcraCartoes({
                 </View>
 
                 {fatura.pago > 0 && (
-                  <View style={{ gap: espaco.pequeno }}>
+                  <View style={[blocoDaFatura, { gap: espaco.pequeno }]}>
                     {aberta.pagamentos.map((p) => (
                       <View
                         key={p.id}
@@ -833,6 +847,7 @@ export default function EcraCartoes({
                           variante="perigo"
                           tamanho="pequeno"
                           soIcone
+                          style={{ alignSelf: "center" }}
                           accessibilityLabel={adaptarAoIdioma("Apagar pagamento")}
                           desativado={emCurso}
                           aoTocar={() => aoApagarPagamento(aberta, p)}
@@ -844,45 +859,66 @@ export default function EcraCartoes({
                   </View>
                 )}
 
-                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: espaco.medio }}>
+                {/* A fila divide a largura por igual; com os três (paga em parte) o Pagar fica
+                    numa linha só dele, e com letra muito grande vão em coluna. */}
+                <View
+                  style={[
+                    blocoDaFatura,
+                    {
+                      flexDirection: letraGrande ? "column" : "row",
+                      flexWrap: letraGrande ? "nowrap" : "wrap",
+                      alignItems: "center",
+                      gap: espaco.medio,
+                    },
+                  ]}
+                >
                   {fatura.restante > 0 && (
-                    <Botao variante="primario" desativado={emCurso} aoTocar={() => aoPagar(aberta)}>
+                    <Botao
+                      variante="primario"
+                      desativado={emCurso}
+                      aoTocar={() => aoPagar(aberta)}
+                      style={
+                        !letraGrande && fatura.pago > 0
+                          ? // Com os três, a largura toda: os outros dois passam para a linha de baixo.
+                            { width: "100%", alignSelf: "center" }
+                          : botaoDaFatura
+                      }
+                    >
                       Pagar
                     </Botao>
                   )}
-                  <Botao
-                    variante="neutro"
-                    tamanho="pequeno"
-                    desativado={emCurso}
-                    aoTocar={() => aoAjustarValor(aberta)}
-                  >
-                    Ajustar valor
-                  </Botao>
                   {fatura.pago > 0 && (
                     <Botao
                       variante="neutro"
-                      tamanho="pequeno"
                       desativado={emCurso}
                       aoTocar={() => aoReabrir(aberta)}
+                      style={botaoDaFatura}
                     >
                       Reabrir
                     </Botao>
                   )}
+                  <Botao
+                    variante="neutro"
+                    desativado={emCurso}
+                    aoTocar={() => aoAjustarValor(aberta)}
+                    style={botaoDaFatura}
+                  >
+                    Ajustar valor
+                  </Botao>
                 </View>
               </View>
             )}
 
             {/* O mesmo Apagar das Definições (mesma pergunta e mesmos avisos), depois de a folha sair. */}
-            <View style={{ alignItems: "flex-start" }}>
-              <Botao
-                variante="perigo"
-                tamanho="pequeno"
-                desativado={emCurso}
-                aoTocar={() => depoisDeFecharConta(() => void excluirContaOuCartao(aberta.id))}
-              >
-                {aberta.tipo === "credit" ? "Apagar cartão" : "Apagar conta"}
-              </Botao>
-            </View>
+            <Botao
+              variante="perigo"
+              tamanho="pequeno"
+              desativado={emCurso}
+              aoTocar={() => depoisDeFecharConta(() => void excluirContaOuCartao(aberta.id))}
+              style={{ alignSelf: "center", marginTop: espaco.bloco }}
+            >
+              {aberta.tipo === "credit" ? "Apagar cartão" : "Apagar conta"}
+            </Botao>
           </View>
         )}
       </BottomSheet>

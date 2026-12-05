@@ -267,7 +267,13 @@ export default function FolhaTeto({
             {editando ? "Guardar alterações" : "Definir teto"}
           </Botao>
           {editando ? (
-            <Botao variante="perigo" tamanho="pequeno" desativado={salvando} aoTocar={pedirApagar}>
+            <Botao
+              variante="perigo"
+              tamanho="pequeno"
+              desativado={salvando}
+              aoTocar={pedirApagar}
+              style={{ alignSelf: "center", marginTop: espaco.bloco }}
+            >
               Apagar teto
             </Botao>
           ) : null}

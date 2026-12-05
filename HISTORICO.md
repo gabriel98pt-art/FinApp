@@ -9,6 +9,16 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 05/12/2026 (folhas, fatura e pesquisa na app nativa)
+
+- As folhas (as janelas que sobem de baixo) têm o título maior, com mais folga por cima e uma linha fina a separá-lo do conteúdo.
+- Na folha de um cartão, o quadro da fatura ficou arrumado em quatro partes separadas por fios: as compras do ciclo, os valores (um valor a zero fica cinzento), os pagamentos e os botões, agora lado a lado e do mesmo tamanho. «Valor manual» passa a começar com maiúscula.
+- O botão Apagar no fim das folhas fica ao centro.
+- As abas (Transações e Parcelas, Correntes e Fixas e iguais) ganharam um pouco de folga à volta.
+- A pesquisa das Transações foi refeita como os outros campos (a lupa fica por cima do campo) e o texto de exemplo passa a seguir o idioma. O texto abaixo da lupa que se via no iPhone não apareceu no simulador, nem antes da mudança: falta confirmar no iPhone.
+
+---
+
 ## 05/12/2026 (tocar no aviso de um agendado abre os Lembretes)
 
 - Tocar na notificação das 9h abria a app e não mostrava nada: era preciso tocar no sino. Agora abre logo os Lembretes, com a app fechada, em segundo plano ou aberta.
