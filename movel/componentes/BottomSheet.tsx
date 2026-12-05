@@ -6,7 +6,9 @@ import {
   useId,
   useRef,
   useState,
+  type ComponentRef,
   type ReactNode,
+  type Ref,
 } from "react";
 import { Alert, Pressable, ScrollView, View } from "react-native";
 import { Screen, ScreenStack, ScreenStackItem } from "react-native-screens";
@@ -52,6 +54,7 @@ export default function BottomSheet({
   tamanho = "conteudo",
   temAlteracoes = false,
   aoFicarFechada,
+  refRolagem,
 }: {
   aberta: boolean;
   aoFechar: () => void;
@@ -68,6 +71,8 @@ export default function BottomSheet({
   /** Corre quando o sistema acaba de a fechar. Quem precisa de abrir outra coisa por cima do
    *  ecrã (um alerta) espera por isto: apresentar durante a saída da folha falha no iOS. */
   aoFicarFechada?: () => void;
+  /** A lista que rola de uma folha `grande`, para quem precisa de levar a pessoa a um sítio dela. */
+  refRolagem?: Ref<ComponentRef<typeof ScrollView>>;
 }) {
   const tema = useTema();
   const idEcra = useId();
@@ -273,6 +278,7 @@ export default function BottomSheet({
                 {cabecalho}
               </View>
               <ScrollView
+                ref={refRolagem}
                 onAccessibilityEscape={escapar}
                 style={{ flex: 1 }}
                 contentContainerStyle={{

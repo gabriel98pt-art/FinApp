@@ -1,4 +1,4 @@
-import { Alert } from "react-native";
+import { Alert, Keyboard, ScrollView } from "react-native";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import * as Haptics from "expo-haptics";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
@@ -1445,6 +1445,45 @@ describe("RegistoRapido: veículo", () => {
     await fireEvent.press(screen.getByLabelText("Carga Elétrica"));
     expect(screen.getByLabelText("kWh")).toHaveDisplayValue("");
     expect(screen.getByRole("button", { name: "Local, Escolher" })).toBeTruthy();
+  });
+
+  it("recarga paga com cashback: a 0, com kWh e sem cartão, grava com a Descrição", async () => {
+    contaDoVeiculo({ contasCartoes: ["Nubank"] });
+    const { aoFechar } = await montar("carga");
+    await escolher(/^Local/, "Ionity");
+    await digitarEm("Quanto?", "0");
+    await escrever("kWh", "15,65");
+    await escrever("Descrição (opcional)", "  Cashback ");
+    await registar();
+    await waitFor(() => expect(aoFechar).toHaveBeenCalledTimes(1));
+    const gravado = mockGravado[`veiculo/cargas/${ID_FIXO}`];
+    expect(gravado).toMatchObject({ custo: 0, kwh: 15.65, nota: "Cashback" });
+    expect(gravado).not.toHaveProperty("contaCartao");
+  });
+
+  it("a Descrição não passa do abastecimento para a despesa, nem ao contrário", async () => {
+    contaDoVeiculo();
+    await montar("carga");
+    await escrever("Descrição (opcional)", "Cashback");
+    await fireEvent.press(screen.getByLabelText("Despesa"));
+    expect(screen.getByLabelText("Descrição")).toHaveDisplayValue("");
+    await escrever("Descrição", "Revisão");
+    await fireEvent.press(screen.getByLabelText("Carga Elétrica"));
+    expect(screen.getByLabelText("Descrição (opcional)")).toHaveDisplayValue("");
+  });
+
+  it("recusado: fecha o teclado, vai até à frase, e mexer na Descrição apaga-a", async () => {
+    const fechar = jest.spyOn(Keyboard, "dismiss");
+    contaDoVeiculo();
+    await montar("carga");
+    await registar();
+    const frase = await screen.findByRole("alert");
+    expect(fechar).toHaveBeenCalled();
+    await fireEvent(frase, "layout");
+    expect(ScrollView.prototype.scrollToEnd).toHaveBeenCalled();
+    await escrever("Descrição (opcional)", "x");
+    expect(screen.queryByRole("alert")).toBeNull();
+    fechar.mockRestore();
   });
 
   it("sem locais guardados o seletor avisa onde criá-los", async () => {

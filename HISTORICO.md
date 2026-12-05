@@ -9,6 +9,16 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 05/12/2026 (recarga paga com cashback, a zero, na app nativa)
+
+- Uma recarga a 0,00 (paga com cashback, ou num carregador grátis) já não pede cartão: escreve-se 0, os kWh e o local, e grava. Se escolher um cartão, ele fica guardado. Com valor acima de zero o cartão continua obrigatório.
+- A carga nova ganhou o campo «Descrição (opcional)», a seguir aos kWh ou litros. Não há campo próprio de cashback: escreve-se ali.
+- Uma recarga grátis já não estraga o palpite dos kWh: a app usa o preço da última recarga paga naquele local.
+- O Registar que parecia não fazer nada: a frase do erro nasce no fim da folha e podia ficar tapada pelo teclado ou fora da vista. Agora, quando o registo é recusado, o teclado fecha e a folha vai até à frase (vale para todos os registos desta folha). Visto no simulador; falta confirmar no iPhone.
+- Sem tocar no valor, o campo mostra 0,00 mas está vazio: é preciso tocar em 0. Isso não mudou, só que agora a frase vê-se.
+
+---
+
 ## 05/12/2026 (folhas, fatura e pesquisa na app nativa)
 
 - As folhas (as janelas que sobem de baixo) têm o título maior, com mais folga por cima e uma linha fina a separá-lo do conteúdo.

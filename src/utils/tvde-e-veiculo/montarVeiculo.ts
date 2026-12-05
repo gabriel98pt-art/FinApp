@@ -33,8 +33,8 @@ export function dimensaoDoVeiculo(
   return tipoVeiculo === "hibrido" ? escolhida : (tipoVeiculo ?? "eletrico");
 }
 
-/** O palpite de kWh ou litros a partir do custo e do preço da carga MAIS RECENTE no mesmo local e
- *  na mesma dimensão (o mesmo da tela Veículo), já no formato do campo. `undefined` quando não há
+/** O palpite de kWh ou litros a partir do custo e do preço da carga paga MAIS RECENTE no mesmo
+ *  local e na mesma dimensão (o mesmo da tela Veículo), já no formato do campo. `undefined` quando não há
  *  como adivinhar: sem custo, sem histórico naquele local, ou no modo «preço por unidade». */
 export function palpiteDeQuantidade(
   cargas: Abastecimento[],
@@ -44,11 +44,13 @@ export function palpiteDeQuantidade(
   modo: ModoCusto,
 ): string | undefined {
   if (modo !== "total" || custo === null || custo <= 0) return undefined;
+  // Uma recarga grátis (preço 0) não diz o preço do posto: não pode apagar o palpite do local.
+  const pagas = cargas.filter((c) => c.precoKwh !== 0 && c.precoLitro !== 0);
   if (dimensao === "eletrico") {
-    const preco = precoKwhDoLocal(cargas, local);
+    const preco = precoKwhDoLocal(pagas, local);
     return preco === undefined ? undefined : kwhPeloCusto(custo, preco);
   }
-  const preco = precoLitroDoLocal(cargas, local);
+  const preco = precoLitroDoLocal(pagas, local);
   return preco === undefined ? undefined : litrosPeloCusto(custo, preco);
 }
 
@@ -83,11 +85,13 @@ export interface EntradaCarga {
   data: IsoDate;
   /** O local escolhido da lista de `cfg.locaisCarregamento`. */
   local: string;
-  /** Cartão ou conta; vazio = não escolhido (obrigatório havendo contas). */
+  /** Cartão ou conta; vazio = não escolhido (obrigatório havendo contas, menos com valor 0). */
   conta: string;
   contasCartoes: string[];
   /** Recarga paga pela frota: fica registada, mas fora dos totais. */
   frota: boolean;
+  /** Descrição livre, opcional. */
+  nota?: string;
 }
 
 export type ResultadoCarga =
@@ -97,6 +101,10 @@ export type ResultadoCarga =
  *  kWh/litros que não é um número escrito normalmente são recusados (a web só tem o `required` do
  *  HTML e o `parseFloat`), e um custo que não cabe em cêntimos inteiros seguros também. Zero É
  *  válido (um carregador grátis é um abastecimento sem custo): custo 0 e preço 0.
+ *
+ *  Com o valor escrito a 0 (recarga paga com cashback, carregador grátis) o cartão não é
+ *  obrigatório, de propósito diferente da web: não saiu dinheiro de lado nenhum. Um cartão
+ *  escolhido grava-se na mesma.
  *
  *  Contas, como na web: no modo `total` o preço é `round(custo / quantidade)`; no modo `unidade` o
  *  custo é `round(quantidade * preço)`. `contaCartao` vazio fica `undefined` (quem grava tira-o com
@@ -113,7 +121,7 @@ export function montarCarga(e: EntradaCarga): ResultadoCarga {
     };
   }
   if (!dataValida(e.data)) return { ok: false, erro: "Escolha uma data válida." };
-  if (e.contasCartoes.length > 0 && !e.conta)
+  if (e.contasCartoes.length > 0 && !e.conta && e.valor !== 0)
     return { ok: false, erro: "Escolha o cartão ou conta." };
   const local = e.local.trim();
   if (!local) return { ok: false, erro: "Escolha o local do abastecimento." };
@@ -136,6 +144,7 @@ export function montarCarga(e: EntradaCarga): ResultadoCarga {
       custo,
       local,
       contaCartao: e.conta || undefined,
+      nota: e.nota?.trim() || undefined,
       ...(e.frota ? { frota: true } : {}),
     },
   };

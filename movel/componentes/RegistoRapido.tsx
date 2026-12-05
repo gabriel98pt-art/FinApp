@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { useAcessorioConcluir } from "./AcessorioConcluir";
-import { Alert, Keyboard, Pressable, TextInput, View } from "react-native";
+import { Alert, Keyboard, Pressable, ScrollView, TextInput, View } from "react-native";
 import { CloudUpload } from "lucide-react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -127,6 +127,7 @@ const DIMENSOES = [
  *  carro, com a escolha entre as duas no topo, como na web. Cada uma grava UM registo na árvore do
  *  veículo (`registarCarga` e `registarDespesaVeiculo`): não cria nenhum lançamento financeiro ao
  *  lado. O local escolhe-se da lista de `cfg.locaisCarregamento` (a web também só deixa escolher).
+ *  O abastecimento tem Descrição opcional (a `nota`) e, com o valor a 0, não pede cartão.
  *
  *  - Erro de validação ou de gravação dentro do limite: a folha fica aberta com os dados e diz
  *    porquê (`mensagemDeErroDados`).
@@ -172,6 +173,7 @@ export default function RegistoRapido({
   const alturaDoCampo = useAlturaDoCampo();
   const { propsCampo, acessorio } = useAcessorioConcluir();
   const letraGrande = useLetraGrande();
+  const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
   const estiloCampo = {
     ...alturaDoCampo,
     borderWidth: 1,
@@ -348,6 +350,7 @@ export default function RegistoRapido({
   const ehVeiculo = ehCarga || tipoAtual === "despesaVeiculo";
   const dimensao = dimensaoDoVeiculo(cfg.tipoVeiculo, dimensaoCarga);
   const eletrico = dimensao === "eletrico";
+  const rotuloDescricao = ehCarga ? "Descrição (opcional)" : "Descrição";
   const simbolo = CURRENCY_SYMBOLS[cfg.currency];
   // No modo «preço por unidade» o campo grande pede o preço por kWh ou litro, não o custo total.
   const campoPorUnidade = ehCarga && modoCusto === "unidade";
@@ -469,6 +472,8 @@ export default function RegistoRapido({
     if (novo === tipoAtual) return;
     setTipoAtual(novo);
     reporVeiculo();
+    // As duas têm Descrição: a de uma não passa para a outra.
+    setDescricao("");
     setErro(null);
   }
 
@@ -527,6 +532,7 @@ export default function RegistoRapido({
               conta,
               contasCartoes: cfg.contasCartoes,
               frota,
+              nota: descricao,
             },
             avisar,
           )
@@ -572,6 +578,8 @@ export default function RegistoRapido({
       emCurso.current = false;
       setSalvando(false);
       setAssinaturaDoErro(assinatura);
+      // A frase fica por cima do botão, no fim da folha: com o teclado aberto ficava tapada.
+      Keyboard.dismiss();
       setErro(resultado.erro);
     } else {
       vibrarSucesso();
@@ -658,6 +666,7 @@ export default function RegistoRapido({
               : TITULOS[tipoAtual]
       }
       tituloFixo
+      refRolagem={rolagem}
       aoVoltar={comVoltar && !salvando && !guardadoNoTelemovel ? voltar : undefined}
       rotuloVoltar="Voltar ao menu"
       aoFicarFechada={aoFicarFechada}
@@ -782,21 +791,7 @@ export default function RegistoRapido({
                 desativado={salvando}
               />
             ) : null}
-            {!ehCarga ? (
-              <View style={{ gap: espaco.rotulo }}>
-                <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Descrição</Texto>
-                <TextInput
-                  accessibilityLabel={adaptarAoIdioma("Descrição")}
-                  value={descricao}
-                  onChangeText={setDescricao}
-                  editable={!salvando}
-                  maxLength={120}
-                  returnKeyType="done"
-                  placeholderTextColor={tema.textoSuave}
-                  style={estiloCampo}
-                />
-              </View>
-            ) : (
+            {ehCarga ? (
               <View style={{ gap: espaco.rotulo }}>
                 <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                   {eletrico ? "kWh" : "Litros"}
@@ -813,7 +808,22 @@ export default function RegistoRapido({
                 />
                 {acessorio}
               </View>
-            )}
+            ) : null}
+            <View style={{ gap: espaco.rotulo }}>
+              <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                {rotuloDescricao}
+              </Texto>
+              <TextInput
+                accessibilityLabel={adaptarAoIdioma(rotuloDescricao)}
+                value={descricao}
+                onChangeText={setDescricao}
+                editable={!salvando}
+                maxLength={120}
+                returnKeyType="done"
+                placeholderTextColor={tema.textoSuave}
+                style={estiloCampo}
+              />
+            </View>
           </View>
           {/* Bloco 2: data, categoria e cartão num só cartão. */}
           <View
@@ -956,6 +966,8 @@ export default function RegistoRapido({
           {erro !== null || avisoInicial !== null ? (
             <Texto
               accessibilityRole="alert"
+              // Num formulário mais alto que a folha a frase nasce fora da vista: vai-se até ela.
+              onLayout={erro === null ? undefined : () => rolagem.current?.scrollToEnd()}
               style={{
                 color: tema.vermelho,
                 fontSize: letra.corpo,

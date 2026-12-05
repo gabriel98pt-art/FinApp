@@ -144,6 +144,40 @@ describe("montarCarga: o dinheiro e as unidades", () => {
     }
   });
 
+  test("com o valor a 0 não pede cartão, nos dois modos, e grava sem contaCartao", () => {
+    for (const modo of ["total", "unidade"] as const) {
+      const r = montarCarga(carga({ modo, valor: 0, contasCartoes: ["Nubank"] }));
+      if (!r.ok) throw new Error(r.erro);
+      expect(r.dados).toMatchObject({ custo: 0, precoKwh: 0, kwh: 25 });
+      expect(semIndefinidos(r.dados)).not.toHaveProperty("contaCartao");
+    }
+    expect(
+      montarCarga(carga({ valor: 0, conta: "Nubank", contasCartoes: ["Nubank"] })),
+    ).toMatchObject({ ok: true, dados: { contaCartao: "Nubank" } });
+  });
+
+  test("com valor acima de 0 o cartão continua obrigatório, mesmo que o custo arredonde a 0", () => {
+    const recusa = { ok: false, erro: "Escolha o cartão ou conta." };
+    expect(montarCarga(carga({ valor: 1, contasCartoes: ["Nubank"] }))).toEqual(recusa);
+    expect(
+      montarCarga(
+        carga({ modo: "unidade", valor: 1, quantidade: "0,1", contasCartoes: ["Nubank"] }),
+      ),
+    ).toEqual(recusa);
+  });
+
+  test("a nota vai aparada; vazia ou só com espaços não cria a chave", () => {
+    expect(montarCarga(carga({ nota: "  Cashback " }))).toMatchObject({
+      ok: true,
+      dados: { nota: "Cashback" },
+    });
+    for (const nota of [undefined, "", "   "]) {
+      const r = montarCarga(carga({ nota }));
+      if (!r.ok) throw new Error(r.erro);
+      expect(semIndefinidos(r.dados)).not.toHaveProperty("nota");
+    }
+  });
+
   test("no modo unidade o erro de valor fala do preço por kWh ou por litro", () => {
     expect(montarCarga(carga({ modo: "unidade", valor: null }))).toEqual({
       ok: false,
@@ -231,6 +265,16 @@ describe("palpiteDeQuantidade", () => {
   test("usa o preço da carga mais recente naquele local e dimensão, com vírgula e 2 casas", () => {
     expect(palpiteDeQuantidade(cargas, "Ionity", 1000, "eletrico", "total")).toBe("25,00");
     expect(palpiteDeQuantidade(cargas, "Ionity", 3000, "combustao", "total")).toBe("20,00");
+  });
+
+  test("uma recarga grátis mais recente não apaga o palpite do local", () => {
+    const comGratis = [
+      ...cargas,
+      { id: "d", data: "2026-07-09", kwh: 15, precoKwh: 0, custo: 0, local: "Ionity" },
+      { id: "e", data: "2026-07-09", litros: 10, precoLitro: 0, custo: 0, local: "Ionity" },
+    ] as Abastecimento[];
+    expect(palpiteDeQuantidade(comGratis, "Ionity", 1000, "eletrico", "total")).toBe("25,00");
+    expect(palpiteDeQuantidade(comGratis, "Ionity", 3000, "combustao", "total")).toBe("20,00");
   });
 
   test("sem histórico, sem custo ou no modo preço por unidade não adivinha", () => {
