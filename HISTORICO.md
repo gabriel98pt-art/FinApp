@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 09/12/2026 (preparação da versão 1.1.0 para a Apple)
+
+- A versão da app passa a 1.1.0, compilação 6: a 1.0.0 já está lançada na loja e a Apple não aceita compilações novas para uma versão lançada.
+- A app deixa de pedir à Apple o direito de receber notificações da internet (push). Só usa avisos locais, e o Expo juntava esse direito sozinho, o que podia estragar a assinatura. Provado com uma geração nova do projeto: o direito já não aparece. O script de envio à loja pára se ele voltar a aparecer.
+- As regras do banco (agendados e limites de tamanho) já estão publicadas e iguais às do projeto, vistas hoje no Firebase.
+- O teste nativo que ficou vermelho no GitHub a 03/12 não se repete numa cópia limpa da mesma versão, nem com o relógio na hora em que falhou: 238 ficheiros e 4001 testes passam. O registo do GitHub não é legível desta máquina, por isso a causa fica por saber.
+
 ## 05/12/2026 (o teclado deixa de esconder os campos das folhas, na app nativa)
 
 - Nas janelas altas que sobem de baixo (registar, editar um abastecimento, pagar uma fatura e as outras do mesmo tamanho), o campo onde se escreve passa a ficar à vista por cima do teclado, e dá para rolar até ao botão do fim sem o fechar. O título não sai do sítio.

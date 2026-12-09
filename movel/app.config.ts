@@ -1,4 +1,5 @@
 import type { ExpoConfig } from "expo/config";
+import { withEntitlementsPlist } from "expo/config-plugins";
 
 type Variante = "development" | "production";
 
@@ -105,8 +106,9 @@ export function criarConfig(
     owner: "gcastilho",
     // O esquema do link interno (`finapp://registo/...`, P4); o da variante dev difere para não colidir.
     scheme: dev ? "finapp-dev" : "finapp",
-    // 1.0.0 grátis na App Store (28/11/2026). `buildNumber` sobe a cada envio para a Apple.
-    version: "1.0.0",
+    // 1.0.0 saiu grátis na App Store (01/12/2026) e uma versão lançada não aceita compilações novas:
+    // as mudanças seguintes vão na 1.1.0. `buildNumber` sobe a cada envio para a Apple.
+    version: "1.1.0",
     // O fingerprint inclui esta config: build e update têm de usar o mesmo ambiente (APP_VARIANT, APPLE_TEAM_ID).
     runtimeVersion: { policy: "fingerprint" },
     // Atualizações pela internet (OTA) só na variante dev. A da loja não as tem (30/11/2026): não
@@ -127,7 +129,7 @@ export function criarConfig(
     userInterfaceStyle: "automatic",
     ios: {
       bundleIdentifier: id,
-      buildNumber: "5",
+      buildNumber: "6",
       supportsTablet: false,
       // Só a criptografia do sistema (HTTPS): ITSAppUsesNonExemptEncryption = false no Info.plist.
       config: { usesNonExemptEncryption: false },
@@ -203,20 +205,31 @@ export function criarConfig(
   };
 }
 
+function semPush(config: ExpoConfig): ExpoConfig {
+  return withEntitlementsPlist(config, (m) => {
+    delete m.modResults["aps-environment"];
+    return m;
+  });
+}
+
 export default (): ExpoConfig => {
   const variante = lerVariante(process.env.APP_VARIANT);
   const producao = variante === "production";
-  return criarConfig(
-    variante,
-    process.env.APPLE_TEAM_ID || undefined,
-    process.env.EAS_PROJECT_ID || undefined,
-    (producao ? process.env.GOOGLE_IOS_URL_SCHEME : process.env.GOOGLE_IOS_URL_SCHEME_DEV) ||
-      undefined,
-    {
-      iosClientId:
-        (producao ? process.env.GOOGLE_IOS_CLIENT_ID : process.env.GOOGLE_IOS_CLIENT_ID_DEV) ||
+  // O prebuild do Expo acrescenta `aps-environment` (push) sozinho, mesmo sem o plugin do
+  // expo-notifications (visto a 09/12/2026 no .entitlements gerado): tira-se aqui.
+  return semPush(
+    criarConfig(
+      variante,
+      process.env.APPLE_TEAM_ID || undefined,
+      process.env.EAS_PROJECT_ID || undefined,
+      (producao ? process.env.GOOGLE_IOS_URL_SCHEME : process.env.GOOGLE_IOS_URL_SCHEME_DEV) ||
         undefined,
-      webClientId: process.env.GOOGLE_WEB_CLIENT_ID || undefined,
-    },
+      {
+        iosClientId:
+          (producao ? process.env.GOOGLE_IOS_CLIENT_ID : process.env.GOOGLE_IOS_CLIENT_ID_DEV) ||
+          undefined,
+        webClientId: process.env.GOOGLE_WEB_CLIENT_ID || undefined,
+      },
+    ),
   );
 };
