@@ -13,6 +13,7 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 - A versão da app passa a 1.1.0, compilação 6: a 1.0.0 já está lançada na loja e a Apple não aceita compilações novas para uma versão lançada.
 - A app deixa de pedir à Apple o direito de receber notificações da internet (push). Só usa avisos locais, e o Expo juntava esse direito sozinho, o que podia estragar a assinatura. Provado com uma geração nova do projeto: o direito já não aparece. O script de envio à loja pára se ele voltar a aparecer.
+- A compilação 6 foi enviada à Apple e a versão 1.1 ficou submetida à revisão a 09/12/2026, com Novidades em pt-PT e pt-BR e a nota do revisor atualizada (avisos locais, agendar). O lançamento continua manual: só sai da loja com o OK do Gabriel.
 - As regras do banco (agendados e limites de tamanho) já estão publicadas e iguais às do projeto, vistas hoje no Firebase.
 - O teste nativo que ficou vermelho no GitHub a 03/12 não se repete numa cópia limpa da mesma versão, nem com o relógio na hora em que falhou: 238 ficheiros e 4001 testes passam. O registo do GitHub não é legível desta máquina, por isso a causa fica por saber.
 

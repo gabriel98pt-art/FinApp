@@ -40,7 +40,8 @@ The privacy policy is also linked on the sign-in screen when creating an account
 DATA AND PRIVACY
 
 - All data is linked to the user's account and stored in Firebase (Google), protected by the account sign-in. It is not sold or shared.
-- The only permission declared is photo library access, used solely to choose a profile photo through the system picker. No location, camera or system notifications.
+- Photo library access is used solely to choose a profile photo through the system picker. No location or camera.
+- Notifications are local only (no push). The system permission prompt appears once, after the user saves a scheduled entry with "Agendar" (Schedule): a reminder at 9:00 on the chosen day, shown as "Confirmar lançamento" (Confirm entry). To see it: in "Registar" (new entry), pick a future date and turn on "Agendar e lembrar no dia" (Schedule and remind on the day).
 - The "Copiloto" assistant runs on the device. It does not send data to any AI service.
 
 OFFLINE
