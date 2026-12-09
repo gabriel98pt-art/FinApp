@@ -221,11 +221,16 @@ export default function EcraImportar({
     useDespesasFixasStore((s) => s.erro),
   ].some(Boolean);
 
-  /** Só o tipo do erro vai para `erros_app`: a mensagem do sistema pode trazer o nome do ficheiro. */
-  const falhar = (etapa: string, e: unknown) => {
+  /** Só o tipo do erro (e o código do expo, se houver) vai para `erros_app`, mais a pasta de onde
+   *  veio o ficheiro: a mensagem do sistema pode trazer o nome e o caminho (e o banco). */
+  const falhar = (etapa: string, e: unknown, pasta?: string) => {
     if (!uid) return;
+    const codigo =
+      typeof e === "object" && e !== null && "code" in e && typeof e.code === "string"
+        ? e.code
+        : "";
     void registrarErro(uid, {
-      mensagem: `Importação (${etapa}): ${e instanceof Error ? e.name : typeof e}`,
+      mensagem: `Importação (${etapa}${pasta ? `, ${pasta}` : ""}): ${e instanceof Error ? e.name : typeof e}${/^[A-Z0-9_]{3,40}$/.test(codigo) ? ` ${codigo}` : ""}`,
       url: localAtual(),
       timestamp: Date.now(),
     });
@@ -366,7 +371,7 @@ export default function EcraImportar({
 
   /** Lê um ficheiro (o do seletor ou o recebido de fora) e enche a revisão. Os mesmos limites e a
    *  mesma deteção para os dois; `lerFicheiroEscolhido` apaga a cópia no fim. Nunca grava. */
-  async function lerEscolhido(escolhido: FicheiroEscolhido) {
+  async function lerEscolhido(escolhido: FicheiroEscolhido, pasta: string = "seletor") {
     const ePdf = parecePdf(escolhido);
     try {
       const leitura = await lerFicheiroEscolhido(escolhido);
@@ -376,7 +381,7 @@ export default function EcraImportar({
       else if (leitura.tipo === "ofx") analisarOfx(leitura.texto);
       else analisar(leitura.texto);
     } catch (e) {
-      falhar("ficheiro", e);
+      falhar("ficheiro", e, pasta);
       mostrarToast(ePdf ? MSG_FALHA_PDF : MSG_FALHA_CSV);
     }
   }
@@ -436,7 +441,7 @@ export default function EcraImportar({
         recomecarRevisao();
       }
       setLendo(true);
-      await lerEscolhido(recebido);
+      await lerEscolhido(recebido, recebido.pasta);
     } finally {
       setLendo(false);
       aReceber.current = false;

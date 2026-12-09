@@ -76,7 +76,7 @@ const comMargens = (filho: React.ReactElement) => (
 );
 const ficheiroAEspera = () =>
   useFicheiroRecebidoStore.setState({
-    ficheiro: { uri: "file:///docs/Inbox/a.csv", name: "a.csv" },
+    ficheiro: { uri: "file:///docs/Inbox/a.csv", name: "a.csv", pasta: "Documents/Inbox" },
     recebidoEm: Date.now(),
   });
 
@@ -98,7 +98,7 @@ describe("cadastro do perfil", () => {
   ])("%s vai para o cadastro e o Importar espera", async (_n, marca) => {
     contaCom(marca);
     useFicheiroRecebidoStore.setState({
-      ficheiro: { uri: "file:///docs/Inbox/a.csv", name: "a.csv" },
+      ficheiro: { uri: "file:///docs/Inbox/a.csv", name: "a.csv", pasta: "Documents/Inbox" },
       recebidoEm: Date.now(),
     });
     await render(<LayoutConta />);
@@ -181,7 +181,7 @@ describe("cadastro do perfil", () => {
 describe("layout da conta", () => {
   it("um ficheiro recebido antes do login abre o Importar ao entrar", async () => {
     useFicheiroRecebidoStore.setState({
-      ficheiro: { uri: "file:///docs/Inbox/a.csv", name: "a.csv" },
+      ficheiro: { uri: "file:///docs/Inbox/a.csv", name: "a.csv", pasta: "Documents/Inbox" },
       recebidoEm: Date.now(),
     });
     await render(<LayoutConta />);

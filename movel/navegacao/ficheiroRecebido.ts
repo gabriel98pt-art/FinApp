@@ -1,6 +1,6 @@
-// O ficheiro que chegou de fora (Partilhar › FinApp, app Ficheiros). O iOS faz uma CÓPIA em
-// `Documents/Inbox/` da própria app e abre-a com um URL `file://` (ver `INFO_PLIST_FICHEIROS` em
-// `app.config.ts`). O URL chega antes de haver conta (arranque a frio, login): fica aqui e o ecrã
+// O ficheiro que chegou de fora (Partilhar › FinApp, app Ficheiros). O iOS faz uma CÓPIA na pasta da
+// própria app (`Documents/Inbox/` ou, ao partilhar a partir de outra app, `tmp/<id>-Inbox/`) e abre-a
+// com um URL `file://` (ver `INFO_PLIST_FICHEIROS` em `app.config.ts`). O URL chega antes de haver conta (arranque a frio, login): fica aqui e o ecrã
 // Importar toma-o quando a conta estiver carregada. Só vive na memória e caduca em 10 min. A cópia
 // que já não vai ser lida (substituída, caducada, descartada) apaga-se do disco.
 import { File, Paths } from "expo-file-system";
@@ -8,9 +8,13 @@ import { create } from "zustand";
 
 export const VALIDADE_FICHEIRO_MS = 10 * 60 * 1000;
 
+/** De que pasta da app veio a cópia. Serve só para o registo de erros (nunca o caminho). */
+export type PastaRecebido = "Documents/Inbox" | "tmp/Inbox";
+
 export interface FicheiroRecebido {
   uri: string;
   name: string;
+  pasta: PastaRecebido;
 }
 
 /** No aparelho o mesmo caminho pode vir com ou sem `/private` à frente (`/private/var` = `/var`). */
@@ -26,20 +30,30 @@ function caminhoDe(url: string): string | null {
   }
 }
 
-/** Só um `file://` dentro de `Documents/Inbox/` da própria app (onde o iOS põe a cópia), sem `..`.
- *  Devolve o endereço e o nome (último segmento, descodificado) ou `null`. */
+/** Só um `file://` dentro da própria app, sem `..`: `Documents/Inbox/` ou `tmp/<id>-Inbox/` (o
+ *  contentor é a pasta acima de `Documents`). Qualquer outro caminho é recusado.
+ *  Devolve o endereço, o nome (último segmento, descodificado) e a pasta, ou `null`. */
 export function lerFicheiroRecebido(
   url: string,
   pastaDocumentos: string = Paths.document.uri,
 ): FicheiroRecebido | null {
   const caminho = caminhoDe(url);
-  const documentos = caminhoDe(pastaDocumentos);
+  const documentos = caminhoDe(pastaDocumentos)?.replace(/\/+$/, "");
   if (!caminho || !documentos) return null;
-  const inbox = `${documentos.replace(/\/+$/, "")}/Inbox/`;
-  if (!caminho.startsWith(inbox)) return null;
-  const segmentos = caminho.slice(inbox.length).split("/");
-  if (segmentos.some((s) => s === "" || s === "." || s === "..")) return null;
-  return { uri: url, name: segmentos[segmentos.length - 1] };
+  const contentor = documentos.slice(0, documentos.lastIndexOf("/"));
+  const pasta = (base: string, qual: PastaRecebido): FicheiroRecebido | null => {
+    if (!caminho.startsWith(base)) return null;
+    const segmentos = caminho.slice(base.length).split("/");
+    if (segmentos.some((s) => s === "" || s === "." || s === "..")) return null;
+    return { uri: url, name: segmentos[segmentos.length - 1], pasta: qual };
+  };
+  const noTmp = caminho.startsWith(`${contentor}/tmp/`)
+    ? /^\/tmp\/[^/]+-Inbox\//.exec(caminho.slice(contentor.length))
+    : null;
+  return (
+    pasta(`${documentos}/Inbox/`, "Documents/Inbox") ??
+    (noTmp ? pasta(contentor + noTmp[0], "tmp/Inbox") : null)
+  );
 }
 
 /** Apaga a cópia; nunca regista o nome nem o caminho (podem dizer de que banco é o extrato). */

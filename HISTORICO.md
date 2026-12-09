@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 09/12/2026 (Partilhar um extrato do Revolut na app nativa)
+
+- O ficheiro que o Revolut partilha, mesmo sem extensão ou com um nome estranho, passa a ser reconhecido pelo conteúdo: texto vira CSV (ou OFX, se for o caso), PDF continua PDF. Uma folha de cálculo (.xlsx) diz «Este ficheiro é uma folha de cálculo. Exporte o extrato em CSV ou PDF.» e um ficheiro binário continua recusado.
+- A cópia que o iOS entrega ao partilhar a partir de outra app (na pasta temporária da própria app) passa a ser aceite, além da pasta Inbox dos Documentos. Qualquer caminho fora da app continua recusado.
+- Um ficheiro recusado já não passa em silêncio: aparece o aviso «Não foi possível abrir este ficheiro.».
+- Quando a leitura falha, fica registado na conta a etapa, o tipo do erro e a pasta de onde veio o ficheiro (nunca o nome nem o caminho). Isto ajuda a ver a causa se voltar a acontecer.
+- Só mexe na app nativa (`movel/`). Nada foi testado no iPhone ainda.
+
 ## 09/12/2026 (preparação da versão 1.1.0 para a Apple)
 
 - A versão da app passa a 1.1.0, compilação 6: a 1.0.0 já está lançada na loja e a Apple não aceita compilações novas para uma versão lançada.

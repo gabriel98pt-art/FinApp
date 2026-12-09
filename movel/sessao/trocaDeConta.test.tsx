@@ -273,7 +273,10 @@ describe("troca de conta", () => {
       act(async () =>
         useFicheiroRecebidoStore
           .getState()
-          .guardar({ uri: "file:///docs/Inbox/a.csv", name: "a.csv" }, Date.now()),
+          .guardar(
+            { uri: "file:///docs/Inbox/a.csv", name: "a.csv", pasta: "Documents/Inbox" },
+            Date.now(),
+          ),
       );
     const espera = () => useFicheiroRecebidoStore.getState().ficheiro;
     beforeEach(() => useFicheiroRecebidoStore.setState({ ficheiro: null, recebidoEm: 0 }));

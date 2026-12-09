@@ -8,6 +8,7 @@ import {
   LIMITES_IMPORTACAO,
   decodificarTexto,
   tipoDoFicheiro,
+  type TipoFicheiro,
 } from "@partilhado/utils/importacao/ficheiroImportacao";
 import { decodificarOfx } from "./lerOfx";
 
@@ -40,12 +41,39 @@ const pareceOfx = (e: FicheiroEscolhido) =>
     (e.mimeType ?? "").toLowerCase().split(";")[0].trim(),
   );
 
-/** Os primeiros bytes (chegam 5 para reconhecer um PDF), sem ler o ficheiro todo. */
+/** Um PDF pelo nome ou pelo tipo do sistema (o conteúdo é que o confirma, em `tipoDoFicheiro`). */
+const dizPdf = (e: FicheiroEscolhido) =>
+  e.name.trim().toLowerCase().endsWith(".pdf") ||
+  (e.mimeType ?? "").toLowerCase().split(";")[0].trim() === "application/pdf";
+
+const BYTES_A_VER = 4096;
+const MSG_FOLHA_DE_CALCULO =
+  "Este ficheiro é uma folha de cálculo. Exporte o extrato em CSV ou PDF.";
+const MSG_GRANDE = `O ficheiro é grande demais (máximo ${LIMITES_IMPORTACAO.bytesTexto / (1024 * 1024)} MB).`;
+
+/** Quando o nome e o tipo do sistema não dizem o que o ficheiro é (partilhado de outra app, sem
+ *  extensão ou com uma estranha), decide-se pelo conteúdo. `null` = continua recusado.
+ *  `PK` é um zip (xlsx e afins); NUL nos primeiros 4 KB é binário; o resto é texto, e `OFXHEADER`
+ *  ou `<OFX>` mandam-no pelo caminho do OFX. */
+function tipoPeloConteudo(
+  bytes: Uint8Array,
+  tamanho: number,
+): "texto" | "ofx" | { erro: string } | null {
+  if (bytes.length >= 2 && bytes[0] === 0x50 && bytes[1] === 0x4b)
+    return { erro: MSG_FOLHA_DE_CALCULO };
+  if (bytes.length === 0 || bytes.includes(0)) return null;
+  if (tamanho > LIMITES_IMPORTACAO.bytesTexto) return { erro: MSG_GRANDE };
+  const inicio = Array.from(bytes, (b) => String.fromCharCode(b)).join("");
+  return /OFXHEADER|<OFX>/i.test(inicio) ? "ofx" : "texto";
+}
+
+/** Os primeiros bytes (chegam 5 para reconhecer um PDF; 4 KB para o `tipoPeloConteudo`), sem ler o
+ *  ficheiro todo. */
 function primeirosBytes(ficheiro: File, tamanho: number): Uint8Array {
   if (tamanho === 0) return new Uint8Array();
   const alca = ficheiro.open();
   try {
-    return alca.readBytesSync(Math.min(8, tamanho));
+    return alca.readBytesSync(Math.min(BYTES_A_VER, tamanho));
   } finally {
     alca.close();
   }
@@ -72,13 +100,19 @@ export async function lerFicheiroEscolhido(escolhido: FicheiroEscolhido): Promis
       }
       return { tipo: "ofx", texto: decodificarOfx(await ficheiro.bytes()) };
     }
-    const tipo = tipoDoFicheiro({
+    const inicio = primeirosBytes(ficheiro, tamanho);
+    let tipo: TipoFicheiro | "ofx" = tipoDoFicheiro({
       nome: escolhido.name,
       mime: escolhido.mimeType,
       tamanho,
-      primeirosBytes: primeirosBytes(ficheiro, tamanho),
+      primeirosBytes: inicio,
     });
+    // Nome e tipo desconhecidos (ex. o extrato do Revolut partilhado): vê-se pelo conteúdo. Um
+    // `.pdf` que não é PDF mantém a sua frase.
+    if (typeof tipo === "object" && !dizPdf(escolhido))
+      tipo = tipoPeloConteudo(inicio, tamanho) ?? tipo;
     if (typeof tipo === "object") return { tipo: "erro", erro: tipo.erro };
+    if (tipo === "ofx") return { tipo: "ofx", texto: decodificarOfx(await ficheiro.bytes()) };
     // Só um PDF válido e dentro do limite de tamanho chega a ser lido (10 MB, ~13 MB em base64).
     if (tipo === "pdf") return { tipo: "pdf", base64: await ficheiro.base64() };
     return { tipo: "texto", texto: decodificarTexto(await ficheiro.bytes()) };

@@ -274,7 +274,12 @@ describe("EcraImportar: o que só a app nativa faz", () => {
         expect(mockLer.mock.calls[0][0]).toBe(Buffer.from(c.ficheiro.inicio).toString("base64"));
         await waitFor(() => expect(mockApagados).toEqual([uri]));
       } else {
-        await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith(c.mensagem));
+        // A nativa diz mais do que a web numa folha de cálculo (zip `PK`): ver `lerFicheiro.ts`.
+        const esperada =
+          c.nome === "uma folha de cálculo"
+            ? "Este ficheiro é uma folha de cálculo. Exporte o extrato em CSV ou PDF."
+            : c.mensagem;
+        await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith(esperada));
         expect(mockLer).not.toHaveBeenCalled();
         // Nunca se lê o ficheiro inteiro (o tamanho vê-se antes) e a cópia apaga-se.
         expect(mockLeituras).toEqual([]);
@@ -731,7 +736,9 @@ describe("EcraImportar: o ficheiro recebido de fora (Partilhar › FinApp)", () 
     const uri = `file:///var/app/Documents/Inbox/${nome}`;
     mockFicheiros.set(uri, { bytes, tamanho });
     await act(async () =>
-      useFicheiroRecebidoStore.getState().guardar({ uri, name: nome }, Date.now()),
+      useFicheiroRecebidoStore
+        .getState()
+        .guardar({ uri, name: nome, pasta: "Documents/Inbox" }, Date.now()),
     );
     return uri;
   }
@@ -765,6 +772,25 @@ describe("EcraImportar: o ficheiro recebido de fora (Partilhar › FinApp)", () 
     await render(<EcraImportar />);
     await waitFor(() => expect(linhasDoRascunho()).toHaveLength(1));
     nadaGravado();
+  });
+
+  it("se a leitura falha, regista a etapa, o tipo e a pasta (nunca o nome nem o caminho)", async () => {
+    mockFalhaNaLeitura = true;
+    const uri = `file:///var/app/tmp/com.x.finapp-Inbox/account-statement_Banco.csv`;
+    mockFicheiros.set(uri, { bytes: ascii("x"), tamanho: 1 });
+    await act(async () =>
+      useFicheiroRecebidoStore
+        .getState()
+        .guardar({ uri, name: "account-statement_Banco.csv", pasta: "tmp/Inbox" }, Date.now()),
+    );
+    await render(<EcraImportar />);
+    await waitFor(() =>
+      expect(mostrarToast).toHaveBeenCalledWith("Não foi possível ler este ficheiro CSV."),
+    );
+    const registado = JSON.stringify((registrarErro as jest.Mock).mock.calls[0]);
+    expect(registado).toContain("Importação (ficheiro, tmp/Inbox):");
+    expect(registado).not.toContain("Banco");
+    expect(registado).not.toContain("com.x.finapp");
   });
 
   it("com a conta ainda a carregar espera, sem aviso, e lê quando ela chega", async () => {

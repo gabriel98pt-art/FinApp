@@ -6,6 +6,9 @@ import { lerFicheiroRecebido, useFicheiroRecebidoStore } from "./ficheiroRecebid
 import { lerLinkRegisto } from "./linkRegisto";
 import { usePedidoRegistoStore } from "./pedidoRegisto";
 import { pedirDemo } from "../sessao/modoDemo";
+import { mostrarToast } from "@partilhado/stores/toastStore";
+
+export const MSG_FICHEIRO_RECUSADO = "Não foi possível abrir este ficheiro.";
 
 /** `finapp-dev://demo` e `finapp-dev://sair-demo` (ver `sessao/modoDemo.ts`). */
 const LINK_DEMO = /^(?:[a-z][a-z0-9+.-]*:)?\/*(demo|sair-demo)\/?$/i;
@@ -21,7 +24,11 @@ export function redirecionarLink({
   // que o lê quando a conta estiver carregada (sem sessão, o login vem primeiro).
   if (/^file:/i.test(path)) {
     const recebido = lerFicheiroRecebido(path);
-    if (!recebido) return initial ? "/" : null;
+    if (!recebido) {
+      // O Toast vive na raiz da app: vê-se antes do login. Sem isto a pessoa não sabia porquê.
+      mostrarToast(MSG_FICHEIRO_RECUSADO);
+      return initial ? "/" : null;
+    }
     useFicheiroRecebidoStore.getState().guardar(recebido, Date.now());
     return "/importar";
   }

@@ -31,6 +31,7 @@ describe("lerFicheiroRecebido", () => {
     expect(lerFicheiroRecebido(NA_INBOX, DOCS)).toEqual({
       uri: NA_INBOX,
       name: "carregamentos.json",
+      pasta: "Documents/Inbox",
     });
     // A pasta por omissão é a de `Paths.document`.
     expect(lerFicheiroRecebido(NA_INBOX)).not.toBeNull();
@@ -42,6 +43,42 @@ describe("lerFicheiroRecebido", () => {
     expect(lerFicheiroRecebido("file:///var/app/Documents/Inbox/a b.pdf", DOCS)?.name).toBe(
       "a b.pdf",
     );
+  });
+
+  it("aceita a cópia em tmp/<id>-Inbox da própria app, com e sem /private", () => {
+    for (const url of [
+      "file:///var/app/tmp/com.x.finapp-Inbox/account-statement_2026-01.csv",
+      "file:///private/var/app/tmp/com.x.finapp-Inbox/account-statement_2026-01.csv",
+    ]) {
+      expect(lerFicheiroRecebido(url, DOCS)).toEqual({
+        uri: url,
+        name: "account-statement_2026-01.csv",
+        pasta: "tmp/Inbox",
+      });
+    }
+    // Também quando a pasta por omissão vem com /private.
+    expect(
+      lerFicheiroRecebido(
+        "file:///var/app/tmp/a-Inbox/x.pdf",
+        "file:///private/var/app/Documents/",
+      ),
+    ).not.toBeNull();
+  });
+
+  it("recusa tmp fora do contentor, sem -Inbox, .. e outras pastas da app", () => {
+    for (const url of [
+      "file:///var/outra/tmp/com.x.finapp-Inbox/a.csv",
+      "file:///var/app/tmp/outra/a.csv",
+      "file:///var/app/tmp/a.csv",
+      "file:///var/app/tmp/-Inbox/a.csv",
+      "file:///var/app/tmp/com.x.finapp-Inbox/",
+      "file:///var/app/tmp/com.x.finapp-Inbox/../a.csv",
+      "file:///var/app/tmp/com.x.finapp-Inbox/%2E%2E/a.csv",
+      "file:///var/app/tmp/../Library/a-Inbox/a.csv",
+      "file:///var/app/Library/Caches/a-Inbox/a.csv",
+    ]) {
+      expect(lerFicheiroRecebido(url, DOCS)).toBeNull();
+    }
   });
 
   it("recusa outros esquemas, fora da Inbox, .. e vazio", () => {
@@ -63,8 +100,12 @@ describe("lerFicheiroRecebido", () => {
 });
 
 describe("useFicheiroRecebidoStore", () => {
-  const a = { uri: NA_INBOX, name: "carregamentos.json" };
-  const b = { uri: `${DOCS}Inbox/extrato.csv`, name: "extrato.csv" };
+  const a = { uri: NA_INBOX, name: "carregamentos.json", pasta: "Documents/Inbox" as const };
+  const b = {
+    uri: `${DOCS}Inbox/extrato.csv`,
+    name: "extrato.csv",
+    pasta: "Documents/Inbox" as const,
+  };
   const loja = () => useFicheiroRecebidoStore.getState();
 
   it("toma-se uma só vez", () => {

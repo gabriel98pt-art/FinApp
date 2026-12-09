@@ -1,4 +1,5 @@
-import { redirecionarLink } from "./redirecionarLink";
+import { MSG_FICHEIRO_RECUSADO, redirecionarLink } from "./redirecionarLink";
+import { useToastStore } from "@partilhado/stores/toastStore";
 import { usePedidoRegistoStore } from "./pedidoRegisto";
 import { useFicheiroRecebidoStore } from "./ficheiroRecebido";
 
@@ -13,6 +14,7 @@ import * as modoDemo from "../sessao/modoDemo";
 beforeEach(() => {
   usePedidoRegistoStore.setState({ pedido: null, recebidoEm: 0 });
   useFicheiroRecebidoStore.setState({ ficheiro: null, recebidoEm: 0 });
+  useToastStore.setState({ mensagem: "", visivel: false });
 });
 const recebido = () => useFicheiroRecebidoStore.getState().ficheiro;
 const pendente = () => usePedidoRegistoStore.getState().pedido;
@@ -23,9 +25,16 @@ describe("redirecionarLink (o que o expo-router chama com cada URL)", () => {
     for (const initial of [true, false]) {
       useFicheiroRecebidoStore.setState({ ficheiro: null });
       expect(redirecionarLink({ path, initial })).toBe("/importar");
-      expect(recebido()).toEqual({ uri: path, name: "extrato maio.csv" });
+      expect(recebido()).toEqual({ uri: path, name: "extrato maio.csv", pasta: "Documents/Inbox" });
     }
     expect(pendente()).toBeNull();
+    expect(useToastStore.getState().visivel).toBe(false);
+  });
+
+  it("ficheiro em tmp/<id>-Inbox (Partilhar a partir de outra app): aceite", () => {
+    const path = "file:///private/var/app/tmp/com.x.finapp-Inbox/account-statement_2026.csv";
+    expect(redirecionarLink({ path, initial: false })).toBe("/importar");
+    expect(recebido()?.pasta).toBe("tmp/Inbox");
   });
 
   it("file:// fora da Inbox: nunca segue para o router (raiz a frio, nada a quente)", () => {
@@ -33,6 +42,11 @@ describe("redirecionarLink (o que o expo-router chama com cada URL)", () => {
     expect(redirecionarLink({ path, initial: true })).toBe("/");
     expect(redirecionarLink({ path, initial: false })).toBeNull();
     expect(recebido()).toBeNull();
+    // Em vez de silêncio, avisa.
+    expect(useToastStore.getState()).toMatchObject({
+      mensagem: MSG_FICHEIRO_RECUSADO,
+      visivel: true,
+    });
   });
 
   it("link do registo: guarda o pedido; com a app aberta não navega, no arranque vai à raiz", () => {

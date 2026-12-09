@@ -160,4 +160,79 @@ describe("lerFicheiroEscolhido", () => {
     });
     expect(mockEventos).not.toContain("ler");
   });
+
+  describe("ficheiro de nome ou tipo desconhecidos (decide o conteúdo)", () => {
+    const semTipo = (nome: string, bytes: Uint8Array) => ({
+      ...poe(nome, bytes),
+      mimeType: undefined,
+    });
+    const REVOLUT =
+      "Type,Product,Started Date,Description,Amount\nCARD_PAYMENT,Current,2026-01-02,Café,-1.50\n";
+
+    it("sem extensão e com texto CSV: lê como texto", async () => {
+      expect(await lerFicheiroEscolhido(semTipo("account-statement", ascii(REVOLUT)))).toEqual({
+        tipo: "texto",
+        texto: REVOLUT,
+      });
+    });
+
+    it("extensão estranha e mime desconhecido, com texto: lê como texto", async () => {
+      const f = { ...poe("extrato.dat", ascii(REVOLUT)), mimeType: "application/octet-stream" };
+      expect(await lerFicheiroEscolhido(f)).toEqual({ tipo: "texto", texto: REVOLUT });
+    });
+
+    it("texto com OFXHEADER ou <OFX> vai pelo caminho do OFX", async () => {
+      const f = semTipo("extrato.dat", ascii("OFXHEADER:100\n<OFX><NAME>x</OFX>"));
+      expect(await lerFicheiroEscolhido(f)).toEqual({
+        tipo: "ofx",
+        texto: "OFXHEADER:100\n<OFX><NAME>x</OFX>",
+      });
+    });
+
+    it("um PDF sem extensão lê-se como PDF", async () => {
+      const f = semTipo("account-statement", ascii("%PDF-1.7 resto"));
+      expect(await lerFicheiroEscolhido(f)).toEqual({
+        tipo: "pdf",
+        base64: Buffer.from("%PDF-1.7 resto").toString("base64"),
+      });
+    });
+
+    it("um zip (PK, como o .xlsx) diz que é uma folha de cálculo", async () => {
+      const f = {
+        ...poe("extrato.xlsx", new Uint8Array([0x50, 0x4b, 3, 4, 0, 0])),
+        mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      };
+      expect(await lerFicheiroEscolhido(f)).toEqual({
+        tipo: "erro",
+        erro: "Este ficheiro é uma folha de cálculo. Exporte o extrato em CSV ou PDF.",
+      });
+    });
+
+    it("binário com NUL continua recusado", async () => {
+      const f = semTipo("coisa.bin", new Uint8Array([0x41, 0, 0x42, 0x43]));
+      expect(await lerFicheiroEscolhido(f)).toEqual({
+        tipo: "erro",
+        erro: "Escolha um ficheiro CSV, TXT, OFX ou PDF.",
+      });
+      expect(mockEventos).not.toContain("ler");
+    });
+
+    it("texto desconhecido acima de 2 MB não se lê", async () => {
+      const f = semTipo("grande.dat", ascii(REVOLUT));
+      mockFicheiros.set(f.uri, { bytes: ascii(REVOLUT), tamanho: 3 * 1024 * 1024 });
+      expect(await lerFicheiroEscolhido(f)).toEqual({
+        tipo: "erro",
+        erro: "O ficheiro é grande demais (máximo 2 MB).",
+      });
+      expect(mockEventos).not.toContain("ler");
+    });
+
+    it("um .pdf que não é PDF mantém a frase do PDF", async () => {
+      const f = { ...poe("a.pdf", ascii("texto qualquer")), mimeType: "application/pdf" };
+      expect(await lerFicheiroEscolhido(f)).toEqual({
+        tipo: "erro",
+        erro: "Este ficheiro não é um PDF válido.",
+      });
+    });
+  });
 });
