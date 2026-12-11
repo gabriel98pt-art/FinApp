@@ -241,13 +241,16 @@ describe("lerFicheiroEscolhido", () => {
   });
 
   describe("falha da via do File: etapa, razão saneada e segunda via", () => {
-    it("sanearRazao tira o que está entre aspas e qualquer caminho ou URL", () => {
+    it("sanearRazao só devolve frases conhecidas, nunca texto do sistema", () => {
       expect(
         sanearRazao(
           "The file “extrato Banco.csv” couldn’t be opened because there is no such file: file:///private/var/x/Inbox/a%20b.csv",
         ),
-      ).toBe("The file couldn’t be opened because there is no such file:");
-      expect(sanearRazao('falha em "/cache/Nome.csv" e /var/tmp/x')).toBe("falha em e");
+      ).toBe("ficheiro inexistente, não abriu");
+      expect(sanearRazao("Você não tem permissão para ver 'Nubank junho.csv'")).toBe(
+        "sem permissão",
+      );
+      expect(sanearRazao("falha estranha em extrato-banco.pdf")).toBe("outra");
     });
 
     it("a etapa e o tamanho vão no erro; a razão não traz nome nem caminho", async () => {
@@ -256,7 +259,7 @@ describe("lerFicheiroEscolhido", () => {
       const erro = await lerFicheiroEscolhido(pdf).catch((e: unknown) => e);
       expect(erro).toBeInstanceOf(ErroLeituraFicheiro);
       expect(erro).toMatchObject({ etapa: "base64", tamanho: 10, razao: "sem memória" });
-      expect((erro as ErroLeituraFicheiro).razaoAlternativa).toBe("Network request failed");
+      expect((erro as ErroLeituraFicheiro).razaoAlternativa).toBe("pedido falhou");
     });
 
     it("se o File falha, lê pelo fetch (texto) e apaga a cópia", async () => {

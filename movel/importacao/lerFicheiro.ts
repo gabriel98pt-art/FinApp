@@ -79,16 +79,21 @@ function primeirosBytes(ficheiro: File, tamanho: number): Uint8Array {
   }
 }
 
-/** Tira de uma mensagem do sistema tudo o que possa dizer qual é o ficheiro: o que está entre aspas
- *  e qualquer palavra com `/` (caminho ou URL). Sobra só a razão, ex. «couldn’t be opened because
- *  there is no such file». */
+/** As únicas razões que vão para `erros_app`: frases fixas, escolhidas por reconhecer partes da
+ *  mensagem do sistema. Nunca se copia texto livre (pode trazer o nome do ficheiro e, por ele, o
+ *  banco). Sem correspondência: «outra». */
+const RAZOES_CONHECIDAS: [RegExp, string][] = [
+  [/no such file|not exist|not found|n[aã]o existe/i, "ficheiro inexistente"],
+  [/permission|not permitted|operation not permitted|n[aã]o tem permiss/i, "sem permissão"],
+  [/memory|mem[oó]ria/i, "sem memória"],
+  [/network request failed/i, "pedido falhou"],
+  [/cancel/i, "cancelado"],
+  [/couldn.?t be opened|could not be opened|n[aã]o foi poss[ií]vel abrir/i, "não abriu"],
+];
+
 export function sanearRazao(mensagem: string): string {
-  return mensagem
-    .replace(/[“"][^”"]*[”"]/g, "")
-    .replace(/\S*\/\S*/g, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 160);
+  const razoes = RAZOES_CONHECIDAS.filter(([padrao]) => padrao.test(mensagem)).map(([, r]) => r);
+  return razoes.length > 0 ? razoes.join(", ") : "outra";
 }
 
 /** Uma falha de leitura pela via do `File`, com a etapa (tamanho, abrir, bytes, base64) e o tamanho
