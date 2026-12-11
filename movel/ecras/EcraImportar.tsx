@@ -63,7 +63,11 @@ import {
   linhasDosCarregamentos,
   type LinhasTvde,
 } from "../importacao/carregamentosTvde";
-import { lerFicheiroEscolhido, type FicheiroEscolhido } from "../importacao/lerFicheiro";
+import {
+  ErroLeituraFicheiro,
+  lerFicheiroEscolhido,
+  type FicheiroEscolhido,
+} from "../importacao/lerFicheiro";
 import { lerExtratoOfx } from "../importacao/lerOfx";
 import { apagarCopia, useFicheiroRecebidoStore } from "../navegacao/ficheiroRecebido";
 import {
@@ -229,8 +233,13 @@ export default function EcraImportar({
       typeof e === "object" && e !== null && "code" in e && typeof e.code === "string"
         ? e.code
         : "";
+    // A etapa que falhou, o tamanho e a razão já saneada (sem nome nem caminho), ver `lerFicheiro.ts`.
+    const detalhe =
+      e instanceof ErroLeituraFicheiro
+        ? ` [${e.etapa}, ${e.tamanho} B: ${e.razao}${e.razaoAlternativa === undefined ? "" : `; fetch: ${e.razaoAlternativa}`}]`
+        : "";
     void registrarErro(uid, {
-      mensagem: `Importação (${etapa}${pasta ? `, ${pasta}` : ""}): ${e instanceof Error ? e.name : typeof e}${/^[A-Z0-9_]{3,40}$/.test(codigo) ? ` ${codigo}` : ""}`,
+      mensagem: `Importação (${etapa}${pasta ? `, ${pasta}` : ""}): ${e instanceof Error ? e.name : typeof e}${/^[A-Z0-9_]{3,40}$/.test(codigo) ? ` ${codigo}` : ""}${detalhe}`,
       url: localAtual(),
       timestamp: Date.now(),
     });

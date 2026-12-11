@@ -79,43 +79,141 @@ function primeirosBytes(ficheiro: File, tamanho: number): Uint8Array {
   }
 }
 
-/** Uma falha de leitura (ou um ficheiro que não existe) lança (quem chama regista só o tipo do erro e avisa). */
+/** Tira de uma mensagem do sistema tudo o que possa dizer qual é o ficheiro: o que está entre aspas
+ *  e qualquer palavra com `/` (caminho ou URL). Sobra só a razão, ex. «couldn’t be opened because
+ *  there is no such file». */
+export function sanearRazao(mensagem: string): string {
+  return mensagem
+    .replace(/[“"][^”"]*[”"]/g, "")
+    .replace(/\S*\/\S*/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 160);
+}
+
+/** Uma falha de leitura pela via do `File`, com a etapa (tamanho, abrir, bytes, base64) e o tamanho
+ *  que se sabia. `razao` já vem saneada: é a única parte que vai para `erros_app`. */
+export class ErroLeituraFicheiro extends Error {
+  readonly razao: string;
+  readonly code?: string;
+  /** Porque falhou também a segunda via (o `fetch`), se foi tentada. */
+  razaoAlternativa?: string;
+  constructor(
+    readonly etapa: string,
+    readonly tamanho: number,
+    causa: unknown,
+  ) {
+    super(causa instanceof Error ? causa.message : String(causa));
+    if (causa instanceof Error) this.name = causa.name;
+    const codigo = typeof causa === "object" && causa !== null && "code" in causa ? causa.code : "";
+    if (typeof codigo === "string") this.code = codigo;
+    this.razao = sanearRazao(this.message);
+  }
+}
+
+/** O que a decisão do tipo precisa de um ficheiro, venha de onde vier. */
+interface Fonte {
+  tamanho: number;
+  inicio: () => Uint8Array;
+  bytes: () => Promise<Uint8Array>;
+  base64: () => Promise<string>;
+}
+
+function fonteDoFicheiro(ficheiro: File): Fonte {
+  const na = <T>(etapa: string, tamanho: number, f: () => T): T => {
+    try {
+      return f();
+    } catch (e) {
+      throw new ErroLeituraFicheiro(etapa, tamanho, e);
+    }
+  };
+  const tamanho = na("tamanho", 0, () => ficheiro.size);
+  return {
+    tamanho,
+    inicio: () => na("abrir", tamanho, () => primeirosBytes(ficheiro, tamanho)),
+    bytes: async () => {
+      try {
+        return await ficheiro.bytes();
+      } catch (e) {
+        throw new ErroLeituraFicheiro("bytes", tamanho, e);
+      }
+    },
+    base64: async () => {
+      try {
+        return await ficheiro.base64();
+      } catch (e) {
+        throw new ErroLeituraFicheiro("base64", tamanho, e);
+      }
+    },
+  };
+}
+
+function bytesParaBase64(bytes: Uint8Array): string {
+  let texto = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    texto += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(texto);
+}
+
+/** A segunda via, independente do `File` do expo: o `fetch` do React Native lê um `file://`. */
+async function fonteAlternativa(uri: string): Promise<Fonte> {
+  const bytes = new Uint8Array(await (await fetch(uri)).arrayBuffer());
+  return {
+    tamanho: bytes.length,
+    inicio: () => bytes.slice(0, BYTES_A_VER),
+    bytes: async () => bytes,
+    base64: async () => bytesParaBase64(bytes),
+  };
+}
+
+async function ler(escolhido: FicheiroEscolhido, fonte: Fonte): Promise<LeituraFicheiro> {
+  const { tamanho } = fonte;
+  if (pareceJson(escolhido)) {
+    if (tamanho > LIMITES_IMPORTACAO.bytesTexto) return { tipo: "erro", erro: MSG_GRANDE };
+    return { tipo: "json", texto: decodificarTexto(await fonte.bytes()) };
+  }
+  if (pareceOfx(escolhido)) {
+    if (tamanho > LIMITES_IMPORTACAO.bytesTexto) return { tipo: "erro", erro: MSG_GRANDE };
+    return { tipo: "ofx", texto: decodificarOfx(await fonte.bytes()) };
+  }
+  const inicio = tamanho === 0 ? new Uint8Array() : fonte.inicio();
+  let tipo: TipoFicheiro | "ofx" = tipoDoFicheiro({
+    nome: escolhido.name,
+    mime: escolhido.mimeType,
+    tamanho,
+    primeirosBytes: inicio,
+  });
+  // Nome e tipo desconhecidos (ex. o extrato do Revolut partilhado): vê-se pelo conteúdo. Um
+  // `.pdf` que não é PDF mantém a sua frase.
+  if (typeof tipo === "object" && !dizPdf(escolhido))
+    tipo = tipoPeloConteudo(inicio, tamanho) ?? tipo;
+  if (typeof tipo === "object") return { tipo: "erro", erro: tipo.erro };
+  if (tipo === "ofx") return { tipo: "ofx", texto: decodificarOfx(await fonte.bytes()) };
+  // Só um PDF válido e dentro do limite de tamanho chega a ser lido (10 MB, ~13 MB em base64).
+  if (tipo === "pdf") return { tipo: "pdf", base64: await fonte.base64() };
+  return { tipo: "texto", texto: decodificarTexto(await fonte.bytes()) };
+}
+
+/** Uma falha de leitura (ou um ficheiro que não existe) lança (quem chama regista só a etapa, o
+ *  tipo do erro e a razão saneada, e avisa). Se a via do `File` falhar, tenta-se o `fetch`; só se
+ *  lança quando as duas falham. */
 export async function lerFicheiroEscolhido(escolhido: FicheiroEscolhido): Promise<LeituraFicheiro> {
   const ficheiro = new File(escolhido.uri);
   try {
     // Sem `ficheiro.exists`: no simulador (SDK 58) dava `false` para um ficheiro que se lia bem. Um
     // ficheiro que não existe falha em `bytes()` (ou dá tamanho 0 e `bytes()` lança).
-    const tamanho = ficheiro.size;
-    if (pareceJson(escolhido)) {
-      if (tamanho > LIMITES_IMPORTACAO.bytesTexto) {
-        const mb = LIMITES_IMPORTACAO.bytesTexto / (1024 * 1024);
-        return { tipo: "erro", erro: `O ficheiro é grande demais (máximo ${mb} MB).` };
+    try {
+      return await ler(escolhido, fonteDoFicheiro(ficheiro));
+    } catch (e) {
+      if (!(e instanceof ErroLeituraFicheiro)) throw e;
+      try {
+        return await ler(escolhido, await fonteAlternativa(escolhido.uri));
+      } catch (e2) {
+        e.razaoAlternativa = sanearRazao(e2 instanceof Error ? e2.message : String(e2));
+        throw e;
       }
-      return { tipo: "json", texto: decodificarTexto(await ficheiro.bytes()) };
     }
-    if (pareceOfx(escolhido)) {
-      if (tamanho > LIMITES_IMPORTACAO.bytesTexto) {
-        const mb = LIMITES_IMPORTACAO.bytesTexto / (1024 * 1024);
-        return { tipo: "erro", erro: `O ficheiro é grande demais (máximo ${mb} MB).` };
-      }
-      return { tipo: "ofx", texto: decodificarOfx(await ficheiro.bytes()) };
-    }
-    const inicio = primeirosBytes(ficheiro, tamanho);
-    let tipo: TipoFicheiro | "ofx" = tipoDoFicheiro({
-      nome: escolhido.name,
-      mime: escolhido.mimeType,
-      tamanho,
-      primeirosBytes: inicio,
-    });
-    // Nome e tipo desconhecidos (ex. o extrato do Revolut partilhado): vê-se pelo conteúdo. Um
-    // `.pdf` que não é PDF mantém a sua frase.
-    if (typeof tipo === "object" && !dizPdf(escolhido))
-      tipo = tipoPeloConteudo(inicio, tamanho) ?? tipo;
-    if (typeof tipo === "object") return { tipo: "erro", erro: tipo.erro };
-    if (tipo === "ofx") return { tipo: "ofx", texto: decodificarOfx(await ficheiro.bytes()) };
-    // Só um PDF válido e dentro do limite de tamanho chega a ser lido (10 MB, ~13 MB em base64).
-    if (tipo === "pdf") return { tipo: "pdf", base64: await ficheiro.base64() };
-    return { tipo: "texto", texto: decodificarTexto(await ficheiro.bytes()) };
   } finally {
     try {
       ficheiro.delete();

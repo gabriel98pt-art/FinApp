@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 11/12/2026 (Partilhar um extrato: leitura mais robusta e diagnóstico)
+
+- Se a leitura do ficheiro partilhado falhar pela via normal, a app tenta uma segunda via independente e só avisa se as duas falharem.
+- Quando falha, fica registado na conta em que passo falhou, o tamanho do ficheiro e a razão do sistema já limpa de nomes e caminhos. Assim vê-se a causa sem expor o ficheiro.
+- Só mexe na app nativa (`movel/`). Nada foi testado no iPhone ainda.
+
 ## 09/12/2026 (Partilhar um extrato do Revolut na app nativa)
 
 - O ficheiro que o Revolut partilha, mesmo sem extensão ou com um nome estranho, passa a ser reconhecido pelo conteúdo: texto vira CSV (ou OFX, se for o caso), PDF continua PDF. Uma folha de cálculo (.xlsx) diz «Este ficheiro é uma folha de cálculo. Exporte o extrato em CSV ou PDF.» e um ficheiro binário continua recusado.

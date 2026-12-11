@@ -94,6 +94,8 @@ beforeEach(() => {
   mockApagados.length = 0;
   mockLeituras.length = 0;
   mockFalhaNaLeitura = false;
+  // A segunda via de leitura (fetch) também falha: sem isto o fetch do ambiente devolvia vazio.
+  global.fetch = jest.fn().mockRejectedValue(new Error("Network request failed"));
   mockLer.mockReset();
   carregarContaExemplo();
   useAuthStore.setState({ status: "autenticado", sessao: { uid: "A", email: null } });
@@ -789,6 +791,9 @@ describe("EcraImportar: o ficheiro recebido de fora (Partilhar › FinApp)", () 
     );
     const registado = JSON.stringify((registrarErro as jest.Mock).mock.calls[0]);
     expect(registado).toContain("Importação (ficheiro, tmp/Inbox):");
+    // A etapa, o tamanho e a razão saneada (o caminho do erro do sistema fica de fora).
+    expect(registado).toContain("[bytes, 1 B");
+    expect(registado).not.toContain("/cache");
     expect(registado).not.toContain("Banco");
     expect(registado).not.toContain("com.x.finapp");
   });

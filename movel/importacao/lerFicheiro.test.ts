@@ -1,4 +1,4 @@
-import { lerFicheiroEscolhido } from "./lerFicheiro";
+import { ErroLeituraFicheiro, lerFicheiroEscolhido, sanearRazao } from "./lerFicheiro";
 
 const mockFicheiros = new Map<string, { bytes: Uint8Array; tamanho: number }>();
 const mockEventos: string[] = [];
@@ -49,7 +49,11 @@ const poe = (nome: string, bytes: Uint8Array, tamanho = bytes.length) => {
   return { uri, name: nome, mimeType: "text/csv" };
 };
 
+// A segunda via (`fetch`): por omissão falha, como um ficheiro que não se abre de nenhuma maneira.
+const mockFetch = jest.fn();
 beforeEach(() => {
+  mockFetch.mockReset().mockRejectedValue(new Error("Network request failed"));
+  global.fetch = mockFetch;
   mockFicheiros.clear();
   mockEventos.length = 0;
   mockFalhaAoApagar = false;
@@ -232,6 +236,45 @@ describe("lerFicheiroEscolhido", () => {
       expect(await lerFicheiroEscolhido(f)).toEqual({
         tipo: "erro",
         erro: "Este ficheiro não é um PDF válido.",
+      });
+    });
+  });
+
+  describe("falha da via do File: etapa, razão saneada e segunda via", () => {
+    it("sanearRazao tira o que está entre aspas e qualquer caminho ou URL", () => {
+      expect(
+        sanearRazao(
+          "The file “extrato Banco.csv” couldn’t be opened because there is no such file: file:///private/var/x/Inbox/a%20b.csv",
+        ),
+      ).toBe("The file couldn’t be opened because there is no such file:");
+      expect(sanearRazao('falha em "/cache/Nome.csv" e /var/tmp/x')).toBe("falha em e");
+    });
+
+    it("a etapa e o tamanho vão no erro; a razão não traz nome nem caminho", async () => {
+      mockFalhaBase64 = true;
+      const pdf = { ...poe("e.pdf", ascii("%PDF-1.7 x")), mimeType: "application/pdf" };
+      const erro = await lerFicheiroEscolhido(pdf).catch((e: unknown) => e);
+      expect(erro).toBeInstanceOf(ErroLeituraFicheiro);
+      expect(erro).toMatchObject({ etapa: "base64", tamanho: 10, razao: "sem memória" });
+      expect((erro as ErroLeituraFicheiro).razaoAlternativa).toBe("Network request failed");
+    });
+
+    it("se o File falha, lê pelo fetch (texto) e apaga a cópia", async () => {
+      mockFetch.mockResolvedValue({ arrayBuffer: async () => ascii("Data;Valor").buffer });
+      const f = { uri: "file:///Inbox/novo.csv", name: "novo.csv", mimeType: "text/csv" };
+      expect(await lerFicheiroEscolhido(f)).toEqual({ tipo: "texto", texto: "Data;Valor" });
+      expect(mockFetch).toHaveBeenCalledWith(f.uri);
+      expect(mockEventos.at(-1)).toBe("apagar");
+    });
+
+    it("se o File falha num PDF, lê pelo fetch e devolve o base64", async () => {
+      mockFalhaBase64 = true;
+      const bytes = ascii("%PDF-1.7 resto");
+      mockFetch.mockResolvedValue({ arrayBuffer: async () => bytes.buffer });
+      const f = { ...poe("e.pdf", bytes), mimeType: "application/pdf" };
+      expect(await lerFicheiroEscolhido(f)).toEqual({
+        tipo: "pdf",
+        base64: Buffer.from(bytes).toString("base64"),
       });
     });
   });
