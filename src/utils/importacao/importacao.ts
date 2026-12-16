@@ -8,6 +8,7 @@ import type {
   Classificacao,
   Confianca,
   DecisaoLinha,
+  DespesaFixa,
   ExistenteParaDedup,
   LinhaAnalisada,
   LinhaExtrato,
@@ -19,6 +20,12 @@ import type {
 import { diasEntre, mesDe } from "../lancamentos/calculos";
 import { formatCents } from "../dinheiro/money";
 import { valorDaParcela } from "../cartoes-e-parcelas/parcelas";
+import type { ContextoFaturas } from "../../services/importacaoService";
+import {
+  reconhecerFixa,
+  reconhecerPagamentoFatura,
+  reconhecerParcelaDoMes,
+} from "./reconhecimentoExtrato";
 
 /** Normaliza uma descrição bancária pra comparação — remove IBANs, referências
  *  Multibanco, acentos, sufixos empresariais etc. Não altera texto exibido,
@@ -479,9 +486,21 @@ export function classificarLancamento(tx: LinhaExtrato, ctx: ContextoClassificac
     }
   }
 
-  // 2. Despesas fixas: sem domínio próprio no FinApp ainda — passo mantido
-  // como comentário-âncora pra quando esse domínio existir (a ordem da
-  // cascata importa: fixas vêm ANTES das categorias configuradas genéricas).
+  // 1b. Parcela sem cartão pelo valor do MÊS da linha: no banco a linha vem como «PAG.PRESTACAO
+  // N. …» e nunca se parece com o nome dado à parcela. Só sugere (medium, incerto).
+  const daParcela = reconhecerParcelaDoMes(tx, ctx.parcelas);
+  if (daParcela) {
+    return {
+      tipo: "despesa",
+      categoria: daParcela.categoria || "Parcelas",
+      incerto: true,
+      confianca: "medium",
+      motivo: `parcela (valor do mês): ${daParcela.descricao}`,
+    };
+  }
+
+  // 2. Despesas fixas: não mudam a classificação; `analisarLinha` sugere-as à parte
+  // (`sugestaoFixa`), porque marcar uma fixa como paga é decisão da pessoa.
 
   // 2.5. Transferência entre contas próprias já vista antes — ver
   // `transferenciaAprendida`. Vem ANTES da 2.6 (receita/despesa aprendida) de
@@ -808,6 +827,11 @@ export interface ContextoAnalise extends ContextoClassificacao {
   locaisCarregamento: string[];
   /** Cargas já registadas — é delas que sai o preço por kWh de cada posto. */
   cargasHistorico: Abastecimento[];
+  /** Para sugerir despesas fixas por pagar. Sem isto não se sugere nenhuma. */
+  fixas?: DespesaFixa[];
+  /** Cartões de crédito e o estado das faturas, para sugerir o cartão de um pagamento. */
+  cartoesCredito?: string[];
+  faturas?: ContextoFaturas;
 }
 
 /** Decisão final por linha (_impAnalyze): combina classificação + dedup. */
@@ -858,6 +882,16 @@ export function analisarLinha(tx: LinhaExtrato, id: number, ctx: ContextoAnalise
       })()
     : null;
 
+  // Só sugestões (nunca marcam nem gravam): a fixa por pagar e o cartão do pagamento de fatura.
+  const fixa =
+    ctx.fixas && classificacao.tipo === "despesa" && !carga.ehCarga
+      ? reconhecerFixa(tx, ctx.fixas, ctx.cartoesCredito ?? [])
+      : null;
+  const pagamento =
+    ehPagamentoFatura && ctx.faturas && ctx.cartoesCredito
+      ? reconhecerPagamentoFatura(tx, ctx.cartoesCredito, ctx.faturas)
+      : null;
+
   return {
     id,
     data: tx.data,
@@ -897,9 +931,11 @@ export function analisarLinha(tx: LinhaExtrato, id: number, ctx: ContextoAnalise
     // novo. Continuam editáveis: é sugestão, não imposição.
     contaOrigem: classificacao.contaOrigemSugerida ?? "",
     contaDestino: classificacao.contaDestinoSugerida ?? "",
-    fatCartaoEscolhido: "",
-    fatMesEscolhido: mesDe(tx.data),
+    fatCartaoEscolhido: pagamento?.cartao ?? "",
+    fatMesEscolhido: pagamento?.mes ?? mesDe(tx.data),
     outraPonta,
+    ...(fixa ? { sugestaoFixa: fixa } : {}),
+    ...(pagamento ? { sugestaoFatura: pagamento } : {}),
   };
 }
 

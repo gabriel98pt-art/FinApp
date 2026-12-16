@@ -136,6 +136,14 @@ export interface LinhaAnalisada {
    *  parecido — ou quando a linha não é transferência. É um aviso para o
    *  usuário reconhecer o movimento, não um impedimento. */
   outraPonta: ResultadoDuplicata | null;
+  /** A despesa fixa por pagar que esta saída parece pagar. Só sugestão: nada se marca sozinho. */
+  sugestaoFixa?: { id: Id; descricao: string; mes: YearMonth };
+  /** A pessoa escolheu pagar essa fixa com esta linha: ao importar marca o mês como pago em vez de
+   *  criar uma despesa à parte. */
+  fixaMarcada?: boolean;
+  /** Num pagamento de fatura: se parece pagar a fatura toda ou só parte, e que cartão e mês (vazios
+   *  quando não dá para escolher um só). Só sugestão. */
+  sugestaoFatura?: { tipo: "total" | "parcial"; cartao: string | null; mes: YearMonth | null };
   /** Só a app nativa: o id do carregamento na Meu TVDE (ficheiro de carregamentos). Vira a chave
    *  `veiculo/cargas/tvde_{id}`, que impede importar o mesmo duas vezes. Nunca se mostra no ecrã
    *  e não é gravado como campo. */

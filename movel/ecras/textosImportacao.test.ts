@@ -18,6 +18,7 @@ import {
   detalheDaLinha,
   mensagemDeErroPdf,
   pendenciasNativas,
+  reconhecimentoDaLinha,
   statusNativo,
   MSG_FALHA_PDF,
   ROTULO_ESTADO,
@@ -147,5 +148,37 @@ describe("pendências da nativa: um pagamento de fatura marcado já não trava",
       novo: 2,
       pronto: 0,
     });
+  });
+});
+
+describe("reconhecimentoDaLinha", () => {
+  const base = linhaDe({ id: 0, descricao: "DEBITO DIRETO", destino: "lancamento", valor: -3000 });
+  it("diz a fixa, a parcela e o pagamento de fatura; vazio sem nada", () => {
+    expect(reconhecimentoDaLinha(base)).toBe("");
+    expect(
+      reconhecimentoDaLinha({
+        ...base,
+        sugestaoFixa: { id: "f1", descricao: "Ginasio", mes: "2026-12" },
+      }),
+    ).toBe("Parece a fixa Ginasio de dezembro");
+    expect(
+      reconhecimentoDaLinha({
+        ...base,
+        classificacao: { ...base.classificacao, motivo: "parcela (valor do mês): Frigorifico" },
+      }),
+    ).toBe("Parece a parcela Frigorifico");
+    const fatura = { ...base, destino: "pagamento_fatura" as const };
+    expect(
+      reconhecimentoDaLinha({
+        ...fatura,
+        sugestaoFatura: { tipo: "total", cartao: "Cartao A", mes: "2026-12" },
+      }),
+    ).toBe("Parece pagamento total da fatura de Cartao A");
+    expect(
+      reconhecimentoDaLinha({
+        ...fatura,
+        sugestaoFatura: { tipo: "parcial", cartao: null, mes: null },
+      }),
+    ).toBe("Parece pagamento parcial de fatura");
   });
 });

@@ -27,7 +27,7 @@ import type {
 import { rotuloContaComTipo } from "../registo/rotuloConta";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { estimarKwh } from "@partilhado/utils/importacao/importacao";
-import { rotuloMes } from "@partilhado/utils/lancamentos/calculos";
+import { nomeDoMes, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import { numeros } from "../componentes/base";
 import BottomSheet from "../componentes/BottomSheet";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
@@ -364,6 +364,22 @@ export default function FolhaLinhaImportacao({
                 {...erroDe("conta")}
               />
             </Campo>
+            {/* Só sugestão: a fixa só fica paga se a pessoa escolher. */}
+            {!ehReceita && l.sugestaoFixa ? (
+              <Campo rotulo="Despesa fixa">
+                <Seletor
+                  variante="inline"
+                  rotulo="Despesa fixa"
+                  valor={l.fixaMarcada ? l.sugestaoFixa.id : ""}
+                  opcoes={[l.sugestaoFixa.id]}
+                  rotuloOpcao={() =>
+                    `Pagar ${l.sugestaoFixa!.descricao} de ${nomeDoMes(l.sugestaoFixa!.mes)}`
+                  }
+                  rotuloVazio="Não é uma despesa fixa"
+                  aoMudar={(v) => atualizar({ fixaMarcada: v !== "" })}
+                />
+              </Campo>
+            ) : null}
             {/* Receita não tem categoria, tem FONTE: outro conceito e outra lista. */}
             <Campo rotulo={ehReceita ? "Fonte" : "Categoria"} pendencia={de("categoria")}>
               <Seletor

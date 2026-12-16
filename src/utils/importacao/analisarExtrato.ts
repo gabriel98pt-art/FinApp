@@ -3,7 +3,7 @@
 // nativa. A web NÃO a usa: continua com a sua cópia dentro do hook (passar a usá-la é um passo à
 // parte; ver `PENDENCIAS.md`). `src/testes/casosImportacao.ts` prova que as duas dão o mesmo.
 
-import { construirExistentes } from "../../services/importacaoService";
+import { construirExistentes, type ContextoFaturas } from "../../services/importacaoService";
 import type {
   Abastecimento,
   ConfigConta,
@@ -22,7 +22,8 @@ import { analisarLinha } from "./importacao";
 /** O que a análise lê da conta: a configuração e os lançamentos já registados (a memória das
  *  categorias e a comparação de duplicatas). Só leitura. */
 export interface ContaParaAnalise {
-  cfg: Pick<ConfigConta, "categoriasDespesa" | "locaisCarregamento">;
+  cfg: Pick<ConfigConta, "categoriasDespesa" | "locaisCarregamento"> &
+    Partial<Pick<ConfigConta, "contasCartoes" | "tipoCartao">>;
   receitas: Receita[];
   despesas: DespesaCorrente[];
   parcelas: Parcela[];
@@ -30,6 +31,8 @@ export interface ContaParaAnalise {
   despesasVeiculo: DespesaVeiculo[];
   transferencias: Transferencia[];
   despesasFixas: DespesaFixa[];
+  /** O estado das faturas: sem ele não se sugere o cartão de um pagamento de fatura. */
+  faturas?: ContextoFaturas;
 }
 
 export const MSG_NENHUMA_LINHA = "Nenhuma linha reconhecida — confira o formato do extrato.";
@@ -50,6 +53,9 @@ export function analisarExtrato(brutas: LinhaExtrato[], conta: ContaParaAnalise)
     conta.transferencias,
     conta.despesasFixas,
   );
+  const cartoesCredito = (conta.cfg.contasCartoes ?? []).filter(
+    (c) => conta.cfg.tipoCartao?.[c] === "credit",
+  );
   const linhas = brutas.map((tx, i) =>
     analisarLinha(tx, i, {
       parcelas: conta.parcelas,
@@ -61,6 +67,9 @@ export function analisarExtrato(brutas: LinhaExtrato[], conta: ContaParaAnalise)
       existentes,
       locaisCarregamento: conta.cfg.locaisCarregamento,
       cargasHistorico: conta.cargas,
+      fixas: conta.despesasFixas,
+      cartoesCredito,
+      faturas: conta.faturas,
     }),
   );
   return { ok: true, linhas };

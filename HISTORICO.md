@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 16/12/2026 (Importação reconhece despesas fixas, parcelas e pagamentos de fatura)
+
+- Ao importar um extrato, a app passa a sugerir quando uma saída parece ser uma despesa fixa por pagar (mesmo valor e perto do dia de vencimento), uma parcela sem cartão (pelo valor desse mês) ou o pagamento de uma fatura.
+- É só sugestão. Numa fixa, a pessoa escolhe «Pagar a fixa» na linha; só então o mês fica pago, em vez de aparecer uma despesa a mais. No pagamento de fatura, o cartão e o mês vêm preenchidos quando dá para ter a certeza, e podem ser mudados.
+- Pagamento total: o valor é igual ao que falta pagar de uma fatura. Pagamento parcial: o valor é menor; o cartão só aparece se houver um único cartão com fatura em aberto, e a fatura fica em aberto.
+- Se duas fixas ou duas faturas servirem, a app não sugere nenhuma.
+- Os pagamentos de fatura feitos em Cartões já avisavam de duplicado; ficou um teste a provar isso.
+
 ## 16/12/2026 (Extrato PDF do ActivoBank: causa encontrada)
 
 - O extrato combinado do ActivoBank não dava nenhuma linha porque, nele, as duas datas de cada movimento (lançamento e valor) vêm juntas num só pedaço de texto, e a leitura só aceitava a data sozinha. Agora aceita as duas formas. Com o ficheiro real passam a ser reconhecidas as 38 linhas de movimento. Teste novo com dados inventados.

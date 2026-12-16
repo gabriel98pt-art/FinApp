@@ -267,6 +267,7 @@ export default function EcraImportar({
   /** A conta de agora (a dos espelhos já carregados), para a análise. */
   function contaParaAnalise(): ContaParaAnalise {
     const veiculo = useVeiculoStore.getState().dados;
+    const conta = lerConta();
     return {
       cfg: useCfgStore.getState().cfg,
       receitas: useReceitasStore.getState().itens,
@@ -276,6 +277,8 @@ export default function EcraImportar({
       despesasVeiculo: veiculo.despesas,
       transferencias: useTransferenciasStore.getState().itens,
       despesasFixas: useDespesasFixasStore.getState().itens,
+      // Sem as faturas sincronizadas não se sugere o cartão de um pagamento (só sugestão).
+      faturas: conta ? faturasDaConta(conta) : undefined,
     };
   }
 

@@ -7,6 +7,7 @@ import {
   type Pendencia,
   type StatusLinha,
 } from "@partilhado/pages/importar/agrupamento";
+import { nomeDoMes } from "@partilhado/utils/lancamentos/calculos";
 import { LIMITES_IMPORTACAO } from "@partilhado/utils/importacao/ficheiroImportacao";
 import type { CodigoErroLeitor } from "../pdf/erroLeitor";
 
@@ -51,12 +52,32 @@ export function contarStatusNativo(
   return c;
 }
 
+const PREFIXO_PARCELA_DO_MES = "parcela (valor do mês): ";
+
+/** O que a análise acha que a linha é, em palavras da pessoa: uma despesa fixa por pagar, uma
+ *  parcela ou o pagamento de uma fatura. Só sugestão; vazio quando não há nada a dizer. */
+export function reconhecimentoDaLinha(l: LinhaAnalisada): string {
+  if (l.sugestaoFixa)
+    return `Parece a fixa ${l.sugestaoFixa.descricao} de ${nomeDoMes(l.sugestaoFixa.mes)}`;
+  const f = l.destino === "pagamento_fatura" ? l.sugestaoFatura : undefined;
+  if (f) {
+    const quanto = f.tipo === "total" ? "total" : "parcial";
+    return f.cartao
+      ? `Parece pagamento ${quanto} da fatura de ${f.cartao}`
+      : `Parece pagamento ${quanto} de fatura`;
+  }
+  const motivo = l.classificacao.motivo;
+  return motivo.startsWith(PREFIXO_PARCELA_DO_MES)
+    ? `Parece a parcela ${motivo.slice(PREFIXO_PARCELA_DO_MES.length)}`
+    : "";
+}
+
 /** A segunda linha por baixo do estado: o que falta, ou com que registo se parece. */
 export function detalheDaLinha(l: LinhaAnalisada, temContas: boolean): string {
   const pendencias = pendenciasNativas(l, temContas);
   if (pendencias.length > 0) return pendencias.map((p) => p.curta).join(" · ");
   const parecida = l.duplicata.status !== "new" ? l.duplicata.correspondencia : null;
-  return parecida ? `Já registado: ${parecida.descricao}` : "";
+  return parecida ? `Já registado: ${parecida.descricao}` : reconhecimentoDaLinha(l);
 }
 
 /** A frase da web para um PDF que não se consegue ler. */

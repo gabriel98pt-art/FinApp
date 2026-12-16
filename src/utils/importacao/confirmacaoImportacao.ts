@@ -298,6 +298,22 @@ export function vistasDasFaturas(linhas: LinhaAnalisada[], ctx: ContextoFaturas)
   return [...vistas.values()];
 }
 
+/** Esta linha paga uma despesa fixa? Só se a pessoa o escolheu, a fixa ainda existe, o mês continua
+ *  por pagar e nenhuma outra linha a marcou já. Em qualquer dúvida cai na despesa normal. */
+function marcaFixaPaga(
+  linha: LinhaAnalisada,
+  fixas: DespesaFixa[],
+  jaMarcadas: Set<string>,
+): boolean {
+  const s = linha.sugestaoFixa;
+  if (!linha.fixaMarcada || !s) return false;
+  const fixa = fixas.find((f) => f.id === s.id);
+  const chave = `${s.id}/${s.mes}`;
+  if (!fixa || fixa.pagoPorMes?.[s.mes] || jaMarcadas.has(chave)) return false;
+  jaMarcadas.add(chave);
+  return true;
+}
+
 /** O pacote único da confirmação. Não grava nada e recusa (lança `ErroImportacao`) antes de pedir
  *  qualquer id: um pagamento de fatura marcado, uma linha incompleta, ou um caminho que seria
  *  antepassado de outro. */
@@ -312,6 +328,8 @@ export function montarPacoteImportacao(entrada: EntradaPacote): PacoteImportacao
   }
 
   const pacote: Record<string, unknown> = {};
+  // As fixas que uma linha já marca como paga neste pacote (uma fixa e mês só uma vez).
+  const fixasMarcadas = new Set<string>();
 
   // Os lançamentos pela ordem das linhas (`confirmarImportacao`, ~277-309).
   for (const linha of aImportar) {
@@ -326,6 +344,24 @@ export function montarPacoteImportacao(entrada: EntradaPacote): PacoteImportacao
         nota: linha.notaEscolhida || undefined,
       };
       pacote[`receitas/${novoId("receitas")}`] = semIndefinidos(receita);
+    } else if (marcaFixaPaga(linha, despesasFixas, fixasMarcadas)) {
+      // A pessoa escolheu pagar uma despesa fixa com esta linha: o mês fica pago e o lançamento é
+      // o espelho de sempre (`alternarPagoDespesaFixa`), com a data real do extrato.
+      const fixa = despesasFixas.find((f) => f.id === linha.sugestaoFixa!.id)!;
+      const mes = linha.sugestaoFixa!.mes;
+      const espelho: Omit<DespesaCorrente, "id"> = {
+        descricao: fixa.descricao,
+        valor: Math.abs(linha.valor),
+        data: linha.data,
+        categoria: fixa.categoria,
+        contaCartao: linha.contaEscolhida || fixa.contaCartao,
+        nota: linha.notaEscolhida || undefined,
+        origem: "fixa",
+        fixaId: fixa.id,
+        fixaMes: mes,
+      };
+      pacote[`despesasCorrentes/${novoId("despesasCorrentes")}`] = semIndefinidos(espelho);
+      pacote[`despesasFixas/${fixa.id}/pagoPorMes/${mes}`] = true;
     } else {
       const despesa: Omit<DespesaCorrente, "id"> = {
         descricao: linha.descricao,

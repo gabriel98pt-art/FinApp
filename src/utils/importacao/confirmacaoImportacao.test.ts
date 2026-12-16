@@ -373,3 +373,58 @@ describe("despesa fixa: só a folha do mês", () => {
     expect(r.pacote).toEqual({});
   });
 });
+
+describe("linha confirmada como despesa fixa", () => {
+  const fixa: DespesaFixa = {
+    id: "f1",
+    descricao: "Ginasio",
+    valor: 3000,
+    categoria: "Saúde",
+    pagoPorMes: {},
+    diaVencimento: 10,
+  };
+  const linha = (extra: Partial<LinhaAnalisada> = {}): LinhaAnalisada => ({
+    ...linhaDe({
+      id: 0,
+      descricao: "DEBITO DIRETO",
+      destino: "lancamento",
+      valor: -3000,
+      data: "2026-12-11",
+    }),
+    sugestaoFixa: { id: "f1", descricao: "Ginasio", mes: "2026-12" },
+    ...extra,
+  });
+  const montar = (l: LinhaAnalisada, fixas = [fixa]) =>
+    montarPacoteImportacao({
+      linhas: [l],
+      apagar: [],
+      despesasFixas: fixas,
+      despesas: [],
+      temContas: false,
+      novoId: contador().novoId,
+    }).pacote;
+
+  it("marca o mês como pago e grava só o lançamento-espelho", () => {
+    const p = montar(linha({ fixaMarcada: true }));
+    expect(p["despesasFixas/f1/pagoPorMes/2026-12"]).toBe(true);
+    const espelhos = Object.entries(p).filter(([k]) => k.startsWith("despesasCorrentes/"));
+    expect(espelhos).toHaveLength(1);
+    expect(espelhos[0][1]).toMatchObject({
+      origem: "fixa",
+      fixaId: "f1",
+      fixaMes: "2026-12",
+      data: "2026-12-11",
+      valor: 3000,
+    });
+    expect(semUndefined(p)).toBe(true);
+  });
+  it("só sugerida, sem a pessoa marcar, grava a despesa normal", () => {
+    const p = montar(linha());
+    expect(Object.keys(p).some((k) => k.startsWith("despesasFixas/"))).toBe(false);
+    expect(Object.values(p)[0]).not.toHaveProperty("origem");
+  });
+  it("mês já pago entretanto: cai na despesa normal", () => {
+    const p = montar(linha({ fixaMarcada: true }), [{ ...fixa, pagoPorMes: { "2026-12": true } }]);
+    expect(Object.keys(p).some((k) => k.startsWith("despesasFixas/"))).toBe(false);
+  });
+});
