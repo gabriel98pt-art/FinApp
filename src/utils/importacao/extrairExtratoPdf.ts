@@ -96,7 +96,8 @@ const X_LANC = 82;
 const X_VALOR = 350;
 const X_SALDO = 510;
 
-const RE_DATA_LANC = /^(\d{1,2})\.(\d{2})$/;
+/** Data lançamento, com ou sem a data valor colada no mesmo item ("11.07 11.08"). */
+const RE_DATA_LANC = /^(\d{1,2})\.(\d{2})(?:\s+\d{1,2}\.\d{2})?$/;
 const RE_IGNORAR_LINHA =
   /^(SALDO\s+INICIAL|A\s+TRANSPORTAR|TRANSPORTE\b|SALDO\s+FINAL|SALDO\s+DISPON|DATA\s+LANC|DATA\s+VALOR|DEBITO|CREDITO|SALDO\b|EXT\.|LANC\.|VALOR\s+DESCR|ULTRAPASSAGEM|TAXA\s+ANUAL)/i;
 

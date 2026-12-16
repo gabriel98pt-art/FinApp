@@ -56,6 +56,36 @@ function movimento(opcoes: {
 }
 
 describe("extrairActivoBank", () => {
+  // Algumas versões do extrato trazem as duas datas num só item de texto
+  // ("3.02 3.03", x≈57), e a descrição começa mais à direita (x≈114).
+  test("data lançamento e data valor no mesmo item de texto", () => {
+    const duplo = (
+      y: number,
+      datas: string,
+      descricao: string,
+      montante: string,
+      saldo: string,
+    ) => [
+      item(datas, 57, y),
+      item(montante, 356.3, y),
+      item(saldo, 528, y),
+      item(descricao, 114.5, y + 0.8),
+    ];
+    const linhas = extrairActivoBank([
+      [
+        item("SALDO INICIAL", 114, 500),
+        item("100.00", 528, 500),
+        ...duplo(400, "3.02 3.02", "COMPRA FICTICIA", "10.00", "90.00"),
+        ...duplo(390, "3.03 3.04", "TRF DE ALGUEM", "50.00", "140.00"),
+      ],
+    ]);
+    expect(linhas.map((l) => [l.descricao, l.valor])).toEqual([
+      ["COMPRA FICTICIA", -1000],
+      ["TRF DE ALGUEM", 5000],
+    ]);
+    expect(linhas[0].data.slice(5)).toBe("03-02");
+  });
+
   // O arredondamento antigo (Math.round(y / 6) * 6) partia a linha em duas
   // sempre que o par números/texto calhava em cima de uma fronteira: 386,6 ia
   // para 384 e 387,4 para 390. A linha ficava sem descrição e era descartada,

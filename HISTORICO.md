@@ -9,6 +9,10 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 16/12/2026 (Extrato PDF do ActivoBank: causa encontrada)
+
+- O extrato combinado do ActivoBank não dava nenhuma linha porque, nele, as duas datas de cada movimento (lançamento e valor) vêm juntas num só pedaço de texto, e a leitura só aceitava a data sozinha. Agora aceita as duas formas. Com o ficheiro real passam a ser reconhecidas as 38 linhas de movimento. Teste novo com dados inventados.
+
 ## 16/12/2026 (Extrato PDF do ActivoBank: diagnóstico)
 
 - O extrato do ActivoBank em PDF não importava e não deixava rasto, porque a app só avisava no ecrã. Agora, quando um PDF é lido mas não dá nenhuma linha, a app regista só o número de páginas e de itens de texto (nunca o conteúdo) para se perceber se o PDF veio vazio ou o formato não foi reconhecido. A correção definitiva segue-se a essa leitura.
