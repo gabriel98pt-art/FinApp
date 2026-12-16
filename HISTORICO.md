@@ -9,6 +9,10 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 16/12/2026 (Extrato PDF do ActivoBank: diagnóstico)
+
+- O extrato do ActivoBank em PDF não importava e não deixava rasto, porque a app só avisava no ecrã. Agora, quando um PDF é lido mas não dá nenhuma linha, a app regista só o número de páginas e de itens de texto (nunca o conteúdo) para se perceber se o PDF veio vazio ou o formato não foi reconhecido. A correção definitiva segue-se a essa leitura.
+
 ## 11/12/2026 (Partilhar um extrato: leitura mais robusta e diagnóstico)
 
 - Se a leitura do ficheiro partilhado falhar pela via normal, a app tenta uma segunda via independente e só avisa se as duas falharem.
