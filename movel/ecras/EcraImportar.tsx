@@ -245,6 +245,18 @@ export default function EcraImportar({
     });
   };
 
+  /** Um PDF lido sem linhas não é exceção e não deixava rasto: só números (páginas, itens de texto),
+   *  nunca o texto, para se saber se o PDF veio vazio (imagem) ou o banco não foi reconhecido. */
+  const registarPdfSemLinhas = (paginas: { length: number }[]) => {
+    if (!uid) return;
+    const itens = paginas.reduce((n, p) => n + p.length, 0);
+    void registrarErro(uid, {
+      mensagem: `Importação (pdf sem linhas): ${paginas.length} páginas, ${itens} itens de texto`,
+      url: localAtual(),
+      timestamp: Date.now(),
+    });
+  };
+
   /** Os 7 domínios da conta têm de estar carregados: sem os lançamentos tudo pareceria novo e as
    *  duplicatas passavam em claro. Avisa e diz que não se pode continuar. */
   function contaPronta(): boolean {
@@ -371,16 +383,7 @@ export default function EcraImportar({
     try {
       const paginasLidas = await leitor.ler(base64, setPdf);
       const brutas = linhasDoPdf(paginasLidas);
-      // Um PDF lido sem linhas não é exceção e não deixava rasto: só números (páginas, itens de
-      // texto), nunca o texto, para se saber se o PDF veio vazio (imagem) ou o banco não foi reconhecido.
-      if (brutas.length === 0 && uid) {
-        const itens = paginasLidas.reduce((n, p) => n + p.length, 0);
-        void registrarErro(uid, {
-          mensagem: `Importação (pdf sem linhas): ${paginasLidas.length} páginas, ${itens} itens de texto`,
-          url: localAtual(),
-          timestamp: Date.now(),
-        });
-      }
+      if (brutas.length === 0) registarPdfSemLinhas(paginasLidas);
       analisarBrutas(brutas, "pdf", MSG_FALHA_PDF);
     } catch (e) {
       // Cancelar (ou sair do ecrã) não é uma falha: não se avisa nem se regista.
