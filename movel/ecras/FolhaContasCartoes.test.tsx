@@ -67,6 +67,13 @@ jest.mock("../componentes/BottomSheet", () => ({
   default: jest.requireActual("./folhaDeTeste").default,
 }));
 
+// O ecrã sobreposto dos Serviços de prestações: no jest mostra o conteúdo quando aberto.
+jest.mock("../componentes/EcraSobreposto", () => ({
+  ...jest.requireActual("../componentes/EcraSobreposto"),
+  __esModule: true,
+  default: jest.requireActual("./folhaDeTeste").default,
+}));
+
 const PERGUNTA = (nome: string) =>
   `Apagar ${nome}?\nOs lançamentos que já a usam não mudam. Os pagamentos de fatura, o saldo inicial e a fatura manual desta conta são apagados.`;
 
@@ -127,6 +134,31 @@ describe("a linha das Definições", () => {
       useCfgStore.setState({ cfg: { ...c, contasCartoes: ["Nubank"] } });
     });
     expect(screen.getByRole("button", { name: "Contas e cartões, 1 ativa" })).toBeTruthy();
+  });
+});
+
+describe("a linha Serviços de prestações", () => {
+  it("fica a seguir às contas e abre o seu ecrã com o campo do nome, sem abrir a folha das contas", async () => {
+    useCfgStore.setState({
+      cfg: { ...contaMigrada(), intermediadoresParcelamento: ["Klarna", "Scalapay"] },
+    });
+    await render(<EcraDefinicoes />);
+    expect(screen.queryByLabelText("Folha Serviços de prestações")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Serviços de prestações, 2 ativas" }));
+    const ecra = folha("Serviços de prestações");
+    expect(ecra.getByLabelText("Nome do serviço de prestações")).toBeTruthy();
+    expect(ecra.getByText("Klarna")).toBeTruthy();
+    expect(ecra.getByLabelText("Apagar Scalapay")).toBeTruthy();
+    expect(screen.queryByLabelText("Folha Contas e cartões")).toBeNull();
+    // O título é o do ecrã: o conteúdo não o repete.
+    expect(screen.getAllByRole("header", { name: "Serviços de prestações" })).toHaveLength(1);
+  });
+
+  it("fecha com a seta do ecrã", async () => {
+    await render(<EcraDefinicoes />);
+    await fireEvent.press(screen.getByRole("button", { name: /^Serviços de prestações, / }));
+    await fireEvent.press(screen.getByRole("button", { name: "Fechar Serviços de prestações" }));
+    expect(screen.queryByLabelText("Folha Serviços de prestações")).toBeNull();
   });
 });
 

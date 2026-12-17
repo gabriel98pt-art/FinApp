@@ -34,6 +34,8 @@ import FolhaBackup from "./definicoes/FolhaBackup";
 import FolhaCorBotao from "./definicoes/FolhaCorBotao";
 import FolhaCategorias from "./definicoes/FolhaCategorias";
 import FolhaContasCartoes from "./definicoes/FolhaContasCartoes";
+import EcraSobreposto from "../componentes/EcraSobreposto";
+import ServicosDePrestacoes from "./ServicosDePrestacoes";
 import FolhaCoresApp from "./definicoes/FolhaCoresApp";
 import FolhaKpiDestaque from "./definicoes/FolhaKpiDestaque";
 import FolhaNotificacoes from "./definicoes/FolhaNotificacoes";
@@ -90,6 +92,7 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
   const [notificacoesAberto, setNotificacoesAberto] = useState(false);
   const [categoriasAberto, setCategoriasAberto] = useState(false);
   const [contasAberto, setContasAberto] = useState(false);
+  const [servicosAberto, setServicosAberto] = useState(false);
   const [fontesAberto, setFontesAberto] = useState(false);
   const [backupAberto, setBackupAberto] = useState(false);
   // Um pedido de cada vez por controlo.
@@ -196,6 +199,11 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
             valor={ativas(cfg.contasCartoes.length)}
             aoTocar={() => setContasAberto(true)}
           />
+          <LinhaDefinicao
+            titulo="Serviços de prestações"
+            valor={ativas(cfg.intermediadoresParcelamento.length)}
+            aoTocar={() => setServicosAberto(true)}
+          />
         </SecaoDefinicoes>
 
         <SecaoDefinicoes
@@ -264,6 +272,14 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
         lista="categoriasDespesa"
       />
       <FolhaContasCartoes aberta={contasAberto} aoFechar={() => setContasAberto(false)} />
+      <EcraSobreposto
+        tituloFixo
+        aberta={servicosAberto}
+        aoFechar={() => setServicosAberto(false)}
+        titulo="Serviços de prestações"
+      >
+        <ServicosDePrestacoes />
+      </EcraSobreposto>
       <FolhaCategorias
         aberta={fontesAberto}
         aoFechar={() => setFontesAberto(false)}

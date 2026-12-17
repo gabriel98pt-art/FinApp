@@ -23,6 +23,7 @@ import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import { somarMeses } from "@partilhado/utils/lancamentos/calculos";
 import { fixarRelogio } from "./dadosDeTeste";
 import SecaoParcelas from "./SecaoParcelas";
+import ServicosDePrestacoes from "./ServicosDePrestacoes";
 import { opcaoDeConta } from "../prova/opcaoDeConta";
 
 // Só o ponto de escrita e o servidor são simulados: os serviços de parcelas, o limite de espera e a
@@ -123,14 +124,13 @@ beforeEach(() => {
   carregar();
 });
 
-/** Abre o detalhe da parcela (as liquidadas ficam numa folha à parte). */
+/** Abre o detalhe da parcela (as liquidadas ficam no seletor Liquidadas do topo da lista). */
 async function abrirDetalhe(id: string) {
   const liquidada = parcelasEscrita.find((p) => p.id === id)?.id === "pC";
   await render(<SecaoParcelas />);
   if (liquidada) {
-    await fireEvent.press(screen.getByRole("button", { name: /^Liquidadas \(/ }));
+    await fireEvent.press(screen.getByRole("tab", { name: /^Liquidadas \(/ }));
     await fireEvent.press(linhaDe(descricaoDe(id)));
-    await act(async () => fechadas["Liquidadas (1)"]?.());
   } else {
     await fireEvent.press(linhaDe(descricaoDe(id)));
   }
@@ -253,12 +253,12 @@ async function fazer(c: CasoParcelaEscrita) {
       await tocar(id, "Apagar");
       return;
     case "adicionarServico":
-      await render(<SecaoParcelas />);
+      await render(<ServicosDePrestacoes />);
       await fireEvent.changeText(screen.getByLabelText("Nome do serviço de prestações"), op.nome);
       await fireEvent.press(screen.getByRole("button", { name: "Registar" }));
       return;
     case "removerServico":
-      await render(<SecaoParcelas />);
+      await render(<ServicosDePrestacoes />);
       await fireEvent.press(screen.getByLabelText(`Apagar ${op.nome}`));
       return;
     case "cartaoDoPagamento":
@@ -395,12 +395,11 @@ describe("SecaoParcelas: confirmações, avisos e travas", () => {
         ]),
       );
     };
-    /** pB liquidada passa para a folha das liquidadas (com pC). */
+    /** pB liquidada passa para as liquidadas (com pC). */
     const abrirQuitada = async () => {
       await render(<SecaoParcelas />);
-      await fireEvent.press(screen.getByRole("button", { name: /^Liquidadas \(/ }));
+      await fireEvent.press(screen.getByRole("tab", { name: /^Liquidadas \(/ }));
       await fireEvent.press(linhaDe("Sofá"));
-      await act(async () => fechadas["Liquidadas (2)"]?.());
     };
 
     it("pergunta a vermelho com o valor e os meses, e grava um só pacote", async () => {
@@ -552,8 +551,8 @@ describe("SecaoParcelas: confirmações, avisos e travas", () => {
   });
 });
 
-describe("SecaoParcelas: abrir uma liquidada nunca empilha folhas", () => {
-  it("a lista das liquidadas sai antes de o detalhe abrir, e editar fecha o detalhe", async () => {
+describe("SecaoParcelas: abrir uma liquidada", () => {
+  it("abre o detalhe logo (sem folha de liquidadas), e editar fecha o detalhe", async () => {
     await abrirDetalhe("pC");
     expect(screen.getByRole("header", { name: "Auriculares" })).toBeTruthy();
     expect(screen.queryByRole("header", { name: /^Liquidadas/ })).toBeNull();
@@ -763,7 +762,7 @@ describe("FolhaValoresParcela: o quadro dos meses", () => {
 
 describe("Serviços de prestações", () => {
   it("lista os serviços e deixa registar um novo", async () => {
-    await render(<SecaoParcelas />);
+    await render(<ServicosDePrestacoes />);
     expect(screen.getByText("Scalapay")).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText("Nome do serviço de prestações"), "Klarna");
     await fireEvent.press(screen.getByRole("button", { name: "Registar" }));
@@ -773,7 +772,7 @@ describe("Serviços de prestações", () => {
   });
 
   it("apagar pergunta primeiro e diz que as parcelas já criadas não mudam", async () => {
-    await render(<SecaoParcelas />);
+    await render(<ServicosDePrestacoes />);
     await fireEvent.press(screen.getByLabelText("Apagar Scalapay"));
     expect(mockConfirmar.mock.calls[0][0]).toBe("Apagar Scalapay? Parcelas já criadas não mudam.");
     await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("Scalapay apagado"));
@@ -781,7 +780,7 @@ describe("Serviços de prestações", () => {
 
   it("cancelar a pergunta não apaga", async () => {
     mockConfirmar.mockImplementation(async () => false);
-    await render(<SecaoParcelas />);
+    await render(<ServicosDePrestacoes />);
     await fireEvent.press(screen.getByLabelText("Apagar Scalapay"));
     await waitFor(() => expect(mockConfirmar).toHaveBeenCalled());
     expect(mockPacotes).toEqual([]);

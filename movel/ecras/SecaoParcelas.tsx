@@ -5,15 +5,15 @@
 // estornar, editar (`FolhaEditarParcela`) e apagar. As ações são o menu da linha da web. Os números
 // vêm de `quadroDeParcelas` (só junta as contas de `parcelas.ts` e `ordemParcelas.ts`, como a
 // página) e o que se oferece vem de `acoesDaParcela`. Cada ação é UM pacote pela caixa de saída
-// (`registo/registarParcelas.ts`). No fim, a lista dos serviços de prestações. Criar uma compra
-// parcelada faz-se, desde a P4e, pelo «+» (Nova despesa, Parcelada).
+// (`registo/registarParcelas.ts`). As liquidadas vêm no seletor Ativas | Liquidadas, no topo da
+// lista; os serviços de prestações vivem nas Definições. Criar uma compra parcelada faz-se, desde a
+// P4e, pelo «+» (Nova despesa, Parcelada).
 //
-// Nunca há duas folhas empilhadas: a lista das liquidadas fecha-se antes de abrir o detalhe, e o
-// detalhe fecha-se antes de uma ação abrir outra folha ou um alerta (a ação corre quando a folha
-// acaba de sair, ver `aoFicarFechada`).
+// Nunca há duas folhas empilhadas: o detalhe fecha-se antes de uma ação abrir outra folha ou um
+// alerta (a ação corre quando a folha acaba de sair, ver `aoFicarFechada`).
 import { useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
-import { History, Layers } from "lucide-react-native";
+import { Layers } from "lucide-react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore } from "@partilhado/stores/lancamentosStore";
@@ -50,6 +50,7 @@ import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import { itensVisiveis } from "../componentes/ListaLancamentos";
 import LinhaDetalhe from "../componentes/LinhaDetalhe";
 import SeletorOrdemFolha from "../componentes/SeletorOrdemFolha";
+import Segmentado from "../componentes/Segmentado";
 import { MSG_SEM_SESSAO, type ResultadoRegisto } from "../registo/registarLancamento";
 import { montarApagarFatia, mesParaDividir, podeDesfazerDivisao } from "../registo/divisaoParcela";
 import {
@@ -64,17 +65,18 @@ import {
   pagarMes,
   pagarTudo,
 } from "../registo/registarParcelas";
-import { altura, espaco, letra, peso, useTema, icones } from "../tema";
+import { altura, espaco, letra, peso, useTema } from "../tema";
 import AcoesDaParcelaBotoes from "./AcoesDaParcela";
 import CabecalhoSecao from "./CabecalhoSecao";
 import FolhaDividirParcela from "./FolhaDividirParcela";
 import FolhaEditarParcela from "./FolhaEditarParcela";
 import FolhaPagarMes, { type PagamentoDoMes } from "./FolhaPagarMes";
 import FolhaValoresParcela from "./FolhaValoresParcela";
-import ServicosDePrestacoes from "./ServicosDePrestacoes";
 import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
 import { adaptarAoIdioma, fraseComDado } from "../idioma/idioma";
+
+type VistaParcelas = "ativas" | "liquidadas";
 
 /** Uma linha da lista: o anel, o nome, o cartão e o «por mês» e, à direita, o que falta pagar. */
 function LinhaDaParcela({
@@ -201,7 +203,7 @@ export default function SecaoParcelas() {
   const carregado = useParcelasStore((s) => s.carregado);
   const erro = useParcelasStore((s) => s.erro);
   const [ordem, setOrdem] = useState<OrdemParcela>("recentes");
-  const [liquidadasAbertas, setLiquidadasAbertas] = useState(false);
+  const [vista, setVista] = useState<VistaParcelas>("ativas");
   // A parcela aberta guarda-se à parte do estado da folha: ao fechar, o conteúdo fica até ela sair.
   const [abertaId, setAbertaId] = useState<string | null>(null);
   const [detalheAberto, setDetalheAberto] = useState(false);
@@ -216,9 +218,8 @@ export default function SecaoParcelas() {
   const depoisDaFolha = useRef<(() => void) | null>(null);
   const uid = useAuthStore((s) => s.sessao?.uid);
   const despesas = useDespesasStore((s) => s.itens);
-  // O que corre quando uma folha acaba de sair (abrir outra, ou uma pergunta): duas folhas nativas
-  // não se trocam a meio da saída, e um alerta por cima de uma folha a sair falha no iOS.
-  const depoisDeLiquidadas = useRef<(() => void) | null>(null);
+  // O que corre quando o detalhe acaba de sair (abrir outra folha, ou uma pergunta): duas folhas
+  // nativas não se trocam a meio da saída, e um alerta por cima de uma folha a sair falha no iOS.
   const depoisDoDetalhe = useRef<(() => void) | null>(null);
 
   const quadro = useMemo(
@@ -226,6 +227,9 @@ export default function SecaoParcelas() {
     [parcelas, cfg, mes, hoje, ordem],
   );
   const dinheiro = (c: number) => (discreto ? VALOR_DISCRETO : formatMoney(c, moeda));
+  // Sem nenhuma liquidada (apagada noutro aparelho, ou o mês mudou) volta às ativas.
+  const verLiquidadas = vista === "liquidadas" && quadro.liquidadas.length > 0;
+  const linhasVistas = verLiquidadas ? quadro.liquidadas : quadro.ativas;
   const aberta = [...quadro.ativas, ...quadro.liquidadas].find((l) => l.id === abertaId) ?? null;
   const parcelaAberta = parcelas.find((x) => x.id === abertaId) ?? null;
   // As ações vêm com os meses divididos no cartão: esses não se estornam (as fatias contam-nos).
@@ -246,11 +250,6 @@ export default function SecaoParcelas() {
   const abrir = (id: string) => {
     setAbertaId(id);
     setDetalheAberto(true);
-  };
-  /** Uma liquidada abre o detalhe SÓ depois de a lista sair (nunca duas folhas empilhadas). */
-  const abrirDeLiquidadas = (id: string) => {
-    depoisDeLiquidadas.current = () => abrir(id);
-    setLiquidadasAbertas(false);
   };
   /** O que ficou à espera de a folha de pagar ou de dividir sair; corre uma só vez. */
   const correrDepoisDaFolha = () => {
@@ -457,17 +456,30 @@ export default function SecaoParcelas() {
 
       {erro && <AvisoDados />}
 
+      {/* As liquidadas ficam num seletor no topo da lista, só quando há alguma. */}
+      {quadro.liquidadas.length > 0 && (
+        <Segmentado
+          rotulo="Parcelas ativas ou liquidadas"
+          opcoes={[
+            { valor: "ativas", rotulo: "Ativas" },
+            { valor: "liquidadas", rotulo: `Liquidadas (${quadro.liquidadas.length})` },
+          ]}
+          valor={vista}
+          aoMudar={setVista}
+        />
+      )}
+
       {carregado && parcelas.length === 0 ? (
         <EstadoVazio
           Icone={Layers}
           mensagem="Nenhuma compra em prestações"
           sub="Registe uma compra parcelada pelo botão +, em Nova despesa."
         />
-      ) : quadro.ativas.length === 0 && quadro.liquidadas.length > 0 ? (
+      ) : linhasVistas.length === 0 && quadro.liquidadas.length > 0 ? (
         <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo, textAlign: "center" }}>
-          Tudo liquidado. Toque em Liquidadas abaixo para rever.
+          Tudo liquidado. Toque em Liquidadas para rever.
         </Texto>
-      ) : quadro.ativas.length > 0 ? (
+      ) : linhasVistas.length > 0 ? (
         <View
           style={[
             estiloVidro(tema),
@@ -475,47 +487,14 @@ export default function SecaoParcelas() {
           ]}
         >
           <ListaDeParcelas
-            // Outro mês ou outra ordem é outra lista: volta ao princípio.
-            key={`${mes}-${ordem}`}
-            linhas={quadro.ativas}
+            // Outro mês, outra ordem ou outra vista é outra lista: volta ao princípio.
+            key={`${mes}-${ordem}-${verLiquidadas}`}
+            linhas={linhasVistas}
             dinheiro={dinheiro}
             aoAbrir={abrir}
           />
         </View>
       ) : null}
-
-      {/* As liquidadas ficam fora da lista principal: o botão abre a folha com o histórico. */}
-      {quadro.liquidadas.length > 0 && (
-        <View style={{ alignItems: "flex-start" }}>
-          <Botao variante="neutro" tamanho="pequeno" aoTocar={() => setLiquidadasAbertas(true)}>
-            <History size={icones.pequeno} color={tema.texto} />
-            <Texto style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}>
-              {`Liquidadas (${quadro.liquidadas.length})`}
-            </Texto>
-          </Botao>
-        </View>
-      )}
-
-      <BottomSheet
-        tituloFixo
-        aberta={liquidadasAbertas}
-        aoFechar={() => setLiquidadasAbertas(false)}
-        titulo={`Liquidadas (${quadro.liquidadas.length})`}
-        tamanho="grande"
-        aoFicarFechada={() => {
-          const seguir = depoisDeLiquidadas.current;
-          depoisDeLiquidadas.current = null;
-          seguir?.();
-        }}
-      >
-        <View style={{ paddingBottom: espaco.margem }}>
-          <ListaDeParcelas
-            linhas={quadro.liquidadas}
-            dinheiro={dinheiro}
-            aoAbrir={abrirDeLiquidadas}
-          />
-        </View>
-      </BottomSheet>
 
       <BottomSheet
         aberta={detalheAberto}
@@ -573,8 +552,6 @@ export default function SecaoParcelas() {
           </View>
         )}
       </BottomSheet>
-
-      <ServicosDePrestacoes />
 
       <FolhaPagarMes
         aberta={pagarAberto}

@@ -1,5 +1,6 @@
 // «Serviços de prestações» (P5c): a lista dos serviços (Klarna, Scalapay...) que dividem a compra em
-// prestações quando isso não é do cartão. Vive em Parcelas, junto de quem a usa, como na web. No
+// prestações quando isso não é do cartão. Vive nas Definições (Registo), num ecrã sobreposto cujo
+// título já diz o nome; antes ficava no fim de Parcelas, como na web. No
 // código chama-se «intermediadores» (é o nome do campo guardado); no ecrã ninguém diz isso. Registar
 // e apagar passam pela configuração (a lista grava-se inteira); as parcelas já criadas guardam o
 // nome, por isso apagar um serviço não as muda.
@@ -62,12 +63,6 @@ export default function ServicosDePrestacoes() {
 
   return (
     <View style={{ gap: espaco.medio }}>
-      <Texto
-        accessibilityRole="header"
-        style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio }}
-      >
-        Serviços de prestações
-      </Texto>
       <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
         Empresas que dividem a compra em prestações, quando o pagamento em prestações não é do
         cartão (ex.: Klarna).
