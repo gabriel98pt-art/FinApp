@@ -7,17 +7,7 @@
 // O «+» do cabeçalho da aba e Editar abrem `FolhaFixaGeral`.
 import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
-import {
-  Check,
-  Clock,
-  Pencil,
-  Plus,
-  Repeat,
-  RotateCcw,
-  RotateCw,
-  Trash2,
-  TrendingDown,
-} from "lucide-react-native";
+import { Check, Clock, Plus, Repeat, RotateCw, TrendingDown } from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasFixasStore, useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
@@ -35,7 +25,6 @@ import Botao from "../componentes/Botao";
 import { estiloVidro, numeros } from "../componentes/base";
 import EstadoVazio from "../componentes/EstadoVazio";
 import ListaLancamentos from "../componentes/ListaLancamentos";
-import MenuAcoesItem, { type AcaoItem } from "../componentes/MenuAcoesItem";
 import Toque from "../componentes/Toque";
 import Pagina from "../componentes/Pagina";
 import { Kpis } from "../componentes/QuadroResumo";
@@ -112,10 +101,6 @@ export default function EcraDespesas({
     [itens, parcelas, veiculo, mes, mesReal, hoje],
   );
   const fixasVisiveis = despesasFixas.filter((f) => fixaAtivaNoMes(f, mes));
-  // Um só menu para a lista toda. A fixa fica guardada ao fechar: o título não some na saída.
-  const [menuFixaId, setMenuFixaId] = useState<string | null>(null);
-  const [menuFixaAberto, setMenuFixaAberto] = useState(false);
-  const fixaDoMenu = despesasFixas.find((f) => f.id === menuFixaId);
   // A folha de criar (`null`) e editar uma fixa.
   const [folhaFixaAberta, setFolhaFixaAberta] = useState(false);
   const [folhaFixaId, setFolhaFixaId] = useState<string | null>(null);
@@ -123,34 +108,7 @@ export default function EcraDespesas({
     setFolhaFixaId(id);
     setFolhaFixaAberta(true);
   };
-  const acoesDaFixa: AcaoItem[] = fixaDoMenu
-    ? [
-        { rotulo: "Editar", Icone: Pencil, aoTocar: () => abrirFolhaFixa(fixaDoMenu.id) },
-        ...(fixaDoMenu.autoDebit
-          ? []
-          : fixaEfetivamentePaga(fixaDoMenu, mes, mesReal, hoje)
-            ? [
-                {
-                  rotulo: "Desmarcar paga",
-                  Icone: RotateCcw,
-                  aoTocar: () => void alternarPagoFixaComAviso(fixaDoMenu.id, mes),
-                },
-              ]
-            : [
-                {
-                  rotulo: "Marcar como paga",
-                  Icone: Check,
-                  aoTocar: () => void alternarPagoFixaComAviso(fixaDoMenu.id, mes),
-                },
-              ]),
-        {
-          rotulo: "Apagar",
-          Icone: Trash2,
-          aoTocar: () => void excluirDespesaFixa(fixaDoMenu.id),
-          tom: "perigo",
-        },
-      ]
-    : [];
+  const fixaAberta = folhaFixaId ? despesasFixas.find((f) => f.id === folhaFixaId) : undefined;
 
   const tomMaior =
     k.tetoMaiorCategoria === "estourou"
@@ -293,11 +251,8 @@ export default function EcraDespesas({
                     resposta="fundo"
                     accessibilityRole="button"
                     accessibilityLabel={`${f.descricao}, ${detalhe}${f.autoDebit ? ", débito direto" : ""}, ${valor}, ${paga ? "pago" : "a pagar"}`}
-                    accessibilityHint={adaptarAoIdioma("Abre as ações")}
-                    onPress={() => {
-                      setMenuFixaId(f.id);
-                      setMenuFixaAberto(true);
-                    }}
+                    accessibilityHint={adaptarAoIdioma("Abre a edição")}
+                    onPress={() => abrirFolhaFixa(f.id)}
                     style={{
                       minHeight: altura.linhaLista,
                       flexDirection: "row",
@@ -365,17 +320,19 @@ export default function EcraDespesas({
               })
             )}
           </View>
-          <MenuAcoesItem
-            aberta={menuFixaAberto && fixaDoMenu !== undefined}
-            aoFechar={() => setMenuFixaAberto(false)}
-            titulo={fixaDoMenu?.descricao ?? ""}
-            acoes={acoesDaFixa}
-          />
           <FolhaFixaGeral
             aberta={folhaFixaAberta}
             editandoId={folhaFixaId}
             aoFechar={() => setFolhaFixaAberta(false)}
             aoPedirApagar={(id) => void excluirDespesaFixa(id)}
+            pagaNoMes={
+              fixaAberta ? fixaEfetivamentePaga(fixaAberta, mes, mesReal, hoje) : undefined
+            }
+            podeAlternarPago={Boolean(fixaAberta && !fixaAberta.autoDebit)}
+            aoAlternarPago={(id) => {
+              setFolhaFixaAberta(false);
+              void alternarPagoFixaComAviso(id, mes);
+            }}
           />
         </View>
       )}

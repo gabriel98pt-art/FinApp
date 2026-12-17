@@ -148,11 +148,31 @@ async function escolher(titulo: string, gatilho: RegExp, opcao: string) {
   await fireEvent.press(screen.getByRole("button", { name: opcao }));
 }
 
-/** Toca na linha da aba e escolhe uma ação do menu; a ação corre quando o menu acaba de sair. */
-async function menuDaLinha(aba: string, nome: string, data: string, acao: "Editar" | "Apagar") {
+const BOTAO_APAGAR_ABA = {
+  Abastecimentos: "Apagar abastecimento",
+  Despesas: "Apagar despesa",
+  Km: "Apagar registo",
+} as const;
+const TITULO_ABA = {
+  Abastecimentos: "Editar abastecimento",
+  Despesas: "Editar despesa",
+  Km: "Editar quilometragem",
+} as const;
+
+/** Toca na linha da aba (abre direto o cartão de edição); se pedir Apagar, toca na lixeira dele. */
+async function menuDaLinha(
+  aba: keyof typeof TITULO_ABA,
+  nome: string,
+  data: string,
+  acao: "Editar" | "Apagar",
+) {
   await fireEvent.press(screen.getByRole("tab", { name: aba }));
   await fireEvent.press(screen.getByLabelText(new RegExp(`^${escapar(nome)}, .*${data}`)));
-  await fireEvent.press(folha(nome).getByRole("button", { name: acao }));
+  if (acao === "Apagar") {
+    await fireEvent.press(
+      folha(TITULO_ABA[aba]).getByRole("button", { name: BOTAO_APAGAR_ABA[aba] }),
+    );
+  }
 }
 
 /** Faz no ecrã o que a pessoa faz. */
@@ -329,25 +349,21 @@ describe("os «+» e o menu das linhas", () => {
     expect(f.queryByRole("button", { name: "Apagar registo" })).toBeNull();
   });
 
-  it("no Resumo cada linha abre o menu certo: o abastecimento e a despesa", async () => {
+  it("no Resumo cada linha abre direto o cartão certo: o abastecimento e a despesa", async () => {
     carregar();
     await render(<EcraVeiculo />);
     await fireEvent.press(screen.getByLabelText(/^Abastecimento · Hub Norte, 04\/07/));
-    await fireEvent.press(
-      folha("Abastecimento · Hub Norte").getByRole("button", { name: "Editar" }),
-    );
     expect(screen.getByRole("header", { name: "Editar abastecimento" })).toBeTruthy();
   });
 
-  it("no Resumo, Editar numa despesa abre a folha de despesa", async () => {
+  it("no Resumo, tocar numa despesa abre direto o cartão de edição", async () => {
     carregar();
     await render(<EcraVeiculo />);
     await fireEvent.press(screen.getByLabelText(/^Revisão, 09\/07/));
-    await fireEvent.press(folha("Revisão").getByRole("button", { name: "Editar" }));
     expect(screen.getByRole("header", { name: "Editar despesa" })).toBeTruthy();
   });
 
-  it("Apagar no menu pergunta primeiro, e se a pessoa cancela nada se grava", async () => {
+  it("apagar pela lixeira pergunta primeiro, e se a pessoa cancela nada se grava", async () => {
     carregar();
     mockConfirmar.mockImplementation(async () => false);
     await render(<EcraVeiculo />);

@@ -142,11 +142,15 @@ async function digitar(rotulo: string, digitos: string) {
   }
 }
 
-/** Toca na linha da fixa e escolhe uma ação do menu; a ação corre quando o menu acaba de sair. */
+/** Toca na linha da fixa (abre direto «Editar despesa fixa»); se pedir Apagar, toca na lixeira. */
 async function menuDaFixa(nome: string, acao: "Editar" | "Apagar") {
   await fireEvent.press(screen.getByRole("tab", { name: "Fixas" }));
   await fireEvent.press(screen.getByLabelText(new RegExp(`^${escapar(nome)}, `)));
-  await fireEvent.press(folha(nome).getByRole("button", { name: acao }));
+  if (acao === "Apagar") {
+    await fireEvent.press(
+      folha("Editar despesa fixa").getByRole("button", { name: "Apagar despesa fixa" }),
+    );
+  }
 }
 
 /** Toca na pílula do local e escolhe uma ação do menu. */

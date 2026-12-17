@@ -97,11 +97,13 @@ beforeEach(() => {
 
 const folha = (titulo: string) => within(screen.getByLabelText(`Folha ${titulo}`));
 
-/** Toca na linha da fixa (abre o menu) e escolhe a ação; corre quando o menu acaba de sair. */
+/** Toca na linha da fixa (abre direto «Editar despesa fixa») e escolhe a ação dentro do cartão. */
 async function menuDaFixa(nome: string, acao: string) {
   await render(<EcraDespesas abaInicial="fixas" pedidoDeAba="1" />);
   await fireEvent.press(screen.getByRole("button", { name: new RegExp(`^${nome}, `) }));
-  await fireEvent.press(folha(nome).getByRole("button", { name: acao }));
+  if (acao === "Editar") return;
+  const rotulo = acao === "Apagar" ? "Apagar despesa fixa" : acao;
+  await fireEvent.press(folha("Editar despesa fixa").getByRole("button", { name: rotulo }));
 }
 
 describe("Despesas › Fixas: os pacotes são os da web, byte a byte", () => {
@@ -176,29 +178,33 @@ describe("Despesas › Fixas: os pacotes são os da web, byte a byte", () => {
   });
 });
 
-describe("Despesas › Fixas: o menu da linha", () => {
-  it("tocar na linha abre o menu com Marcar como paga e Apagar; Marcar grava", async () => {
+describe("Despesas › Fixas: toque direto no cartão de edição", () => {
+  it("tocar na linha abre direto o cartão de edição com Marcar como paga e lixeira; Marcar grava", async () => {
     await render(<EcraDespesas abaInicial="fixas" pedidoDeAba="1" />);
-    expect(screen.queryByLabelText("Folha Ginásio")).toBeNull();
+    expect(screen.queryByLabelText("Folha Editar despesa fixa")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: /^Ginásio, / }));
-    const menu = folha("Ginásio");
-    expect(menu.getByRole("button", { name: "Marcar como paga" })).toBeTruthy();
-    expect(menu.getByRole("button", { name: "Apagar" })).toBeTruthy();
-    expect(menu.queryByRole("button", { name: "Desmarcar paga" })).toBeNull();
-    await fireEvent.press(menu.getByRole("button", { name: "Marcar como paga" }));
+    const f = folha("Editar despesa fixa");
+    expect(f.getByRole("button", { name: "Marcar como paga" })).toBeTruthy();
+    expect(f.getByRole("button", { name: "Apagar despesa fixa" })).toBeTruthy();
+    expect(f.queryByRole("button", { name: "Desmarcar paga" })).toBeNull();
+    await fireEvent.press(f.getByRole("button", { name: "Marcar como paga" }));
     await waitFor(() => expect(mockPacotes).toHaveLength(1));
     expect(mockPacotes[0]["despesasFixas/f2/pagoPorMes/2026-07"]).toBe(true);
-    expect(screen.queryByLabelText("Folha Ginásio")).toBeNull();
+    expect(screen.queryByLabelText("Folha Editar despesa fixa")).toBeNull();
   });
 
-  it("numa fixa em débito direto o menu só tem Apagar (paga sozinha, como na web)", async () => {
+  it("numa fixa em débito direto o cartão só tem a lixeira de apagar (paga sozinha, como na web)", async () => {
     useDespesasFixasStore.setState({
       itens: [{ ...fixasExemplo[1]!, autoDebit: true }],
     });
     await render(<EcraDespesas abaInicial="fixas" pedidoDeAba="1" />);
     await fireEvent.press(screen.getByRole("button", { name: /^Ginásio, / }));
-    expect(folha("Ginásio").queryByRole("button", { name: "Marcar como paga" })).toBeNull();
-    expect(folha("Ginásio").getByRole("button", { name: "Apagar" })).toBeTruthy();
+    expect(
+      folha("Editar despesa fixa").queryByRole("button", { name: "Marcar como paga" }),
+    ).toBeNull();
+    expect(
+      folha("Editar despesa fixa").getByRole("button", { name: "Apagar despesa fixa" }),
+    ).toBeTruthy();
   });
 
   it("apagar pergunta antes, com o que acontece, e cancelar não grava nada", async () => {

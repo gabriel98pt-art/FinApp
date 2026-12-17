@@ -208,12 +208,16 @@ const nomeDaLinha = (conta: ContaFaturas, id: string) => {
   return `${nomeDe(conta, t.de)} ⇄ ${nomeDe(conta, t.para)}`;
 };
 
-/** Toca na linha da lista «Transferências entre contas» e escolhe uma ação do menu. */
+/** Toca na linha da lista «Transferências entre contas» (abre direto «Editar transferência»). */
 async function menuDaLinha(conta: ContaFaturas, id: string, acao: "Editar" | "Apagar") {
   const nome = nomeDaLinha(conta, id);
   await fireEvent.press(screen.getByLabelText(new RegExp(`^${nome}, `)));
-  await fireEvent.press(folha(nome).getByRole("button", { name: acao }));
-  await sair(nome);
+  if (acao === "Apagar") {
+    await fireEvent.press(
+      folha("Editar transferência").getByRole("button", { name: "Apagar transferência" }),
+    );
+    await sair("Editar transferência");
+  }
 }
 
 /** Faz no ecrã o que a pessoa faz. */
@@ -541,9 +545,11 @@ describe("outro aparelho mexeu entretanto", () => {
     await render(<EcraCartoes />);
     const nome = nomeDaLinha(conta, "tD1");
     await fireEvent.press(screen.getByLabelText(new RegExp(`^${nome}, `)));
-    await fireEvent.press(folha(nome).getByRole("button", { name: "Apagar" }));
     await act(async () => useTransferenciasStore.setState(lista([])));
-    await sair(nome);
+    await fireEvent.press(
+      folha("Editar transferência").getByRole("button", { name: "Apagar transferência" }),
+    );
+    await sair("Editar transferência");
     await waitFor(() =>
       expect(mostrarToast).toHaveBeenCalledWith("Esta transferência já não existe."),
     );

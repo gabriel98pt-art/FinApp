@@ -29,6 +29,7 @@ type Props = PropsComuns &
         /** O `extra` é um botão (marcar como paga): fica fora do bloco lido da linha, que então
          *  não o inclui, para o leitor de ecrã o poder focar e tocar. */
         extraTocavel?: boolean;
+        edicaoDireta?: never;
         aoEditar?: never;
         aoExcluir?: never;
         acaoExtra?: never;
@@ -36,6 +37,8 @@ type Props = PropsComuns &
     | {
         somenteLeitura?: false;
         extraTocavel?: never;
+        /** Quando `true`, tocar na linha abre direto o cartão de edição (sem menu intermédio). */
+        edicaoDireta?: boolean;
         aoEditar: () => void;
         aoExcluir: () => void;
         /** Uma ação a mais no menu, ENTRE Editar e Apagar (ex.: «Registar receita»). */
@@ -123,6 +126,8 @@ export default function ItemComMenu(props: Props) {
     );
   }
 
+  const direto = props.edicaoDireta === true;
+
   return (
     <View
       style={{
@@ -135,23 +140,25 @@ export default function ItemComMenu(props: Props) {
         resposta="fundo"
         accessibilityRole="button"
         accessibilityLabel={rotulo}
-        accessibilityHint={adaptarAoIdioma("Abre as ações")}
-        onPress={() => setMenuAberto(true)}
+        accessibilityHint={adaptarAoIdioma(direto ? "Abre a edição" : "Abre as ações")}
+        onPress={() => (direto ? props.aoEditar() : setMenuAberto(true))}
         style={estiloLinha}
       >
         {texto}
       </Toque>
       {extra}
-      <MenuAcoesItem
-        aberta={menuAberto}
-        aoFechar={() => setMenuAberto(false)}
-        titulo={nome}
-        acoes={[
-          { rotulo: "Editar", Icone: Pencil, aoTocar: props.aoEditar },
-          ...(props.acaoExtra ? [props.acaoExtra] : []),
-          { rotulo: "Apagar", Icone: Trash2, aoTocar: props.aoExcluir, tom: "perigo" },
-        ]}
-      />
+      {!direto && (
+        <MenuAcoesItem
+          aberta={menuAberto}
+          aoFechar={() => setMenuAberto(false)}
+          titulo={nome}
+          acoes={[
+            { rotulo: "Editar", Icone: Pencil, aoTocar: props.aoEditar },
+            ...(props.acaoExtra ? [props.acaoExtra] : []),
+            { rotulo: "Apagar", Icone: Trash2, aoTocar: props.aoExcluir, tom: "perigo" },
+          ]}
+        />
+      )}
     </View>
   );
 }

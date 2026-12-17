@@ -42,7 +42,7 @@ export const MSG_DESPESA_JA_NAO_EXISTE = "Este lançamento já não existe.";
 
 type Passo = "principal" | "etiqueta" | "conta" | "data" | "reembolsoDe";
 
-function LinhaCampo({
+export function LinhaCampo({
   rotulo,
   valor,
   rotuloVazio = "Escolher…",
@@ -127,7 +127,7 @@ function LinhaCampo({
   );
 }
 
-function ListaOpcoesPasso({
+export function ListaOpcoesPasso({
   valor,
   opcoes,
   rotuloOpcao,

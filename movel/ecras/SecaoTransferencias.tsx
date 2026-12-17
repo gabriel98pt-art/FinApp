@@ -74,6 +74,7 @@ export default function SecaoTransferencias({
             <ItemComMenu
               key={t.id}
               fio={i > 0}
+              edicaoDireta
               nome={`${nomeDe(t.de)} ⇄ ${nomeDe(t.para)}`}
               detalhe={[t.descricao, t.nota, `${t.data.slice(8, 10)}/${t.data.slice(5, 7)}`]
                 .filter(Boolean)

@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 17/12/2026 (Ponto 1 em toda a app: abertura direta no cartão e botão pequeno de lixeira)
+
+- Criado o cartão flutuante único de edição de receitas (`PainelEditarReceita`), espelhando o de despesas correntes: tocar numa receita no Início, em Receitas ou em Cartões › Transações agora abre direto o cartão de edição (sem menu intermédio «Editar / Apagar»), com passos internos para fonte/conta/data, pílula discreta «Virar despesa» e botão pequeno só com o ícone da lixeira.
+- Em Despesas › Fixas, tocar numa despesa fixa abre diretamente o cartão flutuante de edição com a pílula «Marcar como paga» / «Desmarcar paga» e a lixeira pequena lado a lado, sem passar antes pelo menu da linha.
+- Em Cartões › Transferências e em todas as listas editáveis do Veículo (abastecimentos, despesas, fixas e quilometragem), tocar na linha abre direto o respetivo cartão flutuante de edição, e os botões largos de apagar dentro dos cartões passaram a botão pequeno redondo só com o ícone da lixeira e confirmação antes de apagar.
+
 ## 17/12/2026 (Passos internos e linhas horizontais em todos os cartões de edição da app)
 
 - Qualquer seletor (categoria, conta/cartão, data, mês, cor ou ícone) aberto dentro de um cartão flutuante desliza agora automaticamente como passo lateral dentro do próprio cartão, com seta de voltar no topo, eliminando a abertura de um cartão flutuante por cima de outro em toda a app (Despesas Fixas, Transferências, Parcelas, Veículo, Planeamento e Importação).

@@ -10,6 +10,7 @@
 // `registo/registarVeiculo.ts`. Modo discreto: o valor que se escreve mostra-se sempre.
 import { useMemo, useRef, useState } from "react";
 import { Keyboard, Pressable, View } from "react-native";
+import { Trash2 } from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import type { Cents, Id, IsoDate } from "@partilhado/types";
@@ -31,8 +32,9 @@ import CampoValorDestaque from "../../componentes/CampoValorDestaque";
 import Segmentado from "../../componentes/Segmentado";
 import Seletor from "../../componentes/Seletor";
 import SeletorData from "../../componentes/SeletorData";
+import { adaptarAoIdioma } from "../../idioma/idioma";
 import { editarCarga } from "../../registo/registarVeiculo";
-import { espaco, letra, raio, useTema } from "../../tema";
+import { espaco, icones, letra, raio, useTema } from "../../tema";
 import AvisoGuardado from "../planeamento/AvisoGuardado";
 import CampoTexto from "../../componentes/CampoTexto";
 import { useGravacaoDaFolha } from "../../componentes/useGravacaoDaFolha";
@@ -297,11 +299,13 @@ export default function FolhaAbastecimento({
           <Botao
             variante="perigo"
             tamanho="pequeno"
+            soIcone
+            accessibilityLabel={adaptarAoIdioma("Apagar abastecimento")}
             desativado={salvando}
             aoTocar={pedirApagar}
             style={{ alignSelf: "center", marginTop: espaco.fino }}
           >
-            Apagar abastecimento
+            <Trash2 size={icones.pequeno} color={tema.vermelho} />
           </Botao>
         </Pressable>
       )}

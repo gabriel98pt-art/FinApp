@@ -278,12 +278,12 @@ describe("EcraVeiculo: estrutura", () => {
     }
   });
 
-  it("tocar na linha de uma fixa (fora do selo) abre o menu Editar e Apagar, sem gravar", async () => {
+  it("tocar na linha de uma fixa (fora do selo) abre direto o cartão de edição, sem gravar", async () => {
     carregar({ mes: "2026-07" });
     await render(<EcraVeiculo abaInicial="fixas" pedidoDeAba="1" />);
     await fireEvent.press(screen.getByLabelText(/^Lavagem, /));
-    expect(screen.getByRole("button", { name: "Editar" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Apagar" })).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Editar despesa fixa" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Apagar despesa fixa" })).toBeTruthy();
     expect(gravarPatch).not.toHaveBeenCalled();
     expect(gravarValor).not.toHaveBeenCalled();
   });
@@ -392,6 +392,7 @@ describe("EcraVeiculo: carga vinda da Meu TVDE", () => {
     expect(JSON.stringify(screen.toJSON())).not.toContain("SEGREDO");
     await fireEvent.press(screen.getByLabelText(/^Atlante Matosinhos, 10\/07/));
     expect(JSON.stringify(screen.toJSON())).not.toContain("SEGREDO");
+    await fireEvent.press(screen.getByTestId("painel-flutuante-veu"));
     await fireEvent.press(screen.getByRole("tab", { name: "Resumo" }));
     await fireEvent.press(screen.getByLabelText("Ver detalhes"));
     expect(JSON.stringify(screen.toJSON())).not.toContain("SEGREDO");

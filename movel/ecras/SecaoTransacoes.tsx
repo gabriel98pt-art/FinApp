@@ -13,7 +13,7 @@
 // (`aoFicarFechada`): nunca duas folhas empilhadas, nem um alerta por cima de uma folha a sair.
 import { useMemo, useRef, useState } from "react";
 import { Text, TextInput, View } from "react-native";
-import { ListFilter, ListTree, Pencil, Search, Trash2, X } from "lucide-react-native";
+import { ListFilter, ListTree, Search, X } from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import {
   useDespesasFixasStore,
@@ -54,10 +54,9 @@ import IconeLinha from "../componentes/IconeLinha";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import LinhaDetalhe from "../componentes/LinhaDetalhe";
 import { ITENS_POR_PAGINA } from "../componentes/ListaLancamentos";
-import MenuAcoesItem from "../componentes/MenuAcoesItem";
 import Seletor from "../componentes/Seletor";
 import SeletorCategoria from "../componentes/SeletorCategoria";
-import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
+import { editarLancamento } from "../registo/acoesLancamento";
 import { moverCargaComPergunta } from "../registo/acoesCartoes";
 import { alvo, altura, espaco, letra, peso, raio, useTema, icones } from "../tema";
 import CabecalhoSecao from "./CabecalhoSecao";
@@ -87,73 +86,44 @@ function LinhaDoDia({
   aoAbrirDetalhe: (l: LinhaDoExtrato) => void;
 }) {
   const tema = useTema();
-  const [menuAberto, setMenuAberto] = useState(false);
   // Só o que entra leva sinal (+) e verde; a saída fica sem sinal, como no resto da app.
   const valor = `${linha.entrada ? "+" : ""}${dinheiro(linha.valor)}`;
   const valorOculto = valor.includes("•");
   const tipo = linha.origem === "receita" ? "receita" : "despesa";
   return (
-    <View>
-      <Toque
-        resposta="fundo"
-        accessibilityRole="button"
-        accessibilityLabel={`${linha.titulo}, ${linha.detalhe}, ${valorOculto ? "valor oculto" : valor}`}
-        accessibilityHint={linha.editavel ? "Abre as ações" : "Abre o detalhe"}
-        onPress={() =>
-          linha.editavel
-            ? tipo === "despesa"
-              ? editarLancamento("despesa", linha.refId)
-              : setMenuAberto(true)
-            : aoAbrirDetalhe(linha)
-        }
+    <Toque
+      resposta="fundo"
+      accessibilityRole="button"
+      accessibilityLabel={`${linha.titulo}, ${linha.detalhe}, ${valorOculto ? "valor oculto" : valor}`}
+      accessibilityHint={linha.editavel ? "Abre as ações" : "Abre o detalhe"}
+      onPress={() => (linha.editavel ? editarLancamento(tipo, linha.refId) : aoAbrirDetalhe(linha))}
+      style={{
+        minHeight: altura.linhaLista,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: espaco.bloco,
+      }}
+    >
+      <IconeLinha categoria={linha.categoria} entrada={linha.entrada} />
+      <View style={{ flex: 1, gap: espaco.fino }}>
+        <Text numberOfLines={2} style={{ color: tema.texto, fontSize: letra.titulo }}>
+          {linha.titulo}
+        </Text>
+        {linha.detalhe !== "" && (
+          <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{linha.detalhe}</Text>
+        )}
+      </View>
+      <Text
         style={{
-          minHeight: altura.linhaLista,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: espaco.bloco,
+          color: linha.entrada ? tema.verde : tema.texto,
+          fontSize: letra.titulo,
+          fontWeight: peso.medio,
+          ...numeros,
         }}
       >
-        <IconeLinha categoria={linha.categoria} entrada={linha.entrada} />
-        <View style={{ flex: 1, gap: espaco.fino }}>
-          <Text numberOfLines={2} style={{ color: tema.texto, fontSize: letra.titulo }}>
-            {linha.titulo}
-          </Text>
-          {linha.detalhe !== "" && (
-            <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{linha.detalhe}</Text>
-          )}
-        </View>
-        <Text
-          style={{
-            color: linha.entrada ? tema.verde : tema.texto,
-            fontSize: letra.titulo,
-            fontWeight: peso.medio,
-            ...numeros,
-          }}
-        >
-          {valorOculto ? VALOR_DISCRETO : valor}
-        </Text>
-      </Toque>
-      {linha.editavel && tipo === "receita" && (
-        <MenuAcoesItem
-          aberta={menuAberto}
-          aoFechar={() => setMenuAberto(false)}
-          titulo={linha.titulo}
-          acoes={[
-            {
-              rotulo: "Editar",
-              Icone: Pencil,
-              aoTocar: () => editarLancamento("receita", linha.refId),
-            },
-            {
-              rotulo: "Apagar",
-              Icone: Trash2,
-              aoTocar: () => void excluirLancamento("receita", linha.refId),
-              tom: "perigo",
-            },
-          ]}
-        />
-      )}
-    </View>
+        {valorOculto ? VALOR_DISCRETO : valor}
+      </Text>
+    </Toque>
   );
 }
 

@@ -86,6 +86,7 @@ export default function ListaVeiculo({
           <ItemComMenu
             key={l.id}
             fio={i > 0}
+            edicaoDireta
             nome={l.nome}
             detalhe={l.detalhe}
             valor={l.valor}

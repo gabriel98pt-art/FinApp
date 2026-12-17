@@ -1,6 +1,4 @@
-import { useState } from "react";
 import { Text, View } from "react-native";
-import { Pencil, Trash2 } from "lucide-react-native";
 import type { Currency, Id } from "@partilhado/types";
 import { MESES_CURTOS_PT } from "@partilhado/utils/lancamentos/calculos";
 import { CURRENCY_SYMBOLS, formatCents } from "@partilhado/utils/dinheiro/money";
@@ -8,7 +6,6 @@ import { entraDinheiro, type Transacao } from "@partilhado/utils/lancamentos/tra
 import { numeros } from "../../componentes/base";
 import IconeLinha from "../../componentes/IconeLinha";
 import { VALOR_DISCRETO } from "../../componentes/KpiCard";
-import MenuAcoesItem from "../../componentes/MenuAcoesItem";
 import { espaco, letra, useTema, peso, altura } from "../../tema";
 import SecaoInicio, { FioDeLinha } from "./SecaoInicio";
 import Toque from "../../componentes/Toque";
@@ -31,24 +28,20 @@ export const DESTINO_DO_TIPO: Record<
   despesaVeiculo: { rota: "veiculo", aba: "despesas", nome: "Veículo, aba Despesas" },
 };
 
-/** Uma linha. Receita e despesa abrem o menu de Editar e Apagar (a web abre logo o editor; aqui
- *  segue-se o menu das outras listas); os outros tipos (fixa, parcela, transferência, veículo) não
- *  têm editor próprio e levam ao ecrã onde se gerem, como a web. */
+/** Uma linha. Receita e despesa abrem logo o cartão de edição; os outros tipos (fixa,
+ *  parcela, transferência, veículo) levam ao ecrã onde se gerem, como a web. */
 function LinhaMovimento({
   t,
   moeda,
   discreto,
   aoEditar,
-  aoExcluir,
 }: {
   t: Transacao;
   moeda: Currency;
   discreto: boolean;
   aoEditar?: (tipo: "despesa" | "receita", id: Id) => void;
-  aoExcluir?: (tipo: "despesa" | "receita", id: Id) => void;
 }) {
   const tema = useTema();
-  const [menuAberto, setMenuAberto] = useState(false);
   const entrada = entraDinheiro(t);
   const data = `${Number(t.data.slice(8, 10))} ${MESES_CURTOS_PT[Number(t.data.slice(5, 7)) - 1]}`;
   const sub = `${t.categoria ? `${t.categoria} · ` : ""}${data}`;
@@ -57,7 +50,7 @@ function LinhaMovimento({
     : `${entrada ? "+" : ""}${CURRENCY_SYMBOLS[moeda]} ${formatCents(Math.abs(t.valor))}`;
   const nome = `${t.titulo}, ${sub}, ${discreto ? "valor oculto" : valor}`;
   const tipo = t.origem === "receita" || t.origem === "despesa" ? t.origem : null;
-  const editavel = tipo !== null && aoEditar !== undefined && aoExcluir !== undefined;
+  const editavel = tipo !== null && aoEditar !== undefined;
 
   const conteudo = (
     <>
@@ -115,59 +108,28 @@ function LinhaMovimento({
       </View>
     );
   }
-  if (tipo === "despesa") {
-    return (
-      <Toque
-        resposta="fundo"
-        accessibilityRole="button"
-        accessibilityLabel={nome}
-        accessibilityHint={adaptarAoIdioma("Abre as ações")}
-        onPress={() => aoEditar("despesa", t.refId)}
-        style={estilo}
-      >
-        {conteudo}
-      </Toque>
-    );
-  }
   return (
-    <View>
-      <Toque
-        resposta="fundo"
-        accessibilityRole="button"
-        accessibilityLabel={nome}
-        accessibilityHint={adaptarAoIdioma("Abre as ações")}
-        onPress={() => setMenuAberto(true)}
-        style={estilo}
-      >
-        {conteudo}
-      </Toque>
-      <MenuAcoesItem
-        aberta={menuAberto}
-        aoFechar={() => setMenuAberto(false)}
-        titulo={t.titulo}
-        acoes={[
-          { rotulo: "Editar", Icone: Pencil, aoTocar: () => aoEditar(tipo, t.refId) },
-          {
-            rotulo: "Apagar",
-            Icone: Trash2,
-            aoTocar: () => aoExcluir(tipo, t.refId),
-            tom: "perigo",
-          },
-        ]}
-      />
-    </View>
+    <Toque
+      resposta="fundo"
+      accessibilityRole="button"
+      accessibilityLabel={nome}
+      accessibilityHint={adaptarAoIdioma("Abre as ações")}
+      onPress={() => aoEditar(tipo, t.refId)}
+      style={estilo}
+    >
+      {conteudo}
+    </Toque>
   );
 }
 
 /** Os últimos movimentos do mês do seletor (porte de `UltimosMovimentos`): a lista de
- *  `transacoesDoMes`, já cortada nos mais recentes. Sem `aoEditar` e `aoExcluir` é só de leitura. */
+ *  `transacoesDoMes`, já cortada nos mais recentes. Sem `aoEditar` é só de leitura. */
 export default function UltimosMovimentos({
   movimentos,
   moeda,
   discreto,
   aoVerTodos,
   aoEditar,
-  aoExcluir,
 }: {
   movimentos: Transacao[];
   moeda: Currency;
@@ -182,13 +144,7 @@ export default function UltimosMovimentos({
       {movimentos.slice(0, QUANTOS_MOVIMENTOS).map((t, i) => (
         <View key={t.chave}>
           {i > 0 && <FioDeLinha />}
-          <LinhaMovimento
-            t={t}
-            moeda={moeda}
-            discreto={discreto}
-            aoEditar={aoEditar}
-            aoExcluir={aoExcluir}
-          />
+          <LinhaMovimento t={t} moeda={moeda} discreto={discreto} aoEditar={aoEditar} />
         </View>
       ))}
     </SecaoInicio>

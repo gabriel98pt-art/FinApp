@@ -42,6 +42,7 @@ Uma página curta por componente de `movel/componentes/`: para que serve, props,
 | [MenuRegisto.md](MenuRegisto.md)                 | Menu do «+» em folha (já sem uso na barra)           |
 | [Pagina.md](Pagina.md)                           | Esqueleto de cada ecrã                               |
 | [PainelEditarDespesa.md](PainelEditarDespesa.md) | Cartão flutuante único de edição de despesa          |
+| [PainelEditarReceita.md](PainelEditarReceita.md) | Cartão flutuante único de edição de receita          |
 | [PainelFlutuante.md](PainelFlutuante.md)         | Painel flutuante sobre véu desfocado (seletores)     |
 | [QuadroResumo.md](QuadroResumo.md)               | Quadro de resumo, número grande e KPIs               |
 | [RegistoRapido.md](RegistoRapido.md)             | Folha de registo e edição                            |

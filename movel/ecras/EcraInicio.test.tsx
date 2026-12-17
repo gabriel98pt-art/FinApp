@@ -10,14 +10,13 @@ import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
 import { cfgExemplo } from "@partilhado/testes/contaExemplo";
 import { irPara } from "../navegacao/irPara";
-import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
+import { editarLancamento } from "../registo/acoesLancamento";
 import { carregarContaExemplo, fixarRelogio } from "./dadosDeTeste";
 import EcraInicio from "./EcraInicio";
 
 jest.mock("../navegacao/irPara", () => ({ irPara: jest.fn() }));
 
-// O sistema avisa que a folha saiu de vez; aqui captura-se a prop de cada folha pelo título.
-const fechadas: Record<string, (() => void) | undefined> = {};
+// Aqui captura-se o fechar de cada folha/painel pelo título para testar os cartões do ecrã.
 const fecharFolha: Record<string, (() => void) | undefined> = {};
 jest.mock("../componentes/BottomSheet", () => {
   const { View, Text } = jest.requireActual("react-native");
@@ -28,9 +27,7 @@ jest.mock("../componentes/BottomSheet", () => {
       titulo: string;
       children: unknown;
       aoFechar: () => void;
-      aoFicarFechada?: () => void;
     }) => {
-      fechadas[props.titulo] = props.aoFicarFechada;
       fecharFolha[props.titulo] = props.aoFechar;
       return props.aberta ? (
         <View>
@@ -50,9 +47,7 @@ jest.mock("../componentes/EcraSobreposto", () => {
       titulo: string;
       children: unknown;
       aoFechar: () => void;
-      aoFicarFechada?: () => void;
     }) => {
-      fechadas[props.titulo] = props.aoFicarFechada;
       fecharFolha[props.titulo] = props.aoFechar;
       return props.aberta ? (
         <View>
@@ -72,9 +67,7 @@ jest.mock("../componentes/PainelFlutuante", () => {
       titulo: string;
       children: unknown;
       aoFechar: () => void;
-      aoFicarFechada?: () => void;
     }) => {
-      fechadas[props.titulo] = props.aoFicarFechada;
       fecharFolha[props.titulo] = props.aoFechar;
       return props.aberta ? (
         <View>
@@ -164,7 +157,7 @@ describe("EcraInicio", () => {
     expect(irPara).toHaveBeenLastCalledWith("cartoes", undefined);
   });
 
-  it("uma despesa abre a edição direto ao toque e uma receita abre o menu Editar e Apagar", async () => {
+  it("despesa e receita abrem a edição direto ao toque", async () => {
     await render(<EcraInicio />);
     const despesa = screen.getByRole("button", { name: /^Jantar, / });
     await fireEvent.press(despesa);
@@ -172,13 +165,9 @@ describe("EcraInicio", () => {
 
     const receita = screen.getByRole("button", { name: /^Projeto, / });
     await fireEvent.press(receita);
-    await fireEvent.press(screen.getByRole("button", { name: "Editar" }));
-    await act(async () => Object.values(fechadas).forEach((f) => f?.()));
     expect(editarLancamento).toHaveBeenCalledWith("receita", expect.any(String));
-    await fireEvent.press(receita);
-    await fireEvent.press(screen.getByRole("button", { name: "Apagar" }));
-    await act(async () => Object.values(fechadas).forEach((f) => f?.()));
-    expect(excluirLancamento).toHaveBeenCalledWith("receita", expect.any(String));
+    expect(screen.queryByRole("button", { name: "Editar" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Apagar" })).toBeNull();
   });
 
   it("segue o mês do seletor", async () => {

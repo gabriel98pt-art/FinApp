@@ -278,17 +278,12 @@ describe("SecaoTransacoes: tocar numa linha", () => {
     expect(despesasExtrato.find((d) => d.id === id)?.descricao).toBe("Jantar");
   });
 
-  it("uma receita edita-se e apaga-se pelo menu como receita", async () => {
+  it("uma receita abre direto o cartão único de edição ao primeiro toque", async () => {
     await render(<SecaoTransacoes />);
     await fireEvent.press(screen.getByLabelText(/^Cashback, /));
-    await fireEvent.press(screen.getByRole("button", { name: "Editar" }));
-    await act(async () => fechadas["Cashback"]?.());
     expect(useUiStore.getState()).toMatchObject({ registroAberto: true, registroTipo: "receita" });
-
-    await fireEvent.press(screen.getByLabelText(/^Cashback, /));
-    await fireEvent.press(screen.getByRole("button", { name: "Apagar" }));
-    await act(async () => fechadas["Cashback"]?.());
-    expect(confirmarAcao).toHaveBeenCalledWith("Apagar Cashback?");
+    expect(screen.queryByRole("button", { name: "Editar" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Apagar" })).toBeNull();
     expect(gravarPatch).not.toHaveBeenCalled();
     expect(gravarValor).not.toHaveBeenCalled();
   });

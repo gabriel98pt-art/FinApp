@@ -10,14 +10,16 @@
 // web: o dia só aceita algarismos.
 import { useRef, useState } from "react";
 import { Keyboard, Pressable, View } from "react-native";
+import { Trash2 } from "lucide-react-native";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import type { Cents, Id } from "@partilhado/types";
 import { juntarDescricao } from "@partilhado/utils/tvde-e-veiculo/montarEdicaoVeiculo";
 import Botao from "../../componentes/Botao";
 import PainelFlutuante from "../../componentes/PainelFlutuante";
 import CampoValorDestaque from "../../componentes/CampoValorDestaque";
+import { adaptarAoIdioma } from "../../idioma/idioma";
 import { criarFixa, editarFixa } from "../../registo/registarVeiculo";
-import { espaco, letra, useTema } from "../../tema";
+import { espaco, icones, letra, useTema } from "../../tema";
 import AvisoGuardado from "../planeamento/AvisoGuardado";
 import CampoTexto from "../../componentes/CampoTexto";
 import { useGravacaoDaFolha } from "../../componentes/useGravacaoDaFolha";
@@ -163,11 +165,13 @@ export default function FolhaFixaVeiculo({
             <Botao
               variante="perigo"
               tamanho="pequeno"
+              soIcone
+              accessibilityLabel={adaptarAoIdioma("Apagar despesa fixa")}
               desativado={salvando}
               aoTocar={pedirApagar}
-              style={{ alignSelf: "center", marginTop: espaco.bloco }}
+              style={{ alignSelf: "center", marginTop: espaco.fino }}
             >
-              Apagar despesa fixa
+              <Trash2 size={icones.pequeno} color={tema.vermelho} />
             </Botao>
           ) : null}
         </Pressable>

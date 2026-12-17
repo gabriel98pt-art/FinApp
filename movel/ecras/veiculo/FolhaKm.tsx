@@ -8,6 +8,7 @@
 // normalmente («12abc» e «1e2» recusam-se).
 import { useRef, useState } from "react";
 import { Keyboard, Pressable } from "react-native";
+import { Trash2 } from "lucide-react-native";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import type { Id, IsoDate } from "@partilhado/types";
 import { hojeIso } from "@partilhado/utils/lancamentos/calculos";
@@ -15,8 +16,9 @@ import { kmParaEditar } from "@partilhado/utils/tvde-e-veiculo/montarEdicaoVeicu
 import Botao from "../../componentes/Botao";
 import PainelFlutuante from "../../componentes/PainelFlutuante";
 import SeletorData from "../../componentes/SeletorData";
+import { adaptarAoIdioma } from "../../idioma/idioma";
 import { editarKm, registarKm } from "../../registo/registarVeiculo";
-import { espaco, letra, useTema } from "../../tema";
+import { espaco, icones, letra, useTema } from "../../tema";
 import AvisoGuardado from "../planeamento/AvisoGuardado";
 import CampoTexto from "../../componentes/CampoTexto";
 import { useGravacaoDaFolha } from "../../componentes/useGravacaoDaFolha";
@@ -139,11 +141,13 @@ export default function FolhaKm({
             <Botao
               variante="perigo"
               tamanho="pequeno"
+              soIcone
+              accessibilityLabel={adaptarAoIdioma("Apagar registo")}
               desativado={salvando}
               aoTocar={pedirApagar}
-              style={{ alignSelf: "center", marginTop: espaco.bloco }}
+              style={{ alignSelf: "center", marginTop: espaco.fino }}
             >
-              Apagar registo
+              <Trash2 size={icones.pequeno} color={tema.vermelho} />
             </Botao>
           ) : null}
         </Pressable>

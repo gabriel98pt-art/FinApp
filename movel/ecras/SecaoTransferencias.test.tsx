@@ -1,70 +1,47 @@
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useTransferenciasStore } from "@partilhado/stores/lancamentosStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
 import { fixarRelogio } from "./dadosDeTeste";
 import SecaoTransferencias from "./SecaoTransferencias";
 
-// O menu de cada linha é uma folha: a ação só corre depois de ela sair.
-const fechadas: Record<string, (() => void) | undefined> = {};
 jest.mock("../componentes/BottomSheet", () => {
   const { View, Text } = jest.requireActual("react-native");
   return {
     __esModule: true,
-    default: (props: {
-      aberta: boolean;
-      titulo: string;
-      children: unknown;
-      aoFicarFechada?: () => void;
-    }) => {
-      fechadas[props.titulo] = props.aoFicarFechada;
-      return props.aberta ? (
+    default: (props: { aberta: boolean; titulo: string; children: unknown }) =>
+      props.aberta ? (
         <View>
           <Text accessibilityRole="header">{props.titulo}</Text>
           {props.children as never}
         </View>
-      ) : null;
-    },
+      ) : null,
   };
 });
 jest.mock("../componentes/EcraSobreposto", () => {
   const { View, Text } = jest.requireActual("react-native");
   return {
     __esModule: true,
-    default: (props: {
-      aberta: boolean;
-      titulo: string;
-      children: unknown;
-      aoFicarFechada?: () => void;
-    }) => {
-      fechadas[props.titulo] = props.aoFicarFechada;
-      return props.aberta ? (
+    default: (props: { aberta: boolean; titulo: string; children: unknown }) =>
+      props.aberta ? (
         <View>
           <Text accessibilityRole="header">{props.titulo}</Text>
           {props.children as never}
         </View>
-      ) : null;
-    },
+      ) : null,
   };
 });
 jest.mock("../componentes/PainelFlutuante", () => {
   const { View, Text } = jest.requireActual("react-native");
   return {
     __esModule: true,
-    default: (props: {
-      aberta: boolean;
-      titulo: string;
-      children: unknown;
-      aoFicarFechada?: () => void;
-    }) => {
-      fechadas[props.titulo] = props.aoFicarFechada;
-      return props.aberta ? (
+    default: (props: { aberta: boolean; titulo: string; children: unknown }) =>
+      props.aberta ? (
         <View>
           <Text accessibilityRole="header">{props.titulo}</Text>
           {props.children as never}
         </View>
-      ) : null;
-    },
+      ) : null,
   };
 });
 
@@ -121,19 +98,13 @@ describe("SecaoTransferencias", () => {
     expect(p.aoNova).toHaveBeenCalledTimes(1);
   });
 
-  it("Editar e Apagar do menu correm só depois de a folha do menu sair", async () => {
+  it("tocar na linha chama aoEditar diretamente (sem menu intermédio)", async () => {
     const p = props();
     await render(<SecaoTransferencias {...p} />);
     await fireEvent.press(screen.getByLabelText("Conta D ⇄ Conta E, € 150,00"));
-    await fireEvent.press(screen.getByRole("button", { name: "Editar" }));
-    expect(p.aoEditar).not.toHaveBeenCalled();
-    await act(async () => fechadas["Conta D ⇄ Conta E"]?.());
     expect(p.aoEditar).toHaveBeenCalledWith("a");
-
-    await fireEvent.press(screen.getByLabelText("Conta D ⇄ Conta E, € 150,00"));
-    await fireEvent.press(screen.getByRole("button", { name: "Apagar" }));
-    await act(async () => fechadas["Conta D ⇄ Conta E"]?.());
-    expect(p.aoApagar).toHaveBeenCalledWith("a");
+    expect(screen.queryByRole("button", { name: "Editar" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Apagar" })).toBeNull();
   });
 
   it("vazio e com erro de sincronização", async () => {

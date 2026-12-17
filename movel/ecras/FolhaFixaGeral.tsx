@@ -9,6 +9,7 @@
 // hoje, mais o mês já guardado) em vez do campo de mês do navegador.
 import { useRef, useState } from "react";
 import { Keyboard, Pressable, View } from "react-native";
+import { Check, RotateCcw, Trash2 } from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasFixasStore } from "@partilhado/stores/lancamentosStore";
 import type { Id, YearMonth } from "@partilhado/types";
@@ -24,9 +25,10 @@ import SeletorCategoria from "../componentes/SeletorCategoria";
 import Texto from "../componentes/Texto";
 import { useGravacaoDaFolha } from "../componentes/useGravacaoDaFolha";
 import { useLetraGrande } from "../componentes/useLetraGrande";
+import { adaptarAoIdioma } from "../idioma/idioma";
 import { descricaoAoAbrir, type EntradaFixaGeral } from "../registo/montarFixaGeral";
 import { criarFixaGeral, editarFixaGeral } from "../registo/registarDespesaFixa";
-import { espaco, letra, raio, useTema } from "../tema";
+import { espaco, icones, letra, peso, raio, useTema } from "../tema";
 import AvisoGuardado from "./planeamento/AvisoGuardado";
 
 const vazios = (categoria: string): EntradaFixaGeral => ({
@@ -53,6 +55,9 @@ export default function FolhaFixaGeral({
   editandoId,
   aoFechar,
   aoPedirApagar,
+  pagaNoMes,
+  podeAlternarPago = false,
+  aoAlternarPago,
 }: {
   aberta: boolean;
   /** A fixa a editar; `null` cria uma nova. Fixa-se ao abrir. */
@@ -60,6 +65,10 @@ export default function FolhaFixaGeral({
   aoFechar: () => void;
   /** «Apagar despesa fixa»: o ecrã faz a pergunta e encerra depois de esta folha sair. */
   aoPedirApagar: (id: Id) => void;
+  /** Estado pago no mês visível, para a pílula rápida de marcar/desmarcar paga. */
+  pagaNoMes?: boolean;
+  podeAlternarPago?: boolean;
+  aoAlternarPago?: (id: Id) => void;
 }) {
   const tema = useTema();
   const letraGrande = useLetraGrande();
@@ -238,6 +247,52 @@ export default function FolhaFixaGeral({
               />
             </View>
           </View>
+          {editandoAtual !== null ? (
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: espaco.medio,
+              }}
+            >
+              {podeAlternarPago && aoAlternarPago ? (
+                <Botao
+                  tamanho="pequeno"
+                  variante="neutro"
+                  desativado={salvando}
+                  aoTocar={() => aoAlternarPago(editandoAtual)}
+                >
+                  {pagaNoMes ? (
+                    <RotateCcw size={icones.pequeno} color={tema.texto} />
+                  ) : (
+                    <Check size={icones.pequeno} color={tema.verde} />
+                  )}
+                  <Texto
+                    style={{
+                      color: tema.texto,
+                      fontSize: letra.corpo,
+                      fontWeight: peso.medio,
+                    }}
+                  >
+                    {pagaNoMes ? "Desmarcar paga" : "Marcar como paga"}
+                  </Texto>
+                </Botao>
+              ) : (
+                <View />
+              )}
+              <Botao
+                variante="perigo"
+                tamanho="pequeno"
+                soIcone
+                accessibilityLabel={adaptarAoIdioma("Apagar despesa fixa")}
+                desativado={salvando}
+                aoTocar={pedirApagar}
+              >
+                <Trash2 size={icones.pequeno} color={tema.vermelho} />
+              </Botao>
+            </View>
+          ) : null}
           {erro !== null ? (
             <Texto
               accessibilityRole="alert"
@@ -249,17 +304,6 @@ export default function FolhaFixaGeral({
           <Botao variante="primario" tamanho="grande" carregando={salvando} aoTocar={guardar}>
             {editandoAtual === null ? "Criar fixa" : "Guardar alterações"}
           </Botao>
-          {editandoAtual !== null ? (
-            <Botao
-              variante="perigo"
-              tamanho="pequeno"
-              desativado={salvando}
-              aoTocar={pedirApagar}
-              style={{ alignSelf: "center", marginTop: espaco.fino }}
-            >
-              Apagar despesa fixa
-            </Botao>
-          ) : null}
         </Pressable>
       )}
     </PainelFlutuante>

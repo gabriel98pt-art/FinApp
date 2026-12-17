@@ -1,70 +1,47 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { useReceitasStore } from "@partilhado/stores/lancamentosStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
-import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
+import { editarLancamento } from "../registo/acoesLancamento";
 import { carregarContaExemplo, fixarRelogio } from "./dadosDeTeste";
 import EcraReceitas from "./EcraReceitas";
 
-// O sistema avisa que a folha saiu de vez; aqui captura-se a prop de cada folha pelo título.
-const fechadas: Record<string, (() => void) | undefined> = {};
 jest.mock("../componentes/BottomSheet", () => {
   const { View, Text } = jest.requireActual("react-native");
   return {
     __esModule: true,
-    default: (props: {
-      aberta: boolean;
-      titulo: string;
-      children: unknown;
-      aoFicarFechada?: () => void;
-    }) => {
-      fechadas[props.titulo] = props.aoFicarFechada;
-      return props.aberta ? (
+    default: (props: { aberta: boolean; titulo: string; children: unknown }) =>
+      props.aberta ? (
         <View>
           <Text accessibilityRole="header">{props.titulo}</Text>
           {props.children as never}
         </View>
-      ) : null;
-    },
+      ) : null,
   };
 });
 jest.mock("../componentes/EcraSobreposto", () => {
   const { View, Text } = jest.requireActual("react-native");
   return {
     __esModule: true,
-    default: (props: {
-      aberta: boolean;
-      titulo: string;
-      children: unknown;
-      aoFicarFechada?: () => void;
-    }) => {
-      fechadas[props.titulo] = props.aoFicarFechada;
-      return props.aberta ? (
+    default: (props: { aberta: boolean; titulo: string; children: unknown }) =>
+      props.aberta ? (
         <View>
           <Text accessibilityRole="header">{props.titulo}</Text>
           {props.children as never}
         </View>
-      ) : null;
-    },
+      ) : null,
   };
 });
 jest.mock("../componentes/PainelFlutuante", () => {
   const { View, Text } = jest.requireActual("react-native");
   return {
     __esModule: true,
-    default: (props: {
-      aberta: boolean;
-      titulo: string;
-      children: unknown;
-      aoFicarFechada?: () => void;
-    }) => {
-      fechadas[props.titulo] = props.aoFicarFechada;
-      return props.aberta ? (
+    default: (props: { aberta: boolean; titulo: string; children: unknown }) =>
+      props.aberta ? (
         <View>
           <Text accessibilityRole="header">{props.titulo}</Text>
           {props.children as never}
         </View>
-      ) : null;
-    },
+      ) : null,
   };
 });
 jest.mock("../registo/acoesLancamento", () => ({
@@ -89,18 +66,13 @@ describe("EcraReceitas", () => {
     expect(screen.queryByText("Total")).toBeNull();
   });
 
-  it("tocar numa receita abre o menu e Editar e Apagar chamam as ações; não há «+» na lista", async () => {
+  it("tocar numa receita abre a edição direto ao toque; não há «+» na lista", async () => {
     await render(<EcraReceitas />);
     expect(screen.queryByLabelText("Registar")).toBeNull();
     await fireEvent.press(screen.getAllByLabelText(/^Projeto, /)[0]);
-    await fireEvent.press(screen.getByRole("button", { name: "Editar" }));
-    await act(async () => fechadas["Projeto"]?.());
     expect(editarLancamento).toHaveBeenCalledWith("receita", expect.any(String));
-
-    await fireEvent.press(screen.getAllByLabelText(/^Projeto, /)[0]);
-    await fireEvent.press(screen.getByRole("button", { name: "Apagar" }));
-    await act(async () => fechadas["Projeto"]?.());
-    expect(excluirLancamento).toHaveBeenCalledWith("receita", expect.any(String));
+    expect(screen.queryByRole("button", { name: "Editar" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Apagar" })).toBeNull();
   });
 
   it("um mês sem receitas diz-o, e o «vs» diz «Novo» ou «Sem dados» em vez de ∞", async () => {

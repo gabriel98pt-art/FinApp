@@ -74,6 +74,7 @@ export default function EcraReceitas({ recuo = 0 }: { recuo?: number }) {
           carregado={carregado}
           erro={erro}
           agruparPorDia={ordemPorData(ordem)}
+          edicaoDireta
           aoEditar={(id) => editarLancamento("receita", id)}
           aoExcluir={(id) => void excluirLancamento("receita", id)}
           tom="verde"

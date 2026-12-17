@@ -8,7 +8,7 @@
 // no telemóvel. Quem decide e grava é `registo/registarTransferencias.ts`.
 import { useEffect, useRef, useState } from "react";
 import { Keyboard, Pressable, TextInput, View } from "react-native";
-import { CloudUpload } from "lucide-react-native";
+import { CloudUpload, Trash2 } from "lucide-react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useTransferenciasStore } from "@partilhado/stores/lancamentosStore";
@@ -291,11 +291,13 @@ export default function FolhaTransferencia({
             <Botao
               variante="perigo"
               tamanho="pequeno"
+              soIcone
+              accessibilityLabel={adaptarAoIdioma("Apagar transferência")}
               desativado={salvando}
               aoTocar={pedirApagar}
-              style={{ alignSelf: "center", marginTop: espaco.bloco }}
+              style={{ alignSelf: "center", marginTop: espaco.fino }}
             >
-              Apagar transferência
+              <Trash2 size={icones.pequeno} color={tema.vermelho} />
             </Botao>
           ) : null}
         </Pressable>
