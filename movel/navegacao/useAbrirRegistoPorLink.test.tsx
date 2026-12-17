@@ -39,7 +39,8 @@ describe("useAbrirRegistoPorLink", () => {
     expect(abrir).toHaveBeenCalledWith({ tipo: "receita" });
   });
 
-  it("com uma folha aberta recusa e avisa, sem abrir nem guardar para depois", async () => {
+  // `ocupado` é a folha aberta ou um leque da barra (o do «+» ou o do «Mais»): o véu tapa o ecrã.
+  it("com uma folha ou um leque aberto recusa e avisa, sem abrir nem guardar para depois", async () => {
     const abrir = jest.fn();
     const { rerender } = await renderHook(
       ({ ocupado }: { ocupado: boolean }) => useAbrirRegistoPorLink(ocupado, abrir),

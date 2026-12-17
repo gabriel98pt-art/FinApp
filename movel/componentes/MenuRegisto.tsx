@@ -9,7 +9,7 @@ import type { TipoFolha } from "./RegistoRapido";
 import Toque from "./Toque";
 import Texto from "./Texto";
 
-const OPCOES: {
+export const OPCOES_DO_REGISTO: {
   categoria: "Despesa" | "Receita" | "Veículo";
   tipo: TipoFolha;
   titulo: string;
@@ -39,11 +39,18 @@ const OPCOES: {
   },
 ];
 
+/** O que o «+» oferece: Despesa e Receita e, só com o módulo Veículo ligado, Veículo. É a lista de
+ *  quem abre o registo (o leque da `BarraAbas` usa-a) e do `MenuRegisto`. */
+export const opcoesDoRegisto = (showVeiculo: boolean) =>
+  OPCOES_DO_REGISTO.filter((o) => o.categoria !== "Veículo" || showVeiculo);
+
 /** Menu do «+» (porte de `src/layout/MenuRegistroRapido.tsx`): a primeira escolha antes do
  *  registo: Nova despesa, Nova receita e, só com o módulo Veículo ligado (`cfg.showVeiculo`), Veículo
  *  (a folha escolhe depois entre abastecimento e despesa, como na web). Cada linha usa a cor da
  *  categoria que a folha seguinte vai vestir. Quem abre a folha
- *  depois espera por `aoFicarFechada` (duas folhas nativas não se trocam a meio da saída). */
+ *  depois espera por `aoFicarFechada` (duas folhas nativas não se trocam a meio da saída).
+ *  Desde 17/12/2026 a `BarraAbas` já não o abre (o «+» abre o `MenuEmLeque`, sem folha); fica por
+ *  decisão do Gabriel e só as opções são reutilizadas. */
 export default function MenuRegisto({
   aberta,
   aoFechar,
@@ -57,7 +64,7 @@ export default function MenuRegisto({
 }) {
   const tema = useTema();
   const cfg = useCfgStore((s) => s.cfg);
-  const opcoes = OPCOES.filter((o) => o.categoria !== "Veículo" || cfg.showVeiculo);
+  const opcoes = opcoesDoRegisto(cfg.showVeiculo);
   return (
     <BottomSheet
       tituloFixo

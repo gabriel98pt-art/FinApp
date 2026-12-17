@@ -37,7 +37,8 @@ Uma página curta por componente de `movel/componentes/`: para que serve, props,
 | [ListaLancamentos.md](ListaLancamentos.md)     | Lista de receitas ou despesas                        |
 | [LogoGoogle.md](LogoGoogle.md)                 | O G do Google no botão de entrar                     |
 | [MenuAcoesItem.md](MenuAcoesItem.md)           | Folha de ações de um item                            |
-| [MenuRegisto.md](MenuRegisto.md)               | Menu do «+»                                          |
+| [MenuEmLeque.md](MenuEmLeque.md)               | Leque de botões do «+» e do «Mais»                   |
+| [MenuRegisto.md](MenuRegisto.md)               | Menu do «+» em folha (já sem uso na barra)           |
 | [Pagina.md](Pagina.md)                         | Esqueleto de cada ecrã                               |
 | [QuadroResumo.md](QuadroResumo.md)             | Quadro de resumo, número grande e KPIs               |
 | [RegistoRapido.md](RegistoRapido.md)           | Folha de registo e edição                            |

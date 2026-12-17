@@ -10,9 +10,10 @@ import { usePedidoRegistoStore } from "./pedidoRegisto";
 export const MSG_FOLHA_ABERTA = "Já há uma folha aberta.";
 export const MSG_VEICULO_DESLIGADO = "O módulo Veículo está desligado nas definições.";
 
-/** `ocupado`: já há uma folha aberta; uma folha nativa não se empilha sobre outra a meio, por isso o
- *  pedido é recusado com um aviso. Conta também qualquer `BottomSheet` da app no ecrã
- *  (`folhasAbertas`: perfil, sino, mês, menus das linhas...), além dos estados da barra. */
+/** `ocupado`: já há uma folha aberta ou um leque da barra (o do «+» ou o do «Mais»); uma folha nativa
+ *  não se empilha sobre outra a meio e o leque tem o véu por cima do ecrã, por isso o pedido é
+ *  recusado com um aviso. Conta também qualquer `BottomSheet` da app no ecrã (`folhasAbertas`:
+ *  perfil, sino, mês, menus das linhas...), além dos estados da barra. */
 export function useAbrirRegistoPorLink(ocupado: boolean, abrir: (pedido: PedidoRegisto) => void) {
   const pendente = usePedidoRegistoStore((s) => s.pedido);
   const showVeiculo = useCfgStore((s) => s.cfg.showVeiculo);

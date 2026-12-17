@@ -2,17 +2,21 @@
 // Receitas, o «+» ao centro, Despesas e Mais, cada aba com o nome por baixo do ícone. A aba ativa
 // é uma pílula de 44 de altura que desliza (mola crítica, sem ressalto; com movimento reduzido
 // salta) entre os quatro destinos; a aba Mais mostra a página aberta que vem do menu; o «+» nunca é
-// destino. «Mais» abre uma folha com o resto das abas, menos o Veículo se o módulo estiver
-// desligado. O «+» abre o menu do registo (Despesa, Receita e, com o módulo ligado, Veículo) e depois a folha `RegistoRapido`.
-import { useRef, useState, type ComponentProps } from "react";
+// destino. «Mais» abre um leque em coluna (`MenuEmLeque`, sem folha) com o resto das abas, menos o
+// Veículo se o módulo estiver desligado, e muda de página na hora. O «+» roda para «×» e abre um
+// leque em arco com Despesa, Receita e, com o módulo ligado, Veículo; escolher um abre logo a folha
+// `RegistoRapido`, e a seta de voltar dela traz o leque de volta. Os leques desenham-se por baixo
+// da barra (a barra fica à vista e o «+» continua a ser tocável).
+import { useEffect, useState, type ComponentProps } from "react";
 import { StyleSheet, View } from "react-native";
 import type { Tabs } from "expo-router";
 import { MoreHorizontal, Plus } from "lucide-react-native";
-import Animated, { useAnimatedStyle, withSpring } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import { useUiStore } from "@partilhado/stores/uiStore";
+import { corDaCategoriaVisual } from "@partilhado/utils/interface/categoriaVisual";
 import {
   abasDoMais,
   NAV_DIREITA,
@@ -37,11 +41,11 @@ import {
   opacidadeVidroBarra,
 } from "../tema";
 import { comOpacidade, useReduzirMovimento } from "./base";
-import BottomSheet from "./BottomSheet";
 import CartaoDoPagamento from "./CartaoDoPagamento";
 import FundoVidro from "./FundoVidro";
 import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
-import MenuRegisto from "./MenuRegisto";
+import MenuEmLeque, { type ItemLeque } from "./MenuEmLeque";
+import { opcoesDoRegisto } from "./MenuRegisto";
 import RegistoRapido, { type TipoFolha } from "./RegistoRapido";
 import Toque from "./Toque";
 import Texto from "./Texto";
@@ -83,9 +87,10 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
   const reduzir = useReduzirMovimento();
   const cfg = useCfgStore((s) => s.cfg);
   const [maisAberto, setMaisAberto] = useState(false);
+  // O leque do «+» (arco com os tipos de registo); o do «Mais» é o `maisAberto`.
   const [menuRegistoAberto, setMenuRegistoAberto] = useState(false);
   const [registoAberto, setRegistoAberto] = useState(false);
-  // A folha veio do menu do «+»: só então tem a seta de voltar a esse menu (o link do registo não).
+  // A folha veio do leque do «+»: só então tem a seta de voltar a ele (o link do registo não).
   const [veioDoMenu, setVeioDoMenu] = useState(false);
   const [tipoRegisto, setTipoRegisto] = useState<TipoFolha>("despesa");
   // O que o link do registo (P4g) sugere; vazio quando a folha vem do menu do «+».
@@ -104,7 +109,8 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
   const editaPagamentoDeParcela = useDespesasStore(
     (s) => edicaoAberta && s.itens.find((d) => d.id === editandoId)?.origem === "parc",
   );
-  // O link `finapp://registo/<tipo>` abre a folha diretamente, sem passar pelo menu do «+».
+  // O link `finapp://registo/<tipo>` abre a folha diretamente, sem passar pelo leque do «+». Com um
+  // leque aberto (`maisAberto`, `menuRegistoAberto`) o pedido é recusado, como com uma folha.
   useAbrirRegistoPorLink(
     maisAberto ||
       menuRegistoAberto ||
@@ -119,13 +125,6 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
       setRegistoAberto(true);
     },
   );
-  // O menu do «+» fecha-se primeiro e só depois a folha do registo abre (duas folhas nativas
-  // não se trocam durante a saída da primeira).
-  const aposMenuRegisto = useRef<(() => void) | null>(null);
-  // A seta da folha faz o caminho inverso: o menu só reabre depois de a folha sair de todo.
-  const aposRegisto = useRef<(() => void) | null>(null);
-  // Ao escolher uma aba no «Mais», navega-se só depois de a folha sair (o iOS falha se não).
-  const pendente = useRef<(() => void) | null>(null);
   const [medidas, setMedidas] = useState<Partial<Record<Destino, { x: number; w: number }>>>({});
 
   const atual = state.routes[state.index]?.name ?? "";
@@ -146,6 +145,15 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
 
   const alvoX = ativo !== null ? medidas[ativo]?.x : undefined;
   const alvoW = ativo !== null ? medidas[ativo]?.w : undefined;
+  // O «+» roda 45° e fica «×» com o leque aberto; com movimento reduzido troca de uma vez.
+  const rotacaoMais = useSharedValue(0);
+  useEffect(() => {
+    const destino = menuRegistoAberto ? 1 : 0;
+    rotacaoMais.set(reduzir ? destino : withSpring(destino, mola.padrao));
+  }, [menuRegistoAberto, reduzir, rotacaoMais]);
+  const estiloMais = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${45 * rotacaoMais.get()}deg` }],
+  }));
   const estiloCirculo = useAnimatedStyle(
     () => ({
       opacity: alvoX === undefined ? 0 : 1,
@@ -187,6 +195,34 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
     );
   };
 
+  // O leque do «Mais»: as páginas do resto da app; escolher uma muda de página na hora.
+  const itensMais: ItemLeque[] = abasMais.map((a) => ({
+    id: a.id,
+    rotulo: a.titulo,
+    Icone: a.Icone,
+    selecionado: a.rota === atual,
+    aoEscolher: () => {
+      setMaisAberto(false);
+      irPara(a.rota);
+    },
+  }));
+  // O leque do «+»: escolher um tipo abre logo a folha do registo e o leque recolhe.
+  const itensRegisto: ItemLeque[] = opcoesDoRegisto(cfg.showVeiculo).map((o) => ({
+    id: o.tipo,
+    rotulo: o.titulo,
+    dica: o.subtitulo,
+    Icone: o.Icone,
+    cor: corDaCategoriaVisual(cfg, o.categoria),
+    aoEscolher: () => {
+      setTipoRegisto(o.tipo);
+      setPreenchimento(undefined);
+      setVeioDoMenu(true);
+      setMenuRegistoAberto(false);
+      setRegistoAberto(true);
+    },
+  }));
+  const topoDaBarra = ALTURA_BARRA + margemInferiorBarra(insets.bottom);
+
   const item = (a: AbaDef) => {
     const selecionado = ativo === a.id;
     const Icone = a.Icone;
@@ -200,6 +236,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
         accessibilityState={{ selected: selecionado }}
         onPress={() => {
           setMaisAberto(false);
+          setMenuRegistoAberto(false);
           if (!selecionado) irPara(a.rota);
         }}
         style={estilos.item}
@@ -211,70 +248,21 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
 
   return (
     <>
-      <BottomSheet
-        tituloFixo
-        aberta={maisAberto}
+      <MenuEmLeque
+        forma="coluna"
+        aberto={maisAberto}
         aoFechar={() => setMaisAberto(false)}
-        titulo="Mais"
-        aoFicarFechada={() => {
-          const seguir = pendente.current;
-          pendente.current = null;
-          seguir?.();
-        }}
-      >
-        <View style={estilos.menuMais}>
-          {abasMais.map((a) => {
-            const selecionado = a.rota === atual;
-            return (
-              <Toque
-                resposta="fundo"
-                key={a.id}
-                accessibilityRole="button"
-                accessibilityLabel={a.titulo}
-                accessibilityState={{ selected: selecionado }}
-                onPress={() => {
-                  pendente.current = () => irPara(a.rota);
-                  setMaisAberto(false);
-                }}
-                style={[
-                  estilos.itemMais,
-                  { backgroundColor: selecionado ? tema.superficie2 : "transparent" },
-                ]}
-              >
-                <a.Icone
-                  size={icones.medio}
-                  color={selecionado ? tema.destaqueTexto : tema.texto}
-                />
-                <Texto
-                  style={{
-                    color: selecionado ? tema.destaqueTexto : tema.texto,
-                    fontSize: letra.titulo,
-                    fontWeight: peso.medio,
-                  }}
-                >
-                  {a.titulo}
-                </Texto>
-              </Toque>
-            );
-          })}
-        </View>
-      </BottomSheet>
-
-      <MenuRegisto
-        aberta={menuRegistoAberto}
+        itens={itensMais}
+        topoDaBarra={topoDaBarra}
+        margemLateral={MARGEM_LATERAL}
+      />
+      <MenuEmLeque
+        forma="arco"
+        aberto={menuRegistoAberto}
         aoFechar={() => setMenuRegistoAberto(false)}
-        aoEscolher={(tipo) => {
-          setTipoRegisto(tipo);
-          setPreenchimento(undefined);
-          setVeioDoMenu(true);
-          aposMenuRegisto.current = () => setRegistoAberto(true);
-          setMenuRegistoAberto(false);
-        }}
-        aoFicarFechada={() => {
-          const seguir = aposMenuRegisto.current;
-          aposMenuRegisto.current = null;
-          seguir?.();
-        }}
+        itens={itensRegisto}
+        topoDaBarra={topoDaBarra}
+        margemLateral={MARGEM_LATERAL}
       />
       <CartaoDoPagamento
         aberta={edicaoAberta && editaPagamentoDeParcela}
@@ -305,16 +293,12 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
         aoVoltar={
           veioDoMenu && !edicaoAberta && !criacaoAberta && pedidoAgendada === null
             ? () => {
-                aposRegisto.current = () => setMenuRegistoAberto(true);
+                // O leque não é uma folha nativa: reaparece já, por baixo da folha que sai.
                 setRegistoAberto(false);
+                setMenuRegistoAberto(true);
               }
             : undefined
         }
-        aoFicarFechada={() => {
-          const seguir = aposRegisto.current;
-          aposRegisto.current = null;
-          seguir?.();
-        }}
         aoFechar={() => {
           setRegistoAberto(false);
           useUiStore.getState().fecharRegistro();
@@ -372,9 +356,10 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
             resposta="encolher"
             accessibilityRole="button"
             accessibilityLabel={adaptarAoIdioma("Registo rápido")}
+            accessibilityState={{ expanded: menuRegistoAberto }}
             onPress={() => {
               setMaisAberto(false);
-              setMenuRegistoAberto(true);
+              setMenuRegistoAberto(!menuRegistoAberto);
             }}
             hitSlop={{ top: 6, bottom: 6 }}
             style={[
@@ -390,7 +375,9 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
               },
             ]}
           >
-            <Plus size={icones.mais} color={tema.sobreDestaque} />
+            <Animated.View testID="icone-mais" style={estiloMais}>
+              <Plus size={icones.mais} color={tema.sobreDestaque} />
+            </Animated.View>
           </Toque>
           {NAV_DIREITA.map(item)}
           <Toque
@@ -400,7 +387,10 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
             accessibilityLabel={abaAberta?.titulo ?? "Mais"}
             accessibilityHint={adaptarAoIdioma("Abre as outras abas")}
             accessibilityState={{ selected: ativo === "mais", expanded: maisAberto }}
-            onPress={() => setMaisAberto(!maisAberto)}
+            onPress={() => {
+              setMenuRegistoAberto(false);
+              setMaisAberto(!maisAberto);
+            }}
             style={estilos.item}
           >
             {conteudo(
@@ -459,16 +449,5 @@ const estilos = {
     borderRadius: CENTRAL / 2,
     alignItems: "center",
     justifyContent: "center",
-  },
-  menuMais: { flexDirection: "row", flexWrap: "wrap", paddingBottom: espaco.margem },
-  itemMais: {
-    width: "50%",
-    minHeight: alvo,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: espaco.bloco,
-    paddingHorizontal: espaco.bloco,
-    paddingVertical: espaco.bloco,
-    borderRadius: raio.pequeno,
   },
 } as const;

@@ -894,6 +894,9 @@ export const duracao = {
   /** Atraso entre barras vizinhas a entrar (uma de cada vez, da esquerda para a direita). Só da
    *  nativa: a web não escalona. */
   escalonar: 60,
+  /** Atraso entre botões vizinhos a abrir (e a fechar, ao contrário) no leque do «+» e do «Mais»
+   *  (`MenuEmLeque`). Só da nativa; mais curto que `escalonar` porque são só 3 ou 4 botões. */
+  escalonarMenu: 35,
   /** Arranque animado (`componentes/ArranqueAnimado.tsx`): uma volta do anel e a pausa a seguir. */
   arranqueVolta: 1200,
   arranquePausa: 200,

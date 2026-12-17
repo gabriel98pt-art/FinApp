@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 17/12/2026 (O «+» e o «Mais» da barra abrem os botões em leque, sem folha)
+
+- Na app nativa, o botão «+» e o botão «Mais» da barra de baixo deixaram de abrir uma folha. Agora os botões aparecem a abrir em leque por cima do ecrã: em arco no «+» (Nova despesa, Nova receita e, com o Veículo ligado, Veículo) e em coluna no «Mais» (Cartões, Planear, Análise e Veículo).
+- O «+» roda e passa a «×» enquanto o leque está aberto. Os botões entram um a um, com uma mola suave, e recolhem pela ordem inversa. Com «Reduzir movimento» ligado, só aparecem e desaparecem depressa.
+- Um toque em qualquer sítio fora dos botões fecha o leque (para o leitor de ecrã há um botão «Fechar menu»).
+- No «+», escolher um tipo abre logo a folha de registo, sem esperar. A seta de voltar da folha continua: fecha a folha e o leque volta a aparecer. No «Mais», escolher uma página muda para ela na hora.
+- O nome e o ícone do «Mais» continuam a mostrar a página aberta (essa decisão fica à espera do Gabriel). O antigo menu do «+» em folha ficou sem uso, mas não foi apagado.
+- Só mudou o desenho e o movimento: nada de dados foi tocado. Ainda por ver no iPhone: a posição exata dos botões em relação à barra e a sensação do movimento.
+
 ## 16/12/2026 (Importação reconhece despesas fixas, parcelas e pagamentos de fatura)
 
 - Ao importar um extrato, a app passa a sugerir quando uma saída parece ser uma despesa fixa por pagar (mesmo valor e perto do dia de vencimento), uma parcela sem cartão (pelo valor desse mês) ou o pagamento de uma fatura.

@@ -16,8 +16,8 @@ import { useTemaEscolhidoStore } from "../temaEscolhido";
 // Estes testes medem as cores do Terracota (`claro` e `escuro`); o tema de omissão é o Anel laranja.
 beforeEach(() => useTemaEscolhidoStore.setState({ tema: "terracota" }));
 
-// O sistema avisa que a folha saiu de vez; aqui captura-se a prop de cada folha pelo título.
-const fechadas: Record<string, (() => void) | undefined> = {};
+// A folha do registo e a do cartão são nativas; aqui captura-se o `aoFechar` de cada uma pelo título.
+// (Os leques do «+» e do «Mais» não são folhas: abrem e fecham sem esperar pelo sistema.)
 const fechar: Record<string, (() => void) | undefined> = {};
 jest.mock("./BottomSheet", () => {
   const { View, Text, Pressable } = jest.requireActual("react-native");
@@ -27,12 +27,10 @@ jest.mock("./BottomSheet", () => {
       aberta: boolean;
       titulo: string;
       children: unknown;
-      aoFicarFechada?: () => void;
       aoFechar?: () => void;
       aoVoltar?: () => void;
       rotuloVoltar?: string;
     }) => {
-      fechadas[props.titulo] = props.aoFicarFechada;
       fechar[props.titulo] = props.aoFechar;
       return props.aberta ? (
         <View>
@@ -109,13 +107,17 @@ describe("BarraAbas", () => {
     }
   });
 
-  it("em Cartões a aba Mais mostra Cartões e o toque abre o menu", async () => {
+  it("em Cartões a aba Mais mostra Cartões e o toque abre o leque", async () => {
     await montar("cartoes");
     expect(screen.queryByText("Mais")).toBeNull();
     const aba = screen.getByHintText("Abre as outras abas");
     expect(aba).toHaveProp("accessibilityLabel", "Cartões");
+    expect(aba).toHaveProp("accessibilityState", { selected: true, expanded: false });
     await fireEvent.press(aba);
-    expect(screen.getByRole("header", { name: "Mais" })).toBeTruthy();
+    expect(screen.getByLabelText("Fechar menu")).toBeTruthy();
+    expect(screen.getByLabelText("Análise")).toBeTruthy();
+    // Sem folha: nenhum título de folha.
+    expect(screen.queryByRole("header")).toBeNull();
   });
 
   it("Importar conta como Cartões", async () => {
@@ -173,28 +175,95 @@ describe("BarraAbas", () => {
     expect(screen.queryByLabelText("Veículo")).toBeNull();
   });
 
-  it("escolher uma aba do Mais navega para ela depois de a folha sair", async () => {
+  it("escolher uma aba do Mais navega para ela na hora e fecha o leque", async () => {
     const { navigateToTab } = await montar("index");
     await fireEvent.press(screen.getByLabelText("Mais"));
     await fireEvent.press(screen.getByLabelText("Análise"));
-    // Só navega depois de a folha sair de vez.
-    expect(navigateToTab).not.toHaveBeenCalled();
-    await act(async () => fechadas["Mais"]?.());
+    expect(navigateToTab).toHaveBeenCalledTimes(1);
     expect(navigateToTab).toHaveBeenCalledWith("k-analise");
+    // Fechado: o leque sai da vista do leitor de ecrã (fica montado só o tempo de recolher).
+    expect(screen.queryByLabelText("Cartões")).toBeNull();
   });
 
-  it("o botão + abre o menu com Despesa, Receita e (módulo Veículo ligado) Veículo", async () => {
+  it("no leque do Mais a página aberta vem selecionada", async () => {
+    await montar("analise");
+    await fireEvent.press(screen.getByHintText("Abre as outras abas"));
+    expect(screen.getByRole("button", { name: "Análise" })).toHaveProp("accessibilityState", {
+      selected: true,
+    });
+    expect(screen.getByRole("button", { name: "Cartões" })).toHaveProp("accessibilityState", {
+      selected: false,
+    });
+  });
+
+  it("o toque fora dos botões fecha o leque do Mais sem navegar", async () => {
     const { navigateToTab } = await montar("index");
-    expect(screen.queryByText("Novo lançamento")).toBeNull();
+    await fireEvent.press(screen.getByLabelText("Mais"));
+    expect(screen.getByLabelText("Cartões")).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Fechar menu"));
+    expect(screen.queryByLabelText("Cartões")).toBeNull();
+    expect(navigateToTab).not.toHaveBeenCalled();
+  });
+
+  it("abrir o Mais fecha o leque do «+» e o contrário, e tocar numa aba fecha os dois", async () => {
+    await montar("index");
     await fireEvent.press(screen.getByLabelText("Registo rápido"));
-    expect(screen.getByText("Novo lançamento")).toBeTruthy();
+    expect(screen.getByLabelText("Nova despesa")).toBeTruthy();
+    // Com o leque aberto o resto da barra fica fora da vista do leitor, mas o toque chega.
+    const mais = screen.getByLabelText("Mais", { includeHiddenElements: true });
+    await fireEvent.press(mais);
+    expect(screen.queryByLabelText("Nova despesa")).toBeNull();
+    expect(screen.getByLabelText("Análise")).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Registo rápido", { includeHiddenElements: true }));
+    expect(screen.queryByLabelText("Análise")).toBeNull();
+    expect(screen.getByLabelText("Nova despesa")).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Receitas", { includeHiddenElements: true }));
+    expect(screen.queryByLabelText("Nova despesa")).toBeNull();
+  });
+
+  it("o botão + abre o leque com Despesa, Receita e (módulo Veículo ligado) Veículo", async () => {
+    const { navigateToTab } = await montar("index");
+    expect(screen.queryByLabelText("Nova despesa")).toBeNull();
+    await fireEvent.press(screen.getByLabelText("Registo rápido"));
+    // Sem folha: nenhum título de folha nem o antigo «Novo lançamento».
+    expect(screen.queryByText("Novo lançamento")).toBeNull();
+    expect(screen.queryByRole("header")).toBeNull();
     expect(screen.getByLabelText("Nova despesa")).toBeTruthy();
     expect(screen.getByLabelText("Nova receita")).toBeTruthy();
     expect(screen.getByLabelText("Veículo")).toBeTruthy();
     expect(navigateToTab).not.toHaveBeenCalled();
   });
 
-  it("com o módulo Veículo desligado o menu só tem Despesa e Receita", async () => {
+  it("o «+» roda para «×» e anuncia expandido com o leque aberto; tocar nele fecha", async () => {
+    await montar("index");
+    const mais = screen.getByLabelText("Registo rápido");
+    expect(mais).toHaveProp("accessibilityState", { expanded: false });
+    expect(StyleSheet.flatten(screen.getByTestId("icone-mais").props.style).transform).toEqual([
+      { rotate: "0deg" },
+    ]);
+    await fireEvent.press(mais);
+    const aberto = screen.getByLabelText("Registo rápido", { includeHiddenElements: true });
+    expect(aberto).toHaveProp("accessibilityState", { expanded: true });
+    // Com o leque aberto o resto da barra está fora da vista do leitor, mas continua desenhado.
+    const icone = screen.getByTestId("icone-mais", { includeHiddenElements: true });
+    expect(StyleSheet.flatten(icone.props.style).transform).toEqual([{ rotate: "45deg" }]);
+    await fireEvent.press(aberto);
+    expect(screen.queryByLabelText("Nova despesa")).toBeNull();
+    expect(screen.getByLabelText("Registo rápido")).toHaveProp("accessibilityState", {
+      expanded: false,
+    });
+  });
+
+  it("o leque aberto é modal para o leitor de ecrã e o gesto de escapar fecha-o", async () => {
+    await montar("index");
+    await fireEvent.press(screen.getByLabelText("Registo rápido"));
+    const leque = screen.getByTestId("leque-arco");
+    expect(leque).toHaveProp("accessibilityViewIsModal", true);
+    await act(async () => leque.props.onAccessibilityEscape());
+    expect(screen.queryByLabelText("Nova despesa")).toBeNull();
+  });
+
+  it("com o módulo Veículo desligado o leque só tem Despesa e Receita", async () => {
     useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showVeiculo: false } });
     await montar("index");
     await fireEvent.press(screen.getByLabelText("Registo rápido"));
@@ -203,23 +272,18 @@ describe("BarraAbas", () => {
     expect(screen.queryByLabelText("Veículo")).toBeNull();
   });
 
-  it("escolher Veículo abre a folha do abastecimento só depois de o menu sair", async () => {
+  it("escolher Veículo abre logo a folha do abastecimento, sem esperar", async () => {
     await montar("index");
     await fireEvent.press(screen.getByLabelText("Registo rápido"));
     await fireEvent.press(screen.getByLabelText("Veículo"));
-    expect(screen.queryByLabelText("Quanto?")).toBeNull();
-    await act(async () => fechadas["Novo lançamento"]?.());
     expect(screen.getByLabelText("kWh")).toBeTruthy();
     expect(screen.getByLabelText("Local, Escolher")).toBeTruthy();
   });
 
-  it("escolher Receita abre a folha da receita só depois de o menu sair", async () => {
+  it("escolher Receita abre logo a folha da receita, e o leque recolhe", async () => {
     await montar("index");
     await fireEvent.press(screen.getByLabelText("Registo rápido"));
     await fireEvent.press(screen.getByLabelText("Nova receita"));
-    // O menu ainda está a sair: a folha do registo espera.
-    expect(screen.queryByLabelText("Quanto?")).toBeNull();
-    await act(async () => fechadas["Novo lançamento"]?.());
     expect(screen.getByText("Nova receita")).toBeTruthy();
     expect(screen.getByLabelText("Quanto?")).toBeTruthy();
     expect(screen.getByLabelText("Fonte, Escolher")).toBeTruthy();
@@ -229,44 +293,42 @@ describe("BarraAbas", () => {
     await montar("index");
     await fireEvent.press(screen.getByLabelText("Registo rápido"));
     await fireEvent.press(screen.getByLabelText("Nova despesa"));
-    await act(async () => fechadas["Novo lançamento"]?.());
     expect(screen.getByText("Nova despesa")).toBeTruthy();
     expect(screen.getByLabelText("Categoria, Escolher")).toBeTruthy();
   });
 
-  it("a seta de voltar só existe na folha aberta pelo menu e reabre o menu depois de a folha sair", async () => {
+  it("a seta de voltar só existe na folha aberta pelo leque e traz o leque de volta na hora", async () => {
     await montar("index");
     await fireEvent.press(screen.getByLabelText("Registo rápido"));
     await fireEvent.press(screen.getByLabelText("Nova despesa"));
-    await act(async () => fechadas["Novo lançamento"]?.());
     await fireEvent.press(screen.getByLabelText("Voltar ao menu"));
-    // A folha ainda está a sair: o menu espera.
-    expect(screen.queryByText("Novo lançamento")).toBeNull();
-    await act(async () => fechadas["Nova despesa"]?.());
-    expect(screen.getByText("Novo lançamento")).toBeTruthy();
+    // O leque não é uma folha: não espera que a do registo saia.
+    expect(screen.queryByLabelText("Quanto?")).toBeNull();
+    expect(screen.getByLabelText("Nova receita")).toBeTruthy();
+    expect(screen.getByLabelText("Registo rápido", { includeHiddenElements: true })).toHaveProp(
+      "accessibilityState",
+      { expanded: true },
+    );
   });
 
-  it("descartar com alterações reabre o menu do + depois de a folha sair", async () => {
+  it("descartar com alterações reabre o leque do + (só ao descartar)", async () => {
     const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => {});
     await montar("index");
     await fireEvent.press(screen.getByLabelText("Registo rápido"));
     await fireEvent.press(screen.getByLabelText("Nova despesa"));
-    await act(async () => fechadas["Novo lançamento"]?.());
     await fireEvent.changeText(screen.getByLabelText("Descrição"), "Café");
     await fireEvent.press(screen.getByLabelText("Voltar ao menu"));
-    // Com alterações pergunta; o menu só reabre ao descartar e depois de a folha sair.
-    expect(screen.queryByText("Novo lançamento")).toBeNull();
+    // Com alterações pergunta; o leque só reaparece ao descartar.
+    expect(screen.queryByLabelText("Nova receita")).toBeNull();
     const botoes = alerta.mock.calls[0][2] as { text: string; onPress?: () => void }[];
     await act(async () => botoes.find((b) => b.text === "Descartar")?.onPress?.());
-    await act(async () => fechadas["Nova despesa"]?.());
-    expect(screen.getByText("Novo lançamento")).toBeTruthy();
+    expect(screen.getByLabelText("Nova receita")).toBeTruthy();
   });
 
   it("o link do registo logo a seguir a uma abertura pelo menu abre sem a seta", async () => {
     await montar("index");
     await fireEvent.press(screen.getByLabelText("Registo rápido"));
     await fireEvent.press(screen.getByLabelText("Nova despesa"));
-    await act(async () => fechadas["Novo lançamento"]?.());
     expect(screen.getByLabelText("Voltar ao menu")).toBeTruthy();
     await act(async () => fechar["Nova despesa"]?.());
     await act(
@@ -288,10 +350,11 @@ describe("BarraAbas", () => {
     await act(async () => useUiStore.getState().fecharRegistro());
   });
 
-  it("fechar o menu sem escolher não abre nenhuma folha de registo", async () => {
+  it("fechar o leque sem escolher (toque no véu) não abre nenhuma folha de registo", async () => {
     await montar("index");
     await fireEvent.press(screen.getByLabelText("Registo rápido"));
-    await act(async () => fechadas["Novo lançamento"]?.());
+    await fireEvent.press(screen.getByLabelText("Fechar menu"));
+    expect(screen.queryByLabelText("Nova despesa")).toBeNull();
     expect(screen.queryByLabelText("Quanto?")).toBeNull();
   });
 
@@ -452,7 +515,6 @@ describe("BarraAbas", () => {
       await act(async () => fechar["Nova despesa"]?.());
       await fireEvent.press(screen.getByLabelText("Registo rápido"));
       await fireEvent.press(screen.getByLabelText("Nova despesa"));
-      await act(async () => fechadas["Novo lançamento"]?.());
       expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("0,00");
       expect(screen.getByLabelText("Descrição")).toHaveDisplayValue("");
     });
