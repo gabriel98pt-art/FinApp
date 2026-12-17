@@ -44,14 +44,12 @@ jest.mock("@partilhado/services/outbox", () => ({
   gravarValor: jest.fn(),
 }));
 
-// A folha nativa é do sistema; aqui mostra-se o conteúdo quando está aberta e guarda-se o tamanho.
-const tamanhos: Record<string, string | undefined> = {};
+// A folha nativa é do sistema; aqui mostra-se o conteúdo quando está aberta.
 jest.mock("../componentes/BottomSheet", () => {
   const { View, Text } = jest.requireActual("react-native");
   return {
     __esModule: true,
-    default: (props: { aberta: boolean; titulo: string; tamanho?: string; children: unknown }) => {
-      tamanhos[props.titulo] = props.tamanho;
+    default: (props: { aberta: boolean; titulo: string; children: unknown }) => {
       return props.aberta ? (
         <View>
           <Text accessibilityRole="header">{props.titulo}</Text>
@@ -61,6 +59,14 @@ jest.mock("../componentes/BottomSheet", () => {
     },
   };
 });
+
+// O ecrã sobreposto do detalhe da conta: no jest mostra o conteúdo quando aberto (o `EntradaEscalonada`
+// verdadeiro fica, só o ecrã é trocado).
+jest.mock("../componentes/EcraSobreposto", () => ({
+  ...jest.requireActual("../componentes/EcraSobreposto"),
+  __esModule: true,
+  default: jest.requireActual("./folhaDeTeste").default,
+}));
 
 const eur = (c: number) => formatMoney(c, "EUR");
 const escapar = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -136,8 +142,9 @@ describe("EcraCartoes: os números desenhados são os da conta fixa de casosCart
           expect(screen.getByRole("header", { name: e.nome })).toBeTruthy();
           const linhaDe = (rotulo: string) =>
             screen.getByLabelText(new RegExp(`^${escapar(rotulo)}: `));
+          // O cartão grande de cima diz o tipo.
           expect(
-            within(linhaDe("Tipo")).getByText(e.tipo === "credit" ? "Crédito" : "Conta"),
+            screen.getByRole("header", { name: e.tipo === "credit" ? "Crédito" : "Conta" }),
           ).toBeTruthy();
           expect(
             within(linhaDe(`Despesas em ${caso.rotulo}`)).getByText(String(e.despesas)),
@@ -149,12 +156,10 @@ describe("EcraCartoes: os números desenhados são os da conta fixa de casosCart
           if (e.fatura === null) {
             expect(within(linhaDe("Saldo atual")).getByText(eur(e.valor))).toBeTruthy();
             expect(screen.queryByLabelText(/^Fatura de /)).toBeNull();
-            expect(tamanhos[e.nome]).toBe("conteudo");
             return;
           }
 
           const f = e.fatura;
-          expect(tamanhos[e.nome]).toBe("grande");
           expect(within(linhaDe(`Fatura de ${caso.rotulo}`)).getByText(eur(f.devido))).toBeTruthy();
           const seguinte = `Fatura de ${caso.rotuloSeguinte}${caso.emFormacao ? " (em formação)" : ""}`;
           expect(within(linhaDe(seguinte)).getByText(eur(f.seguinte))).toBeTruthy();

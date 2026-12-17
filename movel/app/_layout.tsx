@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { LucideProvider } from "lucide-react-native";
 import ArranqueAnimado from "../componentes/ArranqueAnimado";
+import { AnfitriaoSobrepostos } from "../componentes/EcraSobreposto";
 import Toast from "../componentes/Toast";
 import { entrarNoDemo } from "../dev/demo/demo";
 import { demoLigado } from "../sessao/modoDemo";
@@ -43,6 +44,8 @@ export default function Layout() {
             statusBarStyle: barra,
           }}
         />
+        {/* Os ecrãs sobrepostos (detalhe de conta, serviços...) ficam por cima das abas e da barra. */}
+        <AnfitriaoSobrepostos />
         <ArranqueAnimado aoSair={() => setArranque(false)} />
         <Toast />
       </LucideProvider>

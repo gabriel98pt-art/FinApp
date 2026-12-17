@@ -109,6 +109,14 @@ jest.mock("../componentes/BottomSheet", () => {
   };
 });
 
+// O ecrã sobreposto do detalhe da conta: no jest mostra o conteúdo quando aberto (o `EntradaEscalonada`
+// verdadeiro fica, só o ecrã é trocado).
+jest.mock("../componentes/EcraSobreposto", () => ({
+  ...jest.requireActual("../componentes/EcraSobreposto"),
+  __esModule: true,
+  default: jest.requireActual("./folhaDeTeste").default,
+}));
+
 const lista = <T,>(itens: T[]) => ({ itens, carregado: true, erro: false });
 const MSG_SEM_SINCRONIZAR = "Alguns valores não sincronizaram. Tente de novo daqui a pouco.";
 

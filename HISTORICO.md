@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 17/12/2026 (Cartões: detalhe de conta sem folha, Liquidadas em seletor)
+
+- Ao tocar numa conta ou num cartão em Cartões, o detalhe abre agora num ecrã cheio por cima de tudo (também da barra de baixo), com seta de voltar, em vez de uma folha que sobe de baixo. Em cima há um cartão grande cor de terracota com o nome do tipo e o valor em destaque (a fatura do mês num cartão de crédito, o saldo numa conta); por baixo vêm as outras linhas e as ações, que entram uma a seguir à outra.
+- Pagar, Ajustar valor e Ajustar saldo continuam a ser passos no mesmo ecrã. Reabrir e Apagar perguntam por cima, sem fechar o ecrã antes. Se a conta for apagada, o ecrã fecha sozinho.
+- Em Parcelas, as liquidadas deixaram de ter botão e folha: há um seletor Ativas | Liquidadas no topo da lista. Tocar numa liquidada abre o detalhe logo.
+- Os Serviços de prestações (Klarna e semelhantes) saíram do fim de Parcelas e estão em Definições, na secção Registo, a seguir a Contas e cartões, num ecrã cheio como o das contas.
+- Nada mudou nas contas de faturas, pagamentos e parcelas. Visto no simulador (claro e escuro, com poucos e muitos dados); ainda não instalado no iPhone.
+
 ## 17/12/2026 (Apple Pay: a app lê as compras que o Atalhos deixar)
 
 - A app nativa passa a ler os pagamentos do Apple Pay que o Atalhos deixar numa pasta própria e grava-os como despesas, sem duplicar se forem lidos duas vezes.

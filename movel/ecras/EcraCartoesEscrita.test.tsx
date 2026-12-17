@@ -97,10 +97,7 @@ jest.mock("../componentes/ConfirmarAcao", () => ({
     mockConfirmar(mensagem, acao),
 }));
 
-// A folha nativa é do sistema; aqui mostra-se o conteúdo quando está aberta e guarda-se o aviso de
-// «já saiu» (as ações correm só depois dele) e o tamanho.
-const fechadas: Record<string, (() => void) | undefined> = {};
-const tamanhos: Record<string, string | undefined> = {};
+// A folha nativa é do sistema; aqui mostra-se o conteúdo quando está aberta.
 jest.mock("../componentes/BottomSheet", () => {
   const { View, Text, Pressable } = jest.requireActual("react-native");
   return {
@@ -114,8 +111,6 @@ jest.mock("../componentes/BottomSheet", () => {
       aoVoltar?: () => void;
       rotuloVoltar?: string;
     }) => {
-      fechadas[props.titulo] = props.aoFicarFechada;
-      tamanhos[props.titulo] = props.tamanho;
       return props.aberta ? (
         <View>
           <Text accessibilityRole="header">{props.titulo}</Text>
@@ -132,6 +127,14 @@ jest.mock("../componentes/BottomSheet", () => {
     },
   };
 });
+
+// O ecrã sobreposto do detalhe da conta: no jest mostra o conteúdo quando aberto (o `EntradaEscalonada`
+// verdadeiro fica, só o ecrã é trocado).
+jest.mock("../componentes/EcraSobreposto", () => ({
+  ...jest.requireActual("../componentes/EcraSobreposto"),
+  __esModule: true,
+  default: jest.requireActual("./folhaDeTeste").default,
+}));
 
 /** Os caminhos de tudo o que é `undefined` dentro de um valor (objetos e listas, em profundidade). */
 function chavesIndefinidas(valor: unknown, caminho = "$"): string[] {
@@ -188,20 +191,14 @@ async function abrirConta(c: CasoFatura) {
   await fireEvent.press(screen.getByLabelText(new RegExp(`^${nomeDe(c)}, `)));
 }
 
-/** A folha da conta sai e só então a ação corre (abrir a folha seguinte, ou o alerta). */
-async function sairDaConta(c: Pick<CasoFatura, "conta" | "ajuste">) {
-  await act(async () => fechadas[nomeDe(c)]?.());
-}
-
 /** Toca num botão da folha da conta que abre um formulário: ele aparece na mesma folha, sem a fechar. */
 async function abrirPasso(nome: string | RegExp) {
   await fireEvent.press(screen.getByRole("button", { name: nome }));
 }
 
-/** Toca num botão da folha da conta que abre um alerta e espera que a folha saia. */
-async function tocar(c: Pick<CasoFatura, "conta" | "ajuste">, nome: string | RegExp) {
+/** Toca num botão do ecrã da conta que abre um alerta: o ecrã fica onde está, o alerta aparece por cima. */
+async function tocar(nome: string | RegExp) {
   await fireEvent.press(screen.getByRole("button", { name: nome }));
-  await sairDaConta(c);
 }
 
 /** O campo de dinheiro recebe um dígito de cada vez (o teclado do telemóvel). */
@@ -242,11 +239,10 @@ async function fazer(c: CasoFatura) {
       ).map((p) => p.id);
       const botoes = screen.getAllByLabelText("Apagar pagamento");
       await fireEvent.press(botoes[ids.indexOf(op.id)]);
-      await sairDaConta(c);
       return;
     }
     case "reabrir":
-      await tocar(c, "Reabrir");
+      await tocar("Reabrir");
       return;
     case "valorManual":
       await abrirPasso("Ajustar valor");
@@ -311,14 +307,13 @@ describe("apagar a conta ou o cartão pela folha da conta", () => {
     ["cartão de crédito", "pagar o total, com uma parcela", "Apagar cartão"],
     ["conta", "saldo: ajustar para 5000,00", "Apagar conta"],
   ])(
-    "%s: o mesmo Apagar das Definições, depois de a folha sair",
+    "%s: o mesmo Apagar das Definições, por cima do ecrã da conta",
     async (_tipo, nomeCaso, botao) => {
       const c = caso(nomeCaso);
       await abrirContaMigrada(c);
       await fireEvent.press(screen.getByRole("button", { name: botao }));
-      // Só pergunta quando a folha da conta acabou de sair.
-      expect(mockConfirmar).not.toHaveBeenCalled();
-      await sairDaConta(c);
+      // Pergunta por cima, sem fechar o ecrã da conta.
+      expect(screen.getByRole("header", { name: nomeDe(c) })).toBeTruthy();
       await waitFor(() => expect(mockConfirmar).toHaveBeenCalledTimes(1));
       expect(mockConfirmar.mock.calls[0][0]).toContain(`Apagar ${nomeDe(c)}?`);
       expect(mockConfirmar.mock.calls[0][0]).toContain("Os lançamentos que já a usam não mudam.");
@@ -334,7 +329,6 @@ describe("apagar a conta ou o cartão pela folha da conta", () => {
     const c = caso("pagar o total, com uma parcela");
     await abrirContaMigrada(c);
     await fireEvent.press(screen.getByRole("button", { name: "Apagar cartão" }));
-    await sairDaConta(c);
     await waitFor(() => expect(mockConfirmar).toHaveBeenCalled());
     expect(mockPacotes).toEqual([]);
   });
@@ -666,7 +660,6 @@ describe("as folhas de escrita: o que mostram e protegem", () => {
     expect(screen.getByText("A pagar € 525,00 · Pago € 0,00 · Restante € 525,00")).toBeTruthy();
     // Um só botão primário por folha.
     expect(screen.getByRole("button", { name: "Registar pagamento" })).toBeTruthy();
-    expect(tamanhos[tituloPagar(c)]).toBe("grande");
   });
 
   it("sem conta de débito não se paga: avisa e o botão fica desligado", async () => {

@@ -21,6 +21,7 @@ Uma página curta por componente de `movel/componentes/`: para que serve, props,
 | [CartaoDoPagamento.md](CartaoDoPagamento.md)   | Folha do cartão de um pagamento de parcela           |
 | [CategoriaBolha.md](CategoriaBolha.md)         | Círculo com o ícone da categoria                     |
 | [ChipVariacao.md](ChipVariacao.md)             | Chip ▲/▼ de variação                                 |
+| [EcraSobreposto.md](EcraSobreposto.md)         | Ecrã cheio por cima das abas, sem folha nativa       |
 | [Esqueleto.md](Esqueleto.md)                   | Formas de carregamento (bloco, região, lista)        |
 | [EsqueletoArranque.md](EsqueletoArranque.md)   | Esqueleto do arranque da conta                       |
 | [EstadoVazio.md](EstadoVazio.md)               | Ecrã ou secção sem nada                              |
