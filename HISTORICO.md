@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 17/12/2026 (Apple Pay: a app lê as compras que o Atalhos deixar)
+
+- A app nativa passa a ler os pagamentos do Apple Pay que o Atalhos deixar numa pasta própria e grava-os como despesas, sem duplicar se forem lidos duas vezes.
+- O que não se percebe (sem comerciante, valor a zero, cartão desconhecido) fica numa lista «a rever» guardada no telemóvel; o ecrã dessa lista vem depois.
+- Na importação do extrato, uma compra do Apple Pay passa a ser reconhecida como repetida quando o valor e o dia batem com a linha do banco.
+- Ainda falta a ação do iPhone que escreve na pasta: por agora nada chega sozinho.
+
 ## 17/12/2026 (Cartões que giram e calendário alinhado)
 
 - Os cartões de receitas, despesas e veículo giram ao toque: o cartão inteiro vira e mostra os números de detalhe no verso (o botão «Detalhe» e a descida saíram). Quem usa movimento reduzido vê um desvanecimento em vez do giro.
