@@ -1,10 +1,9 @@
-// Painel flutuante com véu desfocado, para seletores e menus curtos (sem abrir folha por cima de
-// folha). Recua imediatamente a qualquer toque fora do cartão, usa mola suave (ou desvanecimento
-// rápido com movimento reduzido) e funciona tanto nos ecrãs principais como por cima das folhas de
-// registo graças ao Modal transparente.
+// Painel flutuante com véu escurecido instantâneo, para seletores e menus curtos (sem abrir folha
+// por cima de folha). Recua imediatamente a qualquer toque fora do cartão, usa mola suave (ou
+// desvanecimento rápido com movimento reduzido) e funciona tanto nos ecrãs principais como por cima
+// das folhas de registo graças ao Modal transparente.
 import { useEffect, useState, type ReactNode } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
-import { BlurView } from "expo-blur";
 import { X } from "lucide-react-native";
 import Animated, {
   useAnimatedStyle,
@@ -13,26 +12,10 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { adaptarAoIdioma } from "../idioma/idioma";
-import {
-  alvo,
-  duracao,
-  espaco,
-  icones,
-  letra,
-  mola,
-  peso,
-  raio,
-  useModoTema,
-  useTema,
-} from "../tema";
+import { alvo, duracao, espaco, icones, letra, mola, peso, raio, useTema } from "../tema";
 import { useReduzirMovimento } from "./base";
-import { useVidroAtivo } from "./FundoVidro";
 import Texto from "./Texto";
 
-const VeuDesfocado = Animated.createAnimatedComponent(BlurView);
-
-/** Desfoque suave por trás do painel (um pouco menos forte que o leque para manter o contexto). */
-const INTENSIDADE_VEU = 28;
 /** Tempo de saída antes de desmontar o Modal transparente. */
 export const TEMPO_SAIDA_PAINEL_MS = duracao.rapido;
 
@@ -51,29 +34,30 @@ export default function PainelFlutuante({
   children: ReactNode;
 }) {
   const tema = useTema();
-  const modo = useModoTema();
   const reduzir = useReduzirMovimento();
-  const vidro = useVidroAtivo();
   const { width, height } = useWindowDimensions();
 
   const [montada, setMontada] = useState(aberta);
   if (aberta && !montada) setMontada(true);
 
   const p = useSharedValue(aberta ? 1 : 0);
+  const veu = useSharedValue(aberta ? 1 : 0);
 
   useEffect(() => {
     if (!montada) return undefined;
     if (aberta) {
+      veu.set(withTiming(1, { duration: duracao.rapido }));
       p.set(reduzir ? withTiming(1, { duration: duracao.rapido }) : withSpring(1, mola.padrao));
       return undefined;
     }
+    veu.set(withTiming(0, { duration: TEMPO_SAIDA_PAINEL_MS }));
     p.set(withTiming(0, { duration: TEMPO_SAIDA_PAINEL_MS }));
     const t = setTimeout(() => setMontada(false), TEMPO_SAIDA_PAINEL_MS);
     return () => clearTimeout(t);
-  }, [aberta, montada, reduzir, p]);
+  }, [aberta, montada, reduzir, p, veu]);
 
   const estiloVeu = useAnimatedStyle(() => ({
-    opacity: p.get(),
+    opacity: veu.get(),
   }));
 
   const estiloCartao = useAnimatedStyle(() => ({
@@ -108,15 +92,7 @@ export default function PainelFlutuante({
           padding: espaco.margem,
         }}
       >
-        {/* Véu por baixo do cartão: qualquer toque fora recolhe o painel. */}
-        {vidro ? (
-          <VeuDesfocado
-            intensity={INTENSIDADE_VEU}
-            tint={modo === "dark" ? "dark" : "light"}
-            pointerEvents="none"
-            style={[StyleSheet.absoluteFill, estiloVeu]}
-          />
-        ) : null}
+        {/* Véu liso escurecido por baixo do cartão: resposta imediata, qualquer toque fora fecha. */}
         <Animated.View
           pointerEvents="none"
           style={[StyleSheet.absoluteFill, { backgroundColor: tema.veu }, estiloVeu]}

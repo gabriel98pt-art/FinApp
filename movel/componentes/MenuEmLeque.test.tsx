@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { AccessibilityInfo, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { Car, TrendingDown, TrendingUp } from "lucide-react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { corDaCategoriaVisual, razaoContraste } from "@partilhado/utils/interface/categoriaVisual";
@@ -278,36 +278,21 @@ describe("MenuEmLeque", () => {
     expect(fundoDaBolha("vermelho")).toBe("vermelho");
   });
 
-  it("o véu desfoca o que está atrás, com a cor do véu por cima", async () => {
+  it("escurece o fundo com um véu liso instantâneo (sem desfoque lento)", async () => {
     await render(<MenuEmLeque {...propsBase} aberto forma="arco" itens={itens()} />);
-    const desfoque = screen.getByTestId("veu-desfocado");
-    expect(desfoque).toHaveProp("tint", "light");
-    expect(desfoque).toHaveProp("intensity", 40);
-    expect(desfoque).toHaveProp("pointerEvents", "none");
-    expect(StyleSheet.flatten(screen.getByTestId("veu-cor").props.style).backgroundColor).toBe(
-      claro.veu,
-    );
-  });
-
-  it("o desfoque do véu segue o modo do tema escolhido", async () => {
-    useTemaEscolhidoStore.setState({ tema: "terracota-escura" });
-    await render(<MenuEmLeque {...propsBase} aberto forma="coluna" itens={itens()} />);
-    expect(screen.getByTestId("veu-desfocado")).toHaveProp("tint", "dark");
-    expect(StyleSheet.flatten(screen.getByTestId("veu-cor").props.style).backgroundColor).toBe(
-      escuro.veu,
-    );
-  });
-
-  it("com «Reduzir transparência» não há desfoque: só o véu liso", async () => {
-    jest.spyOn(AccessibilityInfo, "isReduceTransparencyEnabled").mockResolvedValue(true);
-    await render(<MenuEmLeque {...propsBase} aberto forma="arco" itens={itens()} />);
-    await act(async () => {});
     expect(screen.queryByTestId("veu-desfocado")).toBeNull();
     expect(StyleSheet.flatten(screen.getByTestId("veu-cor").props.style).backgroundColor).toBe(
       claro.veu,
     );
-    // O toque fora dos botões continua a fechar.
     expect(screen.getByRole("button", { name: "Fechar menu" })).toBeTruthy();
+  });
+
+  it("o véu segue a cor do tema escolhido (claro e escuro)", async () => {
+    useTemaEscolhidoStore.setState({ tema: "terracota-escura" });
+    await render(<MenuEmLeque {...propsBase} aberto forma="coluna" itens={itens()} />);
+    expect(StyleSheet.flatten(screen.getByTestId("veu-cor").props.style).backgroundColor).toBe(
+      escuro.veu,
+    );
   });
 
   it("abre em mola, um botão de cada vez: no arco da esquerda para a direita, na coluna de baixo para cima", async () => {

@@ -1,12 +1,11 @@
 // O leque de botões do «+» e do «Mais» da barra de abas: sem folha, por cima de tudo. Um véu
-// desfocado fecha-o ao toque em qualquer sítio fora dos botões. `arco` (o «+»: bolhas redondas da cor
+// escurecido instantâneo fecha-o ao toque em qualquer sítio fora dos botões. `arco` (o «+»: bolhas redondas da cor
 // da categoria que abrem em leque sobre o botão do meio, cada uma com o nome numa cápsula de vidro) e
 // `coluna` (o «Mais»: cápsulas de vidro em pilha a partir do canto direito, com a bolha do ícone junto
 // ao «Mais»). Quem o monta decide o que cada botão faz, inclusive fechá-lo (`aoFechar`), e deixa a
 // barra por cima dele.
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { BlurView } from "expo-blur";
 import { Check } from "lucide-react-native";
 import Animated, {
   useAnimatedStyle,
@@ -29,11 +28,9 @@ import {
   opacidadeSombraCor,
   peso,
   raio,
-  useModoTema,
   useTema,
 } from "../tema";
 import { comOpacidade, useReduzirMovimento } from "./base";
-import { useVidroAtivo } from "./FundoVidro";
 import Texto from "./Texto";
 import Toque from "./Toque";
 import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
@@ -73,12 +70,8 @@ const OPACIDADE_FIO = 0.25;
 /** Fundo da bolha do ícone na coluna: o mesmo tom (14 % do destaque) do botão secundário, sobre o
  *  qual `destaqueTexto` já está medido a 4,5:1 nos 12 temas (`temasContraste.test.ts`). */
 const OPACIDADE_BOLHA_COLUNA = 0.14;
-/** Desfoque do que está por baixo do véu (a barra de abas usa 60). */
-const INTENSIDADE_VEU = 40;
 /** Contraste mínimo (WCAG, elementos gráficos) do ícone branco sobre a bolha do arco. */
 const CONTRASTE_ICONE_BOLHA = 3;
-
-const VeuDesfocado = Animated.createAnimatedComponent(BlurView);
 
 /** Posição de cada botão do arco, a contar do centro (`x`) e da linha de base (`y`, para cima): o
  *  do meio é o mais alto e as pontas assentam na base, numa parábola. Com 2 botões ficam lado a
@@ -324,9 +317,6 @@ export default function MenuEmLeque({
   margemLateral: number;
 }) {
   const tema = useTema();
-  const modo = useModoTema();
-  // Só o iOS, e só sem «Reduzir transparência», desfoca o que está por baixo; no resto fica o véu liso.
-  const desfocar = useVidroAtivo();
   const reduzir = useReduzirMovimento();
   const veu = useSharedValue(0);
   const [montado, setMontado] = useState(aberto);
@@ -337,8 +327,8 @@ export default function MenuEmLeque({
     : duracao.mola + (itens.length - 1) * duracao.escalonarMenu;
 
   useEffect(() => {
-    veu.set(withTiming(aberto ? 1 : 0, { duration: reduzir ? duracao.rapido : duracao.saida }));
-  }, [aberto, reduzir, veu]);
+    veu.set(withTiming(aberto ? 1 : 0, { duration: duracao.rapido }));
+  }, [aberto, veu]);
 
   useEffect(() => {
     if (aberto || !montado) return;
@@ -363,17 +353,7 @@ export default function MenuEmLeque({
       importantForAccessibility={aberto ? "auto" : "no-hide-descendants"}
       style={StyleSheet.absoluteFill}
     >
-      {/* A opacidade vai no próprio desfoque, não num pai: um pai com opacidade menor que 1 apaga o
-          desfoque do iOS durante o fade. */}
-      {desfocar ? (
-        <VeuDesfocado
-          testID="veu-desfocado"
-          pointerEvents="none"
-          intensity={INTENSIDADE_VEU}
-          tint={modo}
-          style={[StyleSheet.absoluteFill, estiloVeu]}
-        />
-      ) : null}
+      {/* Véu liso escurecido (sem desfoque de ecrã inteiro, que atrasava no iOS). */}
       <Animated.View
         testID="veu-cor"
         pointerEvents="none"

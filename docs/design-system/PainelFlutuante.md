@@ -1,10 +1,10 @@
 # PainelFlutuante
 
-**Para que serve:** painel flutuante centrado sobre um véu desfocado, para seletores e menus curtos (`Seletor`, `SeletorData`, `SeletorMes`, `SeletorOrdem`, `SeletorOrdemFolha`), no lugar de abrir folha por cima de folha.
+**Para que serve:** painel flutuante centrado sobre um véu escurecido instantâneo, para seletores e menus curtos (`Seletor`, `SeletorData`, `SeletorMes`, `SeletorOrdem`, `SeletorOrdemFolha`), no lugar de abrir folha por cima de folha.
 
 **Props** (`movel/componentes/PainelFlutuante.tsx`): `aberta`, `aoFechar`, `titulo` (obrigatórias); `tituloFixo` (adapta o título ao idioma quando é texto fixo da app).
 
-**Como se desenha:** `Modal` transparente com véu desfocado (`BlurView`, cai para `tema.veu` com Reduzir transparência ligado) e cartão centrado com cantos `raio.cartao`, contorno `tema.contorno`, fundo `tema.superficie` e `tema.sombraCartao`. Entra com mola suave (`mola.padrao`) e recolhe em `duracao.rapido` (com movimento reduzido só desvanece).
+**Como se desenha:** `Modal` transparente com véu escurecido (`tema.veu`, sem desfoque de ecrã inteiro para resposta imediata) e cartão centrado com cantos `raio.cartao`, contorno `tema.contorno`, fundo `tema.superficie` e `tema.sombraCartao`. Entra com mola suave (`mola.padrao`) e recolhe em `duracao.rapido` (com movimento reduzido só desvanece).
 
 **Fecha:** ao tocar em qualquer sítio fora do cartão, no botão `×` de `alvo` no cabeçalho, no botão voltar do Android ou com o escape do leitor de ecrã.
 
