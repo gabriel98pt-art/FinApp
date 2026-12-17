@@ -3,7 +3,7 @@ import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { claro, letra } from "../tema";
 import { VALOR_DISCRETO } from "./KpiCard";
-import { Kpis, linhasDoVerso, NotaDoQuadro, ValorGrande } from "./QuadroResumo";
+import { Kpis, NotaDoQuadro, ValorGrande } from "./QuadroResumo";
 import { useTemaEscolhidoStore } from "../temaEscolhido";
 
 beforeEach(() => {
@@ -51,19 +51,6 @@ describe("ValorGrande", () => {
     expect(screen.queryByText("1.220")).toBeNull();
     expect(screen.getByText(VALOR_DISCRETO)).toBeTruthy();
     expect(screen.getByLabelText("Valor oculto")).toBeTruthy();
-  });
-});
-
-describe("linhasDoVerso", () => {
-  it("um só KPI ocupa a linha toda; dois ficam lado a lado; o sobrante fica sozinho", () => {
-    expect(linhasDoVerso([1])).toEqual([[1]]);
-    expect(linhasDoVerso([1, 2])).toEqual([[1, 2]]);
-    expect(linhasDoVerso([1, 2, 3])).toEqual([[1, 2], [3]]);
-    expect(linhasDoVerso([1, 2, 3, 4])).toEqual([
-      [1, 2],
-      [3, 4],
-    ]);
-    expect(linhasDoVerso([])).toEqual([]);
   });
 });
 

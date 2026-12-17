@@ -348,16 +348,8 @@ export function Kpis({
 
 const PERSPECTIVA = 1000;
 
-/** Reparte os KPIs do verso em linhas de 2 (sem buracos); um sobrante, ou um KPI único, ocupa a
- *  linha toda em vez de deixar uma coluna vazia. */
-export function linhasDoVerso<T>(itens: T[]): T[][] {
-  const linhas: T[][] = [];
-  for (let i = 0; i < itens.length; i += 2) linhas.push(itens.slice(i, i + 2));
-  return linhas;
-}
-
 /** O cartão de resumo que gira no eixo horizontal: a frente é o resumo, o verso os números de
- *  detalhe. O cartão inteiro é um só toque. A altura é sempre a da face à vista: cada face tem a
+ *  detalhe, um por linha. O cartão inteiro é um só toque. A altura é sempre a da face à vista: cada face tem a
  *  sua altura natural (sem `bottom`, medida limpa) e o contentor anima entre as duas com a mesma
  *  mola do giro. A face escondida fica calada para o leitor de ecrã. Com movimento reduzido, em
  *  vez de girar as faces trocam por desvanecimento (150 ms). */
@@ -440,17 +432,9 @@ function QuadroQueGira({
           {...(virado ? {} : escondida)}
         >
           <QuadroResumo rotulo={rotulo}>
-            <View style={{ marginTop: espaco.margem }}>
-              {linhasDoVerso(verso).map((linha, i) => (
-                <View key={i} style={{ flexDirection: "row", columnGap: espaco.margem }}>
-                  {linha.map((k, j) => (
-                    <View key={j} style={{ flex: 1 }}>
-                      {k}
-                    </View>
-                  ))}
-                </View>
-              ))}
-            </View>
+            {/* Uma coluna, largura toda: nenhuma palavra parte. A margem negativa tira o
+                espaço do fim da última linha para o cartão acabar logo a seguir. */}
+            <View style={{ marginTop: espaco.pequeno, marginBottom: -espaco.medio }}>{verso}</View>
           </QuadroResumo>
         </Animated.View>
       </Animated.View>
