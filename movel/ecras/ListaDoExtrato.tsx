@@ -128,6 +128,7 @@ export default function ListaDoExtrato({
                   <Botao
                     variante="neutro"
                     tamanho="normal"
+                    style={{ alignSelf: "center" }}
                     aoTocar={() => setPaginas((p) => ({ ...p, [g.id]: p[g.id] + 1 }))}
                     accessibilityLabel={`Ver mais, mais ${Math.min(ITENS_POR_PAGINA, g.linhas.length - mostradas.length)} linhas`}
                   >

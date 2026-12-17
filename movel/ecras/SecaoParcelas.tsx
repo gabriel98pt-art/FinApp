@@ -181,7 +181,12 @@ function ListaDeParcelas({
         />
       ))}
       {visiveis.length < linhas.length && (
-        <Botao variante="neutro" tamanho="pequeno" aoTocar={() => setPaginas(paginas + 1)}>
+        <Botao
+          variante="neutro"
+          tamanho="pequeno"
+          style={{ alignSelf: "center", marginVertical: espaco.medio }}
+          aoTocar={() => setPaginas(paginas + 1)}
+        >
           Ver mais
         </Botao>
       )}

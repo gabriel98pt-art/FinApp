@@ -369,7 +369,12 @@ export default function ListaLancamentos({
           )}
 
           {visiveis.length < itens.length && (
-            <Botao variante="neutro" tamanho="pequeno" aoTocar={() => setPaginas(paginas + 1)}>
+            <Botao
+              variante="neutro"
+              tamanho="pequeno"
+              style={{ alignSelf: "center" }}
+              aoTocar={() => setPaginas(paginas + 1)}
+            >
               Ver mais
             </Botao>
           )}

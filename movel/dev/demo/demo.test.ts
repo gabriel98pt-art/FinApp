@@ -32,7 +32,7 @@ describe("modo demo: dados de exemplo", () => {
     expect(useReceitasStore.getState().itens.length).toBeGreaterThan(0);
     expect(useDespesasStore.getState().itens.length).toBeGreaterThan(0);
     expect(useVeiculoStore.getState().dados.cargas.length).toBeGreaterThan(0);
-    expect(useCfgStore.getState().cfg.instituicoes).toHaveLength(2);
+    expect(useCfgStore.getState().cfg.instituicoes).toHaveLength(4);
     for (const escrita of [update, set, remove, push, gravarPatch, gravarValor])
       expect(escrita).not.toHaveBeenCalled();
   });
@@ -46,7 +46,7 @@ describe("modo demo: dados de exemplo", () => {
   it("tem o que os ecrãs precisam: crédito com fatura, débito direto, tetos, metas e eventos", () => {
     const d = dadosDemo(HOJE);
     expect(Object.values(d.cfg.tipoCartao)).toEqual(expect.arrayContaining(["debit", "credit"]));
-    expect(Object.keys(d.cfg.diaVencimentoFatura)).toHaveLength(1);
+    expect(Object.keys(d.cfg.diaVencimentoFatura)).toHaveLength(2);
     expect(d.parcelas.some((p) => p.autoDebit && p.cartao)).toBe(true);
     expect(d.fixas.length).toBeGreaterThan(0);
     expect(Object.keys(d.cfg.orcamentos).length).toBeGreaterThan(0);
