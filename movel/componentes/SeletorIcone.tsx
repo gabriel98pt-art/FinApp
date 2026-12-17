@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { View } from "react-native";
 import { alvo, raio, useTema, icones, espaco } from "../tema";
 import Botao from "./Botao";
-import BottomSheet from "./BottomSheet";
+import PainelFlutuante from "./PainelFlutuante";
 import { ICONES_CATEGORIA } from "./iconesCategoria";
 import { nomeDoIcone } from "./nomesAcessiveis";
 import Toque from "./Toque";
@@ -26,7 +26,7 @@ export default function SeletorIcone({
 }) {
   const tema = useTema();
   return (
-    <BottomSheet aberta={aberta} aoFechar={aoFechar} titulo={titulo} tamanho="grande">
+    <PainelFlutuante aberta={aberta} aoFechar={aoFechar} titulo={titulo} tamanho="grande">
       <View style={{ gap: espaco.bloco, paddingBottom: espaco.margem }}>
         <Botao variante="fantasma" tamanho="pequeno" aoTocar={() => aoEscolher(null)}>
           Sem ícone
@@ -71,6 +71,6 @@ export default function SeletorIcone({
           })}
         </View>
       </View>
-    </BottomSheet>
+    </PainelFlutuante>
   );
 }

@@ -15,7 +15,7 @@ import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/institui
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { mesAtual, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import Botao from "../componentes/Botao";
-import BottomSheet from "../componentes/BottomSheet";
+import PainelFlutuante from "../componentes/PainelFlutuante";
 import CampoValorDestaque from "../componentes/CampoValorDestaque";
 import LinhaDetalhe from "../componentes/LinhaDetalhe";
 import SeletorMes from "../componentes/SeletorMes";
@@ -98,7 +98,7 @@ export default function FolhaDividirParcela({
   }
 
   return (
-    <BottomSheet
+    <PainelFlutuante
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -174,6 +174,6 @@ export default function FolhaDividirParcela({
           </Botao>
         </Pressable>
       ) : null}
-    </BottomSheet>
+    </PainelFlutuante>
   );
 }

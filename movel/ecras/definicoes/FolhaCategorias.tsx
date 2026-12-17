@@ -14,7 +14,7 @@ import { MoreHorizontal, Palette, Pencil, Shapes, Trash2 } from "lucide-react-na
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { corDaCategoriaVisual } from "@partilhado/utils/interface/categoriaVisual";
 import Botao from "../../componentes/Botao";
-import BottomSheet from "../../componentes/BottomSheet";
+import EcraSobreposto from "../../componentes/EcraSobreposto";
 import CampoTexto from "../../componentes/CampoTexto";
 import CategoriaBolha from "../../componentes/CategoriaBolha";
 import FolhaRenomear from "../../componentes/FolhaRenomear";
@@ -140,7 +140,7 @@ export default function FolhaCategorias({
   const coresEmUso = itens.filter((i) => i !== corDe.nome).map((i) => corDaCategoriaVisual(cfg, i));
 
   return (
-    <BottomSheet aberta={aberta} aoFechar={aoFechar} titulo={titulo} tamanho="grande">
+    <EcraSobreposto aberta={aberta} aoFechar={aoFechar} titulo={titulo} tamanho="grande">
       <View style={{ gap: espaco.medio, paddingBottom: espaco.margem }}>
         {itens.map((nome) => (
           <LinhaItem
@@ -210,6 +210,6 @@ export default function FolhaCategorias({
         }
         aoConfirmar={(uid, de, para, avisar) => renomearItem(uid, lista, de, para, avisar)}
       />
-    </BottomSheet>
+    </EcraSobreposto>
   );
 }

@@ -15,7 +15,7 @@ import type { Id, YearMonth } from "@partilhado/types";
 import { rotuloContaComTipo } from "../registo/rotuloConta";
 import { mesAtual, rotuloMes, somarMeses } from "@partilhado/utils/lancamentos/calculos";
 import Botao from "../componentes/Botao";
-import BottomSheet from "../componentes/BottomSheet";
+import EcraSobreposto from "../componentes/EcraSobreposto";
 import CampoTexto from "../componentes/CampoTexto";
 import CampoValorDestaque from "../componentes/CampoValorDestaque";
 import LinhaInterruptor from "../componentes/LinhaInterruptor";
@@ -116,7 +116,7 @@ export default function FolhaFixaGeral({
   }
 
   return (
-    <BottomSheet
+    <EcraSobreposto
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -218,6 +218,6 @@ export default function FolhaFixaGeral({
           ) : null}
         </Pressable>
       )}
-    </BottomSheet>
+    </EcraSobreposto>
   );
 }

@@ -16,6 +16,32 @@ jest.mock("./BottomSheet", () => {
       ) : null,
   };
 });
+jest.mock("./EcraSobreposto", () => {
+  const { View, Text } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: (props: { aberta: boolean; titulo: string; tamanho?: string; children: unknown }) =>
+      props.aberta ? (
+        <View testID={`tamanho:${props.tamanho}`}>
+          <Text accessibilityRole="header">{props.titulo}</Text>
+          {props.children as never}
+        </View>
+      ) : null,
+  };
+});
+jest.mock("./PainelFlutuante", () => {
+  const { View, Text } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: (props: { aberta: boolean; titulo: string; tamanho?: string; children: unknown }) =>
+      props.aberta ? (
+        <View testID={`tamanho:${props.tamanho}`}>
+          <Text accessibilityRole="header">{props.titulo}</Text>
+          {props.children as never}
+        </View>
+      ) : null,
+  };
+});
 
 const abrir = async (valor = "") => {
   const aoEscolher = jest.fn();

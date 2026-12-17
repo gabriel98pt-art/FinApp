@@ -81,6 +81,48 @@ jest.mock("../componentes/BottomSheet", () => {
       ) : null,
   };
 });
+jest.mock("../componentes/EcraSobreposto", () => {
+  const { View, Text } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: ({
+      aberta,
+      titulo,
+      children,
+    }: {
+      aberta: boolean;
+      titulo: string;
+      children: unknown;
+    }) =>
+      aberta ? (
+        <View testID="folha">
+          <Text accessibilityRole="header">{titulo}</Text>
+          {children as never}
+        </View>
+      ) : null,
+  };
+});
+jest.mock("../componentes/PainelFlutuante", () => {
+  const { View, Text } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: ({
+      aberta,
+      titulo,
+      children,
+    }: {
+      aberta: boolean;
+      titulo: string;
+      children: unknown;
+    }) =>
+      aberta ? (
+        <View testID="folha">
+          <Text accessibilityRole="header">{titulo}</Text>
+          {children as never}
+        </View>
+      ) : null,
+  };
+});
 
 beforeAll(fixarRelogio);
 afterAll(() => jest.useRealTimers());

@@ -26,7 +26,7 @@ import {
   type ModoCusto,
 } from "@partilhado/utils/tvde-e-veiculo/montarVeiculo";
 import Botao from "../../componentes/Botao";
-import BottomSheet from "../../componentes/BottomSheet";
+import EcraSobreposto from "../../componentes/EcraSobreposto";
 import CampoValorDestaque from "../../componentes/CampoValorDestaque";
 import Segmentado from "../../componentes/Segmentado";
 import Seletor from "../../componentes/Seletor";
@@ -176,7 +176,7 @@ export default function FolhaAbastecimento({
   }
 
   return (
-    <BottomSheet
+    <EcraSobreposto
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -292,6 +292,6 @@ export default function FolhaAbastecimento({
           </Botao>
         </Pressable>
       )}
-    </BottomSheet>
+    </EcraSobreposto>
   );
 }

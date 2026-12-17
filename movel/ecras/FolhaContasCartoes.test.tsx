@@ -66,6 +66,10 @@ jest.mock("../componentes/BottomSheet", () => ({
   __esModule: true,
   default: jest.requireActual("./folhaDeTeste").default,
 }));
+jest.mock("../componentes/PainelFlutuante", () => ({
+  __esModule: true,
+  default: jest.requireActual("./folhaDeTeste").default,
+}));
 
 // O ecrã sobreposto dos Serviços de prestações: no jest mostra o conteúdo quando aberto.
 jest.mock("../componentes/EcraSobreposto", () => ({

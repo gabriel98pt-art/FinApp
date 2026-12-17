@@ -17,7 +17,7 @@ import CampoTexto from "./CampoTexto";
 import type { ResultadoRegisto } from "../registo/registarLancamento";
 import { espaco, letra, useTema } from "../tema";
 import Botao from "./Botao";
-import BottomSheet from "./BottomSheet";
+import PainelFlutuante from "./PainelFlutuante";
 import Texto from "./Texto";
 
 type AoConfirmarRenomear = (
@@ -127,7 +127,7 @@ export default function FolhaRenomear({
   }
 
   return (
-    <BottomSheet
+    <PainelFlutuante
       aberta={aberta}
       aoFechar={aoFechar}
       titulo={alvo ? `${titulo} ${alvo}` : titulo}
@@ -140,6 +140,6 @@ export default function FolhaRenomear({
         aoConfirmar={aoConfirmar}
         aoAlterar={setAlterado}
       />
-    </BottomSheet>
+    </PainelFlutuante>
   );
 }

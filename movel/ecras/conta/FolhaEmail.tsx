@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Keyboard, Pressable } from "react-native";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import Botao from "../../componentes/Botao";
-import BottomSheet from "../../componentes/BottomSheet";
+import PainelFlutuante from "../../componentes/PainelFlutuante";
 import CampoTexto from "../../componentes/CampoTexto";
 import Texto from "../../componentes/Texto";
 import { useLetraGrande } from "../../componentes/useLetraGrande";
@@ -59,7 +59,7 @@ export default function FolhaEmail({
   }
 
   return (
-    <BottomSheet
+    <PainelFlutuante
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -102,6 +102,6 @@ export default function FolhaEmail({
           {emCurso ? "A enviar…" : "Enviar ligação"}
         </Botao>
       </Pressable>
-    </BottomSheet>
+    </PainelFlutuante>
   );
 }

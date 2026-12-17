@@ -38,6 +38,54 @@ jest.mock("../componentes/BottomSheet", () => {
     },
   };
 });
+jest.mock("../componentes/EcraSobreposto", () => {
+  const { View, Text } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: (props: {
+      aberta: boolean;
+      titulo: string;
+      children: unknown;
+      aoFicarFechada?: () => void;
+      temAlteracoes?: boolean;
+    }) => {
+      if (props.titulo.includes("transferência")) {
+        aoFicarFechada = props.aoFicarFechada;
+        temAlteracoes = props.temAlteracoes;
+      }
+      return props.aberta ? (
+        <View>
+          <Text accessibilityRole="header">{props.titulo}</Text>
+          {props.children as never}
+        </View>
+      ) : null;
+    },
+  };
+});
+jest.mock("../componentes/PainelFlutuante", () => {
+  const { View, Text } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: (props: {
+      aberta: boolean;
+      titulo: string;
+      children: unknown;
+      aoFicarFechada?: () => void;
+      temAlteracoes?: boolean;
+    }) => {
+      if (props.titulo.includes("transferência")) {
+        aoFicarFechada = props.aoFicarFechada;
+        temAlteracoes = props.temAlteracoes;
+      }
+      return props.aberta ? (
+        <View>
+          <Text accessibilityRole="header">{props.titulo}</Text>
+          {props.children as never}
+        </View>
+      ) : null;
+    },
+  };
+});
 
 const registar = registarTransferencia as jest.Mock;
 const editar = editarTransferencia as jest.Mock;

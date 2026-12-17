@@ -102,6 +102,50 @@ jest.mock("../componentes/BottomSheet", () => {
     },
   };
 });
+jest.mock("../componentes/EcraSobreposto", () => {
+  const { View, Text } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: (props: {
+      aberta: boolean;
+      titulo: string;
+      children: unknown;
+      tamanho?: string;
+      aoFechar?: () => void;
+    }) => {
+      mockTamanhos[props.titulo] = props.tamanho;
+      mockFechar[props.titulo] = props.aoFechar;
+      return props.aberta ? (
+        <View testID={`folha:${props.titulo}`}>
+          <Text accessibilityRole="header">{props.titulo}</Text>
+          {props.children as never}
+        </View>
+      ) : null;
+    },
+  };
+});
+jest.mock("../componentes/PainelFlutuante", () => {
+  const { View, Text } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: (props: {
+      aberta: boolean;
+      titulo: string;
+      children: unknown;
+      tamanho?: string;
+      aoFechar?: () => void;
+    }) => {
+      mockTamanhos[props.titulo] = props.tamanho;
+      mockFechar[props.titulo] = props.aoFechar;
+      return props.aberta ? (
+        <View testID={`folha:${props.titulo}`}>
+          <Text accessibilityRole="header">{props.titulo}</Text>
+          {props.children as never}
+        </View>
+      ) : null;
+    },
+  };
+});
 // Guarda o `aoAlternar` mais recente que o ecrã deu a cada interruptor (a linha de verdade desenha).
 const mockUltimosToques: Record<string, () => void> = {};
 jest.mock("../componentes/LinhaInterruptor", () => {

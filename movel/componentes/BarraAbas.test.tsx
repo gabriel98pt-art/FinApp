@@ -427,10 +427,10 @@ describe("BarraAbas", () => {
     expect(screen.queryByTestId("fundo-solido")).toBeNull();
   });
 
-  it("o véu do leque desfoca o que está atrás; com transparência reduzida fica só a cor do véu", async () => {
+  it("o véu do leque escurece o que está atrás sem desfoque lento", async () => {
     await montar("index");
     await fireEvent.press(screen.getByLabelText("Mais"));
-    expect(screen.getByTestId("veu-desfocado")).toBeTruthy();
+    expect(screen.queryByTestId("veu-desfocado")).toBeNull();
     expect(StyleSheet.flatten(screen.getByTestId("veu-cor").props.style).backgroundColor).toBe(
       claro.veu,
     );

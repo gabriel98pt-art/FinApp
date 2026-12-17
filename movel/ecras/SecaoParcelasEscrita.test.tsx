@@ -95,6 +95,46 @@ jest.mock("../componentes/BottomSheet", () => {
     },
   };
 });
+jest.mock("../componentes/EcraSobreposto", () => {
+  const { View, Text } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: (props: {
+      aberta: boolean;
+      titulo: string;
+      children: unknown;
+      aoFicarFechada?: () => void;
+    }) => {
+      fechadas[props.titulo] = props.aoFicarFechada;
+      return props.aberta ? (
+        <View>
+          <Text accessibilityRole="header">{props.titulo}</Text>
+          {props.children as never}
+        </View>
+      ) : null;
+    },
+  };
+});
+jest.mock("../componentes/PainelFlutuante", () => {
+  const { View, Text } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: (props: {
+      aberta: boolean;
+      titulo: string;
+      children: unknown;
+      aoFicarFechada?: () => void;
+    }) => {
+      fechadas[props.titulo] = props.aoFicarFechada;
+      return props.aberta ? (
+        <View>
+          <Text accessibilityRole="header">{props.titulo}</Text>
+          {props.children as never}
+        </View>
+      ) : null;
+    },
+  };
+});
 
 const lista = <T,>(itens: T[]) => ({ itens, carregado: true, erro: false });
 const descricaoDe = (id: string) => parcelasEscrita.find((p) => p.id === id)?.descricao ?? "";

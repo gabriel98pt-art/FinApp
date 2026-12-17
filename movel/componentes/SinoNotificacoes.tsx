@@ -44,7 +44,7 @@ import { alvo, espaco, letra, raio, useTema, peso, icones, altura } from "../tem
 import { FioDeLinha } from "../ecras/inicio/SecaoInicio";
 import { estiloVidro, numeros } from "./base";
 import Botao from "./Botao";
-import BottomSheet from "./BottomSheet";
+import EcraSobreposto from "./EcraSobreposto";
 import EstadoVazio from "./EstadoVazio";
 import { haFolhaAberta } from "./folhasAbertas";
 import MenuAcoesItem from "./MenuAcoesItem";
@@ -274,7 +274,7 @@ export default function SinoNotificacoes({
         </View>
       </Toque>
 
-      <BottomSheet
+      <EcraSobreposto
         tituloFixo
         aberta={aberta}
         aoFechar={() => setAberta(false)}
@@ -457,7 +457,7 @@ export default function SinoNotificacoes({
             )}
           </View>
         )}
-      </BottomSheet>
+      </EcraSobreposto>
 
       {/* O menu das agendadas futuras só existe quando há futuras. */}
       {futuras.length > 0 && (

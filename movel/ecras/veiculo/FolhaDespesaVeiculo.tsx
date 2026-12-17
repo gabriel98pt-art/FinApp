@@ -15,7 +15,7 @@ import { rotuloContaComTipo } from "../../registo/rotuloConta";
 import { hojeIso } from "@partilhado/utils/lancamentos/calculos";
 import { juntarDescricao } from "@partilhado/utils/tvde-e-veiculo/montarEdicaoVeiculo";
 import Botao from "../../componentes/Botao";
-import BottomSheet from "../../componentes/BottomSheet";
+import EcraSobreposto from "../../componentes/EcraSobreposto";
 import CampoValorDestaque from "../../componentes/CampoValorDestaque";
 import Seletor from "../../componentes/Seletor";
 import SeletorData from "../../componentes/SeletorData";
@@ -98,7 +98,7 @@ export default function FolhaDespesaVeiculo({
   }
 
   return (
-    <BottomSheet
+    <EcraSobreposto
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -166,6 +166,6 @@ export default function FolhaDespesaVeiculo({
           </Botao>
         </Pressable>
       )}
-    </BottomSheet>
+    </EcraSobreposto>
   );
 }

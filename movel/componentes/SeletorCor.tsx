@@ -4,7 +4,7 @@ import { CONTRASTE_MINIMO_COR_APP, CORES_GRELHA } from "@partilhado/utils/dados/
 import { corDoIconeSobre, razaoContraste } from "@partilhado/utils/interface/categoriaVisual";
 import { useTema, icones, espaco } from "../tema";
 import Botao from "./Botao";
-import BottomSheet from "./BottomSheet";
+import PainelFlutuante from "./PainelFlutuante";
 import { nomeDaCor } from "./nomesAcessiveis";
 import { useLetraGrande } from "./useLetraGrande";
 import Toque from "./Toque";
@@ -46,7 +46,7 @@ export default function SeletorCor({
   const tema = useTema();
   const letraGrande = useLetraGrande();
   return (
-    <BottomSheet
+    <PainelFlutuante
       aberta={aberta}
       aoFechar={aoFechar}
       titulo={titulo}
@@ -137,6 +137,6 @@ export default function SeletorCor({
           })}
         </View>
       </View>
-    </BottomSheet>
+    </PainelFlutuante>
   );
 }

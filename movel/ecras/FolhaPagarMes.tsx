@@ -10,7 +10,7 @@ import type { Cents } from "@partilhado/types";
 import { rotuloContaComTipo } from "../registo/rotuloConta";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import Botao from "../componentes/Botao";
-import BottomSheet from "../componentes/BottomSheet";
+import PainelFlutuante from "../componentes/PainelFlutuante";
 import Seletor from "../componentes/Seletor";
 import Texto from "../componentes/Texto";
 import { espaco, letra, useTema } from "../tema";
@@ -49,7 +49,7 @@ export default function FolhaPagarMes({
   }
 
   return (
-    <BottomSheet
+    <PainelFlutuante
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -75,6 +75,6 @@ export default function FolhaPagarMes({
           </Botao>
         </View>
       )}
-    </BottomSheet>
+    </PainelFlutuante>
   );
 }

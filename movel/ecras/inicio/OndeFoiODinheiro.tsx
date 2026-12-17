@@ -9,7 +9,7 @@ import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { corDaCategoriaVisual } from "@partilhado/utils/interface/categoriaVisual";
 import { numeros } from "../../componentes/base";
 import BarraCresce from "../../componentes/BarraCresce";
-import BottomSheet from "../../componentes/BottomSheet";
+import EcraSobreposto from "../../componentes/EcraSobreposto";
 import CategoriaBolha from "../../componentes/CategoriaBolha";
 import { corComContraste } from "../../componentes/IconeLinha";
 import { VALOR_DISCRETO } from "../../componentes/KpiCard";
@@ -134,7 +134,7 @@ export default function OndeFoiODinheiro({
         </View>
       ))}
 
-      <BottomSheet
+      <EcraSobreposto
         tituloFixo
         aberta={aberta}
         aoFechar={() => setAberta(false)}
@@ -180,7 +180,7 @@ export default function OndeFoiODinheiro({
             </View>
           ))}
         </View>
-      </BottomSheet>
+      </EcraSobreposto>
     </SecaoInicio>
   );
 }

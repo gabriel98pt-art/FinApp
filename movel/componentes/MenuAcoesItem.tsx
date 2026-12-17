@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
 import { espaco, letra, raio, useTema, peso, icones, alvo } from "../tema";
-import BottomSheet from "./BottomSheet";
+import PainelFlutuante from "./PainelFlutuante";
 import Toque from "./Toque";
 import Texto from "./Texto";
 import { vibrarLeve } from "./vibrar";
@@ -96,7 +96,7 @@ export default function MenuAcoesItem({
   }
 
   return (
-    <BottomSheet
+    <PainelFlutuante
       aberta={aberta}
       aoFechar={aoFechar}
       titulo={passo ? passoTitulo : titulo}
@@ -154,6 +154,6 @@ export default function MenuAcoesItem({
           </View>
         )}
       </View>
-    </BottomSheet>
+    </PainelFlutuante>
   );
 }

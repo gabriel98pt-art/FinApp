@@ -45,6 +45,14 @@ jest.mock("../componentes/BottomSheet", () => ({
   __esModule: true,
   default: jest.requireActual("./folhaDeTeste").default,
 }));
+jest.mock("../componentes/EcraSobreposto", () => ({
+  __esModule: true,
+  default: jest.requireActual("./folhaDeTeste").default,
+}));
+jest.mock("../componentes/PainelFlutuante", () => ({
+  __esModule: true,
+  default: jest.requireActual("./folhaDeTeste").default,
+}));
 
 const RESUMO = {
   exportadoEm: "2026-10-01T10:00:00.000Z",

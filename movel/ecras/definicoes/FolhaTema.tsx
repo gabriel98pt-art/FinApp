@@ -7,7 +7,7 @@
 import { View } from "react-native";
 import { Check } from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
-import BottomSheet from "../../componentes/BottomSheet";
+import EcraSobreposto from "../../componentes/EcraSobreposto";
 import Texto from "../../componentes/Texto";
 import Toque from "../../componentes/Toque";
 import { useLetraGrande } from "../../componentes/useLetraGrande";
@@ -223,7 +223,7 @@ export default function FolhaTema({ aberta, aoFechar }: { aberta: boolean; aoFec
   const { adaptar } = useIdioma();
   const colunas = useLetraGrande() ? 2 : 3;
   return (
-    <BottomSheet
+    <EcraSobreposto
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -240,6 +240,6 @@ export default function FolhaTema({ aberta, aoFechar }: { aberta: boolean; aoFec
         <SecaoTemas titulo="Claros" modo="claro" colunas={colunas} />
         <SecaoTemas titulo="Escuros" modo="escuro" colunas={colunas} />
       </View>
-    </BottomSheet>
+    </EcraSobreposto>
   );
 }

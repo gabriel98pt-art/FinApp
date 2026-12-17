@@ -13,7 +13,7 @@ import { getDocumentAsync } from "expo-document-picker";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { descreverResumo } from "@partilhado/utils/dados/resumoBackup";
 import Botao from "../../componentes/Botao";
-import BottomSheet from "../../componentes/BottomSheet";
+import EcraSobreposto from "../../componentes/EcraSobreposto";
 import { useLetraGrande } from "../../componentes/useLetraGrande";
 import {
   exportarEPartilhar,
@@ -94,7 +94,7 @@ export default function FolhaBackup({
   const aberto = acao !== null;
 
   return (
-    <BottomSheet
+    <EcraSobreposto
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -193,6 +193,6 @@ export default function FolhaBackup({
           {acao === "repor" ? "A repor…" : "Repor os dados de antes"}
         </Botao>
       </View>
-    </BottomSheet>
+    </EcraSobreposto>
   );
 }

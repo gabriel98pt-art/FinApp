@@ -70,6 +70,36 @@ jest.mock("./BottomSheet", () => {
     },
   };
 });
+jest.mock("./EcraSobreposto", () => {
+  const { View } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: (p: {
+      titulo?: string;
+      aberta: boolean;
+      children: unknown;
+      aoFicarFechada?: () => void;
+    }) => {
+      fechadas[p.titulo ?? ""] = p.aoFicarFechada;
+      return p.aberta ? <View>{p.children as never}</View> : null;
+    },
+  };
+});
+jest.mock("./PainelFlutuante", () => {
+  const { View } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: (p: {
+      titulo?: string;
+      aberta: boolean;
+      children: unknown;
+      aoFicarFechada?: () => void;
+    }) => {
+      fechadas[p.titulo ?? ""] = p.aoFicarFechada;
+      return p.aberta ? <View>{p.children as never}</View> : null;
+    },
+  };
+});
 
 const vazio = { carregado: true, erro: false };
 const seguro = {

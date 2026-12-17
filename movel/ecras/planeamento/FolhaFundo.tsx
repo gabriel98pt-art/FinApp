@@ -12,7 +12,7 @@ import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import { hojeIso } from "@partilhado/utils/lancamentos/calculos";
 import { MSG_NOME_OBRIGATORIO } from "@partilhado/utils/planeamento/montarFundo";
 import Botao from "../../componentes/Botao";
-import BottomSheet from "../../componentes/BottomSheet";
+import PainelFlutuante from "../../componentes/PainelFlutuante";
 import CampoTexto from "../../componentes/CampoTexto";
 import CampoValorDestaque from "../../componentes/CampoValorDestaque";
 import SeletorData from "../../componentes/SeletorData";
@@ -100,7 +100,7 @@ export default function FolhaFundo({
   }
 
   return (
-    <BottomSheet
+    <PainelFlutuante
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -174,6 +174,6 @@ export default function FolhaFundo({
           </Botao>
         </Pressable>
       )}
-    </BottomSheet>
+    </PainelFlutuante>
   );
 }

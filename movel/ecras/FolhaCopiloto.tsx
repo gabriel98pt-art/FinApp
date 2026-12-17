@@ -22,7 +22,7 @@ import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import AvisoDados from "../componentes/AvisoDados";
 import { useReduzirMovimento } from "../componentes/base";
 import Botao from "../componentes/Botao";
-import BottomSheet from "../componentes/BottomSheet";
+import EcraSobreposto from "../componentes/EcraSobreposto";
 import Texto from "../componentes/Texto";
 import Toque from "../componentes/Toque";
 import { useContribuicaoEmCurso } from "../registo/registarFundos";
@@ -229,7 +229,13 @@ export default function FolhaCopiloto({
   }));
 
   return (
-    <BottomSheet tituloFixo aberta={aberta} aoFechar={aoFechar} titulo="Copiloto" tamanho="grande">
+    <EcraSobreposto
+      tituloFixo
+      aberta={aberta}
+      aoFechar={aoFechar}
+      titulo="Copiloto"
+      tamanho="grande"
+    >
       <View style={{ paddingBottom: espaco.margem }}>
         <View style={{ gap: espaco.medio }}>
           {/* A seta de enviar vive dentro do campo, em baixo à direita: o campo ocupa a largura toda. */}
@@ -386,6 +392,6 @@ export default function FolhaCopiloto({
           </>
         )}
       </View>
-    </BottomSheet>
+    </EcraSobreposto>
   );
 }

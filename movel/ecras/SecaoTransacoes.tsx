@@ -46,7 +46,7 @@ import {
 import AvisoDados from "../componentes/AvisoDados";
 import { estiloVidro, numeros } from "../componentes/base";
 import Botao from "../componentes/Botao";
-import BottomSheet from "../componentes/BottomSheet";
+import EcraSobreposto from "../componentes/EcraSobreposto";
 import CategoriaBolha from "../componentes/CategoriaBolha";
 import EstadoVazio from "../componentes/EstadoVazio";
 import { EsqueletoLista, EsqueletoRegiao } from "../componentes/Esqueleto";
@@ -562,7 +562,7 @@ export default function SecaoTransacoes({
         />
       )}
 
-      <BottomSheet
+      <EcraSobreposto
         aberta={detalheAberto}
         aoFechar={() => setDetalheAberto(false)}
         titulo={detalhe?.titulo ?? ""}
@@ -669,7 +669,7 @@ export default function SecaoTransacoes({
               ))}
           </View>
         )}
-      </BottomSheet>
+      </EcraSobreposto>
     </View>
   );
 }

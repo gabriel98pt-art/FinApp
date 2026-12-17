@@ -98,6 +98,32 @@ jest.mock("../componentes/BottomSheet", () => {
       ) : null,
   };
 });
+jest.mock("../componentes/EcraSobreposto", () => {
+  const { View, Text } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: (props: { aberta: boolean; titulo: string; children: unknown }) =>
+      props.aberta ? (
+        <View>
+          <Text accessibilityRole="header">{props.titulo}</Text>
+          {props.children as never}
+        </View>
+      ) : null,
+  };
+});
+jest.mock("../componentes/PainelFlutuante", () => {
+  const { View, Text } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: (props: { aberta: boolean; titulo: string; children: unknown }) =>
+      props.aberta ? (
+        <View>
+          <Text accessibilityRole="header">{props.titulo}</Text>
+          {props.children as never}
+        </View>
+      ) : null,
+  };
+});
 
 /** A cor em todos os 12 temas (o tema de omissão varia). */
 const coresDoTema = (c: "verde" | "textoSuave") => Object.values(TEMAS).map((t) => t[c]);

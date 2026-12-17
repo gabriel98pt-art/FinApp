@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import type { TipoCartao } from "@partilhado/types";
 import Botao from "../../componentes/Botao";
-import BottomSheet from "../../componentes/BottomSheet";
+import EcraSobreposto from "../../componentes/EcraSobreposto";
 import Segmentado from "../../componentes/Segmentado";
 import { useGravacaoDaFolha } from "../../componentes/useGravacaoDaFolha";
 import { registarMetodo } from "../../registo/registarContas";
@@ -95,12 +95,12 @@ export default function FolhaRegistarMetodo({
   }
 
   return (
-    <BottomSheet
+    <EcraSobreposto
       aberta={aberta}
       aoFechar={aoFechar}
       titulo={alvo.nome ? `Registar método em ${alvo.nome}` : "Registar método"}
     >
       <CorpoRegistarMetodo instituicaoId={alvo.id} aoFechar={aoFechar} />
-    </BottomSheet>
+    </EcraSobreposto>
   );
 }

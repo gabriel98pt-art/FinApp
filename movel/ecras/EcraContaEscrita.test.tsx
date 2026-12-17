@@ -61,6 +61,14 @@ jest.mock("../componentes/BottomSheet", () => ({
   __esModule: true,
   default: jest.requireActual("./folhaDeTeste").default,
 }));
+jest.mock("../componentes/EcraSobreposto", () => ({
+  __esModule: true,
+  default: jest.requireActual("./folhaDeTeste").default,
+}));
+jest.mock("../componentes/PainelFlutuante", () => ({
+  __esModule: true,
+  default: jest.requireActual("./folhaDeTeste").default,
+}));
 
 function carregar(nome = "Ana", foto = "") {
   useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, nome, foto }, carregado: true, erro: false });

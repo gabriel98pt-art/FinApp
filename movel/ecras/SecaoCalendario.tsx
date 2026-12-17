@@ -25,7 +25,7 @@ import MenuAcoesItem from "../componentes/MenuAcoesItem";
 import { adaptarAoIdioma } from "../idioma/idioma";
 import { excluirEvento } from "../registo/acoesEvento";
 import FolhaEvento from "./planeamento/FolhaEvento";
-import BottomSheet from "../componentes/BottomSheet";
+import PainelFlutuante from "../componentes/PainelFlutuante";
 import { estiloVidro, numeros } from "../componentes/base";
 import EstadoVazio from "../componentes/EstadoVazio";
 import { Kpis } from "../componentes/QuadroResumo";
@@ -334,7 +334,7 @@ export default function SecaoCalendario() {
         )
       )}
 
-      <BottomSheet
+      <PainelFlutuante
         aberta={dia !== null}
         aoFechar={() => setDia(null)}
         aoFicarFechada={() => {
@@ -372,7 +372,7 @@ export default function SecaoCalendario() {
             )
           )}
         </View>
-      </BottomSheet>
+      </PainelFlutuante>
 
       <MenuAcoesItem
         aberta={menuAberto && eventoDoMenu !== undefined}

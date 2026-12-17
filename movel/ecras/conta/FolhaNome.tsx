@@ -8,7 +8,7 @@ import { Keyboard, Pressable } from "react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { NOME_MAX, nomeLimpo } from "@partilhado/utils/dados/perfil";
 import Botao from "../../componentes/Botao";
-import BottomSheet from "../../componentes/BottomSheet";
+import PainelFlutuante from "../../componentes/PainelFlutuante";
 import CampoTexto from "../../componentes/CampoTexto";
 import Texto from "../../componentes/Texto";
 import { useGravacaoDaFolha } from "../../componentes/useGravacaoDaFolha";
@@ -36,7 +36,7 @@ export default function FolhaNome({ aberta, aoFechar }: { aberta: boolean; aoFec
   const alterado = nomeLimpo(nome) !== nomeGuardado;
 
   return (
-    <BottomSheet
+    <PainelFlutuante
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -77,6 +77,6 @@ export default function FolhaNome({ aberta, aoFechar }: { aberta: boolean; aoFec
           Guardar
         </Botao>
       </Pressable>
-    </BottomSheet>
+    </PainelFlutuante>
   );
 }

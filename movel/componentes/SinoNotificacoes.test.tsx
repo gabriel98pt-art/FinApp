@@ -45,6 +45,26 @@ jest.mock("./BottomSheet", () => {
     },
   };
 });
+jest.mock("./EcraSobreposto", () => {
+  const { View } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: (p: { aberta: boolean; children: unknown; aoFicarFechada?: () => void }) => {
+      aoFicarFechada = p.aoFicarFechada;
+      return p.aberta ? <View>{p.children as never}</View> : null;
+    },
+  };
+});
+jest.mock("./PainelFlutuante", () => {
+  const { View } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: (p: { aberta: boolean; children: unknown; aoFicarFechada?: () => void }) => {
+      aoFicarFechada = p.aoFicarFechada;
+      return p.aberta ? <View>{p.children as never}</View> : null;
+    },
+  };
+});
 
 const vazio = { carregado: true, erro: false };
 function dados(fixas: unknown[]) {

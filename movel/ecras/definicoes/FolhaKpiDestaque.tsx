@@ -6,7 +6,7 @@ import { View } from "react-native";
 import { KPIS_POR_PAGINA, type KpisDaPagina } from "@partilhado/constants/kpis";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { chaveEmDestaque } from "@partilhado/utils/planeamento/kpis";
-import BottomSheet from "../../componentes/BottomSheet";
+import EcraSobreposto from "../../componentes/EcraSobreposto";
 import { alvo, espaco, letra, raio, useTema, peso } from "../../tema";
 import { escolherDestaque } from "../../registo/registarPersonalizacao";
 import { useAlteracao } from "./useAlteracao";
@@ -76,7 +76,7 @@ export default function FolhaKpiDestaque({
 }) {
   const tema = useTema();
   return (
-    <BottomSheet
+    <EcraSobreposto
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -91,6 +91,6 @@ export default function FolhaKpiDestaque({
           <GrupoDestaque key={pagina.id} pagina={pagina} />
         ))}
       </View>
-    </BottomSheet>
+    </EcraSobreposto>
   );
 }

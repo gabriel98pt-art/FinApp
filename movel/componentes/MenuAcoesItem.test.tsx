@@ -41,6 +41,68 @@ jest.mock("./BottomSheet", () => {
     },
   };
 });
+jest.mock("./EcraSobreposto", () => {
+  const { View, Text, Pressable } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: (props: {
+      aberta: boolean;
+      titulo: string;
+      children: unknown;
+      aoFicarFechada: () => void;
+      aoVoltar?: () => void;
+      rotuloVoltar?: string;
+      temAlteracoes?: boolean;
+    }) => {
+      aoFicarFechada = props.aoFicarFechada;
+      mockBarraFecho = props.temAlteracoes === true;
+      return props.aberta ? (
+        <View>
+          <Text accessibilityRole="header">{props.titulo}</Text>
+          {props.aoVoltar ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={props.rotuloVoltar}
+              onPress={props.aoVoltar}
+            />
+          ) : null}
+          {props.children as never}
+        </View>
+      ) : null;
+    },
+  };
+});
+jest.mock("./PainelFlutuante", () => {
+  const { View, Text, Pressable } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: (props: {
+      aberta: boolean;
+      titulo: string;
+      children: unknown;
+      aoFicarFechada: () => void;
+      aoVoltar?: () => void;
+      rotuloVoltar?: string;
+      temAlteracoes?: boolean;
+    }) => {
+      aoFicarFechada = props.aoFicarFechada;
+      mockBarraFecho = props.temAlteracoes === true;
+      return props.aberta ? (
+        <View>
+          <Text accessibilityRole="header">{props.titulo}</Text>
+          {props.aoVoltar ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={props.rotuloVoltar}
+              onPress={props.aoVoltar}
+            />
+          ) : null}
+          {props.children as never}
+        </View>
+      ) : null;
+    },
+  };
+});
 
 function montar(abertaInicial = true) {
   const aoEditar = jest.fn();

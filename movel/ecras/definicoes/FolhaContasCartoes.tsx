@@ -19,7 +19,7 @@ import {
   nomeAtualDoMetodo,
 } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
 import Botao from "../../componentes/Botao";
-import BottomSheet from "../../componentes/BottomSheet";
+import EcraSobreposto from "../../componentes/EcraSobreposto";
 import CampoTexto from "../../componentes/CampoTexto";
 import CabecalhoSecao from "../CabecalhoSecao";
 import { CorpoRenomear } from "../../componentes/FolhaRenomear";
@@ -236,7 +236,7 @@ export default function FolhaContasCartoes({
   }
 
   return (
-    <BottomSheet
+    <EcraSobreposto
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -303,6 +303,6 @@ export default function FolhaContasCartoes({
           </View>
         </View>
       </Pressable>
-    </BottomSheet>
+    </EcraSobreposto>
   );
 }

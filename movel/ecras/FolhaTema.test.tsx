@@ -24,6 +24,26 @@ jest.mock("../componentes/BottomSheet", () => {
     },
   };
 });
+jest.mock("../componentes/EcraSobreposto", () => {
+  const Real = jest.requireActual("./folhaDeTeste").default as React.ComponentType<object>;
+  return {
+    __esModule: true,
+    default: (props: { titulo: string; tamanho?: string }) => {
+      mockTamanhos[props.titulo] = props.tamanho;
+      return <Real {...props} />;
+    },
+  };
+});
+jest.mock("../componentes/PainelFlutuante", () => {
+  const Real = jest.requireActual("./folhaDeTeste").default as React.ComponentType<object>;
+  return {
+    __esModule: true,
+    default: (props: { titulo: string; tamanho?: string }) => {
+      mockTamanhos[props.titulo] = props.tamanho;
+      return <Real {...props} />;
+    },
+  };
+});
 
 const CLAROS = ["Anel claro", "Terracota", "Céu", "Papel e tinta", "Menta", "Lavanda"];
 const ESCUROS = ["Anel laranja", "Terracota escura", "Noite azul", "Grafite", "Petróleo", "Ameixa"];

@@ -12,7 +12,7 @@ import { mudarCartaoDoPagamento } from "../registo/registarParcelas";
 import { MSG_SEM_SESSAO } from "../registo/registarLancamento";
 import { espaco, letra, useTema } from "../tema";
 import Botao from "./Botao";
-import BottomSheet from "./BottomSheet";
+import PainelFlutuante from "./PainelFlutuante";
 import Seletor from "./Seletor";
 import Texto from "./Texto";
 
@@ -89,7 +89,7 @@ export default function CartaoDoPagamento({
   }
 
   return (
-    <BottomSheet
+    <PainelFlutuante
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -128,6 +128,6 @@ export default function CartaoDoPagamento({
           </Botao>
         </View>
       )}
-    </BottomSheet>
+    </PainelFlutuante>
   );
 }

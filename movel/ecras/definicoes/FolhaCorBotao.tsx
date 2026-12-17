@@ -10,7 +10,7 @@ import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { PAGINAS_COR_BOTAO } from "@partilhado/utils/dados/montarDefinicoes";
 import { corDaCategoriaVisual } from "@partilhado/utils/interface/categoriaVisual";
 import Botao from "../../componentes/Botao";
-import BottomSheet from "../../componentes/BottomSheet";
+import EcraSobreposto from "../../componentes/EcraSobreposto";
 import SeletorCor from "../../componentes/SeletorCor";
 import { useLetraGrande } from "../../componentes/useLetraGrande";
 import { escolherCor } from "../../registo/registarPersonalizacao";
@@ -39,7 +39,7 @@ export default function FolhaCorBotao({
   }
 
   return (
-    <BottomSheet
+    <EcraSobreposto
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -101,6 +101,6 @@ export default function FolhaCorBotao({
         valor={corDe ? (cfg.categoriaCor?.[corDe] ?? "") : ""}
         aoEscolher={escolher}
       />
-    </BottomSheet>
+    </EcraSobreposto>
   );
 }

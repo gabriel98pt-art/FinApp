@@ -49,7 +49,7 @@ import AnelProgresso from "../componentes/AnelProgresso";
 import AvisoDados from "../componentes/AvisoDados";
 import { estiloVidro, numeros, useReduzirMovimento } from "../componentes/base";
 import Botao from "../componentes/Botao";
-import BottomSheet from "../componentes/BottomSheet";
+import EcraSobreposto from "../componentes/EcraSobreposto";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import EstadoVazio from "../componentes/EstadoVazio";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
@@ -617,7 +617,7 @@ export default function SecaoParcelas({
         )}
       </Animated.View>
 
-      <BottomSheet
+      <EcraSobreposto
         aberta={detalheAberto}
         aoFechar={() => setDetalheAberto(false)}
         titulo={aberta ? aberta.descricao : ""}
@@ -672,7 +672,7 @@ export default function SecaoParcelas({
             </View>
           </View>
         )}
-      </BottomSheet>
+      </EcraSobreposto>
 
       <FolhaPagarMes
         aberta={pagarAberto}

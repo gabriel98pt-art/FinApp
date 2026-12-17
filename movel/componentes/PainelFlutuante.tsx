@@ -17,8 +17,18 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
-import { X } from "lucide-react-native";
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import { ArrowLeft, X } from "lucide-react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -28,6 +38,7 @@ import Animated, {
 import { adaptarAoIdioma } from "../idioma/idioma";
 import { alvo, duracao, espaco, icones, letra, mola, peso, raio, useTema } from "../tema";
 import { useReduzirMovimento } from "./base";
+import { registarFolhaAberta } from "./folhasAbertas";
 import Texto from "./Texto";
 
 /** Tempo de saída antes de desmontar o Modal transparente. */
@@ -93,6 +104,9 @@ export default function PainelFlutuante({
   aberta,
   aoFechar,
   aoFicarFechada,
+  aoVoltar,
+  rotuloVoltar = "Voltar",
+  temAlteracoes = false,
   titulo,
   tituloFixo = false,
   children,
@@ -101,6 +115,11 @@ export default function PainelFlutuante({
   aoFechar: () => void;
   /** Corre uma só vez quando a saída acaba. */
   aoFicarFechada?: () => void;
+  /** Seta de voltar a um passo anterior do mesmo painel, no lugar de fechar. */
+  aoVoltar?: () => void;
+  rotuloVoltar?: string;
+  /** Fechar com alterações por gravar pergunta antes de sair. */
+  temAlteracoes?: boolean;
   titulo: string;
   /** O título é texto fixo da app (adapta-se ao idioma); nomes da pessoa não se adaptam. */
   tituloFixo?: boolean;
@@ -117,6 +136,7 @@ export default function PainelFlutuante({
 
   const [montada, setMontada] = useState(aberta);
   if (aberta && !montada) setMontada(true);
+  useEffect(() => (montada ? registarFolhaAberta() : undefined), [montada]);
 
   const aoFicarFechadaRef = useRef(aoFicarFechada);
   useEffect(() => {
@@ -156,12 +176,29 @@ export default function PainelFlutuante({
   const larguraCartao = Math.min(width - espaco.margem * 2, 420);
   const alturaMaxima = Math.round(height * 0.76);
 
+  const tentarFechar = () => {
+    if (temAlteracoes) {
+      Alert.alert(adaptarAoIdioma("Descartar alterações?"), undefined, [
+        { text: adaptarAoIdioma("Continuar a editar"), style: "cancel" },
+        { text: adaptarAoIdioma("Descartar"), style: "destructive", onPress: aoFechar },
+      ]);
+    } else {
+      aoFechar();
+    }
+  };
+
+  const escapar = () => {
+    if (aoVoltar) aoVoltar();
+    else tentarFechar();
+  };
+
   const camada = montada ? (
-    <View
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
       accessibilityViewIsModal={aberta}
       accessibilityElementsHidden={!aberta}
       importantForAccessibility={aberta ? "auto" : "no-hide-descendants"}
-      onAccessibilityEscape={aoFechar}
+      onAccessibilityEscape={escapar}
       style={[
         pai ? StyleSheet.absoluteFill : { flex: 1 },
         {
@@ -180,7 +217,7 @@ export default function PainelFlutuante({
         testID="painel-flutuante-veu"
         accessibilityRole="button"
         accessibilityLabel={adaptarAoIdioma("Fechar")}
-        onPress={aoFechar}
+        onPress={tentarFechar}
         style={StyleSheet.absoluteFill}
       />
 
@@ -210,6 +247,24 @@ export default function PainelFlutuante({
             paddingVertical: espaco.pequeno,
           }}
         >
+          {aoVoltar && (
+            <Pressable
+              onPress={aoVoltar}
+              accessibilityRole="button"
+              accessibilityLabel={adaptarAoIdioma(rotuloVoltar)}
+              style={{
+                position: "absolute",
+                left: espaco.pequeno,
+                width: alvo,
+                height: alvo,
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: alvo / 2,
+              }}
+            >
+              <ArrowLeft size={icones.medio} color={tema.textoSuave} />
+            </Pressable>
+          )}
           <Texto
             literal={!tituloFixo}
             accessibilityRole="header"
@@ -225,7 +280,7 @@ export default function PainelFlutuante({
             {titulo}
           </Texto>
           <Pressable
-            onPress={aoFechar}
+            onPress={tentarFechar}
             accessibilityRole="button"
             accessibilityLabel={adaptarAoIdioma("Fechar")}
             style={{
@@ -252,7 +307,7 @@ export default function PainelFlutuante({
         </ScrollView>
       </Animated.View>
       {!pai && <CamadaDeFilhos anfitriao={anfitriao} />}
-    </View>
+    </KeyboardAvoidingView>
   ) : null;
 
   // Filho dentro de outro painel: publica-se na camada irmã do pai (sem abrir segundo Modal no iOS).
@@ -275,7 +330,7 @@ export default function PainelFlutuante({
       animationType="none"
       statusBarTranslucent
       visible={montada}
-      onRequestClose={aoFechar}
+      onRequestClose={escapar}
     >
       <ContextoPainelPai.Provider value={anfitriao}>{camada}</ContextoPainelPai.Provider>
     </Modal>

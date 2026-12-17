@@ -16,7 +16,7 @@ import {
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import Botao from "../../componentes/Botao";
-import BottomSheet from "../../componentes/BottomSheet";
+import PainelFlutuante from "../../componentes/PainelFlutuante";
 import CampoTexto from "../../componentes/CampoTexto";
 import { useLetraGrande } from "../../componentes/useLetraGrande";
 import { trocarSenha } from "../../registo/registarConta";
@@ -82,7 +82,7 @@ export default function FolhaSenha({
   }
 
   return (
-    <BottomSheet
+    <PainelFlutuante
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -130,6 +130,6 @@ export default function FolhaSenha({
           {recuperacao.emCurso ? "A enviar…" : "Esqueci-me da senha"}
         </Botao>
       </Pressable>
-    </BottomSheet>
+    </PainelFlutuante>
   );
 }

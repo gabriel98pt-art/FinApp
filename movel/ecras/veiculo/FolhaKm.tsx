@@ -13,7 +13,7 @@ import type { Id, IsoDate } from "@partilhado/types";
 import { hojeIso } from "@partilhado/utils/lancamentos/calculos";
 import { kmParaEditar } from "@partilhado/utils/tvde-e-veiculo/montarEdicaoVeiculo";
 import Botao from "../../componentes/Botao";
-import BottomSheet from "../../componentes/BottomSheet";
+import PainelFlutuante from "../../componentes/PainelFlutuante";
 import SeletorData from "../../componentes/SeletorData";
 import { editarKm, registarKm } from "../../registo/registarVeiculo";
 import { espaco, letra, useTema } from "../../tema";
@@ -88,7 +88,7 @@ export default function FolhaKm({
   }
 
   return (
-    <BottomSheet
+    <PainelFlutuante
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -148,6 +148,6 @@ export default function FolhaKm({
           ) : null}
         </Pressable>
       )}
-    </BottomSheet>
+    </PainelFlutuante>
   );
 }

@@ -14,7 +14,7 @@ import type { TipoNotificacao } from "@partilhado/utils/dados/notificacoes";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import { lerLicenca, type Licenca } from "../../agendadas/avisos";
 import Botao from "../../componentes/Botao";
-import BottomSheet from "../../componentes/BottomSheet";
+import EcraSobreposto from "../../componentes/EcraSobreposto";
 import { useLetraGrande } from "../../componentes/useLetraGrande";
 import LinhaInterruptor from "../../componentes/LinhaInterruptor";
 import { POR_TIPO } from "../../componentes/SinoNotificacoes";
@@ -78,7 +78,7 @@ export default function FolhaNotificacoes({
     };
   }, [aberta]);
   return (
-    <BottomSheet
+    <EcraSobreposto
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -110,6 +110,6 @@ export default function FolhaNotificacoes({
           </View>
         ) : null}
       </View>
-    </BottomSheet>
+    </EcraSobreposto>
   );
 }

@@ -24,7 +24,7 @@ import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import { MSG_SEM_SESSAO } from "../registo/registarLancamento";
 import { editarParcela, MSG_PARCELA_JA_NAO_EXISTE } from "../registo/registarParcelas";
 import Botao from "../componentes/Botao";
-import BottomSheet from "../componentes/BottomSheet";
+import EcraSobreposto from "../componentes/EcraSobreposto";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import CampoValorDestaque from "../componentes/CampoValorDestaque";
 import Segmentado from "../componentes/Segmentado";
@@ -189,7 +189,7 @@ export default function FolhaEditarParcela({
   }
 
   return (
-    <BottomSheet
+    <EcraSobreposto
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -337,6 +337,6 @@ export default function FolhaEditarParcela({
           </Botao>
         </Pressable>
       ) : null}
-    </BottomSheet>
+    </EcraSobreposto>
   );
 }

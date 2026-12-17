@@ -10,7 +10,7 @@ import { useFundosStore } from "@partilhado/stores/fundosStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
 import type { Cents, Id } from "@partilhado/types";
 import Botao from "../../componentes/Botao";
-import BottomSheet from "../../componentes/BottomSheet";
+import PainelFlutuante from "../../componentes/PainelFlutuante";
 import CampoValorDestaque from "../../componentes/CampoValorDestaque";
 import { contribuirParaFundo, useContribuicaoEmCurso } from "../../registo/registarFundos";
 import { MSG_SEM_SESSAO } from "../../registo/registarLancamento";
@@ -91,7 +91,7 @@ export default function FolhaContribuir({
   }
 
   return (
-    <BottomSheet
+    <PainelFlutuante
       aberta={aberta}
       aoFechar={aoFechar}
       titulo={`Contribuir · ${fundoAtual?.nome ?? ""}`}
@@ -122,6 +122,6 @@ export default function FolhaContribuir({
           Contribuir
         </Botao>
       </Pressable>
-    </BottomSheet>
+    </PainelFlutuante>
   );
 }

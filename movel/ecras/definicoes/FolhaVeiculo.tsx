@@ -13,7 +13,7 @@ import {
   corDaCategoriaVisual,
   iconeDaCategoria,
 } from "@partilhado/utils/interface/categoriaVisual";
-import BottomSheet from "../../componentes/BottomSheet";
+import EcraSobreposto from "../../componentes/EcraSobreposto";
 import LinhaDefinicao from "../../componentes/LinhaDefinicao";
 import SeletorCor from "../../componentes/SeletorCor";
 import SeletorIcone from "../../componentes/SeletorIcone";
@@ -46,7 +46,7 @@ export default function FolhaVeiculo({
   const desligado = !cfg.showVeiculo;
 
   return (
-    <BottomSheet
+    <EcraSobreposto
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -137,6 +137,6 @@ export default function FolhaVeiculo({
           void icone.alterar((uid) => escolherIconeVeiculo(uid, i));
         }}
       />
-    </BottomSheet>
+    </EcraSobreposto>
   );
 }

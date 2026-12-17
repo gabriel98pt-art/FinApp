@@ -9,7 +9,7 @@ import { useCfgStore } from "@partilhado/stores/cfgStore";
 import type { TokenCorApp } from "@partilhado/types";
 import { ROTULO_TOKEN, TOKENS_COR_APP } from "@partilhado/utils/dados/montarDefinicoes";
 import Botao from "../../componentes/Botao";
-import BottomSheet from "../../componentes/BottomSheet";
+import EcraSobreposto from "../../componentes/EcraSobreposto";
 import SeletorCor from "../../componentes/SeletorCor";
 import { useLetraGrande } from "../../componentes/useLetraGrande";
 import { comOpacidade } from "../../componentes/base";
@@ -62,7 +62,7 @@ export default function FolhaCoresApp({
   }
 
   return (
-    <BottomSheet
+    <EcraSobreposto
       tituloFixo
       aberta={aberta}
       aoFechar={fechar}
@@ -192,6 +192,6 @@ export default function FolhaCoresApp({
         aoEscolher={escolher}
         corDeFundo={fundos}
       />
-    </BottomSheet>
+    </EcraSobreposto>
   );
 }

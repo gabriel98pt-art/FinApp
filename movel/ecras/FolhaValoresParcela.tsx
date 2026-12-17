@@ -24,7 +24,7 @@ import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { hojeIso, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import { estiloVidro, numeros } from "../componentes/base";
 import Botao from "../componentes/Botao";
-import BottomSheet from "../componentes/BottomSheet";
+import EcraSobreposto from "../componentes/EcraSobreposto";
 import CampoMoeda from "../componentes/CampoMoeda";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import LinhaDetalhe from "../componentes/LinhaDetalhe";
@@ -122,7 +122,7 @@ export default function FolhaValoresParcela({
   }
 
   return (
-    <BottomSheet
+    <EcraSobreposto
       aberta={aberta}
       aoFechar={aoFechar}
       titulo={p ? `Valores por mês · ${p.descricao}` : "Valores por mês"}
@@ -285,6 +285,6 @@ export default function FolhaValoresParcela({
           )}
         </Pressable>
       ) : null}
-    </BottomSheet>
+    </EcraSobreposto>
   );
 }

@@ -108,14 +108,54 @@ jest.mock("../componentes/BottomSheet", () => {
     },
   };
 });
+jest.mock("../componentes/PainelFlutuante", () => {
+  const { View, Text } = jest.requireActual("react-native");
+  return {
+    __esModule: true,
+    default: (props: {
+      aberta: boolean;
+      titulo: string;
+      children: unknown;
+      aoFicarFechada?: () => void;
+      temAlteracoes?: boolean;
+    }) => {
+      fechadas[props.titulo] = props.aoFicarFechada;
+      alteracoes[props.titulo] = props.temAlteracoes;
+      return props.aberta ? (
+        <View testID={`folha:${props.titulo}`}>
+          <Text accessibilityRole="header">{props.titulo}</Text>
+          {props.children as never}
+        </View>
+      ) : null;
+    },
+  };
+});
 
-// O ecrã sobreposto do detalhe da conta: no jest mostra o conteúdo quando aberto (o `EntradaEscalonada`
-// verdadeiro fica, só o ecrã é trocado).
-jest.mock("../componentes/EcraSobreposto", () => ({
-  ...jest.requireActual("../componentes/EcraSobreposto"),
-  __esModule: true,
-  default: jest.requireActual("./folhaDeTeste").default,
-}));
+// O ecrã sobreposto: no jest mostra o conteúdo quando aberto com o mesmo `testID` e regista
+// `fechadas`/`alteracoes` (o `EntradaEscalonada` verdadeiro fica, só o ecrã é trocado).
+jest.mock("../componentes/EcraSobreposto", () => {
+  const { View, Text } = jest.requireActual("react-native");
+  return {
+    ...jest.requireActual("../componentes/EcraSobreposto"),
+    __esModule: true,
+    default: (props: {
+      aberta: boolean;
+      titulo: string;
+      children: unknown;
+      aoFicarFechada?: () => void;
+      temAlteracoes?: boolean;
+    }) => {
+      fechadas[props.titulo] = props.aoFicarFechada;
+      alteracoes[props.titulo] = props.temAlteracoes;
+      return props.aberta ? (
+        <View testID={`folha:${props.titulo}`}>
+          <Text accessibilityRole="header">{props.titulo}</Text>
+          {props.children as never}
+        </View>
+      ) : null;
+    },
+  };
+});
 
 const lista = <T,>(itens: T[]) => ({ itens, carregado: true, erro: false });
 const MSG_SEM_SINCRONIZAR = "Alguns valores não sincronizaram. Tente de novo daqui a pouco.";

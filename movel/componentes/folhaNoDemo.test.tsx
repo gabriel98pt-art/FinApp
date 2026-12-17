@@ -12,6 +12,14 @@ jest.mock("./BottomSheet", () => ({
   __esModule: true,
   default: jest.requireActual("../ecras/folhaDeTeste").default,
 }));
+jest.mock("./EcraSobreposto", () => ({
+  __esModule: true,
+  default: jest.requireActual("../ecras/folhaDeTeste").default,
+}));
+jest.mock("./PainelFlutuante", () => ({
+  __esModule: true,
+  default: jest.requireActual("../ecras/folhaDeTeste").default,
+}));
 jest.mock("../sessao/modoDemo", () => ({ demoLigado: () => true }));
 jest.mock("@partilhado/stores/toastStore", () => ({ mostrarToast: jest.fn() }));
 jest.mock("@partilhado/services/firebase", () => ({ db: {}, auth: {} }));

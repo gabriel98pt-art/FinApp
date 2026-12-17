@@ -9,7 +9,7 @@
 import { useState } from "react";
 import { Keyboard, Pressable } from "react-native";
 import Botao from "../../componentes/Botao";
-import BottomSheet from "../../componentes/BottomSheet";
+import PainelFlutuante from "../../componentes/PainelFlutuante";
 import CampoTexto from "../../componentes/CampoTexto";
 import { useLetraGrande } from "../../componentes/useLetraGrande";
 import { apagarContaNativa, apagarContaNativaSocial } from "../../registo/apagarConta";
@@ -63,7 +63,7 @@ export default function FolhaApagarConta({
   }
 
   return (
-    <BottomSheet
+    <PainelFlutuante
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -97,6 +97,6 @@ export default function FolhaApagarConta({
               : CONFIRMAR_COM[confirmacao]}
         </Botao>
       </Pressable>
-    </BottomSheet>
+    </PainelFlutuante>
   );
 }

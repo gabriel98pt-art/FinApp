@@ -7,7 +7,7 @@ import { Keyboard, Pressable } from "react-native";
 import type { Cents, IsoDate } from "@partilhado/types";
 import { hojeIso } from "@partilhado/utils/lancamentos/calculos";
 import Botao from "../../componentes/Botao";
-import BottomSheet from "../../componentes/BottomSheet";
+import PainelFlutuante from "../../componentes/PainelFlutuante";
 import CampoTexto from "../../componentes/CampoTexto";
 import CampoValorDestaque from "../../componentes/CampoValorDestaque";
 import SeletorData from "../../componentes/SeletorData";
@@ -46,7 +46,7 @@ export default function FolhaEvento({
   const sujo = titulo !== "" || valor !== null || data !== hojeIso();
 
   return (
-    <BottomSheet
+    <PainelFlutuante
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -99,6 +99,6 @@ export default function FolhaEvento({
           </Botao>
         </Pressable>
       )}
-    </BottomSheet>
+    </PainelFlutuante>
   );
 }

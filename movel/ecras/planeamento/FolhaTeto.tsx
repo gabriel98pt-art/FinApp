@@ -21,7 +21,7 @@ import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import { hojeIso, mesAtual } from "@partilhado/utils/lancamentos/calculos";
 import { gastosDaCategoriaMes, statusOrcamentoMes } from "@partilhado/utils/planeamento/orcamento";
 import Botao from "../../componentes/Botao";
-import BottomSheet from "../../componentes/BottomSheet";
+import PainelFlutuante from "../../componentes/PainelFlutuante";
 import CampoValorDestaque from "../../componentes/CampoValorDestaque";
 import SeletorCategoria from "../../componentes/SeletorCategoria";
 import { numeros } from "../../componentes/base";
@@ -159,7 +159,7 @@ export default function FolhaTeto({
   }
 
   return (
-    <BottomSheet
+    <PainelFlutuante
       aberta={aberta}
       aoFechar={aoFechar}
       titulo={editando ? `Teto · ${editandoAtual}` : "Definir teto"}
@@ -279,6 +279,6 @@ export default function FolhaTeto({
           ) : null}
         </Pressable>
       )}
-    </BottomSheet>
+    </PainelFlutuante>
   );
 }

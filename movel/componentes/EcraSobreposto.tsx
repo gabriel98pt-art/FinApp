@@ -36,6 +36,7 @@ import { create } from "zustand";
 import { alvo, duracao, espaco, icones, letra, mola, peso, useTema } from "../tema";
 import { adaptarAoIdioma } from "../idioma/idioma";
 import { useReduzirMovimento } from "./base";
+import { registarFolhaAberta } from "./folhasAbertas";
 import Texto from "./Texto";
 
 /** Depois deste tempo a saída (mola de 0,35 s) já acabou e o ecrã desmonta-se. Com movimento
@@ -289,6 +290,7 @@ export default function EcraSobreposto({
   const comAnfitriao = useAnfitriao((s) => s.anfitrioes > 0);
   const [montada, setMontada] = useState(aberta);
   if (aberta && !montada) setMontada(true);
+  useEffect(() => (montada ? registarFolhaAberta() : undefined), [montada]);
 
   const aoFicarFechadaRef = useRef(aoFicarFechada);
   useEffect(() => {

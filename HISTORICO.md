@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 17/12/2026 (Lote 5: fim das folhas no resto da app; folha só nos 3 itens do «+»)
+
+- Todas as folhas restantes fora do registo principal foram substituídas:
+  - Painel flutuante centrado (escurecimento instantâneo, fecha ao tocar fora): menu de ações dos lançamentos, seletores de cor e ícone, renomear, cartão do pagamento, conta (nome, e-mail, senha, apagar conta), Planeamento (metas, contribuir, teto, limite total, eventos e detalhe do calendário), transferência, pagar/dividir parcela, quilometragem e Importação (editar linha, revisão e duplicatas).
+  - Ecrã cheio sobreposto (entra pela direita com seta de voltar): todas as subtelas de Definições (tema, cores, botão, destaque, categorias, contas e cartões, veículo, notificações, backup), Copiloto, Sino de notificações, «Onde foi o dinheiro», detalhes e edição de parcelas/transações/fixas e formulários completos do Veículo.
+- A folha nativa do iOS ficou reservada exclusivamente aos 3 itens principais de registo do botão «+» (Nova despesa, Nova receita e Veículo).
+- Removido o desfoque lento do fundo no leque e nos painéis flutuantes (trocado por escurecimento liso instantâneo), e Categorias em grelha de 2 colunas.
+
 ## 17/12/2026 (Seletores flutuantes sem folha, Importação em ecrã cheio e Parcelas em modo foco)
 
 - Os seletores de categoria, conta/cartão, data, mês e ordenação deixaram de abrir folha por cima de folha: agora abrem num cartão flutuante centrado sobre um fundo desfocado, com mola suave, e recolhem a qualquer toque fora (funciona também por cima das folhas de registo).

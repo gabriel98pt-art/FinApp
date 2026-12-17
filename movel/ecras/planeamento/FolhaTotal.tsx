@@ -20,7 +20,7 @@ import { hojeIso, mesAtual } from "@partilhado/utils/lancamentos/calculos";
 import { restanteParaAlocar } from "@partilhado/utils/planeamento/montarOrcamento";
 import { statusOrcamentoMes } from "@partilhado/utils/planeamento/orcamento";
 import Botao from "../../componentes/Botao";
-import BottomSheet from "../../componentes/BottomSheet";
+import PainelFlutuante from "../../componentes/PainelFlutuante";
 import CampoMoeda from "../../componentes/CampoMoeda";
 import CategoriaBolha from "../../componentes/CategoriaBolha";
 import { numeros } from "../../componentes/base";
@@ -133,7 +133,7 @@ export default function FolhaTotal({
   );
 
   return (
-    <BottomSheet
+    <PainelFlutuante
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -257,6 +257,6 @@ export default function FolhaTotal({
           </View>
         </Pressable>
       )}
-    </BottomSheet>
+    </PainelFlutuante>
   );
 }

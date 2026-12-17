@@ -23,7 +23,7 @@ import {
   MAX_DESCRICAO_TRANSFERENCIA,
 } from "@partilhado/utils/lancamentos/montarTransferencia";
 import Botao from "../componentes/Botao";
-import BottomSheet from "../componentes/BottomSheet";
+import PainelFlutuante from "../componentes/PainelFlutuante";
 import CampoValorDestaque from "../componentes/CampoValorDestaque";
 import Seletor from "../componentes/Seletor";
 import SeletorData from "../componentes/SeletorData";
@@ -181,7 +181,7 @@ export default function FolhaTransferencia({
   }
 
   return (
-    <BottomSheet
+    <PainelFlutuante
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -289,6 +289,6 @@ export default function FolhaTransferencia({
           ) : null}
         </Pressable>
       )}
-    </BottomSheet>
+    </PainelFlutuante>
   );
 }

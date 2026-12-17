@@ -14,7 +14,7 @@ import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import type { Cents, Id } from "@partilhado/types";
 import { juntarDescricao } from "@partilhado/utils/tvde-e-veiculo/montarEdicaoVeiculo";
 import Botao from "../../componentes/Botao";
-import BottomSheet from "../../componentes/BottomSheet";
+import EcraSobreposto from "../../componentes/EcraSobreposto";
 import CampoValorDestaque from "../../componentes/CampoValorDestaque";
 import { criarFixa, editarFixa } from "../../registo/registarVeiculo";
 import { espaco, letra, useTema } from "../../tema";
@@ -95,7 +95,7 @@ export default function FolhaFixaVeiculo({
   }
 
   return (
-    <BottomSheet
+    <EcraSobreposto
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -162,6 +162,6 @@ export default function FolhaFixaVeiculo({
           ) : null}
         </Pressable>
       )}
-    </BottomSheet>
+    </EcraSobreposto>
   );
 }
