@@ -14,8 +14,6 @@ import {
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
 import { useParcelasStore } from "@partilhado/stores/parcelasStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
-import { agendadasParaConfirmar } from "../agendadas/agendadas";
-import { useAgendadasStore } from "../agendadas/agendadasStore";
 import { aPagarEsteMes } from "@partilhado/utils/cartoes-e-parcelas/compromissos";
 import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
 import { hojeIso, mesAtual } from "@partilhado/utils/lancamentos/calculos";
@@ -29,11 +27,9 @@ import EstadoVazio from "../componentes/EstadoVazio";
 import Pagina from "../componentes/Pagina";
 import { irParaTipo } from "../componentes/SinoNotificacoes";
 import { irPara } from "../navegacao/irPara";
-import { abrirAgendada, confirmarDoSino, descartarDoSino } from "../registo/acoesAgendadas";
 import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
 import FolhaCopiloto from "./FolhaCopiloto";
 import { useConversaCopiloto } from "./useConversaCopiloto";
-import AcoesPendentes from "./inicio/AcoesPendentes";
 import APagarEsteMes from "./inicio/APagarEsteMes";
 import OndeFoiODinheiro from "./inicio/OndeFoiODinheiro";
 import PerguntarAoCopiloto from "./inicio/PerguntarAoCopiloto";
@@ -48,7 +44,6 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
   const transferencias = useTransferenciasStore((s) => s.itens);
   const parcelas = useParcelasStore((s) => s.itens);
   const veiculo = useVeiculoStore((s) => s.dados);
-  const agendadas = useAgendadasStore((s) => s.itens);
   const dadosFatura = useDadosFatura();
   // Início só soma: se um domínio não sincronizou, o total pode estar incompleto e um «€ 0,00» lê-se
   // como «não tem nada». Cada domínio avisa aqui, acima dos números.
@@ -81,7 +76,6 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
     () => aPagarEsteMes(dadosFatura, cfg, mesReal, hoje),
     [dadosFatura, cfg, mesReal, hoje],
   );
-  const pendentes = useMemo(() => agendadasParaConfirmar(agendadas, hoje), [agendadas, hoje]);
   const fatias = useMemo(
     () =>
       despesaPorCategoriaRegistradaMes(
@@ -129,18 +123,6 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
           aoAbrirDespesas={() => irPara("despesas")}
         />
       )}
-      <AcoesPendentes
-        itens={pendentes}
-        moeda={cfg.currency}
-        hoje={hoje}
-        discreto={cfg.modoDiscreto}
-        aoConfirmar={async (a) => {
-          const erro = await confirmarDoSino(a);
-          if (erro !== null) abrirAgendada(a, "confirmar", erro);
-        }}
-        aoDescartar={(a) => descartarDoSino(a)}
-        aoEditar={(a) => abrirAgendada(a, "confirmar")}
-      />
       <APagarEsteMes
         vencimentos={aPagar.vencimentos}
         total={aPagar.total}

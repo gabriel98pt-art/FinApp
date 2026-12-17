@@ -9,6 +9,10 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 17/12/2026 (Remoção do cartão «Por confirmar» do Início)
+
+- Removido o cartão «Por confirmar» da tela inicial para evitar duplicação com o sino de notificações e deixar o Início mais limpo desde o primeiro olhar, mantendo os agendamentos de exemplo disponíveis para o sino.
+
 ## 17/12/2026 (Refino tipográfico e hierarquia visual em toda a app)
 
 - Ajustada a escala tipográfica central (`letra`) para reduzir o peso visual das listas e aumentar o contraste entre níveis: títulos de secção de `19` para `17`, linhas/valores/botões de `17` para `15` e rótulos/metadados de `13` para `12`, mantendo o texto principal dos ecrãs limpo e arejado.
