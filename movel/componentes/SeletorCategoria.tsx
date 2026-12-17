@@ -28,6 +28,7 @@ export default function SeletorCategoria({
       opcoes={opcoes}
       aoMudar={aoMudar}
       rotuloVazio={rotuloVazio}
+      colunas={2}
       renderIcone={(c, tamanho) => <CategoriaBolha categoria={c} tamanho={tamanho} />}
       aviso={aviso}
     />

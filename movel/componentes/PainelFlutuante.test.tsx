@@ -61,4 +61,45 @@ describe("PainelFlutuante", () => {
     });
     expect(screen.queryByText("Mais recentes")).toBeNull();
   });
+
+  it("um painel aberto dentro de outro desenha-se no mesmo Modal do pai e chama aoFicarFechada", async () => {
+    const aoFicarFechada = jest.fn();
+    const { rerender } = await render(
+      <PainelFlutuante aberta aoFechar={jest.fn()} titulo="Editar linha" tituloFixo>
+        <Text>Conteúdo pai</Text>
+        <PainelFlutuante
+          aberta
+          aoFechar={jest.fn()}
+          aoFicarFechada={aoFicarFechada}
+          titulo="Categoria"
+          tituloFixo
+        >
+          <Text>Alimentação</Text>
+        </PainelFlutuante>
+      </PainelFlutuante>,
+    );
+    expect(screen.getByRole("header", { name: "Categoria" })).toBeTruthy();
+    expect(screen.getByText("Alimentação")).toBeTruthy();
+
+    await rerender(
+      <PainelFlutuante aberta aoFechar={jest.fn()} titulo="Editar linha" tituloFixo>
+        <Text>Conteúdo pai</Text>
+        <PainelFlutuante
+          aberta={false}
+          aoFechar={jest.fn()}
+          aoFicarFechada={aoFicarFechada}
+          titulo="Categoria"
+          tituloFixo
+        >
+          <Text>Alimentação</Text>
+        </PainelFlutuante>
+      </PainelFlutuante>,
+    );
+    await act(async () => {
+      jest.advanceTimersByTime(TEMPO_SAIDA_PAINEL_MS);
+    });
+    expect(aoFicarFechada).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("Alimentação")).toBeNull();
+    expect(screen.getByText("Conteúdo pai")).toBeTruthy();
+  });
 });

@@ -6,6 +6,7 @@ import { useIdioma } from "../idioma/idioma";
 import PainelFlutuante from "./PainelFlutuante";
 import Texto from "./Texto";
 import Toque from "./Toque";
+import { useLetraGrande } from "./useLetraGrande";
 
 /** Acima disto a lista já não cabe numa folha que só ajusta a altura (essa não rola). */
 export const OPCOES_PARA_FOLHA_GRANDE = 8;
@@ -26,6 +27,7 @@ export default function Seletor({
   aviso,
   desativado = false,
   variante = "campo",
+  colunas = 1,
   invalido = false,
   dica,
 }: {
@@ -49,6 +51,9 @@ export default function Seletor({
   /** «campo»: rótulo em cima e largura toda. «inline»: compacto, sem rótulo visível (quem
    *  embute já mostra o nome ao lado). */
   variante?: "campo" | "inline";
+  /** `2` coloca as opções em grelha de duas colunas (reduz a altura de listas longas, como
+   *  Categorias). Com letra muito grande cai para 1 coluna para não cortar nomes. */
+  colunas?: 1 | 2;
   /** Campo com erro. Como na web (`aria-invalid` sem estilo próprio), não muda o desenho: o
    *  vermelho é só para apagar. Chega ao leitor de ecrã como dica. */
   invalido?: boolean;
@@ -56,10 +61,12 @@ export default function Seletor({
   dica?: string;
 }) {
   const tema = useTema();
+  const letraGrande = useLetraGrande();
   const { adaptar } = useIdioma();
   const [aberta, setAberta] = useState(false);
   const texto = (v: string) => (rotuloOpcao ? rotuloOpcao(v) : v);
   const inline = variante === "inline";
+  const emGrelha = colunas === 2 && !letraGrande;
   const textoVazio = rotuloVazio ?? semEscolha;
 
   function escolher(v: string) {
@@ -70,10 +77,10 @@ export default function Seletor({
   // `literal`: o nome de uma opção é muitas vezes dado da pessoa (categoria, conta) e não se adapta.
   function opcao(v: string, nome: string, icone: ReactNode, literal: boolean) {
     const ativa = v === valor;
-    return (
+    const item = (
       <Toque
         resposta="fundo"
-        key={v || "__vazio"}
+        key={emGrelha ? undefined : v || "__vazio"}
         accessibilityRole="button"
         accessibilityLabel={literal ? nome : adaptar(nome)}
         accessibilityState={{ selected: ativa }}
@@ -82,26 +89,36 @@ export default function Seletor({
           minHeight: alvo,
           flexDirection: "row",
           alignItems: "center",
-          gap: espaco.bloco,
-          paddingHorizontal: espaco.bloco,
+          gap: emGrelha ? espaco.medio : espaco.bloco,
+          paddingHorizontal: emGrelha ? espaco.medio : espaco.bloco,
           paddingVertical: espaco.medio,
           borderRadius: raio.pequeno,
+          borderWidth: emGrelha ? 1 : 0,
+          borderColor: ativa ? tema.destaque : tema.contorno,
           backgroundColor: ativa ? tema.superficie2 : "transparent",
         }}
       >
         {icone}
         <Texto
           literal={literal}
+          numberOfLines={emGrelha ? 1 : undefined}
           style={{
             flex: 1,
             color: ativa ? tema.destaqueTexto : tema.texto,
-            fontSize: letra.titulo,
+            fontSize: emGrelha ? letra.corpo : letra.titulo,
+            fontWeight: ativa ? peso.medio : peso.normal,
           }}
         >
           {nome}
         </Texto>
-        {ativa && <Check size={icones.pequeno} color={tema.destaqueTexto} />}
+        {!emGrelha && ativa && <Check size={icones.pequeno} color={tema.destaqueTexto} />}
       </Toque>
+    );
+    if (!emGrelha) return item;
+    return (
+      <View key={v || "__vazio"} style={{ width: "50%", padding: espaco.fino }}>
+        {item}
+      </View>
     );
   }
 
@@ -175,7 +192,18 @@ export default function Seletor({
       </Toque>
 
       <PainelFlutuante aberta={aberta} aoFechar={() => setAberta(false)} titulo={adaptar(rotulo)}>
-        <View style={{ gap: espaco.fino, paddingBottom: espaco.medio }}>
+        <View
+          style={
+            emGrelha
+              ? {
+                  flexDirection: "row",
+                  flexWrap: "wrap",
+                  marginHorizontal: -espaco.fino,
+                  paddingBottom: espaco.medio,
+                }
+              : { gap: espaco.fino, paddingBottom: espaco.medio }
+          }
+        >
           {rotuloVazio !== undefined &&
             opcao(
               "",
@@ -183,9 +211,9 @@ export default function Seletor({
               renderIcone ? (
                 <View
                   style={{
-                    width: 30,
-                    height: 30,
-                    borderRadius: 15,
+                    width: emGrelha ? 24 : 30,
+                    height: emGrelha ? 24 : 30,
+                    borderRadius: emGrelha ? 12 : 15,
                     borderWidth: 1,
                     borderStyle: "dashed",
                     borderColor: tema.contorno,
@@ -194,7 +222,7 @@ export default function Seletor({
               ) : null,
               false,
             )}
-          {opcoes.map((o) => opcao(o, texto(o), renderIcone?.(o, 30), true))}
+          {opcoes.map((o) => opcao(o, texto(o), renderIcone?.(o, emGrelha ? 24 : 30), true))}
           {opcoes.length === 0 && aviso ? (
             <Texto
               style={{
