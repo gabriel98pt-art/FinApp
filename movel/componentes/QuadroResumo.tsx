@@ -2,6 +2,7 @@ import { useId, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
+  type SharedValue,
   useSharedValue,
   withSpring,
   withTiming,
@@ -30,14 +31,11 @@ export default function QuadroResumo({
   rotulo,
   destaque = false,
   acao,
-  preencher = false,
   children,
 }: {
   rotulo: string;
   destaque?: boolean;
   acao?: ReactNode;
-  /** Ocupa a altura que o pai lhe der (as faces do cartão que gira têm a mesma altura). */
-  preencher?: boolean;
   children: ReactNode;
 }) {
   const tema = useTema();
@@ -63,7 +61,6 @@ export default function QuadroResumo({
             }
           : estiloVidro(tema),
         { padding: espaco.margem },
-        preencher && { flex: 1 },
       ]}
     >
       {destaque && medida.largura > 0 && (
@@ -351,10 +348,19 @@ export function Kpis({
 
 const PERSPECTIVA = 1000;
 
+/** Reparte os KPIs do verso em linhas de 2 (sem buracos); um sobrante, ou um KPI único, ocupa a
+ *  linha toda em vez de deixar uma coluna vazia. */
+export function linhasDoVerso<T>(itens: T[]): T[][] {
+  const linhas: T[][] = [];
+  for (let i = 0; i < itens.length; i += 2) linhas.push(itens.slice(i, i + 2));
+  return linhas;
+}
+
 /** O cartão de resumo que gira no eixo horizontal: a frente é o resumo, o verso os números de
- *  detalhe em duas colunas. O cartão inteiro é um só toque. A altura é a da face maior (sem
- *  saltos). A face escondida fica calada para o leitor de ecrã. Com movimento reduzido, em vez de
- *  girar as faces trocam por desvanecimento (150 ms). */
+ *  detalhe. O cartão inteiro é um só toque. A altura é sempre a da face à vista: cada face tem a
+ *  sua altura natural (sem `bottom`, medida limpa) e o contentor anima entre as duas com a mesma
+ *  mola do giro. A face escondida fica calada para o leitor de ecrã. Com movimento reduzido, em
+ *  vez de girar as faces trocam por desvanecimento (150 ms). */
 function QuadroQueGira({
   rotulo,
   valor,
@@ -368,15 +374,13 @@ function QuadroQueGira({
 }) {
   const reduzir = useReduzirMovimento();
   const [virado, setVirado] = useState(false);
-  // shortcut: a altura só cresce (a maior já medida), não volta a encolher; reabrir o ecrã repõe.
-  const [alturas, setAlturas] = useState({ frente: 0, verso: 0 });
   const v = useSharedValue(0);
+  const alturaFrente = useSharedValue(0);
+  const alturaVerso = useSharedValue(0);
   const medir =
-    (face: "frente" | "verso") => (e: { nativeEvent: { layout: { height: number } } }) => {
-      const h = e.nativeEvent.layout.height;
-      setAlturas((a) => (a[face] === h ? a : { ...a, [face]: h }));
+    (face: SharedValue<number>) => (e: { nativeEvent: { layout: { height: number } } }) => {
+      face.set(e.nativeEvent.layout.height);
     };
-  const altura = Math.max(alturas.frente, alturas.verso);
   const alternar = () => {
     const destino = virado ? 0 : 1;
     setVirado(!virado);
@@ -386,6 +390,12 @@ function QuadroQueGira({
         : withSpring(destino, mola.padrao),
     );
   };
+  // Antes de medir as duas faces a altura fica livre (sem `height`), nunca a zero.
+  const estiloAltura = useAnimatedStyle(() =>
+    alturaFrente.get() > 0 && alturaVerso.get() > 0
+      ? { height: alturaFrente.get() + (alturaVerso.get() - alturaFrente.get()) * v.get() }
+      : {},
+  );
   const estiloFrente = useAnimatedStyle(() =>
     reduzir
       ? { opacity: 1 - v.value }
@@ -415,30 +425,34 @@ function QuadroQueGira({
       accessibilityValue={{ text: `${rotulo}: ${valor}` }}
       accessibilityState={{ expanded: virado }}
       onPress={alternar}
-      style={{ height: altura > 0 ? altura : undefined }}
     >
-      <Animated.View
-        onLayout={medir("frente")}
-        style={[face, altura > 0 && { bottom: 0 }, estiloFrente]}
-        {...(virado ? escondida : {})}
-      >
-        <QuadroResumo rotulo={rotulo} preencher={altura > 0}>
-          {frente}
-        </QuadroResumo>
-      </Animated.View>
-      <Animated.View
-        onLayout={medir("verso")}
-        style={[face, altura > 0 && { bottom: 0 }, estiloVerso]}
-        {...(virado ? {} : escondida)}
-      >
-        <QuadroResumo rotulo={rotulo} preencher={altura > 0}>
-          <View
-            style={{ flexDirection: "row", columnGap: espaco.margem, marginTop: espaco.margem }}
-          >
-            <View style={{ flex: 1 }}>{verso.filter((_, i) => i % 2 === 0)}</View>
-            <View style={{ flex: 1 }}>{verso.filter((_, i) => i % 2 === 1)}</View>
-          </View>
-        </QuadroResumo>
+      <Animated.View style={estiloAltura}>
+        <Animated.View
+          onLayout={medir(alturaFrente)}
+          style={[face, estiloFrente]}
+          {...(virado ? escondida : {})}
+        >
+          <QuadroResumo rotulo={rotulo}>{frente}</QuadroResumo>
+        </Animated.View>
+        <Animated.View
+          onLayout={medir(alturaVerso)}
+          style={[face, estiloVerso]}
+          {...(virado ? {} : escondida)}
+        >
+          <QuadroResumo rotulo={rotulo}>
+            <View style={{ marginTop: espaco.margem }}>
+              {linhasDoVerso(verso).map((linha, i) => (
+                <View key={i} style={{ flexDirection: "row", columnGap: espaco.margem }}>
+                  {linha.map((k, j) => (
+                    <View key={j} style={{ flex: 1 }}>
+                      {k}
+                    </View>
+                  ))}
+                </View>
+              ))}
+            </View>
+          </QuadroResumo>
+        </Animated.View>
       </Animated.View>
     </Toque>
   );
