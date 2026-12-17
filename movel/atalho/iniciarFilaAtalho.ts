@@ -12,8 +12,11 @@ import {
   useReceitasStore,
   useTransferenciasStore,
 } from "@partilhado/stores/lancamentosStore";
+import { mostrarToast } from "@partilhado/stores/toastStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
-import { drenarPastaAtalho } from "./filaAtalho";
+import { fraseComDado } from "../idioma/idioma";
+import { useCategorizarAtalhoStore } from "./categorizarAtalhoStore";
+import { drenarPastaAtalho, type CompraGravadaAtalho } from "./filaAtalho";
 import { ficheirosDaFila } from "./pastaAtalho";
 
 const erroAtalho = (uid: string) => (e: unknown) => {
@@ -38,24 +41,40 @@ export function iniciarFilaAtalho(uid: string): () => void {
     emCurso = true;
     feito = true;
     try {
+      const despesasAtuais = useDespesasStore.getState().itens;
+      const gravadas: CompraGravadaAtalho[] = [];
       drenarPastaAtalho({
         uid,
         ficheiros: ficheirosDaFila(),
         cfg,
         existentes: construirExistentes(
           useReceitasStore.getState().itens,
-          useDespesasStore.getState().itens,
+          despesasAtuais,
           useVeiculoStore.getState().dados.cargas,
           useVeiculoStore.getState().dados.despesas,
           useTransferenciasStore.getState().itens,
           useDespesasFixasStore.getState().itens,
         ),
+        despesasHistorico: despesasAtuais,
+        aoGravar: (c) => void gravadas.push(c),
         // A promessa é o envio ao servidor: a caixa já guardou o pacote e trata as recusas.
         gravar: (patch) => void gravarPatch(uid, patch).catch(aoErro),
         armazem: store,
         agora: Date.now,
         aoErro,
       });
+      const semCategoria = gravadas.filter((c) => !c.reconhecida);
+      if (semCategoria.length > 0) {
+        useCategorizarAtalhoStore.getState().enfileirar(semCategoria);
+      } else if (gravadas.length === 1) {
+        mostrarToast(
+          fraseComDado("{} registado em {}", gravadas[0].descricao, gravadas[0].categoria),
+        );
+      } else if (gravadas.length > 1) {
+        mostrarToast(
+          fraseComDado("{} compras do Apple Wallet registadas", String(gravadas.length)),
+        );
+      }
     } catch (e) {
       aoErro(e);
     } finally {
@@ -69,5 +88,6 @@ export function iniciarFilaAtalho(uid: string): () => void {
   return () => {
     desligar.forEach((d) => d());
     pararRetomar();
+    useCategorizarAtalhoStore.getState().limpar();
   };
 }

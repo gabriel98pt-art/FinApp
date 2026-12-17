@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
-import { Pencil, Trash2 } from "lucide-react-native";
+import { Pencil, Tag, Trash2 } from "lucide-react-native";
 import type { Currency, Id } from "@partilhado/types";
 import { MESES_CURTOS_PT } from "@partilhado/utils/lancamentos/calculos";
 import { CURRENCY_SYMBOLS, formatCents } from "@partilhado/utils/dinheiro/money";
@@ -8,7 +8,8 @@ import { entraDinheiro, type Transacao } from "@partilhado/utils/lancamentos/tra
 import { numeros } from "../../componentes/base";
 import IconeLinha from "../../componentes/IconeLinha";
 import { VALOR_DISCRETO } from "../../componentes/KpiCard";
-import MenuAcoesItem from "../../componentes/MenuAcoesItem";
+import MenuAcoesItem, { type AcaoItem } from "../../componentes/MenuAcoesItem";
+import { GrelhaCategorias } from "../../componentes/SeletorCategoria";
 import { espaco, letra, useTema, peso, altura } from "../../tema";
 import SecaoInicio, { FioDeLinha } from "./SecaoInicio";
 import Toque from "../../componentes/Toque";
@@ -40,12 +41,16 @@ function LinhaMovimento({
   discreto,
   aoEditar,
   aoExcluir,
+  opcoesCategoria,
+  aoMudarCategoria,
 }: {
   t: Transacao;
   moeda: Currency;
   discreto: boolean;
   aoEditar?: (tipo: "despesa" | "receita", id: Id) => void;
   aoExcluir?: (tipo: "despesa" | "receita", id: Id) => void;
+  opcoesCategoria?: string[];
+  aoMudarCategoria?: (id: Id, categoria: string) => void;
 }) {
   const tema = useTema();
   const [menuAberto, setMenuAberto] = useState(false);
@@ -132,6 +137,30 @@ function LinhaMovimento({
         aoFechar={() => setMenuAberto(false)}
         titulo={t.titulo}
         acoes={[
+          ...(tipo === "despesa" &&
+          aoMudarCategoria &&
+          opcoesCategoria &&
+          opcoesCategoria.length > 0
+            ? ([
+                {
+                  rotulo: "Categoria",
+                  Icone: Tag,
+                  passo: {
+                    titulo: "Categoria",
+                    corpo: ({ aoFechar }) => (
+                      <GrelhaCategorias
+                        valor={t.categoria ?? ""}
+                        opcoes={opcoesCategoria}
+                        aoEscolher={(nova) => {
+                          aoFechar();
+                          aoMudarCategoria(t.refId, nova);
+                        }}
+                      />
+                    ),
+                  },
+                },
+              ] satisfies AcaoItem[])
+            : []),
           { rotulo: "Editar", Icone: Pencil, aoTocar: () => aoEditar(tipo, t.refId) },
           {
             rotulo: "Apagar",
@@ -154,6 +183,8 @@ export default function UltimosMovimentos({
   aoVerTodos,
   aoEditar,
   aoExcluir,
+  opcoesCategoria,
+  aoMudarCategoria,
 }: {
   movimentos: Transacao[];
   moeda: Currency;
@@ -161,6 +192,8 @@ export default function UltimosMovimentos({
   aoVerTodos: () => void;
   aoEditar?: (tipo: "despesa" | "receita", id: Id) => void;
   aoExcluir?: (tipo: "despesa" | "receita", id: Id) => void;
+  opcoesCategoria?: string[];
+  aoMudarCategoria?: (id: Id, categoria: string) => void;
 }) {
   if (movimentos.length === 0) return null;
   return (
@@ -174,6 +207,8 @@ export default function UltimosMovimentos({
             discreto={discreto}
             aoEditar={aoEditar}
             aoExcluir={aoExcluir}
+            opcoesCategoria={opcoesCategoria}
+            aoMudarCategoria={aoMudarCategoria}
           />
         </View>
       ))}

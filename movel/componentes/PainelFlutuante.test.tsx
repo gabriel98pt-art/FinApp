@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import { reduzir } from "../jest.reanimated-mock";
-import PainelFlutuante, { TEMPO_SAIDA_PAINEL_MS } from "./PainelFlutuante";
+import { ContextoFolhaMae } from "./BottomSheet";
+import PainelFlutuante, { AnfitriaoPaineis, TEMPO_SAIDA_PAINEL_MS } from "./PainelFlutuante";
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -101,5 +102,81 @@ describe("PainelFlutuante", () => {
     expect(aoFicarFechada).toHaveBeenCalledTimes(1);
     expect(screen.queryByText("Alimentação")).toBeNull();
     expect(screen.getByText("Conteúdo pai")).toBeTruthy();
+  });
+
+  it("fora de folha nativa publica-se no AnfitriaoPaineis sem Modal e dispara aoFicarFechada ao sair", async () => {
+    const aoFicarFechada = jest.fn();
+    const { rerender } = await render(
+      <View>
+        <PainelFlutuante aberta aoFechar={jest.fn()} aoFicarFechada={aoFicarFechada} titulo="Café">
+          <Text>Editar</Text>
+        </PainelFlutuante>
+        <AnfitriaoPaineis />
+      </View>,
+    );
+    expect(screen.queryByTestId("painel-flutuante-modal")).toBeNull();
+    expect(screen.getByText("Editar")).toBeTruthy();
+
+    await rerender(
+      <View>
+        <PainelFlutuante
+          aberta={false}
+          aoFechar={jest.fn()}
+          aoFicarFechada={aoFicarFechada}
+          titulo="Café"
+        >
+          <Text>Editar</Text>
+        </PainelFlutuante>
+        <AnfitriaoPaineis />
+      </View>,
+    );
+    await act(async () => {
+      jest.advanceTimersByTime(TEMPO_SAIDA_PAINEL_MS);
+    });
+    expect(aoFicarFechada).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("Editar")).toBeNull();
+  });
+
+  it("dentro de folha nativa usa Modal, conta na folha mãe e espera o fecho do Modal", async () => {
+    const contar = jest.fn();
+    const aoFicarFechada = jest.fn();
+    const { rerender } = await render(
+      <ContextoFolhaMae.Provider value={contar}>
+        <PainelFlutuante
+          aberta
+          aoFechar={jest.fn()}
+          aoFicarFechada={aoFicarFechada}
+          titulo="Categoria"
+          tituloFixo
+        >
+          <Text>Alimentação</Text>
+        </PainelFlutuante>
+      </ContextoFolhaMae.Provider>,
+    );
+    expect(screen.getByTestId("painel-flutuante-modal")).toBeTruthy();
+    expect(contar).toHaveBeenCalledWith(1);
+
+    await rerender(
+      <ContextoFolhaMae.Provider value={contar}>
+        <PainelFlutuante
+          aberta={false}
+          aoFechar={jest.fn()}
+          aoFicarFechada={aoFicarFechada}
+          titulo="Categoria"
+          tituloFixo
+        >
+          <Text>Alimentação</Text>
+        </PainelFlutuante>
+      </ContextoFolhaMae.Provider>,
+    );
+    await act(async () => {
+      jest.advanceTimersByTime(TEMPO_SAIDA_PAINEL_MS);
+    });
+    expect(aoFicarFechada).not.toHaveBeenCalled();
+    await act(async () => {
+      jest.advanceTimersByTime(TEMPO_SAIDA_PAINEL_MS);
+    });
+    expect(aoFicarFechada).toHaveBeenCalledTimes(1);
+    expect(contar).toHaveBeenLastCalledWith(-1);
   });
 });

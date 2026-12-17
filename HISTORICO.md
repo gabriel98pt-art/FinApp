@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 17/12/2026 (Edição de despesas correntes destravada e categorização automática do Apple Wallet)
+
+- Corrigido o defeito em que tocar em «Editar» numa despesa corrente ou receita fechava o menu flutuante mas não abria a folha de edição (enquanto o «Cartão deste pagamento» das parcelas abria): os painéis flutuantes nos ecrãs normais deixaram de usar janela modal nativa do iOS, eliminando o bloqueio da folha de edição e deixando os avisos sempre visíveis por cima.
+- Compras vindas do atalho do Apple Wallet passaram a ser classificadas automaticamente pelo histórico da conta (aprendendo a categoria escolhida antes para cada comerciante) e pelas regras de estabelecimentos conhecidos, caindo em «Outros» apenas quando o local é novo.
+- Quando entra uma compra nova do Apple Wallet sem categoria reconhecida, abre um painel rápido «Categorizar compra» com o comerciante, o valor e a grelha de categorias em 2 colunas para classificar num só toque (ou fechar e deixar em «Outros»); quando a categoria já foi reconhecida sozinha, aparece um aviso curto confirmando onde entrou.
+- Adicionada a ação rápida «Categoria» direto no menu ao tocar numa despesa corrente (em Início, Despesas e Cartões › Transações), permitindo trocar a categoria num toque sem abrir o formulário completo.
+
 ## 17/12/2026 (Lote 6: ritmo do mês no Início, números vivos e troca direcional de mês)
 
 - Cartão «Resultado do mês» no Início agora mostra o ritmo do mês com o dia atual marcado na barra (por exemplo «No ritmo do mês · dia 17 de 31» e «52% gasto»), além de avisar quando os gastos passam do ritmo esperado ou ultrapassam as receitas.

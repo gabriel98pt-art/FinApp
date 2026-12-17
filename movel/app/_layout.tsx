@@ -3,8 +3,10 @@ import { Stack, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { LucideProvider } from "lucide-react-native";
+import PainelCategorizarAtalho from "../atalho/PainelCategorizarAtalho";
 import ArranqueAnimado from "../componentes/ArranqueAnimado";
 import { AnfitriaoSobrepostos } from "../componentes/EcraSobreposto";
+import { AnfitriaoPaineis } from "../componentes/PainelFlutuante";
 import Toast from "../componentes/Toast";
 import { entrarNoDemo } from "../dev/demo/demo";
 import { demoLigado } from "../sessao/modoDemo";
@@ -46,6 +48,9 @@ export default function Layout() {
         />
         {/* Os ecrãs sobrepostos (detalhe de conta, serviços...) ficam por cima das abas e da barra. */}
         <AnfitriaoSobrepostos />
+        <PainelCategorizarAtalho />
+        {/* Os painéis flutuantes fora das folhas nativas ficam acima das páginas e sobrepostos, e abaixo do Toast. */}
+        <AnfitriaoPaineis />
         <ArranqueAnimado aoSair={() => setArranque(false)} />
         <Toast />
       </LucideProvider>

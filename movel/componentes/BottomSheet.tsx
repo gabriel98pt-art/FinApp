@@ -1,5 +1,4 @@
 import {
-  createContext,
   useCallback,
   useContext,
   useEffect,
@@ -15,8 +14,10 @@ import { Screen, ScreenStack, ScreenStackItem } from "react-native-screens";
 import { ArrowLeft } from "lucide-react-native";
 import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
 import { adaptarAoIdioma } from "../idioma/idioma";
-import { registarFolhaAberta } from "./folhasAbertas";
+import { ContextoFolhaMae, registarFolhaAberta } from "./folhasAbertas";
 import Texto from "./Texto";
+
+export { ContextoFolhaMae };
 
 /** Se o sistema não avisar que a saída acabou (`onFinishTransitioning`), a folha dá-se por fechada
  *  passado este tempo. A saída do iOS dura menos de meio segundo; sem esta rede, um aviso perdido
@@ -26,9 +27,6 @@ export const TEMPO_MAXIMO_DA_SAIDA_MS = 1500;
 /** Janela entre o aviso de fecho barrado e o de desaparecer que, juntos, dizem que o sistema tirou
  *  a folha do ecrã apesar de `temAlteracoes` (ver `aoDesaparecer`). */
 const JANELA_FECHO_FORCADO_MS = 500;
-
-/** Cada folha diz às folhas abertas dentro dela (um `Seletor` no Registo rápido) onde contar-se. */
-const ContextoFolhaMae = createContext<((mais: number) => void) | null>(null);
 
 /** Folha inferior (porte de `src/components/BottomSheet.tsx`) sobre a folha NATIVA do iOS:
  *  `formSheet` do react-native-screens. O arrasto para fechar, a mola, o véu, o pegador, o

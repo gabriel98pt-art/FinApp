@@ -4,6 +4,7 @@ import {
   drenarPastaAtalho,
   lerARever,
   type ArmazemSimples,
+  type CompraGravadaAtalho,
   type DepsFila,
   type FicheiroFila,
 } from "./filaAtalho";
@@ -202,5 +203,36 @@ describe("drenarPastaAtalho", () => {
     drenarPastaAtalho(deps(pasta({ "a.json": "lixo" }), { armazem: arm }).d);
     descartarARever(arm, UID, "a.json");
     expect(lerARever(arm, UID)).toEqual([]);
+  });
+
+  test("classifica a categoria pelo histórico ou regras e informa se ficou por categorizar", () => {
+    const desconhecida = JSON.stringify({
+      valor: "8,90 €",
+      comerciante: "Atelier XPTO 42",
+      cartao: "Visa",
+      data: "2026-07-15T16:10:00+01:00",
+    });
+    const conhecida = JSON.stringify({
+      valor: "19,40 €",
+      comerciante: "Uber Eats",
+      cartao: "Visa",
+      data: "2026-07-15T19:20:00+01:00",
+    });
+    const notificadas: CompraGravadaAtalho[] = [];
+    const p = pasta({ "1.json": conhecida, "2.json": desconhecida });
+    const { d, gravados } = deps(p, {
+      despesasHistorico: [{ descricao: "Uber Eats", categoria: "Lazer", data: "2026-07-01" }],
+      aoGravar: (c) => void notificadas.push(c),
+    });
+    expect(drenarPastaAtalho(d)).toEqual({ gravados: 2, aRever: 0, ignorados: 0 });
+    expect(gravados).toHaveLength(2);
+    expect(notificadas).toEqual([
+      expect.objectContaining({ descricao: "Uber Eats", categoria: "Lazer", reconhecida: true }),
+      expect.objectContaining({
+        descricao: "Atelier XPTO 42",
+        categoria: "Outros",
+        reconhecida: false,
+      }),
+    ]);
   });
 });

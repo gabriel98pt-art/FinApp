@@ -11,7 +11,7 @@ import {
 import type { DespesaCorrente, Receita } from "@partilhado/types";
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
-import { editarLancamento, excluirLancamento } from "./acoesLancamento";
+import { editarLancamento, excluirLancamento, mudarCategoriaDespesa } from "./acoesLancamento";
 import { MSG_SEM_SESSAO } from "./registarLancamento";
 
 // Só o ponto de escrita, o servidor e o alerta são simulados: o serviço de lançamentos e o limite
@@ -198,5 +198,46 @@ describe("excluirLancamento", () => {
       return;
     }
     expect(canonico(mockGravado)).toBe(canonico(c.esperado.pacote));
+  });
+});
+
+describe("mudarCategoriaDespesa", () => {
+  it("atualiza só a categoria da despesa corrente e mantém os outros campos", async () => {
+    guardar("despesa", { ...despesa, contaCartao: "Visa", nota: "almoço" });
+    await mudarCategoriaDespesa(ID_EDITADO, "Lazer");
+    expect(mockGravado).toEqual({
+      [`despesasCorrentes/${ID_EDITADO}`]: {
+        descricao: "Café",
+        valor: 1250,
+        data: "2026-07-10",
+        categoria: "Lazer",
+        contaCartao: "Visa",
+        nota: "almoço",
+      },
+    });
+    expect(mostrarToast).toHaveBeenCalledWith("Categoria atualizada");
+  });
+
+  it("usa o respaldo quando a compra acabou de entrar na caixa sem rede e ainda não está na store", async () => {
+    await mudarCategoriaDespesa(ID_EDITADO, "Saúde", { ...despesa, categoria: "Outros" });
+    expect(mockGravado).toEqual({
+      [`despesasCorrentes/${ID_EDITADO}`]: {
+        descricao: "Café",
+        valor: 1250,
+        data: "2026-07-10",
+        categoria: "Saúde",
+      },
+    });
+  });
+
+  it("não grava nada se a categoria escolhida já for a atual ou se a despesa for bloqueada", async () => {
+    guardar("despesa", despesa);
+    await mudarCategoriaDespesa(ID_EDITADO, "Alimentação");
+    expect(mockEscrita.chamadas).toBe(0);
+
+    guardar("despesa", { ...despesa, origem: "fat" });
+    await mudarCategoriaDespesa(ID_EDITADO, "Lazer");
+    expect(mockEscrita.chamadas).toBe(0);
+    expect(mostrarToast).toHaveBeenCalled();
   });
 });

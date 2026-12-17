@@ -27,7 +27,11 @@ import EstadoVazio from "../componentes/EstadoVazio";
 import Pagina from "../componentes/Pagina";
 import { irParaTipo } from "../componentes/SinoNotificacoes";
 import { irPara } from "../navegacao/irPara";
-import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
+import {
+  editarLancamento,
+  excluirLancamento,
+  mudarCategoriaDespesa,
+} from "../registo/acoesLancamento";
 import FolhaCopiloto from "./FolhaCopiloto";
 import { useConversaCopiloto } from "./useConversaCopiloto";
 import APagarEsteMes from "./inicio/APagarEsteMes";
@@ -149,6 +153,8 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
         aoVerTodos={() => irPara("cartoes")}
         aoEditar={editarLancamento}
         aoExcluir={(tipo, id) => void excluirLancamento(tipo, id)}
+        opcoesCategoria={cfg.categoriasDespesa}
+        aoMudarCategoria={(id, cat) => void mudarCategoriaDespesa(id, cat)}
       />
       <PerguntarAoCopiloto aoAbrir={() => setCopilotoAberto(true)} />
       <FolhaCopiloto

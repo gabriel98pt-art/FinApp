@@ -7,8 +7,16 @@
 // pedido entra na lista «a rever» (MMKV, síncrono); (2) só DEPOIS se apaga o ficheiro. Se a app
 // fechar entre (1) e (2), o ficheiro volta a ser lido: o id da despesa vem da compra (grava no mesmo
 // caminho) e a lista «a rever» não repete o mesmo ficheiro (chave = nome do ficheiro).
-import type { ConfigConta, ExistenteParaDedup } from "@partilhado/types";
+import type {
+  Cents,
+  ConfigConta,
+  DespesaCorrente,
+  ExistenteParaDedup,
+  Id,
+  IsoDate,
+} from "@partilhado/types";
 import { drenarFilaAtalho, type PatchAtalho } from "@partilhado/utils/importacao/pagamentoAtalho";
+import { sugerirCategoriaAtalho, type DespesaHistoricoAtalho } from "./categoriaDoAtalho";
 
 /** Pasta (dentro de `Documents`) onde o Swift deixa os pedidos: `fila-atalho/<qualquer nome>.json`.
  *  Cada ficheiro é um objeto `{ valor, comerciante, cartao, data }`, tudo texto (ver P12a). */
@@ -80,11 +88,27 @@ export function descartarARever(armazem: ArmazemSimples, uid: string, nome: stri
   armazem.setItem(chaveARever(uid), JSON.stringify(lista));
 }
 
+export interface CompraGravadaAtalho {
+  id: Id;
+  descricao: string;
+  valor: Cents;
+  data: IsoDate;
+  categoria: string;
+  /** O registo completo acabado de gravar (serve de respaldo se a store ainda não ecoou sem rede). */
+  dados: Omit<DespesaCorrente, "id">;
+  /** `false` quando caiu em «Outros» por não haver histórico nem regra para o comerciante. */
+  reconhecida: boolean;
+}
+
 export interface DepsFila {
   uid: string;
   ficheiros: FicheiroFila[];
   cfg: ConfigConta;
   existentes: ExistenteParaDedup[];
+  /** Histórico de despesas da conta para sugerir a categoria habitual de cada comerciante. */
+  despesasHistorico?: DespesaHistoricoAtalho[];
+  /** Avisado por cada despesa gravada com sucesso (para toast ou pedido rápido de categoria). */
+  aoGravar?(compra: CompraGravadaAtalho): void;
   /** Entra o pacote na caixa de saída (síncrono até ficar guardado); lança se for recusado. O envio
    *  ao servidor é problema da caixa, não daqui. */
   gravar(patch: PatchAtalho): void;
@@ -147,8 +171,15 @@ export function drenarPastaAtalho(d: DepsFila): ResumoFila {
   };
 
   for (const reg of r.registos) {
+    const caminho = `despesasCorrentes/${reg.id}`;
+    const base = reg.patch[caminho] as Omit<DespesaCorrente, "id"> | undefined;
+    const sugestao = base
+      ? sugerirCategoriaAtalho(base.descricao, d.cfg.categoriasDespesa, d.despesasHistorico)
+      : null;
+    const dados = base && sugestao ? { ...base, categoria: sugestao.categoria } : base;
+    const patch = dados ? { [caminho]: dados } : reg.patch;
     try {
-      d.gravar(reg.patch);
+      d.gravar(patch);
     } catch (e) {
       d.aoErro(e);
       rever(reg.indice, "Não foi possível guardar este pagamento.", "Pedido recusado ao gravar");
@@ -156,6 +187,17 @@ export function drenarPastaAtalho(d: DepsFila): ResumoFila {
     }
     resumo.gravados++;
     apagar(lidos[reg.indice].f);
+    if (dados && sugestao) {
+      d.aoGravar?.({
+        id: reg.id,
+        descricao: dados.descricao,
+        valor: dados.valor,
+        data: dados.data,
+        categoria: dados.categoria,
+        dados,
+        reconhecida: sugestao.reconhecida,
+      });
+    }
   }
   for (const a of r.aRever) rever(a.indice, a.motivo, a.resumo);
   for (const i of r.ignorados) {

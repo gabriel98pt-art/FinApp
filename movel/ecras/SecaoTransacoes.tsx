@@ -13,7 +13,7 @@
 // (`aoFicarFechada`): nunca duas folhas empilhadas, nem um alerta por cima de uma folha a sair.
 import { useMemo, useRef, useState } from "react";
 import { Text, TextInput, View } from "react-native";
-import { ListFilter, ListTree, Pencil, Search, Trash2, X } from "lucide-react-native";
+import { ListFilter, ListTree, Pencil, Search, Tag, Trash2, X } from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import {
   useDespesasFixasStore,
@@ -54,10 +54,14 @@ import IconeLinha from "../componentes/IconeLinha";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import LinhaDetalhe from "../componentes/LinhaDetalhe";
 import { ITENS_POR_PAGINA } from "../componentes/ListaLancamentos";
-import MenuAcoesItem from "../componentes/MenuAcoesItem";
+import MenuAcoesItem, { type AcaoItem } from "../componentes/MenuAcoesItem";
 import Seletor from "../componentes/Seletor";
-import SeletorCategoria from "../componentes/SeletorCategoria";
-import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
+import SeletorCategoria, { GrelhaCategorias } from "../componentes/SeletorCategoria";
+import {
+  editarLancamento,
+  excluirLancamento,
+  mudarCategoriaDespesa,
+} from "../registo/acoesLancamento";
 import { moverCargaComPergunta } from "../registo/acoesCartoes";
 import { alvo, altura, espaco, letra, peso, raio, useTema, icones } from "../tema";
 import CabecalhoSecao from "./CabecalhoSecao";
@@ -80,10 +84,12 @@ type Dinheiro = (c: number) => string;
 function LinhaDoDia({
   linha,
   dinheiro,
+  opcoesCategoria,
   aoAbrirDetalhe,
 }: {
   linha: LinhaDoExtrato;
   dinheiro: Dinheiro;
+  opcoesCategoria: string[];
   aoAbrirDetalhe: (l: LinhaDoExtrato) => void;
 }) {
   const tema = useTema();
@@ -133,6 +139,27 @@ function LinhaDoDia({
           aoFechar={() => setMenuAberto(false)}
           titulo={linha.titulo}
           acoes={[
+            ...(tipo === "despesa" && opcoesCategoria.length > 0
+              ? ([
+                  {
+                    rotulo: "Categoria",
+                    Icone: Tag,
+                    passo: {
+                      titulo: "Categoria",
+                      corpo: ({ aoFechar }) => (
+                        <GrelhaCategorias
+                          valor={linha.categoria ?? ""}
+                          opcoes={opcoesCategoria}
+                          aoEscolher={(nova) => {
+                            aoFechar();
+                            void mudarCategoriaDespesa(linha.refId, nova);
+                          }}
+                        />
+                      ),
+                    },
+                  },
+                ] satisfies AcaoItem[])
+              : []),
             {
               rotulo: "Editar",
               Icone: Pencil,
@@ -157,11 +184,13 @@ function ExtratoLista({
   filtradas,
   nomeDaConta,
   dinheiro,
+  opcoesCategoria,
   aoAbrirDetalhe,
 }: {
   filtradas: Parameters<typeof diasDoExtrato>[0];
   nomeDaConta: (id: string) => string;
   dinheiro: Dinheiro;
+  opcoesCategoria: string[];
   aoAbrirDetalhe: (l: LinhaDoExtrato) => void;
 }) {
   const tema = useTema();
@@ -205,7 +234,12 @@ function ExtratoLista({
                     }}
                   />
                 )}
-                <LinhaDoDia linha={l} dinheiro={dinheiro} aoAbrirDetalhe={aoAbrirDetalhe} />
+                <LinhaDoDia
+                  linha={l}
+                  dinheiro={dinheiro}
+                  opcoesCategoria={opcoesCategoria}
+                  aoAbrirDetalhe={aoAbrirDetalhe}
+                />
               </View>
             ))}
           </View>
@@ -558,6 +592,7 @@ export default function SecaoTransacoes({
           filtradas={filtradas}
           nomeDaConta={nomeDaConta}
           dinheiro={dinheiro}
+          opcoesCategoria={cfg.categoriasDespesa}
           aoAbrirDetalhe={abrirDetalhe}
         />
       )}
