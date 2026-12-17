@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 17/12/2026 (Despesas correntes: cartão flutuante único de edição direto ao toque)
+
+- Tocar numa despesa corrente (no Início, em Despesas ou em Cartões › Transações) agora abre diretamente um único cartão flutuante de edição, sem passar por menu intermédio e sem subir a folha grande de registo.
+- Dentro desse mesmo cartão flutuante editam-se valor, descrição, data, categoria e cartão; tocar na categoria, no cartão ou para escolher outra data desliza o passo para dentro do próprio cartão (com seta de voltar), evitando abrir cartão por cima de cartão.
+- O cartão traz duas pílulas discretas para os casos de lançamento trocado («Reembolso» e «Virar receita») e um botão pequeno só com o ícone da lixeira afastado do botão principal, que pede sempre confirmação antes de apagar. As receitas mantêm por agora o fluxo anterior para migrarem a seguir depois da validação deste formato.
+
 ## 17/12/2026 (Edição de despesas correntes destravada e categorização automática do Apple Wallet)
 
 - Corrigido o defeito em que tocar em «Editar» numa despesa corrente ou receita fechava o menu flutuante mas não abria a folha de edição (enquanto o «Cartão deste pagamento» das parcelas abria): os painéis flutuantes nos ecrãs normais deixaram de usar janela modal nativa do iOS, eliminando o bloqueio da folha de edição e deixando os avisos sempre visíveis por cima.

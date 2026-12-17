@@ -267,13 +267,9 @@ describe("SecaoTransacoes: filtros", () => {
 });
 
 describe("SecaoTransacoes: tocar numa linha", () => {
-  it("receita e despesa abrem Editar e Apagar; Editar abre a folha de edição", async () => {
+  it("uma despesa corrente abre direto o cartão único de edição ao primeiro toque", async () => {
     await render(<SecaoTransacoes />);
     await fireEvent.press(screen.getByLabelText(/^Jantar, /));
-    expect(screen.getByRole("button", { name: "Editar" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Apagar" })).toBeTruthy();
-    await fireEvent.press(screen.getByRole("button", { name: "Editar" }));
-    await act(async () => fechadas["Jantar"]?.());
     expect(useUiStore.getState()).toMatchObject({
       registroAberto: true,
       registroTipo: "despesa",
@@ -282,41 +278,29 @@ describe("SecaoTransacoes: tocar numa linha", () => {
     expect(despesasExtrato.find((d) => d.id === id)?.descricao).toBe("Jantar");
   });
 
-  it("uma receita edita-se como receita", async () => {
+  it("uma receita edita-se e apaga-se pelo menu como receita", async () => {
     await render(<SecaoTransacoes />);
     await fireEvent.press(screen.getByLabelText(/^Cashback, /));
     await fireEvent.press(screen.getByRole("button", { name: "Editar" }));
     await act(async () => fechadas["Cashback"]?.());
     expect(useUiStore.getState()).toMatchObject({ registroAberto: true, registroTipo: "receita" });
-  });
 
-  it("Apagar pede confirmação e, se a pessoa cancela, não grava nada", async () => {
-    await render(<SecaoTransacoes />);
-    await fireEvent.press(screen.getByLabelText(/^Jantar, /));
+    await fireEvent.press(screen.getByLabelText(/^Cashback, /));
     await fireEvent.press(screen.getByRole("button", { name: "Apagar" }));
-    await act(async () => fechadas["Jantar"]?.());
-    expect(confirmarAcao).toHaveBeenCalledWith("Apagar Jantar?");
+    await act(async () => fechadas["Cashback"]?.());
+    expect(confirmarAcao).toHaveBeenCalledWith("Apagar Cashback?");
     expect(gravarPatch).not.toHaveBeenCalled();
     expect(gravarValor).not.toHaveBeenCalled();
   });
 
-  it("o pagamento de fatura mantém as travas da P4b: não se edita nem se apaga aqui", async () => {
+  it("o pagamento de fatura mantém as travas da P4b: avisa logo ao toque e não abre edição", async () => {
     await render(<SecaoTransacoes />);
     const linha = () => screen.getAllByLabelText(/^Pagamento da fatura, /)[0];
     await fireEvent.press(linha());
-    await fireEvent.press(screen.getByRole("button", { name: "Editar" }));
-    await act(async () => fechadas["Pagamento da fatura"]?.());
     expect(mostrarToast).toHaveBeenLastCalledWith(
       "Pagamento de fatura: gerencie na folha do cartão, em Cartões.",
     );
     expect(useUiStore.getState().registroAberto).toBe(false);
-
-    await fireEvent.press(linha());
-    await fireEvent.press(screen.getByRole("button", { name: "Apagar" }));
-    await act(async () => fechadas["Pagamento da fatura"]?.());
-    expect(mostrarToast).toHaveBeenLastCalledWith(
-      "Pagamento de fatura: gerencie na folha do cartão, em Cartões.",
-    );
     expect(confirmarAcao).not.toHaveBeenCalled();
     expect(gravarPatch).not.toHaveBeenCalled();
   });

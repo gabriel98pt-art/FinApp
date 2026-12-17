@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
-import { CloudOff, Pencil, Plus, Tag, Trash2, type LucideIcon } from "lucide-react-native";
+import { CloudOff, Pencil, Plus, Trash2, type LucideIcon } from "lucide-react-native";
 import type { Cents, Currency, Id, IsoDate } from "@partilhado/types";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { agruparPorDia, rotuloDoDia } from "@partilhado/utils/lancamentos/agruparPorDia";
@@ -11,8 +11,7 @@ import Botao from "./Botao";
 import EstadoVazio from "./EstadoVazio";
 import { EsqueletoLista, EsqueletoRegiao } from "./Esqueleto";
 import IconeLinha from "./IconeLinha";
-import MenuAcoesItem, { type AcaoItem } from "./MenuAcoesItem";
-import { GrelhaCategorias } from "./SeletorCategoria";
+import MenuAcoesItem from "./MenuAcoesItem";
 import { ESCALA_MAXIMA_CROMO, useLetraGrande } from "./useLetraGrande";
 import Toque from "./Toque";
 import Texto from "./Texto";
@@ -37,8 +36,6 @@ export interface ItemLista {
   foraDoTotal?: boolean;
   /** Sem despesa gravada por trás (parcela em débito direto): tocar não abre editar nem apagar. */
   somenteLeitura?: boolean;
-  /** Permite trocar a categoria em 1 toque no menu da linha (despesas correntes normais). */
-  podeMudarCategoria?: boolean;
 }
 
 function dataCurta(data: IsoDate): string {
@@ -58,8 +55,7 @@ function LinhaLancamento({
   comData,
   aoEditar,
   aoExcluir,
-  opcoesCategoria,
-  aoMudarCategoria,
+  edicaoDireta = false,
 }: {
   item: ItemLista;
   tom: "verde" | "vermelho";
@@ -69,8 +65,8 @@ function LinhaLancamento({
   /** Sem estas duas a linha é só de leitura: não abre o menu de ações. */
   aoEditar?: (id: Id) => void;
   aoExcluir?: (id: Id) => void;
-  opcoesCategoria?: string[];
-  aoMudarCategoria?: (id: Id, categoria: string) => void;
+  /** Quando `true`, tocar na linha abre logo o cartão único de edição (sem menu intermédio). */
+  edicaoDireta?: boolean;
 }) {
   const tema = useTema();
   const letraGrande = useLetraGrande();
@@ -152,6 +148,20 @@ function LinhaLancamento({
       </View>
     );
   }
+  if (edicaoDireta) {
+    return (
+      <Toque
+        resposta="fundo"
+        accessibilityRole="button"
+        accessibilityLabel={nome}
+        accessibilityHint={adaptarAoIdioma("Abre as ações")}
+        onPress={() => aoEditar(item.id)}
+        style={estilo}
+      >
+        {conteudo}
+      </Toque>
+    );
+  }
   return (
     <View>
       <Toque
@@ -170,30 +180,6 @@ function LinhaLancamento({
         aoFechar={() => setMenuAberto(false)}
         titulo={item.descricao}
         acoes={[
-          ...(item.podeMudarCategoria &&
-          aoMudarCategoria &&
-          opcoesCategoria &&
-          opcoesCategoria.length > 0
-            ? ([
-                {
-                  rotulo: "Categoria",
-                  Icone: Tag,
-                  passo: {
-                    titulo: "Categoria",
-                    corpo: ({ aoFechar }) => (
-                      <GrelhaCategorias
-                        valor={item.categoria ?? ""}
-                        opcoes={opcoesCategoria}
-                        aoEscolher={(nova) => {
-                          aoFechar();
-                          aoMudarCategoria(item.id, nova);
-                        }}
-                      />
-                    ),
-                  },
-                },
-              ] satisfies AcaoItem[])
-            : []),
           { rotulo: "Editar", Icone: Pencil, aoTocar: () => aoEditar(item.id) },
           { rotulo: "Apagar", Icone: Trash2, aoTocar: () => aoExcluir(item.id), tom: "perigo" },
         ]}
@@ -231,8 +217,7 @@ export default function ListaLancamentos({
   aoAdicionar,
   aoEditar,
   aoExcluir,
-  opcoesCategoria,
-  aoMudarCategoria,
+  edicaoDireta = false,
   rotuloTotal = "Total",
   total,
   comRodape = true,
@@ -253,8 +238,8 @@ export default function ListaLancamentos({
   aoEditar?: (id: Id) => void;
   /** Quem chama decide se confirma antes: aqui só se passa o id. */
   aoExcluir?: (id: Id) => void;
-  opcoesCategoria?: string[];
-  aoMudarCategoria?: (id: Id, categoria: string) => void;
+  /** Tocar na linha abre direto o cartão único de edição (usado em Despesas correntes). */
+  edicaoDireta?: boolean;
   /** A sincronização caiu. Com itens em mão continuam a mostrar-se, com o aviso por cima; sem
    *  itens, o aviso ocupa o lugar do estado vazio, que aqui mentiria. */
   erro?: boolean;
@@ -284,8 +269,7 @@ export default function ListaLancamentos({
       comData={comData}
       aoEditar={aoEditar}
       aoExcluir={aoExcluir}
-      opcoesCategoria={opcoesCategoria}
-      aoMudarCategoria={aoMudarCategoria}
+      edicaoDireta={edicaoDireta}
     />
   );
   const comFios = (linhas: React.ReactElement[]) =>

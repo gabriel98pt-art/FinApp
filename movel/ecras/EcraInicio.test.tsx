@@ -164,24 +164,21 @@ describe("EcraInicio", () => {
     expect(irPara).toHaveBeenLastCalledWith("cartoes", undefined);
   });
 
-  it("um movimento de despesa ou receita abre o menu e liga a Editar e Apagar", async () => {
+  it("uma despesa abre a edição direto ao toque e uma receita abre o menu Editar e Apagar", async () => {
     await render(<EcraInicio />);
-    const linhas = screen.getAllByAccessibilityHint("Abre as ações");
-    expect(linhas.length).toBeGreaterThan(0);
-    await fireEvent.press(linhas[0]);
+    const despesa = screen.getByRole("button", { name: /^Jantar, / });
+    await fireEvent.press(despesa);
+    expect(editarLancamento).toHaveBeenCalledWith("despesa", expect.any(String));
+
+    const receita = screen.getByRole("button", { name: /^Projeto, / });
+    await fireEvent.press(receita);
     await fireEvent.press(screen.getByRole("button", { name: "Editar" }));
     await act(async () => Object.values(fechadas).forEach((f) => f?.()));
-    expect(editarLancamento).toHaveBeenCalledWith(
-      expect.stringMatching(/^(despesa|receita)$/),
-      expect.any(String),
-    );
-    await fireEvent.press(linhas[0]);
+    expect(editarLancamento).toHaveBeenCalledWith("receita", expect.any(String));
+    await fireEvent.press(receita);
     await fireEvent.press(screen.getByRole("button", { name: "Apagar" }));
     await act(async () => Object.values(fechadas).forEach((f) => f?.()));
-    expect(excluirLancamento).toHaveBeenCalledWith(
-      expect.stringMatching(/^(despesa|receita)$/),
-      expect.any(String),
-    );
+    expect(excluirLancamento).toHaveBeenCalledWith("receita", expect.any(String));
   });
 
   it("segue o mês do seletor", async () => {

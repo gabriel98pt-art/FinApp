@@ -17,6 +17,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type ComponentRef,
   type ReactNode,
 } from "react";
 import {
@@ -251,6 +252,37 @@ export default function PainelFlutuante({
       : [{ translateY: (1 - p.get()) * 14 }, { scale: 0.94 + p.get() * 0.06 }],
   }));
 
+  // Transição lateral suave quando o conteúdo troca para um passo interno (`aoVoltar` presente) e
+  // quando regressa ao passo principal, tudo dentro do mesmo cartão flutuante.
+  const emPasso = Boolean(aoVoltar);
+  const prevEmPasso = useRef(emPasso);
+  const passoProgresso = useSharedValue(1);
+  const passoDirecao = useSharedValue(1);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView> | null>(null);
+  useEffect(() => {
+    if (!aberta) {
+      prevEmPasso.current = false;
+      passoProgresso.set(1);
+      return;
+    }
+    if (prevEmPasso.current === emPasso) return;
+    const entrando = emPasso;
+    prevEmPasso.current = emPasso;
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+    passoDirecao.set(entrando ? 1 : -1);
+    passoProgresso.set(0);
+    passoProgresso.set(
+      reduzir ? withTiming(1, { duration: duracao.rapido }) : withSpring(1, mola.padrao),
+    );
+  }, [aberta, emPasso, reduzir, passoProgresso, passoDirecao]);
+
+  const estiloPasso = useAnimatedStyle(() => ({
+    opacity: passoProgresso.get(),
+    transform: reduzir
+      ? []
+      : [{ translateX: (1 - passoProgresso.get()) * passoDirecao.get() * 56 }],
+  }));
+
   const larguraCartao = Math.min(width - espaco.margem * 2, 420);
   const alturaMaxima = Math.round(height * 0.76);
 
@@ -390,12 +422,13 @@ export default function PainelFlutuante({
         </View>
         <View style={{ height: 1, backgroundColor: tema.separador }} />
         <ScrollView
+          ref={scrollRef}
           bounces={false}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ padding: espaco.margem }}
         >
-          {children}
+          <Animated.View style={estiloPasso}>{children}</Animated.View>
         </ScrollView>
       </Animated.View>
       {!pai && <CamadaDeFilhos anfitriao={anfitriao} />}

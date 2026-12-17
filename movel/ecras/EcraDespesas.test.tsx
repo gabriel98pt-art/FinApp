@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
+import { fireEvent, render, screen, within } from "@testing-library/react-native";
 import { useDespesasFixasStore, useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import { useParcelasStore } from "@partilhado/stores/parcelasStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
@@ -139,27 +139,13 @@ describe("EcraDespesas", () => {
     expect(screen.queryByText("Alimentação · estourou o teto")).toBeNull();
   });
 
-  it("tocar numa despesa corrente abre o menu com Editar e Apagar, sem «+» na lista", async () => {
+  it("tocar numa despesa corrente abre direto o cartão único de edição, sem menu intermédio nem «+» na lista", async () => {
     await render(<EcraDespesas />);
     expect(screen.queryByLabelText("Registar")).toBeNull();
-    await fireEvent.press(screen.getByLabelText(/^Mercado, /));
-    expect(screen.getByRole("button", { name: "Editar" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Apagar" })).toBeTruthy();
     expect(editarLancamento).not.toHaveBeenCalled();
-  });
-
-  it("Editar e Apagar chamam as ações com o tipo e o id, depois de o menu sair", async () => {
-    await render(<EcraDespesas />);
     await fireEvent.press(screen.getByLabelText(/^Mercado, /));
-    await fireEvent.press(screen.getByRole("button", { name: "Editar" }));
-    expect(editarLancamento).not.toHaveBeenCalled();
-    await act(async () => fechadas["Mercado"]?.());
     expect(editarLancamento).toHaveBeenCalledWith("despesa", expect.any(String));
-
-    await fireEvent.press(screen.getByLabelText(/^Mercado, /));
-    await fireEvent.press(screen.getByRole("button", { name: "Apagar" }));
-    await act(async () => fechadas["Mercado"]?.());
-    expect(excluirLancamento).toHaveBeenCalledWith("despesa", expect.any(String));
+    expect(excluirLancamento).not.toHaveBeenCalled();
   });
 
   it("a aba Fixas mostra cada fixa com o estado pago ou a pagar; a linha abre as ações", async () => {

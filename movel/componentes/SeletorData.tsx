@@ -47,29 +47,158 @@ export function foraDosLimites(data: IsoDate, hoje: IsoDate): boolean {
   return data < DATA_MINIMA || data > dataMaxima(hoje);
 }
 
+/** Grelha mensal do calendário, reutilizável tanto no painel próprio de `SeletorData` como num
+ *  passo interno de um painel flutuante já aberto (evitando abrir cartão sobre cartão). */
+export function CalendarioGrelha({
+  valor,
+  aoEscolher,
+}: {
+  valor: IsoDate;
+  aoEscolher: (data: IsoDate) => void;
+}) {
+  const tema = useTema();
+  const diaInicioSemana = useCfgStore((s) => s.cfg.diaInicioSemana);
+  const hoje = hojeIso();
+  const [mesGrid, setMesGrid] = useState(() => mesDe(valor || hoje));
+
+  return (
+    <View style={{ paddingBottom: espaco.margem }}>
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: espaco.medio,
+          paddingBottom: espaco.bloco,
+        }}
+      >
+        <SetaMes
+          sentido={-1}
+          rotulo="Mês anterior"
+          desativada={mesGrid <= mesDe(DATA_MINIMA)}
+          aoTocar={() => setMesGrid(somarMeses(mesGrid, -1))}
+        />
+        <Text
+          accessibilityRole="header"
+          style={{
+            flex: 1,
+            textAlign: "center",
+            color: tema.texto,
+            fontSize: letra.titulo,
+            fontWeight: peso.forte,
+            textTransform: "capitalize",
+          }}
+        >
+          {rotuloMes(mesGrid)}
+        </Text>
+        <SetaMes
+          sentido={1}
+          rotulo="Próximo mês"
+          desativada={mesGrid >= mesDe(dataMaxima(hoje))}
+          aoTocar={() => setMesGrid(somarMeses(mesGrid, 1))}
+        />
+      </View>
+
+      <View
+        style={{ flexDirection: "row", paddingBottom: espaco.rotulo }}
+        accessibilityElementsHidden
+      >
+        {rotulosDiasSemana(diaInicioSemana).map((d, i) => (
+          <Text
+            key={i}
+            style={{
+              width: COLUNA,
+              textAlign: "center",
+              color: tema.textoSuave,
+              fontSize: letra.rotulo,
+              fontWeight: peso.forte,
+            }}
+          >
+            {d}
+          </Text>
+        ))}
+      </View>
+      <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+        {diasDoGrid(mesGrid, diaInicioSemana).map(({ data, foraDoMes }) => {
+          const escolhido = data === valor;
+          const fora = foraDosLimites(data, hoje);
+          return (
+            <View key={data} style={{ width: COLUNA, padding: espaco.fino }}>
+              <Toque
+                resposta="encolher"
+                accessibilityRole="button"
+                accessibilityLabel={
+                  fora ? `${rotuloDiaCompleto(data)}, indisponível` : rotuloDiaCompleto(data)
+                }
+                accessibilityState={{ selected: escolhido, disabled: fora }}
+                disabled={fora}
+                onPress={() => aoEscolher(data)}
+                style={{
+                  minHeight: alvo,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: raio.pequeno,
+                  backgroundColor: escolhido
+                    ? tema.destaque
+                    : foraDoMes
+                      ? "transparent"
+                      : tema.superficie2,
+                  borderWidth: data === hoje && !escolhido ? 1 : 0,
+                  borderColor: tema.textoSuave,
+                  opacity: fora ? 0.5 : 1,
+                }}
+              >
+                <Text
+                  style={{
+                    color: escolhido
+                      ? tema.sobreDestaque
+                      : foraDoMes
+                        ? tema.textoSuave
+                        : tema.texto,
+                    fontSize: letra.corpo,
+                    fontWeight: peso.medio,
+                  }}
+                >
+                  {Number(data.slice(8, 10))}
+                </Text>
+              </Toque>
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
 /** Escolha de data (porte de `src/components/SeletorData.tsx`): «Hoje» e «Ontem» num toque e
- *  «Escolher data» a abrir um calendário em grelha numa folha. A data de hoje só entra por
- *  `hojeIso`. */
+ *  «Escolher data» a abrir um calendário em grelha numa folha (ou num passo interno de quem o
+ *  embute, via `aoPedirCalendario`). A data de hoje só entra por `hojeIso`. */
 export default function SeletorData({
   valor,
   aoMudar,
   rotulo = "Data",
+  ocultarRotulo = false,
+  aoPedirCalendario,
 }: {
   valor: IsoDate;
   aoMudar: (data: IsoDate) => void;
   rotulo?: string;
+  /** Esconde o rótulo «Data» quando os próprios botões «Hoje / Ontem / Data» já dizem o que são. */
+  ocultarRotulo?: boolean;
+  /** Quando definido, tocar no 3.º botão delega a abertura do calendário ao cartão pai. */
+  aoPedirCalendario?: () => void;
 }) {
   const tema = useTema();
   const letraGrande = useLetraGrande();
-  const diaInicioSemana = useCfgStore((s) => s.cfg.diaInicioSemana);
   const hoje = hojeIso();
   const ontem = somarDias(hoje, -1);
   const [aberta, setAberta] = useState(false);
-  const [mesGrid, setMesGrid] = useState(() => mesDe(valor || hoje));
 
-  /** Abrir mostra sempre o mês da data já escolhida. */
   function abrir() {
-    setMesGrid(mesDe(valor || hoje));
+    if (aoPedirCalendario) {
+      aoPedirCalendario();
+      return;
+    }
     setAberta(true);
   }
 
@@ -121,7 +250,9 @@ export default function SeletorData({
 
   return (
     <View style={{ gap: espaco.rotulo, minWidth: 0 }}>
-      <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{rotulo}</Texto>
+      {!ocultarRotulo && (
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{rotulo}</Texto>
+      )}
       <View
         style={{
           // Com letra muito grande os três atalhos ficam em coluna, com o texto inteiro.
@@ -146,123 +277,23 @@ export default function SeletorData({
         )}
       </View>
 
-      <PainelFlutuante
-        tituloFixo
-        aberta={aberta}
-        aoFechar={() => setAberta(false)}
-        titulo="Escolher data"
-      >
-        <View style={{ paddingBottom: espaco.margem }}>
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: espaco.medio,
-              paddingBottom: espaco.bloco,
+      {!aoPedirCalendario && (
+        <PainelFlutuante
+          tituloFixo
+          aberta={aberta}
+          aoFechar={() => setAberta(false)}
+          titulo="Escolher data"
+        >
+          <CalendarioGrelha
+            key={aberta ? valor : "fechado"}
+            valor={valor}
+            aoEscolher={(d) => {
+              aoMudar(d);
+              setAberta(false);
             }}
-          >
-            <SetaMes
-              sentido={-1}
-              rotulo="Mês anterior"
-              desativada={mesGrid <= mesDe(DATA_MINIMA)}
-              aoTocar={() => setMesGrid(somarMeses(mesGrid, -1))}
-            />
-            <Text
-              accessibilityRole="header"
-              style={{
-                flex: 1,
-                textAlign: "center",
-                color: tema.texto,
-                fontSize: letra.titulo,
-                fontWeight: peso.forte,
-                textTransform: "capitalize",
-              }}
-            >
-              {rotuloMes(mesGrid)}
-            </Text>
-            <SetaMes
-              sentido={1}
-              rotulo="Próximo mês"
-              desativada={mesGrid >= mesDe(dataMaxima(hoje))}
-              aoTocar={() => setMesGrid(somarMeses(mesGrid, 1))}
-            />
-          </View>
-
-          <View
-            style={{ flexDirection: "row", paddingBottom: espaco.rotulo }}
-            accessibilityElementsHidden
-          >
-            {rotulosDiasSemana(diaInicioSemana).map((d, i) => (
-              <Text
-                key={i}
-                style={{
-                  width: COLUNA,
-                  textAlign: "center",
-                  color: tema.textoSuave,
-                  fontSize: letra.rotulo,
-                  fontWeight: peso.forte,
-                }}
-              >
-                {d}
-              </Text>
-            ))}
-          </View>
-          <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-            {diasDoGrid(mesGrid, diaInicioSemana).map(({ data, foraDoMes }) => {
-              const escolhido = data === valor;
-              const fora = foraDosLimites(data, hoje);
-              return (
-                <View key={data} style={{ width: COLUNA, padding: espaco.fino }}>
-                  <Toque
-                    resposta="encolher"
-                    accessibilityRole="button"
-                    accessibilityLabel={
-                      fora ? `${rotuloDiaCompleto(data)}, indisponível` : rotuloDiaCompleto(data)
-                    }
-                    accessibilityState={{ selected: escolhido, disabled: fora }}
-                    disabled={fora}
-                    onPress={() => {
-                      aoMudar(data);
-                      setAberta(false);
-                    }}
-                    style={{
-                      minHeight: alvo,
-                      alignItems: "center",
-                      justifyContent: "center",
-                      borderRadius: raio.pequeno,
-                      backgroundColor: escolhido
-                        ? tema.destaque
-                        : foraDoMes
-                          ? "transparent"
-                          : tema.superficie2,
-                      // O dia de hoje leva contorno; o acento fica para o escolhido.
-                      borderWidth: data === hoje && !escolhido ? 1 : 0,
-                      borderColor: tema.textoSuave,
-                      // Fora dos limites: à vista, apagado como um botão desativado.
-                      opacity: fora ? 0.5 : 1,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        color: escolhido
-                          ? tema.sobreDestaque
-                          : foraDoMes
-                            ? tema.textoSuave
-                            : tema.texto,
-                        fontSize: letra.corpo,
-                        fontWeight: peso.medio,
-                      }}
-                    >
-                      {Number(data.slice(8, 10))}
-                    </Text>
-                  </Toque>
-                </View>
-              );
-            })}
-          </View>
-        </View>
-      </PainelFlutuante>
+          />
+        </PainelFlutuante>
+      )}
     </View>
   );
 }

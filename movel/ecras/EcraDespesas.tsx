@@ -29,7 +29,6 @@ import { formatMoney, semQuebra } from "@partilhado/utils/dinheiro/money";
 import { hojeIso, mesAtual, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import { kpisDeDespesas } from "@partilhado/utils/lancamentos/kpisDeLista";
 import { compararPorOrdem, ordemPorData, type Ordem } from "@partilhado/utils/lancamentos/ordem";
-import { bloqueioDeAcao } from "@partilhado/utils/lancamentos/montarRegisto";
 import { liquidoDaDespesa } from "@partilhado/utils/lancamentos/reembolsos";
 import AvisoDados from "../componentes/AvisoDados";
 import Botao from "../componentes/Botao";
@@ -43,11 +42,7 @@ import { Kpis } from "../componentes/QuadroResumo";
 import Segmentado from "../componentes/Segmentado";
 import { parcelasCobradasComoLinhas } from "./parcelasCobradas";
 import SeletorOrdem from "../componentes/SeletorOrdem";
-import {
-  editarLancamento,
-  excluirLancamento,
-  mudarCategoriaDespesa,
-} from "../registo/acoesLancamento";
+import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
 import { alternarPagoFixaComAviso, excluirDespesaFixa } from "../registo/acoesDespesaFixa";
 import { adaptarAoIdioma } from "../idioma/idioma";
 import { espaco, letra, raio, useTema, peso, icones, altura } from "../tema";
@@ -209,10 +204,9 @@ export default function EcraDespesas({
           <ListaLancamentos
             key={`${mes}-${ordem}`}
             agruparPorDia={ordemPorData(ordem)}
+            edicaoDireta
             aoEditar={(id) => editarLancamento("despesa", id)}
             aoExcluir={(id) => void excluirLancamento("despesa", id)}
-            opcoesCategoria={cfg.categoriasDespesa}
-            aoMudarCategoria={(id, cat) => void mudarCategoriaDespesa(id, cat)}
             itens={[
               ...linhasDeParcelas,
               ...k.doPeriodo.map((d) => {
@@ -225,7 +219,6 @@ export default function EcraDespesas({
                   etiqueta: d.nota ? `${d.categoria} · ${d.nota}` : d.categoria,
                   categoria: d.categoria,
                   foraDoTotal: !k.contamNosTotais.has(d.id),
-                  podeMudarCategoria: bloqueioDeAcao(d, "editar") === null,
                   sub: liq.temReembolso
                     ? `${formatMoney(liq.bruto, moeda)} − ${formatMoney(liq.reembolsado, moeda)} reembolsado = ${formatMoney(liq.liquido, moeda)} líquido`
                     : undefined,

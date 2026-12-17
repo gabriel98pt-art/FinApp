@@ -47,6 +47,7 @@ import FundoVidro from "./FundoVidro";
 import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 import MenuEmLeque, { type ItemLeque } from "./MenuEmLeque";
 import { opcoesDoRegisto } from "./MenuRegisto";
+import PainelEditarDespesa from "./PainelEditarDespesa";
 import RegistoRapido, { type TipoFolha } from "./RegistoRapido";
 import Toque from "./Toque";
 import Texto from "./Texto";
@@ -110,6 +111,8 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
   const editaPagamentoDeParcela = useDespesasStore(
     (s) => edicaoAberta && s.itens.find((d) => d.id === editandoId)?.origem === "parc",
   );
+  // Editar uma despesa corrente abre o cartão flutuante único (sem subir a folha grande do registo).
+  const editaDespesaCorrente = edicaoAberta && tipoEdicao === "despesa" && !editaPagamentoDeParcela;
   // O link `finapp://registo/<tipo>` abre a folha diretamente, sem passar pelo leque do «+». Com um
   // leque aberto (`maisAberto`, `menuRegistoAberto`) o pedido é recusado, como com uma folha.
   useAbrirRegistoPorLink(
@@ -270,11 +273,16 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
         despesaId={editandoId}
         aoFechar={() => useUiStore.getState().fecharRegistro()}
       />
+      <PainelEditarDespesa
+        aberta={editaDespesaCorrente}
+        despesaId={editandoId}
+        aoFechar={() => useUiStore.getState().fecharRegistro()}
+      />
       <RegistoRapido
         aberta={
           registoAberto ||
           criacaoAberta ||
-          (edicaoAberta && !editaPagamentoDeParcela) ||
+          (edicaoAberta && !editaPagamentoDeParcela && !editaDespesaCorrente) ||
           pedidoAgendada !== null
         }
         agendada={pedidoAgendada}
