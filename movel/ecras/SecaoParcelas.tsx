@@ -5,15 +5,21 @@
 // estornar, editar (`FolhaEditarParcela`) e apagar. As ações são o menu da linha da web. Os números
 // vêm de `quadroDeParcelas` (só junta as contas de `parcelas.ts` e `ordemParcelas.ts`, como a
 // página) e o que se oferece vem de `acoesDaParcela`. Cada ação é UM pacote pela caixa de saída
-// (`registo/registarParcelas.ts`). As liquidadas ficam recolhidas de forma discreta no fim da
-// secção (só quando há alguma); os serviços de prestações vivem nas Definições. Criar uma compra
-// parcelada faz-se, desde a P4e, pelo «+» (Nova despesa, Parcelada).
+// (`registo/registarParcelas.ts`). As liquidadas ficam numa linha discreta no fundo do cartão
+// (só quando há alguma) e entram pelo lado em modo foco; os serviços de prestações vivem nas
+// Definições. Criar uma compra parcelada faz-se, desde a P4e, pelo «+» (Nova despesa, Parcelada).
 //
 // Nunca há duas folhas empilhadas: o detalhe fecha-se antes de uma ação abrir outra folha ou um
 // alerta (a ação corre quando a folha acaba de sair, ver `aoFicarFechada`).
-import { useMemo, useRef, useState } from "react";
-import { Text, View } from "react-native";
-import { ChevronDown, ChevronUp, Layers } from "lucide-react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Text, useWindowDimensions, View } from "react-native";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
+import { ArrowLeft, ChevronRight, Layers } from "lucide-react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore } from "@partilhado/stores/lancamentosStore";
@@ -41,13 +47,12 @@ import {
 import { hojeIso, mesAtual, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import AnelProgresso from "../componentes/AnelProgresso";
 import AvisoDados from "../componentes/AvisoDados";
-import { estiloVidro, numeros } from "../componentes/base";
+import { estiloVidro, numeros, useReduzirMovimento } from "../componentes/base";
 import Botao from "../componentes/Botao";
 import BottomSheet from "../componentes/BottomSheet";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import EstadoVazio from "../componentes/EstadoVazio";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
-import { itensVisiveis } from "../componentes/ListaLancamentos";
 import LinhaDetalhe from "../componentes/LinhaDetalhe";
 import SeletorOrdemFolha from "../componentes/SeletorOrdemFolha";
 import { MSG_SEM_SESSAO, type ResultadoRegisto } from "../registo/registarLancamento";
@@ -64,7 +69,7 @@ import {
   pagarMes,
   pagarTudo,
 } from "../registo/registarParcelas";
-import { altura, espaco, icones, letra, peso, useTema } from "../tema";
+import { altura, alvo, duracao, espaco, icones, letra, mola, peso, useTema } from "../tema";
 import AcoesDaParcelaBotoes from "./AcoesDaParcela";
 import CabecalhoSecao from "./CabecalhoSecao";
 import FolhaDividirParcela from "./FolhaDividirParcela";
@@ -167,11 +172,9 @@ function ListaDeParcelas({
   dinheiro: (c: number) => string;
   aoAbrir: (id: string) => void;
 }) {
-  const [paginas, setPaginas] = useState(1);
-  const visiveis = itensVisiveis(linhas, paginas);
   return (
     <>
-      {visiveis.map((l, i) => (
+      {linhas.map((l, i) => (
         <LinhaDaParcela
           key={l.id}
           linha={l}
@@ -180,22 +183,19 @@ function ListaDeParcelas({
           aoAbrir={() => aoAbrir(l.id)}
         />
       ))}
-      {visiveis.length < linhas.length && (
-        <Botao
-          variante="neutro"
-          tamanho="pequeno"
-          style={{ alignSelf: "center", marginVertical: espaco.medio }}
-          aoTocar={() => setPaginas(paginas + 1)}
-        >
-          Ver mais
-        </Botao>
-      )}
     </>
   );
 }
 
-export default function SecaoParcelas() {
+export default function SecaoParcelas({
+  aoMudarFoco,
+}: {
+  /** Avisa o ecrã pai quando as liquidadas entram em foco (o topo sobe para dar lugar). */
+  aoMudarFoco?: (emFoco: boolean) => void;
+} = {}) {
   const tema = useTema();
+  const reduzir = useReduzirMovimento();
+  const { width } = useWindowDimensions();
   const cfg = useCfgStore((s) => s.cfg);
   const moeda = cfg.currency;
   const discreto = cfg.modoDiscreto;
@@ -205,7 +205,7 @@ export default function SecaoParcelas() {
   const carregado = useParcelasStore((s) => s.carregado);
   const erro = useParcelasStore((s) => s.erro);
   const [ordem, setOrdem] = useState<OrdemParcela>("recentes");
-  const [mostrarLiquidadas, setMostrarLiquidadas] = useState(false);
+  const [verLiquidadas, setVerLiquidadas] = useState(false);
   // A parcela aberta guarda-se à parte do estado da folha: ao fechar, o conteúdo fica até ela sair.
   const [abertaId, setAbertaId] = useState<string | null>(null);
   const [detalheAberto, setDetalheAberto] = useState(false);
@@ -229,6 +229,37 @@ export default function SecaoParcelas() {
     [parcelas, cfg, mes, hoje, ordem],
   );
   const dinheiro = (c: number) => (discreto ? VALOR_DISCRETO : formatMoney(c, moeda));
+  const emLiquidadas = verLiquidadas && quadro.liquidadas.length > 0;
+  const aoMudarFocoRef = useRef(aoMudarFoco);
+  useEffect(() => {
+    aoMudarFocoRef.current = aoMudarFoco;
+  });
+  useEffect(() => {
+    aoMudarFocoRef.current?.(emLiquidadas);
+  }, [emLiquidadas]);
+  useEffect(() => () => aoMudarFocoRef.current?.(false), []);
+
+  // Transição lateral entre as parcelas ativas e as liquidadas (entra da direita, volta da esquerda).
+  const prevLiquidadas = useRef(emLiquidadas);
+  const progressoVista = useSharedValue(1);
+  const direcaoVista = useSharedValue(1);
+  useEffect(() => {
+    if (prevLiquidadas.current === emLiquidadas) return;
+    const entrando = emLiquidadas;
+    prevLiquidadas.current = emLiquidadas;
+    direcaoVista.set(entrando ? 1 : -1);
+    progressoVista.set(0);
+    progressoVista.set(
+      reduzir ? withTiming(1, { duration: duracao.rapido }) : withSpring(1, mola.padrao),
+    );
+  }, [emLiquidadas, reduzir, progressoVista, direcaoVista]);
+  const estiloVista = useAnimatedStyle(() => ({
+    opacity: progressoVista.get(),
+    transform: reduzir
+      ? []
+      : [{ translateX: (1 - progressoVista.get()) * direcaoVista.get() * width * 0.25 }],
+  }));
+
   const aberta = [...quadro.ativas, ...quadro.liquidadas].find((l) => l.id === abertaId) ?? null;
   const parcelaAberta = parcelas.find((x) => x.id === abertaId) ?? null;
   // As ações vêm com os meses divididos no cartão: esses não se estornam (as fatias contam-nos).
@@ -444,64 +475,46 @@ export default function SecaoParcelas() {
 
   return (
     <View style={{ gap: espaco.bloco }}>
-      <CabecalhoSecao titulo="Parcelas">
-        {parcelas.length > 1 && (
-          <SeletorOrdemFolha valor={ordem} linhas={LINHAS_ORDEM_PARCELA} aoMudar={setOrdem} />
-        )}
-      </CabecalhoSecao>
-      <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
-        {`${dinheiro(quadro.totalDoMes)}/mês · ${dinheiro(quadro.restanteTotal)} a pagar`}
-      </Texto>
-
-      {erro && <AvisoDados />}
-
-      {carregado && parcelas.length === 0 ? (
-        <EstadoVazio
-          Icone={Layers}
-          mensagem="Nenhuma compra em prestações"
-          sub="Registe uma compra parcelada pelo botão +, em Nova despesa."
-        />
-      ) : quadro.ativas.length === 0 && quadro.liquidadas.length > 0 ? (
-        <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo, textAlign: "center" }}>
-          Tudo liquidado.
-        </Texto>
-      ) : quadro.ativas.length > 0 ? (
-        <View
-          style={[
-            estiloVidro(tema),
-            { paddingHorizontal: espaco.margem, paddingVertical: espaco.fino },
-          ]}
-        >
-          <ListaDeParcelas
-            // Outro mês ou outra ordem é outra lista: volta ao princípio.
-            key={`${mes}-${ordem}-ativas`}
-            linhas={quadro.ativas}
-            dinheiro={dinheiro}
-            aoAbrir={abrir}
-          />
-        </View>
-      ) : null}
-
-      {/* As liquidadas ficam discretas no fim da secção, expandidas só ao toque. */}
-      {quadro.liquidadas.length > 0 && (
-        <View style={{ gap: espaco.bloco }}>
-          <Botao
-            variante="fantasma"
-            tamanho="pequeno"
-            expandido={mostrarLiquidadas}
-            aoTocar={() => setMostrarLiquidadas((v) => !v)}
-            style={{ alignSelf: "center" }}
-          >
-            <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-              {`Liquidadas (${quadro.liquidadas.length})`}
-            </Texto>
-            {mostrarLiquidadas ? (
-              <ChevronUp size={icones.pequeno} color={tema.textoSuave} />
-            ) : (
-              <ChevronDown size={icones.pequeno} color={tema.textoSuave} />
-            )}
-          </Botao>
-          {mostrarLiquidadas && (
+      <Animated.View style={[{ gap: espaco.bloco }, estiloVista]}>
+        {emLiquidadas ? (
+          <>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: espaco.bloco,
+                minHeight: altura.linhaCompacta,
+              }}
+            >
+              <View
+                style={{ flexDirection: "row", alignItems: "center", gap: espaco.medio, flex: 1 }}
+              >
+                <Botao
+                  variante="neutro"
+                  tamanho="pequeno"
+                  soIcone
+                  accessibilityLabel="Voltar às parcelas"
+                  aoTocar={() => setVerLiquidadas(false)}
+                >
+                  <ArrowLeft size={icones.pequeno} color={tema.texto} />
+                </Botao>
+                <Texto
+                  accessibilityRole="header"
+                  style={{
+                    color: tema.texto,
+                    fontSize: letra.cabecalho,
+                    fontWeight: peso.medio,
+                    letterSpacing: -0.25,
+                  }}
+                >
+                  Parcelas liquidadas
+                </Texto>
+              </View>
+              <Text style={{ color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
+                {quadro.liquidadas.length}
+              </Text>
+            </View>
             <View
               style={[
                 estiloVidro(tema),
@@ -515,9 +528,94 @@ export default function SecaoParcelas() {
                 aoAbrir={abrir}
               />
             </View>
-          )}
-        </View>
-      )}
+          </>
+        ) : (
+          <>
+            <CabecalhoSecao titulo="Parcelas">
+              {parcelas.length > 1 && (
+                <SeletorOrdemFolha valor={ordem} linhas={LINHAS_ORDEM_PARCELA} aoMudar={setOrdem} />
+              )}
+            </CabecalhoSecao>
+            <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
+              {`${dinheiro(quadro.totalDoMes)}/mês · ${dinheiro(quadro.restanteTotal)} a pagar`}
+            </Texto>
+
+            {erro && <AvisoDados />}
+
+            {carregado && parcelas.length === 0 ? (
+              <EstadoVazio
+                Icone={Layers}
+                mensagem="Nenhuma compra em prestações"
+                sub="Registe uma compra parcelada pelo botão +, em Nova despesa."
+              />
+            ) : quadro.ativas.length > 0 || quadro.liquidadas.length > 0 ? (
+              <View
+                style={[
+                  estiloVidro(tema),
+                  { paddingHorizontal: espaco.margem, paddingVertical: espaco.fino },
+                ]}
+              >
+                {quadro.ativas.length > 0 ? (
+                  <ListaDeParcelas
+                    key={`${mes}-${ordem}-ativas`}
+                    linhas={quadro.ativas}
+                    dinheiro={dinheiro}
+                    aoAbrir={abrir}
+                  />
+                ) : (
+                  <Texto
+                    style={{
+                      color: tema.textoSuave,
+                      fontSize: letra.corpo,
+                      textAlign: "center",
+                      paddingVertical: espaco.margem,
+                    }}
+                  >
+                    Tudo liquidado.
+                  </Texto>
+                )}
+
+                {/* Linha discreta integrada no fundo do cartão: toca e entra pelo lado em modo foco. */}
+                {quadro.liquidadas.length > 0 && (
+                  <Toque
+                    resposta="fundo"
+                    accessibilityRole="button"
+                    accessibilityLabel={`Liquidadas (${quadro.liquidadas.length})`}
+                    onPress={() => setVerLiquidadas(true)}
+                    style={{
+                      minHeight: alvo,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      borderTopWidth: 1,
+                      borderTopColor: tema.separador,
+                      paddingVertical: espaco.medio,
+                    }}
+                  >
+                    <Texto
+                      style={{
+                        color: tema.textoSuave,
+                        fontSize: letra.corpo,
+                        fontWeight: peso.medio,
+                      }}
+                    >
+                      Liquidadas
+                    </Texto>
+                    <View
+                      style={{ flexDirection: "row", alignItems: "center", gap: espaco.pequeno }}
+                    >
+                      <Text style={{ color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
+                        {quadro.liquidadas.length}
+                      </Text>
+                      <ChevronRight size={icones.pequeno} color={tema.textoSuave} />
+                    </View>
+                  </Toque>
+                )}
+              </View>
+            ) : null}
+          </>
+        )}
+      </Animated.View>
 
       <BottomSheet
         aberta={detalheAberto}

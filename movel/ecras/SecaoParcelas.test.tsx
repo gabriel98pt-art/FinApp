@@ -99,19 +99,16 @@ describe("SecaoParcelas: os números desenhados são os da conta fixa de casosPa
       );
       for (const x of caso.ativas) conferir(x);
 
-      // As liquidadas, recolhidas de forma discreta no fim da secção (nenhuma folha).
+      // As liquidadas entram pelo lado em modo foco ao tocar na linha do fundo do cartão.
       await fireEvent.press(
         screen.getByRole("button", { name: `Liquidadas (${caso.liquidadas.length})` }),
       );
-      expect(linhas().map((l) => l.props.accessibilityLabel.split(", ")[0])).toEqual([
-        ...caso.ativas.map((x) => x.descricao),
-        ...caso.liquidadas.map((x) => x.descricao),
-      ]);
+      expect(linhas().map((l) => l.props.accessibilityLabel.split(", ")[0])).toEqual(
+        caso.liquidadas.map((x) => x.descricao),
+      );
       for (const x of caso.liquidadas) conferir(x);
-      // E recolhe outra vez.
-      await fireEvent.press(
-        screen.getByRole("button", { name: `Liquidadas (${caso.liquidadas.length})` }),
-      );
+      // E volta às ativas pela seta de voltar.
+      await fireEvent.press(screen.getByRole("button", { name: "Voltar às parcelas" }));
       expect(linhas()).toHaveLength(caso.ativas.length);
     });
   }
@@ -225,7 +222,7 @@ describe("SecaoParcelas: estados", () => {
     expect(screen.getByText(`${eur(0)}/mês · ${eur(0)} a pagar`)).toBeTruthy();
   });
 
-  it("só liquidadas: a lista diz que está tudo liquidado e o botão discreto traz o histórico", async () => {
+  it("só liquidadas: mostra «Tudo liquidado.» e a linha discreta entra pelo lado", async () => {
     carregar(
       "2026-07",
       parcelasConta.filter((p) => p.id === "pC"),
@@ -236,7 +233,7 @@ describe("SecaoParcelas: estados", () => {
     expect(screen.queryByLabelText(/^Ordenar por/)).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Liquidadas (1)" }));
     expect(linhas()).toHaveLength(1);
-    expect(screen.getByText(/Tudo liquidado/)).toBeTruthy();
+    expect(screen.queryByText(/Tudo liquidado/)).toBeNull();
   });
 
   it("falha de sincronização levanta o aviso e os números continuam", async () => {
@@ -260,7 +257,7 @@ describe("SecaoParcelas: estados", () => {
     expect(screen.queryByText(/€/)).toBeNull();
   });
 
-  it("uma lista longa mostra 15 de cada vez, com «Ver mais»", async () => {
+  it("uma lista longa mostra todas as parcelas direto, sem botão «Ver mais»", async () => {
     const muitas = Array.from({ length: 20 }, (_, i) => ({
       ...parcelasConta[1],
       id: `x${String(i).padStart(2, "0")}`,
@@ -268,8 +265,6 @@ describe("SecaoParcelas: estados", () => {
     }));
     carregar("2026-07", muitas);
     await render(<SecaoParcelas />);
-    expect(linhas()).toHaveLength(15);
-    await fireEvent.press(screen.getByRole("button", { name: "Ver mais" }));
     expect(linhas()).toHaveLength(20);
     expect(screen.queryByRole("button", { name: "Ver mais" })).toBeNull();
   });

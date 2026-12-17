@@ -9,8 +9,8 @@
 // (`EcraSobreposto`, não uma folha nativa): Pagar, Ajustar valor e Ajustar saldo são passos no mesmo
 // ecrã, e Reabrir e Apagar perguntam por cima dele, sem o fechar antes. Por baixo da lista, as abas Transações e Parcelas e, no fim,
 // as transferências entre contas (P5e): criar, editar e apagar, também a partir do detalhe do extrato.
-import { useMemo, useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { LayoutAnimation, Text, View } from "react-native";
 import { ChevronDown, ChevronUp, CreditCard, Landmark, Upload, X } from "lucide-react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCartoesVistaStore } from "@partilhado/stores/cartoesVistaStore";
@@ -40,7 +40,7 @@ import { MSG_PENDENTE, mensagemDeErroDados } from "@partilhado/utils/dados/erroD
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { hojeIso, rotuloMes, somarMeses } from "@partilhado/utils/lancamentos/calculos";
 import AvisoDados from "../componentes/AvisoDados";
-import { estiloVidro, numeros } from "../componentes/base";
+import { estiloVidro, numeros, useReduzirMovimento } from "../componentes/base";
 import Botao from "../componentes/Botao";
 import FolhaContasCartoes from "./definicoes/FolhaContasCartoes";
 import TituloGrupo from "../componentes/TituloGrupo";
@@ -237,6 +237,7 @@ export default function EcraCartoes({
   pedidoDeAba?: string;
 }) {
   const tema = useTema();
+  const reduzir = useReduzirMovimento();
   const cfg = useCfgStore((s) => s.cfg);
   const cfgCarregada = useCfgStore((s) => s.carregado);
   const moeda = cfg.currency;
@@ -266,6 +267,17 @@ export default function EcraCartoes({
   const [contaAberta, setContaAberta] = useState<string | null>(null);
   const [folhaAberta, setFolhaAberta] = useState(false);
   const [aba, setAba] = useState<Aba>(abaInicial ?? "transacoes");
+  const [focoParcelas, setFocoParcelas] = useState(false);
+  const aoMudarFocoParcelas = useCallback(
+    (emFoco: boolean) => {
+      if (!reduzir && typeof LayoutAnimation?.configureNext === "function") {
+        LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      }
+      setFocoParcelas(emFoco);
+    },
+    [reduzir],
+  );
+  const emFoco = aba === "parcelas" && focoParcelas;
   // Um pedido novo de aba (ecrã já montado) muda a aba na hora, sem efeito ("ajustar durante o render").
   const [pedidoVisto, setPedidoVisto] = useState(pedidoDeAba);
   if (pedidoDeAba !== pedidoVisto) {
@@ -571,59 +583,68 @@ export default function EcraCartoes({
         />
       ) : (
         <>
-          <View style={{ gap: espaco.medio }}>
-            <CabecalhoSecao
-              titulo={`Cartões e contas${escondidas ? ` · ${linhas.length} escondidos` : ""}`}
-            >
-              {importar}
-              <Botao
-                variante="neutro"
-                tamanho="pequeno"
-                soIcone
-                accessibilityLabel={
-                  escondidas ? "Mostrar cartões e contas" : "Esconder cartões e contas"
-                }
-                aoTocar={alternarContas}
-              >
-                {escondidas ? (
-                  <ChevronDown size={icones.pequeno} color={tema.texto} />
-                ) : (
-                  <ChevronUp size={icones.pequeno} color={tema.texto} />
-                )}
-              </Botao>
-            </CabecalhoSecao>
-            {!escondidas && (
-              <View
-                style={[
-                  estiloVidro(tema),
-                  { paddingHorizontal: espaco.margem, paddingVertical: espaco.fino },
-                ]}
-              >
-                {gruposDaLista.map(({ titulo, linhas: doGrupo }) => (
-                  <View key={titulo}>
-                    <View style={{ paddingTop: espaco.medio }}>
-                      <TituloGrupo titulo={titulo} />
-                    </View>
-                    {doGrupo.map((l, i) => (
-                      <LinhaDaLista
-                        key={l.id}
-                        linha={l}
-                        moeda={moeda}
-                        discreto={discreto}
-                        primeira={i === 0}
-                        aoAbrir={() => {
-                          setContaAberta(l.id);
-                          mudarPasso(null);
-                          setFolhaAberta(true);
-                        }}
-                      />
+          {!emFoco && (
+            <>
+              <View style={{ gap: espaco.medio }}>
+                <CabecalhoSecao
+                  titulo={`Cartões e contas${escondidas ? ` · ${linhas.length} escondidos` : ""}`}
+                >
+                  {importar}
+                  <Botao
+                    variante="neutro"
+                    tamanho="pequeno"
+                    soIcone
+                    accessibilityLabel={
+                      escondidas ? "Mostrar cartões e contas" : "Esconder cartões e contas"
+                    }
+                    aoTocar={alternarContas}
+                  >
+                    {escondidas ? (
+                      <ChevronDown size={icones.pequeno} color={tema.texto} />
+                    ) : (
+                      <ChevronUp size={icones.pequeno} color={tema.texto} />
+                    )}
+                  </Botao>
+                </CabecalhoSecao>
+                {!escondidas && (
+                  <View
+                    style={[
+                      estiloVidro(tema),
+                      { paddingHorizontal: espaco.margem, paddingVertical: espaco.fino },
+                    ]}
+                  >
+                    {gruposDaLista.map(({ titulo, linhas: doGrupo }) => (
+                      <View key={titulo}>
+                        <View style={{ paddingTop: espaco.medio }}>
+                          <TituloGrupo titulo={titulo} />
+                        </View>
+                        {doGrupo.map((l, i) => (
+                          <LinhaDaLista
+                            key={l.id}
+                            linha={l}
+                            moeda={moeda}
+                            discreto={discreto}
+                            primeira={i === 0}
+                            aoAbrir={() => {
+                              setContaAberta(l.id);
+                              mudarPasso(null);
+                              setFolhaAberta(true);
+                            }}
+                          />
+                        ))}
+                      </View>
                     ))}
                   </View>
-                ))}
+                )}
               </View>
-            )}
-          </View>
-          <Segmentado rotulo="Transações e parcelas" opcoes={ABAS} valor={aba} aoMudar={setAba} />
+              <Segmentado
+                rotulo="Transações e parcelas"
+                opcoes={ABAS}
+                valor={aba}
+                aoMudar={setAba}
+              />
+            </>
+          )}
           {aba === "transacoes" ? (
             <SecaoTransacoes
               aoVerParcelas={() => setAba("parcelas")}
@@ -634,16 +655,18 @@ export default function EcraCartoes({
               aoApagarTransferencia={(id) => void excluirTransferencia(id)}
             />
           ) : (
-            <SecaoParcelas />
+            <SecaoParcelas aoMudarFoco={aoMudarFocoParcelas} />
           )}
         </>
       )}
 
-      <SecaoTransferencias
-        aoNova={() => abrirTransferencia(null)}
-        aoEditar={abrirTransferencia}
-        aoApagar={(id) => void excluirTransferencia(id)}
-      />
+      {!emFoco && (
+        <SecaoTransferencias
+          aoNova={() => abrirTransferencia(null)}
+          aoEditar={abrirTransferencia}
+          aoApagar={(id) => void excluirTransferencia(id)}
+        />
+      )}
 
       <EcraSobreposto
         // Uma conta apagada fecha o ecrã (a linha já não existe).
