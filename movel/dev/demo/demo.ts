@@ -59,17 +59,48 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
   const mes = mesDe(hoje);
   const antes = (dias: number) => somarDias(hoje, -dias);
   const meses = [somarMeses(mes, -2), somarMeses(mes, -1), mes];
+  const mesesHistorico = [somarMeses(mes, -5), somarMeses(mes, -4), somarMeses(mes, -3), ...meses];
+  const mesesAnteriores = mesesHistorico.slice(0, 5);
 
-  const receitas: Receita[] = meses.flatMap((m, i) => [
+  const receitas: Receita[] = mesesHistorico.flatMap((m, i) => [
     {
       id: `demo-sal-${i}`,
       descricao: "Salário",
-      valor: 185000,
+      valor: i < 2 ? 178000 : 185000,
       data: `${m}-01`,
       fonte: "Salário",
       conta: CONTA,
     },
   ]);
+  // Receitas extras nos meses anteriores e no mês atual para dar histórico rico de 6 meses.
+  const extrasAnteriores: Array<{
+    mesIdx: number;
+    dia: string;
+    descricao: string;
+    valor: number;
+    conta: string;
+  }> = [
+    { mesIdx: 0, dia: "12", descricao: "Consultoria", valor: 22000, conta: POUPANCA },
+    { mesIdx: 0, dia: "24", descricao: "Reembolso seguro", valor: 8500, conta: CONTA },
+    { mesIdx: 1, dia: "10", descricao: "Trabalho extra", valor: 28000, conta: CONTA },
+    { mesIdx: 1, dia: "19", descricao: "Venda de artigos", valor: 9500, conta: POUPANCA },
+    { mesIdx: 2, dia: "08", descricao: "Bónus trimestral", valor: 45000, conta: CONTA },
+    { mesIdx: 2, dia: "21", descricao: "Consultoria", valor: 19000, conta: POUPANCA },
+    { mesIdx: 3, dia: "14", descricao: "Trabalho extra", valor: 31000, conta: CONTA },
+    { mesIdx: 3, dia: "26", descricao: "Reembolso saúde", valor: 7200, conta: CONTA },
+    { mesIdx: 4, dia: "11", descricao: "Consultoria", valor: 24000, conta: POUPANCA },
+    { mesIdx: 4, dia: "22", descricao: "Trabalho extra", valor: 26500, conta: CONTA },
+  ];
+  for (const [idx, e] of extrasAnteriores.entries()) {
+    receitas.push({
+      id: `demo-rec-hist-${idx}`,
+      descricao: e.descricao,
+      valor: e.valor,
+      data: `${mesesAnteriores[e.mesIdx]}-${e.dia}`,
+      fonte: "Extra",
+      conta: e.conta,
+    });
+  }
   receitas.push(
     {
       id: "demo-extra",
@@ -87,17 +118,90 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
       fonte: "Extra",
       conta: CONTA,
     },
-    {
-      id: "demo-free",
-      descricao: "Consultoria",
-      valor: 24000,
-      data: antes(36),
-      fonte: "Extra",
-      conta: POUPANCA,
-    },
   );
 
+  // Despesas correntes dos 5 meses anteriores (variação mensal realista para Análise e gráficos).
+  const despesasHistorico: DespesaCorrente[] = mesesAnteriores.flatMap((m, i) => {
+    const fator = [0.92, 1.08, 0.96, 1.12, 1.03][i];
+    const v = (base: number) => Math.round(base * fator);
+    return [
+      {
+        id: `demo-h-${i}-1`,
+        descricao: "Supermercado",
+        valor: v(7450),
+        data: `${m}-04`,
+        categoria: "Alimentação",
+        contaCartao: CONTA,
+      },
+      {
+        id: `demo-h-${i}-2`,
+        descricao: "Transportes públicos",
+        valor: 4000,
+        data: `${m}-06`,
+        categoria: "Transporte",
+        contaCartao: CONTA,
+      },
+      {
+        id: `demo-h-${i}-3`,
+        descricao: "Restaurante",
+        valor: v(4300),
+        data: `${m}-09`,
+        categoria: "Lazer",
+        contaCartao: CARTAO,
+      },
+      {
+        id: `demo-h-${i}-4`,
+        descricao: "Supermercado",
+        valor: v(6820),
+        data: `${m}-14`,
+        categoria: "Alimentação",
+        contaCartao: CARTAO,
+      },
+      {
+        id: `demo-h-${i}-5`,
+        descricao: "Farmácia",
+        valor: v(2450),
+        data: `${m}-16`,
+        categoria: "Saúde",
+        contaCartao: CONTA,
+      },
+      {
+        id: `demo-h-${i}-6`,
+        descricao: i % 2 === 0 ? "Roupa" : "Livraria",
+        valor: v(5600),
+        data: `${m}-19`,
+        categoria: "Compras",
+        contaCartao: i % 2 === 0 ? CARTAO : CARTAO_VIAGEM,
+      },
+      {
+        id: `demo-h-${i}-7`,
+        descricao: i % 2 === 0 ? "Cinema" : "Concerto",
+        valor: v(2900),
+        data: `${m}-22`,
+        categoria: "Lazer",
+        contaCartao: CARTAO,
+      },
+      {
+        id: `demo-h-${i}-8`,
+        descricao: "Supermercado",
+        valor: v(5940),
+        data: `${m}-25`,
+        categoria: "Alimentação",
+        contaCartao: CONTA,
+      },
+      {
+        id: `demo-h-${i}-9`,
+        descricao: "Padaria e café",
+        valor: v(1480),
+        data: `${m}-27`,
+        categoria: "Alimentação",
+        contaCartao: CONTA,
+      },
+    ];
+  });
+
   const despesas: DespesaCorrente[] = [
+    ...despesasHistorico,
     {
       id: "demo-d1",
       descricao: "Supermercado",
@@ -283,6 +387,8 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
   ];
 
   const pagoAte = (m: number) => Object.fromEntries(meses.slice(0, m).map((x) => [x, true]));
+  const pagoHistorico = (incluirAtual: boolean) =>
+    Object.fromEntries((incluirAtual ? mesesHistorico : mesesAnteriores).map((x) => [x, true]));
   const fixas: DespesaFixa[] = [
     {
       id: "demo-f1",
@@ -291,7 +397,7 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
       categoria: "Casa",
       contaCartao: CONTA,
       diaVencimento: 5,
-      pagoPorMes: pagoAte(3),
+      pagoPorMes: pagoHistorico(true),
     },
     {
       id: "demo-f2",
@@ -300,7 +406,7 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
       categoria: "Casa",
       contaCartao: CONTA,
       diaVencimento: 12,
-      pagoPorMes: pagoAte(2),
+      pagoPorMes: pagoHistorico(false),
     },
     {
       id: "demo-f3",
@@ -309,7 +415,7 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
       categoria: "Saúde",
       contaCartao: CONTA,
       diaVencimento: 20,
-      pagoPorMes: pagoAte(2),
+      pagoPorMes: pagoHistorico(false),
     },
     {
       id: "demo-f4",
@@ -328,7 +434,7 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
       categoria: "Casa",
       contaCartao: CONTA,
       diaVencimento: 22,
-      pagoPorMes: pagoAte(2),
+      pagoPorMes: pagoHistorico(false),
     },
     {
       id: "demo-f6",
@@ -337,7 +443,7 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
       categoria: "Assinaturas",
       contaCartao: CONTA,
       diaVencimento: 28,
-      pagoPorMes: pagoAte(2),
+      pagoPorMes: pagoHistorico(false),
     },
   ];
 
@@ -542,6 +648,14 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
   ];
 
   const transferencias: Transferencia[] = [
+    ...mesesAnteriores.map((m, i) => ({
+      id: `demo-t-hist-${i}`,
+      data: `${m}-03`,
+      de: CONTA,
+      para: POUPANCA,
+      valor: 25000,
+      descricao: "Reforço da poupança",
+    })),
     {
       id: "demo-t1",
       data: antes(6),
@@ -565,6 +679,26 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
 
   const veiculo: DadosVeiculo = {
     cargas: [
+      ...mesesAnteriores.flatMap((m, i) => [
+        {
+          id: `demo-ch-${i}-1`,
+          data: `${m}-08`,
+          kwh: 36 + i * 2,
+          precoKwh: 15,
+          custo: (36 + i * 2) * 15,
+          local: "Casa",
+          contaCartao: CONTA,
+        },
+        {
+          id: `demo-ch-${i}-2`,
+          data: `${m}-21`,
+          kwh: 28 + i,
+          precoKwh: 49,
+          custo: (28 + i) * 49,
+          local: "Posto rápido",
+          contaCartao: CARTAO,
+        },
+      ]),
       {
         id: "demo-c1",
         data: antes(2),
@@ -592,17 +726,24 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
         local: "Casa",
         contaCartao: CONTA,
       },
-      {
-        id: "demo-c4",
-        data: antes(38),
-        kwh: 35,
-        precoKwh: 15,
-        custo: 525,
-        local: "Casa",
-        contaCartao: CONTA,
-      },
     ],
     despesas: [
+      {
+        id: "demo-v-h1",
+        data: `${mesesAnteriores[1]}-15`,
+        valor: 9500,
+        categoria: CATEGORIA_DESPESA_VEICULO,
+        descricao: "Pneus e alinhamento",
+        contaCartao: CARTAO,
+      },
+      {
+        id: "demo-v-h2",
+        data: `${mesesAnteriores[3]}-11`,
+        valor: 1500,
+        categoria: CATEGORIA_DESPESA_VEICULO,
+        descricao: "Lavagem completa",
+        contaCartao: CONTA,
+      },
       {
         id: "demo-v1",
         data: antes(7),
@@ -622,6 +763,11 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
     ],
     despesasFixas: [],
     quilometragem: [
+      ...mesesAnteriores.map((m, i) => ({
+        id: `demo-kh-${i}`,
+        data: `${m}-25`,
+        km: 520 + i * 35,
+      })),
       { id: "demo-k1", data: antes(4), km: 180 },
       { id: "demo-k2", data: antes(11), km: 145 },
       { id: "demo-k3", data: antes(35), km: 210 },
