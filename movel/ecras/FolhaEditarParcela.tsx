@@ -24,7 +24,7 @@ import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import { MSG_SEM_SESSAO } from "../registo/registarLancamento";
 import { editarParcela, MSG_PARCELA_JA_NAO_EXISTE } from "../registo/registarParcelas";
 import Botao from "../componentes/Botao";
-import EcraSobreposto from "../componentes/EcraSobreposto";
+import PainelFlutuante from "../componentes/PainelFlutuante";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import CampoValorDestaque from "../componentes/CampoValorDestaque";
 import Segmentado from "../componentes/Segmentado";
@@ -34,7 +34,7 @@ import SeletorMes from "../componentes/SeletorMes";
 import { espaco, letra, raio, useTema, peso, icones } from "../tema";
 import Texto from "../componentes/Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
-import { useAlturaDoCampo } from "../componentes/useLetraGrande";
+import { useAlturaDoCampo, useLetraGrande } from "../componentes/useLetraGrande";
 
 const SIM_NAO = [
   { valor: "sim", rotulo: "Sim" },
@@ -62,6 +62,7 @@ export default function FolhaEditarParcela({
 }) {
   const tema = useTema();
   const alturaDoCampo = useAlturaDoCampo();
+  const letraGrande = useLetraGrande();
   const { propsCampo, acessorio } = useAcessorioConcluir();
   const uid = useAuthStore((s) => s.sessao?.uid);
   const cfg = useCfgStore((s) => s.cfg);
@@ -189,7 +190,7 @@ export default function FolhaEditarParcela({
   }
 
   return (
-    <EcraSobreposto
+    <PainelFlutuante
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -219,11 +220,7 @@ export default function FolhaEditarParcela({
         </View>
       ) : parcela && campos ? (
         // O teclado numérico não tem tecla de concluir: um toque no espaço livre fecha-o.
-        <Pressable
-          accessible={false}
-          onPress={Keyboard.dismiss}
-          style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
-        >
+        <Pressable accessible={false} onPress={Keyboard.dismiss} style={{ gap: espaco.bloco }}>
           <CampoValorDestaque
             rotulo="Quanto no total?"
             valor={campos.total}
@@ -243,68 +240,94 @@ export default function FolhaEditarParcela({
               style={estiloCampo}
             />
           </View>
-          <View style={{ gap: espaco.rotulo }}>
-            <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Nº parcelas</Texto>
-            <TextInput
-              accessibilityLabel={adaptarAoIdioma("Nº parcelas")}
-              value={campos.numParcelas}
-              onChangeText={(t) => mudar({ numParcelas: t })}
-              editable={!salvando}
-              {...propsCampo}
-              keyboardType="number-pad"
-              maxLength={3}
-              placeholderTextColor={tema.textoSuave}
-              style={estiloCampo}
-            />
-            {acessorio}
+          <View
+            style={{
+              flexDirection: letraGrande ? "column" : "row",
+              gap: espaco.bloco,
+            }}
+          >
+            <View style={{ flex: 1, gap: espaco.rotulo }}>
+              <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Nº parcelas</Texto>
+              <TextInput
+                accessibilityLabel={adaptarAoIdioma("Nº parcelas")}
+                value={campos.numParcelas}
+                onChangeText={(t) => mudar({ numParcelas: t })}
+                editable={!salvando}
+                {...propsCampo}
+                keyboardType="number-pad"
+                maxLength={3}
+                placeholderTextColor={tema.textoSuave}
+                style={estiloCampo}
+              />
+            </View>
+            <View style={{ flex: 1, gap: espaco.rotulo }}>
+              <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+                Dia do vencimento
+              </Texto>
+              <TextInput
+                accessibilityLabel={adaptarAoIdioma("Dia do vencimento")}
+                value={campos.diaVencimento}
+                onChangeText={(t) => mudar({ diaVencimento: t })}
+                editable={!salvando}
+                {...propsCampo}
+                keyboardType="number-pad"
+                maxLength={2}
+                placeholder="1-31"
+                placeholderTextColor={tema.textoSuave}
+                style={estiloCampo}
+              />
+            </View>
           </View>
+          {acessorio}
           <View style={{ gap: espaco.rotulo }}>
             <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>Primeiro mês</Texto>
             <SeletorMes mes={campos.primeiroMes} aoMudar={(m) => mudar({ primeiroMes: m })} />
           </View>
-          <View style={{ gap: espaco.rotulo }}>
-            <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-              Dia do vencimento
-            </Texto>
-            <TextInput
-              accessibilityLabel={adaptarAoIdioma("Dia do vencimento")}
-              value={campos.diaVencimento}
-              onChangeText={(t) => mudar({ diaVencimento: t })}
-              editable={!salvando}
-              {...propsCampo}
-              keyboardType="number-pad"
-              maxLength={2}
-              placeholder="1-31"
-              placeholderTextColor={tema.textoSuave}
-              style={estiloCampo}
+          <View
+            style={{
+              borderWidth: 1,
+              borderColor: tema.contorno,
+              borderRadius: raio.cartao,
+              paddingHorizontal: espaco.medio,
+            }}
+          >
+            <SeletorCategoria
+              variante="linha"
+              rotulo="Categoria"
+              valor={campos.categoria}
+              opcoes={cfg.categoriasDespesa}
+              aoMudar={(c) => mudar({ categoria: c })}
+              rotuloVazio="Parcelas"
+              aviso="Nenhuma categoria ainda. Crie em Definições."
+              desativado={salvando}
             />
+            <View style={{ borderTopWidth: 1, borderTopColor: tema.separador }}>
+              <Seletor
+                variante="linha"
+                rotulo="Cartão (opcional)"
+                rotuloVisivel="Cartão"
+                valor={campos.cartao}
+                opcoes={cfg.contasCartoes}
+                aoMudar={(c) => mudar({ cartao: c })}
+                rotuloOpcao={(c) => rotuloContaComTipo(cfg, c)}
+                rotuloVazio="Sem cartão"
+                desativado={salvando}
+              />
+            </View>
+            <View style={{ borderTopWidth: 1, borderTopColor: tema.separador }}>
+              <Seletor
+                variante="linha"
+                rotulo="Serviço de prestações (opcional)"
+                rotuloVisivel="Serviço"
+                valor={campos.intermediador}
+                opcoes={cfg.intermediadoresParcelamento}
+                aoMudar={(i) => mudar({ intermediador: i })}
+                rotuloVazio="Nenhum serviço"
+                aviso="Nenhum serviço guardado ainda. Adicione um na lista no fim do ecrã."
+                desativado={salvando}
+              />
+            </View>
           </View>
-          <SeletorCategoria
-            rotulo="Categoria"
-            valor={campos.categoria}
-            opcoes={cfg.categoriasDespesa}
-            aoMudar={(c) => mudar({ categoria: c })}
-            rotuloVazio="Parcelas"
-            aviso="Nenhuma categoria ainda. Crie em Definições."
-          />
-          <Seletor
-            rotulo="Cartão (opcional)"
-            valor={campos.cartao}
-            opcoes={cfg.contasCartoes}
-            aoMudar={(c) => mudar({ cartao: c })}
-            rotuloOpcao={(c) => rotuloContaComTipo(cfg, c)}
-            rotuloVazio="Sem cartão"
-            desativado={salvando}
-          />
-          <Seletor
-            rotulo="Serviço de prestações (opcional)"
-            valor={campos.intermediador}
-            opcoes={cfg.intermediadoresParcelamento}
-            aoMudar={(i) => mudar({ intermediador: i })}
-            rotuloVazio="Nenhum serviço"
-            aviso="Nenhum serviço guardado ainda. Adicione um na lista no fim do ecrã."
-            desativado={salvando}
-          />
           {cartaoCredito ? (
             <View style={{ gap: espaco.rotulo }}>
               <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
@@ -337,6 +360,6 @@ export default function FolhaEditarParcela({
           </Botao>
         </Pressable>
       ) : null}
-    </EcraSobreposto>
+    </PainelFlutuante>
   );
 }

@@ -107,13 +107,17 @@ export function GrelhaCategorias({
  *  (categorias de despesa, do veículo e fontes de receita): a aparência vem da configuração. */
 export default function SeletorCategoria({
   rotulo = "Categoria",
+  rotuloVisivel,
   valor,
   opcoes,
   aoMudar,
   rotuloVazio,
   aviso = "Nenhuma categoria ainda. Crie em Definições.",
+  variante,
+  desativado,
 }: {
   rotulo?: string;
+  rotuloVisivel?: string;
   valor: string;
   opcoes: string[];
   aoMudar: (valor: string) => void;
@@ -121,14 +125,19 @@ export default function SeletorCategoria({
   rotuloVazio?: string;
   /** O que a lista diz quando está vazia (as fontes de receita não são «categorias»). */
   aviso?: string;
+  variante?: "campo" | "inline" | "linha";
+  desativado?: boolean;
 }) {
   return (
     <Seletor
       rotulo={rotulo}
+      rotuloVisivel={rotuloVisivel}
       valor={valor}
       opcoes={opcoes}
       aoMudar={aoMudar}
       rotuloVazio={rotuloVazio}
+      variante={variante}
+      desativado={desativado}
       colunas={2}
       renderIcone={(c, tamanho) => <CategoriaBolha categoria={c} tamanho={tamanho} />}
       aviso={aviso}

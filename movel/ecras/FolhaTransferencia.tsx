@@ -216,34 +216,45 @@ export default function FolhaTransferencia({
         </View>
       ) : (
         // O teclado numérico não tem tecla de concluir: um toque no espaço livre fecha-o.
-        <Pressable
-          accessible={false}
-          onPress={Keyboard.dismiss}
-          style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
-        >
+        <Pressable accessible={false} onPress={Keyboard.dismiss} style={{ gap: espaco.bloco }}>
           <CampoValorDestaque
             valor={campos.valor}
             aoMudar={(valor) => mudar({ valor })}
             disabled={salvando}
           />
-          <SeletorData valor={campos.data} aoMudar={(data) => mudar({ data })} />
-          <View style={{ flexDirection: "row", gap: espaco.bloco }}>
-            <Seletor
-              rotulo="De"
-              valor={campos.de}
-              opcoes={opcoesContas}
-              rotuloOpcao={nomeDe}
-              aoMudar={(de) => mudar({ de })}
-              desativado={salvando}
-            />
-            <Seletor
-              rotulo="Para"
-              valor={campos.para}
-              opcoes={opcoesContas}
-              rotuloOpcao={nomeDe}
-              aoMudar={(para) => mudar({ para })}
-              desativado={salvando}
-            />
+          <View
+            style={{
+              borderWidth: 1,
+              borderColor: tema.contorno,
+              borderRadius: raio.cartao,
+              paddingHorizontal: espaco.medio,
+            }}
+          >
+            <View style={{ paddingVertical: espaco.medio }}>
+              <SeletorData ocultarRotulo valor={campos.data} aoMudar={(data) => mudar({ data })} />
+            </View>
+            <View style={{ borderTopWidth: 1, borderTopColor: tema.separador }}>
+              <Seletor
+                variante="linha"
+                rotulo="De"
+                valor={campos.de}
+                opcoes={opcoesContas}
+                rotuloOpcao={nomeDe}
+                aoMudar={(de) => mudar({ de })}
+                desativado={salvando}
+              />
+            </View>
+            <View style={{ borderTopWidth: 1, borderTopColor: tema.separador }}>
+              <Seletor
+                variante="linha"
+                rotulo="Para"
+                valor={campos.para}
+                opcoes={opcoesContas}
+                rotuloOpcao={nomeDe}
+                aoMudar={(para) => mudar({ para })}
+                desativado={salvando}
+              />
+            </View>
           </View>
           <View style={{ gap: espaco.rotulo }}>
             <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>

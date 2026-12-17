@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { View } from "react-native";
-import { Check, ChevronDown } from "lucide-react-native";
+import { Keyboard, View } from "react-native";
+import { Check, ChevronDown, ChevronRight } from "lucide-react-native";
 import { espaco, letra, raio, useTema, peso, icones, alvo } from "../tema";
 import { useIdioma } from "../idioma/idioma";
 import PainelFlutuante from "./PainelFlutuante";
@@ -17,6 +17,7 @@ export const OPCOES_PARA_FOLHA_GRANDE = 8;
  *  `SeletorCategoria` é este componente com o círculo da categoria à frente. */
 export default function Seletor({
   rotulo,
+  rotuloVisivel,
   valor,
   opcoes,
   aoMudar,
@@ -33,6 +34,8 @@ export default function Seletor({
 }: {
   /** Título da folha e nome acessível do gatilho. */
   rotulo: string;
+  /** Rótulo curto mostrado à esquerda na variante «linha» (por omissão usa `rotulo`). */
+  rotuloVisivel?: string;
   valor: string;
   opcoes: string[];
   aoMudar: (valor: string) => void;
@@ -49,8 +52,9 @@ export default function Seletor({
   aviso?: string;
   desativado?: boolean;
   /** «campo»: rótulo em cima e largura toda. «inline»: compacto, sem rótulo visível (quem
-   *  embute já mostra o nome ao lado). */
-  variante?: "campo" | "inline";
+   *  embute já mostra o nome ao lado). «linha»: linha horizontal limpa (rótulo à esquerda e valor +
+   *  seta `›` à direita), para agrupar campos dentro de um cartão sem caixas duplas nem nomes cortados. */
+  variante?: "campo" | "inline" | "linha";
   /** `2` coloca as opções em grelha de duas colunas (reduz a altura de listas longas, como
    *  Categorias). Com letra muito grande cai para 1 coluna para não cortar nomes. */
   colunas?: 1 | 2;
@@ -66,6 +70,7 @@ export default function Seletor({
   const [aberta, setAberta] = useState(false);
   const texto = (v: string) => (rotuloOpcao ? rotuloOpcao(v) : v);
   const inline = variante === "inline";
+  const emLinha = variante === "linha";
   const emGrelha = colunas === 2 && !letraGrande;
   const textoVazio = rotuloVazio ?? semEscolha;
 
@@ -122,74 +127,144 @@ export default function Seletor({
     );
   }
 
+  const rotuloAcessivel = valor
+    ? `${adaptar(rotulo)}, ${texto(valor)}`
+    : adaptar(`${rotulo}, ${textoVazio ?? "Escolher"}`);
+  const dicaAcessivel = invalido ? "Escolha uma opção" : dica;
+  const abrir = () => {
+    Keyboard.dismiss();
+    setAberta(true);
+  };
+
   return (
-    <View style={inline ? undefined : { flex: 1, gap: espaco.rotulo, minWidth: 0 }}>
-      {!inline && (
+    <View style={inline || emLinha ? undefined : { flex: 1, gap: espaco.rotulo, minWidth: 0 }}>
+      {!inline && !emLinha && (
         <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }} accessible={false}>
           {rotulo}
         </Texto>
       )}
-      <Toque
-        resposta="encolher"
-        accessibilityRole="button"
-        // O rótulo diz de que campo é; sozinho o gatilho anunciaria só o valor.
-        accessibilityLabel={
-          valor
-            ? `${adaptar(rotulo)}, ${texto(valor)}`
-            : adaptar(`${rotulo}, ${textoVazio ?? "Escolher"}`)
-        }
-        accessibilityState={{ disabled: desativado, expanded: aberta }}
-        accessibilityHint={invalido ? "Escolha uma opção" : dica}
-        disabled={desativado}
-        onPress={() => setAberta(true)}
-        style={{
-          minHeight: inline ? 36 : 44,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: inline ? espaco.rotulo : espaco.bloco,
-          paddingHorizontal: espaco.bloco,
-          paddingVertical: espaco.medio,
-          borderRadius: raio.pequeno,
-          borderWidth: 1,
-          borderColor: tema.contorno,
-          backgroundColor: tema.superficie2,
-          opacity: desativado ? 0.5 : 1,
-          alignSelf: inline ? "flex-start" : "stretch",
-        }}
-        // O gatilho inline desenha 36 mas mantém o alvo de 44.
-        hitSlop={inline ? { top: 4, bottom: 4 } : undefined}
-      >
-        {valor ? (
-          <>
-            {renderIcone?.(valor, 26)}
+      {emLinha ? (
+        <Toque
+          resposta="fundo"
+          accessibilityRole="button"
+          accessibilityLabel={rotuloAcessivel}
+          accessibilityState={{ disabled: desativado, expanded: aberta }}
+          accessibilityHint={dicaAcessivel}
+          disabled={desativado}
+          onPress={abrir}
+          style={{
+            minHeight: alvo,
+            flexDirection: letraGrande ? "column" : "row",
+            alignItems: letraGrande ? "flex-start" : "center",
+            justifyContent: "space-between",
+            gap: espaco.medio,
+            paddingVertical: espaco.medio,
+            paddingHorizontal: espaco.pequeno,
+            borderRadius: raio.pequeno,
+            opacity: desativado ? 0.5 : 1,
+          }}
+        >
+          <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }} accessible={false}>
+            {rotuloVisivel ?? rotulo}
+          </Texto>
+          <View
+            style={{
+              flexShrink: 1,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "flex-end",
+              gap: espaco.medio,
+            }}
+          >
+            {valor ? (
+              <>
+                {renderIcone?.(valor, 24)}
+                <Texto
+                  literal
+                  numberOfLines={1}
+                  style={{
+                    flexShrink: 1,
+                    color: tema.texto,
+                    fontSize: letra.titulo,
+                    fontWeight: peso.medio,
+                  }}
+                >
+                  {texto(valor)}
+                </Texto>
+              </>
+            ) : (
+              <Texto
+                style={{
+                  color: tema.textoSuave,
+                  fontSize: letra.titulo,
+                  fontWeight: peso.medio,
+                }}
+              >
+                {textoVazio ?? "Escolher…"}
+              </Texto>
+            )}
+            <ChevronRight size={icones.pequeno} color={tema.textoSuave} />
+          </View>
+        </Toque>
+      ) : (
+        <Toque
+          resposta="encolher"
+          accessibilityRole="button"
+          // O rótulo diz de que campo é; sozinho o gatilho anunciaria só o valor.
+          accessibilityLabel={rotuloAcessivel}
+          accessibilityState={{ disabled: desativado, expanded: aberta }}
+          accessibilityHint={dicaAcessivel}
+          disabled={desativado}
+          onPress={abrir}
+          style={{
+            minHeight: inline ? 36 : 44,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: inline ? espaco.rotulo : espaco.bloco,
+            paddingHorizontal: espaco.bloco,
+            paddingVertical: espaco.medio,
+            borderRadius: raio.pequeno,
+            borderWidth: 1,
+            borderColor: tema.contorno,
+            backgroundColor: tema.superficie2,
+            opacity: desativado ? 0.5 : 1,
+            alignSelf: inline ? "flex-start" : "stretch",
+          }}
+          // O gatilho inline desenha 36 mas mantém o alvo de 44.
+          hitSlop={inline ? { top: 4, bottom: 4 } : undefined}
+        >
+          {valor ? (
+            <>
+              {renderIcone?.(valor, 26)}
+              <Texto
+                literal
+                numberOfLines={1}
+                style={{
+                  flexShrink: 1,
+                  flex: inline ? undefined : 1,
+                  color: tema.texto,
+                  fontSize: inline ? letra.corpo : letra.titulo,
+                  fontWeight: peso.medio,
+                }}
+              >
+                {texto(valor)}
+              </Texto>
+            </>
+          ) : (
             <Texto
-              literal
-              numberOfLines={1}
               style={{
-                flexShrink: 1,
                 flex: inline ? undefined : 1,
-                color: tema.texto,
+                color: tema.textoSuave,
                 fontSize: inline ? letra.corpo : letra.titulo,
                 fontWeight: peso.medio,
               }}
             >
-              {texto(valor)}
+              {textoVazio ?? "Escolher…"}
             </Texto>
-          </>
-        ) : (
-          <Texto
-            style={{
-              flex: inline ? undefined : 1,
-              color: tema.textoSuave,
-              fontSize: inline ? letra.corpo : letra.titulo,
-              fontWeight: peso.medio,
-            }}
-          >
-            {textoVazio ?? "Escolher…"}
-          </Texto>
-        )}
-        <ChevronDown size={icones.pequeno} color={tema.textoSuave} />
-      </Toque>
+          )}
+          <ChevronDown size={icones.pequeno} color={tema.textoSuave} />
+        </Toque>
+      )}
 
       <PainelFlutuante aberta={aberta} aoFechar={() => setAberta(false)} titulo={adaptar(rotulo)}>
         <View

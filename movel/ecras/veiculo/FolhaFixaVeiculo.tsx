@@ -9,18 +9,19 @@
 // automático nunca se tocam. Quem decide e grava é `registo/registarVeiculo.ts`. Diferença para a
 // web: o dia só aceita algarismos.
 import { useRef, useState } from "react";
-import { Keyboard, Pressable } from "react-native";
+import { Keyboard, Pressable, View } from "react-native";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import type { Cents, Id } from "@partilhado/types";
 import { juntarDescricao } from "@partilhado/utils/tvde-e-veiculo/montarEdicaoVeiculo";
 import Botao from "../../componentes/Botao";
-import EcraSobreposto from "../../componentes/EcraSobreposto";
+import PainelFlutuante from "../../componentes/PainelFlutuante";
 import CampoValorDestaque from "../../componentes/CampoValorDestaque";
 import { criarFixa, editarFixa } from "../../registo/registarVeiculo";
 import { espaco, letra, useTema } from "../../tema";
 import AvisoGuardado from "../planeamento/AvisoGuardado";
 import CampoTexto from "../../componentes/CampoTexto";
 import { useGravacaoDaFolha } from "../../componentes/useGravacaoDaFolha";
+import { useLetraGrande } from "../../componentes/useLetraGrande";
 import Texto from "../../componentes/Texto";
 
 interface Campos {
@@ -45,6 +46,7 @@ export default function FolhaFixaVeiculo({
   aoPedirApagar: (id: Id) => void;
 }) {
   const tema = useTema();
+  const letraGrande = useLetraGrande();
   const fixas = useVeiculoStore((s) => s.dados.despesasFixas);
   const { erro, salvando, guardadoNoTelemovel, recomecar, gravarAgora } =
     useGravacaoDaFolha(aoFechar);
@@ -95,7 +97,7 @@ export default function FolhaFixaVeiculo({
   }
 
   return (
-    <EcraSobreposto
+    <PainelFlutuante
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -112,32 +114,40 @@ export default function FolhaFixaVeiculo({
         <AvisoGuardado aoConcluir={aoFechar} />
       ) : (
         // O teclado numérico não tem tecla de concluir: um toque no espaço livre fecha-o.
-        <Pressable
-          accessible={false}
-          onPress={Keyboard.dismiss}
-          style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
-        >
+        <Pressable accessible={false} onPress={Keyboard.dismiss} style={{ gap: espaco.bloco }}>
           <CampoValorDestaque
             rotulo="Quanto por mês?"
             valor={campos.valor}
             aoMudar={(valor) => mudar({ valor })}
             disabled={salvando}
           />
-          <CampoTexto
-            rotulo="Descrição"
-            value={campos.descricao}
-            onChangeText={(descricao) => mudar({ descricao })}
-            editable={!salvando}
-            maxLength={120}
-          />
-          <CampoTexto
-            rotulo="Dia do vencimento"
-            value={campos.dia}
-            onChangeText={(dia) => mudar({ dia })}
-            editable={!salvando}
-            keyboardType="number-pad"
-            placeholder="1-31"
-          />
+          <View
+            style={{
+              flexDirection: letraGrande ? "column" : "row",
+              gap: espaco.bloco,
+            }}
+          >
+            <View style={letraGrande ? undefined : { flex: 1 }}>
+              <CampoTexto
+                rotulo="Descrição"
+                value={campos.descricao}
+                onChangeText={(descricao) => mudar({ descricao })}
+                editable={!salvando}
+                maxLength={120}
+              />
+            </View>
+            <View style={letraGrande ? undefined : { width: 108 }}>
+              <CampoTexto
+                rotulo="Vencimento"
+                accessibilityLabel="Dia do vencimento"
+                value={campos.dia}
+                onChangeText={(dia) => mudar({ dia })}
+                editable={!salvando}
+                keyboardType="number-pad"
+                placeholder="1-31"
+              />
+            </View>
+          </View>
           {erro !== null ? (
             <Texto
               accessibilityRole="alert"
@@ -162,6 +172,6 @@ export default function FolhaFixaVeiculo({
           ) : null}
         </Pressable>
       )}
-    </EcraSobreposto>
+    </PainelFlutuante>
   );
 }

@@ -63,14 +63,15 @@ describe("PainelFlutuante", () => {
     expect(screen.queryByText("Mais recentes")).toBeNull();
   });
 
-  it("um painel aberto dentro de outro desenha-se no mesmo Modal do pai e chama aoFicarFechada", async () => {
+  it("um painel aberto dentro de outro entra como passo interno do mesmo cartão (com Voltar) e chama aoFicarFechada", async () => {
+    const aoFecharFilho = jest.fn();
     const aoFicarFechada = jest.fn();
     const { rerender } = await render(
       <PainelFlutuante aberta aoFechar={jest.fn()} titulo="Editar linha" tituloFixo>
         <Text>Conteúdo pai</Text>
         <PainelFlutuante
           aberta
-          aoFechar={jest.fn()}
+          aoFechar={aoFecharFilho}
           aoFicarFechada={aoFicarFechada}
           titulo="Categoria"
           tituloFixo
@@ -79,15 +80,18 @@ describe("PainelFlutuante", () => {
         </PainelFlutuante>
       </PainelFlutuante>,
     );
+    expect(screen.getAllByTestId("painel-flutuante")).toHaveLength(1);
     expect(screen.getByRole("header", { name: "Categoria" })).toBeTruthy();
     expect(screen.getByText("Alimentação")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Voltar" }));
+    expect(aoFecharFilho).toHaveBeenCalledTimes(1);
 
     await rerender(
       <PainelFlutuante aberta aoFechar={jest.fn()} titulo="Editar linha" tituloFixo>
         <Text>Conteúdo pai</Text>
         <PainelFlutuante
           aberta={false}
-          aoFechar={jest.fn()}
+          aoFechar={aoFecharFilho}
           aoFicarFechada={aoFicarFechada}
           titulo="Categoria"
           tituloFixo
@@ -101,6 +105,7 @@ describe("PainelFlutuante", () => {
     });
     expect(aoFicarFechada).toHaveBeenCalledTimes(1);
     expect(screen.queryByText("Alimentação")).toBeNull();
+    expect(screen.getByRole("header", { name: "Editar linha" })).toBeTruthy();
     expect(screen.getByText("Conteúdo pai")).toBeTruthy();
   });
 

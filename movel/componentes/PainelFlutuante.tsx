@@ -6,8 +6,9 @@
 //
 // Quando aberto DENTRO de uma folha nativa (`BottomSheet` / `ContextoFolhaMae`), usa `<Modal>` transparente
 // para aparecer acima da folha do sistema e espera pelo `onDismiss` do iOS antes de avisar `aoFicarFechada`.
-// Se um painel abrir dentro de outro (ex.: escolher Categoria dentro de «Editar linha» da
-// Importação), o filho publica-se numa camada irmã (`CamadaDeFilhos`) dentro do mesmo contentor do pai.
+// Se um painel abrir dentro de outro `PainelFlutuante` (ex.: escolher Categoria, Conta, Data, Mês, Cor ou
+// Ícone dentro de qualquer cartão de edição ou importação), o filho entra como PASSO INTERNO do próprio
+// cartão pai (deslizando na horizontal com seta `←` de voltar, sem empilhar cartão sobre cartão).
 import {
   createContext,
   useContext,
@@ -89,17 +90,33 @@ export function AnfitriaoPaineis() {
   );
 }
 
+interface PassoFilho {
+  titulo: string;
+  tituloFixo: boolean;
+  aoVoltar: () => void;
+  rotuloVoltar: string;
+  temAlteracoes: boolean;
+  corpo: ReactNode;
+}
+
 interface AnfitriaoFilhos {
-  itens: Record<string, ReactNode>;
+  ordem: string[];
+  itens: Record<string, PassoFilho>;
   ouvintes: Set<() => void>;
   assinar: (fn: () => void) => () => void;
-  obter: () => Record<string, ReactNode>;
-  publicar: (id: string, elemento: ReactNode) => void;
+  obterAtivo: () => { id: string; passo: PassoFilho } | null;
+  publicar: (id: string, passo: PassoFilho) => void;
   retirar: (id: string) => void;
 }
 
 function criarAnfitriao(): AnfitriaoFilhos {
+  let ativoCache: { id: string; passo: PassoFilho } | null = null;
+  const recalcular = (ordem: string[], itens: Record<string, PassoFilho>) => {
+    const ultimoId = ordem[ordem.length - 1];
+    ativoCache = ultimoId && itens[ultimoId] ? { id: ultimoId, passo: itens[ultimoId] } : null;
+  };
   const estado: AnfitriaoFilhos = {
+    ordem: [],
     itens: {},
     ouvintes: new Set(),
     assinar(fn) {
@@ -108,11 +125,13 @@ function criarAnfitriao(): AnfitriaoFilhos {
         estado.ouvintes.delete(fn);
       };
     },
-    obter() {
-      return estado.itens;
+    obterAtivo() {
+      return ativoCache;
     },
-    publicar(id, elemento) {
-      estado.itens = { ...estado.itens, [id]: elemento };
+    publicar(id, passo) {
+      if (!estado.ordem.includes(id)) estado.ordem = [...estado.ordem, id];
+      estado.itens = { ...estado.itens, [id]: passo };
+      recalcular(estado.ordem, estado.itens);
       for (const fn of estado.ouvintes) fn();
     },
     retirar(id) {
@@ -120,6 +139,8 @@ function criarAnfitriao(): AnfitriaoFilhos {
       const resto = { ...estado.itens };
       delete resto[id];
       estado.itens = resto;
+      estado.ordem = estado.ordem.filter((x) => x !== id);
+      recalcular(estado.ordem, estado.itens);
       for (const fn of estado.ouvintes) fn();
     },
   };
@@ -127,23 +148,6 @@ function criarAnfitriao(): AnfitriaoFilhos {
 }
 
 const ContextoPainelPai = createContext<AnfitriaoFilhos | null>(null);
-
-/** Camada irmã dentro do Modal do pai: só esta vista redesenha quando um painel filho abre/muda,
- *  sem fazer o pai nem os filhos entrarem em ciclo. */
-function CamadaDeFilhos({ anfitriao }: { anfitriao: AnfitriaoFilhos }) {
-  const itens = useSyncExternalStore(anfitriao.assinar, anfitriao.obter, anfitriao.obter);
-  const entradas = Object.entries(itens);
-  if (entradas.length === 0) return null;
-  return (
-    <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
-      {entradas.map(([filhoId, elemento]) => (
-        <View key={filhoId} pointerEvents="box-none" style={StyleSheet.absoluteFill}>
-          {elemento}
-        </View>
-      ))}
-    </View>
-  );
-}
 
 export default function PainelFlutuante({
   aberta,
@@ -154,6 +158,7 @@ export default function PainelFlutuante({
   temAlteracoes = false,
   titulo,
   tituloFixo = false,
+  tamanho = "conteudo",
   children,
 }: {
   aberta: boolean;
@@ -182,6 +187,13 @@ export default function PainelFlutuante({
   const usaModal = !pai && contarNaMae !== null;
   const id = useId();
   const [anfitriao] = useState(criarAnfitriao);
+  const filhoAtivo = useSyncExternalStore(
+    anfitriao.assinar,
+    anfitriao.obterAtivo,
+    anfitriao.obterAtivo,
+  );
+  const passoFilho = !pai ? (filhoAtivo?.passo ?? null) : null;
+  const passoFilhoId = !pai ? (filhoAtivo?.id ?? null) : null;
 
   const [montada, setMontada] = useState(aberta);
   if (aberta && !montada) setMontada(true);
@@ -252,29 +264,35 @@ export default function PainelFlutuante({
       : [{ translateY: (1 - p.get()) * 14 }, { scale: 0.94 + p.get() * 0.06 }],
   }));
 
-  // Transição lateral suave quando o conteúdo troca para um passo interno (`aoVoltar` presente) e
-  // quando regressa ao passo principal, tudo dentro do mesmo cartão flutuante.
-  const emPasso = Boolean(aoVoltar);
-  const prevEmPasso = useRef(emPasso);
+  const tituloEfetivo = passoFilho ? passoFilho.titulo : titulo;
+  const tituloFixoEfetivo = passoFilho ? passoFilho.tituloFixo : tituloFixo;
+  const aoVoltarEfetivo = passoFilho ? passoFilho.aoVoltar : aoVoltar;
+  const rotuloVoltarEfetivo = passoFilho ? passoFilho.rotuloVoltar : rotuloVoltar;
+  const temAlteracoesEfetivo = temAlteracoes || Boolean(passoFilho?.temAlteracoes);
+
+  // Transição lateral suave quando o conteúdo troca para um passo interno (próprio ou de um seletor
+  // filho) e quando regressa ao passo principal, tudo dentro do mesmo cartão flutuante.
+  const chavePasso = passoFilhoId ?? (aoVoltar ? "__proprio" : "");
+  const prevChavePasso = useRef(chavePasso);
   const passoProgresso = useSharedValue(1);
   const passoDirecao = useSharedValue(1);
   const scrollRef = useRef<ComponentRef<typeof ScrollView> | null>(null);
   useEffect(() => {
     if (!aberta) {
-      prevEmPasso.current = false;
+      prevChavePasso.current = "";
       passoProgresso.set(1);
       return;
     }
-    if (prevEmPasso.current === emPasso) return;
-    const entrando = emPasso;
-    prevEmPasso.current = emPasso;
+    if (prevChavePasso.current === chavePasso) return;
+    const entrando = chavePasso !== "";
+    prevChavePasso.current = chavePasso;
     scrollRef.current?.scrollTo({ y: 0, animated: false });
     passoDirecao.set(entrando ? 1 : -1);
     passoProgresso.set(0);
     passoProgresso.set(
       reduzir ? withTiming(1, { duration: duracao.rapido }) : withSpring(1, mola.padrao),
     );
-  }, [aberta, emPasso, reduzir, passoProgresso, passoDirecao]);
+  }, [aberta, chavePasso, reduzir, passoProgresso, passoDirecao]);
 
   const estiloPasso = useAnimatedStyle(() => ({
     opacity: passoProgresso.get(),
@@ -284,10 +302,10 @@ export default function PainelFlutuante({
   }));
 
   const larguraCartao = Math.min(width - espaco.margem * 2, 420);
-  const alturaMaxima = Math.round(height * 0.76);
+  const alturaMaxima = Math.round(height * (tamanho === "grande" ? 0.84 : 0.76));
 
   const tentarFechar = () => {
-    if (temAlteracoes) {
+    if (temAlteracoesEfetivo) {
       Alert.alert(adaptarAoIdioma("Descartar alterações?"), undefined, [
         { text: adaptarAoIdioma("Continuar a editar"), style: "cancel" },
         { text: adaptarAoIdioma("Descartar"), style: "destructive", onPress: aoFechar },
@@ -298,7 +316,7 @@ export default function PainelFlutuante({
   };
 
   const escapar = () => {
-    if (aoVoltar) aoVoltar();
+    if (aoVoltarEfetivo) aoVoltarEfetivo();
     else tentarFechar();
   };
 
@@ -371,11 +389,11 @@ export default function PainelFlutuante({
             paddingVertical: espaco.pequeno,
           }}
         >
-          {aoVoltar && (
+          {aoVoltarEfetivo && (
             <Pressable
-              onPress={aoVoltar}
+              onPress={aoVoltarEfetivo}
               accessibilityRole="button"
-              accessibilityLabel={adaptarAoIdioma(rotuloVoltar)}
+              accessibilityLabel={adaptarAoIdioma(rotuloVoltarEfetivo)}
               style={{
                 position: "absolute",
                 left: espaco.pequeno,
@@ -390,7 +408,7 @@ export default function PainelFlutuante({
             </Pressable>
           )}
           <Texto
-            literal={!tituloFixo}
+            literal={!tituloFixoEfetivo}
             accessibilityRole="header"
             numberOfLines={2}
             style={{
@@ -401,7 +419,7 @@ export default function PainelFlutuante({
               paddingHorizontal: alvo,
             }}
           >
-            {titulo}
+            {tituloEfetivo}
           </Texto>
           <Pressable
             onPress={tentarFechar}
@@ -428,18 +446,37 @@ export default function PainelFlutuante({
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ padding: espaco.margem }}
         >
-          <Animated.View style={estiloPasso}>{children}</Animated.View>
+          <Animated.View style={estiloPasso}>
+            <View
+              accessible={!passoFilho}
+              accessibilityElementsHidden={Boolean(passoFilho)}
+              importantForAccessibility={passoFilho ? "no-hide-descendants" : "auto"}
+              style={passoFilho ? { display: "none" } : undefined}
+            >
+              {children}
+            </View>
+            {passoFilho ? passoFilho.corpo : null}
+          </Animated.View>
         </ScrollView>
       </Animated.View>
-      {!pai && <CamadaDeFilhos anfitriao={anfitriao} />}
     </KeyboardAvoidingView>
   ) : null;
 
-  // Filho dentro de outro painel: publica-se na camada irmã do pai.
+  // Filho dentro de outro `PainelFlutuante`: entra como passo interno do cartão raiz (sem segundo cartão).
   useLayoutEffect(() => {
     if (!pai) return;
-    if (camada) pai.publicar(id, camada);
-    else pai.retirar(id);
+    if (aberta) {
+      pai.publicar(id, {
+        titulo,
+        tituloFixo,
+        aoVoltar: aoVoltar ?? tentarFechar,
+        rotuloVoltar: aoVoltar ? rotuloVoltar : "Voltar",
+        temAlteracoes,
+        corpo: children,
+      });
+    } else {
+      pai.retirar(id);
+    }
   });
   useEffect(() => {
     if (!pai) return undefined;

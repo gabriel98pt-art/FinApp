@@ -7,7 +7,7 @@
 // fixa paga, guardar mantém essa ligação (a web perdia-a e o espelho passava a contar duas vezes).
 // Quem decide e grava é `registo/registarVeiculo.ts`.
 import { useRef, useState } from "react";
-import { Keyboard, Pressable } from "react-native";
+import { Keyboard, Pressable, View } from "react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import type { Cents, Id, IsoDate } from "@partilhado/types";
@@ -15,12 +15,12 @@ import { rotuloContaComTipo } from "../../registo/rotuloConta";
 import { hojeIso } from "@partilhado/utils/lancamentos/calculos";
 import { juntarDescricao } from "@partilhado/utils/tvde-e-veiculo/montarEdicaoVeiculo";
 import Botao from "../../componentes/Botao";
-import EcraSobreposto from "../../componentes/EcraSobreposto";
+import PainelFlutuante from "../../componentes/PainelFlutuante";
 import CampoValorDestaque from "../../componentes/CampoValorDestaque";
 import Seletor from "../../componentes/Seletor";
 import SeletorData from "../../componentes/SeletorData";
 import { editarDespesaVeiculo } from "../../registo/registarVeiculo";
-import { espaco, letra, useTema } from "../../tema";
+import { espaco, letra, raio, useTema } from "../../tema";
 import AvisoGuardado from "../planeamento/AvisoGuardado";
 import CampoTexto from "../../componentes/CampoTexto";
 import { useGravacaoDaFolha } from "../../componentes/useGravacaoDaFolha";
@@ -98,7 +98,7 @@ export default function FolhaDespesaVeiculo({
   }
 
   return (
-    <EcraSobreposto
+    <PainelFlutuante
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -115,28 +115,38 @@ export default function FolhaDespesaVeiculo({
         <AvisoGuardado aoConcluir={aoFechar} />
       ) : (
         // O teclado numérico não tem tecla de concluir: um toque no espaço livre fecha-o.
-        <Pressable
-          accessible={false}
-          onPress={Keyboard.dismiss}
-          style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
-        >
+        <Pressable accessible={false} onPress={Keyboard.dismiss} style={{ gap: espaco.bloco }}>
           <CampoValorDestaque
             valor={campos.valor}
             aoMudar={(valor) => mudar({ valor })}
             disabled={salvando}
           />
-          <SeletorData valor={campos.data} aoMudar={(data) => mudar({ data })} />
-          {cfg.contasCartoes.length > 0 ? (
-            <Seletor
-              rotulo="Cartão"
-              valor={campos.conta}
-              opcoes={cfg.contasCartoes}
-              rotuloOpcao={(c) => rotuloContaComTipo(cfg, c)}
-              aoMudar={(conta) => mudar({ conta })}
-              rotuloVazio="Sem conta"
-              desativado={salvando}
-            />
-          ) : null}
+          <View
+            style={{
+              borderWidth: 1,
+              borderColor: tema.contorno,
+              borderRadius: raio.cartao,
+              paddingHorizontal: espaco.medio,
+            }}
+          >
+            <View style={{ paddingVertical: espaco.medio }}>
+              <SeletorData ocultarRotulo valor={campos.data} aoMudar={(data) => mudar({ data })} />
+            </View>
+            {cfg.contasCartoes.length > 0 ? (
+              <View style={{ borderTopWidth: 1, borderTopColor: tema.separador }}>
+                <Seletor
+                  variante="linha"
+                  rotulo="Cartão"
+                  valor={campos.conta}
+                  opcoes={cfg.contasCartoes}
+                  rotuloOpcao={(c) => rotuloContaComTipo(cfg, c)}
+                  aoMudar={(conta) => mudar({ conta })}
+                  rotuloVazio="Sem conta"
+                  desativado={salvando}
+                />
+              </View>
+            ) : null}
+          </View>
           <CampoTexto
             rotulo="Descrição"
             value={campos.descricao}
@@ -160,12 +170,12 @@ export default function FolhaDespesaVeiculo({
             tamanho="pequeno"
             desativado={salvando}
             aoTocar={pedirApagar}
-            style={{ alignSelf: "center", marginTop: espaco.bloco }}
+            style={{ alignSelf: "center", marginTop: espaco.fino }}
           >
             Apagar despesa
           </Botao>
         </Pressable>
       )}
-    </EcraSobreposto>
+    </PainelFlutuante>
   );
 }

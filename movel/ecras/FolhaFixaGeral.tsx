@@ -8,14 +8,14 @@
 // algarismos, e Início e Fim escolhem-se numa lista de meses (de um ano antes a dois anos depois de
 // hoje, mais o mês já guardado) em vez do campo de mês do navegador.
 import { useRef, useState } from "react";
-import { Keyboard, Pressable } from "react-native";
+import { Keyboard, Pressable, View } from "react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasFixasStore } from "@partilhado/stores/lancamentosStore";
 import type { Id, YearMonth } from "@partilhado/types";
 import { rotuloContaComTipo } from "../registo/rotuloConta";
 import { mesAtual, rotuloMes, somarMeses } from "@partilhado/utils/lancamentos/calculos";
 import Botao from "../componentes/Botao";
-import EcraSobreposto from "../componentes/EcraSobreposto";
+import PainelFlutuante from "../componentes/PainelFlutuante";
 import CampoTexto from "../componentes/CampoTexto";
 import CampoValorDestaque from "../componentes/CampoValorDestaque";
 import LinhaInterruptor from "../componentes/LinhaInterruptor";
@@ -23,9 +23,10 @@ import Seletor from "../componentes/Seletor";
 import SeletorCategoria from "../componentes/SeletorCategoria";
 import Texto from "../componentes/Texto";
 import { useGravacaoDaFolha } from "../componentes/useGravacaoDaFolha";
+import { useLetraGrande } from "../componentes/useLetraGrande";
 import { descricaoAoAbrir, type EntradaFixaGeral } from "../registo/montarFixaGeral";
 import { criarFixaGeral, editarFixaGeral } from "../registo/registarDespesaFixa";
-import { espaco, letra, useTema } from "../tema";
+import { espaco, letra, raio, useTema } from "../tema";
 import AvisoGuardado from "./planeamento/AvisoGuardado";
 
 const vazios = (categoria: string): EntradaFixaGeral => ({
@@ -61,6 +62,7 @@ export default function FolhaFixaGeral({
   aoPedirApagar: (id: Id) => void;
 }) {
   const tema = useTema();
+  const letraGrande = useLetraGrande();
   const cfg = useCfgStore((s) => s.cfg);
   const fixas = useDespesasFixasStore((s) => s.itens);
   const { erro, salvando, guardadoNoTelemovel, recomecar, gravarAgora } =
@@ -116,7 +118,7 @@ export default function FolhaFixaGeral({
   }
 
   return (
-    <EcraSobreposto
+    <PainelFlutuante
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -133,67 +135,109 @@ export default function FolhaFixaGeral({
         <AvisoGuardado aoConcluir={aoFechar} />
       ) : (
         // O teclado numérico não tem tecla de concluir: um toque no espaço livre fecha-o.
-        <Pressable
-          accessible={false}
-          onPress={Keyboard.dismiss}
-          style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
-        >
+        <Pressable accessible={false} onPress={Keyboard.dismiss} style={{ gap: espaco.bloco }}>
           <CampoValorDestaque
             rotulo="Quanto por mês?"
             valor={campos.valor}
             aoMudar={(valor) => mudar({ valor })}
             disabled={salvando}
           />
-          <CampoTexto
-            rotulo="Descrição"
-            value={campos.descricao}
-            onChangeText={(descricao) => mudar({ descricao })}
-            editable={!salvando}
-            maxLength={120}
-          />
-          <CampoTexto
-            rotulo="Dia do vencimento"
-            value={campos.dia}
-            onChangeText={(dia) => mudar({ dia })}
-            editable={!salvando}
-            keyboardType="number-pad"
-            placeholder="1-31"
-          />
-          <SeletorCategoria
-            valor={campos.categoria}
-            opcoes={cfg.categoriasDespesa}
-            aoMudar={(categoria) => mudar({ categoria })}
-          />
-          <Seletor
-            rotulo="Conta/cartão (opcional; se for crédito, entra na fatura)"
-            valor={campos.conta}
-            opcoes={cfg.contasCartoes}
-            aoMudar={(conta) => mudar({ conta })}
-            rotuloOpcao={(c) => rotuloContaComTipo(cfg, c)}
-            rotuloVazio="Sem conta"
-          />
-          <Seletor
-            rotulo="Início (opcional)"
-            valor={campos.inicio}
-            opcoes={mesesParaEscolher(campos.inicio)}
-            aoMudar={(inicio) => mudar({ inicio })}
-            rotuloOpcao={rotuloMes}
-            rotuloVazio="Sem início"
-          />
-          <Seletor
-            rotulo="Fim (opcional)"
-            valor={campos.fim}
-            opcoes={mesesParaEscolher(campos.fim)}
-            aoMudar={(fim) => mudar({ fim })}
-            rotuloOpcao={rotuloMes}
-            rotuloVazio="Sem fim"
-          />
-          <LinhaInterruptor
-            titulo="Débito direto"
-            ligado={campos.autoDebit}
-            aoAlternar={() => mudar({ autoDebit: !campos.autoDebit })}
-            desativado={salvando}
-          />
+          <View
+            style={{
+              flexDirection: letraGrande ? "column" : "row",
+              gap: espaco.bloco,
+            }}
+          >
+            <View style={letraGrande ? undefined : { flex: 1 }}>
+              <CampoTexto
+                rotulo="Descrição"
+                value={campos.descricao}
+                onChangeText={(descricao) => mudar({ descricao })}
+                editable={!salvando}
+                maxLength={120}
+              />
+            </View>
+            <View style={letraGrande ? undefined : { width: 108 }}>
+              <CampoTexto
+                rotulo="Vencimento"
+                accessibilityLabel="Dia do vencimento"
+                value={campos.dia}
+                onChangeText={(dia) => mudar({ dia })}
+                editable={!salvando}
+                keyboardType="number-pad"
+                placeholder="1-31"
+              />
+            </View>
+          </View>
+          <View
+            style={{
+              borderWidth: 1,
+              borderColor: tema.contorno,
+              borderRadius: raio.cartao,
+              paddingHorizontal: espaco.medio,
+            }}
+          >
+            <SeletorCategoria
+              variante="linha"
+              valor={campos.categoria}
+              opcoes={cfg.categoriasDespesa}
+              aoMudar={(categoria) => mudar({ categoria })}
+              desativado={salvando}
+            />
+            <View style={{ borderTopWidth: 1, borderTopColor: tema.separador }}>
+              <Seletor
+                variante="linha"
+                rotulo="Conta/cartão (opcional; se for crédito, entra na fatura)"
+                rotuloVisivel="Conta/cartão"
+                valor={campos.conta}
+                opcoes={cfg.contasCartoes}
+                aoMudar={(conta) => mudar({ conta })}
+                rotuloOpcao={(c) => rotuloContaComTipo(cfg, c)}
+                rotuloVazio="Sem conta"
+                desativado={salvando}
+              />
+            </View>
+            <View style={{ borderTopWidth: 1, borderTopColor: tema.separador }}>
+              <Seletor
+                variante="linha"
+                rotulo="Início (opcional)"
+                rotuloVisivel="Início"
+                valor={campos.inicio}
+                opcoes={mesesParaEscolher(campos.inicio)}
+                aoMudar={(inicio) => mudar({ inicio })}
+                rotuloOpcao={rotuloMes}
+                rotuloVazio="Sem início"
+                desativado={salvando}
+              />
+            </View>
+            <View style={{ borderTopWidth: 1, borderTopColor: tema.separador }}>
+              <Seletor
+                variante="linha"
+                rotulo="Fim (opcional)"
+                rotuloVisivel="Fim"
+                valor={campos.fim}
+                opcoes={mesesParaEscolher(campos.fim)}
+                aoMudar={(fim) => mudar({ fim })}
+                rotuloOpcao={rotuloMes}
+                rotuloVazio="Sem fim"
+                desativado={salvando}
+              />
+            </View>
+            <View
+              style={{
+                borderTopWidth: 1,
+                borderTopColor: tema.separador,
+                paddingHorizontal: espaco.pequeno,
+              }}
+            >
+              <LinhaInterruptor
+                titulo="Débito direto"
+                ligado={campos.autoDebit}
+                aoAlternar={() => mudar({ autoDebit: !campos.autoDebit })}
+                desativado={salvando}
+              />
+            </View>
+          </View>
           {erro !== null ? (
             <Texto
               accessibilityRole="alert"
@@ -211,13 +255,13 @@ export default function FolhaFixaGeral({
               tamanho="pequeno"
               desativado={salvando}
               aoTocar={pedirApagar}
-              style={{ alignSelf: "center", marginTop: espaco.bloco }}
+              style={{ alignSelf: "center", marginTop: espaco.fino }}
             >
               Apagar despesa fixa
             </Botao>
           ) : null}
         </Pressable>
       )}
-    </EcraSobreposto>
+    </PainelFlutuante>
   );
 }

@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 17/12/2026 (Passos internos e linhas horizontais em todos os cartões de edição da app)
+
+- Qualquer seletor (categoria, conta/cartão, data, mês, cor ou ícone) aberto dentro de um cartão flutuante desliza agora automaticamente como passo lateral dentro do próprio cartão, com seta de voltar no topo, eliminando a abertura de um cartão flutuante por cima de outro em toda a app (Despesas Fixas, Transferências, Parcelas, Veículo, Planeamento e Importação).
+- Os formulários de edição e criação fora dos 3 itens do botão «+» (Despesas Fixas, Parcelas e Veículo: fixas, despesas e abastecimentos) foram convertidos de ecrã cheio para cartão flutuante centrado, alinhados com Transferências e Despesas Correntes.
+- Os seletores dentro dos cartões de edição (Despesas Fixas, Transferências, Parcelas e Veículo) passaram a linhas horizontais agrupadas, com rótulo curto à esquerda e o valor inteiro à direita sem texto cortado, e com campos curtos («Descrição» + «Vencimento» e «Nº parcelas» + «Dia do vencimento») lado a lado para o cartão inteiro caber no ecrã sem cortar botões.
+
 ## 17/12/2026 (Despesas correntes: cartão flutuante único de edição direto ao toque)
 
 - Tocar numa despesa corrente (no Início, em Despesas ou em Cartões › Transações) agora abre diretamente um único cartão flutuante de edição, sem passar por menu intermédio e sem subir a folha grande de registo.

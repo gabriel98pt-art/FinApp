@@ -128,6 +128,25 @@ describe("Seletor", () => {
     expect(compacto.props.hitSlop).toEqual({ top: 4, bottom: 4 });
   });
 
+  it("variante «linha» mostra rótulo curto à esquerda mas preserva o nome acessível completo", async () => {
+    await render(
+      <Seletor
+        variante="linha"
+        rotulo="Conta/cartão (opcional; se for crédito, entra na fatura)"
+        rotuloVisivel="Conta/cartão"
+        valor="credit"
+        opcoes={OPCOES}
+        rotuloOpcao={rotuloOpcao}
+        aoMudar={() => {}}
+      />,
+    );
+    expect(screen.getByText("Conta/cartão")).toBeTruthy();
+    const gatilho = screen.getByRole("button", {
+      name: "Conta/cartão (opcional; se for crédito, entra na fatura), Crédito",
+    });
+    expect(gatilho).toHaveStyle({ minHeight: 44 });
+  });
+
   it("campo inválido não usa vermelho (só para apagar): avisa o leitor de ecrã", async () => {
     await render(<Seletor rotulo="Tipo" valor="" opcoes={OPCOES} aoMudar={() => {}} invalido />);
     const gatilho = screen.getByRole("button", { name: /Tipo/ });

@@ -9,7 +9,7 @@
 // num híbrido, o que só serve para esvaziar o registo. Quem decide e grava é
 // `registo/registarVeiculo.ts`. Modo discreto: o valor que se escreve mostra-se sempre.
 import { useMemo, useRef, useState } from "react";
-import { Keyboard, Pressable } from "react-native";
+import { Keyboard, Pressable, View } from "react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import type { Cents, Id, IsoDate } from "@partilhado/types";
@@ -26,13 +26,13 @@ import {
   type ModoCusto,
 } from "@partilhado/utils/tvde-e-veiculo/montarVeiculo";
 import Botao from "../../componentes/Botao";
-import EcraSobreposto from "../../componentes/EcraSobreposto";
+import PainelFlutuante from "../../componentes/PainelFlutuante";
 import CampoValorDestaque from "../../componentes/CampoValorDestaque";
 import Segmentado from "../../componentes/Segmentado";
 import Seletor from "../../componentes/Seletor";
 import SeletorData from "../../componentes/SeletorData";
 import { editarCarga } from "../../registo/registarVeiculo";
-import { espaco, letra, useTema } from "../../tema";
+import { espaco, letra, raio, useTema } from "../../tema";
 import AvisoGuardado from "../planeamento/AvisoGuardado";
 import CampoTexto from "../../componentes/CampoTexto";
 import { useGravacaoDaFolha } from "../../componentes/useGravacaoDaFolha";
@@ -176,7 +176,7 @@ export default function FolhaAbastecimento({
   }
 
   return (
-    <EcraSobreposto
+    <PainelFlutuante
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -193,11 +193,7 @@ export default function FolhaAbastecimento({
         <AvisoGuardado aoConcluir={aoFechar} />
       ) : (
         // O teclado numérico não tem tecla de concluir: um toque no espaço livre fecha-o.
-        <Pressable
-          accessible={false}
-          onPress={Keyboard.dismiss}
-          style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
-        >
+        <Pressable accessible={false} onPress={Keyboard.dismiss} style={{ gap: espaco.bloco }}>
           <Segmentado
             rotulo="Como informar o custo"
             estilo="pilulas"
@@ -227,30 +223,47 @@ export default function FolhaAbastecimento({
             editable={!salvando}
             keyboardType="decimal-pad"
           />
-          <SeletorData valor={campos.data} aoMudar={(data) => mudar({ data })} />
-          <Seletor
-            rotulo="Local"
-            valor={campos.local}
-            opcoes={locais}
-            aoMudar={(local) => {
-              // Outro local, outro preço: o palpite volta a valer.
-              setQuantidadeTocada(false);
-              mudar({ local, ...palpite(campos.custo, local) });
+          <View
+            style={{
+              borderWidth: 1,
+              borderColor: tema.contorno,
+              borderRadius: raio.cartao,
+              paddingHorizontal: espaco.medio,
             }}
-            aviso="Sem locais. Adicione um em Veículo"
-            desativado={salvando}
-          />
-          {cfg.contasCartoes.length > 0 ? (
-            <Seletor
-              rotulo="Cartão"
-              valor={campos.conta}
-              opcoes={cfg.contasCartoes}
-              rotuloOpcao={(c) => rotuloContaComTipo(cfg, c)}
-              aoMudar={(conta) => mudar({ conta })}
-              rotuloVazio="Sem conta"
-              desativado={salvando}
-            />
-          ) : null}
+          >
+            <View style={{ paddingVertical: espaco.medio }}>
+              <SeletorData ocultarRotulo valor={campos.data} aoMudar={(data) => mudar({ data })} />
+            </View>
+            <View style={{ borderTopWidth: 1, borderTopColor: tema.separador }}>
+              <Seletor
+                variante="linha"
+                rotulo="Local"
+                valor={campos.local}
+                opcoes={locais}
+                aoMudar={(local) => {
+                  // Outro local, outro preço: o palpite volta a valer.
+                  setQuantidadeTocada(false);
+                  mudar({ local, ...palpite(campos.custo, local) });
+                }}
+                aviso="Sem locais. Adicione um em Veículo"
+                desativado={salvando}
+              />
+            </View>
+            {cfg.contasCartoes.length > 0 ? (
+              <View style={{ borderTopWidth: 1, borderTopColor: tema.separador }}>
+                <Seletor
+                  variante="linha"
+                  rotulo="Cartão"
+                  valor={campos.conta}
+                  opcoes={cfg.contasCartoes}
+                  rotuloOpcao={(c) => rotuloContaComTipo(cfg, c)}
+                  aoMudar={(conta) => mudar({ conta })}
+                  rotuloVazio="Sem conta"
+                  desativado={salvando}
+                />
+              </View>
+            ) : null}
+          </View>
           <CampoTexto
             rotulo="Sessão (opcional)"
             value={campos.sessao}
@@ -286,12 +299,12 @@ export default function FolhaAbastecimento({
             tamanho="pequeno"
             desativado={salvando}
             aoTocar={pedirApagar}
-            style={{ alignSelf: "center", marginTop: espaco.bloco }}
+            style={{ alignSelf: "center", marginTop: espaco.fino }}
           >
             Apagar abastecimento
           </Botao>
         </Pressable>
       )}
-    </EcraSobreposto>
+    </PainelFlutuante>
   );
 }
