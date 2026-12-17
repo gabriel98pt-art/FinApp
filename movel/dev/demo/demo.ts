@@ -32,6 +32,8 @@ import type {
 } from "@partilhado/types";
 import { hojeIso, mesDe, somarDias, somarMeses } from "@partilhado/utils/lancamentos/calculos";
 import { CATEGORIA_DESPESA_VEICULO } from "@partilhado/utils/tvde-e-veiculo/montarVeiculo";
+import type { Agendada } from "../../agendadas/agendadas";
+import { useAgendadasStore } from "../../agendadas/agendadasStore";
 import { UID_DEMO } from "../../sessao/modoDemo";
 
 const CONTA = "Conta à ordem";
@@ -50,6 +52,7 @@ export interface DadosDemo {
   transferencias: Transferencia[];
   eventos: EventoCalendario[];
   fundos: Fundo[];
+  agendadas: Agendada[];
   veiculo: DadosVeiculo;
 }
 
@@ -677,6 +680,29 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
     { id: "demo-m2", nome: "Férias", alvo: 150000, atual: 42000, prazo: somarDias(hoje, 180) },
   ];
 
+  const agendadas: Agendada[] = [
+    {
+      id: "demo-ag-1",
+      tipo: "despesa",
+      descricao: "Ginásio",
+      valor: 3990,
+      data: hoje,
+      etiqueta: "Saúde",
+      conta: CONTA,
+      criadoEm: 1,
+    },
+    {
+      id: "demo-ag-2",
+      tipo: "receita",
+      descricao: "Freelance",
+      valor: 15000,
+      data: antes(1),
+      etiqueta: "Extra",
+      conta: CONTA,
+      criadoEm: 2,
+    },
+  ];
+
   const veiculo: DadosVeiculo = {
     cargas: [
       ...mesesAnteriores.flatMap((m, i) => [
@@ -827,6 +853,7 @@ export function dadosDemo(hoje: IsoDate): DadosDemo {
     transferencias,
     eventos,
     fundos,
+    agendadas,
     veiculo,
   };
 }
@@ -843,6 +870,7 @@ export function carregarDadosDemo(hoje: IsoDate = hojeIso()): void {
   useTransferenciasStore.setState({ itens: d.transferencias, ...pronto });
   useEventosStore.setState({ itens: d.eventos, ...pronto });
   useFundosStore.setState({ itens: d.fundos, ...pronto });
+  useAgendadasStore.setState({ itens: d.agendadas, ...pronto });
   useVeiculoStore.setState({ dados: d.veiculo, ...pronto });
   useTvdeStore.setState(pronto);
 }

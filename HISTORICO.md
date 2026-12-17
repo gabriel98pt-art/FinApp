@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 17/12/2026 (Lote 8: cartão de ações pendentes «Por confirmar» no Início)
+
+- Criado o cartão acionável «Por confirmar» logo abaixo do resumo no Início, reunindo os agendamentos de hoje e os atrasados à espera de confirmação (sem precisar abrir o sino).
+- Cada item traz ícone de estado (vermelho quando atrasado), categoria e prazo, valor respeitando o modo discreto e botões diretos «Confirmar» (com retorno tátil de sucesso, estado visual «Confirmado» e saída/colapso animado da linha) e «Não aconteceu», além de toque na linha para editar antes de confirmar.
+- Adicionados dois agendamentos de exemplo no modo de demonstração para permitir validar o cartão diretamente nos modos claro e escuro.
+
 ## 17/12/2026 (Lote 7: anéis de orçamento no Início, gráfico interativo e donut na Análise)
 
 - No Início › Categorias, as categorias com limite configurado ganharam anéis individuais em faixa horizontal acima das barras, mostrando a percentagem real (mesmo quando passa de 100%) e quanto falta ou quanto passou do limite; categorias sem limite não recebem anel.
