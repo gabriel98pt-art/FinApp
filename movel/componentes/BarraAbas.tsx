@@ -1,10 +1,11 @@
 // A barra de abas da app (porte de `layout/MobileNav.tsx`): uma cápsula flutuante com Início,
 // Receitas, o «+» ao centro, Despesas e Mais, cada aba com o nome por baixo do ícone. A aba ativa
 // é uma pílula de 44 de altura que desliza (mola crítica, sem ressalto; com movimento reduzido
-// salta) entre os quatro destinos; a aba Mais mostra a página aberta que vem do menu; o «+» nunca é
-// destino. «Mais» abre um leque em coluna (`MenuEmLeque`, sem folha) com o resto das abas, menos o
-// Veículo se o módulo estiver desligado, e muda de página na hora. O «+» roda para «×» e abre um
-// leque em arco com Despesa, Receita e, com o módulo ligado, Veículo; escolher um abre logo a folha
+// salta) entre os quatro destinos; a aba Mais é sempre «Mais» (ícone de três pontos) e acende-se
+// quando a página aberta é uma do leque; o «+» nunca é destino. «Mais» abre um leque em coluna
+// (`MenuEmLeque`, sem folha) com o resto das abas, menos o Veículo se o módulo estiver desligado, a
+// marcar a página aberta, e muda de página na hora. O «+» roda para «×» e abre um leque em arco com
+// Despesa, Receita e, com o módulo ligado, Veículo; escolher um abre logo a folha
 // `RegistoRapido`, e a seta de voltar dela traz o leque de volta. Os leques desenham-se por baixo
 // da barra (a barra fica à vista e o «+» continua a ser tocável).
 import { useEffect, useState, type ComponentProps } from "react";
@@ -129,11 +130,11 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
 
   const atual = state.routes[state.index]?.name ?? "";
   const abasMais = abasDoMais(cfg);
-  // Caixa de saída e Importar contam como a página de onde se abrem. Com o módulo desligado a
-  // página não está em `abasMais` e a aba volta a «Mais».
+  // Caixa de saída e Importar contam como a página de onde se abrem. A aba é sempre «Mais»: acende-se
+  // quando a página aberta é uma do leque (com o módulo desligado ela não está em `abasMais`), e o
+  // leque marca qual é.
   const rotaBase = ORIGEM_DA_SUBPAGINA[atual] ?? atual;
-  const abaAberta = abasMais.find((a) => a.rota === rotaBase);
-  const maisAtivo = abaAberta !== undefined;
+  const maisAtivo = abasMais.some((a) => a.rota === rotaBase);
   const fixas = [...NAV_ESQUERDA, ...NAV_DIREITA];
   const ativo: Destino | null =
     fixas.find((a) => a.rota === atual)?.id ?? (maisAtivo ? "mais" : null);
@@ -200,7 +201,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
     id: a.id,
     rotulo: a.titulo,
     Icone: a.Icone,
-    selecionado: a.rota === atual,
+    selecionado: a.rota === rotaBase,
     aoEscolher: () => {
       setMaisAberto(false);
       irPara(a.rota);
@@ -384,7 +385,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
             resposta="encolher"
             onLayout={medir("mais")}
             accessibilityRole="tab"
-            accessibilityLabel={abaAberta?.titulo ?? "Mais"}
+            accessibilityLabel="Mais"
             accessibilityHint={adaptarAoIdioma("Abre as outras abas")}
             accessibilityState={{ selected: ativo === "mais", expanded: maisAberto }}
             onPress={() => {
@@ -393,11 +394,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
             }}
             style={estilos.item}
           >
-            {conteudo(
-              abaAberta?.Icone ?? MoreHorizontal,
-              abaAberta?.titulo ?? "Mais",
-              ativo === "mais",
-            )}
+            {conteudo(MoreHorizontal, "Mais", ativo === "mais")}
           </Toque>
         </View>
       </View>

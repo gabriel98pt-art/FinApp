@@ -1,9 +1,13 @@
-// O leque de botões do «+» e do «Mais» da barra de abas: sem folha, por cima de tudo. Um véu fecha-o
-// ao toque em qualquer sítio fora dos botões. `arco` (o «+»: os botões abrem em leque sobre o botão
-// do meio) e `coluna` (o «Mais»: os botões sobem em pilha a partir do canto direito). Quem o monta
-// decide o que cada botão faz, inclusive fechá-lo (`aoFechar`), e deixa a barra por cima dele.
+// O leque de botões do «+» e do «Mais» da barra de abas: sem folha, por cima de tudo. Um véu
+// desfocado fecha-o ao toque em qualquer sítio fora dos botões. `arco` (o «+»: bolhas redondas da cor
+// da categoria que abrem em leque sobre o botão do meio, cada uma com o nome numa cápsula de vidro) e
+// `coluna` (o «Mais»: cápsulas de vidro em pilha a partir do canto direito, com a bolha do ícone junto
+// ao «Mais»). Quem o monta decide o que cada botão faz, inclusive fechá-lo (`aoFechar`), e deixa a
+// barra por cima dele.
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
+import { BlurView } from "expo-blur";
+import { Check } from "lucide-react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -11,10 +15,25 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
+import { ICONE_SOBRE_ESCURO, razaoContraste } from "@partilhado/utils/interface/categoriaVisual";
 import { adaptarAoIdioma, useIdioma } from "../idioma/idioma";
 import type { IconeAba } from "../navegacao/abas";
-import { alvo, duracao, espaco, icones, letra, mola, peso, raio, useTema } from "../tema";
+import {
+  alvo,
+  degradeDoAcento,
+  duracao,
+  espaco,
+  icones,
+  letra,
+  mola,
+  opacidadeSombraCor,
+  peso,
+  raio,
+  useModoTema,
+  useTema,
+} from "../tema";
 import { comOpacidade, useReduzirMovimento } from "./base";
+import { useVidroAtivo } from "./FundoVidro";
 import Texto from "./Texto";
 import Toque from "./Toque";
 import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
@@ -25,7 +44,7 @@ export interface ItemLeque {
   id: string;
   rotulo: string;
   Icone: IconeAba;
-  /** Cor do ícone (a da categoria, no registo). Sem ela o ícone veste a cor do texto. */
+  /** Cor da bolha do arco (a da categoria, no registo). Sem ela a bolha veste o destaque do tema. */
   cor?: string;
   /** Só se ouve (accessibilityHint): no ecrã o rótulo já chega. */
   dica?: string;
@@ -33,17 +52,33 @@ export interface ItemLeque {
   aoEscolher: () => void;
 }
 
-/** Largura de cada botão do arco; o passo entre botões é esta largura mais um espaço. */
-const LARGURA_ARCO = 88;
+/** Largura que cada botão do arco ocupa (o rótulo nunca passa dela mais um espaço); o passo entre
+ *  botões é esta largura mais um espaço. Com 3 botões cabe num ecrã de 375 com 19 de folga de cada
+ *  lado, e o rótulo do meio deixa 20 até à bolha do vizinho. */
+export const LARGURA_ARCO = 104;
 /** Quanto o botão do meio sobe acima dos das pontas (o arco). */
 const ELEVACAO_ARCO = 56;
-/** Largura mínima de um botão da coluna: alinha as pílulas pela direita sem ficarem desiguais. */
+/** Diâmetro da bolha de cada ação do arco, e o do ícone lá dentro. */
+export const DIAMETRO_BOLHA_ARCO = 72;
+const ICONE_BOLHA_ARCO = Math.round(DIAMETRO_BOLHA_ARCO * 0.45);
+/** Diâmetro da bolha do ícone na coluna: o alvo mínimo de toque. */
+const DIAMETRO_BOLHA_COLUNA = alvo;
+/** Largura mínima de um botão da coluna: alinha as cápsulas pela direita sem ficarem desiguais. */
 const LARGURA_COLUNA = 168;
 /** De onde os botões partem, abaixo da posição final: perto do botão da barra que abriu o leque. */
 const DESCIDA = alvo * 2;
 const ESCALA_INICIAL = 0.6;
-/** Opacidade do fundo do quadrado do ícone (a mesma do antigo menu do «+»). */
-const OPACIDADE_ICONE = 0.16;
+/** O fio interior claro da bolha do arco (branco, 1 pt) que lhe dá volume. */
+const OPACIDADE_FIO = 0.25;
+/** Fundo da bolha do ícone na coluna: o mesmo tom (14 % do destaque) do botão secundário, sobre o
+ *  qual `destaqueTexto` já está medido a 4,5:1 nos 12 temas (`temasContraste.test.ts`). */
+const OPACIDADE_BOLHA_COLUNA = 0.14;
+/** Desfoque do que está por baixo do véu (a barra de abas usa 60). */
+const INTENSIDADE_VEU = 40;
+/** Contraste mínimo (WCAG, elementos gráficos) do ícone branco sobre a bolha do arco. */
+const CONTRASTE_ICONE_BOLHA = 3;
+
+const VeuDesfocado = Animated.createAnimatedComponent(BlurView);
 
 /** Posição de cada botão do arco, a contar do centro (`x`) e da linha de base (`y`, para cima): o
  *  do meio é o mais alto e as pontas assentam na base, numa parábola. Com 2 botões ficam lado a
@@ -55,6 +90,138 @@ export function posicaoNoArco(indice: number, total: number): { x: number; y: nu
     x: desvio * (LARGURA_ARCO + espaco.medio),
     y: meio > 0.5 ? ELEVACAO_ARCO * (1 - (desvio / meio) ** 2) : 0,
   };
+}
+
+/** A cor da bolha do arco: a da categoria, ou, se o ícone branco não a lê (menos de 3:1), a mesma
+ *  cor escurecida pela função dos cartões de destaque (4,5:1). As cores de categoria não mudam
+ *  com o tema, por isso o resultado vale para os 12. Função pura. */
+export function fundoDaBolha(cor: string): string {
+  return razaoContraste(cor, ICONE_SOBRE_ESCURO) >= CONTRASTE_ICONE_BOLHA
+    ? cor
+    : degradeDoAcento(cor)[0];
+}
+
+/** A bolha redonda do ícone. No arco leva a sombra colorida da própria cor e o fio claro por
+ *  dentro (volume); na coluna é lisa. Decorativa: o botão já tem nome. */
+function Bolha({
+  item,
+  diametro,
+  tamanhoIcone,
+  fundo,
+  corIcone,
+  volume,
+}: {
+  item: ItemLeque;
+  diametro: number;
+  tamanhoIcone: number;
+  fundo: string;
+  corIcone: string;
+  volume: boolean;
+}) {
+  return (
+    <View
+      testID={`bolha-${item.id}`}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[
+        estilos.bolha,
+        { width: diametro, height: diametro, borderRadius: diametro / 2, backgroundColor: fundo },
+        volume
+          ? {
+              borderWidth: 1,
+              borderColor: comOpacidade(ICONE_SOBRE_ESCURO, OPACIDADE_FIO),
+              // Como a do «+» da barra, mas maior: a bolha pousa a mais altura.
+              shadowColor: fundo,
+              shadowOffset: { width: 0, height: 6 },
+              shadowOpacity: opacidadeSombraCor,
+              shadowRadius: 12,
+              elevation: 6,
+            }
+          : null,
+      ]}
+    >
+      <item.Icone size={tamanhoIcone} color={corIcone} />
+    </View>
+  );
+}
+
+/** Por baixo da bolha, o nome numa cápsula de vidro opaco: lê-se em qualquer tema. */
+function ConteudoArco({ item }: { item: ItemLeque }) {
+  const tema = useTema();
+  return (
+    <>
+      <Bolha
+        item={item}
+        diametro={DIAMETRO_BOLHA_ARCO}
+        tamanhoIcone={ICONE_BOLHA_ARCO}
+        fundo={fundoDaBolha(item.cor ?? tema.destaque)}
+        corIcone={ICONE_SOBRE_ESCURO}
+        volume
+      />
+      <View
+        style={[
+          estilos.rotuloArco,
+          { backgroundColor: tema.vidroSolido, borderColor: tema.vidroContorno },
+          tema.sombraCartao,
+        ]}
+      >
+        <Texto
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          maxFontSizeMultiplier={ESCALA_MAXIMA_CROMO}
+          style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}
+        >
+          {item.rotulo}
+        </Texto>
+      </View>
+    </>
+  );
+}
+
+/** O nome à esquerda, o visto da página aberta e a bolha do ícone junto ao «Mais». A cápsula toda
+ *  (vidro, ou a cor de destaque se for a página aberta) é o botão. */
+function ConteudoColuna({ item }: { item: ItemLeque }) {
+  const tema = useTema();
+  const paginaAberta = item.selecionado === true;
+  const corTexto = paginaAberta ? tema.sobreDestaque : tema.texto;
+  return (
+    <>
+      <Texto
+        numberOfLines={1}
+        maxFontSizeMultiplier={ESCALA_MAXIMA_CROMO}
+        // Cresce até ao fim da cápsula, mas conta pela largura do texto (com `flex: 1` o texto colapsava).
+        style={{
+          flexGrow: 1,
+          flexShrink: 1,
+          color: corTexto,
+          fontSize: letra.corpo,
+          fontWeight: peso.medio,
+        }}
+      >
+        {item.rotulo}
+      </Texto>
+      {paginaAberta ? (
+        <View
+          testID={`visto-${item.id}`}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <Check size={icones.medio} color={corTexto} />
+        </View>
+      ) : null}
+      <Bolha
+        item={item}
+        diametro={DIAMETRO_BOLHA_COLUNA}
+        tamanhoIcone={icones.grande}
+        fundo={
+          paginaAberta ? tema.sobreDestaque : comOpacidade(tema.destaque, OPACIDADE_BOLHA_COLUNA)
+        }
+        corIcone={paginaAberta ? tema.destaque : tema.destaqueTexto}
+        volume={false}
+      />
+    </>
+  );
 }
 
 interface PropsBotao {
@@ -100,8 +267,7 @@ function BotaoDoLeque({ item, indice, total, aberto, forma, reduzir }: PropsBota
     };
   }, [x, y, reduzir]);
 
-  const corTexto = item.selecionado ? tema.destaqueTexto : tema.texto;
-  const corIcone = item.cor ?? corTexto;
+  const paginaAberta = item.selecionado === true;
   return (
     // Os recipientes deixam passar o toque (`box-none`): só os botões e o véu o apanham.
     <Animated.View
@@ -120,38 +286,19 @@ function BotaoDoLeque({ item, indice, total, aberto, forma, reduzir }: PropsBota
           onPress={item.aoEscolher}
           style={[
             estilos.botao,
-            arco ? estilos.botaoArco : estilos.botaoColuna,
-            {
-              backgroundColor: item.selecionado ? tema.superficie2 : tema.superficie,
-              borderColor: tema.contorno,
-              ...tema.sombraCartao,
-            },
+            arco
+              ? estilos.botaoArco
+              : [
+                  estilos.botaoColuna,
+                  {
+                    backgroundColor: paginaAberta ? tema.destaque : tema.vidroSolido,
+                    borderColor: paginaAberta ? tema.destaque : tema.vidroContorno,
+                    ...tema.sombraCartao,
+                  },
+                ],
           ]}
         >
-          <View
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={[
-              arco ? estilos.quadradoIcone : null,
-              arco && item.cor
-                ? { backgroundColor: comOpacidade(item.cor, OPACIDADE_ICONE) }
-                : null,
-            ]}
-          >
-            <item.Icone size={arco ? icones.grande : icones.medio} color={corIcone} />
-          </View>
-          <Texto
-            numberOfLines={arco ? 2 : 1}
-            maxFontSizeMultiplier={ESCALA_MAXIMA_CROMO}
-            style={{
-              color: corTexto,
-              fontSize: letra.corpo,
-              fontWeight: peso.medio,
-              textAlign: arco ? "center" : "left",
-            }}
-          >
-            {item.rotulo}
-          </Texto>
+          {arco ? <ConteudoArco item={item} /> : <ConteudoColuna item={item} />}
         </Toque>
       </View>
     </Animated.View>
@@ -177,6 +324,9 @@ export default function MenuEmLeque({
   margemLateral: number;
 }) {
   const tema = useTema();
+  const modo = useModoTema();
+  // Só o iOS, e só sem «Reduzir transparência», desfoca o que está por baixo; no resto fica o véu liso.
+  const desfocar = useVidroAtivo();
   const reduzir = useReduzirMovimento();
   const veu = useSharedValue(0);
   const [montado, setMontado] = useState(aberto);
@@ -213,7 +363,19 @@ export default function MenuEmLeque({
       importantForAccessibility={aberto ? "auto" : "no-hide-descendants"}
       style={StyleSheet.absoluteFill}
     >
+      {/* A opacidade vai no próprio desfoque, não num pai: um pai com opacidade menor que 1 apaga o
+          desfoque do iOS durante o fade. */}
+      {desfocar ? (
+        <VeuDesfocado
+          testID="veu-desfocado"
+          pointerEvents="none"
+          intensity={INTENSIDADE_VEU}
+          tint={modo}
+          style={[StyleSheet.absoluteFill, estiloVeu]}
+        />
+      ) : null}
       <Animated.View
+        testID="veu-cor"
         pointerEvents="none"
         style={[StyleSheet.absoluteFill, { backgroundColor: tema.veu }, estiloVeu]}
       />
@@ -251,27 +413,28 @@ export default function MenuEmLeque({
 const estilos = {
   centrar: { alignItems: "center" },
   coluna: { position: "absolute", alignItems: "flex-end", gap: espaco.medio },
-  botao: { minHeight: alvo, alignItems: "center", borderWidth: StyleSheet.hairlineWidth },
-  botaoArco: {
-    width: LARGURA_ARCO,
-    flexDirection: "column",
-    gap: espaco.rotulo,
-    padding: espaco.medio,
-    borderRadius: raio.cartao,
-  },
+  botao: { minHeight: alvo, alignItems: "center" },
+  // Sem cartão: a bolha e a cápsula do nome, juntas, são a área de toque.
+  botaoArco: { flexDirection: "column", gap: espaco.rotulo },
   botaoColuna: {
     minWidth: LARGURA_COLUNA,
-    minHeight: alvo + espaco.medio,
+    // A bolha de 44 com 4 de folga em cima e em baixo.
+    minHeight: DIAMETRO_BOLHA_COLUNA + 2 * espaco.pequeno,
     flexDirection: "row",
     gap: espaco.bloco,
-    paddingHorizontal: espaco.margem,
+    paddingVertical: espaco.pequeno,
+    paddingLeft: espaco.margem,
+    paddingRight: espaco.pequeno,
     borderRadius: raio.capsula,
+    borderWidth: StyleSheet.hairlineWidth,
   },
-  quadradoIcone: {
-    width: alvo,
-    height: alvo,
-    borderRadius: raio.pequeno,
-    alignItems: "center",
-    justifyContent: "center",
+  bolha: { alignItems: "center", justifyContent: "center" },
+  rotuloArco: {
+    // O nome nunca passa do passo entre botões: assim não toca na bolha do vizinho.
+    maxWidth: LARGURA_ARCO + espaco.medio,
+    paddingHorizontal: espaco.bloco,
+    paddingVertical: espaco.pequeno,
+    borderRadius: raio.capsula,
+    borderWidth: StyleSheet.hairlineWidth,
   },
 } as const;

@@ -1,9 +1,17 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
+import { AccessibilityInfo, StyleSheet } from "react-native";
 import { Car, TrendingDown, TrendingUp } from "lucide-react-native";
-import { alvo, claro, duracao, espaco } from "../tema";
+import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
+import { corDaCategoriaVisual, razaoContraste } from "@partilhado/utils/interface/categoriaVisual";
+import { alvo, claro, duracao, escuro, espaco, opacidadeSombraCor } from "../tema";
 import { useTemaEscolhidoStore } from "../temaEscolhido";
-import MenuEmLeque, { posicaoNoArco, type ItemLeque } from "./MenuEmLeque";
+import MenuEmLeque, {
+  DIAMETRO_BOLHA_ARCO,
+  fundoDaBolha,
+  LARGURA_ARCO,
+  posicaoNoArco,
+  type ItemLeque,
+} from "./MenuEmLeque";
 
 const movimento = jest.requireMock("react-native-reanimated").reduzir as {
   valor: boolean;
@@ -20,7 +28,10 @@ beforeEach(() => {
   useTemaEscolhidoStore.setState({ tema: "terracota" });
   Object.assign(movimento, { valor: false, molas: 0, duracoes: [], atrasos: [] });
 });
-afterEach(() => jest.useRealTimers());
+afterEach(() => {
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
 
 const avancar = (ms: number) => act(async () => void jest.advanceTimersByTime(ms));
 
@@ -44,10 +55,30 @@ describe("posicaoNoArco", () => {
     const [a, b, c] = [0, 1, 2].map((i) => posicaoNoArco(i, 3));
     expect(b.x).toBe(0);
     expect(a.x).toBe(-c.x);
-    expect(c.x - b.x).toBeGreaterThanOrEqual(88 + espaco.medio);
+    expect(c.x - b.x).toBe(LARGURA_ARCO + espaco.medio);
     expect(a.y).toBe(0);
     expect(c.y).toBe(0);
     expect(b.y).toBeGreaterThan(0);
+  });
+
+  it("três bolhas e os nomes não se sobrepõem num ecrã de 375 e ficam dentro da margem", () => {
+    const [a, b, c] = [0, 1, 2].map((i) => posicaoNoArco(i, 3));
+    const passo = LARGURA_ARCO + espaco.medio;
+    // As bolhas (círculos) não se tocam, nem as do meio e das pontas, que estão a alturas diferentes.
+    for (const [p, q] of [
+      [a, b],
+      [b, c],
+      [a, c],
+    ]) {
+      expect(Math.hypot(q.x - p.x, q.y - p.y)).toBeGreaterThanOrEqual(
+        DIAMETRO_BOLHA_ARCO + espaco.medio,
+      );
+    }
+    // O nome do meio (no máximo `passo` de largura) deixa uma folga até à bolha da ponta.
+    expect(b.x - a.x - DIAMETRO_BOLHA_ARCO / 2 - passo / 2).toBeGreaterThanOrEqual(espaco.medio);
+    // Com os nomes mais largos possíveis, as pontas ficam dentro do ecrã com a margem da página.
+    expect(375 / 2 + a.x - passo / 2).toBeGreaterThanOrEqual(espaco.margem);
+    expect(375 / 2 + c.x + passo / 2).toBeLessThanOrEqual(375 - espaco.margem);
   });
 
   it("dois botões ficam lado a lado, simétricos, à mesma altura", () => {
@@ -119,21 +150,164 @@ describe("MenuEmLeque", () => {
     expect(aoFechar).toHaveBeenCalledTimes(1);
   });
 
-  it("o botão selecionado diz-se selecionado e veste o texto de destaque", async () => {
+  it("na coluna a página aberta é uma cápsula de destaque com visto; as outras são de vidro", async () => {
     const lista = itens().map((i, n) => (n === 0 ? { ...i, selecionado: true } : i));
     await render(<MenuEmLeque {...propsBase} aberto forma="coluna" itens={lista} />);
-    const selecionado = screen.getByRole("button", { name: "Nova despesa" });
-    expect(selecionado).toHaveProp("accessibilityState", { selected: true });
+    const aberta = screen.getByRole("button", { name: "Nova despesa" });
+    expect(aberta).toHaveProp("accessibilityState", { selected: true });
+    expect(StyleSheet.flatten(aberta.props.style)).toMatchObject({
+      backgroundColor: claro.destaque,
+      borderRadius: 99,
+    });
     expect(StyleSheet.flatten(screen.getByText("Nova despesa").props.style).color).toBe(
-      claro.destaqueTexto,
+      claro.sobreDestaque,
     );
-    // Sem `selecionado` (o leque do «+») não há estado de seleção para anunciar.
+    expect(screen.getByTestId("visto-despesa", { includeHiddenElements: true })).toBeTruthy();
+    // A bolha da aberta é a tinta sobre o destaque, para se ler em cima da cápsula de destaque.
     expect(
-      screen.getByRole("button", { name: "Nova receita" }).props.accessibilityState.selected,
-    ).toBeUndefined();
+      StyleSheet.flatten(
+        screen.getByTestId("bolha-despesa", { includeHiddenElements: true }).props.style,
+      ),
+    ).toMatchObject({ backgroundColor: claro.sobreDestaque, width: alvo, height: alvo });
+    // Sem `selecionado` (o leque do «+») não há estado de seleção para anunciar.
+    const outra = screen.getByRole("button", { name: "Nova receita" });
+    expect(outra.props.accessibilityState.selected).toBeUndefined();
+    expect(StyleSheet.flatten(outra.props.style)).toMatchObject({
+      backgroundColor: claro.vidroSolido,
+      borderColor: claro.vidroContorno,
+    });
     expect(StyleSheet.flatten(screen.getByText("Nova receita").props.style).color).toBe(
       claro.texto,
     );
+    expect(screen.queryByTestId("visto-receita", { includeHiddenElements: true })).toBeNull();
+  });
+
+  it("na coluna a bolha do ícone vem depois do nome, junto ao «Mais», e tem 44", async () => {
+    await render(<MenuEmLeque {...propsBase} aberto forma="coluna" itens={itens()} />);
+    const linha = screen.getByRole("button", { name: "Nova despesa" });
+    expect(StyleSheet.flatten(linha.props.style).flexDirection).toBe("row");
+    const filhos = linha.children.map((f) =>
+      typeof f === "string" ? f : (f.props.testID ?? "texto"),
+    );
+    expect(filhos.indexOf("bolha-despesa")).toBe(filhos.length - 1);
+    const bolha = StyleSheet.flatten(
+      screen.getByTestId("bolha-despesa", { includeHiddenElements: true }).props.style,
+    );
+    expect(bolha).toMatchObject({ width: 44, height: 44, borderRadius: 22 });
+    // Lisa: a sombra e o fio claro são só das bolhas do arco.
+    expect(bolha.shadowColor).toBeUndefined();
+  });
+
+  it("no arco cada ação é uma bolha redonda da cor da categoria, com sombra da própria cor e fio claro", async () => {
+    await render(<MenuEmLeque {...propsBase} aberto forma="arco" itens={itens()} />);
+    // A cor que o ícone branco lê fica; a que não lê (verde claro) escurece.
+    const cores = { despesa: "#ef4444", receita: fundoDaBolha("#22c55e"), veiculo: "#3b82f6" };
+    for (const [id, cor] of Object.entries(cores)) {
+      const bolha = StyleSheet.flatten(
+        screen.getByTestId(`bolha-${id}`, { includeHiddenElements: true }).props.style,
+      );
+      expect(bolha).toMatchObject({
+        width: DIAMETRO_BOLHA_ARCO,
+        height: DIAMETRO_BOLHA_ARCO,
+        borderRadius: DIAMETRO_BOLHA_ARCO / 2,
+        backgroundColor: cor,
+        shadowColor: cor,
+        shadowOpacity: opacidadeSombraCor,
+        shadowRadius: 12,
+        shadowOffset: { width: 0, height: 6 },
+        borderWidth: 1,
+        borderColor: "rgba(255, 255, 255, 0.25)",
+      });
+    }
+    expect(cores.receita).not.toBe("#22c55e");
+    // O ícone é branco e grande (o desenho do lucide leva a cor em `stroke`).
+    const bolha = screen.getByTestId("bolha-despesa", { includeHiddenElements: true });
+    const icone = bolha.children[0];
+    expect(typeof icone === "string" ? icone : icone.props).toMatchObject({
+      stroke: "#ffffff",
+      width: 32,
+      height: 32,
+    });
+  });
+
+  it("no arco o nome fica numa cápsula de vidro opaco, numa só linha, sem cartão atrás", async () => {
+    await render(<MenuEmLeque {...propsBase} aberto forma="arco" itens={itens()} />);
+    const botao = StyleSheet.flatten(
+      screen.getByRole("button", { name: "Nova despesa" }).props.style,
+    );
+    // Sem cartão: nenhum fundo nem contorno no botão; a bolha e o nome juntos são a área de toque.
+    expect(botao.backgroundColor).toBeUndefined();
+    expect(botao.borderWidth).toBeUndefined();
+    const nome = screen.getByText("Nova despesa");
+    expect(nome).toHaveProp("numberOfLines", 1);
+    expect(StyleSheet.flatten(nome.props.style)).toMatchObject({
+      color: claro.texto,
+      fontSize: 14,
+    });
+    const capsula = StyleSheet.flatten(nome.parent?.props.style);
+    expect(capsula).toMatchObject({
+      backgroundColor: claro.vidroSolido,
+      borderColor: claro.vidroContorno,
+      borderRadius: 99,
+    });
+    // A cápsula do nome nunca é mais larga que o passo entre botões (não toca na bolha do vizinho).
+    expect(capsula.maxWidth).toBe(LARGURA_ARCO + espaco.medio);
+  });
+
+  it("o ícone branco lê-se (3:1) sobre a bolha de cada categoria do registo, tenha ou não escolha da pessoa", () => {
+    for (const categoria of ["Despesa", "Receita", "Veículo"]) {
+      for (const cfg of [
+        CONFIG_PADRAO,
+        { ...CONFIG_PADRAO, categoriaCor: { [categoria]: "#fde047" } },
+      ]) {
+        const fundo = fundoDaBolha(corDaCategoriaVisual(cfg, categoria));
+        expect(razaoContraste(fundo, "#ffffff")).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
+  it("fundoDaBolha deixa a cor que o ícone branco já lê e escurece só a que não lê", () => {
+    expect(fundoDaBolha("#ef4444")).toBe("#ef4444");
+    expect(fundoDaBolha("#0f172a")).toBe("#0f172a");
+    for (const cor of ["#4ade80", "#fb7185", "#14b8a6", "#fde047", "#ffffff"]) {
+      const fundo = fundoDaBolha(cor);
+      expect(fundo).not.toBe(cor);
+      expect(razaoContraste(fundo, "#ffffff")).toBeGreaterThanOrEqual(3);
+    }
+    // Uma cor inválida (vinda da base de dados) não rebenta: fica como está.
+    expect(fundoDaBolha("vermelho")).toBe("vermelho");
+  });
+
+  it("o véu desfoca o que está atrás, com a cor do véu por cima", async () => {
+    await render(<MenuEmLeque {...propsBase} aberto forma="arco" itens={itens()} />);
+    const desfoque = screen.getByTestId("veu-desfocado");
+    expect(desfoque).toHaveProp("tint", "light");
+    expect(desfoque).toHaveProp("intensity", 40);
+    expect(desfoque).toHaveProp("pointerEvents", "none");
+    expect(StyleSheet.flatten(screen.getByTestId("veu-cor").props.style).backgroundColor).toBe(
+      claro.veu,
+    );
+  });
+
+  it("o desfoque do véu segue o modo do tema escolhido", async () => {
+    useTemaEscolhidoStore.setState({ tema: "terracota-escura" });
+    await render(<MenuEmLeque {...propsBase} aberto forma="coluna" itens={itens()} />);
+    expect(screen.getByTestId("veu-desfocado")).toHaveProp("tint", "dark");
+    expect(StyleSheet.flatten(screen.getByTestId("veu-cor").props.style).backgroundColor).toBe(
+      escuro.veu,
+    );
+  });
+
+  it("com «Reduzir transparência» não há desfoque: só o véu liso", async () => {
+    jest.spyOn(AccessibilityInfo, "isReduceTransparencyEnabled").mockResolvedValue(true);
+    await render(<MenuEmLeque {...propsBase} aberto forma="arco" itens={itens()} />);
+    await act(async () => {});
+    expect(screen.queryByTestId("veu-desfocado")).toBeNull();
+    expect(StyleSheet.flatten(screen.getByTestId("veu-cor").props.style).backgroundColor).toBe(
+      claro.veu,
+    );
+    // O toque fora dos botões continua a fechar.
+    expect(screen.getByRole("button", { name: "Fechar menu" })).toBeTruthy();
   });
 
   it("abre em mola, um botão de cada vez: no arco da esquerda para a direita, na coluna de baixo para cima", async () => {

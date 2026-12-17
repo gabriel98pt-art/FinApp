@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import { AccessibilityInfo, Alert, StyleSheet } from "react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -94,7 +94,7 @@ describe("BarraAbas", () => {
   it("estando numa aba do Mais, o Mais é o selecionado", async () => {
     await montar("cartoes");
     const selecionadas = screen.getAllByRole("tab", { selected: true });
-    expect(selecionadas.map((t) => t.props.accessibilityLabel)).toEqual(["Cartões"]);
+    expect(selecionadas.map((t) => t.props.accessibilityLabel)).toEqual(["Mais"]);
   });
 
   it("cada aba mostra o seu nome, numa linha e com teto de escala", async () => {
@@ -107,11 +107,15 @@ describe("BarraAbas", () => {
     }
   });
 
-  it("em Cartões a aba Mais mostra Cartões e o toque abre o leque", async () => {
+  it("em Cartões a aba continua a ser Mais, com o ícone de sempre, e o toque abre o leque", async () => {
     await montar("cartoes");
-    expect(screen.queryByText("Mais")).toBeNull();
     const aba = screen.getByHintText("Abre as outras abas");
-    expect(aba).toHaveProp("accessibilityLabel", "Cartões");
+    expect(aba).toHaveProp("accessibilityLabel", "Mais");
+    expect(within(aba).getByText("Mais")).toBeTruthy();
+    const icone = aba.children[0];
+    expect(typeof icone === "string" ? icone : icone.props.className).toContain("lucide-ellipsis");
+    // Nem o nome nem o ícone da página aberta vão para a barra.
+    expect(within(aba).queryByText("Cartões")).toBeNull();
     expect(aba).toHaveProp("accessibilityState", { selected: true, expanded: false });
     await fireEvent.press(aba);
     expect(screen.getByLabelText("Fechar menu")).toBeTruthy();
@@ -120,23 +124,32 @@ describe("BarraAbas", () => {
     expect(screen.queryByRole("header")).toBeNull();
   });
 
-  it("Importar conta como Cartões", async () => {
+  it("Importar conta como Cartões: o Mais acende e o Cartões vem selecionado no leque", async () => {
     nomes.push("importar");
     try {
       await montar("importar");
-      expect(screen.getByHintText("Abre as outras abas")).toHaveProp(
-        "accessibilityLabel",
-        "Cartões",
-      );
+      const aba = screen.getByHintText("Abre as outras abas");
+      expect(aba).toHaveProp("accessibilityLabel", "Mais");
+      expect(aba).toHaveProp("accessibilityState", { selected: true, expanded: false });
+      await fireEvent.press(aba);
+      expect(screen.getByRole("button", { name: "Cartões" })).toHaveProp("accessibilityState", {
+        selected: true,
+      });
+      expect(screen.getByRole("button", { name: "Análise" })).toHaveProp("accessibilityState", {
+        selected: false,
+      });
     } finally {
       nomes.length = 7;
     }
   });
 
-  it("com o Veículo desligado e a página aberta, a aba volta a Mais", async () => {
+  it("com o Veículo desligado e a página aberta, o Mais não acende", async () => {
     useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showVeiculo: false } });
     await montar("veiculo");
-    expect(screen.getByHintText("Abre as outras abas")).toHaveProp("accessibilityLabel", "Mais");
+    const aba = screen.getByHintText("Abre as outras abas");
+    expect(aba).toHaveProp("accessibilityLabel", "Mais");
+    expect(aba).toHaveProp("accessibilityState", { selected: false, expanded: false });
+    expect(screen.queryAllByRole("tab", { selected: true })).toHaveLength(0);
   });
 
   it("alvos de toque de pelo menos 44", async () => {
@@ -412,6 +425,27 @@ describe("BarraAbas", () => {
     await montar("index");
     expect(screen.getByTestId("fundo-desfocado")).toBeTruthy();
     expect(screen.queryByTestId("fundo-solido")).toBeNull();
+  });
+
+  it("o véu do leque desfoca o que está atrás; com transparência reduzida fica só a cor do véu", async () => {
+    await montar("index");
+    await fireEvent.press(screen.getByLabelText("Mais"));
+    expect(screen.getByTestId("veu-desfocado")).toBeTruthy();
+    expect(StyleSheet.flatten(screen.getByTestId("veu-cor").props.style).backgroundColor).toBe(
+      claro.veu,
+    );
+  });
+
+  it("com transparência reduzida o véu do leque não desfoca", async () => {
+    jest.spyOn(AccessibilityInfo, "isReduceTransparencyEnabled").mockResolvedValue(true);
+    await montar("index");
+    await act(async () => {});
+    await fireEvent.press(screen.getByLabelText("Registo rápido"));
+    expect(screen.getByLabelText("Nova despesa")).toBeTruthy();
+    expect(screen.queryByTestId("veu-desfocado")).toBeNull();
+    expect(StyleSheet.flatten(screen.getByTestId("veu-cor").props.style).backgroundColor).toBe(
+      claro.veu,
+    );
   });
 
   it("com transparência reduzida o fundo da barra fica sólido", async () => {

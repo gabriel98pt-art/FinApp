@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 17/12/2026 (O leque com botões redondos e fundo desfocado; o Mais é sempre Mais)
+
+- No «+», cada ação (Nova despesa, Nova receita, Veículo) passou a ser uma bolha redonda grande, com a cor da categoria, o ícone branco e uma sombra suave dessa cor. O nome fica numa cápsula de vidro por baixo, que se lê em qualquer tema. Acabaram os cartões brancos retangulares.
+- Onde o ícone branco não se lia bem (as três cores das categorias eram claras demais), só o fundo da bolha ficou um pouco mais escuro; a cor continua a ser a da categoria.
+- No «Mais», cada página é uma cápsula de vidro com o nome à esquerda e a bolha do ícone à direita, junto ao botão. A página aberta fica na cor de destaque, com um visto.
+- O fundo atrás do leque passou a ficar desfocado (com «Reduzir transparência» ligado fica só escurecido, sem desfoque). O movimento, a mola e a rotação do «+» ficaram iguais.
+- O «Mais» na barra é sempre «Mais», com o mesmo ícone, mesmo com uma página aberta. Continua aceso quando essa página é uma das do leque, e é o leque que mostra qual está aberta (a Importação conta como Cartões).
+- Só mudou o desenho: nada de dados foi tocado. Ainda por ver no iPhone: o aspeto do desfoque e das bolhas, e se os nomes cabem em ecrãs estreitos com letra grande.
+
 ## 17/12/2026 (O «+» e o «Mais» da barra abrem os botões em leque, sem folha)
 
 - Na app nativa, o botão «+» e o botão «Mais» da barra de baixo deixaram de abrir uma folha. Agora os botões aparecem a abrir em leque por cima do ecrã: em arco no «+» (Nova despesa, Nova receita e, com o Veículo ligado, Veículo) e em coluna no «Mais» (Cartões, Planear, Análise e Veículo).
