@@ -744,6 +744,7 @@ export default function EcraCartoes({
                 <View>
                   <Botao
                     variante="neutro"
+                    tamanho="grande"
                     desativado={emCurso}
                     aoTocar={() => aoAjustarSaldo(aberta)}
                   >
