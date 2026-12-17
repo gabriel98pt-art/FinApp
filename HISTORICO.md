@@ -9,6 +9,11 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 17/12/2026 (Apple Wallet: ação nativa no Atalhos e ecrã de configuração + Por rever)
+
+- Adicionada a ação nativa «Registar pagamento» (Swift AppIntent, só iOS) da Control Fin no app Atalhos do iPhone: quando a automação «Transação» do Apple Wallet dispara ao aproximar o iPhone ou Apple Watch, a ação grava silenciosamente o pagamento (valor, comerciante, cartão e hora local) na pasta da fila sem abrir a app.
+- Novo ecrã «Apple Wallet» em Definições › Registo (só iOS), com guia passo a passo de configuração, a lista exata dos cartões/contas cadastrados na conta, botão para abrir o Atalhos e a secção «Por rever» para registar manualmente (pré-preenchido) ou descartar compras que cheguem incompletas.
+
 ## 17/12/2026 (Lote 5: fim das folhas no resto da app; folha só nos 3 itens do «+»)
 
 - Todas as folhas restantes fora do registo principal foram substituídas:

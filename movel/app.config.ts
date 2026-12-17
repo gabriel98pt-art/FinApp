@@ -1,5 +1,7 @@
 import type { ExpoConfig } from "expo/config";
 import { withEntitlementsPlist } from "expo/config-plugins";
+// Só iOS: expõe o AppIntent «Registar pagamento» no app Atalhos (Apple Wallet).
+import comAtalhoWallet from "./plugins/comAtalhoWallet";
 
 type Variante = "development" | "production";
 
@@ -217,19 +219,21 @@ export default (): ExpoConfig => {
   const producao = variante === "production";
   // O prebuild do Expo acrescenta `aps-environment` (push) sozinho, mesmo sem o plugin do
   // expo-notifications (visto a 09/12/2026 no .entitlements gerado): tira-se aqui.
-  return semPush(
-    criarConfig(
-      variante,
-      process.env.APPLE_TEAM_ID || undefined,
-      process.env.EAS_PROJECT_ID || undefined,
-      (producao ? process.env.GOOGLE_IOS_URL_SCHEME : process.env.GOOGLE_IOS_URL_SCHEME_DEV) ||
-        undefined,
-      {
-        iosClientId:
-          (producao ? process.env.GOOGLE_IOS_CLIENT_ID : process.env.GOOGLE_IOS_CLIENT_ID_DEV) ||
+  return comAtalhoWallet(
+    semPush(
+      criarConfig(
+        variante,
+        process.env.APPLE_TEAM_ID || undefined,
+        process.env.EAS_PROJECT_ID || undefined,
+        (producao ? process.env.GOOGLE_IOS_URL_SCHEME : process.env.GOOGLE_IOS_URL_SCHEME_DEV) ||
           undefined,
-        webClientId: process.env.GOOGLE_WEB_CLIENT_ID || undefined,
-      },
+        {
+          iosClientId:
+            (producao ? process.env.GOOGLE_IOS_CLIENT_ID : process.env.GOOGLE_IOS_CLIENT_ID_DEV) ||
+            undefined,
+          webClientId: process.env.GOOGLE_WEB_CLIENT_ID || undefined,
+        },
+      ),
     ),
   );
 };

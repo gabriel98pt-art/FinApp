@@ -30,6 +30,9 @@ import {
 import { useCaixaDeSaida } from "../sessao/useCaixaDeSaida";
 import { espaco, icones, letra, peso, useNomeTema, useTema } from "../tema";
 import { OPCOES_TEMA_CORES, type NomeTema } from "../temaEscolhido";
+import { armazem } from "@partilhado/services/plataformaOutbox";
+import { lerARever } from "../atalho/filaAtalho";
+import FolhaAppleWallet from "./definicoes/FolhaAppleWallet";
 import FolhaBackup from "./definicoes/FolhaBackup";
 import FolhaCorBotao from "./definicoes/FolhaCorBotao";
 import FolhaCategorias from "./definicoes/FolhaCategorias";
@@ -80,6 +83,7 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
   const { pendentes, quarentena } = useCaixaDeSaida();
   const cfg = useCfgStore((s) => s.cfg);
   const email = useAuthStore((s) => s.sessao?.email);
+  const uid = useAuthStore((s) => s.sessao?.uid);
   // O tema é só do aparelho: não grava nada na conta. As cores do aplicativo só valem nos dois Terracota.
   const temaCores = useNomeTema();
   // O idioma é só do aparelho (MMKV): nada vai para a conta.
@@ -93,7 +97,12 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
   const [categoriasAberto, setCategoriasAberto] = useState(false);
   const [contasAberto, setContasAberto] = useState(false);
   const [servicosAberto, setServicosAberto] = useState(false);
+  const [walletAberto, setWalletAberto] = useState(false);
   const [fontesAberto, setFontesAberto] = useState(false);
+  const itensARever = (() => {
+    const store = armazem();
+    return uid && store ? lerARever(store, uid).length : 0;
+  })();
   const [backupAberto, setBackupAberto] = useState(false);
   // Um pedido de cada vez por controlo.
   const discreto = useAlteracao();
@@ -204,6 +213,14 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
             valor={ativas(cfg.intermediadoresParcelamento.length)}
             aoTocar={() => setServicosAberto(true)}
           />
+          {/* Só iOS: automação «Transação» do Apple Wallet via AppIntent em Atalhos. */}
+          {Platform.OS === "ios" && (
+            <LinhaDefinicao
+              titulo="Apple Wallet"
+              valor={itensARever > 0 ? `${itensARever} por rever` : undefined}
+              aoTocar={() => setWalletAberto(true)}
+            />
+          )}
         </SecaoDefinicoes>
 
         <SecaoDefinicoes
@@ -280,6 +297,9 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
       >
         <ServicosDePrestacoes />
       </EcraSobreposto>
+      {Platform.OS === "ios" && (
+        <FolhaAppleWallet aberta={walletAberto} aoFechar={() => setWalletAberto(false)} />
+      )}
       <FolhaCategorias
         aberta={fontesAberto}
         aoFechar={() => setFontesAberto(false)}
