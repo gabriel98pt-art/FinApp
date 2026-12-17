@@ -99,16 +99,19 @@ describe("SecaoParcelas: os números desenhados são os da conta fixa de casosPa
       );
       for (const x of caso.ativas) conferir(x);
 
-      // As liquidadas, no seletor do topo da lista (nenhuma folha).
+      // As liquidadas, recolhidas de forma discreta no fim da secção (nenhuma folha).
       await fireEvent.press(
-        screen.getByRole("tab", { name: `Liquidadas (${caso.liquidadas.length})` }),
+        screen.getByRole("button", { name: `Liquidadas (${caso.liquidadas.length})` }),
       );
-      expect(linhas().map((l) => l.props.accessibilityLabel.split(", ")[0])).toEqual(
-        caso.liquidadas.map((x) => x.descricao),
-      );
+      expect(linhas().map((l) => l.props.accessibilityLabel.split(", ")[0])).toEqual([
+        ...caso.ativas.map((x) => x.descricao),
+        ...caso.liquidadas.map((x) => x.descricao),
+      ]);
       for (const x of caso.liquidadas) conferir(x);
-      // E de volta às ativas.
-      await fireEvent.press(screen.getByRole("tab", { name: "Ativas" }));
+      // E recolhe outra vez.
+      await fireEvent.press(
+        screen.getByRole("button", { name: `Liquidadas (${caso.liquidadas.length})` }),
+      );
       expect(linhas()).toHaveLength(caso.ativas.length);
     });
   }
@@ -185,7 +188,7 @@ describe("SecaoParcelas: o detalhe de cada compra", () => {
 
   it("uma liquidada diz que não há mês em aberto", async () => {
     await render(<SecaoParcelas />);
-    await fireEvent.press(screen.getByRole("tab", { name: "Liquidadas (1)" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Liquidadas (1)" }));
     await fireEvent.press(linhaDe("Auriculares"));
     expect(within(detalhe("Próximo mês em aberto")).getByText("Nenhum")).toBeTruthy();
     expect(within(detalhe("Falta pagar")).getByText(eur(0))).toBeTruthy();
@@ -207,7 +210,7 @@ describe("SecaoParcelas: ler não grava", () => {
     await fireEvent.press(screen.getByLabelText(/^Ordenar por/));
     await fireEvent.press(screen.getByRole("radio", { name: "Valor restante" }));
     await act(async () => useMesVisivelStore.setState({ mes: "2026-08" }));
-    await fireEvent.press(screen.getByRole("tab", { name: "Liquidadas (1)" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Liquidadas (1)" }));
     expect(gravarPatch).not.toHaveBeenCalled();
     expect(gravarValor).not.toHaveBeenCalled();
   });
@@ -222,18 +225,18 @@ describe("SecaoParcelas: estados", () => {
     expect(screen.getByText(`${eur(0)}/mês · ${eur(0)} a pagar`)).toBeTruthy();
   });
 
-  it("só liquidadas: a lista diz que está tudo liquidado e o seletor traz o histórico", async () => {
+  it("só liquidadas: a lista diz que está tudo liquidado e o botão discreto traz o histórico", async () => {
     carregar(
       "2026-07",
       parcelasConta.filter((p) => p.id === "pC"),
     );
     await render(<SecaoParcelas />);
     expect(screen.getByText(/Tudo liquidado/)).toBeTruthy();
-    expect(screen.getByRole("tab", { name: "Liquidadas (1)" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Liquidadas (1)" })).toBeTruthy();
     expect(screen.queryByLabelText(/^Ordenar por/)).toBeNull();
-    await fireEvent.press(screen.getByRole("tab", { name: "Liquidadas (1)" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Liquidadas (1)" }));
     expect(linhas()).toHaveLength(1);
-    expect(screen.queryByText(/Tudo liquidado/)).toBeNull();
+    expect(screen.getByText(/Tudo liquidado/)).toBeTruthy();
   });
 
   it("falha de sincronização levanta o aviso e os números continuam", async () => {

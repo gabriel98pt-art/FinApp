@@ -143,6 +143,32 @@ function Corpo({
     transform: reduzir ? [] : [{ translateX: (1 - p.get()) * width * 0.35 }],
   }));
 
+  // Transição entre o ecrã principal e um passo interno (`aoVoltar` presente): entra da direita
+  // ao avançar e volta da esquerda ao recuar, rolando para o topo em ambos os casos.
+  const emPasso = Boolean(aoVoltar);
+  const prevEmPasso = useRef(emPasso);
+  const passoProgresso = useSharedValue(1);
+  const passoDirecao = useSharedValue(1);
+  const scrollLocal = useRef<ComponentRef<typeof ScrollView> | null>(null);
+  const scroll = refRolagem ?? scrollLocal;
+  useEffect(() => {
+    if (prevEmPasso.current === emPasso) return;
+    const entrando = emPasso;
+    prevEmPasso.current = emPasso;
+    if (typeof scroll !== "function") scroll.current?.scrollTo({ y: 0, animated: false });
+    passoDirecao.set(entrando ? 1 : -1);
+    passoProgresso.set(0);
+    passoProgresso.set(
+      reduzir ? withTiming(1, { duration: duracao.rapido }) : withSpring(1, mola.padrao),
+    );
+  }, [emPasso, reduzir, passoProgresso, passoDirecao, scroll]);
+  const estiloPasso = useAnimatedStyle(() => ({
+    opacity: passoProgresso.get(),
+    transform: reduzir
+      ? []
+      : [{ translateX: (1 - passoProgresso.get()) * passoDirecao.get() * width * 0.28 }],
+  }));
+
   // O gesto de voltar do iOS (arrastar a partir da borda esquerda): sem o `gesture-handler`, uma
   // faixa fina que só reclama o toque se o arrasto for sobretudo horizontal.
   // Criado a cada desenho para ler o `escapar` de agora; ninguém desenha a meio de um arrasto.
@@ -206,7 +232,7 @@ function Corpo({
       </View>
       <View style={{ height: 1, backgroundColor: tema.separador }} />
       <ScrollView
-        ref={refRolagem}
+        ref={scroll}
         // Só o iOS usa; no Android o sistema já encolhe o ecrã com o teclado.
         automaticallyAdjustKeyboardInsets
         style={{ flex: 1 }}
@@ -218,7 +244,7 @@ function Corpo({
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {children}
+        <Animated.View style={[{ gap: espaco.margem }, estiloPasso]}>{children}</Animated.View>
       </ScrollView>
       <View
         accessible={false}

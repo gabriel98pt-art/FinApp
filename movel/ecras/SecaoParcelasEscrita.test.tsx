@@ -124,12 +124,12 @@ beforeEach(() => {
   carregar();
 });
 
-/** Abre o detalhe da parcela (as liquidadas ficam no seletor Liquidadas do topo da lista). */
+/** Abre o detalhe da parcela (as liquidadas ficam recolhidas em Liquidadas no fim da secção). */
 async function abrirDetalhe(id: string) {
   const liquidada = parcelasEscrita.find((p) => p.id === id)?.id === "pC";
   await render(<SecaoParcelas />);
   if (liquidada) {
-    await fireEvent.press(screen.getByRole("tab", { name: /^Liquidadas \(/ }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Liquidadas \(/ }));
     await fireEvent.press(linhaDe(descricaoDe(id)));
   } else {
     await fireEvent.press(linhaDe(descricaoDe(id)));
@@ -398,7 +398,7 @@ describe("SecaoParcelas: confirmações, avisos e travas", () => {
     /** pB liquidada passa para as liquidadas (com pC). */
     const abrirQuitada = async () => {
       await render(<SecaoParcelas />);
-      await fireEvent.press(screen.getByRole("tab", { name: /^Liquidadas \(/ }));
+      await fireEvent.press(screen.getByRole("button", { name: /^Liquidadas \(/ }));
       await fireEvent.press(linhaDe("Sofá"));
     };
 
