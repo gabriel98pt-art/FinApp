@@ -9,6 +9,11 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 17/12/2026 (Cartões que giram e calendário alinhado)
+
+- Os cartões de receitas, despesas e veículo giram ao toque: o cartão inteiro vira e mostra os números de detalhe no verso (o botão «Detalhe» e a descida saíram). Quem usa movimento reduzido vê um desvanecimento em vez do giro.
+- O calendário do Planear alinhou com os outros cartões (mesmas margens) e o botão de adicionar evento desceu para baixo do resumo, como botão «Registar evento» de largura total.
+
 ## 17/12/2026 (O leque com botões redondos e fundo desfocado; o Mais é sempre Mais)
 
 - No «+», cada ação (Nova despesa, Nova receita, Veículo) passou a ser uma bolha redonda grande, com a cor da categoria, o ícone branco e uma sombra suave dessa cor. O nome fica numa cápsula de vidro por baixo, que se lê em qualquer tema. Acabaram os cartões brancos retangulares.

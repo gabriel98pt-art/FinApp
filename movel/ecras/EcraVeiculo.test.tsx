@@ -82,8 +82,8 @@ function carregar(
 async function desenhar(caso: CasoVeiculo, extra: Record<string, unknown> = {}) {
   carregar(caso, extra);
   await render(<EcraVeiculo />);
-  // As linhas do quadro estão atrás de «Detalhe».
-  await fireEvent.press(screen.getByLabelText("Ver detalhe"));
+  // As linhas do quadro estão no verso do cartão (Ver detalhes).
+  await fireEvent.press(screen.getByLabelText("Ver detalhes"));
   if (caso.aba !== "resumo")
     await fireEvent.press(screen.getByRole("tab", { name: ABAS[caso.aba] }));
 }
@@ -141,8 +141,11 @@ function conferirKpis(kpis: CasoVeiculo["kpis"], discreto = false) {
   kpis.forEach((k, i) => {
     const ehKm = k.rotulo === "Km no mês";
     if (i === 0) {
-      expect(screen.getByText(k.rotulo)).toBeTruthy();
-      expect(screen.getByLabelText(discreto ? "Valor oculto" : k.valor)).toBeTruthy();
+      // O destaque está na frente do cartão, escondida do leitor de ecrã com o cartão virado.
+      expect(screen.getAllByText(k.rotulo, { hidden: true }).length).toBeGreaterThan(0);
+      expect(
+        screen.getByLabelText(discreto ? "Valor oculto" : k.valor, { hidden: true }),
+      ).toBeTruthy();
     } else {
       const nome = `${k.rotulo}: ${discreto && !ehKm ? "valor oculto" : k.valor}`;
       const linha = screen.getByLabelText(nome);
@@ -341,7 +344,7 @@ describe("EcraVeiculo: estrutura", () => {
     carregar({ mes: "2026-07", cfg: { diaInicioSemana: 0 } });
     await render(<EcraVeiculo abaInicial="cargas" pedidoDeAba="1" />);
     expect(screen.getByLabelText(/^Hub Frota, /)).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText("Ver detalhe"));
+    await fireEvent.press(screen.getByLabelText("Ver detalhes"));
     expect(screen.getByLabelText("Abastecimentos: € 93,33")).toBeTruthy();
   });
 });
@@ -365,7 +368,7 @@ describe("EcraVeiculo: carga sem kWh (vinda do extrato)", () => {
     expect(screen.getByLabelText(/^Atlante, 10\/07 · Falta kWh, /)).toBeTruthy();
     expect(screen.queryByLabelText(/^Atlante, .*0,00/)).toBeNull();
     await fireEvent.press(screen.getByRole("tab", { name: "Resumo" }));
-    await fireEvent.press(screen.getByLabelText("Ver detalhe"));
+    await fireEvent.press(screen.getByLabelText("Ver detalhes"));
     expect(screen.getByLabelText(/^Abastecimento · Atlante, 10\/07 · Falta kWh, /)).toBeTruthy();
   });
 });
@@ -390,7 +393,7 @@ describe("EcraVeiculo: carga vinda da Meu TVDE", () => {
     await fireEvent.press(screen.getByLabelText(/^Atlante Matosinhos, 10\/07/));
     expect(JSON.stringify(screen.toJSON())).not.toContain("SEGREDO");
     await fireEvent.press(screen.getByRole("tab", { name: "Resumo" }));
-    await fireEvent.press(screen.getByLabelText("Ver detalhe"));
+    await fireEvent.press(screen.getByLabelText("Ver detalhes"));
     expect(JSON.stringify(screen.toJSON())).not.toContain("SEGREDO");
   });
 });

@@ -1,13 +1,17 @@
 import { useId, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
-import { ChevronDown, ChevronUp } from "lucide-react-native";
-import Botao from "./Botao";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { partirValor } from "@partilhado/utils/dinheiro/partirValor";
 import { chaveEmDestaque } from "@partilhado/utils/planeamento/kpis";
-import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
-import { estiloVidro, numeros } from "./base";
+import { alvo, duracao, espaco, letra, mola, raio, useTema, peso } from "../tema";
+import { estiloVidro, numeros, useReduzirMovimento } from "./base";
 import { EsqueletoBloco, EsqueletoRegiao } from "./Esqueleto";
 import KpiCard, { corDoTom, VALOR_DISCRETO, type PropsKpi } from "./KpiCard";
 import { ESCALA_MAXIMA_NUMERO } from "./useLetraGrande";
@@ -26,11 +30,14 @@ export default function QuadroResumo({
   rotulo,
   destaque = false,
   acao,
+  preencher = false,
   children,
 }: {
   rotulo: string;
   destaque?: boolean;
   acao?: ReactNode;
+  /** Ocupa a altura que o pai lhe der (as faces do cartão que gira têm a mesma altura). */
+  preencher?: boolean;
   children: ReactNode;
 }) {
   const tema = useTema();
@@ -56,6 +63,7 @@ export default function QuadroResumo({
             }
           : estiloVidro(tema),
         { padding: espaco.margem },
+        preencher && { flex: 1 },
       ]}
     >
       {destaque && medida.largura > 0 && (
@@ -243,7 +251,7 @@ export function Kpis({
   recolher = false,
 }: {
   kpis: PropsKpi[];
-  /** Os outros KPIs ficam atrás de «Detalhe» (mais ecrã para a lista); por omissão à vista. */
+  /** O cartão gira ao toque e os outros KPIs ficam no verso (mais ecrã para a lista); por omissão à vista. */
   recolher?: boolean;
   pagina?: string;
   /** Os dados ainda não chegaram: formas no lugar dos números (um zero lê-se «não gastei nada»). */
@@ -251,7 +259,6 @@ export function Kpis({
 }) {
   const tema = useTema();
   const cfg = useCfgStore((s) => s.cfg);
-  const [detalheAberto, setDetalheAberto] = useState(false);
   if (kpis.length === 0) return null;
   const chaveDe = (k: PropsKpi) => k.chave ?? k.rotulo;
   const destaqueChave = chaveEmDestaque(pagina, kpis.map(chaveDe), cfg);
@@ -295,30 +302,8 @@ export function Kpis({
     />
   );
 
-  const detalheVisivel = !recolher || detalheAberto;
-  // «Detalhe» vai na linha do rótulo (como o «Ver todos» do Início), em vez de uma linha só sua.
-  const botaoDetalhe =
-    recolher && outros.length > 0 ? (
-      <Botao
-        variante="fantasma"
-        tamanho="pequeno"
-        accessibilityLabel={detalheAberto ? "Esconder detalhe" : "Ver detalhe"}
-        expandido={detalheAberto}
-        aoTocar={() => setDetalheAberto(!detalheAberto)}
-      >
-        <Texto style={{ color: tema.destaqueTexto, fontSize: letra.corpo, fontWeight: peso.medio }}>
-          Detalhe
-        </Texto>
-        {detalheAberto ? (
-          <ChevronUp size={icones.pequeno} color={tema.destaqueTexto} />
-        ) : (
-          <ChevronDown size={icones.pequeno} color={tema.destaqueTexto} />
-        )}
-      </Botao>
-    ) : null;
-
-  return (
-    <QuadroResumo rotulo={destaque.rotulo} acao={botaoDetalhe}>
+  const frente = (
+    <>
       {destaque.aoClicar ? (
         <Toque
           resposta="encolher"
@@ -334,19 +319,127 @@ export function Kpis({
       {destaque.sub ? (
         <NotaDoQuadro>{discreto ? VALOR_DISCRETO : destaque.sub}</NotaDoQuadro>
       ) : null}
-      {outros.length > 0 && detalheVisivel && (
-        <View
-          style={[
-            { marginTop: espaco.margem },
-            // O fio só separa o detalhe aberto; sem `recolher` as linhas já trazem o seu.
-            recolher && { borderTopWidth: 1, borderTopColor: tema.separador },
-          ]}
-        >
-          {outros.map((k) => (
-            <KpiCard key={chaveDe(k)} {...k} discreto={discretoGeral} />
-          ))}
-        </View>
-      )}
+    </>
+  );
+  const linhas = (
+    <View style={{ marginTop: espaco.margem }}>
+      {outros.map((k) => (
+        <KpiCard key={chaveDe(k)} {...k} discreto={discretoGeral} />
+      ))}
+    </View>
+  );
+
+  if (recolher && outros.length > 0) {
+    return (
+      <QuadroQueGira
+        rotulo={destaque.rotulo}
+        valor={discreto ? "valor oculto" : destaque.valor}
+        frente={frente}
+        verso={outros.map((k) => (
+          <KpiCard key={chaveDe(k)} {...k} discreto={discretoGeral} />
+        ))}
+      />
+    );
+  }
+  return (
+    <QuadroResumo rotulo={destaque.rotulo}>
+      {frente}
+      {outros.length > 0 && linhas}
     </QuadroResumo>
+  );
+}
+
+const PERSPECTIVA = 1000;
+
+/** O cartão de resumo que gira no eixo horizontal: a frente é o resumo, o verso os números de
+ *  detalhe em duas colunas. O cartão inteiro é um só toque. A altura é a da face maior (sem
+ *  saltos). A face escondida fica calada para o leitor de ecrã. Com movimento reduzido, em vez de
+ *  girar as faces trocam por desvanecimento (150 ms). */
+function QuadroQueGira({
+  rotulo,
+  valor,
+  frente,
+  verso,
+}: {
+  rotulo: string;
+  valor: string;
+  frente: ReactNode;
+  verso: ReactNode[];
+}) {
+  const reduzir = useReduzirMovimento();
+  const [virado, setVirado] = useState(false);
+  // shortcut: a altura só cresce (a maior já medida), não volta a encolher; reabrir o ecrã repõe.
+  const [alturas, setAlturas] = useState({ frente: 0, verso: 0 });
+  const v = useSharedValue(0);
+  const medir =
+    (face: "frente" | "verso") => (e: { nativeEvent: { layout: { height: number } } }) => {
+      const h = e.nativeEvent.layout.height;
+      setAlturas((a) => (a[face] === h ? a : { ...a, [face]: h }));
+    };
+  const altura = Math.max(alturas.frente, alturas.verso);
+  const alternar = () => {
+    const destino = virado ? 0 : 1;
+    setVirado(!virado);
+    v.set(
+      reduzir
+        ? withTiming(destino, { duration: duracao.rapido })
+        : withSpring(destino, mola.padrao),
+    );
+  };
+  const estiloFrente = useAnimatedStyle(() =>
+    reduzir
+      ? { opacity: 1 - v.value }
+      : { transform: [{ perspective: PERSPECTIVA }, { rotateX: `${v.value * 180}deg` }] },
+  );
+  const estiloVerso = useAnimatedStyle(() =>
+    reduzir
+      ? { opacity: v.value }
+      : { transform: [{ perspective: PERSPECTIVA }, { rotateX: `${180 + v.value * 180}deg` }] },
+  );
+  const face = {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    backfaceVisibility: "hidden",
+  } as const;
+  const escondida = {
+    accessibilityElementsHidden: true,
+    importantForAccessibility: "no-hide-descendants",
+  } as const;
+  return (
+    <Toque
+      resposta="encolher"
+      accessibilityRole="button"
+      accessibilityLabel={virado ? "Voltar ao resumo" : "Ver detalhes"}
+      accessibilityValue={{ text: `${rotulo}: ${valor}` }}
+      accessibilityState={{ expanded: virado }}
+      onPress={alternar}
+      style={{ height: altura > 0 ? altura : undefined }}
+    >
+      <Animated.View
+        onLayout={medir("frente")}
+        style={[face, altura > 0 && { bottom: 0 }, estiloFrente]}
+        {...(virado ? escondida : {})}
+      >
+        <QuadroResumo rotulo={rotulo} preencher={altura > 0}>
+          {frente}
+        </QuadroResumo>
+      </Animated.View>
+      <Animated.View
+        onLayout={medir("verso")}
+        style={[face, altura > 0 && { bottom: 0 }, estiloVerso]}
+        {...(virado ? {} : escondida)}
+      >
+        <QuadroResumo rotulo={rotulo} preencher={altura > 0}>
+          <View
+            style={{ flexDirection: "row", columnGap: espaco.margem, marginTop: espaco.margem }}
+          >
+            <View style={{ flex: 1 }}>{verso.filter((_, i) => i % 2 === 0)}</View>
+            <View style={{ flex: 1 }}>{verso.filter((_, i) => i % 2 === 1)}</View>
+          </View>
+        </QuadroResumo>
+      </Animated.View>
+    </Toque>
   );
 }

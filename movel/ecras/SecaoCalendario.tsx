@@ -5,7 +5,7 @@
 // nativas ao mesmo tempo falham no iOS.
 import { useMemo, useState } from "react";
 import { Text, View, type StyleProp, type ViewStyle } from "react-native";
-import { CalendarDays, Plus, Trash2 } from "lucide-react-native";
+import { CalendarDays, Trash2 } from "lucide-react-native";
 import { useDadosFatura } from "@partilhado/hooks/useDadosFatura";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useEventosStore } from "@partilhado/stores/eventosStore";
@@ -30,7 +30,7 @@ import { estiloVidro, numeros } from "../componentes/base";
 import EstadoVazio from "../componentes/EstadoVazio";
 import { Kpis } from "../componentes/QuadroResumo";
 import { useLetraGrande } from "../componentes/useLetraGrande";
-import { espaco, icones, letra, raio, useTema, type Tema, peso } from "../tema";
+import { espaco, letra, raio, useTema, type Tema, peso } from "../tema";
 import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
 
@@ -173,19 +173,6 @@ export default function SecaoCalendario() {
 
   return (
     <>
-      {/* Só o «+», no corpo da página, como a web (o cabeçalho não recebe botões de criar). */}
-      <View style={{ flexDirection: "row", justifyContent: "flex-end" }}>
-        <Botao
-          variante="secundario"
-          tamanho="pequeno"
-          soIcone
-          accessibilityLabel={adaptarAoIdioma("Registar evento")}
-          aoTocar={() => setFolhaAberta(true)}
-        >
-          <Plus size={icones.medio} color={tema.texto} />
-        </Botao>
-      </View>
-
       <Kpis
         kpis={[
           {
@@ -206,7 +193,12 @@ export default function SecaoCalendario() {
         ]}
       />
 
-      <View style={[estiloVidro(tema), { padding: espaco.bloco }]}>
+      {/* Por baixo do resumo, como botão secundário de largura total (a web punha um «+» no topo). */}
+      <Botao variante="secundario" tamanho="grande" aoTocar={() => setFolhaAberta(true)}>
+        {adaptarAoIdioma("Registar evento")}
+      </Botao>
+
+      <View style={[estiloVidro(tema), { padding: espaco.margem }]}>
         <View style={{ flexDirection: "row", marginBottom: espaco.rotulo }}>
           {rotulosDiasSemana(cfg.diaInicioSemana).map((d, i) => (
             <Text

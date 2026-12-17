@@ -142,6 +142,20 @@ describe("Kpis", () => {
     expect(aoClicar).toHaveBeenCalledTimes(1);
   });
 
+  it("com `recolher` o cartão inteiro é um botão que gira: o verso só se lê depois de tocar", async () => {
+    await render(<Kpis pagina="receitas" kpis={kpis} recolher />);
+    const botao = screen.getByRole("button", { name: "Ver detalhes" });
+    expect(botao).toHaveProp("accessibilityState", { expanded: false });
+    expect(screen.getByLabelText("€ 100,00")).toBeTruthy();
+    expect(screen.queryByLabelText("Maior fonte: € 80,00")).toBeNull();
+    await fireEvent.press(botao);
+    const voltar = screen.getByRole("button", { name: "Voltar ao resumo" });
+    expect(voltar).toHaveProp("accessibilityState", { expanded: true });
+    expect(screen.getByLabelText("Maior fonte: € 80,00")).toBeTruthy();
+    expect(screen.getByLabelText("vs junho: +7%")).toBeTruthy();
+    expect(screen.queryByLabelText("€ 100,00")).toBeNull();
+  });
+
   it("sem KPIs não desenha nada", async () => {
     await render(<Kpis kpis={[]} />);
     expect(screen.toJSON()).toBeNull();
