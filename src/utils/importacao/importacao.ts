@@ -86,6 +86,27 @@ export function similaridadeDescricoes(a: string, b: string): number {
   return uniao > 0 ? hits / uniao : 0;
 }
 
+/** Metade (ou mais) das palavras da descrição mais curta aparece na outra. Apanha a compra do
+ *  Apple Pay («Continente») contra a linha do extrato («COMPRA 1234 CONTINENTE LISBOA»), onde o
+ *  Jaccard dá pouco por causa das palavras a mais de cada lado. */
+function cobreMetadeDaMaisCurta(a: string, b: string): boolean {
+  const pa = new Set(
+    normalizarDescricao(a)
+      .split(" ")
+      .filter((w) => w.length > 2),
+  );
+  const pb = new Set(
+    normalizarDescricao(b)
+      .split(" ")
+      .filter((w) => w.length > 2),
+  );
+  const menor = Math.min(pa.size, pb.size);
+  if (menor === 0) return false;
+  let hits = 0;
+  for (const w of pa) if (pb.has(w)) hits++;
+  return hits >= 1 && hits / menor >= 0.5;
+}
+
 /** Regras de palavras-chave (_IMP_RULES), portadas tal como estão. Tipos
  *  'veh_cg'/'veh_lp' do app de origem (cargas elétricas / despesas do
  *  veículo) mapeiam pra despesa comum categoria 'Veículo' — o FinApp ainda
@@ -657,7 +678,11 @@ export function verificarDuplicata(
       motivos.push(`Dentro da janela de ${Math.round(dd)}d`);
     }
 
-    const sim = similaridadeDescricoes(tx.descricao, ex.descricao);
+    const simJaccard = similaridadeDescricoes(tx.descricao, ex.descricao);
+    // Piso de 0,25 («ligeiramente similar»): no mesmo dia e valor passa a duplicado, a 1–2 dias fica
+    // «possível». Sem isto a compra do Apple Pay ficava sempre «possível», mesmo no mesmo dia.
+    const sim =
+      simJaccard < 0.25 && cobreMetadeDaMaisCurta(tx.descricao, ex.descricao) ? 0.25 : simJaccard;
     const pct = Math.round(sim * 100);
     if (sim >= 0.92) {
       score += 45;

@@ -5,6 +5,7 @@ import { iniciarReenvio } from "@partilhado/services/outbox";
 import { iniciarSyncConta } from "@partilhado/services/syncService";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { cancelarAvisos } from "../agendadas/avisos";
+import { iniciarFilaAtalho } from "../atalho/iniciarFilaAtalho";
 import { carregarDadosDemo } from "../dev/demo/demo";
 import { iniciarAgendadas, registarErroDeAviso } from "../registo/registarAgendadas";
 import { esquecerConta, prepararConta } from "./contaAtiva";
@@ -48,6 +49,8 @@ export function useSessaoConta(): void {
     const pararReenvio = iniciarReenvio(uid);
     // Os agendados (F5): espelho em memória e avisos do sistema; o ramo é só da nativa.
     const pararAgendadas = iniciarAgendadas(uid);
+    // Pagamentos do Apple Pay que o Atalho deixou na pasta da app (P12b): entram na caixa de saída.
+    const pararAtalho = iniciarFilaAtalho(uid);
     // Reinício manual: repõe já, antes de qualquer callback do banco, o que estava no ecrã.
     repor?.();
     useSyncEstadoStore.setState({ contaPreparada: uid });
@@ -59,6 +62,7 @@ export function useSessaoConta(): void {
       useSyncEstadoStore.setState({ ligacaoConfirmada: false });
       pararReenvio();
       pararAgendadas();
+      pararAtalho();
       parar();
     };
   }, [uid, tentativa]);

@@ -972,3 +972,43 @@ describe("categoria por escolher começa vazia ('Sem categoria' na revisão)", (
     expect(r.categoriaEscolhida).toBe("Saúde");
   });
 });
+
+describe("verificarDuplicata: compra do Apple Pay contra a linha do extrato", () => {
+  // Dados fictícios. A despesa do Atalho chega como «comerciante categoria».
+  const aplePay: ExistenteParaDedup = {
+    id: "ap1",
+    data: "2026-07-15",
+    valor: -1250,
+    descricao: "Padaria Teste Outros",
+    origem: "despesa",
+  };
+  const extrato = (data: string, valor = -1250) => ({
+    data,
+    descricao: "COMPRA 1234 PADARIA TESTE LISBOA",
+    valor,
+  });
+
+  test("mesmo dia e mesmo valor: duplicada", () => {
+    expect(verificarDuplicata(extrato("2026-07-15"), [aplePay]).status).toBe("duplicate");
+  });
+
+  test("com 1 cêntimo de diferença no mesmo dia: duplicada", () => {
+    expect(verificarDuplicata(extrato("2026-07-15", -1251), [aplePay]).status).toBe("duplicate");
+  });
+
+  test.each(["2026-07-16", "2026-07-17"])("a 1 ou 2 dias (%s): possível duplicado", (data) => {
+    expect(verificarDuplicata(extrato(data), [aplePay]).status).toBe("possible");
+  });
+
+  test("valor diferente: não é duplicado", () => {
+    expect(verificarDuplicata(extrato("2026-07-15", -1300), [aplePay]).status).toBe("new");
+  });
+
+  test("outro comerciante com o mesmo valor e dia fica só «possível»", () => {
+    const r = verificarDuplicata(
+      { data: "2026-07-15", descricao: "COMPRA 9999 FARMACIA OUTRA PORTO", valor: -1250 },
+      [aplePay],
+    );
+    expect(r.status).toBe("possible");
+  });
+});
