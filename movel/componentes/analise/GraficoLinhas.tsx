@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from "react-native-svg";
 import type { PontoMes } from "@partilhado/utils/analise/analise";
@@ -11,8 +11,11 @@ import {
   rotulosDoEixo,
   type Formatar,
 } from "@partilhado/utils/analise/textosAnalise";
-import { espaco, letra, raio, useTema } from "../../tema";
+import { rotuloMes } from "@partilhado/utils/lancamentos/calculos";
+import { espaco, letra, peso, raio, useTema } from "../../tema";
+import { numeros } from "../base";
 import { ESCALA_MAXIMA_NUMERO } from "../useLetraGrande";
+import { vibrarSelecao } from "../vibrar";
 import { adaptarAoIdioma } from "../../idioma/idioma";
 
 const LARGURA_ROTULO = 36;
@@ -30,14 +33,18 @@ const MARGEM_QUADRO = 8;
 export default function GraficoLinhas({
   meses,
   formatar,
+  formatarVisivel = formatar,
 }: {
   meses: PontoMes[];
   formatar: Formatar;
+  formatarVisivel?: Formatar;
 }) {
   const tema = useTema();
   const id = useId().replace(/:/g, "");
   // Antes da primeira medida usa-se a largura do quadro; `onLayout` acerta-a logo a seguir.
   const [largura, setLargura] = useState(LARGURA_LINHAS);
+  const [ativo, setAtivo] = useState<number | null>(null);
+  const ultimoIndice = useRef<number | null>(null);
   const escala = largura / LARGURA_LINHAS;
   const altura = ALTURA_LINHAS * escala;
   const folga = MARGEM_QUADRO * escala;
@@ -55,31 +62,84 @@ export default function GraficoLinhas({
     { cor: tema.acentoGrafico, grad: `${id}d`, pontos: pD, linha: linhaD },
   ];
 
+  const indiceMarcado = ativo !== null && ativo < meses.length ? ativo : meses.length - 1;
+  const mesAtivo = ativo !== null && ativo < meses.length ? meses[ativo] : null;
+  const xGuia = pR[indiceMarcado]?.x ?? LARGURA_LINHAS;
+
+  function selecionarPorX(locationX: number) {
+    if (meses.length < 2 || largura <= 0) return;
+    const proporcao = Math.max(0, Math.min(1, locationX / largura));
+    const idx = Math.round(proporcao * (meses.length - 1));
+    if (ultimoIndice.current !== idx) {
+      ultimoIndice.current = idx;
+      vibrarSelecao();
+    }
+    setAtivo(idx);
+  }
+
+  function limparSelecao() {
+    ultimoIndice.current = null;
+    setAtivo(null);
+  }
+
   return (
     <View>
-      <View
-        style={{
-          flexDirection: "row",
-          flexWrap: "wrap",
-          gap: espaco.bloco,
-          marginTop: espaco.medio,
-        }}
-      >
-        {[
-          ["Receitas", tema.verde],
-          ["Despesas", tema.acentoGrafico],
-        ].map(([nome, cor]) => (
-          <View
-            key={nome}
-            style={{ flexDirection: "row", alignItems: "center", gap: espaco.pequeno }}
-          >
-            <View
-              accessibilityElementsHidden
-              style={{ width: 12, height: 3, borderRadius: raio.interno, backgroundColor: cor }}
-            />
-            <Text style={{ fontSize: letra.rotulo, color: tema.textoSuave }}>{nome}</Text>
+      <View style={{ minHeight: 22, justifyContent: "center", marginTop: espaco.medio }}>
+        {mesAtivo ? (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.bloco }}>
+            <Text
+              numberOfLines={1}
+              style={{
+                fontSize: letra.rotulo,
+                fontWeight: peso.medio,
+                color: tema.texto,
+                textTransform: "capitalize",
+              }}
+            >
+              {rotuloMes(mesAtivo.mes)}
+            </Text>
+            <Text
+              numberOfLines={1}
+              style={{
+                fontSize: letra.rotulo,
+                fontWeight: peso.medio,
+                color: tema.verde,
+                ...numeros,
+              }}
+            >
+              {formatarVisivel(mesAtivo.receitas)}
+            </Text>
+            <Text
+              numberOfLines={1}
+              style={{
+                fontSize: letra.rotulo,
+                fontWeight: peso.medio,
+                color: tema.acentoGrafico,
+                ...numeros,
+              }}
+            >
+              {formatarVisivel(mesAtivo.despesas)}
+            </Text>
           </View>
-        ))}
+        ) : (
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: espaco.bloco }}>
+            {[
+              ["Receitas", tema.verde],
+              ["Despesas", tema.acentoGrafico],
+            ].map(([nome, cor]) => (
+              <View
+                key={nome}
+                style={{ flexDirection: "row", alignItems: "center", gap: espaco.pequeno }}
+              >
+                <View
+                  accessibilityElementsHidden
+                  style={{ width: 12, height: 3, borderRadius: raio.interno, backgroundColor: cor }}
+                />
+                <Text style={{ fontSize: letra.rotulo, color: tema.textoSuave }}>{nome}</Text>
+              </View>
+            ))}
+          </View>
+        )}
       </View>
       <View
         accessible
@@ -89,6 +149,12 @@ export default function GraficoLinhas({
           const w = Math.round(e.nativeEvent.layout.width);
           if (w > 0) setLargura((atual) => (atual === w ? atual : w));
         }}
+        onStartShouldSetResponder={() => meses.length >= 2}
+        onMoveShouldSetResponder={() => meses.length >= 2}
+        onResponderGrant={(e) => selecionarPorX(e.nativeEvent.locationX)}
+        onResponderMove={(e) => selecionarPorX(e.nativeEvent.locationX)}
+        onResponderRelease={limparSelecao}
+        onResponderTerminate={limparSelecao}
         style={{ marginTop: espaco.bloco }}
       >
         <Svg
@@ -116,6 +182,17 @@ export default function GraficoLinhas({
               strokeWidth={1}
             />
           ))}
+          {mesAtivo !== null && (
+            <Line
+              x1={xGuia}
+              x2={xGuia}
+              y1={0}
+              y2={ALTURA_LINHAS}
+              stroke={tema.textoSuave}
+              strokeDasharray="3 3"
+              strokeWidth={1}
+            />
+          )}
           {series.map(({ grad, pontos, linha }) => (
             <Path
               key={`a${grad}`}
@@ -134,13 +211,13 @@ export default function GraficoLinhas({
             />
           ))}
           {series.map(({ cor, grad, pontos }) => {
-            const ultimo = pontos[pontos.length - 1];
+            const ponto = pontos[indiceMarcado];
             return (
               <Circle
                 key={`m${grad}`}
-                cx={ultimo.x}
-                cy={ultimo.y}
-                r={5}
+                cx={ponto.x}
+                cy={ponto.y}
+                r={mesAtivo !== null ? 6 : 5}
                 fill={cor}
                 stroke={tema.superficie}
                 strokeWidth={2}

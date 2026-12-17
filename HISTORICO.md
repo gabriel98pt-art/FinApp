@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 17/12/2026 (Lote 7: anéis de orçamento no Início, gráfico interativo e donut na Análise)
+
+- No Início › Categorias, as categorias com limite configurado ganharam anéis individuais em faixa horizontal acima das barras, mostrando a percentagem real (mesmo quando passa de 100%) e quanto falta ou quanto passou do limite; categorias sem limite não recebem anel.
+- Na Análise, o gráfico de receitas e despesas passou a responder ao toque e ao arrasto do dedo com linha-guia vertical, retorno tátil leve ao trocar de mês e exibição do mês e dos valores no cabeçalho sem alterar a altura do cartão (respeitando também o modo discreto).
+- A Análise ganhou o cartão «Distribuição por categoria» com gráfico em donut e a lista completa abaixo (valor e número de lançamentos por categoria), permitindo tocar numa linha para destacar a fatia e ver os seus valores no centro do anel.
+
 ## 17/12/2026 (Ponto 1 em toda a app: abertura direta no cartão e botão pequeno de lixeira)
 
 - Criado o cartão flutuante único de edição de receitas (`PainelEditarReceita`), espelhando o de despesas correntes: tocar numa receita no Início, em Receitas ou em Cartões › Transações agora abre direto o cartão de edição (sem menu intermédio «Editar / Apagar»), com passos internos para fonte/conta/data, pílula discreta «Virar despesa» e botão pequeno só com o ícone da lixeira.

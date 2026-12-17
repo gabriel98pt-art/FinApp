@@ -34,10 +34,14 @@ import {
   periodoDasLinhas,
   tituloVsMedia,
 } from "@partilhado/utils/analise/textosAnalise";
+import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
+import { despesaPorCategoriaRegistradaMes } from "@partilhado/utils/lancamentos/despesaPorCategoria";
+import { entraDinheiro, transacoesDoMes } from "@partilhado/utils/lancamentos/transacoes";
 import { hojeIso, mesAtual } from "@partilhado/utils/lancamentos/calculos";
 import AvisoDados from "../componentes/AvisoDados";
 import { numeros } from "../componentes/base";
 import AnelTaxa from "../componentes/analise/AnelTaxa";
+import DonutCategorias from "../componentes/analise/DonutCategorias";
 import GraficoLinhas from "../componentes/analise/GraficoLinhas";
 import MiniBarras from "../componentes/analise/MiniBarras";
 import ChipVariacao from "../componentes/ChipVariacao";
@@ -120,14 +124,16 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
     useVeiculoStore((s) => s.erro),
   ].some(Boolean);
 
+  const mesReal = mesAtual();
+  const hoje = hojeIso();
   const a = useMemo(
     () =>
       analisarMes(
         { receitas, despesasCorrentes, despesasFixas, parcelas, transferencias, veiculo },
         { diaInicioSemana: cfg.diaInicioSemana },
         mes,
-        mesAtual(),
-        hojeIso(),
+        mesReal,
+        hoje,
         periodo,
       ),
     [
@@ -139,9 +145,51 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
       veiculo,
       cfg.diaInicioSemana,
       mes,
+      mesReal,
+      hoje,
       periodo,
     ],
   );
+  const { fatiasDonut, totalDonut } = useMemo(() => {
+    const base = despesaPorCategoriaRegistradaMes(
+      despesasCorrentes,
+      despesasFixas,
+      veiculo,
+      mes,
+      mesReal,
+      hoje,
+      parcelas,
+    );
+    const contagem = new Map<string, number>();
+    const movs = transacoesDoMes(
+      { receitas, despesasCorrentes, despesasFixas, parcelas, transferencias, veiculo },
+      mes,
+      mesReal,
+      hoje,
+      (id) => nomeAtualDoMetodo(cfg, id),
+    );
+    for (const m of movs) {
+      if (entraDinheiro(m) || m.origem === "receita" || m.origem === "transferencia") continue;
+      const cat =
+        m.categoria || (m.origem === "carga" || m.origem === "despesaVeiculo" ? "Veículo" : "");
+      if (cat) contagem.set(cat, (contagem.get(cat) ?? 0) + 1);
+    }
+    return {
+      fatiasDonut: base.map((f) => ({ ...f, quantidade: contagem.get(f.categoria) ?? 0 })),
+      totalDonut: base.reduce((s, f) => s + f.valor, 0),
+    };
+  }, [
+    receitas,
+    despesasCorrentes,
+    despesasFixas,
+    parcelas,
+    transferencias,
+    veiculo,
+    cfg,
+    mes,
+    mesReal,
+    hoje,
+  ]);
 
   const { inteiro, exato, lidoInteiro, lidoExato } = formatadoresDaAnalise(moeda, discreto);
 
@@ -267,7 +315,7 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
           titulo="Receitas e despesas"
           subtitulo={curto ? `${nMeses} meses com registos` : periodoDasLinhas(nMeses)}
         >
-          <GraficoLinhas meses={a.meses} formatar={lidoInteiro} />
+          <GraficoLinhas meses={a.meses} formatar={lidoInteiro} formatarVisivel={inteiro} />
         </CartaoAnalise>
       )}
 
@@ -303,6 +351,18 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
               </Linha>
             ))}
           </View>
+        </CartaoAnalise>
+      )}
+
+      {fatiasDonut.length > 0 && (
+        <CartaoAnalise titulo="Distribuição por categoria">
+          <DonutCategorias
+            fatias={fatiasDonut}
+            total={totalDonut}
+            formatar={exato}
+            formatarLido={lidoExato}
+            discreto={discreto}
+          />
         </CartaoAnalise>
       )}
 

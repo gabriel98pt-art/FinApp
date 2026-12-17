@@ -1,23 +1,156 @@
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
+import Animated, { useAnimatedProps } from "react-native-reanimated";
+import Svg, { Circle } from "react-native-svg";
 import type { Currency, YearMonth } from "@partilhado/types";
 import type { FatiaCategoria } from "@partilhado/utils/lancamentos/despesaPorCategoria";
 import { avisoDeOrcamento } from "@partilhado/utils/planeamento/avisoOrcamento";
-import type { StatusOrcamento } from "@partilhado/utils/planeamento/orcamento";
+import {
+  LIMIAR_PERTO_ORCAMENTO,
+  type StatusOrcamento,
+} from "@partilhado/utils/planeamento/orcamento";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { corDaCategoriaVisual } from "@partilhado/utils/interface/categoriaVisual";
 import { numeros } from "../../componentes/base";
-import BarraCresce from "../../componentes/BarraCresce";
+import BarraCresce, { useCrescer } from "../../componentes/BarraCresce";
 import EcraSobreposto from "../../componentes/EcraSobreposto";
 import CategoriaBolha from "../../componentes/CategoriaBolha";
 import { corComContraste } from "../../componentes/IconeLinha";
 import { VALOR_DISCRETO } from "../../componentes/KpiCard";
 import Segmentado from "../../componentes/Segmentado";
+import Texto from "../../componentes/Texto";
+import Toque from "../../componentes/Toque";
 import { rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import { raio, letra, espaco, useTema, peso, alvo, altura } from "../../tema";
 import AvisoOrcamento from "./AvisoOrcamento";
 import SecaoInicio from "./SecaoInicio";
+
+const CirculoAnimado = Animated.createAnimatedComponent(Circle);
+const ANEL_TAMANHO = 52;
+const ANEL_CENTRO = ANEL_TAMANHO / 2;
+const ANEL_RAIO = 20;
+const ANEL_TRACO = 5;
+const ANEL_CIRC = 2 * Math.PI * ANEL_RAIO;
+
+function AnelOrcamento({
+  item,
+  moeda,
+  discreto,
+  aoAbrir,
+}: {
+  item: StatusOrcamento;
+  moeda: Currency;
+  discreto: boolean;
+  aoAbrir: () => void;
+}) {
+  const tema = useTema();
+  const cfg = useCfgStore((s) => s.cfg);
+  const perto = !item.estourado && item.pct >= LIMIAR_PERTO_ORCAMENTO;
+  const cor = item.estourado
+    ? tema.vermelho
+    : perto
+      ? tema.amarelo
+      : corComContraste(corDaCategoriaVisual(cfg, item.categoria), tema.superficie2, tema.texto);
+  const fracao = useCrescer(Math.min(1, Math.max(0, item.pct / 100)));
+  const propsArco = useAnimatedProps(() => ({
+    strokeDasharray: `${fracao.value * ANEL_CIRC} ${ANEL_CIRC}`,
+  }));
+  const diferenca = discreto
+    ? VALOR_DISCRETO
+    : formatMoney(Math.abs(item.teto - item.gasto), moeda);
+  const diferencaLida = discreto
+    ? "valor oculto"
+    : formatMoney(Math.abs(item.teto - item.gasto), moeda);
+  const sub = item.estourado ? `Passou ${diferenca}` : `Restam ${diferenca}`;
+  const subLido = item.estourado ? `Passou ${diferencaLida}` : `Restam ${diferencaLida}`;
+
+  return (
+    <Toque
+      resposta="encolher"
+      accessibilityRole="button"
+      accessibilityLabel={`${item.categoria}, orçamento ${item.pct}%, ${subLido}`}
+      onPress={aoAbrir}
+      style={{
+        minWidth: 108,
+        maxWidth: 132,
+        padding: espaco.medio,
+        borderRadius: raio.pequeno,
+        backgroundColor: tema.superficie2,
+        alignItems: "center",
+        gap: espaco.fino,
+      }}
+    >
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={{
+          width: ANEL_TAMANHO,
+          height: ANEL_TAMANHO,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Svg
+          width={ANEL_TAMANHO}
+          height={ANEL_TAMANHO}
+          viewBox={`0 0 ${ANEL_TAMANHO} ${ANEL_TAMANHO}`}
+          style={{ position: "absolute" }}
+        >
+          <Circle
+            cx={ANEL_CENTRO}
+            cy={ANEL_CENTRO}
+            r={ANEL_RAIO}
+            fill="none"
+            stroke={tema.separador}
+            strokeWidth={ANEL_TRACO}
+          />
+          {item.pct > 0 && (
+            <CirculoAnimado
+              animatedProps={propsArco}
+              cx={ANEL_CENTRO}
+              cy={ANEL_CENTRO}
+              r={ANEL_RAIO}
+              fill="none"
+              stroke={cor}
+              strokeWidth={ANEL_TRACO}
+              strokeLinecap="round"
+              transform={`rotate(-90 ${ANEL_CENTRO} ${ANEL_CENTRO})`}
+            />
+          )}
+        </Svg>
+        <Text
+          allowFontScaling={false}
+          numberOfLines={1}
+          style={{
+            color: item.estourado ? tema.vermelho : tema.texto,
+            fontSize: letra.micro,
+            fontWeight: peso.forte,
+            ...numeros,
+          }}
+        >
+          {`${item.pct}%`}
+        </Text>
+      </View>
+      <Text
+        numberOfLines={1}
+        style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}
+      >
+        {item.categoria}
+      </Text>
+      <Texto
+        numberOfLines={1}
+        style={{
+          color: item.estourado ? tema.vermelho : tema.textoSuave,
+          fontSize: letra.micro,
+          ...numeros,
+        }}
+      >
+        {sub}
+      </Texto>
+    </Toque>
+  );
+}
 
 /** Quantas categorias se mostram no cartão; as restantes vêm em «Ver todas». */
 export const QUANTAS_CATEGORIAS = 4;
@@ -77,6 +210,25 @@ export default function OndeFoiODinheiro({
       aoVerTodos={() => setAberta(true)}
       resumo={<AvisoOrcamento status={status} aoAbrir={aoAbrirOrcamento} />}
     >
+      {status.length > 0 && (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: espaco.medio, paddingVertical: espaco.pequeno }}
+          style={{ marginBottom: espaco.pequeno }}
+        >
+          {status.map((s) => (
+            <AnelOrcamento
+              key={s.categoria}
+              item={s}
+              moeda={moeda}
+              discreto={discreto}
+              aoAbrir={aoAbrirOrcamento}
+            />
+          ))}
+        </ScrollView>
+      )}
+
       {maiores.map((f, i) => (
         <View
           key={f.categoria}

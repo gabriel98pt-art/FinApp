@@ -102,7 +102,9 @@ function textosDaNativa(caso: CasoAnalise, t: string): string[] {
 }
 
 /** O cartão «Gasto por semana» saiu da nativa (lote S), mas os casos partilhados com a web ainda o
- *  descrevem: tira-se o título, a média («média € 443»), os rótulos S1, S2... e a leitura. */
+ *  descrevem: tira-se o título, a média («média € 443»), os rótulos S1, S2... e a leitura. E o
+ *  donut «Distribuição por categoria» (lote 7) lista todas as categorias gastas no mês, incluindo
+ *  as que ficam fora das 4 maiores de «Categorias mês a mês» (Lazer e Outros no caso de julho). */
 function semCartaoDasSemanas(caso: CasoAnalise): CasoAnalise {
   const rotulos = new Set(caso.semanas.barras.map((b) => b.rotulo));
   const euros = String(Math.round((caso.semanas.media ?? 0) / 100)).replace(
@@ -113,8 +115,9 @@ function semCartaoDasSemanas(caso: CasoAnalise): CasoAnalise {
   const textos = caso.textos.filter(
     (t) => t !== "Gasto por semana" && t !== media && !rotulos.has(t),
   );
+  const ausentes = caso.ausentes.filter((t) => t !== "Lazer" && t !== "Outros");
   const leituras = caso.leituras.filter((l) => !l.startsWith("Gasto por semana."));
-  return { ...caso, textos, leituras };
+  return { ...caso, textos, ausentes, leituras };
 }
 
 describe("Análise (nativa): os textos desenhados são os da conta fixa", () => {

@@ -74,4 +74,25 @@ describe("GraficoLinhas", () => {
       expect(screen.getByText(m)).toHaveProp("maxFontSizeMultiplier", ESCALA_MAXIMA_NUMERO);
     }
   });
+
+  it("ao tocar e arrastar mostra o mês e os valores daquele ponto e move os marcadores", async () => {
+    await render(<GraficoLinhas meses={meses} formatar={eur} />);
+    const area = screen.getByLabelText(/^Receitas e despesas de/);
+    await fireEvent(area, "layout", { nativeEvent: { layout: { width: 326, height: 110 } } });
+    await fireEvent(area, "responderGrant", { nativeEvent: { locationX: 0 } });
+    expect(screen.getByText("abril 2026")).toBeTruthy();
+    expect(screen.getByText("€ 2300")).toBeTruthy();
+    expect(screen.getByText("€ 1385")).toBeTruthy();
+    expect(nos("RNSVGCircle").map((m) => m.cx)).toEqual([0, 0]);
+
+    await fireEvent(area, "responderMove", { nativeEvent: { locationX: 163 } });
+    expect(screen.getByText("maio 2026")).toBeTruthy();
+    expect(screen.getByText("€ 2000")).toBeTruthy();
+    expect(screen.getByText("€ 2295")).toBeTruthy();
+    expect(nos("RNSVGCircle").map((m) => m.cx)).toEqual([163, 163]);
+
+    await fireEvent(area, "responderRelease");
+    expect(screen.getByText("Receitas")).toBeTruthy();
+    expect(nos("RNSVGCircle").map((m) => m.cx)).toEqual([326, 326]);
+  });
 });
