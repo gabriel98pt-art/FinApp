@@ -75,6 +75,14 @@ jest.mock("../componentes/BottomSheet", () => ({
   __esModule: true,
   default: jest.requireActual("./folhaDeTeste").default,
 }));
+jest.mock("../componentes/EcraSobreposto", () => ({
+  __esModule: true,
+  default: jest.requireActual("./folhaDeTeste").default,
+}));
+jest.mock("../componentes/PainelFlutuante", () => ({
+  __esModule: true,
+  default: jest.requireActual("./folhaDeTeste").default,
+}));
 
 beforeAll(fixarRelogio);
 afterAll(() => jest.useRealTimers());

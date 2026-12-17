@@ -76,6 +76,14 @@ jest.mock("../componentes/BottomSheet", () => ({
   __esModule: true,
   default: jest.requireActual("./folhaDeTeste").default,
 }));
+jest.mock("../componentes/EcraSobreposto", () => ({
+  __esModule: true,
+  default: jest.requireActual("./folhaDeTeste").default,
+}));
+jest.mock("../componentes/PainelFlutuante", () => ({
+  __esModule: true,
+  default: jest.requireActual("./folhaDeTeste").default,
+}));
 
 /** Um caso em que a pessoa já deixou tudo completo (conta escolhida em cada linha): 2 lançamentos. */
 const CASO_COMPLETO = CASOS_ESCRITA[1];

@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { Check, ChevronDown } from "lucide-react-native";
 import { espaco, letra, raio, useTema, peso, icones, alvo } from "../tema";
 import { useIdioma } from "../idioma/idioma";
-import BottomSheet from "./BottomSheet";
+import PainelFlutuante from "./PainelFlutuante";
 import Texto from "./Texto";
 import Toque from "./Toque";
 
@@ -174,12 +174,7 @@ export default function Seletor({
         <ChevronDown size={icones.pequeno} color={tema.textoSuave} />
       </Toque>
 
-      <BottomSheet
-        aberta={aberta}
-        aoFechar={() => setAberta(false)}
-        titulo={adaptar(rotulo)}
-        tamanho={opcoes.length > OPCOES_PARA_FOLHA_GRANDE ? "grande" : "conteudo"}
-      >
+      <PainelFlutuante aberta={aberta} aoFechar={() => setAberta(false)} titulo={adaptar(rotulo)}>
         <View style={{ gap: espaco.fino, paddingBottom: espaco.medio }}>
           {rotuloVazio !== undefined &&
             opcao(
@@ -213,7 +208,7 @@ export default function Seletor({
             </Texto>
           ) : null}
         </View>
-      </BottomSheet>
+      </PainelFlutuante>
     </View>
   );
 }

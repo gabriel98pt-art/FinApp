@@ -23,7 +23,7 @@ import {
 } from "@partilhado/utils/importacao/confirmacaoImportacao";
 import { numeros } from "../componentes/base";
 import Botao from "../componentes/Botao";
-import BottomSheet from "../componentes/BottomSheet";
+import EcraSobreposto from "../componentes/EcraSobreposto";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import { espaco, letra, raio, useTema, icones } from "../tema";
 import Texto from "../componentes/Texto";
@@ -69,7 +69,7 @@ export default function FolhaDuplicatas({
   };
 
   return (
-    <BottomSheet
+    <EcraSobreposto
       tituloFixo
       aberta={aberta}
       aoFechar={fechar}
@@ -207,6 +207,6 @@ export default function FolhaDuplicatas({
           Importar mesmo assim
         </Botao>
       </View>
-    </BottomSheet>
+    </EcraSobreposto>
   );
 }

@@ -7,7 +7,7 @@ import FolhaConfirmacaoImportacao, {
 
 // A folha de teste, com o `tamanho` registado para provar quando passa a `grande`.
 const tamanhos: (string | undefined)[] = [];
-jest.mock("../componentes/BottomSheet", () => ({
+jest.mock("../componentes/EcraSobreposto", () => ({
   __esModule: true,
   default: (props: { tamanho?: string }) => {
     tamanhos.push(props.tamanho);

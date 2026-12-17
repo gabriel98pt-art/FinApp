@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, Check } from "lucide-react-native";
 import type { LinhaOrdem } from "@partilhado/utils/lancamentos/ordem";
 import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
 import Botao from "./Botao";
-import BottomSheet from "./BottomSheet";
+import PainelFlutuante from "./PainelFlutuante";
 import Toque from "./Toque";
 import Texto from "./Texto";
 
@@ -68,7 +68,7 @@ export default function SeletorOrdemFolha<T extends string>({
       >
         <ArrowUpDown size={icones.medio} color={tema.texto} />
       </Botao>
-      <BottomSheet
+      <PainelFlutuante
         tituloFixo
         aberta={aberta}
         aoFechar={() => setAberta(false)}
@@ -124,7 +124,7 @@ export default function SeletorOrdemFolha<T extends string>({
             );
           })}
         </View>
-      </BottomSheet>
+      </PainelFlutuante>
     </>
   );
 }

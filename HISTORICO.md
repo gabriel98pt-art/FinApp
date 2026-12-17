@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 17/12/2026 (Seletores flutuantes sem folha, Importação em ecrã cheio e Parcelas em modo foco)
+
+- Os seletores de categoria, conta/cartão, data, mês e ordenação deixaram de abrir folha por cima de folha: agora abrem num cartão flutuante centrado sobre um fundo desfocado, com mola suave, e recolhem a qualquer toque fora (funciona também por cima das folhas de registo).
+- Os ecrãs de editar linha, duplicatas e confirmação da Importação passaram a abrir em ecrã cheio sobreposto (sem folha nativa).
+- Em Cartões › Parcelas, o botão «Ver mais» saiu (as parcelas mostram-se direto ao rolar) e as liquidadas ficam numa linha discreta no fundo do cartão; ao tocar, o bloco de cima recolhe e as liquidadas entram pelo lado.
+- Os passos internos no detalhe de conta/cartão (Pagar, Ajustar valor, Ajustar saldo) ganharam transição lateral animada, e o botão «Ajustar saldo» passou a largura total.
+- A conta de demonstração foi alargada para 6 meses completos de receitas, despesas, fixas, transferências, veículo, 4 contas/cartões e 19 parcelas (17 ativas e 2 liquidadas).
+
 ## 17/12/2026 (Cartões: detalhe de conta sem folha, Liquidadas em seletor)
 
 - Ao tocar numa conta ou num cartão em Cartões, o detalhe abre agora num ecrã cheio por cima de tudo (também da barra de baixo), com seta de voltar, em vez de uma folha que sobe de baixo. Em cima há um cartão grande cor de terracota com o nome do tipo e o valor em destaque (a fatura do mês num cartão de crédito, o saldo numa conta); por baixo vêm as outras linhas e as ações, que entram uma a seguir à outra.

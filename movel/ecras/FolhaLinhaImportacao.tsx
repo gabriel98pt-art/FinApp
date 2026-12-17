@@ -29,7 +29,7 @@ import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { estimarKwh } from "@partilhado/utils/importacao/importacao";
 import { nomeDoMes, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import { numeros } from "../componentes/base";
-import BottomSheet from "../componentes/BottomSheet";
+import EcraSobreposto from "../componentes/EcraSobreposto";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import Seletor from "../componentes/Seletor";
 import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
@@ -441,7 +441,7 @@ export default function FolhaLinhaImportacao({
   })();
 
   return (
-    <BottomSheet
+    <EcraSobreposto
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -449,6 +449,6 @@ export default function FolhaLinhaImportacao({
       tamanho="grande"
     >
       {corpo}
-    </BottomSheet>
+    </EcraSobreposto>
   );
 }

@@ -5,7 +5,7 @@ import {
 } from "@partilhado/utils/cartoes-e-parcelas/ordemParcelas";
 import SeletorOrdemFolha, { rotuloDaOrdem } from "./SeletorOrdemFolha";
 
-jest.mock("./BottomSheet", () => {
+jest.mock("./PainelFlutuante", () => {
   const { View } = jest.requireActual("react-native");
   return {
     __esModule: true,

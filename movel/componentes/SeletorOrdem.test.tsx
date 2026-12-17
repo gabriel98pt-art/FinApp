@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import SeletorOrdem from "./SeletorOrdem";
 
-jest.mock("./BottomSheet", () => {
+jest.mock("./PainelFlutuante", () => {
   const { View } = jest.requireActual("react-native");
   return {
     __esModule: true,

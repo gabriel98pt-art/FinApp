@@ -17,7 +17,7 @@ import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import type { PagamentoPrevisto } from "@partilhado/utils/importacao/confirmacaoImportacao";
 import { rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import Botao from "../componentes/Botao";
-import BottomSheet from "../componentes/BottomSheet";
+import EcraSobreposto from "../componentes/EcraSobreposto";
 import Segmentado from "../componentes/Segmentado";
 import { desmarcadosParaGuardar } from "../importacao/pendentesImportacao";
 import { numeros } from "../componentes/base";
@@ -96,7 +96,7 @@ export default function FolhaConfirmacaoImportacao({
     discreto ? VALOR_DISCRETO : formatMoney(v, cfg?.currency ?? "EUR");
 
   return (
-    <BottomSheet
+    <EcraSobreposto
       tituloFixo
       aberta={aberta}
       aoFechar={aoFechar}
@@ -216,6 +216,6 @@ export default function FolhaConfirmacaoImportacao({
           </Botao>
         </View>
       </View>
-    </BottomSheet>
+    </EcraSobreposto>
   );
 }

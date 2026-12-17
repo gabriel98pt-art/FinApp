@@ -13,7 +13,7 @@ import {
   somarMeses,
 } from "@partilhado/utils/lancamentos/calculos";
 import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
-import BottomSheet from "./BottomSheet";
+import PainelFlutuante from "./PainelFlutuante";
 import { useLetraGrande } from "./useLetraGrande";
 import Toque from "./Toque";
 import Texto from "./Texto";
@@ -146,7 +146,7 @@ export default function SeletorData({
         )}
       </View>
 
-      <BottomSheet
+      <PainelFlutuante
         tituloFixo
         aberta={aberta}
         aoFechar={() => setAberta(false)}
@@ -262,7 +262,7 @@ export default function SeletorData({
             })}
           </View>
         </View>
-      </BottomSheet>
+      </PainelFlutuante>
     </View>
   );
 }

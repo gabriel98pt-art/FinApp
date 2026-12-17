@@ -61,6 +61,10 @@ jest.mock("../componentes/BottomSheet", () => ({
   __esModule: true,
   default: jest.requireActual("./folhaDeTeste").default,
 }));
+jest.mock("../componentes/PainelFlutuante", () => ({
+  __esModule: true,
+  default: jest.requireActual("./folhaDeTeste").default,
+}));
 
 // O espelho que a web gravou quando a Renda foi marcada paga em julho.
 const espelhoRenda: DespesaCorrente = {
