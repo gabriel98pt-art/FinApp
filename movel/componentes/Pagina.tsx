@@ -1,7 +1,15 @@
-import { useCallback, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { useFocusEffect } from "expo-router";
 import { ScrollView, View, type StyleProp, type ViewStyle } from "react-native";
-import { espaco, letra, useTema, peso } from "../tema";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
+import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
+import { duracao, espaco, letra, mola, useTema, peso } from "../tema";
+import { useReduzirMovimento } from "./base";
 import { LIMITE_ROLADO, useTopoStore } from "./topoEstado";
 import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 import Texto from "./Texto";
@@ -27,6 +35,8 @@ export default function Pagina({
   testID?: string;
 }) {
   const tema = useTema();
+  const reduzir = useReduzirMovimento();
+  const mes = useMesVisivelStore((s) => s.mes);
   // O cabeçalho flutua por cima: o conteúdo começa por baixo dele e diz-lhe quando já rolou.
   const alturaTopo = useTopoStore((s) => s.altura);
   const definirRolado = useTopoStore((s) => s.definirRolado);
@@ -43,6 +53,27 @@ export default function Pagina({
       };
     }, [definirRolado]),
   );
+
+  // Troca de mês direcional: o conteúdo desliza suavemente na direção do mês escolhido (só na aba
+  // em foco, para não animar páginas escondidas). Com movimento reduzido faz só um fade curto.
+  const prevMes = useRef(mes);
+  const progressoMes = useSharedValue(1);
+  const direcaoMes = useSharedValue(1);
+  useEffect(() => {
+    if (prevMes.current === mes) return;
+    const avancando = mes > prevMes.current;
+    prevMes.current = mes;
+    if (!emFoco.current) return;
+    direcaoMes.set(avancando ? 1 : -1);
+    progressoMes.set(0);
+    progressoMes.set(
+      reduzir ? withTiming(1, { duration: duracao.rapido }) : withSpring(1, mola.padrao),
+    );
+  }, [mes, reduzir, progressoMes, direcaoMes]);
+  const estiloMes = useAnimatedStyle(() => ({
+    opacity: 0.45 + progressoMes.get() * 0.55,
+    transform: reduzir ? [] : [{ translateX: (1 - progressoMes.get()) * direcaoMes.get() * 24 }],
+  }));
   return (
     <ScrollView
       testID={testID}
@@ -85,7 +116,7 @@ export default function Pagina({
         // Sem nada à vista, o título não ocupa vaga na coluna (não paga o `gap` entre secções).
         <TituloEscondido titulo={titulo} />
       )}
-      {children}
+      <Animated.View style={[{ gap: espaco.margem }, estiloMes]}>{children}</Animated.View>
     </ScrollView>
   );
 }

@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 17/12/2026 (Lote 6: ritmo do mês no Início, números vivos e troca direcional de mês)
+
+- Cartão «Resultado do mês» no Início agora mostra o ritmo do mês com o dia atual marcado na barra (por exemplo «No ritmo do mês · dia 17 de 31» e «52% gasto»), além de avisar quando os gastos passam do ritmo esperado ou ultrapassam as receitas.
+- Números grandes dos cartões principais passaram a contar suavemente até o novo valor (400 ms) sempre que o valor muda (troca de mês, novo lançamento), respeitando a preferência «Reduzir movimento» do sistema com uma transição discreta.
+- Ao mudar de mês no seletor do topo, o nome do mês e o conteúdo da página deslizam na direção do mês escolhido (avançando ou voltando), em vez de apenas piscar no lugar.
+
 ## 17/12/2026 (Apple Wallet: ação nativa no Atalhos e ecrã de configuração + Por rever)
 
 - Adicionada a ação nativa «Registar pagamento» (Swift AppIntent, só iOS) da Control Fin no app Atalhos do iPhone: quando a automação «Transação» do Apple Wallet dispara ao aproximar o iPhone ou Apple Watch, a ação grava silenciosamente o pagamento (valor, comerciante, cartão e hora local) na pasta da fila sem abrir a app.

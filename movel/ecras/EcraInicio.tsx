@@ -117,6 +117,8 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
           despesas={resumo.despesas}
           moeda={cfg.currency}
           discreto={cfg.modoDiscreto}
+          mes={mes}
+          hoje={hoje}
           aoAbrirReceitas={() => irPara("receitas")}
           aoAbrirDespesas={() => irPara("despesas")}
         />

@@ -1,5 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import type { YearMonth } from "@partilhado/types";
 import {
@@ -10,7 +16,8 @@ import {
   rotuloMes,
   somarMeses,
 } from "@partilhado/utils/lancamentos/calculos";
-import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
+import { alvo, duracao, espaco, letra, mola, raio, useTema, peso, icones } from "../tema";
+import { useReduzirMovimento } from "./base";
 import PainelFlutuante from "./PainelFlutuante";
 import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 import { vibrarSelecao } from "./vibrar";
@@ -35,9 +42,29 @@ export default function SeletorMes({
   compacto?: boolean;
 }) {
   const tema = useTema();
+  const reduzir = useReduzirMovimento();
   const [aberta, setAberta] = useState(false);
   const [ano, setAno] = useState(() => anoDe(mes));
   const hoje = mesAtual();
+
+  // O rótulo do mês acompanha o gesto deslizando na mesma direção das setas (< / >).
+  const prevMes = useRef(mes);
+  const progTitulo = useSharedValue(1);
+  const dirTitulo = useSharedValue(1);
+  useEffect(() => {
+    if (prevMes.current === mes) return;
+    const avancando = mes > prevMes.current;
+    prevMes.current = mes;
+    dirTitulo.set(avancando ? 1 : -1);
+    progTitulo.set(0);
+    progTitulo.set(
+      reduzir ? withTiming(1, { duration: duracao.rapido }) : withSpring(1, mola.padrao),
+    );
+  }, [mes, reduzir, progTitulo, dirTitulo]);
+  const estiloTitulo = useAnimatedStyle(() => ({
+    opacity: 0.4 + progTitulo.get() * 0.6,
+    transform: reduzir ? [] : [{ translateX: (1 - progTitulo.get()) * dirTitulo.get() * 10 }],
+  }));
 
   /** Abrir mostra sempre o ano do mês exibido, mesmo depois de ter navegado por outros anos. */
   function abrir() {
@@ -89,23 +116,25 @@ export default function SeletorMes({
           flexShrink: 1,
         }}
       >
-        <Text
-          numberOfLines={1}
-          // Com a letra maior, «Setembro 2026» pode não caber no cabeçalho: encolhe em vez de cortar.
-          adjustsFontSizeToFit={compacto}
-          // No cabeçalho (altura fixa, ao lado do perfil e do sino) a letra não cresce sem limite.
-          maxFontSizeMultiplier={compacto ? ESCALA_MAXIMA_CROMO : undefined}
-          style={{
-            minWidth: compacto ? LARGURA_MES_COMPACTO : 122,
-            textAlign: "center",
-            color: tema.texto,
-            fontSize: compacto ? letra.rotulo : letra.corpo,
-            fontWeight: peso.forte,
-            textTransform: "capitalize",
-          }}
-        >
-          {rotuloMes(mes)}
-        </Text>
+        <Animated.View style={estiloTitulo}>
+          <Text
+            numberOfLines={1}
+            // Com a letra maior, «Setembro 2026» pode não caber no cabeçalho: encolhe em vez de cortar.
+            adjustsFontSizeToFit={compacto}
+            // No cabeçalho (altura fixa, ao lado do perfil e do sino) a letra não cresce sem limite.
+            maxFontSizeMultiplier={compacto ? ESCALA_MAXIMA_CROMO : undefined}
+            style={{
+              minWidth: compacto ? LARGURA_MES_COMPACTO : 122,
+              textAlign: "center",
+              color: tema.texto,
+              fontSize: compacto ? letra.rotulo : letra.corpo,
+              fontWeight: peso.forte,
+              textTransform: "capitalize",
+            }}
+          >
+            {rotuloMes(mes)}
+          </Text>
+        </Animated.View>
       </Toque>
       <Seta
         sentido={1}
