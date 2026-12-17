@@ -55,7 +55,7 @@ export default function APagarEsteMes({
           style={{
             marginTop: espaco.fino,
             color: tema.textoSuave,
-            fontSize: letra.corpo,
+            fontSize: letra.rotulo,
             ...numeros,
           }}
         >

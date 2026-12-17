@@ -9,6 +9,11 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 17/12/2026 (Refino tipográfico e hierarquia visual em toda a app)
+
+- Ajustada a escala tipográfica central (`letra`) para reduzir o peso visual das listas e aumentar o contraste entre níveis: títulos de secção de `19` para `17`, linhas/valores/botões de `17` para `15` e rótulos/metadados de `13` para `12`, mantendo o texto principal dos ecrãs limpo e arejado.
+- Refinada a hierarquia ótica dos cartões principais (`QuadroResumo` e cabeçalhos das secções do Início): número-herói mais firme (negrito na parte inteira), rótulos superiores mais contidos e discretos e resumos/links secundários em tamanho menor para destacar o que realmente importa na leitura rápida.
+
 ## 17/12/2026 (Lote 8: cartão de ações pendentes «Por confirmar» no Início)
 
 - Criado o cartão acionável «Por confirmar» logo abaixo do resumo no Início, reunindo os agendamentos de hoje e os atrasados à espera de confirmação (sem precisar abrir o sino).

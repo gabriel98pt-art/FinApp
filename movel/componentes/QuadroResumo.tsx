@@ -12,7 +12,7 @@ import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { partirValor } from "@partilhado/utils/dinheiro/partirValor";
 import { chaveEmDestaque } from "@partilhado/utils/planeamento/kpis";
 import { alvo, duracao, espaco, letra, mola, raio, useTema, peso } from "../tema";
-import { estiloVidro, numeros, useReduzirMovimento } from "./base";
+import { comOpacidade, estiloVidro, numeros, useReduzirMovimento } from "./base";
 import { EsqueletoBloco, EsqueletoRegiao } from "./Esqueleto";
 import KpiCard, { corDoTom, VALOR_DISCRETO, type PropsKpi } from "./KpiCard";
 import { ESCALA_MAXIMA_NUMERO } from "./useLetraGrande";
@@ -97,9 +97,10 @@ export default function QuadroResumo({
         <Texto
           accessibilityRole="header"
           style={{
-            color: destaque ? tema.sobreDegrade : tema.textoSuave,
-            fontSize: letra.corpo,
-            fontWeight: peso.leve,
+            color: destaque ? comOpacidade(tema.sobreDegrade, 0.85) : tema.textoSuave,
+            fontSize: letra.rotulo,
+            fontWeight: peso.medio,
+            letterSpacing: 0.2,
           }}
         >
           {rotulo}
@@ -212,7 +213,7 @@ export function ValorGrande({
             style={{
               color: corFinal,
               fontSize: letra.pagina,
-              fontWeight: peso.medio,
+              fontWeight: peso.forte,
               letterSpacing: -0.04 * letra.pagina,
               ...numeros,
             }}
@@ -224,7 +225,7 @@ export function ValorGrande({
               maxFontSizeMultiplier={ESCALA_MAXIMA_NUMERO}
               style={{
                 color: corFinal,
-                opacity: 0.7,
+                opacity: 0.72,
                 fontSize: letra.cabecalho,
                 fontWeight: peso.medio,
                 ...numeros,

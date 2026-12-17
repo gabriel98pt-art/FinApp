@@ -49,7 +49,7 @@ export default function SecaoInicio({
             color: tema.texto,
             fontSize: letra.cabecalho,
             fontWeight: peso.medio,
-            letterSpacing: -0.25,
+            letterSpacing: -0.35,
           }}
         >
           {titulo}
@@ -57,7 +57,7 @@ export default function SecaoInicio({
         {verTodos && aoVerTodos ? (
           <Botao variante="fantasma" tamanho="pequeno" aoTocar={aoVerTodos}>
             <Texto
-              style={{ color: tema.destaqueTexto, fontSize: letra.corpo, fontWeight: peso.medio }}
+              style={{ color: tema.destaqueTexto, fontSize: letra.rotulo, fontWeight: peso.medio }}
             >
               {verTodos}
             </Texto>

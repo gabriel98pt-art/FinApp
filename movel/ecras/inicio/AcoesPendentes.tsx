@@ -97,7 +97,7 @@ export default function AcoesPendentes({
           style={{
             marginTop: espaco.fino,
             color: tema.textoSuave,
-            fontSize: letra.corpo,
+            fontSize: letra.rotulo,
             ...numeros,
           }}
         >

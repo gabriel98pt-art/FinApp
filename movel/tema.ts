@@ -778,22 +778,23 @@ export const TEMAS: Record<NomeTema, Tema> = {
 export const claro = TEMAS.terracota;
 export const escuro = TEMAS["terracota-escura"];
 
-/** Escala própria da nativa, à medida do iPhone (V11): texto corrente `titulo` 17, secundário `corpo` 14,
- *  terciário `rotulo` 13. `micro` fica em 11: é o nome da barra de abas e o número dos selos e anéis de tamanho fixo. */
+/** Escala própria da nativa, à medida do iPhone: texto corrente de listas/botões `titulo` 15,
+ *  texto corrido `corpo` 14, rótulos/metadados `rotulo` 12, títulos de cartão `cabecalho` 17 e
+ *  `destaque` 20. `micro` fica em 11 (aba e selos de tamanho fixo). */
 export const letra = {
   micro: 11,
-  rotulo: 13,
+  rotulo: 12,
   corpo: 14,
-  titulo: 17,
-  cabecalho: 19,
-  destaque: 22,
+  titulo: 15,
+  cabecalho: 17,
+  destaque: 20,
   /** Largetitle (34, negrito) do título de página e 2,5rem do número de `CampoValorDestaque`:
    *  os dois tamanhos que o CSS usa fora da escala de 6. */
   pagina: 34,
   numero: 40,
   /** O saldo de uma meta em Planear (o quadro de resumo usa `destaque` para um nome e `pagina`
    *  para o número). */
-  valorTexto: 30,
+  valorTexto: 28,
 } as const;
 
 /** Espaçamentos que o CSS repete: margem lateral da página (16), espaço entre secções
