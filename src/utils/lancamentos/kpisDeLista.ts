@@ -4,6 +4,7 @@
 // e sem nada de interface. A ordem e as regras são as das páginas (comentários lá).
 
 import type {
+  ConfigConta,
   Cents,
   DespesaCorrente,
   DespesaFixa,
@@ -34,6 +35,8 @@ import {
   maiorCategoriaRelevante,
   type FatiaCategoria,
 } from "./despesaPorCategoria";
+import { aPagarDoMes } from "../cartoes-e-parcelas/compromissos";
+import type { DadosFatura } from "../cartoes-e-parcelas/fatura";
 import {
   despesaRegistradaMes,
   previstoDoMes,
@@ -86,6 +89,8 @@ export interface DadosKpisDespesas {
   hoje: IsoDate;
   /** Só com a vista «Semana» das correntes: o primeiro número passa a falar da semana. */
   semana?: Semana;
+  /** Com os cartões, o «a pagar» conta as faturas no mês em que vencem (`aPagarDoMes`). */
+  cartoes?: { dados: DadosFatura; cfg: ConfigConta };
 }
 
 export interface KpisDespesas {
@@ -101,7 +106,7 @@ export interface KpisDespesas {
   totalDoMes: Cents;
   /** Rodapé da lista: o mesmo que o primeiro quadro. */
   totalLista: Cents;
-  /** Fixas e parcelas do mês ainda por pagar (não entram nos totais). */
+  /** O que vence no mês e falta pagar (não entra nos totais). */
   previsto: Cents;
   mesAnterior: YearMonth;
   totalMesAnterior: Cents;
@@ -171,7 +176,9 @@ export function kpisDeDespesas(d: DadosKpisDespesas): KpisDespesas {
     totalKpi: totalPeriodo,
     totalDoMes: totalMes,
     totalLista: totalPeriodo,
-    previsto: previstoDoMes(caixa, mes, mesReal, hoje),
+    previsto: d.cartoes
+      ? aPagarDoMes(caixa, d.cartoes.dados, d.cartoes.cfg, mes, mesReal, hoje)
+      : previstoDoMes(caixa, mes, mesReal, hoje),
     mesAnterior,
     totalMesAnterior,
     variacao: variacaoMensal(totalMes, totalMesAnterior),

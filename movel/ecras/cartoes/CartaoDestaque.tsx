@@ -87,7 +87,9 @@ export default function CartaoDestaque({
     for (const l of linhas) {
       if (l.tipo === "credit") {
         creditos++;
-        if (l.estadoNaLista !== "Pago") faturas += Math.max(0, l.valor);
+        // Só a fatura que vence no mês: a «próxima», que a lista mostra depois de esta estar paga,
+        // conta no mês dela.
+        faturas += l.fatura?.restante ?? 0;
       } else {
         debitos++;
         saldo += l.saldoAtual;

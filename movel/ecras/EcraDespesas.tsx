@@ -17,6 +17,7 @@ import {
   Upload,
   X,
 } from "lucide-react-native";
+import { useDadosFatura } from "@partilhado/hooks/useDadosFatura";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import {
   useDespesasFixasStore,
@@ -110,6 +111,7 @@ export default function EcraDespesas({
   const [busca, setBusca] = useState("");
   const [buscaAberta, setBuscaAberta] = useState(false);
 
+  const dadosFatura = useDadosFatura();
   const k = useMemo(
     () =>
       kpisDeDespesas({
@@ -121,8 +123,9 @@ export default function EcraDespesas({
         mes,
         mesReal,
         hoje,
+        cartoes: { dados: dadosFatura, cfg },
       }),
-    [itens, despesasFixas, parcelas, veiculo, cfg.orcamentos, mes, mesReal, hoje],
+    [itens, despesasFixas, parcelas, veiculo, dadosFatura, cfg, mes, mesReal, hoje],
   );
   const kRec = useMemo(() => kpisDeReceitas(receitas, mes), [receitas, mes]);
 

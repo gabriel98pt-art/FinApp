@@ -11,6 +11,7 @@ import {
   proximosEventos,
 } from "../datas-e-semanas/calendario";
 import { MESES_CURTOS_PT, somarDias, somarMeses } from "../lancamentos/calculos";
+import { previstoDoMes, type DadosDeCaixa } from "../lancamentos/resumoMensal";
 import { calcularFatura, type DadosFatura } from "./fatura";
 import { nomeAtualDoMetodo } from "./instituicoes";
 import {
@@ -52,6 +53,35 @@ export function vencimentosDoMes(
     ...vencimentosDeParcelas(proprios.parcelas, ym, cfg.diaVencimentoFatura, mesReal, hoje),
     ...vencimentosDeFaturas(restantePorCartao, ym, cfg.diaVencimentoFatura),
   ];
+}
+
+/** «A pagar» do Extrato: o que vence no mês e falta pagar. O que se cobra no cartão de crédito não
+ *  conta pelo mês da compra, da fixa ou da parcela: conta pela fatura, no mês em que ela vence
+ *  (a que fecha a 31/12 e vence a 21/01 é de janeiro). O resto é `previstoDoMes`. */
+export function aPagarDoMes(
+  caixa: DadosDeCaixa,
+  dados: DadosFatura,
+  cfg: ConfigConta,
+  ym: YearMonth,
+  mesReal: YearMonth,
+  hoje: IsoDate,
+): Cents {
+  const gerais = foraDaFatura(caixa.despesasFixas, caixa.parcelas ?? [], cfg.tipoCartao);
+  const doVeiculo = foraDaFatura(caixa.veiculo.despesasFixas, [], cfg.tipoCartao);
+  const proprios = previstoDoMes(
+    {
+      ...caixa,
+      despesasFixas: gerais.fixas,
+      parcelas: gerais.parcelas,
+      veiculo: { ...caixa.veiculo, despesasFixas: doVeiculo.fixas },
+    },
+    ym,
+    mesReal,
+    hoje,
+  );
+  return cfg.contasCartoes
+    .filter((c) => cfg.tipoCartao[c] === "credit")
+    .reduce((s, c) => s + calcularFatura(c, ym, dados, cfg).restante, proprios);
 }
 
 /** «A pagar este mês» (Início): os vencimentos do mês REAL por ordem de dia. */

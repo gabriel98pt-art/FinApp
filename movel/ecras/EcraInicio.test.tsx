@@ -109,6 +109,8 @@ describe("EcraInicio", () => {
     expect(screen.getByText("Categorias")).toBeTruthy();
     expect(screen.getByText("Últimos movimentos")).toBeTruthy();
     expect(screen.getByLabelText(/categorias perto ou acima do limite/)).toBeTruthy();
+    // O «A pagar: X» é do Extrato; o Início não o repete no resultado do mês.
+    expect(screen.queryByText(/^A pagar: /)).toBeNull();
   });
 
   it("A pagar: o detalhe começa com maiúscula (o util partilhado devolve-o em minúscula)", async () => {

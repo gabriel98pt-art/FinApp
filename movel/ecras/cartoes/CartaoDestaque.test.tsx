@@ -150,6 +150,29 @@ describe("CartaoDestaque", () => {
     expect(screen.queryByRole("button", { name: /^Pagar fatura/ })).toBeNull();
   });
 
+  it("Faturas a pagar não leva a próxima fatura, que vence no mês seguinte", async () => {
+    const paga: LinhaCartao = {
+      ...CREDITO,
+      fatura: { ...CREDITO.fatura!, pago: 42500, restante: 0 },
+      estado: "Pago",
+      listaNaSeguinte: true,
+      estadoNaLista: "A pagar",
+      valor: 9900,
+    };
+    await render(
+      <CartaoDestaque
+        linhas={[DEBITO, paga]}
+        parcelasPorCartao={{}}
+        moeda="EUR"
+        discreto={false}
+        aoAbrirDetalhe={jest.fn()}
+        aoPagarFatura={jest.fn()}
+      />,
+    );
+    expect(screen.getByLabelText(/^Faturas a pagar: .*0,00/)).toBeTruthy();
+    expect(screen.queryByLabelText(/^Faturas a pagar: .*99,00/)).toBeNull();
+  });
+
   it("respeita o modo discreto e omite a faixa Saldo vs. Faturas quando só há débito", async () => {
     const { rerender } = await render(
       <CartaoDestaque
