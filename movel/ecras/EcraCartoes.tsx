@@ -81,6 +81,7 @@ import {
 import SecaoParcelas from "./SecaoParcelas";
 import SecaoTransacoes from "./SecaoTransacoes";
 import SecaoTransferencias from "./SecaoTransferencias";
+import CartaoDestaque, { contarParcelasAtivasDoCartao } from "./cartoes/CartaoDestaque";
 import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
@@ -336,6 +337,17 @@ export default function EcraCartoes({
     };
     return linhasDosCartoes({ cfg, dados, dadosContas, mes, hoje });
   }, [cfg, despesas, despesasFixas, transferencias, receitas, parcelas, veiculo, mes, hoje]);
+
+  const parcelasPorCartao = useMemo(() => {
+    const contagem: Record<string, number> = {};
+    for (const l of linhas) {
+      if (l.tipo !== "credit") continue;
+      contagem[l.id] = contarParcelasAtivasDoCartao(parcelas, l.id, (id) =>
+        nomeAtualDoMetodo(cfg, id),
+      );
+    }
+    return contagem;
+  }, [linhas, parcelas, cfg]);
 
   const atual = linhas.find((l) => l.id === contaAberta) ?? null;
   // A última conta vista: se for apagada, o ecrã fecha-se (sem a conta) a mostrar ainda o que tinha.
@@ -607,34 +619,52 @@ export default function EcraCartoes({
                   </Botao>
                 </CabecalhoSecao>
                 {!escondidas && (
-                  <View
-                    style={[
-                      estiloVidro(tema),
-                      { paddingHorizontal: espaco.margem, paddingVertical: espaco.fino },
-                    ]}
-                  >
-                    {gruposDaLista.map(({ titulo, linhas: doGrupo }) => (
-                      <View key={titulo}>
-                        <View style={{ paddingTop: espaco.medio }}>
-                          <TituloGrupo titulo={titulo} />
+                  <>
+                    <CartaoDestaque
+                      linhas={linhas}
+                      parcelasPorCartao={parcelasPorCartao}
+                      moeda={moeda}
+                      discreto={discreto}
+                      aoAbrirDetalhe={(l) => {
+                        setContaAberta(l.id);
+                        mudarPasso(null);
+                        setFolhaAberta(true);
+                      }}
+                      aoPagarFatura={(l) => {
+                        setContaAberta(l.id);
+                        setFolhaAberta(true);
+                        aoPagar(l);
+                      }}
+                    />
+                    <View
+                      style={[
+                        estiloVidro(tema),
+                        { paddingHorizontal: espaco.margem, paddingVertical: espaco.fino },
+                      ]}
+                    >
+                      {gruposDaLista.map(({ titulo, linhas: doGrupo }) => (
+                        <View key={titulo}>
+                          <View style={{ paddingTop: espaco.medio }}>
+                            <TituloGrupo titulo={titulo} />
+                          </View>
+                          {doGrupo.map((l, i) => (
+                            <LinhaDaLista
+                              key={l.id}
+                              linha={l}
+                              moeda={moeda}
+                              discreto={discreto}
+                              primeira={i === 0}
+                              aoAbrir={() => {
+                                setContaAberta(l.id);
+                                mudarPasso(null);
+                                setFolhaAberta(true);
+                              }}
+                            />
+                          ))}
                         </View>
-                        {doGrupo.map((l, i) => (
-                          <LinhaDaLista
-                            key={l.id}
-                            linha={l}
-                            moeda={moeda}
-                            discreto={discreto}
-                            primeira={i === 0}
-                            aoAbrir={() => {
-                              setContaAberta(l.id);
-                              mudarPasso(null);
-                              setFolhaAberta(true);
-                            }}
-                          />
-                        ))}
-                      </View>
-                    ))}
-                  </View>
+                      ))}
+                    </View>
+                  </>
                 )}
               </View>
               <Segmentado

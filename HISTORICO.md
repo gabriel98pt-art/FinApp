@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 18/12/2026 (Lote 9: Cartões em foco, troca direcional e saldo vs. faturas)
+
+- Adicionado o cartão grande em destaque no topo da aba **Cartões** para o cartão ou conta selecionado, mantendo o visual consistente da marca, o número principal vivo, fecho, vencimento, contagem de parcelas ativas e os botões diretos **Pagar fatura** e **Ver detalhes ›**.
+- Adicionada a barra horizontal de seleção entre cartões de crédito e contas de débito com deslizamento direcional suave ao alternar e retorno tátil leve (`vibrarSelecao`), respeitando a opção _Reduzir movimento_.
+- Incluída a faixa compacta **Saldo disponível** vs. **Faturas a pagar** logo abaixo do cartão em destaque (quando existem contas de débito e cartões de crédito), separando dinheiro disponível de faturas em aberto acima da lista compacta de contas e cartões.
+
 ## 17/12/2026 (Remoção do cartão «Por confirmar» do Início)
 
 - Removido o cartão «Por confirmar» da tela inicial para evitar duplicação com o sino de notificações e deixar o Início mais limpo desde o primeiro olhar, mantendo os agendamentos de exemplo disponíveis para o sino.
