@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 18/12/2026 (Âncora óptica de ícones em botões e remoção de telas legadas)
+
+- **Ícone ancorado na curva (`Botao`):** adicionada a prop `icone` com deslocamento negativo derivado da altura (`deslocamentoIcone` de `proporcaoOptica`) e aplicada nos botões `Importar` (Extrato e Carteira) e `Abrir Atalhos` (Apple Wallet).
+- **Limpeza de código sem uso (`Definições`):** removidos os arquivos obsoletos `FolhaCorBotao.tsx` e `FolhaKpiDestaque.tsx`.
+
+---
+
 ## 18/12/2026 (Proporção óptica, raios reais e concentricidade nos controles)
 
 - **Regra matemática de proporção (`proporcaoOptica`):** criado o módulo puro com cálculos derivados da altura real (`altura / 2` para pills, compensação linear da área cortada pela curva nas pontas e `raioConcentrico` para elementos internos), com cobertura de testes unitários.

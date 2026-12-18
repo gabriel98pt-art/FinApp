@@ -325,8 +325,12 @@ export default function FolhaAppleWallet({
 
         <EntradaEscalonada indice={itens.length > 0 ? 4 : 3}>
           <View style={{ gap: espaco.bloco }}>
-            <Botao variante="primario" tamanho="grande" aoTocar={abrirAtalhos}>
-              <ExternalLink size={icones.pequeno} color={tema.sobreBotao} />
+            <Botao
+              variante="primario"
+              tamanho="grande"
+              icone={<ExternalLink size={icones.pequeno} color={tema.sobreBotao} />}
+              aoTocar={abrirAtalhos}
+            >
               <Texto
                 style={{ color: tema.sobreBotao, fontSize: letra.titulo, fontWeight: peso.forte }}
               >

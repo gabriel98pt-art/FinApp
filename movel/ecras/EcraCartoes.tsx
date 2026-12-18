@@ -552,8 +552,12 @@ export default function EcraCartoes({
   // Abre o ecrã de importar extrato (P6a). Vive no cabeçalho «Cartões e contas», que está sempre lá
   // (qualquer mês, as duas abas), em vez de ocupar uma linha só sua.
   const importar = (
-    <Botao variante="neutro" tamanho="pequeno" aoTocar={() => irPara("importar")}>
-      <Upload size={icones.pequeno} color={tema.texto} />
+    <Botao
+      variante="neutro"
+      tamanho="pequeno"
+      icone={<Upload size={icones.pequeno} color={tema.texto} />}
+      aoTocar={() => irPara("importar")}
+    >
       <Texto style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}>
         Importar
       </Texto>

@@ -33,6 +33,8 @@ interface PropsBase {
   testID?: string;
   /** O `accessibilityLabel` já vem pronto com dados da pessoa (`fraseComDado`): não se adapta outra vez. */
   rotuloLiteral?: boolean;
+  /** Ícone à esquerda do rótulo: ancora na curva semicircular via `deslocamentoIcone`. */
+  icone?: ReactNode;
   children: ReactNode;
 }
 
@@ -62,6 +64,7 @@ export default function Botao(props: Props) {
     style,
     testID,
     children,
+    icone,
     accessibilityLabel,
     rotuloLiteral,
   } = props;
@@ -78,7 +81,7 @@ export default function Botao(props: Props) {
     perigo: { fundo: comOpacidade(tema.vermelho, 0.12), texto: tema.vermelho },
   }[variante];
   const altura = ALTURA_BOTAO[tamanho];
-  const metricas = metricasPill(altura, ESPACO_VISUAL[tamanho]);
+  const metricas = metricasPill(altura, ESPACO_VISUAL[tamanho], espaco.medio);
 
   return (
     // Resposta ao toque pelo Toque: encolhe em 150 ms (opacidade com movimento reduzido).
@@ -131,6 +134,15 @@ export default function Botao(props: Props) {
           gap: soIcone ? 0 : espaco.rotulo,
         }}
       >
+        {icone && !soIcone ? (
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={{ marginLeft: metricas.deslocamentoIcone }}
+          >
+            {icone}
+          </View>
+        ) : null}
         {typeof children === "string" ? (
           <Texto
             style={{

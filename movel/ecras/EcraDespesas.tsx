@@ -449,10 +449,10 @@ export default function EcraDespesas({
         <Botao
           variante="secundario"
           tamanho="pequeno"
+          icone={<Upload size={icones.pequeno} color={tema.texto} />}
           accessibilityLabel={adaptarAoIdioma("Importar extrato")}
           aoTocar={() => irPara("importar")}
         >
-          <Upload size={icones.pequeno} color={tema.texto} />
           <Texto style={{ color: tema.texto, fontSize: letra.rotulo, fontWeight: peso.medio }}>
             Importar
           </Texto>

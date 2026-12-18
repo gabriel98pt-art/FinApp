@@ -227,4 +227,23 @@ describe("Botao", () => {
     expect(screen.getByTestId("b").props.accessibilityLabel).toBe("Salvar o arquivo Registo civil");
     useIdiomaStore.setState({ preferencia: "automatico" });
   });
+
+  it("com `icone` aplica deslocamento óptico negativo proporcional à altura do botão", async () => {
+    await render(
+      <>
+        <Botao variante="neutro" tamanho="pequeno" icone={<Text testID="ico-p">↑</Text>}>
+          Importar
+        </Botao>
+        <Botao variante="primario" tamanho="normal" icone={<Text testID="ico-n">↑</Text>}>
+          Confirmar
+        </Botao>
+      </>,
+    );
+    expect(screen.getByTestId("ico-p", { includeHiddenElements: true }).parent).toHaveStyle({
+      marginLeft: -4,
+    });
+    expect(screen.getByTestId("ico-n", { includeHiddenElements: true }).parent).toHaveStyle({
+      marginLeft: -6,
+    });
+  });
 });
