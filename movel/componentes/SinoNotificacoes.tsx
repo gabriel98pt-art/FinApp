@@ -11,12 +11,14 @@ import {
   Bell,
   BellOff,
   CalendarClock,
+  Check,
   CreditCard,
   Layers,
   Pencil,
   PiggyBank,
   Repeat,
   Trash2,
+  X,
 } from "lucide-react-native";
 import { useNotificacoes } from "@partilhado/hooks/useNotificacoes";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -40,16 +42,18 @@ import {
   confirmarDoSino,
   descartarDoSino,
 } from "../registo/acoesAgendadas";
+import { adaptarAoIdioma } from "../idioma/idioma";
 import { alvo, espaco, letra, raio, useTema, peso, icones, altura } from "../tema";
 import { FioDeLinha } from "../ecras/inicio/SecaoInicio";
-import { estiloVidro, numeros } from "./base";
+import { numeros } from "./base";
 import Botao from "./Botao";
-import EcraSobreposto from "./EcraSobreposto";
 import EstadoVazio from "./EstadoVazio";
 import { haFolhaAberta } from "./folhasAbertas";
 import MenuAcoesItem from "./MenuAcoesItem";
+import PainelFlutuante from "./PainelFlutuante";
 import TituloGrupo from "./TituloGrupo";
 import Toque from "./Toque";
+import { vibrarSucesso } from "./vibrar";
 
 /** Para onde cada tipo leva (nomes de rotas de `app/(conta)/(abas)/` e a aba) e o ícone na lista.
  *  Serve também as linhas de A pagar este mês do Início. */
@@ -136,9 +140,13 @@ export default function SinoNotificacoes({
     return usePedidoLembretesStore.subscribe(atender);
   }, [rota, aberta]);
   const hoje = hojeIso();
+  const atrasos = useMemo(
+    () => notificacoes.filter((nt) => nt.tipo !== "orcamento"),
+    [notificacoes],
+  );
   const paraConfirmar = useMemo(() => agendadasParaConfirmar(agendadas, hoje), [agendadas, hoje]);
   const futuras = useMemo(() => agendadasFuturas(agendadas, hoje), [agendadas, hoje]);
-  const n = notificacoes.length + paraConfirmar.length;
+  const n = atrasos.length + paraConfirmar.length;
   const comGrupos = paraConfirmar.length > 0 || futuras.length > 0;
 
   /** Corre `acao` com o agendado marcado como ocupado até ela acabar. */
@@ -172,11 +180,16 @@ export default function SinoNotificacoes({
 
   const linhasDeLembretes = (
     <View
-      style={[estiloVidro(tema), { paddingHorizontal: espaco.margem, marginBottom: espaco.medio }]}
+      style={{
+        backgroundColor: tema.superficie2,
+        borderRadius: raio.pequeno,
+        paddingHorizontal: espaco.margem,
+        marginBottom: espaco.medio,
+      }}
     >
-      {notificacoes.map((nt, i) => {
+      {atrasos.map((nt, i) => {
         const { Icone } = POR_TIPO[nt.tipo];
-        const valor = `${nt.tipo === "orcamento" ? "+" : ""}${formatMoney(nt.valor, moeda)}`;
+        const valor = formatMoney(nt.valor, moeda);
         return (
           <Fragment key={nt.id}>
             {i > 0 && <FioDeLinha />}
@@ -202,11 +215,11 @@ export default function SinoNotificacoes({
               <View style={{ flex: 1, gap: espaco.fino }}>
                 <Text
                   numberOfLines={1}
-                  style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.forte }}
+                  style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio }}
                 >
                   {nt.titulo}
                 </Text>
-                <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
+                <Text style={{ color: tema.vermelho, fontSize: letra.rotulo }}>
                   {detalheDaNotificacao(nt)}
                 </Text>
               </View>
@@ -274,13 +287,12 @@ export default function SinoNotificacoes({
         </View>
       </Toque>
 
-      <EcraSobreposto
+      <PainelFlutuante
         tituloFixo
         aberta={aberta}
         aoFechar={() => setAberta(false)}
         titulo="Lembretes"
-        // Uma lista longa não cabe numa folha que só ajusta a altura (essa não rola).
-        tamanho={n + futuras.length > 5 || paraConfirmar.length > 0 ? "grande" : "conteudo"}
+        tamanho={n + futuras.length > 4 ? "grande" : "conteudo"}
         aoFicarFechada={() => {
           const seguir = pendente.current;
           pendente.current = null;
@@ -291,7 +303,7 @@ export default function SinoNotificacoes({
           <EstadoVazio
             Icone={BellOff}
             mensagem="Tudo em dia"
-            sub="Parcelas, fixas e faturas vencidas, e categorias que estouraram o orçamento, aparecem aqui."
+            sub="Agendamentos por confirmar e contas em atraso aparecem aqui."
           />
         ) : (
           <View style={{ gap: espaco.medio }}>
@@ -299,93 +311,121 @@ export default function SinoNotificacoes({
               <>
                 <TituloGrupo titulo="Para confirmar" />
                 <View
-                  style={[
-                    estiloVidro(tema),
-                    { paddingHorizontal: espaco.margem, marginBottom: espaco.medio },
-                  ]}
+                  style={{
+                    backgroundColor: tema.superficie2,
+                    borderRadius: raio.pequeno,
+                    paddingHorizontal: espaco.margem,
+                    marginBottom: espaco.medio,
+                  }}
                 >
-                  {paraConfirmar.map((a, i) => (
-                    <Fragment key={a.id}>
-                      {i > 0 && <FioDeLinha />}
-                      <View style={{ gap: espaco.medio, paddingVertical: espaco.medio }}>
+                  {paraConfirmar.map((a, i) => {
+                    const atrasada = a.data < hoje;
+                    return (
+                      <Fragment key={a.id}>
+                        {i > 0 && <FioDeLinha />}
                         <View
-                          accessible
-                          accessibilityLabel={`${a.descricao}, ${detalheDaAgendada(a, hoje)}, ${valorDe(a)}`}
                           style={{
-                            minHeight: altura.linhaLista,
                             flexDirection: "row",
                             alignItems: "center",
-                            gap: espaco.bloco,
+                            gap: espaco.medio,
+                            paddingVertical: espaco.pequeno,
                           }}
                         >
-                          <QuadradoIcone fundo={tema.superficie2}>
-                            <CalendarClock size={icones.pequeno} color={tema.destaqueTexto} />
-                          </QuadradoIcone>
-                          <View style={{ flex: 1, gap: espaco.fino }}>
-                            <Text
-                              numberOfLines={1}
-                              style={{
-                                color: tema.texto,
-                                fontSize: letra.titulo,
-                                fontWeight: peso.forte,
-                              }}
-                            >
-                              {a.descricao}
-                            </Text>
-                            <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
-                              {detalheDaAgendada(a, hoje)}
-                            </Text>
-                          </View>
-                          <Text
+                          <Toque
+                            resposta="fundo"
+                            accessibilityRole="button"
+                            accessibilityLabel={`${a.descricao}, ${detalheDaAgendada(a, hoje)}, ${valorDe(a)}`}
+                            accessibilityHint={adaptarAoIdioma("Abre para editar e confirmar")}
+                            disabled={ocupada !== null}
+                            onPress={() => abrirEditor(a, "confirmar")}
                             style={{
-                              color: tema.texto,
-                              fontSize: letra.titulo,
-                              fontWeight: peso.medio,
-                              ...numeros,
+                              flex: 1,
+                              minHeight: altura.linhaLista,
+                              flexDirection: "row",
+                              alignItems: "center",
+                              gap: espaco.bloco,
                             }}
                           >
-                            {valorDe(a)}
-                          </Text>
+                            <QuadradoIcone fundo={atrasada ? tema.suaveVermelho : tema.superficie}>
+                              <CalendarClock
+                                size={icones.pequeno}
+                                color={atrasada ? tema.vermelho : tema.destaqueTexto}
+                              />
+                            </QuadradoIcone>
+                            <View style={{ flex: 1, gap: espaco.fino }}>
+                              <Text
+                                numberOfLines={1}
+                                style={{
+                                  color: tema.texto,
+                                  fontSize: letra.titulo,
+                                  fontWeight: peso.medio,
+                                }}
+                              >
+                                {a.descricao}
+                              </Text>
+                              <Text numberOfLines={1} style={{ fontSize: letra.rotulo }}>
+                                <Text style={{ color: atrasada ? tema.vermelho : tema.textoSuave }}>
+                                  {detalheDaAgendada(a, hoje)}
+                                </Text>
+                                <Text style={{ color: tema.textoSuave }}>{" · "}</Text>
+                                <Text
+                                  style={{
+                                    color: a.tipo === "receita" ? tema.verde : tema.texto,
+                                    fontWeight: peso.medio,
+                                    ...numeros,
+                                  }}
+                                >
+                                  {valorDe(a)}
+                                </Text>
+                              </Text>
+                            </View>
+                          </Toque>
+
+                          <View
+                            style={{
+                              flexDirection: "row",
+                              alignItems: "center",
+                              gap: espaco.medio,
+                            }}
+                          >
+                            <Botao
+                              soIcone
+                              tamanho="pequeno"
+                              variante="secundario"
+                              accessibilityLabel="Confirmar"
+                              desativado={ocupada !== null}
+                              carregando={ocupada === a.id}
+                              style={{ backgroundColor: tema.suaveVerde }}
+                              aoTocar={() => {
+                                vibrarSucesso();
+                                void confirmar(a);
+                              }}
+                            >
+                              <Check size={icones.pequeno} color={tema.verde} />
+                            </Botao>
+                            <Botao
+                              soIcone
+                              tamanho="pequeno"
+                              variante="neutro"
+                              accessibilityLabel="Não aconteceu"
+                              desativado={ocupada !== null}
+                              style={{ backgroundColor: tema.superficie }}
+                              aoTocar={() => void comOcupada(a, () => descartarDoSino(a))}
+                            >
+                              <X size={icones.pequeno} color={tema.textoSuave} />
+                            </Botao>
+                          </View>
                         </View>
-                        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: espaco.medio }}>
-                          {/* Um só primário na folha: nos seguintes passa a secundário. */}
-                          <Botao
-                            tamanho="pequeno"
-                            variante={i === 0 ? "primario" : "secundario"}
-                            desativado={ocupada !== null}
-                            carregando={ocupada === a.id}
-                            aoTocar={() => void confirmar(a)}
-                          >
-                            Confirmar
-                          </Botao>
-                          <Botao
-                            tamanho="pequeno"
-                            variante="neutro"
-                            desativado={ocupada !== null}
-                            aoTocar={() => abrirEditor(a, "confirmar")}
-                          >
-                            Editar e confirmar
-                          </Botao>
-                          <Botao
-                            tamanho="pequeno"
-                            variante="neutro"
-                            desativado={ocupada !== null}
-                            aoTocar={() => void comOcupada(a, () => descartarDoSino(a))}
-                          >
-                            Não aconteceu
-                          </Botao>
-                        </View>
-                      </View>
-                    </Fragment>
-                  ))}
+                      </Fragment>
+                    );
+                  })}
                 </View>
               </>
             )}
 
-            {notificacoes.length > 0 && (
+            {atrasos.length > 0 && (
               <>
-                {comGrupos && <TituloGrupo titulo="Lembretes" />}
-                {/* Uma lista só num cartão de vidro, linhas separadas por fio (como A pagar este mês). */}
+                {comGrupos && <TituloGrupo titulo="Em atraso" />}
                 {linhasDeLembretes}
               </>
             )}
@@ -394,10 +434,12 @@ export default function SinoNotificacoes({
               <>
                 <TituloGrupo titulo="Agendadas" />
                 <View
-                  style={[
-                    estiloVidro(tema),
-                    { paddingHorizontal: espaco.margem, marginBottom: espaco.medio },
-                  ]}
+                  style={{
+                    backgroundColor: tema.superficie2,
+                    borderRadius: raio.pequeno,
+                    paddingHorizontal: espaco.margem,
+                    marginBottom: espaco.medio,
+                  }}
                 >
                   {futuras.map((a, i) => (
                     <Fragment key={a.id}>
@@ -421,7 +463,7 @@ export default function SinoNotificacoes({
                           paddingVertical: espaco.medio,
                         }}
                       >
-                        <QuadradoIcone fundo={tema.superficie2}>
+                        <QuadradoIcone fundo={tema.superficie}>
                           <CalendarClock size={icones.pequeno} color={tema.destaqueTexto} />
                         </QuadradoIcone>
                         <View style={{ flex: 1, gap: espaco.fino }}>
@@ -430,7 +472,7 @@ export default function SinoNotificacoes({
                             style={{
                               color: tema.texto,
                               fontSize: letra.titulo,
-                              fontWeight: peso.forte,
+                              fontWeight: peso.medio,
                             }}
                           >
                             {a.descricao}
@@ -457,7 +499,7 @@ export default function SinoNotificacoes({
             )}
           </View>
         )}
-      </EcraSobreposto>
+      </PainelFlutuante>
 
       {/* O menu das agendadas futuras só existe quando há futuras. */}
       {futuras.length > 0 && (

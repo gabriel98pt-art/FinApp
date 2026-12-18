@@ -148,4 +148,28 @@ describe("SinoNotificacoes", () => {
       height: 44,
     });
   });
+
+  it("não repete alertas de orçamento (já mostrados nos anéis do Início)", async () => {
+    dados([]);
+    useCfgStore.setState({
+      cfg: { ...cfgExemplo, ...CONFIG_PADRAO, ...cfgExemplo, orcamentos: { Casa: 1000 } },
+      carregado: true,
+    });
+    useDespesasStore.setState({
+      itens: [
+        {
+          id: "d1",
+          descricao: "Super",
+          valor: 2500,
+          data: "2026-07-10",
+          categoria: "Casa",
+          contaCartao: "Conta",
+        },
+      ],
+      ...vazio,
+    });
+    await render(<SinoNotificacoes irPara={jest.fn()} />);
+    await fireEvent.press(screen.getByLabelText("Lembretes, nada pendente"));
+    expect(screen.getByText("Tudo em dia")).toBeTruthy();
+  });
 });

@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 18/12/2026 (Fase 1 — Control Fin 2.0: Sino limpo em cartão flutuante)
+
+- Convertido o painel do Sino (`SinoNotificacoes`) de ecrã cheio para cartão flutuante (`PainelFlutuante`), alinhado com o padrão de toda a app.
+- Removidos os avisos de orçamento do Sino (já visíveis nos anéis do Início), deixando apenas o que exige decisão ou pagamento: **Para confirmar**, **Em atraso** e **Agendadas**.
+- Enxugados os itens de **Para confirmar** para 1 linha limpa com toque no item para editar antes de confirmar e dois botões redondos compactos à direita (`✓` para confirmar com retorno tátil e `×` para descartar).
+
 ## 18/12/2026 (Polimento visual dos painéis de Cartões: menos ruído e repetição)
 
 - Eliminada a repetição do mês atual (antes aparecia 4 vezes no detalhe do cartão), simplificando os rótulos de `Despesas`, `Receitas` e `Próxima fatura`.

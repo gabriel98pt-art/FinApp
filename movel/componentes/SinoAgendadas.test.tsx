@@ -167,7 +167,7 @@ describe("o sino com lançamentos agendados", () => {
     await fireEvent.press(screen.getByLabelText("Lembretes, 3 pendência(s)"));
     expect(screen.getAllByRole("header").map((h) => h.props.children)).toEqual([
       "Para confirmar",
-      "Lembretes",
+      "Em atraso",
       "Agendadas",
     ]);
     // A mais antiga primeiro; o detalhe diz «há N dias» ou «hoje».
@@ -183,7 +183,7 @@ describe("o sino com lançamentos agendados", () => {
     expect(screen.getByLabelText("Salário, hoje, +€ 850,00")).toBeTruthy();
   });
 
-  it("os botões: Confirmar (primário), Editar e confirmar e Não aconteceu", async () => {
+  it("os botões em 1 linha: Confirmar (✓), tocar na linha para editar e Não aconteceu (×)", async () => {
     const hoje = ag("a", "2026-07-15");
     dados([], [hoje]);
     await render(<SinoNotificacoes irPara={jest.fn()} />);
@@ -195,14 +195,14 @@ describe("o sino com lançamentos agendados", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Não aconteceu" }));
     expect(descartarDoSino).toHaveBeenCalledWith(hoje);
 
-    await fireEvent.press(screen.getByRole("button", { name: "Editar e confirmar" }));
-    // A folha do registo só abre depois de a do sino sair.
+    await fireEvent.press(screen.getByLabelText("Item a, hoje, € 850,00"));
+    // A folha do registo só abre depois de o painel do sino sair.
     expect(abrirAgendada).not.toHaveBeenCalled();
     await act(async () => fechadas.Lembretes?.());
     expect(abrirAgendada).toHaveBeenCalledWith(hoje, "confirmar");
   });
 
-  it("só o primeiro Confirmar é primário (um só primário na folha)", async () => {
+  it("cada item em Para confirmar mostra o respetivo botão compacto de Confirmar", async () => {
     dados([], [ag("a", "2026-07-14"), ag("b", "2026-07-15")]);
     await render(<SinoNotificacoes irPara={jest.fn()} />);
     await fireEvent.press(screen.getByLabelText("Lembretes, 2 pendência(s)"));
