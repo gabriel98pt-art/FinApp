@@ -155,7 +155,7 @@ async function menuDaFixa(nome: string, acao: "Editar" | "Apagar") {
 
 /** Toca na pílula do local e escolhe uma ação do menu. */
 async function menuDoLocal(nome: string, acao: "Renomear" | "Apagar") {
-  await fireEvent.press(screen.getByRole("tab", { name: "Abastecimentos" }));
+  await fireEvent.press(screen.getByRole("tab", { name: "Carregamentos" }));
   await fireEvent.press(screen.getByRole("button", { name: `Ações de ${nome}` }));
   await fireEvent.press(folha(nome).getByRole("button", { name: acao }));
 }
@@ -171,7 +171,7 @@ async function fazer(c: CasoFixasLocais) {
   }
   if (op.tipo === "apagarLocal") return menuDoLocal(op.nome, "Apagar");
   if (op.tipo === "criarLocal") {
-    await fireEvent.press(screen.getByRole("tab", { name: "Abastecimentos" }));
+    await fireEvent.press(screen.getByRole("tab", { name: "Carregamentos" }));
     await fireEvent.changeText(screen.getByLabelText("Nome do local de abastecimento"), op.nome);
     return fireEvent.press(screen.getByRole("button", { name: "Registar" }));
   }

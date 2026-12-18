@@ -1,7 +1,7 @@
-// Extrato unificado (Control Fin 2.0): Tudo | Despesas | Receitas | Fixas, com pesquisa em tempo
-// real e atalho direto para Importar extrato. Tocar numa linha abre o painel único correspondente
-// (PainelEditarDespesa / PainelEditarReceita / FolhaFixaGeral). Mantém o nome de ficheiro
-// `EcraDespesas` e aceita `abaInicial="correntes"` por compatibilidade com chamadas legadas.
+// Extrato unificado (Control Fin 2.0): Tudo | Despesas | Receitas | Fixas, com pesquisa em botão
+// compacto (lupa), transações do veículo incluídas nos movimentos e atalho para Importar extrato.
+// Tocar numa linha abre o painel único correspondente (PainelEditarDespesa / PainelEditarReceita /
+// FolhaFixaGeral / Veículo). Aceita `abaInicial="correntes"` por compatibilidade legada.
 import { useMemo, useState } from "react";
 import { TextInput, View } from "react-native";
 import {
@@ -29,10 +29,17 @@ import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import { fixaAtivaNoMes, fixaEfetivamentePaga } from "@partilhado/utils/cartoes-e-parcelas/fatura";
 import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
 import { formatMoney, semQuebra } from "@partilhado/utils/dinheiro/money";
-import { hojeIso, mesAtual, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
+import {
+  despesasNosTotais,
+  hojeIso,
+  mesAtual,
+  mesDe,
+  rotuloMes,
+} from "@partilhado/utils/lancamentos/calculos";
 import { kpisDeDespesas, kpisDeReceitas } from "@partilhado/utils/lancamentos/kpisDeLista";
 import { compararPorOrdem, ordemPorData, type Ordem } from "@partilhado/utils/lancamentos/ordem";
 import { liquidoDaDespesa } from "@partilhado/utils/lancamentos/reembolsos";
+import { cargasProprias } from "@partilhado/utils/tvde-e-veiculo/cargasProprias";
 import AvisoDados from "../componentes/AvisoDados";
 import Botao from "../componentes/Botao";
 import { estiloVidro, numeros } from "../componentes/base";
@@ -107,6 +114,7 @@ export default function EcraDespesas({
   }
   const [ordem, setOrdem] = useState<Ordem>("recentes");
   const [busca, setBusca] = useState("");
+  const [buscaAberta, setBuscaAberta] = useState(false);
 
   const k = useMemo(
     () =>
@@ -139,10 +147,42 @@ export default function EcraDespesas({
   };
   const fixaAberta = folhaFixaId ? despesasFixas.find((f) => f.id === folhaFixaId) : undefined;
 
+  const itensVeiculoLista: ItemLista[] = useMemo(() => {
+    const rotuloCarga = cfg.tipoVeiculo === "eletrico" ? "Carregamento" : "Abastecimento";
+    const cargas = cargasProprias(veiculo.cargas)
+      .filter((c) => mesDe(c.data) === mes)
+      .map((c) => ({
+        id: `vc:${c.id}`,
+        descricao: c.local || rotuloCarga,
+        valor: c.custo,
+        data: c.data,
+        etiqueta: [rotuloCarga, c.kwh ? `${c.kwh} kWh` : c.litros ? `${c.litros} L` : null]
+          .filter(Boolean)
+          .join(" · "),
+        categoria: "Veículo",
+        tom: "vermelho" as const,
+        foraDoTotal: true,
+      }));
+    const despesasV = despesasNosTotais(veiculo.despesas)
+      .filter((d) => mesDe(d.data) === mes)
+      .map((d) => ({
+        id: `vd:${d.id}`,
+        descricao: d.descricao || d.categoria || "Veículo",
+        valor: d.valor,
+        data: d.data,
+        etiqueta: d.nota ? `${d.categoria} · ${d.nota}` : d.categoria,
+        categoria: "Veículo",
+        tom: "vermelho" as const,
+        foraDoTotal: true,
+      }));
+    return [...cargas, ...despesasV];
+  }, [cfg.tipoVeiculo, veiculo.cargas, veiculo.despesas, mes]);
+
   const itensDespesasLista: ItemLista[] = useMemo(
     () =>
       [
         ...linhasDeParcelas,
+        ...itensVeiculoLista,
         ...k.doPeriodo.map((d) => {
           const liq = liquidoDaDespesa(d, itens);
           return {
@@ -159,7 +199,7 @@ export default function EcraDespesas({
           };
         }),
       ].sort(compararPorOrdem(ordem)),
-    [linhasDeParcelas, k.doPeriodo, k.contamNosTotais, itens, moeda, ordem],
+    [linhasDeParcelas, itensVeiculoLista, k.doPeriodo, k.contamNosTotais, itens, moeda, ordem],
   );
 
   const itensReceitasLista: ItemLista[] = useMemo(
@@ -215,6 +255,11 @@ export default function EcraDespesas({
         ? "amarelo"
         : "neutro";
 
+  const fixasPagas = fixasVisiveis.filter((f) => fixaEfetivamentePaga(f, mes, mesReal, hoje));
+  const totalFixasMes = fixasVisiveis.reduce((s, f) => s + f.valor, 0);
+  const totalFixasPagas = fixasPagas.reduce((s, f) => s + f.valor, 0);
+  const totalFixasAPagar = Math.max(0, totalFixasMes - totalFixasPagas);
+
   const fluxoMes = kRec.totalMes - k.totalKpi;
   const kpisAtivos =
     aba === "receitas"
@@ -222,6 +267,7 @@ export default function EcraDespesas({
           {
             rotulo: "Total do mês",
             valor: formatMoney(kRec.totalMes, moeda),
+            sub: `${kRec.doPeriodo.length} ${kRec.doPeriodo.length === 1 ? "receita" : "receitas"} no mês`,
             tom: "verde" as const,
           },
           {
@@ -255,33 +301,55 @@ export default function EcraDespesas({
             },
             kpiContraMesAnterior({ ...k, totalMes: k.totalDoMes, moeda, subir: "mau" }),
           ]
-        : [
-            {
-              rotulo: "Total do mês",
-              valor: formatMoney(k.totalKpi, moeda),
-              // O cartão soma quatro coisas (correntes, fixas, parcelas e veículo) e o rodapé da
-              // lista só as correntes: o sub diz o que entra.
-              sub: "Inclui fixas, parcelas e veículo",
-              tom: "vermelho" as const,
-            },
-            {
-              rotulo: "Maior categoria",
-              valor: k.maiorCategoria ? formatMoney(k.maiorCategoria.valor, moeda) : "Nenhuma",
-              sub: k.maiorCategoria
-                ? `${k.maiorCategoria.categoria}${
-                    k.tetoMaiorCategoria === "estourou"
-                      ? " · estourou o teto"
-                      : k.tetoMaiorCategoria === "perto"
-                        ? " · perto do teto"
-                        : ""
-                  }`
-                : undefined,
-              tom: tomMaior as "vermelho" | "amarelo" | "neutro",
-            },
-            // Aqui subir é mau: o verde e o vermelho são o contrário do cartão de Receitas.
-            kpiContraMesAnterior({ ...k, totalMes: k.totalDoMes, moeda, subir: "mau" }),
-            kpiMedia(k.media, moeda),
-          ];
+        : aba === "fixas"
+          ? [
+              {
+                rotulo: "Fixas do mês",
+                valor: formatMoney(totalFixasMes, moeda),
+                sub:
+                  fixasVisiveis.length === 0
+                    ? "Nenhuma fixa ativa neste mês"
+                    : `${fixasPagas.length} de ${fixasVisiveis.length} pagas`,
+                tom: "neutro" as const,
+              },
+              {
+                rotulo: "Pagas",
+                valor: formatMoney(totalFixasPagas, moeda),
+                tom: "verde" as const,
+              },
+              {
+                rotulo: "A pagar",
+                valor: formatMoney(totalFixasAPagar, moeda),
+                tom: totalFixasAPagar > 0 ? ("amarelo" as const) : ("neutro" as const),
+              },
+            ]
+          : [
+              {
+                rotulo: "Total do mês",
+                valor: formatMoney(k.totalKpi, moeda),
+                // O cartão soma quatro coisas (correntes, fixas, parcelas e veículo) e o rodapé da
+                // lista só as correntes: o sub diz o que entra.
+                sub: "Inclui fixas, parcelas e veículo",
+                tom: "vermelho" as const,
+              },
+              {
+                rotulo: "Maior categoria",
+                valor: k.maiorCategoria ? formatMoney(k.maiorCategoria.valor, moeda) : "Nenhuma",
+                sub: k.maiorCategoria
+                  ? `${k.maiorCategoria.categoria}${
+                      k.tetoMaiorCategoria === "estourou"
+                        ? " · estourou o teto"
+                        : k.tetoMaiorCategoria === "perto"
+                          ? " · perto do teto"
+                          : ""
+                    }`
+                  : undefined,
+                tom: tomMaior as "vermelho" | "amarelo" | "neutro",
+              },
+              // Aqui subir é mau: o verde e o vermelho são o contrário do cartão de Receitas.
+              kpiContraMesAnterior({ ...k, totalMes: k.totalDoMes, moeda, subir: "mau" }),
+              kpiMedia(k.media, moeda),
+            ];
 
   const carregandoKpis =
     aba === "receitas"
@@ -290,16 +358,107 @@ export default function EcraDespesas({
         ? !carregadoDespesas || !carregadoReceitas
         : !carregadoDespesas;
 
-  const paginaKpis = aba === "receitas" ? "receitas" : aba === "tudo" ? undefined : "despesas";
+  const paginaKpis = aba === "receitas" ? "receitas" : aba === "despesas" ? "despesas" : undefined;
+
+  const abrirVeiculoOuDespesa = (id: string) => {
+    if (id.startsWith("vc:")) {
+      irPara("veiculo", { aba: "cargas", pedido: String(Date.now()) });
+      return;
+    }
+    if (id.startsWith("vd:")) {
+      irPara("veiculo", { aba: "despesas", pedido: String(Date.now()) });
+      return;
+    }
+    editarLancamento("despesa", id);
+  };
 
   const editarDoTudo = (id: string) => {
-    if (id.startsWith("r:")) editarLancamento("receita", id.slice(2));
-    else if (id.startsWith("d:")) editarLancamento("despesa", id.slice(2));
+    if (id.startsWith("r:")) {
+      editarLancamento("receita", id.slice(2));
+      return;
+    }
+    if (id.startsWith("d:")) {
+      abrirVeiculoOuDespesa(id.slice(2));
+    }
   };
   const excluirDoTudo = (id: string) => {
     if (id.startsWith("r:")) void excluirLancamento("receita", id.slice(2));
-    else if (id.startsWith("d:")) void excluirLancamento("despesa", id.slice(2));
+    else if (id.startsWith("d:")) {
+      const real = id.slice(2);
+      if (!real.startsWith("vc:") && !real.startsWith("vd:"))
+        void excluirLancamento("despesa", real);
+    }
   };
+
+  const cabecalhoLista =
+    buscaAberta || busca !== "" ? (
+      <View
+        style={[
+          estiloVidro(tema),
+          {
+            flexDirection: "row",
+            alignItems: "center",
+            gap: espaco.medio,
+            paddingHorizontal: espaco.bloco,
+            minHeight: alvo,
+          },
+        ]}
+      >
+        <Search size={icones.pequeno} color={tema.textoSuave} />
+        <TextInput
+          autoFocus
+          accessibilityLabel={adaptarAoIdioma("Procurar movimento")}
+          placeholder={adaptarAoIdioma("Procurar por descrição ou categoria")}
+          placeholderTextColor={tema.textoSuave}
+          value={busca}
+          onChangeText={setBusca}
+          returnKeyType="search"
+          style={{
+            flex: 1,
+            color: tema.texto,
+            fontFamily: fonte.regular,
+            fontSize: letra.corpo,
+            paddingVertical: espaco.pequeno,
+          }}
+        />
+        <Botao
+          variante="fantasma"
+          tamanho="pequeno"
+          soIcone
+          accessibilityLabel={adaptarAoIdioma("Fechar pesquisa")}
+          aoTocar={() => {
+            setBusca("");
+            setBuscaAberta(false);
+          }}
+        >
+          <X size={icones.pequeno} color={tema.textoSuave} />
+        </Botao>
+      </View>
+    ) : (
+      <CabecalhoSecao titulo="Movimentos">
+        <Botao
+          variante="neutro"
+          tamanho="pequeno"
+          soIcone
+          accessibilityLabel={adaptarAoIdioma("Procurar movimento")}
+          aoTocar={() => setBuscaAberta(true)}
+        >
+          <Search size={icones.pequeno} color={tema.texto} />
+        </Botao>
+        <Botao
+          variante="secundario"
+          tamanho="pequeno"
+          accessibilityLabel={adaptarAoIdioma("Importar extrato")}
+          aoTocar={() => irPara("importar")}
+        >
+          <Upload size={icones.pequeno} color={tema.texto} />
+          <Texto style={{ color: tema.texto, fontSize: letra.rotulo, fontWeight: peso.medio }}>
+            Importar
+          </Texto>
+        </Botao>
+        <SeletorOrdem valor={ordem} aoMudar={setOrdem} />
+      </CabecalhoSecao>
+    );
 
   return (
     <Pagina titulo="Extrato" style={{ paddingBottom: recuo }}>
@@ -307,70 +466,9 @@ export default function EcraDespesas({
 
       <Segmentado rotulo="Extrato" opcoes={ABAS} valor={aba} aoMudar={setAba} />
 
-      {aba !== "fixas" && (
-        <View
-          style={[
-            estiloVidro(tema),
-            {
-              flexDirection: "row",
-              alignItems: "center",
-              gap: espaco.medio,
-              paddingHorizontal: espaco.bloco,
-              minHeight: alvo,
-            },
-          ]}
-        >
-          <Search size={icones.pequeno} color={tema.textoSuave} />
-          <TextInput
-            accessibilityLabel={adaptarAoIdioma("Procurar movimento")}
-            placeholder={adaptarAoIdioma("Procurar por descrição ou categoria")}
-            placeholderTextColor={tema.textoSuave}
-            value={busca}
-            onChangeText={setBusca}
-            returnKeyType="search"
-            style={{
-              flex: 1,
-              color: tema.texto,
-              fontFamily: fonte.regular,
-              fontSize: letra.corpo,
-              paddingVertical: espaco.pequeno,
-            }}
-          />
-          {busca !== "" && (
-            <Toque
-              resposta="encolher"
-              accessibilityRole="button"
-              accessibilityLabel={adaptarAoIdioma("Limpar pesquisa")}
-              onPress={() => setBusca("")}
-              style={{
-                minWidth: alvo,
-                minHeight: alvo,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <X size={icones.pequeno} color={tema.textoSuave} />
-            </Toque>
-          )}
-        </View>
-      )}
-
       {aba === "tudo" && (
         <View style={{ gap: espaco.medio }}>
-          <CabecalhoSecao titulo="Movimentos">
-            <Botao
-              variante="secundario"
-              tamanho="pequeno"
-              accessibilityLabel={adaptarAoIdioma("Importar extrato")}
-              aoTocar={() => irPara("importar")}
-            >
-              <Upload size={icones.pequeno} color={tema.texto} />
-              <Texto style={{ color: tema.texto, fontSize: letra.rotulo, fontWeight: peso.medio }}>
-                Importar
-              </Texto>
-            </Botao>
-            <SeletorOrdem valor={ordem} aoMudar={setOrdem} />
-          </CabecalhoSecao>
+          {cabecalhoLista}
           <ListaLancamentos
             key={`tudo-${mes}-${ordem}`}
             agruparPorDia={ordemPorData(ordem)}
@@ -394,26 +492,16 @@ export default function EcraDespesas({
 
       {aba === "despesas" && (
         <View style={{ gap: espaco.medio }}>
-          <CabecalhoSecao titulo="Movimentos">
-            <Botao
-              variante="secundario"
-              tamanho="pequeno"
-              accessibilityLabel={adaptarAoIdioma("Importar extrato")}
-              aoTocar={() => irPara("importar")}
-            >
-              <Upload size={icones.pequeno} color={tema.texto} />
-              <Texto style={{ color: tema.texto, fontSize: letra.rotulo, fontWeight: peso.medio }}>
-                Importar
-              </Texto>
-            </Botao>
-            <SeletorOrdem valor={ordem} aoMudar={setOrdem} />
-          </CabecalhoSecao>
+          {cabecalhoLista}
           <ListaLancamentos
             key={`despesas-${mes}-${ordem}`}
             agruparPorDia={ordemPorData(ordem)}
             edicaoDireta
-            aoEditar={(id) => editarLancamento("despesa", id)}
-            aoExcluir={(id) => void excluirLancamento("despesa", id)}
+            aoEditar={abrirVeiculoOuDespesa}
+            aoExcluir={(id) => {
+              if (!id.startsWith("vc:") && !id.startsWith("vd:"))
+                void excluirLancamento("despesa", id);
+            }}
             itens={despesasFiltradas}
             carregado={carregadoDespesas}
             erro={erroDespesas}
@@ -434,20 +522,7 @@ export default function EcraDespesas({
 
       {aba === "receitas" && (
         <View style={{ gap: espaco.medio }}>
-          <CabecalhoSecao titulo="Movimentos">
-            <Botao
-              variante="secundario"
-              tamanho="pequeno"
-              accessibilityLabel={adaptarAoIdioma("Importar extrato")}
-              aoTocar={() => irPara("importar")}
-            >
-              <Upload size={icones.pequeno} color={tema.texto} />
-              <Texto style={{ color: tema.texto, fontSize: letra.rotulo, fontWeight: peso.medio }}>
-                Importar
-              </Texto>
-            </Botao>
-            <SeletorOrdem valor={ordem} aoMudar={setOrdem} />
-          </CabecalhoSecao>
+          {cabecalhoLista}
           <ListaLancamentos
             key={`receitas-${mes}-${ordem}`}
             agruparPorDia={ordemPorData(ordem)}

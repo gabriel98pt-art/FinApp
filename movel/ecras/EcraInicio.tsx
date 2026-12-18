@@ -173,7 +173,7 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
           accessibilityRole="button"
           accessibilityLabel={
             cfg.modoDiscreto || gastoVeiculo <= 0
-              ? "Veículo, abastecimentos e manutenção"
+              ? `Veículo, ${cfg.tipoVeiculo === "eletrico" ? "carregamentos" : "abastecimentos"} e manutenção`
               : `Veículo, ${formatMoney(gastoVeiculo, cfg.currency)} no mês`
           }
           onPress={() => irPara("veiculo")}
@@ -209,7 +209,9 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
             >
               {!cfg.modoDiscreto && gastoVeiculo > 0
                 ? `${formatMoney(gastoVeiculo, cfg.currency)} neste mês`
-                : "Abastecimentos e manutenção"}
+                : cfg.tipoVeiculo === "eletrico"
+                  ? "Carregamentos e manutenção"
+                  : "Abastecimentos e manutenção"}
             </Texto>
           </View>
           <ChevronRight size={icones.pequeno} color={tema.textoSuave} />

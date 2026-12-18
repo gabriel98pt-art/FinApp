@@ -78,14 +78,19 @@ function carregar(
   useMesVisivelStore.setState({ mes: caso.mes });
 }
 
+const nomeAbaCargas = (tipo?: string) =>
+  (tipo ?? cfgVeiculo.tipoVeiculo) === "eletrico" ? "Carregamentos" : "Abastecimentos";
+
 /** Abre o ecrã como a pessoa: a aba. */
 async function desenhar(caso: CasoVeiculo, extra: Record<string, unknown> = {}) {
   carregar(caso, extra);
   await render(<EcraVeiculo />);
   // As linhas do quadro estão no verso do cartão (Ver detalhes).
   await fireEvent.press(screen.getByLabelText("Ver detalhes"));
-  if (caso.aba !== "resumo")
-    await fireEvent.press(screen.getByRole("tab", { name: ABAS[caso.aba] }));
+  if (caso.aba !== "resumo") {
+    const aba = caso.aba === "cargas" ? nomeAbaCargas(caso.cfg?.tipoVeiculo) : ABAS[caso.aba];
+    await fireEvent.press(screen.getByRole("tab", { name: aba }));
+  }
 }
 
 /** A fixa que paga sozinha (débito automático): o selo só se lê, não é botão. */
@@ -228,7 +233,7 @@ describe("EcraVeiculo: estrutura", () => {
     expect(screen.getByRole("header", { name: "Veículo" })).toBeTruthy();
     expect(screen.getAllByRole("tab").map((t) => t.props.accessibilityLabel)).toEqual([
       "Resumo",
-      "Abastecimentos",
+      nomeAbaCargas(julho.cfg?.tipoVeiculo),
       "Despesas",
       "Fixas",
       "Km",
@@ -241,7 +246,7 @@ describe("EcraVeiculo: estrutura", () => {
     const { rerender } = await render(<EcraVeiculo abaInicial="cargas" pedidoDeAba="1" />);
     expect(screen.getByRole("tab", { selected: true })).toHaveProp(
       "accessibilityLabel",
-      "Abastecimentos",
+      nomeAbaCargas(julho.cfg?.tipoVeiculo),
     );
     await fireEvent.press(screen.getByRole("tab", { name: "Km" }));
     // O mesmo pedido outra vez não mexe na escolha da pessoa.
@@ -257,7 +262,9 @@ describe("EcraVeiculo: estrutura", () => {
   it("só os «+» das quatro abas com registo, o selo das fixas e os locais mexem", async () => {
     const registar = {
       resumo: [],
-      cargas: ["Registar abastecimento"],
+      cargas: [
+        cfgVeiculo.tipoVeiculo === "eletrico" ? "Registar carregamento" : "Registar abastecimento",
+      ],
       despesas: ["Registar despesa"],
       fixas: ["Registar despesa fixa"],
       km: ["Registar quilometragem"],

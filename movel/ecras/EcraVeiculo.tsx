@@ -50,8 +50,6 @@ import SecaoKm from "./veiculo/SecaoKm";
 import SecaoResumo from "./veiculo/SecaoResumo";
 import { formatadoresDoVeiculo } from "./veiculo/formatadores";
 
-const OPCOES = ABAS_VEICULO.map(([valor, rotulo]) => ({ valor, rotulo }));
-
 export default function EcraVeiculo(props: {
   recuo?: number;
   /** A aba em que abrir («Ver em Veículo» do extrato: Abastecimentos ou Despesas). */
@@ -162,11 +160,16 @@ function ConteudoVeiculo({
   const novoRegisto = (tipo: "carga" | "despesaVeiculo") =>
     useUiStore.getState().abrirRegistro(tipo);
 
+  const opcoes = ABAS_VEICULO.map(([valor, rotulo]) => ({
+    valor,
+    rotulo: valor === "cargas" && cfg.tipoVeiculo === "eletrico" ? "Carregamentos" : rotulo,
+  }));
+
   return (
     <Pagina titulo="Veículo" style={{ paddingBottom: recuo }}>
       <Kpis pagina="veiculo" kpis={kpis} recolher />
-      {/* Cinco abas não cabem na largura com «Abastecimentos» inteiro: a fila rola, como na web. */}
-      <Segmentado rolavel rotulo="Veículo" opcoes={OPCOES} valor={aba} aoMudar={setAba} />
+      {/* Cinco abas não cabem na largura com «Abastecimentos»/«Carregamentos» inteiro: a fila rola. */}
+      <Segmentado rolavel rotulo="Veículo" opcoes={opcoes} valor={aba} aoMudar={setAba} />
       {/* As cinco abas vêm da mesma store: o aviso é um só, acima delas. */}
       {erro && <AvisoDados />}
       {aba === "resumo" && <SecaoResumo {...secao} />}

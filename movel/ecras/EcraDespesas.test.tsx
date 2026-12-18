@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
+import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasFixasStore, useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import { useParcelasStore } from "@partilhado/stores/parcelasStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
+import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import { irPara } from "../navegacao/irPara";
 import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
 import { carregarContaExemplo, fixarRelogio } from "./dadosDeTeste";
@@ -84,7 +86,7 @@ beforeEach(() => {
 });
 
 describe("EcraDespesas (Extrato)", () => {
-  it("abre em Tudo com o quadro de resumo do fluxo e os 4 segmentos", async () => {
+  it("abre em Tudo com o quadro de resumo do fluxo, os 4 segmentos e o botão lupa compacto", async () => {
     await render(<EcraDespesas />);
     expect(screen.getByRole("header", { name: "Extrato" })).toBeTruthy();
     expect(screen.getByRole("tab", { selected: true })).toHaveProp("accessibilityLabel", "Tudo");
@@ -92,7 +94,58 @@ describe("EcraDespesas (Extrato)", () => {
     expect(screen.getByLabelText("Despesas")).toBeTruthy();
     expect(screen.getByLabelText("Receitas")).toBeTruthy();
     expect(screen.getByLabelText("Fixas")).toBeTruthy();
-    expect(screen.getByLabelText("Procurar movimento")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Procurar movimento" })).toBeTruthy();
+    // A barra de pesquisa não ocupa uma linha inteira por omissão: só aparece ao tocar na lupa.
+    expect(screen.queryByPlaceholderText("Procurar por descrição ou categoria")).toBeNull();
+  });
+
+  it("todos os 4 separadores mostram legenda no card do topo com textos próprios", async () => {
+    await render(<EcraDespesas />);
+    expect(screen.getByText(/^\d+ movimentos?$/)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Despesas"));
+    expect(screen.getByText("Inclui fixas, parcelas e veículo")).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Receitas"));
+    expect(screen.getByText(/^\d+ receitas? no mês$/)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Fixas"));
+    expect(screen.getByText("Fixas do mês")).toBeTruthy();
+    expect(screen.getByText(/^\d+ de \d+ pagas$/)).toBeTruthy();
+    expect(screen.queryByText("Inclui fixas, parcelas e veículo")).toBeNull();
+  });
+
+  it("transações do veículo aparecem em Tudo e Despesas com «Carregamento» no elétrico e levam ao Veículo", async () => {
+    const atual = useCfgStore.getState().cfg;
+    useCfgStore.setState({ cfg: { ...atual, tipoVeiculo: "eletrico" } });
+    useVeiculoStore.setState({
+      dados: {
+        cargas: [
+          { id: "c1", data: "2026-07-12", kwh: 20, custo: 800, precoKwh: 40, local: "Ionity" },
+        ],
+        despesas: [
+          {
+            id: "dv1",
+            data: "2026-07-11",
+            descricao: "Lavagem carro",
+            categoria: "Manutenção",
+            valor: 1500,
+          },
+        ],
+        despesasFixas: [],
+        quilometragem: [],
+      },
+      carregado: true,
+      erro: false,
+    });
+    await render(<EcraDespesas />);
+    const linhaCarga = screen.getByLabelText(/^Ionity, .*Carregamento · 20 kWh/);
+    expect(linhaCarga).toBeTruthy();
+    expect(screen.getByLabelText(/^Lavagem carro, /)).toBeTruthy();
+    await fireEvent.press(linhaCarga);
+    expect(irPara).toHaveBeenCalledWith("veiculo", { aba: "cargas", pedido: expect.any(String) });
+
+    await fireEvent.press(screen.getByLabelText("Despesas"));
+    expect(screen.getByLabelText(/^Ionity, .*Carregamento · 20 kWh/)).toBeTruthy();
+    // O rodapé «Dia a dia» mantém só as despesas correntes (€ 575,00), sem duplicar o veículo.
+    expect(screen.getByText("€ 575,00")).toBeTruthy();
   });
 
   it("antes de os dados chegarem o quadro mostra formas e não um total a zero", async () => {
@@ -144,7 +197,7 @@ describe("EcraDespesas (Extrato)", () => {
     expect(screen.queryByText("Alimentação · estourou o teto")).toBeNull();
   });
 
-  it("na aba Tudo, tocar numa despesa ou receita abre o cartão único certo e a busca filtra", async () => {
+  it("na aba Tudo, tocar numa despesa ou receita abre o cartão único certo e a lupa abre a busca", async () => {
     await render(<EcraDespesas />);
     expect(screen.queryByLabelText("Registar")).toBeNull();
     expect(editarLancamento).not.toHaveBeenCalled();
@@ -154,11 +207,16 @@ describe("EcraDespesas (Extrato)", () => {
     expect(editarLancamento).toHaveBeenCalledWith("receita", expect.any(String));
     expect(excluirLancamento).not.toHaveBeenCalled();
 
-    await fireEvent.changeText(screen.getByLabelText("Procurar movimento"), "Mercado");
+    await fireEvent.press(screen.getByRole("button", { name: "Procurar movimento" }));
+    await fireEvent.changeText(
+      screen.getByPlaceholderText("Procurar por descrição ou categoria"),
+      "Mercado",
+    );
     expect(screen.getByLabelText(/^Mercado, /)).toBeTruthy();
     expect(screen.queryByLabelText(/^Projeto, /)).toBeNull();
-    await fireEvent.press(screen.getByLabelText("Limpar pesquisa"));
+    await fireEvent.press(screen.getByRole("button", { name: "Fechar pesquisa" }));
     expect(screen.getByLabelText(/^Projeto, /)).toBeTruthy();
+    expect(screen.queryByPlaceholderText("Procurar por descrição ou categoria")).toBeNull();
   });
 
   it("o botão Importar navega para a importação de extrato", async () => {

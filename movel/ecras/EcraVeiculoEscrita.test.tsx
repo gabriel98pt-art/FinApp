@@ -149,11 +149,13 @@ async function escolher(titulo: string, gatilho: RegExp, opcao: string) {
 }
 
 const BOTAO_APAGAR_ABA = {
+  Carregamentos: "Apagar abastecimento",
   Abastecimentos: "Apagar abastecimento",
   Despesas: "Apagar despesa",
   Km: "Apagar registo",
 } as const;
 const TITULO_ABA = {
+  Carregamentos: "Editar abastecimento",
   Abastecimentos: "Editar abastecimento",
   Despesas: "Editar despesa",
   Km: "Editar quilometragem",
@@ -187,9 +189,11 @@ async function fazer(c: CasoVeiculoEscrita) {
     await fireEvent.press(screen.getByRole("button", { name: new RegExp(`^${f.descricao}: `) }));
     return;
   }
+  const abaCargas =
+    (c.tipoVeiculo ?? "eletrico") === "eletrico" ? "Carregamentos" : "Abastecimentos";
   if (op.tipo === "apagarCarga") {
     const x = dados.cargas.find((i) => i.id === op.id)!;
-    return menuDaLinha("Abastecimentos", x.local, ddmm(x.data), "Apagar");
+    return menuDaLinha(abaCargas, x.local, ddmm(x.data), "Apagar");
   }
   if (op.tipo === "apagarDespesa") {
     const x = dados.despesas.find((i) => i.id === op.id)!;
@@ -211,7 +215,7 @@ async function fazer(c: CasoVeiculoEscrita) {
     titulo = "Editar quilometragem";
   } else if (op.tipo === "editarCarga") {
     const x = dados.cargas.find((i) => i.id === op.id)!;
-    await menuDaLinha("Abastecimentos", x.local, ddmm(x.data), "Editar");
+    await menuDaLinha(abaCargas, x.local, ddmm(x.data), "Editar");
     titulo = "Editar abastecimento";
   } else {
     const x = dados.despesas.find((i) => i.id === op.id)!;
@@ -317,8 +321,8 @@ describe("os «+» e o menu das linhas", () => {
   it("o «+» de Abastecimentos e o de Despesas abrem o registo rápido pelo uiStore, no tipo certo", async () => {
     carregar();
     await render(<EcraVeiculo />);
-    await fireEvent.press(screen.getByRole("tab", { name: "Abastecimentos" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Registar abastecimento" }));
+    await fireEvent.press(screen.getByRole("tab", { name: "Carregamentos" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Registar carregamento" }));
     expect(useUiStore.getState()).toMatchObject({
       registroAberto: true,
       registroTipo: "carga",
@@ -376,7 +380,7 @@ describe("os «+» e o menu das linhas", () => {
   it("a folha de edição de um abastecimento só tem um primário e o vermelho só em «Apagar abastecimento»", async () => {
     carregar();
     await render(<EcraVeiculo />);
-    await menuDaLinha("Abastecimentos", "Hub Norte", "04/07", "Editar");
+    await menuDaLinha("Carregamentos", "Hub Norte", "04/07", "Editar");
     const f = folha("Editar abastecimento");
     expect(f.getByRole("button", { name: "Guardar alterações" })).toBeTruthy();
     expect(f.getByRole("button", { name: "Apagar abastecimento" })).toBeTruthy();
@@ -400,14 +404,14 @@ describe("os «+» e o menu das linhas", () => {
       },
     });
     await render(<EcraVeiculo />);
-    await menuDaLinha("Abastecimentos", "Atlante", "10/07 · Falta kWh", "Editar");
+    await menuDaLinha("Carregamentos", "Atlante", "10/07 · Falta kWh", "Editar");
     expect(screen.getByLabelText("kWh").props.value).toBe("");
   });
 
   it("«Apagar abastecimento» fecha a folha e só depois de ela sair faz a pergunta", async () => {
     carregar();
     await render(<EcraVeiculo />);
-    await menuDaLinha("Abastecimentos", "Hub Norte", "04/07", "Editar");
+    await menuDaLinha("Carregamentos", "Hub Norte", "04/07", "Editar");
     await fireEvent.press(
       folha("Editar abastecimento").getByRole("button", { name: "Apagar abastecimento" }),
     );
@@ -515,7 +519,7 @@ describe("o registo mudou entretanto, ou a lista não está pronta", () => {
   it("guardar um abastecimento apagado noutro aparelho diz «já não existe» e não cria outro", async () => {
     const dados = carregar();
     await render(<EcraVeiculo />);
-    await menuDaLinha("Abastecimentos", "Hub Norte", "04/07", "Editar");
+    await menuDaLinha("Carregamentos", "Hub Norte", "04/07", "Editar");
     await act(async () =>
       useVeiculoStore.setState({
         dados: { ...dados, cargas: dados.cargas.filter((c) => c.id !== "cE1") },

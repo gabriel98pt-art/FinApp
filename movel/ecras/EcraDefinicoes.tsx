@@ -237,7 +237,11 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
             <>
               <LinhaDefinicao
                 titulo="Abrir Veículo"
-                descricao="Abastecimentos, manutenção e custos"
+                descricao={
+                  cfg.tipoVeiculo === "eletrico"
+                    ? "Carregamentos, manutenção e custos"
+                    : "Abastecimentos, manutenção e custos"
+                }
                 aoTocar={() => irPara("veiculo")}
               />
               <LinhaDefinicao

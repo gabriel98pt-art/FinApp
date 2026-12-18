@@ -330,44 +330,20 @@ describe("EcraCartoes: pagamentos e faturas fora do comum", () => {
   });
 });
 
-describe("EcraCartoes: abas Transações e Parcelas (P5b)", () => {
-  it("por baixo da lista abre em Transações e o outro separador mostra as Parcelas", async () => {
+describe("EcraCartoes: Parcelas sem duplicação de Transações", () => {
+  it("mostra Parcelas diretamente sem a aba duplicada de Transações", async () => {
     await render(<EcraCartoes />);
-    const abas = screen.getByLabelText("Transações e parcelas");
-    expect(within(abas).getByRole("tab", { selected: true })).toHaveProp(
-      "accessibilityLabel",
-      "Transações",
-    );
-    expect(screen.getByRole("header", { name: "Transações" })).toBeTruthy();
-    expect(screen.queryByRole("header", { name: "Parcelas" })).toBeNull();
-    await fireEvent.press(within(abas).getByRole("tab", { name: "Parcelas" }));
-    expect(screen.getByRole("header", { name: "Parcelas" })).toBeTruthy();
+    expect(screen.queryByLabelText("Transações e parcelas")).toBeNull();
     expect(screen.queryByRole("header", { name: "Transações" })).toBeNull();
+    expect(screen.getByRole("header", { name: "Parcelas" })).toBeTruthy();
     expect(screen.getByLabelText(/^Telemóvel, /)).toBeTruthy();
   });
 
-  it("um pedido de aba (Últimos movimentos do Início) abre em Parcelas e repete-se", async () => {
-    const { rerender } = await render(<EcraCartoes abaInicial="parcelas" pedidoDeAba="1" />);
-    expect(screen.getByRole("header", { name: "Parcelas" })).toBeTruthy();
-    const abas = screen.getByLabelText("Transações e parcelas");
-    await fireEvent.press(within(abas).getByRole("tab", { name: "Transações" }));
-    expect(screen.queryByRole("header", { name: "Parcelas" })).toBeNull();
-    await rerender(<EcraCartoes abaInicial="parcelas" pedidoDeAba="2" />);
-    expect(screen.getByRole("header", { name: "Parcelas" })).toBeTruthy();
-  });
-
-  it("sem contas nem cartões não há abas", async () => {
+  it("sem contas nem cartões não mostra o cabeçalho de Parcelas", async () => {
     useCfgStore.setState({ cfg: { ...cfgCartoes, contasCartoes: [], tipoCartao: {} } });
     await render(<EcraCartoes />);
     expect(screen.queryByLabelText("Transações e parcelas")).toBeNull();
-  });
-
-  it("o botão «Ver em Parcelas» do detalhe de uma parcela do extrato troca de separador", async () => {
-    useMesVisivelStore.setState({ mes: "2026-06" });
-    await render(<EcraCartoes />);
-    await fireEvent.press(screen.getByLabelText(/^Telemóvel \(1\/3\), /));
-    await fireEvent.press(screen.getByRole("button", { name: "Ver em Parcelas" }));
-    expect(screen.getByRole("header", { name: "Parcelas" })).toBeTruthy();
+    expect(screen.queryByRole("header", { name: "Parcelas" })).toBeNull();
   });
 });
 

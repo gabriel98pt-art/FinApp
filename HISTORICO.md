@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 18/12/2026 (Ajustes pós-Fase 2: cards uniformes no Extrato, lupa compacta, Carteira sem duplicação e Carregamento)
+
+- **Extrato com cards do mesmo tamanho e legendas distintas:** `Receitas` recebeu subtítulo com a contagem de receitas do mês (`"X receita(s) no mês"`) e `Fixas` passou a ter KPI próprio (`Fixas do mês`, com contagem `"X de Y pagas"`), mantendo todos os 4 cards do topo alinhados.
+- **Movimentos do Veículo no Extrato e rótulo «Carregamento»:** carregamentos e despesas do veículo passaram a aparecer em `Extrato → Tudo` e `Despesas` (com navegação ao tocar), e veículos elétricos agora usam o rótulo `"Carregamento"` / `"Carregamentos"` na pílula de registo rápido, no Extrato e na aba de Veículo.
+- **Lupa compacta no cabeçalho de Movimentos:** substituída a barra de pesquisa em linha inteira por um botão compacto de lupa ao lado de `Movimentos`, que abre e foca o campo de busca sob demanda.
+- **Carteira sem lista duplicada de Transações:** removida a sub-aba redundante `Transações` de `Carteira`, mantendo `Parcelas` logo abaixo de `Cartões e contas`.
+
+---
+
 ## 18/12/2026 (Fase 2 — Control Fin 2.0: barra fixa, Extrato unificado e tipografia Plus Jakarta Sans)
 
 - Adotada a nova família tipográfica editorial **Plus Jakarta Sans** em toda a app (pesos regular, médio, semi-negrito, negrito e extra-negrito carregados na raiz), eliminando o aspeto genérico de sistema e ajustando o espaçamento dos cabeçalhos para evitar qualquer corte em títulos.

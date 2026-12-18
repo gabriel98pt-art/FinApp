@@ -51,7 +51,6 @@ import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import { ValorGrande } from "../componentes/QuadroResumo";
 import Pagina from "../componentes/Pagina";
 import { alvo, altura, espaco, letra, peso, raio, useTema, type Tema, icones } from "../tema";
-import Segmentado from "../componentes/Segmentado";
 import { useLetraGrande } from "../componentes/useLetraGrande";
 import { irPara } from "../navegacao/irPara";
 import { excluirTransferencia } from "../registo/acoesCartoes";
@@ -79,7 +78,6 @@ import {
   type DadosDoValorManual,
 } from "./FolhasDeFatura";
 import SecaoParcelas from "./SecaoParcelas";
-import SecaoTransacoes from "./SecaoTransacoes";
 import SecaoTransferencias from "./SecaoTransferencias";
 import CartaoDestaque, { contarParcelasAtivasDoCartao } from "./cartoes/CartaoDestaque";
 import Toque from "../componentes/Toque";
@@ -89,10 +87,6 @@ import { adaptarAoIdioma } from "../idioma/idioma";
 type Aba = "transacoes" | "parcelas";
 /** O formulário que a folha da conta mostra no lugar do resumo, ou nenhum. */
 type PassoConta = "pagar" | "manual" | "saldo" | null;
-const ABAS = [
-  { valor: "transacoes", rotulo: "Transações" },
-  { valor: "parcelas", rotulo: "Parcelas" },
-] as const;
 
 /** «dd/mm» de uma data ISO. Um pagamento do formato antigo pode vir sem data: fica vazio (a web
  *  desenha só «/» nesse caso; aqui não se desenha lixo). */
@@ -230,14 +224,10 @@ function LinhaDaLista({
 
 export default function EcraCartoes({
   recuo = 0,
-  abaInicial,
-  pedidoDeAba,
 }: {
   recuo?: number;
-  /** A aba em que abrir (os Últimos movimentos do Início abrem em Parcelas ou Transações). */
+  /** Mantido na assinatura por compatibilidade com links legados; Transações agora vivem no Extrato. */
   abaInicial?: Aba;
-  /** Muda a cada pedido novo: com o ecrã já montado, repete a mesma aba mesmo que a pessoa a tenha
-   *  trocado entretanto. */
   pedidoDeAba?: string;
 }) {
   const tema = useTema();
@@ -271,7 +261,6 @@ export default function EcraCartoes({
   const [contaAberta, setContaAberta] = useState<string | null>(null);
   const [folhaAberta, setFolhaAberta] = useState(false);
   const [abriuDiretoNoPasso, setAbriuDiretoNoPasso] = useState(false);
-  const [aba, setAba] = useState<Aba>(abaInicial ?? "transacoes");
   const [focoParcelas, setFocoParcelas] = useState(false);
   const aoMudarFocoParcelas = useCallback(
     (emFoco: boolean) => {
@@ -282,13 +271,7 @@ export default function EcraCartoes({
     },
     [reduzir],
   );
-  const emFoco = aba === "parcelas" && focoParcelas;
-  // Um pedido novo de aba (ecrã já montado) muda a aba na hora, sem efeito ("ajustar durante o render").
-  const [pedidoVisto, setPedidoVisto] = useState(pedidoDeAba);
-  if (pedidoDeAba !== pedidoVisto) {
-    setPedidoVisto(pedidoDeAba);
-    if (abaInicial) setAba(abaInicial);
-  }
+  const emFoco = focoParcelas;
 
   // ---- escrita (P5d) ----
   const uid = useAuthStore((s) => s.sessao?.uid);
@@ -676,26 +659,9 @@ export default function EcraCartoes({
                   </>
                 )}
               </View>
-              <Segmentado
-                rotulo="Transações e parcelas"
-                opcoes={ABAS}
-                valor={aba}
-                aoMudar={setAba}
-              />
             </>
           )}
-          {aba === "transacoes" ? (
-            <SecaoTransacoes
-              aoVerParcelas={() => setAba("parcelas")}
-              // `pedido` muda a cada toque: a aba repete-se mesmo que a pessoa a tenha trocado.
-              aoVerFixas={() => irPara("despesas", { aba: "fixas", pedido: String(Date.now()) })}
-              aoVerVeiculo={(aba) => irPara("veiculo", { aba, pedido: String(Date.now()) })}
-              aoEditarTransferencia={abrirTransferencia}
-              aoApagarTransferencia={(id) => void excluirTransferencia(id)}
-            />
-          ) : (
-            <SecaoParcelas aoMudarFoco={aoMudarFocoParcelas} />
-          )}
+          <SecaoParcelas aoMudarFoco={aoMudarFocoParcelas} />
         </>
       )}
 

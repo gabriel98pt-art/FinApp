@@ -157,17 +157,15 @@ describe("conta nova vazia", () => {
     expect(screen.getByText("Adicione a primeira em Definições › Contas e cartões.")).toBeTruthy();
   });
 
-  it("Cartões com um cartão e sem movimentos: Transações e Parcelas vazias", async () => {
+  it("Cartões com um cartão e sem movimentos: Parcelas e Transferências vazias", async () => {
     useCfgStore.setState({
       cfg: { ...CONFIG_PADRAO, contasCartoes: ["Visa"], tipoCartao: { Visa: "credit" } },
       carregado: true,
     });
     await render(<EcraCartoes />);
     semValoresPartidos();
-    expect(screen.getByText(/Nada movimentado em/)).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText("Parcelas"));
-    semValoresPartidos();
     expect(screen.getByText("Nenhuma compra em prestações")).toBeTruthy();
+    expect(screen.getByText(/Nenhuma transferência em/)).toBeTruthy();
   });
 
   it("Planear: orçamento explica o próximo passo, metas e calendário vazios", async () => {

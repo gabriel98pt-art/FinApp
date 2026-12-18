@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCartoesVistaStore } from "@partilhado/stores/cartoesVistaStore";
@@ -27,7 +28,35 @@ import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import { irPara } from "../navegacao/irPara";
 import { fixarRelogio } from "./dadosDeTeste";
 import EcraCartoes from "./EcraCartoes";
+import FolhaTransferencia from "./FolhaTransferencia";
+import SecaoTransacoes from "./SecaoTransacoes";
+import { excluirTransferencia } from "../registo/acoesCartoes";
 import { opcaoDeConta } from "../prova/opcaoDeConta";
+
+function SecaoTransacoesTeste() {
+  const [tfAberta, setTfAberta] = useState(false);
+  const [tfId, setTfId] = useState<string | null>(null);
+  return (
+    <>
+      <SecaoTransacoes
+        aoVerParcelas={() => {}}
+        aoVerFixas={() => irPara("despesas", { aba: "fixas", pedido: String(Date.now()) })}
+        aoVerVeiculo={(aba) => irPara("veiculo", { aba, pedido: String(Date.now()) })}
+        aoEditarTransferencia={(id) => {
+          setTfId(id);
+          setTfAberta(true);
+        }}
+        aoApagarTransferencia={(id) => void excluirTransferencia(id)}
+      />
+      <FolhaTransferencia
+        aberta={tfAberta}
+        editandoId={tfId}
+        aoFechar={() => setTfAberta(false)}
+        aoPedirApagar={(id) => void excluirTransferencia(id)}
+      />
+    </>
+  );
+}
 
 // Só o ponto de escrita e o servidor são simulados: os serviços de lançamentos e de veículo, o
 // limite de espera e a lógica pura partilhada correm a sério, para o pacote final se poder comparar
@@ -586,7 +615,7 @@ describe("outro aparelho mexeu entretanto", () => {
 describe("o detalhe do extrato: Editar, Apagar, Ver em Despesas, Ver em Veículo", () => {
   async function abrirDetalhe(conta: ContaFaturas, rotulo: RegExp, mes = "2026-07") {
     carregar(conta, mes);
-    await render(<EcraCartoes />);
+    await render(<SecaoTransacoesTeste />);
     await fireEvent.press(screen.getByLabelText(rotulo));
   }
 
@@ -689,7 +718,7 @@ describe("o detalhe do extrato: Editar, Apagar, Ver em Despesas, Ver em Veículo
 
 async function abrirCarga(c: CasoMoverCarga) {
   carregar(contaDoCasoTransferencias({ cargas: [c.carga] }));
-  await render(<EcraCartoes />);
+  await render(<SecaoTransacoesTeste />);
   await fireEvent.press(screen.getByLabelText(new RegExp(`^${c.carga.local}, Carga Elétrica`)));
 }
 

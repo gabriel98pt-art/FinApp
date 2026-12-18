@@ -1372,7 +1372,7 @@ describe("RegistoRapido: veículo", () => {
     contaDoVeiculo();
     await montar("carga");
     expect(screen.getByText("Veículo")).toBeTruthy();
-    expect(screen.getByLabelText("Carga Elétrica")).toBeTruthy();
+    expect(screen.getByLabelText("Carregamento")).toBeTruthy();
     expect(screen.getByLabelText("Despesa")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Local, Escolher" })).toBeTruthy();
     expect(screen.getByLabelText("kWh")).toBeTruthy();
@@ -1383,7 +1383,7 @@ describe("RegistoRapido: veículo", () => {
     expect(screen.getAllByRole("button", { name: "Registar" })).toHaveLength(1);
   });
 
-  it("só o veículo 100% elétrico diz «Carga Elétrica»; só o híbrido pergunta a dimensão", async () => {
+  it("só o veículo 100% elétrico diz «Carregamento»; só o híbrido pergunta a dimensão", async () => {
     contaDoVeiculo({ tipoVeiculo: "combustao" });
     const { unmount } = await montar("carga");
     expect(screen.getByLabelText("Abastecimento")).toBeTruthy();
@@ -1442,7 +1442,7 @@ describe("RegistoRapido: veículo", () => {
     await digitarEm("Quanto?", "800");
     await fireEvent.press(screen.getByLabelText("Despesa"));
     expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("8,00");
-    await fireEvent.press(screen.getByLabelText("Carga Elétrica"));
+    await fireEvent.press(screen.getByLabelText("Carregamento"));
     expect(screen.getByLabelText("kWh")).toHaveDisplayValue("");
     expect(screen.getByRole("button", { name: "Local, Escolher" })).toBeTruthy();
   });
@@ -1468,7 +1468,7 @@ describe("RegistoRapido: veículo", () => {
     await fireEvent.press(screen.getByLabelText("Despesa"));
     expect(screen.getByLabelText("Descrição")).toHaveDisplayValue("");
     await escrever("Descrição", "Revisão");
-    await fireEvent.press(screen.getByLabelText("Carga Elétrica"));
+    await fireEvent.press(screen.getByLabelText("Carregamento"));
     expect(screen.getByLabelText("Descrição (opcional)")).toHaveDisplayValue("");
   });
 

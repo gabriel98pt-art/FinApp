@@ -42,15 +42,18 @@ export default function SecaoAbastecimentos({
   aoNovo: () => void;
 }) {
   const tema = useTema();
+  const eletrico = tipoVeiculo === "eletrico";
   return (
     <View style={{ gap: espaco.bloco }}>
-      <CabecalhoSecao titulo={TITULO_SECAO.cargas}>
+      <CabecalhoSecao titulo={eletrico ? "Carregamentos" : TITULO_SECAO.cargas}>
         {/* Só o «+», ao lado do título que já diz do que se trata. */}
         <Botao
           variante="secundario"
           tamanho="pequeno"
           soIcone
-          accessibilityLabel={adaptarAoIdioma("Registar abastecimento")}
+          accessibilityLabel={adaptarAoIdioma(
+            eletrico ? "Registar carregamento" : "Registar abastecimento",
+          )}
           aoTocar={aoNovo}
         >
           <Plus size={icones.medio} color={tema.texto} />

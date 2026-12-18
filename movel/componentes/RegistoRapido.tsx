@@ -710,7 +710,13 @@ export default function RegistoRapido({
                 <Segmentado
                   rotulo="Lançamento do veículo"
                   opcoes={[
-                    { valor: "carga", rotulo: rotuloAbastecimento(cfg.tipoVeiculo) },
+                    {
+                      valor: "carga",
+                      rotulo:
+                        cfg.tipoVeiculo === "eletrico"
+                          ? "Carregamento"
+                          : rotuloAbastecimento(cfg.tipoVeiculo),
+                    },
                     { valor: "despesaVeiculo", rotulo: "Despesa" },
                   ]}
                   valor={ehCarga ? "carga" : "despesaVeiculo"}
