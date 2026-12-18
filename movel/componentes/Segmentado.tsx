@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { ScrollView, View, type LayoutRectangle } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
-import { alvo, letra, mola, raio, useTema, useModoTema, peso, espaco } from "../tema";
+import { alvo, letra, mola, useTema, useModoTema, peso, espaco } from "../tema";
+import { metricasPill, raioConcentrico } from "./proporcaoOptica";
 import { useReduzirMovimento } from "./base";
 import { useLetraGrande } from "./useLetraGrande";
 import { vibrarSelecao } from "./vibrar";
@@ -14,6 +15,10 @@ const ALTURA_ABA = 30;
 const FOLGA_DO_ALVO = (alvo - ALTURA_ABA) / 2;
 /** A fila tem 1 de contorno; o fundo absoluto parte de dentro dele, os `onLayout` das abas não. */
 const CONTORNO_DA_FILA = 1;
+const RECUO_DA_FILA = espaco.pequeno + CONTORNO_DA_FILA;
+const ALTURA_FILA = ALTURA_ABA + 2 * RECUO_DA_FILA;
+const RAIO_FILA = ALTURA_FILA / 2;
+const RAIO_ABA = raioConcentrico(RAIO_FILA, RECUO_DA_FILA);
 
 export interface OpcaoSegmentada<T extends string> {
   valor: T;
@@ -87,6 +92,8 @@ export default function Segmentado<T extends string>({
 
   const itens = opcoes.map((o) => {
     const ativa = o.valor === valor;
+    const alturaItem = cheia ? alvo : ALTURA_ABA;
+    const metricas = metricasPill(alturaItem, espaco.bloco);
     return (
       <Toque
         resposta="encolher"
@@ -121,8 +128,8 @@ export default function Segmentado<T extends string>({
           // Rolável: com letra grande a aba cresce com o texto em vez de o cortar.
           height: rolavel || letraGrande ? undefined : cheia ? alvo : ALTURA_ABA,
           minHeight: cheia ? alvo : ALTURA_ABA,
-          paddingHorizontal: espaco.bloco,
-          borderRadius: raio.capsula,
+          paddingHorizontal: abas ? espaco.bloco : metricas.paddingTexto,
+          borderRadius: abas ? RAIO_ABA : metricas.raio,
           alignItems: "center",
           justifyContent: "center",
           backgroundColor: ativa && !deslizar ? (abas ? tema.abaAtiva : tema.texto) : "transparent",
@@ -170,7 +177,7 @@ export default function Segmentado<T extends string>({
         flexGrow: rolavel ? 1 : undefined,
         gap: espaco.pequeno,
         padding: espaco.pequeno,
-        borderRadius: raio.capsula,
+        borderRadius: RAIO_FILA,
         backgroundColor: tema.vidro,
         borderWidth: 1,
         borderColor: tema.vidroContorno,
@@ -183,7 +190,7 @@ export default function Segmentado<T extends string>({
           style={[
             {
               position: "absolute",
-              borderRadius: raio.capsula,
+              borderRadius: RAIO_ABA,
               backgroundColor: tema.abaAtiva,
               // No claro a pílula é escura e dispensa sombra.
               ...(claro ? {} : tema.sombraCartao),

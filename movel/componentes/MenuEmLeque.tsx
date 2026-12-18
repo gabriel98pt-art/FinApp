@@ -60,6 +60,8 @@ export const DIAMETRO_BOLHA_ARCO = alvo;
 const ICONE_BOLHA_ARCO = icones.grande;
 /** Diâmetro da bolha do ícone na coluna: o alvo mínimo de toque. */
 const DIAMETRO_BOLHA_COLUNA = alvo;
+const ALTURA_COLUNA = DIAMETRO_BOLHA_COLUNA + 2 * espaco.pequeno;
+const RAIO_COLUNA = ALTURA_COLUNA / 2;
 /** Largura mínima de um botão da coluna: alinha as cápsulas pela direita sem ficarem desiguais. */
 const LARGURA_COLUNA = 168;
 /** De onde os botões partem, abaixo da posição final: perto do botão da barra que abriu o leque. */
@@ -399,7 +401,7 @@ const estilos = {
     paddingVertical: espaco.pequeno,
     paddingLeft: espaco.margem,
     paddingRight: espaco.pequeno,
-    borderRadius: raio.capsula,
+    borderRadius: RAIO_COLUNA,
     borderWidth: StyleSheet.hairlineWidth,
   },
   bolha: { alignItems: "center", justifyContent: "center" },

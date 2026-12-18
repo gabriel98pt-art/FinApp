@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 18/12/2026 (Proporção óptica, raios reais e concentricidade nos controles)
+
+- **Regra matemática de proporção (`proporcaoOptica`):** criado o módulo puro com cálculos derivados da altura real (`altura / 2` para pills, compensação linear da área cortada pela curva nas pontas e `raioConcentrico` para elementos internos), com cobertura de testes unitários.
+- **Barra, pílulas, botões e leque sem raios mágicos:** substituído `99` por raios derivados da altura e concêntricos em `BarraAbas` (`29,5 pt` na barra e `22 pt` na pílula ativa), `Segmentado` (`20 pt` na fila, `15 pt` nas abas e compensação óptica nas pílulas soltas), `Botao` (`altura / 2` e respiro lateral proporcional à altura) e `MenuEmLeque` (`26 pt` na cápsula envolvendo a bolha de `44 pt`).
+
+---
+
 ## 18/12/2026 (Limpeza das Definições, giro lapidado e leque do «+» padronizado)
 
 - **Definições simplificadas e herói fixo (`EcraDefinicoes` e `QuadroResumo`):** removidas das Definições as opções legadas _Cor do botão flutuante_ e _Número em destaque_ — cada página passa a mostrar sempre o seu número principal padrão na frente, sem configurador escondido.

@@ -22,7 +22,6 @@ import {
   espaco,
   letra,
   mola,
-  raio,
   useTema,
   useModoTema,
   peso,
@@ -30,6 +29,7 @@ import {
   opacidadeSombraCor,
   opacidadeVidroBarra,
 } from "../tema";
+import { raioConcentrico } from "./proporcaoOptica";
 import { comOpacidade, useReduzirMovimento } from "./base";
 import CartaoDoPagamento from "./CartaoDoPagamento";
 import FundoVidro from "./FundoVidro";
@@ -57,6 +57,8 @@ const RECUO_NOME = RECUO_PILULA + 12;
 const MARGEM_LATERAL = 19;
 const PREENCHIMENTO = 6;
 const CENTRAL = 50;
+const RAIO_BARRA = ALTURA_BARRA / 2;
+const RAIO_PILULA = raioConcentrico(RAIO_BARRA, (ALTURA_BARRA - alvo) / 2);
 
 /** Espaço até à borda de baixo: assenta 6 acima da faixa do indicador de gestos
  *  (`--folga-indicador`: entre 6 e 14, conforme a zona segura). */
@@ -302,7 +304,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
               StyleSheet.absoluteFill,
               {
                 overflow: "hidden",
-                borderRadius: raio.capsula,
+                borderRadius: RAIO_BARRA,
                 // Linha fina por fora e brilho de 1 pt no topo por dentro (vidro).
                 borderWidth: StyleSheet.hairlineWidth,
                 borderColor: tema.contorno,
@@ -379,7 +381,7 @@ const estilos = {
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: PREENCHIMENTO,
-    borderRadius: raio.capsula,
+    borderRadius: RAIO_BARRA,
   },
   // O fundo da ativa: pílula de 44 de altura, a largura da aba menos o recuo de cada lado, por baixo dos ícones, centrado na vertical.
   circulo: {
@@ -387,7 +389,7 @@ const estilos = {
     top: (ALTURA_BARRA - 2 - alvo) / 2,
     left: 0,
     height: alvo,
-    borderRadius: raio.capsula,
+    borderRadius: RAIO_PILULA,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
@@ -397,7 +399,7 @@ const estilos = {
     minHeight: alvo,
     // O nome usa a largura da pílula com uma folga curta e encolhe só se for preciso.
     paddingHorizontal: RECUO_NOME,
-    borderRadius: raio.capsula,
+    borderRadius: RAIO_PILULA,
     gap: espaco.fino,
     alignItems: "center",
     justifyContent: "center",

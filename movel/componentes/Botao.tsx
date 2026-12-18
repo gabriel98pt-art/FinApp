@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ActivityIndicator, View, type StyleProp, type ViewStyle } from "react-native";
-import { alvo, letra, raio, useTema, peso, espaco } from "../tema";
+import { alvo, letra, useTema, peso, espaco } from "../tema";
+import { metricasPill } from "./proporcaoOptica";
 import { useIdioma } from "../idioma/idioma";
 import { comOpacidade, OPACIDADE_DESATIVADO } from "./base";
 import Texto from "./Texto";
@@ -43,7 +44,11 @@ type Props = PropsBase &
 
 /** Exportada para o botão oficial da Apple no login ter a altura do grande. */
 export const ALTURA_BOTAO = { pequeno: 34, normal: alvo, grande: 52 } as const;
-const PADDING = { pequeno: 14, normal: 18, grande: 20 } as const;
+const ESPACO_VISUAL = {
+  pequeno: espaco.bloco,
+  normal: espaco.bloco + espaco.fino,
+  grande: espaco.margem,
+} as const;
 
 export default function Botao(props: Props) {
   const {
@@ -73,6 +78,7 @@ export default function Botao(props: Props) {
     perigo: { fundo: comOpacidade(tema.vermelho, 0.12), texto: tema.vermelho },
   }[variante];
   const altura = ALTURA_BOTAO[tamanho];
+  const metricas = metricasPill(altura, ESPACO_VISUAL[tamanho]);
 
   return (
     // Resposta ao toque pelo Toque: encolhe em 150 ms (opacidade com movimento reduzido).
@@ -103,8 +109,8 @@ export default function Botao(props: Props) {
           minWidth: soIcone ? altura : undefined,
           width: tamanho === "grande" && !soIcone ? "100%" : undefined,
           alignSelf: tamanho === "grande" && !soIcone ? "stretch" : "flex-start",
-          paddingHorizontal: soIcone ? 0 : PADDING[tamanho],
-          borderRadius: soIcone ? altura / 2 : raio.capsula,
+          paddingHorizontal: soIcone ? 0 : metricas.paddingTexto,
+          borderRadius: metricas.raio,
           backgroundColor: cores.fundo,
           // O RN desenha a borda por dentro: o tamanho do botão não muda.
           borderWidth: variante === "primario" ? 1 : 0,

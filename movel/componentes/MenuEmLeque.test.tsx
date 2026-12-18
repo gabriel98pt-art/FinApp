@@ -158,7 +158,7 @@ describe("MenuEmLeque", () => {
     expect(aberta).toHaveProp("accessibilityState", { selected: true });
     expect(StyleSheet.flatten(aberta.props.style)).toMatchObject({
       backgroundColor: claro.destaque,
-      borderRadius: 99,
+      borderRadius: 26,
     });
     expect(StyleSheet.flatten(screen.getByText("Nova despesa").props.style).color).toBe(
       claro.sobreDestaque,
