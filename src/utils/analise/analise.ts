@@ -11,7 +11,6 @@
 //  - categorias: `despesaPorCategoriaRegistradaMes`, a da folha "Categorias";
 //  - maiores gastos: as mesmas saídas de caixa (`gastosDoMes`).
 
-import { cargasProprias } from "../tvde-e-veiculo/cargasProprias";
 import type {
   Cents,
   DadosVeiculo,
@@ -35,7 +34,7 @@ import {
 } from "../lancamentos/calculos";
 import { despesaPorCategoriaRegistradaMes } from "../lancamentos/despesaPorCategoria";
 import { taxaPoupancaReal } from "../planeamento/metas";
-import { fixasSemEspelho, resultadoDoMes } from "../lancamentos/resumoMensal";
+import { resultadoDoMes, saidasDoMes } from "../lancamentos/resumoMensal";
 import { indiceDaSemana, naSemana, rotuloDaSemana, semanasDoMes } from "../datas-e-semanas/semanas";
 
 export type PeriodoAnalise = 3 | 6 | 12;
@@ -194,64 +193,31 @@ interface GastoDeCaixa {
   valor: Cents;
 }
 
-/** As saídas do mês pela data em que o dinheiro saiu — a MESMA base de
- *  `despesaRegistradaMes` (o total do Início), para as semanas e os maiores
- *  gastos somarem o mesmo que o total. Sem pagamentos de fatura nem ajustes de
- *  saldo (as compras que formaram a fatura já contam com a sua própria data);
- *  os espelhos de parcela e de fixa entram, pela data em que foram pagos; uma
- *  fixa em débito automático sem espelho entra no dia do vencimento. Transferências
- *  entre contas nunca foram gasto. */
+/** As saídas do mês pela data em que o dinheiro saiu: as linhas de `saidasDoMes`, a mesma
+ *  conta do total do Início, para as semanas e os maiores gastos somarem o mesmo que o total.
+ *  Transferências entre contas nunca foram gasto. */
 function gastosDoMes(
   d: DadosAnalise,
   ym: YearMonth,
   mesReal: YearMonth,
   hoje: IsoDate,
 ): GastoDeCaixa[] {
-  const registada = (x: { origem?: string }) => x.origem !== "fat" && x.origem !== "recon";
-  type Saida = {
-    id: string;
-    descricao?: string;
-    nota?: string;
-    categoria?: string;
-    data: IsoDate;
-    valor: Cents;
-    origem?: string;
-    fixaId?: string;
-    fixaMes?: YearMonth;
+  const prefixos = {
+    corrente: "despesa",
+    fixa: "fixa",
+    parcela: "parcela",
+    carga: "carga",
+    veiculo: "veiculo",
+    fixaVeiculo: "fixa",
   };
-  const correntes = (lista: Saida[], prefixo: string, categoria?: string) =>
-    lista
-      .filter((x) => registada(x) && mesDe(x.data) === ym)
-      .map((x) => ({
-        chave: `${prefixo}-${x.id}`,
-        titulo: x.descricao || x.nota || x.categoria || "",
-        data: x.data,
-        categoria: categoria ?? x.categoria,
-        valor: x.valor,
-      }));
-  const fixas = (lista: DespesaFixa[], espelhos: Saida[], categoria?: string) =>
-    fixasSemEspelho(lista, espelhos, ym, mesReal, hoje).map((f) => ({
-      chave: `fixa-${f.id}-${ym}`,
-      titulo: f.descricao,
-      data: diaDoMes(ym, f.diaVencimento),
-      categoria: categoria ?? f.categoria,
-      valor: f.valor,
-    }));
-  return [
-    ...correntes(d.despesasCorrentes, "despesa"),
-    ...fixas(d.despesasFixas, d.despesasCorrentes),
-    ...cargasProprias(d.veiculo.cargas)
-      .filter((c) => mesDe(c.data) === ym)
-      .map((c) => ({
-        chave: `carga-${c.id}`,
-        titulo: c.local,
-        data: c.data,
-        categoria: "Veículo",
-        valor: c.custo,
-      })),
-    ...correntes(d.veiculo.despesas, "veiculo", "Veículo"),
-    ...fixas(d.veiculo.despesasFixas, d.veiculo.despesas, "Veículo"),
-  ];
+  const semMes = new Set(["corrente", "carga", "veiculo"]);
+  return saidasDoMes(d, ym, mesReal, hoje).map((x) => ({
+    chave: `${prefixos[x.tipo]}-${x.refId}${semMes.has(x.tipo) ? "" : `-${ym}`}`,
+    titulo: x.titulo,
+    data: x.data,
+    categoria: x.tipo === "veiculo" || x.tipo === "fixaVeiculo" ? "Veículo" : x.categoria,
+    valor: x.valor,
+  }));
 }
 
 function media(valores: number[]): number | null {

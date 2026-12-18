@@ -22,7 +22,8 @@ import {
   mesesDaParcela,
   valorDaParcela,
 } from "../cartoes-e-parcelas/parcelas";
-import { totalCargasMes, totalVeiculoMes } from "../tvde-e-veiculo/veiculo";
+import { totalVeiculoMes } from "../tvde-e-veiculo/veiculo";
+import { saidasDoMes } from "./resumoMensal";
 
 export interface FatiaCategoria {
   categoria: string;
@@ -86,38 +87,12 @@ export function despesaPorCategoriaMes(
   // no dia 1 por uma fixa que só vence no fim do mês.
   somar("Veículo", totalVeiculoMes(veiculo, ym, mesReal, hoje));
 
-  const fatias = [...porCategoria.entries()]
-    // Fora as que não sobraram. O `somar` acima já ignorava uma entrada de
-    // valor zero, mas não o TOTAL da categoria acabar em zero ou abaixo, que é
-    // o que acontece quando um reembolso cobre a despesa toda (jantar em grupo
-    // devolvido por inteiro) ou a ultrapassa (estorno com juros). Uma fatia de
-    // 0% não desenha nada e uma negativa desenha ao contrário: em ambos os
-    // casos entra lixo na legenda e o total do donut deixa de bater com a
-    // soma das fatias visíveis.
-    .filter(([, valor]) => valor > 0)
-    .map(([categoria, valor]) => ({ categoria, valor, pct: 0 }))
-    .sort((a, b) => b.valor - a.valor);
-
-  const total = fatias.reduce((s, f) => s + f.valor, 0);
-  return fatias.map((f) => ({ ...f, pct: total > 0 ? Math.round((f.valor / total) * 100) : 0 }));
+  return emFatias(porCategoria);
 }
 
-/** Mesmas fatias, mas em FLUXO DE CAIXA — pela data real de cada lançamento,
- *  não pelo mês de vencimento do cronograma. Par de `despesaRegistradaMes`
- *  (utils/resumoMensal.ts), só que com o detalhe por categoria; usada só no
- *  donut do Início (item 01/09/2026), pra bater com o KPI "Despesas" da
- *  mesma tela — antes os dois usavam regras diferentes na MESMA página: o
- *  KPI já tinha virado fluxo de caixa, o donut continuava preso ao
- *  cronograma, e uma parcela paga com atraso aparecia no total mas sumia da
- *  categoria dela.
- *
- *  Mesma leitura de `despesaRegistradaMes` pras fixas sem lançamento-espelho
- *  — dado de antes de 01/09/2026 OU débito automático (que nunca vai ter
- *  espelho: `alternarPagoDespesaFixa` nem chega a ser chamada pra essas,
- *  o selo delas é só leitura). As duas caem no mês que `fixaEfetivamentePaga`
- *  disser, sem aproximação nova — é a mesma precisão de dia do resto do
- *  app. Sem isto, uma fixa em débito automático (ex. um seguro) nunca
- *  aparecia em fatia nenhuma (achado do Gabriel, 02/09/2026). */
+/** Mesmas fatias, mas em FLUXO DE CAIXA: agrupa por categoria as linhas de `saidasDoMes`
+ *  (utils/resumoMensal.ts), por isso o donut soma sempre o mesmo que o total do mês. O veículo
+ *  inteiro é uma fatia só. */
 export function despesaPorCategoriaRegistradaMes(
   despesasCorrentes: DespesaCorrente[],
   despesasFixas: DespesaFixa[],
@@ -125,56 +100,31 @@ export function despesaPorCategoriaRegistradaMes(
   ym: YearMonth,
   mesReal: YearMonth,
   hoje?: IsoDate,
-  /** Opcional, como em `despesaRegistradaMes`: tira o espelho de um mês
-   *  dividido no cartão (já conta nas fatias). Sem elas, o de sempre. */
+  /** Opcional, como em `despesaRegistradaMes`. */
   parcelas?: Parcela[],
 ): FatiaCategoria[] {
   const porCategoria = new Map<string, Cents>();
-  const somar = (categoria: string, valor: Cents) => {
-    if (valor === 0) return;
-    porCategoria.set(categoria, (porCategoria.get(categoria) ?? 0) + valor);
-  };
-
-  // 'fat'/'recon' fora, como sempre; 'parc'/'fixa'/'reemb' ENTRAM — é a data
-  // real deles que decide o mês aqui, não o cronograma que os gerou.
-  const semDuplicar = (d: { origem?: string }) => d.origem !== "fat" && d.origem !== "recon";
-  const div = chavesDivididas(parcelas ?? []);
-  for (const d of doMes(despesasCorrentes.filter(semDuplicar), ym)) {
-    if (d.origem === "parc" && d.parcelaId && d.parcelaMes) {
-      if (div.has(chaveDivisao(d.parcelaId, d.parcelaMes))) continue;
-    }
-    somar(d.categoria, d.valor);
+  const doVeiculo = new Set(["carga", "veiculo", "fixaVeiculo"]);
+  const saidas = saidasDoMes(
+    { despesasCorrentes, despesasFixas, veiculo, parcelas },
+    ym,
+    mesReal,
+    hoje,
+  );
+  for (const x of saidas) {
+    const categoria = doVeiculo.has(x.tipo) ? "Veículo" : x.categoria;
+    porCategoria.set(categoria, (porCategoria.get(categoria) ?? 0) + x.valor);
   }
+  return emFatias(porCategoria);
+}
 
-  // Fixas gerais "pagas" neste mês SEM lançamento-espelho — dado antigo ou
-  // débito automático, mesmo fallback de `despesaRegistradaMes`.
-  for (const f of despesasFixas.filter((f) => fixaEfetivamentePaga(f, ym, mesReal, hoje))) {
-    const temEspelho = despesasCorrentes.some(
-      (d) => d.origem === "fixa" && d.fixaId === f.id && d.fixaMes === ym,
-    );
-    if (!temEspelho) somar(f.categoria, f.valor);
-  }
-
-  // Veículo inteiro numa fatia sintética só, como despesaPorCategoriaMes já
-  // fazia — cargas contam sempre (sem estado pago/pendente); despesas e
-  // fixas seguem a mesma regra de cima, com o espelho em veiculo.despesas.
-  let veiculoTotal = totalCargasMes(veiculo, ym);
-  for (const d of doMes(veiculo.despesas.filter(semDuplicar), ym)) {
-    veiculoTotal += d.valor;
-  }
-  for (const f of veiculo.despesasFixas.filter((f) => fixaEfetivamentePaga(f, ym, mesReal, hoje))) {
-    const temEspelho = veiculo.despesas.some(
-      (d) => d.origem === "fixa" && d.fixaId === f.id && d.fixaMes === ym,
-    );
-    if (!temEspelho) veiculoTotal += f.valor;
-  }
-  somar("Veículo", veiculoTotal);
-
+/** Ordena e calcula as percentagens. Fora as categorias que fecham em zero ou abaixo (um
+ *  reembolso que cobre a despesa toda): uma fatia negativa desenha ao contrário. */
+function emFatias(porCategoria: Map<string, Cents>): FatiaCategoria[] {
   const fatias = [...porCategoria.entries()]
     .filter(([, valor]) => valor > 0)
     .map(([categoria, valor]) => ({ categoria, valor, pct: 0 }))
     .sort((a, b) => b.valor - a.valor);
-
   const total = fatias.reduce((s, f) => s + f.valor, 0);
   return fatias.map((f) => ({ ...f, pct: total > 0 ? Math.round((f.valor / total) * 100) : 0 }));
 }

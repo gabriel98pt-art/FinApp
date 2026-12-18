@@ -13,15 +13,26 @@ import type {
   Receita,
   YearMonth,
 } from "../../types";
-import { despesasNosTotais, mesDe, mesesRecentes, receitasNosTotais, totalDoMes } from "./calculos";
+import {
+  despesasNosTotais,
+  diaDoMes,
+  mesDe,
+  mesesRecentes,
+  receitasNosTotais,
+  totalDoMes,
+} from "./calculos";
 import { contribuicaoFixasMes } from "./despesasFixas";
-import { fixaEfetivamentePaga } from "../cartoes-e-parcelas/fatura";
+import { fixaAtivaNoMes, fixaEfetivamentePaga } from "../cartoes-e-parcelas/fatura";
 import {
   chaveDivisao,
   chavesDivididas,
   contribuicaoParcelasMes,
+  estaEfetivamentePaga,
+  mesesDaParcela,
+  valorDaParcela,
 } from "../cartoes-e-parcelas/parcelas";
-import { totalCargasMes, totalVeiculoMes } from "../tvde-e-veiculo/veiculo";
+import { cargasProprias } from "../tvde-e-veiculo/cargasProprias";
+import { totalVeiculoMes } from "../tvde-e-veiculo/veiculo";
 
 export interface ResumoMesCompleto {
   receitas: Cents;
@@ -151,6 +162,11 @@ export function janelaResumoAnual(n: number, ate: YearMonth, mesReal: YearMonth)
  *  tem (ou nunca vai ter) um lançamento com data real. Uma fixa MARCADA À
  *  MÃO depois desta mudança sempre ganha espelho, então cai fora deste
  *  filtro e entra pela via normal, com a data real de quando saiu. */
+type Espelho = { origem?: string; fixaId?: Id; fixaMes?: YearMonth };
+
+const temEspelhoDeFixa = (lista: Espelho[], id: Id, ym: YearMonth) =>
+  lista.some((d) => d.origem === "fixa" && d.fixaId === id && d.fixaMes === ym);
+
 export function fixasSemEspelho(
   fixas: DespesaFixa[],
   comEspelho: { origem?: string; fixaId?: Id; fixaMes?: YearMonth }[],
@@ -160,41 +176,193 @@ export function fixasSemEspelho(
 ): DespesaFixa[] {
   return fixas
     .filter((f) => fixaEfetivamentePaga(f, ym, mesReal, hoje))
-    .filter(
-      (f) => !comEspelho.some((d) => d.origem === "fixa" && d.fixaId === f.id && d.fixaMes === ym),
-    );
+    .filter((f) => !temEspelhoDeFixa(comEspelho, f.id, ym));
 }
 
-function fixasSemEspelhoNoMes(
-  fixas: DespesaFixa[],
-  comEspelho: { origem?: string; fixaId?: Id; fixaMes?: YearMonth }[],
+/** O que é cada linha de `saidasDoMes`. `corrente` é um lançamento gravado em despesas
+ *  correntes (também os espelhos de parcela e de fixa); `fixa` e `parcela` são cobranças pagas
+ *  sem lançamento gravado; os outros três são do veículo. */
+export type TipoSaida = "corrente" | "fixa" | "parcela" | "carga" | "veiculo" | "fixaVeiculo";
+
+export interface SaidaDeCaixa {
+  tipo: TipoSaida;
+  /** Id do lançamento, da carga, da fixa ou da parcela. */
+  refId: Id;
+  titulo: string;
+  data: IsoDate;
+  categoria: string;
+  valor: Cents;
+  /** Fixa ou parcela sem lançamento que saiu sozinha do cartão. */
+  debitoDireto?: boolean;
+}
+
+export interface DadosDeCaixa {
+  despesasCorrentes: DespesaCorrente[];
+  despesasFixas: DespesaFixa[];
+  veiculo: DadosVeiculo;
+  /** Sem as parcelas (a web), não entram as parcelas sem lançamento. */
+  parcelas?: Parcela[];
+}
+
+// 'fat' fica de fora sempre: a compra no cartão que formou a fatura já conta com a sua própria
+// data. 'recon' é ajuste de saldo, não gasto. 'parc', 'fixa' e 'reemb' entram.
+const eSaida = (d: { origem?: string }) => d.origem !== "fat" && d.origem !== "recon";
+
+/** As parcelas do mês que não são uma fatia já contada noutra (mês dividido no cartão), com o que
+ *  já tem lançamento. `resolvida`: não há mais nada a somar nem a prever para ela. */
+function parcelasDoMes(d: DadosDeCaixa, ym: YearMonth) {
+  const parcelas = d.parcelas ?? [];
+  const div = chavesDivididas(parcelas);
+  return parcelas
+    .filter((p) => mesesDaParcela(p).includes(ym) && !div.has(chaveDivisao(p.id, ym)))
+    .map((p) => {
+      const espelhos = d.despesasCorrentes.filter(
+        (x) => x.origem === "parc" && x.parcelaId === p.id,
+      );
+      const doMes = espelhos.filter((x) => x.parcelaMes === ym);
+      // Liquidação antecipada: sem `mesesQuitados` (antiga), só cobre os meses marcados pagos.
+      const liquidada = espelhos.some(
+        (x) =>
+          x.parcelaMes === "quit" &&
+          (x.mesesQuitados ? x.mesesQuitados.includes(ym) : Boolean(p.pagoPorMes[ym])),
+      );
+      const comLancamento = doMes.reduce((s, x) => s + x.valor, 0);
+      const resolvida = liquidada || (doMes.length > 0 && Boolean(p.pagoPorMes[ym]));
+      return { p, comLancamento, resolvida };
+    });
+}
+
+/** O dinheiro que saiu no mês, linha a linha, pela data em que saiu: a ÚNICA conta do Início, do
+ *  Extrato, do donut e da Análise.
+ *
+ *  - Lançamentos gravados (correntes e veículo) contam pela data real; pagar em dezembro a conta
+ *    de novembro conta em dezembro.
+ *  - SEM lançamento contam, no dia do vencimento do próprio mês: a fixa paga (débito automático já
+ *    vencido, ou marca antiga) e a parcela em débito automático já vencida. Com lançamento, conta
+ *    só o lançamento (nunca as duas).
+ *  - Parcela com pagamento parcial da fatura: conta só o que já saiu; o resto é previsto.
+ *  - O que não foi pago não entra (ver `previstoDoMes`).
+ *
+ *  `mesReal`/`hoje` só decidem se um débito automático já venceu. */
+export function saidasDoMes(
+  d: DadosDeCaixa,
+  ym: YearMonth,
+  mesReal: YearMonth,
+  hoje?: IsoDate,
+): SaidaDeCaixa[] {
+  const div = chavesDivididas(d.parcelas ?? []);
+  const gravadas = (lista: DespesaCorrente[] | DadosVeiculo["despesas"], tipo: TipoSaida) =>
+    (lista as (DespesaCorrente & { nota?: string })[])
+      .filter(
+        (x) =>
+          eSaida(x) &&
+          mesDe(x.data) === ym &&
+          !(
+            x.origem === "parc" &&
+            x.parcelaId &&
+            x.parcelaMes &&
+            div.has(chaveDivisao(x.parcelaId, x.parcelaMes))
+          ),
+      )
+      .map((x): SaidaDeCaixa => ({
+        tipo,
+        refId: x.id,
+        titulo: x.descricao || x.nota || x.categoria || "",
+        data: x.data,
+        categoria: x.categoria,
+        valor: x.valor,
+      }));
+  const fixas = (lista: DespesaFixa[], espelhos: Espelho[], tipo: TipoSaida) =>
+    fixasSemEspelho(lista, espelhos, ym, mesReal, hoje).map((f): SaidaDeCaixa => ({
+      tipo,
+      refId: f.id,
+      titulo: f.descricao,
+      data: diaDoMes(ym, f.diaVencimento),
+      categoria: f.categoria,
+      valor: f.valor,
+      debitoDireto: Boolean(f.autoDebit && f.contaCartao),
+    }));
+  const parcelas = parcelasDoMes(d, ym)
+    .filter(
+      (x) =>
+        !x.resolvida &&
+        x.comLancamento === 0 &&
+        // Sem lançamento, só o débito automático prova que o dinheiro saiu: marcar à mão grava
+        // sempre o lançamento.
+        Boolean(x.p.autoDebit && x.p.cartao) &&
+        estaEfetivamentePaga(x.p, ym, mesReal, hoje),
+    )
+    .map(({ p }): SaidaDeCaixa => ({
+      tipo: "parcela",
+      refId: p.id,
+      titulo: `${p.descricao} (${mesesDaParcela(p).indexOf(ym) + 1}/${p.numParcelas})`,
+      data: diaDoMes(ym, p.diaVencimento),
+      categoria: p.categoria ?? "Parcelas",
+      valor: valorDaParcela(p, ym),
+      debitoDireto: true,
+    }));
+  return [
+    ...gravadas(d.despesasCorrentes, "corrente"),
+    ...fixas(d.despesasFixas, d.despesasCorrentes, "fixa"),
+    ...parcelas,
+    ...cargasProprias(d.veiculo.cargas)
+      .filter((c) => mesDe(c.data) === ym)
+      .map((c): SaidaDeCaixa => ({
+        tipo: "carga",
+        refId: c.id,
+        titulo: c.local,
+        data: c.data,
+        categoria: "Veículo",
+        valor: c.custo,
+      })),
+    ...gravadas(d.veiculo.despesas, "veiculo"),
+    ...fixas(d.veiculo.despesasFixas, d.veiculo.despesas, "fixaVeiculo"),
+  ];
+}
+
+/** Fixas (gerais e do veículo) e parcelas que pertencem ao mês e ainda não foram pagas. Fica à
+ *  parte: não é dinheiro que saiu. */
+export function previstoDoMes(
+  d: DadosDeCaixa,
   ym: YearMonth,
   mesReal: YearMonth,
   hoje?: IsoDate,
 ): Cents {
-  return fixasSemEspelho(fixas, comEspelho, ym, mesReal, hoje).reduce((s, f) => s + f.valor, 0);
+  const fixas = (lista: DespesaFixa[], espelhos: Espelho[]) =>
+    lista
+      .filter((f) => fixaAtivaNoMes(f, ym) && !fixaEfetivamentePaga(f, ym, mesReal, hoje))
+      .filter((f) => !temEspelhoDeFixa(espelhos, f.id, ym))
+      .reduce((s, f) => s + f.valor, 0);
+  const parcelas = parcelasDoMes(d, ym)
+    .filter((x) => !x.resolvida && !estaPagaAsParcela(x, ym, mesReal, hoje))
+    .reduce((s, x) => s + Math.max(0, valorDaParcela(x.p, ym) - x.comLancamento), 0);
+  return (
+    fixas(d.despesasFixas, d.despesasCorrentes) +
+    fixas(d.veiculo.despesasFixas, d.veiculo.despesas) +
+    parcelas
+  );
 }
 
-/** Despesa do mês, mas em FLUXO DE CAIXA — soma do que foi de fato
- *  registrado/pago naquele mês, pela data real de cada lançamento, e não
- *  pelo mês de vencimento do cronograma (`despesaRealizadaMes`, a função
- *  "oficial" usada em Início/Despesas/Metas/Resumo Anual/Copiloto).
+// Com pagamento parcial (lançamento sem a marca de pago), o resto continua por pagar mesmo com o
+// débito automático vencido.
+function estaPagaAsParcela(
+  x: { p: Parcela; comLancamento: number },
+  ym: YearMonth,
+  mesReal: YearMonth,
+  hoje?: IsoDate,
+): boolean {
+  if (x.p.pagoPorMes[ym]) return true;
+  return x.comLancamento === 0 && estaEfetivamentePaga(x.p, ym, mesReal, hoje);
+}
+
+/** Despesa do mês em FLUXO DE CAIXA: a soma de `saidasDoMes`, pela data real de cada saída e não
+ *  pelo mês de vencimento do cronograma (`despesaRealizadaMes`, que Metas, Resumo Anual, Parcelas
+ *  e Copiloto continuam a usar).
  *
- *  Pedido do Gabriel (01/09/2026): pagar uma parcela ou fixa atrasada, já no
- *  mês seguinte, deve aparecer no mês em que o dinheiro saiu de verdade — não
- *  ficar preso ao mês a que a dívida se referia. Usada só no KPI "Despesas"
- *  do Início; as outras telas continuam com `despesaRealizadaMes` de
- *  propósito (é o número que os KPIs de Parcelas, Metas etc. já usam e não
- *  deve mudar de significado nelas).
+ *  Pedido do Gabriel (01/09/2026): pagar uma parcela ou fixa atrasada, já no mês seguinte, deve
+ *  aparecer no mês em que o dinheiro saiu. (18/12/2026): Início e Extrato usam esta mesma conta.
  *
- *  Receita não precisa do par: `totalDoMes(receitasNosTotais(receitas), ym)`
- *  já soma por data desde sempre — não existe "receita fixa" agendada com o
- *  mesmo problema de cronograma que a despesa tem.
- *
- *  `mesReal`/`hoje` só servem pro caso das fixas em débito automático (ver
- *  `fixasSemEspelhoNoMes`) — não voltam a gatear nada mais aqui; despesas
- *  correntes, parcelas e veículo continuam 100% por data real, sem exceção
- *  de mês corrente/fechado. */
+ *  Receita não precisa do par: `totalDoMes(receitasNosTotais(receitas), ym)` já soma por data. */
 export function despesaRegistradaMes(
   despesasCorrentes: DespesaCorrente[],
   despesasFixas: DespesaFixa[],
@@ -202,37 +370,16 @@ export function despesaRegistradaMes(
   ym: YearMonth,
   mesReal: YearMonth,
   hoje?: IsoDate,
-  /** Opcional: com as parcelas, o espelho de um mês dividido no cartão sai
-   *  (esse dinheiro já conta nas fatias). Sem elas, o resultado de sempre. */
+  /** Opcional: com as parcelas, entram as pagas sem lançamento e sai o espelho de um mês
+   *  dividido no cartão (esse dinheiro já conta nas fatias). */
   parcelas?: Parcela[],
 ): Cents {
-  // 'fat' fica de fora sempre: a compra no cartão que formou a fatura já
-  // teve a SUA própria data contada aqui; contar também o pagamento da
-  // fatura duplicava o mesmo dinheiro. 'recon' é ajuste de saldo, não gasto.
-  // 'parc' e 'fixa' ENTRAM aqui — ao contrário de `despesasNosTotais`, que os
-  // exclui pra não duplicar contra o cronograma (`contribuicaoParcelasMes`/
-  // `contribuicaoFixasMes`); em fluxo de caixa não existe cronograma
-  // nenhum pra duplicar contra, só a data real de cada um.
-  const semDuplicar = (d: { origem?: string }) => d.origem !== "fat" && d.origem !== "recon";
-  const div = chavesDivididas(parcelas ?? []);
-  const correntesRegistradas = despesasCorrentes.filter(
-    (d) =>
-      semDuplicar(d) &&
-      !(
-        d.origem === "parc" &&
-        d.parcelaId &&
-        d.parcelaMes &&
-        div.has(chaveDivisao(d.parcelaId, d.parcelaMes))
-      ),
-  );
-  const veiculoDespesasRegistradas = veiculo.despesas.filter(semDuplicar);
-  return (
-    totalDoMes(correntesRegistradas, ym) +
-    fixasSemEspelhoNoMes(despesasFixas, despesasCorrentes, ym, mesReal, hoje) +
-    totalCargasMes(veiculo, ym) +
-    totalDoMes(veiculoDespesasRegistradas, ym) +
-    fixasSemEspelhoNoMes(veiculo.despesasFixas, veiculo.despesas, ym, mesReal, hoje)
-  );
+  return saidasDoMes(
+    { despesasCorrentes, despesasFixas, veiculo, parcelas },
+    ym,
+    mesReal,
+    hoje,
+  ).reduce((s, x) => s + x.valor, 0);
 }
 
 export interface ResultadoDoMes {

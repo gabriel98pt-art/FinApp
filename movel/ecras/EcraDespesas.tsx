@@ -29,17 +29,10 @@ import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import { fixaAtivaNoMes, fixaEfetivamentePaga } from "@partilhado/utils/cartoes-e-parcelas/fatura";
 import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
 import { formatMoney, semQuebra } from "@partilhado/utils/dinheiro/money";
-import {
-  despesasNosTotais,
-  hojeIso,
-  mesAtual,
-  mesDe,
-  rotuloMes,
-} from "@partilhado/utils/lancamentos/calculos";
+import { hojeIso, mesAtual, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import { kpisDeDespesas, kpisDeReceitas } from "@partilhado/utils/lancamentos/kpisDeLista";
 import { compararPorOrdem, ordemPorData, type Ordem } from "@partilhado/utils/lancamentos/ordem";
 import { liquidoDaDespesa } from "@partilhado/utils/lancamentos/reembolsos";
-import { cargasProprias } from "@partilhado/utils/tvde-e-veiculo/cargasProprias";
 import AvisoDados from "../componentes/AvisoDados";
 import Botao from "../componentes/Botao";
 import { estiloVidro, numeros } from "../componentes/base";
@@ -59,7 +52,7 @@ import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento"
 import { alvo, altura, espaco, fonte, icones, letra, peso, raio, useTema } from "../tema";
 import CabecalhoSecao from "./CabecalhoSecao";
 import FolhaFixaGeral from "./FolhaFixaGeral";
-import { parcelasCobradasComoLinhas } from "./parcelasCobradas";
+import { linhasSemDespesa } from "./linhasSemDespesa";
 import { kpiContraMesAnterior, kpiMedia } from "./textosKpi";
 
 export type AbaExtrato = "tudo" | "despesas" | "receitas" | "fixas";
@@ -133,10 +126,10 @@ export default function EcraDespesas({
   );
   const kRec = useMemo(() => kpisDeReceitas(receitas, mes), [receitas, mes]);
 
-  // Parcelas em débito direto já cobradas, sem despesa gravada: linhas só de leitura (já contam no total).
-  const linhasDeParcelas = useMemo(
-    () => parcelasCobradasComoLinhas({ despesas: itens, parcelas, veiculo, mes, mesReal, hoje }),
-    [itens, parcelas, veiculo, mes, mesReal, hoje],
+  // Fixas, parcelas e veículo que somam no total e não são despesas correntes.
+  const linhasExtra = useMemo(
+    () => linhasSemDespesa(k.saidasDoPeriodo, veiculo, cfg.tipoVeiculo),
+    [k.saidasDoPeriodo, veiculo, cfg.tipoVeiculo],
   );
   const fixasVisiveis = despesasFixas.filter((f) => fixaAtivaNoMes(f, mes));
   // A folha de criar (`null`) e editar uma fixa.
@@ -148,42 +141,10 @@ export default function EcraDespesas({
   };
   const fixaAberta = folhaFixaId ? despesasFixas.find((f) => f.id === folhaFixaId) : undefined;
 
-  const itensVeiculoLista: ItemLista[] = useMemo(() => {
-    const rotuloCarga = cfg.tipoVeiculo === "eletrico" ? "Carregamento" : "Abastecimento";
-    const cargas = cargasProprias(veiculo.cargas)
-      .filter((c) => mesDe(c.data) === mes)
-      .map((c) => ({
-        id: `vc:${c.id}`,
-        descricao: c.local || rotuloCarga,
-        valor: c.custo,
-        data: c.data,
-        etiqueta: [rotuloCarga, c.kwh ? `${c.kwh} kWh` : c.litros ? `${c.litros} L` : null]
-          .filter(Boolean)
-          .join(" · "),
-        categoria: "Veículo",
-        tom: "vermelho" as const,
-        foraDoTotal: true,
-      }));
-    const despesasV = despesasNosTotais(veiculo.despesas)
-      .filter((d) => mesDe(d.data) === mes)
-      .map((d) => ({
-        id: `vd:${d.id}`,
-        descricao: d.descricao || d.categoria || "Veículo",
-        valor: d.valor,
-        data: d.data,
-        etiqueta: d.nota ? `${d.categoria} · ${d.nota}` : d.categoria,
-        categoria: "Veículo",
-        tom: "vermelho" as const,
-        foraDoTotal: true,
-      }));
-    return [...cargas, ...despesasV];
-  }, [cfg.tipoVeiculo, veiculo.cargas, veiculo.despesas, mes]);
-
   const itensDespesasLista: ItemLista[] = useMemo(
     () =>
       [
-        ...linhasDeParcelas,
-        ...itensVeiculoLista,
+        ...linhasExtra,
         ...k.doPeriodo.map((d) => {
           const liq = liquidoDaDespesa(d, itens);
           return {
@@ -200,7 +161,7 @@ export default function EcraDespesas({
           };
         }),
       ].sort(compararPorOrdem(ordem)),
-    [linhasDeParcelas, itensVeiculoLista, k.doPeriodo, k.contamNosTotais, itens, moeda, ordem],
+    [linhasExtra, k.doPeriodo, k.contamNosTotais, itens, moeda, ordem],
   );
 
   const itensReceitasLista: ItemLista[] = useMemo(
@@ -262,6 +223,11 @@ export default function EcraDespesas({
   const totalFixasAPagar = Math.max(0, totalFixasMes - totalFixasPagas);
 
   const fluxoMes = kRec.totalMes - k.totalKpi;
+  // O que ainda não foi pago fica à parte; sem nada por pagar, o sub diz o que o total soma.
+  const subDespesas =
+    k.previsto > 0
+      ? `A pagar: ${formatMoney(k.previsto, moeda)}`
+      : "Inclui fixas, parcelas e veículo";
   const kpisAtivos =
     aba === "receitas"
       ? [
@@ -297,7 +263,7 @@ export default function EcraDespesas({
             {
               rotulo: "Despesas",
               valor: formatMoney(k.totalKpi, moeda),
-              sub: "Inclui fixas, parcelas e veículo",
+              sub: subDespesas,
               tom: "vermelho" as const,
             },
             kpiContraMesAnterior({ ...k, totalMes: k.totalDoMes, moeda, subir: "mau" }),
@@ -328,9 +294,7 @@ export default function EcraDespesas({
               {
                 rotulo: "Total do mês",
                 valor: formatMoney(k.totalKpi, moeda),
-                // O cartão soma quatro coisas (correntes, fixas, parcelas e veículo) e o rodapé da
-                // lista só as correntes: o sub diz o que entra.
-                sub: "Inclui fixas, parcelas e veículo",
+                sub: subDespesas,
                 tom: "vermelho" as const,
               },
               {
@@ -513,9 +477,8 @@ export default function EcraDespesas({
               erro={erroDespesas}
               tom="vermelho"
               moeda={moeda}
-              // Soma só das despesas do dia a dia do período: não é o «Total do mês» de cima, que
-              // soma também fixas, parcelas e veículo.
-              rotuloTotal="Dia a dia"
+              // O mesmo número do «Total do mês» de cima: tudo o que foi pago, pela data.
+              rotuloTotal="Total pago"
               total={k.totalLista}
               vazio={
                 termo !== "" ? "Nenhuma despesa encontrada" : `Nenhuma despesa em ${rotuloMes(mes)}`

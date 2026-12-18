@@ -46,6 +46,7 @@ function ValorVivoTotal({
 export default function ResultadoDoMes({
   receitas,
   despesas,
+  previsto = 0,
   moeda,
   discreto,
   mes = mesAtual(),
@@ -55,6 +56,8 @@ export default function ResultadoDoMes({
 }: {
   receitas: Cents;
   despesas: Cents;
+  /** Fixas e parcelas do mês ainda por pagar: aparecem à parte, fora das despesas. */
+  previsto?: Cents;
   moeda: Currency;
   discreto: boolean;
   mes?: YearMonth;
@@ -176,6 +179,19 @@ export default function ResultadoDoMes({
           {totalDe("Receitas", receitas, tema.sobreDegrade, aoAbrirReceitas, false)}
           {totalDe("Despesas", despesas, esbatido, aoAbrirDespesas, true)}
         </View>
+        {previsto > 0 && (
+          <Texto
+            style={{
+              marginTop: espaco.pequeno,
+              textAlign: "right",
+              color: suave,
+              fontSize: letra.rotulo,
+              ...numeros,
+            }}
+          >
+            {`A pagar: ${discreto ? VALOR_DISCRETO : formatMoney(previsto, moeda)}`}
+          </Texto>
+        )}
       </View>
     </QuadroResumo>
   );

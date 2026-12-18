@@ -43,7 +43,6 @@ import {
 import { formatMoney, semQuebra } from "@partilhado/utils/dinheiro/money";
 import {
   agruparPorChave,
-  despesasNosTotais,
   doMes,
   mediaDeMeses,
   mediaMensal,
@@ -52,17 +51,14 @@ import {
   rotuloVariacao,
   somarDias,
   somarMeses,
-  total,
   totalDoMes,
   variacaoMensal,
 } from "@partilhado/utils/lancamentos/calculos";
 import {
-  despesaPorCategoriaMes,
   despesaPorCategoriaRegistradaMes,
   maiorCategoriaRelevante,
 } from "@partilhado/utils/lancamentos/despesaPorCategoria";
 import {
-  despesaRealizadaMes,
   despesaRegistradaMes,
   primeiroMesComDespesa,
 } from "@partilhado/utils/lancamentos/resumoMensal";
@@ -263,49 +259,34 @@ describe("Receitas e Despesas já não têm a vista por semana", () => {
 describe("paridade: Despesas", () => {
   it("os quatro quadros, o rodapé e as fixas", async () => {
     await render(<EcraDespesas abaInicial="despesas" />);
-    const totalMes = despesaRealizadaMes(
-      despesasExemplo,
-      fixasExemplo,
-      parcelasExemplo,
-      veiculoExemplo,
-      mes,
-      mes,
-      HOJE_EXEMPLO,
-    );
+    // O Extrato usa a mesma conta do Início (dinheiro que saiu, pela data).
+    const doMesM = (m: string) =>
+      despesaRegistradaMes(
+        despesasExemplo,
+        fixasExemplo,
+        veiculoExemplo,
+        m as typeof mes,
+        mes,
+        HOJE_EXEMPLO,
+        parcelasExemplo,
+      );
+    const totalMes = doMesM(mes);
     const anterior = somarMeses(mes, -1);
-    const totalAnterior = despesaRealizadaMes(
-      despesasExemplo,
-      fixasExemplo,
-      parcelasExemplo,
-      veiculoExemplo,
-      anterior,
-      mes,
-      HOJE_EXEMPLO,
-    );
-    const variacao = variacaoMensal(totalMes, totalAnterior);
+    const variacao = variacaoMensal(totalMes, doMesM(anterior));
     const media = mediaDeMeses(
       mesesRecentes(3, anterior),
       primeiroMesComDespesa(despesasExemplo, fixasExemplo, parcelasExemplo, veiculoExemplo),
-      (m) =>
-        despesaRealizadaMes(
-          despesasExemplo,
-          fixasExemplo,
-          parcelasExemplo,
-          veiculoExemplo,
-          m,
-          mes,
-          HOJE_EXEMPLO,
-        ),
+      doMesM,
     );
     const maior = maiorCategoriaRelevante(
-      despesaPorCategoriaMes(
+      despesaPorCategoriaRegistradaMes(
         despesasExemplo,
         fixasExemplo,
-        parcelasExemplo,
         veiculoExemplo,
         mes,
         mes,
         HOJE_EXEMPLO,
+        parcelasExemplo,
       ),
     )!;
 
@@ -317,11 +298,9 @@ describe("paridade: Despesas", () => {
     expect(screen.getByLabelText(`vs junho: ${rotuloVariacao(variacao!)}`)).toBeTruthy();
     expect(screen.getByLabelText(`Média (3 meses): ${eur(media!.media)}`)).toBeTruthy();
 
-    // 19. Rodapé: só as correntes do mês que contam (sem o pagamento da fatura).
-    const soma = total(despesasNosTotais(doMes(despesasExemplo, mes)));
-    expect(soma).toBe(57500);
-    expect(screen.getByText(eur(soma))).toBeTruthy();
-    expect(screen.getByText("Dia a dia")).toBeTruthy();
+    // 19. Rodapé: tudo o que foi pago, o mesmo número do quadro.
+    expect(screen.getByText(eur(totalMes))).toBeTruthy();
+    expect(screen.getByText("Total pago")).toBeTruthy();
   });
 
   it("20. as fixas: quais estão pagas e quais por pagar", async () => {

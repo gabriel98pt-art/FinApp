@@ -17,7 +17,6 @@ import { naSemana, type Semana } from "../datas-e-semanas/semanas";
 import { LIMIAR_PERTO_ORCAMENTO, statusOrcamentoMes } from "../planeamento/orcamento";
 import {
   agruparPorChave,
-  despesasNosTotais,
   doMes,
   mediaDeMeses,
   mediaMensal,
@@ -31,11 +30,17 @@ import {
   type MediaMensal,
 } from "./calculos";
 import {
-  despesaPorCategoriaMes,
+  despesaPorCategoriaRegistradaMes,
   maiorCategoriaRelevante,
   type FatiaCategoria,
 } from "./despesaPorCategoria";
-import { despesaRealizadaMes, primeiroMesComDespesa } from "./resumoMensal";
+import {
+  despesaRegistradaMes,
+  previstoDoMes,
+  primeiroMesComDespesa,
+  saidasDoMes,
+  type SaidaDeCaixa,
+} from "./resumoMensal";
 
 export interface KpisReceitas {
   /** O que a lista mostra: o mês inteiro ou só a semana. */
@@ -86,13 +91,18 @@ export interface DadosKpisDespesas {
 export interface KpisDespesas {
   doPeriodo: DespesaCorrente[];
   /** Ids das despesas do período que contam nos totais (as outras são pagamento de fatura,
-   *  espelho de parcela ou de fixa e aparecem na lista sem contar). */
+   *  ajuste de saldo ou mês dividido no cartão e aparecem na lista sem contar). */
   contamNosTotais: Set<string>;
-  /** O primeiro quadro: o mês (fixas, parcelas e veículo incluídos) ou, com `semana`, a semana. */
+  /** As saídas do período que somam `totalLista`: a lista mostra também as que não são
+   *  despesas correntes (fixas, parcelas e veículo). */
+  saidasDoPeriodo: SaidaDeCaixa[];
+  /** O primeiro quadro: o mês ou, com `semana`, a semana. */
   totalKpi: Cents;
   totalDoMes: Cents;
-  /** Rodapé da lista: só as correntes do período que contam. */
+  /** Rodapé da lista: o mesmo que o primeiro quadro. */
   totalLista: Cents;
+  /** Fixas e parcelas do mês ainda por pagar (não entram nos totais). */
+  previsto: Cents;
   mesAnterior: YearMonth;
   totalMesAnterior: Cents;
   variacao: number | null;
@@ -104,18 +114,21 @@ export interface KpisDespesas {
 
 export function kpisDeDespesas(d: DadosKpisDespesas): KpisDespesas {
   const { despesas, despesasFixas, parcelas, veiculo, mes, mesReal, hoje } = d;
-  const totalDoMesComVeiculo = despesaRealizadaMes(
-    despesas,
-    despesasFixas,
-    parcelas,
-    veiculo,
-    mes,
-    mesReal,
-    hoje,
-  );
+  const caixa = { despesasCorrentes: despesas, despesasFixas, parcelas, veiculo };
+  const doMesM = (m: YearMonth) =>
+    despesaRegistradaMes(despesas, despesasFixas, veiculo, m, mesReal, hoje, parcelas);
+  const totalMes = doMesM(mes);
   // A maior fatia do mês fora veículo e aluguel (as duas lideram quase sempre).
   const maiorCategoria = maiorCategoriaRelevante(
-    despesaPorCategoriaMes(despesas, despesasFixas, parcelas, veiculo, mes, mesReal, hoje),
+    despesaPorCategoriaRegistradaMes(
+      despesas,
+      despesasFixas,
+      veiculo,
+      mes,
+      mesReal,
+      hoje,
+      parcelas,
+    ),
   );
   const status = maiorCategoria
     ? statusOrcamentoMes(despesas, parcelas, d.orcamentos, mes, mesReal, hoje).find(
@@ -129,33 +142,39 @@ export function kpisDeDespesas(d: DadosKpisDespesas): KpisDespesas {
       : null;
 
   const mesAnterior = somarMeses(mes, -1);
-  const totalMesAnterior = despesaRealizadaMes(
-    despesas,
-    despesasFixas,
-    parcelas,
-    veiculo,
-    mesAnterior,
-    mesReal,
-    hoje,
-  );
+  const totalMesAnterior = doMesM(mesAnterior);
   // Os três meses ANTERIORES, cada um pela mesma conta do total do mês.
   const media = mediaDeMeses(
     mesesRecentes(3, mesAnterior),
     primeiroMesComDespesa(despesas, despesasFixas, parcelas, veiculo),
-    (m) => despesaRealizadaMes(despesas, despesasFixas, parcelas, veiculo, m, mesReal, hoje),
+    doMesM,
   );
 
-  const doPeriodo = d.semana ? naSemana(despesas, d.semana) : doMes(despesas, mes);
-  const contadas = despesasNosTotais(doPeriodo);
+  const semana = d.semana;
+  const doPeriodo = semana ? naSemana(despesas, semana) : doMes(despesas, mes);
+  // A semana pode apanhar dois meses.
+  const saidasDoPeriodo = semana
+    ? naSemana(
+        [...new Set([semana.inicio.slice(0, 7), semana.fim.slice(0, 7)])].flatMap((m) =>
+          saidasDoMes(caixa, m as YearMonth, mesReal, hoje),
+        ),
+        semana,
+      )
+    : saidasDoMes(caixa, mes, mesReal, hoje);
+  const totalPeriodo = saidasDoPeriodo.reduce((s, x) => s + x.valor, 0);
   return {
     doPeriodo,
-    contamNosTotais: new Set(contadas.map((x) => x.id)),
-    totalKpi: d.semana ? total(contadas) : totalDoMesComVeiculo,
-    totalDoMes: totalDoMesComVeiculo,
-    totalLista: total(contadas),
+    contamNosTotais: new Set(
+      saidasDoPeriodo.filter((x) => x.tipo === "corrente").map((x) => x.refId),
+    ),
+    saidasDoPeriodo,
+    totalKpi: totalPeriodo,
+    totalDoMes: totalMes,
+    totalLista: totalPeriodo,
+    previsto: previstoDoMes(caixa, mes, mesReal, hoje),
     mesAnterior,
     totalMesAnterior,
-    variacao: variacaoMensal(totalDoMesComVeiculo, totalMesAnterior),
+    variacao: variacaoMensal(totalMes, totalMesAnterior),
     media,
     maiorCategoria,
     tetoMaiorCategoria,

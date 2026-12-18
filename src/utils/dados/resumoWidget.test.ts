@@ -56,7 +56,16 @@ describe("resumoParaWidget: confere com o Início", () => {
   test.each(["2026-05-15", "2026-06-15", "2026-07-15"])("mês de %s", (hoje) => {
     const e = entrada(hoje);
     const mes = mesDe(hoje);
-    const r = resultadoDoMes(e.receitas, e.despesas, e.despesasFixas, e.veiculo, mes, mes, hoje);
+    const r = resultadoDoMes(
+      e.receitas,
+      e.despesas,
+      e.despesasFixas,
+      e.veiculo,
+      mes,
+      mes,
+      hoje,
+      e.parcelas,
+    );
     const resumo = resumoParaWidget(e);
     expect(resumo.versao).toBe(1);
     expect(resumo.mes).toBe(mes);

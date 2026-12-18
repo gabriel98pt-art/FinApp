@@ -4,6 +4,9 @@ import { useDespesasFixasStore, useDespesasStore } from "@partilhado/stores/lanc
 import { useParcelasStore } from "@partilhado/stores/parcelasStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
+import { formatMoney } from "@partilhado/utils/dinheiro/money";
+import { hojeIso, mesAtual } from "@partilhado/utils/lancamentos/calculos";
+import { despesaRegistradaMes } from "@partilhado/utils/lancamentos/resumoMensal";
 import { irPara } from "../navegacao/irPara";
 import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
 import { carregarContaExemplo, fixarRelogio } from "./dadosDeTeste";
@@ -85,6 +88,20 @@ beforeEach(() => {
   carregarContaExemplo();
 });
 
+/** O total do mês que o Início mostra, com os dados que estiverem carregados. */
+function totalPago() {
+  const total = despesaRegistradaMes(
+    useDespesasStore.getState().itens,
+    useDespesasFixasStore.getState().itens,
+    useVeiculoStore.getState().dados,
+    useMesVisivelStore.getState().mes,
+    mesAtual(),
+    hojeIso(),
+    useParcelasStore.getState().itens,
+  );
+  return formatMoney(total, useCfgStore.getState().cfg.currency);
+}
+
 describe("EcraDespesas (Extrato)", () => {
   it("abre em Tudo com o quadro de resumo do fluxo, os 4 segmentos e o botão lupa compacto", async () => {
     await render(<EcraDespesas />);
@@ -103,7 +120,8 @@ describe("EcraDespesas (Extrato)", () => {
     await render(<EcraDespesas />);
     expect(screen.getByText(/^\d+ movimentos?$/)).toBeTruthy();
     await fireEvent.press(screen.getByLabelText("Despesas"));
-    expect(screen.getByText("Inclui fixas, parcelas e veículo")).toBeTruthy();
+    // Há fixas por pagar na conta de exemplo: o sub diz quanto, à parte do total.
+    expect(screen.getByText(/^A pagar: € /)).toBeTruthy();
     await fireEvent.press(screen.getByLabelText("Receitas"));
     expect(screen.getByText(/^\d+ receitas? no mês$/)).toBeTruthy();
     await fireEvent.press(screen.getByLabelText("Fixas"));
@@ -144,8 +162,9 @@ describe("EcraDespesas (Extrato)", () => {
 
     await fireEvent.press(screen.getByLabelText("Despesas"));
     expect(screen.getByLabelText(/^Ionity, .*Carregamento · 20 kWh/)).toBeTruthy();
-    // O rodapé «Dia a dia» mantém só as despesas correntes (€ 575,00), sem duplicar o veículo.
-    expect(screen.getByText("€ 575,00")).toBeTruthy();
+    // O rodapé «Total pago» soma o mesmo que o quadro, veículo incluído.
+    expect(screen.getByText("Total pago")).toBeTruthy();
+    expect(screen.getByText(totalPago())).toBeTruthy();
   });
 
   it("antes de os dados chegarem o quadro mostra formas e não um total a zero", async () => {
@@ -183,8 +202,8 @@ describe("EcraDespesas (Extrato)", () => {
   it("o pagamento da fatura aparece na aba Despesas mas não conta nos totais", async () => {
     await render(<EcraDespesas abaInicial="despesas" />);
     expect(screen.getByLabelText(/^Pagamento da fatura, /)).toBeTruthy();
-    // 280 + 95 + 120 + 80 = 575: sem os 150 do pagamento.
-    expect(screen.getByText("€ 575,00")).toBeTruthy();
+    // O rodapé é o total do quadro, sem os 150 do pagamento.
+    expect(screen.getByText(totalPago())).toBeTruthy();
   });
 
   it("a categoria que passou o teto fica marcada no quadro de Despesas", async () => {

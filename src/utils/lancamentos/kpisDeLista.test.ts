@@ -10,8 +10,8 @@ import {
   veiculoExemplo,
 } from "../../testes/contaExemplo";
 import { semanasDoMes, indiceDaSemana } from "../datas-e-semanas/semanas";
-import { despesasNosTotais, doMes, total } from "./calculos";
-import { despesaRealizadaMes } from "./resumoMensal";
+import { doMes, total } from "./calculos";
+import { despesaRegistradaMes } from "./resumoMensal";
 import { kpisDeDespesas, kpisDeReceitas } from "./kpisDeLista";
 
 describe("kpisDeReceitas", () => {
@@ -60,39 +60,40 @@ describe("kpisDeDespesas", () => {
     hoje: HOJE_EXEMPLO,
   };
 
-  test("o total do mês é o de `despesaRealizadaMes`, sem pagamentos de fatura", () => {
+  test("o total do mês é o de `despesaRegistradaMes` (o do Início), sem pagamentos de fatura", () => {
     const k = kpisDeDespesas(base);
     expect(k.totalDoMes).toBe(
-      despesaRealizadaMes(
+      despesaRegistradaMes(
         despesasExemplo,
         fixasExemplo,
-        parcelasExemplo,
         veiculoExemplo,
         MES_EXEMPLO,
         MES_EXEMPLO,
         HOJE_EXEMPLO,
+        parcelasExemplo,
       ),
     );
     expect(k.totalKpi).toBe(k.totalDoMes);
     // A lista tem o pagamento da fatura (d7), mas ele não conta nos totais.
     expect(k.doPeriodo).toHaveLength(doMes(despesasExemplo, MES_EXEMPLO).length);
     expect(k.contamNosTotais.has("d7")).toBe(false);
-    expect(k.totalLista).toBe(total(despesasNosTotais(k.doPeriodo)));
-    expect(k.totalLista).toBe(28000 + 9500 + 12000 + 8000);
+    expect(k.totalLista).toBe(k.totalKpi);
+    const correntes = k.doPeriodo.filter((x) => k.contamNosTotais.has(x.id));
+    expect(total(correntes)).toBeLessThanOrEqual(k.totalLista);
   });
 
   test("mês anterior, variação, média e maior categoria", () => {
     const k = kpisDeDespesas(base);
     expect(k.mesAnterior).toBe("2026-06");
     expect(k.totalMesAnterior).toBe(
-      despesaRealizadaMes(
+      despesaRegistradaMes(
         despesasExemplo,
         fixasExemplo,
-        parcelasExemplo,
         veiculoExemplo,
         "2026-06",
         MES_EXEMPLO,
         HOJE_EXEMPLO,
+        parcelasExemplo,
       ),
     );
     expect(k.variacao).not.toBeNull();

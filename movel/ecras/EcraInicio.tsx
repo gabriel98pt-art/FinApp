@@ -20,7 +20,7 @@ import { aPagarEsteMes } from "@partilhado/utils/cartoes-e-parcelas/compromissos
 import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
 import { hojeIso, mesAtual } from "@partilhado/utils/lancamentos/calculos";
 import { despesaPorCategoriaRegistradaMes } from "@partilhado/utils/lancamentos/despesaPorCategoria";
-import { resultadoDoMes } from "@partilhado/utils/lancamentos/resumoMensal";
+import { previstoDoMes, resultadoDoMes } from "@partilhado/utils/lancamentos/resumoMensal";
 import { transacoesDoMes } from "@partilhado/utils/lancamentos/transacoes";
 import { statusOrcamentoMes } from "@partilhado/utils/planeamento/orcamento";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
@@ -76,6 +76,16 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
     () => resultadoDoMes(receitas, despesas, despesasFixas, veiculo, mes, mesReal, hoje, parcelas),
     [receitas, despesas, despesasFixas, veiculo, mes, mesReal, hoje, parcelas],
   );
+  const previsto = useMemo(
+    () =>
+      previstoDoMes(
+        { despesasCorrentes: despesas, despesasFixas, veiculo, parcelas },
+        mes,
+        mesReal,
+        hoje,
+      ),
+    [despesas, despesasFixas, veiculo, parcelas, mes, mesReal, hoje],
+  );
   const status = useMemo(
     () => statusOrcamentoMes(despesas, parcelas, cfg.orcamentos, mes, mesReal, hoje),
     [despesas, parcelas, cfg.orcamentos, mes, mesReal, hoje],
@@ -118,7 +128,7 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
     <Pagina titulo="Início" tituloVisivel={false} style={{ paddingBottom: recuo }}>
       {erroDados && <AvisoDados mensagem="Alguns dados não sincronizaram" />}
       {/* Mês vazio: o estado vazio fica no lugar do resultado (um ou outro, nunca o cartão a zeros). */}
-      {resumo.receitas === 0 && resumo.despesas === 0 && !erroDados ? (
+      {resumo.receitas === 0 && resumo.despesas === 0 && previsto === 0 && !erroDados ? (
         <EstadoVazio
           Icone={Wallet}
           mensagem="Ainda não registou nada neste mês"
@@ -128,6 +138,7 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
         <ResultadoDoMes
           receitas={resumo.receitas}
           despesas={resumo.despesas}
+          previsto={previsto}
           moeda={cfg.currency}
           discreto={cfg.modoDiscreto}
           mes={mes}
