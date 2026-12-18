@@ -57,7 +57,7 @@ describe("Botao", () => {
     expect(estilo("pequeno").minHeight).toBe(34);
   });
 
-  it("no Anel laranja claro o primário leva o contorno de 1 pt; os outros estilos não", async () => {
+  it("no Anel claro o primário usa o laranja profundo com contorno transparente; os outros estilos não levam contorno", async () => {
     useTemaEscolhidoStore.setState({ tema: "anel-claro" });
     await render(
       <>
@@ -70,9 +70,9 @@ describe("Botao", () => {
       </>,
     );
     expect(estilo("p")).toMatchObject({
-      backgroundColor: "#fa933c",
+      backgroundColor: "#b4570a",
       borderWidth: 1,
-      borderColor: "#b4570a",
+      borderColor: "transparent",
     });
     expect(estilo("n").borderWidth).toBe(0);
   });

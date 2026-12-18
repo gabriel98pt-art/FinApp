@@ -123,6 +123,46 @@ function MiniTema({ nome, escolhido }: { nome: NomeTema; escolhido: boolean }) {
             }}
           />
         </View>
+        <View
+          style={{
+            marginTop: espaco.pequeno,
+            width: "66%",
+            paddingVertical: espaco.fino,
+            paddingHorizontal: espaco.rotulo,
+            borderRadius: raio.capsula,
+            backgroundColor: t.vidroSolido,
+            borderWidth: 1,
+            borderColor: t.contorno,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <View
+            style={{
+              width: "34%",
+              height: 5,
+              borderRadius: raio.capsula,
+              backgroundColor: t.abaAtiva,
+            }}
+          />
+          <View
+            style={{
+              width: 7,
+              height: 7,
+              borderRadius: raio.capsula,
+              backgroundColor: t.destaque,
+            }}
+          />
+          <View
+            style={{
+              width: "22%",
+              height: 4,
+              borderRadius: raio.capsula,
+              backgroundColor: t.textoSuave,
+            }}
+          />
+        </View>
       </View>
       {escolhido ? (
         <View

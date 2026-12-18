@@ -125,17 +125,25 @@ describe("temaComCores: lê o `coresApp` da base de dados e dá o tema esperado,
     );
     expect(acentos(tema)).toEqual(esperado);
     if (c.mesmoBase) expect(tema).toBe(base);
-    // O resto do tema não muda (como na web): o `--on-blu`, os gradientes e os `--soft-*`.
+    // O resto do tema não muda, exceto os papéis derivados do acento (`blu`): degradê,
+    // sombraDestaque, barra ativa e botão primário acompanham a cor escolhida com contraste.
+    const bluEscolhido = coresEscolhidas(c.bruto, c.modo).blu;
     for (const k of Object.keys(base) as (keyof Tema)[]) {
-      // O degradê e a sua sombra seguem o acento (V6): têm teste próprio mais abaixo.
       if (k === "degrade" || k === "sombraDestaque") continue;
-      // Com um destaque escolhido, o acento dos gráficos passa a ser esse destaque.
       if (k === "acentoGrafico") {
-        const escolhido = coresEscolhidas(c.bruto, c.modo).blu;
-        expect(tema.acentoGrafico).toBe(escolhido ?? base.acentoGrafico);
+        expect(tema.acentoGrafico).toBe(bluEscolhido ?? base.acentoGrafico);
+        continue;
+      }
+      if (k === "abaAtiva" || k === "sobreAbaAtiva" || k === "botao" || k === "sobreBotao") {
+        if (bluEscolhido === undefined) expect(tema[k]).toBe(base[k]);
         continue;
       }
       if (!CAMPOS.includes(k as keyof AcentosEsperados)) expect(tema[k]).toBe(base[k]);
+    }
+    if (bluEscolhido !== undefined) {
+      expect(razaoContraste(tema.sobreBotao, tema.botao)).toBeGreaterThanOrEqual(4.5);
+      expect(razaoContraste(tema.sobreAbaAtiva, tema.abaAtiva)).toBeGreaterThanOrEqual(4.5);
+      expect(razaoContraste(tema.abaAtiva, tema.vidroSolido)).toBeGreaterThanOrEqual(3);
     }
     // Todas as cores que sobram servem ao `comOpacidade` (`#rrggbb`).
     for (const campo of CAMPOS) expect(tema[campo]).toMatch(/^#[0-9a-f]{6}$/);
@@ -403,23 +411,38 @@ describe("os 12 temas", () => {
     expect(result.current).toBe(TEMAS["noite-azul"]);
   });
 
-  it("só o Anel claro tem contorno no botão; só ele e o Terracota claro, acento próprio nos gráficos", () => {
+  it("todos os temas têm contornoBotao transparente; só o Anel claro e o Terracota claro têm acento próprio nos gráficos", () => {
     const acentoProprio: Partial<Record<NomeTema, string>> = {
       "anel-claro": "#de6f0a",
       terracota: "#d8642f",
     };
     for (const [nome, t] of Object.entries(TEMAS) as [NomeTema, Tema][]) {
-      expect(t.contornoBotao).toBe(nome === "anel-claro" ? "#b4570a" : "transparent");
+      expect(t.contornoBotao).toBe("transparent");
       expect(t.acentoGrafico).toBe(acentoProprio[nome] ?? t.destaque);
     }
   });
 
-  it("o botão primário é o próprio destaque, menos nos dois Terracota (tinta); o Anel claro leva letra escura", () => {
+  it("barra e botão usam a identidade cromática de cada tema (só Papel e tinta e Grafite são monocromáticos)", () => {
     for (const [nome, t] of Object.entries(TEMAS) as [NomeTema, Tema][]) {
-      if (nome === "terracota" || nome === "terracota-escura") expect(t.botao).not.toBe(t.destaque);
-      else expect(t.botao).toBe(t.destaque);
+      if (nome === "papel-e-tinta" || nome === "grafite") {
+        expect(t.abaAtiva).toBe(t.destaque);
+        expect(t.botao).toBe(t.destaque);
+      } else if (nome === "terracota" || nome === "anel-claro") {
+        expect(t.abaAtiva).toBe(nome === "terracota" ? "#b84718" : "#b4570a");
+        expect(t.sobreAbaAtiva).toBe("#ffffff");
+        expect(t.botao).toBe(t.abaAtiva);
+        expect(t.sobreBotao).toBe("#ffffff");
+      } else if (t.modo === "claro") {
+        expect(t.abaAtiva).toBe(t.degrade[0]);
+        expect(t.sobreAbaAtiva).toBe("#ffffff");
+        expect(t.botao).toBe(t.destaque);
+      } else {
+        expect(t.abaAtiva).toBe(t.destaque);
+        expect(t.sobreAbaAtiva).toBe(t.sobreDestaque);
+        expect(t.botao).toBe(t.destaque);
+        expect(t.sobreBotao).toBe(t.sobreDestaque);
+      }
     }
-    expect(TEMAS["anel-claro"].sobreBotao).toBe("#0a1622");
   });
 
   it("Petróleo e Ameixa escolhem-se pela loja", async () => {

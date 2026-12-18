@@ -114,7 +114,7 @@ const baseTerracotaClaro: SemModo = {
   // `--blu-txt` é um color-mix (65% de --blu sobre preto): 0,65 * (232, 112, 58).
   destaqueTexto: "#974926",
   sobreDestaque: "#1c1712",
-  botao: "#1c1712",
+  botao: "#b84718",
   sobreBotao: "#ffffff",
   contornoBotao: "transparent",
   // 3 % mais escuro que o destaque: 3:1 no cartão também sobre o centro das manchas.
@@ -131,8 +131,8 @@ const baseTerracotaClaro: SemModo = {
   suaveVerde: "#ddf3ee",
   suaveVermelho: "#fbe3ea",
   suaveAmarelo: "#fbefd6",
-  // Pílula ativa escura no claro (como Mês/Semana): branca sobre o vidro claro quase não se via (1,04:1).
-  abaAtiva: "#1c1712",
+  // Pílula ativa no tom terracota profundo da paleta: harmoniza com o «+» vibrante sem preto intruso.
+  abaAtiva: "#b84718",
   sobreAbaAtiva: "#ffffff",
   veu: "rgba(0, 0, 0, 0.45)",
   sombraCartao: sombra("#783c1e", 10, 30, 0.1),
@@ -155,7 +155,7 @@ const baseTerracotaEscuro: SemModo = {
   destaque: "#f0844f",
   destaqueTexto: "#f0844f",
   sobreDestaque: "#1a120d",
-  botao: "#f6eee7",
+  botao: "#f0844f",
   sobreBotao: "#1a120d",
   contornoBotao: "transparent",
   acentoGrafico: "#f0844f",
@@ -171,7 +171,7 @@ const baseTerracotaEscuro: SemModo = {
   suaveVerde: "rgba(60, 203, 181, 0.16)",
   suaveVermelho: "rgba(253, 123, 151, 0.16)",
   suaveAmarelo: "rgba(242, 193, 78, 0.16)",
-  abaAtiva: "#f6eee7",
+  abaAtiva: "#f0844f",
   sobreAbaAtiva: "#1a120d",
   veu: "rgba(0, 0, 0, 0.45)",
   sombraCartao: sombra("#000000", 10, 30, 0.28),
@@ -264,7 +264,7 @@ const noiteAzulClaro: SemModo = {
   suaveVerde: "#dcf5e6",
   suaveVermelho: "#fce4e9",
   suaveAmarelo: "#fbefd6",
-  abaAtiva: "#0b1730",
+  abaAtiva: "#1752a4",
   sobreAbaAtiva: "#ffffff",
   veu: "rgba(0, 0, 0, 0.45)",
   sombraCartao: sombra("#0b1730", 10, 30, 0.1),
@@ -302,7 +302,7 @@ const noiteAzulEscuro: SemModo = {
   suaveVerde: "rgba(75, 222, 128, 0.16)",
   suaveVermelho: "rgba(252, 113, 136, 0.16)",
   suaveAmarelo: "rgba(242, 193, 78, 0.16)",
-  abaAtiva: "#f2f6ff",
+  abaAtiva: "#60a6fc",
   sobreAbaAtiva: "#020728",
   veu: "rgba(0, 0, 0, 0.45)",
   sombraCartao: sombra("#000000", 10, 30, 0.28),
@@ -320,14 +320,15 @@ const anelLaranjaClaro: SemModo = {
   destaque: "#fa933c",
   destaqueTexto: "#984a08",
   sobreDestaque: "#0a1622",
-  botao: "#fa933c",
-  sobreBotao: "#0a1622",
-  // O laranja do botão dá 2,1:1 contra o papel: o contorno leva-o a 4,5:1.
-  contornoBotao: "#b4570a",
+  botao: "#b4570a",
+  sobreBotao: "#ffffff",
+  contornoBotao: "transparent",
   // O laranja do ícone dá 2,2:1 no cartão branco; nos gráficos usa-se este, com 3,2:1.
   acentoGrafico: "#de6f0a",
-  // O laranja escuro do ícone (o mesmo do contorno do botão), cor única: letra branca a 4,9:1.
+  // O laranja escuro do ícone, cor única: letra branca a 4,9:1.
   degrade: ["#b4570a", "#b4570a"],
+  abaAtiva: "#b4570a",
+  sobreAbaAtiva: "#ffffff",
   vidro: "#ffffff",
   vidroContorno: "#dde3ea",
   sombraCartao: sombra("#0a1622", 6, 18, 0.07),
@@ -344,8 +345,10 @@ const anelLaranjaEscuro: SemModo = {
   botao: "#fa933c",
   sobreBotao: "#0a1622",
   acentoGrafico: "#fa933c",
-  // O laranja escuro do ícone (o mesmo do contorno do botão), cor única: letra branca a 4,9:1.
+  // O laranja escuro do ícone, cor única: letra branca a 4,9:1.
   degrade: ["#b4570a", "#b4570a"],
+  abaAtiva: "#fa933c",
+  sobreAbaAtiva: "#0a1622",
   vidro: "#142232",
   vidroContorno: "#24364a",
   sombraDestaque: sombra("#b4570a", 12, 30, opacidadeSombraCor),
@@ -462,7 +465,7 @@ const ameixaClaro: SemModo = {
   suaveVerde: "#dcf5e6",
   suaveVermelho: "#fce4e9",
   suaveAmarelo: "#fbefd6",
-  abaAtiva: "#1c1230",
+  abaAtiva: "#5a2fa8",
   sobreAbaAtiva: "#ffffff",
   veu: "rgba(0, 0, 0, 0.45)",
   sombraCartao: sombra("#1c1230", 10, 30, 0.1),
@@ -500,7 +503,7 @@ const ameixaEscuro: SemModo = {
   suaveVerde: "rgba(75, 222, 128, 0.16)",
   suaveVermelho: "rgba(252, 113, 136, 0.16)",
   suaveAmarelo: "rgba(242, 193, 78, 0.16)",
-  abaAtiva: "#f6f0ff",
+  abaAtiva: "#b99bfd",
   sobreAbaAtiva: "#1e0b2c",
   veu: "rgba(0, 0, 0, 0.45)",
   sombraCartao: sombra("#000000", 10, 30, 0.28),
@@ -540,7 +543,7 @@ const petroleoClaro: SemModo = {
   suaveVerde: "#dcf5e6",
   suaveVermelho: "#fce4e9",
   suaveAmarelo: "#fbefd6",
-  abaAtiva: "#0a1f26",
+  abaAtiva: "#0a5d75",
   sobreAbaAtiva: "#ffffff",
   veu: "rgba(0, 0, 0, 0.45)",
   sombraCartao: sombra("#0a1f26", 10, 30, 0.1),
@@ -578,7 +581,7 @@ const petroleoEscuro: SemModo = {
   suaveVerde: "rgba(75, 222, 128, 0.16)",
   suaveVermelho: "rgba(252, 113, 136, 0.16)",
   suaveAmarelo: "rgba(242, 193, 78, 0.16)",
-  abaAtiva: "#eefafc",
+  abaAtiva: "#4cc6e3",
   sobreAbaAtiva: "#002428",
   veu: "rgba(0, 0, 0, 0.45)",
   sombraCartao: sombra("#000000", 10, 30, 0.28),
@@ -648,6 +651,7 @@ const noiteAzul: Tema = {
   destaqueTexto: "#9cc8fe",
   sobreDestaque: "#0b1f5e",
   sobreBotao: "#0b1f5e",
+  abaAtiva: "#60a6fc",
   sobreAbaAtiva: "#0b1f5e",
   vermelho: "#ffa3b3",
   roxo: "#c3aaff",
@@ -702,7 +706,6 @@ const menta: Tema = {
   vidroSolido: "#f4fcf8",
   texto: "#0b211c",
   textoSuave: "#39584f",
-  abaAtiva: "#0b211c",
   // O verde do documento dava 4,44:1 sobre a superfície 2: o mínimo que passa.
   verde: "#12743a",
 };
@@ -734,6 +737,7 @@ const petroleo: Tema = {
   destaqueTexto: "#8fe0f2",
   sobreDestaque: "#002b31",
   sobreBotao: "#002b31",
+  abaAtiva: "#4cc6e3",
   sobreAbaAtiva: "#002b31",
   verde: "#7dedaa",
   vermelho: "#ffb3c0",
@@ -754,6 +758,7 @@ const ameixa: Tema = {
   textoSuave: "#c0b0db",
   sobreDestaque: "#2c0f40",
   sobreBotao: "#2c0f40",
+  abaAtiva: "#b99bfd",
   sobreAbaAtiva: "#2c0f40",
   vermelho: "#ffa0b2",
 };
@@ -1025,6 +1030,25 @@ export function temaComCores(base: Tema, modo: "dark" | "light", coresApp: unkno
     // V6 (só na nativa): o cartão de destaque acompanha o acento; sem escolha fica o terracota.
     tema.degrade = degradeDoAcento(destaque);
     tema.sombraDestaque = sombra(tema.degrade[1], 12, 30, opacidadeSombraCor);
+    if (modo === "light") {
+      tema.abaAtiva = tema.degrade[0];
+      tema.sobreAbaAtiva = "#ffffff";
+      tema.botao = tema.degrade[0];
+      tema.sobreBotao = "#ffffff";
+    } else if (
+      razaoContraste(destaque, tema.sobreDestaque) >= 4.5 &&
+      razaoContraste(destaque, tema.vidroSolido) >= 3
+    ) {
+      tema.abaAtiva = destaque;
+      tema.sobreAbaAtiva = tema.sobreDestaque;
+      tema.botao = destaque;
+      tema.sobreBotao = tema.sobreDestaque;
+    } else {
+      tema.abaAtiva = tema.degrade[0];
+      tema.sobreAbaAtiva = "#ffffff";
+      tema.botao = tema.degrade[0];
+      tema.sobreBotao = "#ffffff";
+    }
   }
   return tema;
 }

@@ -176,11 +176,11 @@ describe("Botao", () => {
   const fundo = (nome: string) =>
     estilo(screen.getByRole("button", { name: nome })).backgroundColor;
 
-  it("o primário NÃO muda com as cores da conta (o `--btn-bg` não é um acento)", async () => {
+  it("o primário acompanha o destaque da conta com contraste legível", async () => {
     await comTema("dark", { dark: CORES.dark });
     await render(botoes());
-    expect(fundo("Primário")).toBe(escuro.botao);
-    expect(estilo(screen.getByText("Primário"))).toMatchObject({ color: escuro.sobreBotao });
+    expect(fundo("Primário")).toBe("#f97316");
+    expect(estilo(screen.getByText("Primário"))).toMatchObject({ color: escuro.sobreDestaque });
   });
 
   it("o secundário, o fantasma e o perigo levam as cores da conta", async () => {

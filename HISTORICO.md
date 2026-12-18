@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 18/12/2026 (Refatoração dos 12 temas: barra, pílulas e botões com identidade cromática)
+
+- **Fim do preto/branco genérico nos temas cromáticos (`movel/tema.ts`):** `abaAtiva`, `sobreAbaAtiva`, `botao` e `sobreBotao` agora usam a identidade cromática de cada tema (tom profundo com texto branco nos claros; acento luminoso com tinta escura nos escuros), reservando o estilo monocromático exclusivamente aos 2 temas neutros (`Papel e tinta` e `Grafite`).
+- **Terracota claro/escuro e personalização da conta (`temaComCores`):** Terracota claro e escuro abandonam o botão e pílula em preto/branco puros, passando a responder também quando a pessoa escolhe uma cor em Definições › Cores do aplicativo (sempre preservando contraste WCAG AA).
+- **Miniatura fiel em `FolhaTema`:** adicionada a pré-visualização da barra inferior com a pílula ativa (`t.abaAtiva`) e botão central (`t.destaque`) em cada miniatura de tema.
+
+---
+
 ## 18/12/2026 (Coesão de motion em pílulas, subpáginas, números vivos e gráficos)
 
 - **Números vivos unificados (`useValorVivo`):** extraído o hook reutilizável `useValorVivo` (interpolação suave em ~400 ms com suporte a valores inteiros e percentuais sem `,00`, respeitando modo discreto e «Reduzir movimento») e aplicado de forma coesa em `QuadroResumo`, `KpiCard`, `ResultadoDoMes`, `CartaoDestaque`, `AnelTaxa`, `DonutCategorias` e `EcraAnalise`.
