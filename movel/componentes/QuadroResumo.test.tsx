@@ -83,16 +83,16 @@ describe("Kpis", () => {
     expect(screen.getByLabelText("vs junho: +7%")).toBeTruthy();
   });
 
-  it("a escolha da pessoa (kpiDestaque) casa pela chave", async () => {
+  it("ignora `kpiDestaque` legado e destaca sempre o primeiro KPI", async () => {
     useCfgStore.setState({
       cfg: { ...CONFIG_PADRAO, kpiDestaque: { receitas: "vs mês passado" } },
     });
     await render(<Kpis pagina="receitas" kpis={kpis} />);
-    expect(screen.getByLabelText("+7%")).toBeTruthy();
-    expect(screen.getByLabelText("Total do mês: € 100,00")).toBeTruthy();
+    expect(screen.getByLabelText("€ 100,00")).toBeTruthy();
+    expect(screen.getByLabelText("vs junho: +7%")).toBeTruthy();
   });
 
-  it("uma chave que já não existe cai no primeiro", async () => {
+  it("com `kpiDestaque` inválido continua no primeiro", async () => {
     useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, kpiDestaque: { receitas: "não existe" } } });
     await render(<Kpis pagina="receitas" kpis={kpis} />);
     expect(screen.getByLabelText("€ 100,00")).toBeTruthy();

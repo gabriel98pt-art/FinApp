@@ -1,13 +1,11 @@
-// A escrita da Personalização na app nativa (P9b): cor e ícone do Veículo, cor do botão flutuante,
-// número em destaque e notificações do sino. Os casos são os de `testes/casosPersonalizacao.ts`
-// (conta fictícia, pacote escrito à mão): o pacote que o ecrã grava, o aviso (nenhum) e o ponto de
-// desfazer têm de ser IGUAIS, byte a byte, aos da web (`pages/PersonalizacaoParidade.test.tsx`) e aos
-// que os serviços dão sozinhos (`services/personalizacao.test.ts`). Só o ponto de escrita e o
-// servidor são simulados: os serviços de configuração, o limite de espera e a lógica pura partilhada
-// correm a sério.
+// A escrita da Personalização na app nativa (P9b): cor e ícone do Veículo e notificações do sino.
+// Os casos ativos na app móvel vêm de `testes/casosPersonalizacao.ts` (conta fictícia, pacote escrito
+// à mão): o pacote que o ecrã grava, o aviso (nenhum) e o ponto de desfazer têm de ser IGUAIS, byte
+// a byte, aos da web (`pages/PersonalizacaoParidade.test.tsx`) e aos que os serviços dão sozinhos
+// (`services/personalizacao.test.ts`). Só o ponto de escrita e o servidor são simulados: os serviços
+// de configuração, o limite de espera e a lógica pura partilhada correm a sério.
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
 import { CORES_GRELHA } from "@partilhado/utils/dados/montarDefinicoes";
-import { KPIS_POR_PAGINA } from "@partilhado/constants/kpis";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { mostrarToast } from "@partilhado/stores/toastStore";
@@ -21,7 +19,6 @@ import {
 import {
   alternarNotificacao,
   escolherCor,
-  escolherDestaque,
   escolherIconeVeiculo,
 } from "../registo/registarPersonalizacao";
 import {
@@ -156,17 +153,9 @@ beforeEach(() => {
 
 const folha = (titulo: string) => within(screen.getByTestId(`folha:${titulo}`));
 const veiculo = () => screen.getByRole("button", { name: /^Opções do veículo, / });
-const textoDaPilula = (pagina: string, chave: string) =>
-  KPIS_POR_PAGINA.find((p) => p.id === pagina)?.textos?.[chave] ?? chave;
-const tituloDaPagina = (pagina: string) => KPIS_POR_PAGINA.find((p) => p.id === pagina)?.titulo;
-/** O grupo de pílulas de uma página (o `radiogroup` com o título como nome; «Despesas» também é uma
- *  pílula do Veículo, por isso filtra-se pelo papel). */
-const grupoDe = (pagina: string) =>
-  within(
-    folha("Número em destaque")
-      .getAllByLabelText(tituloDaPagina(pagina) as string)
-      .find((e) => e.props.accessibilityRole === "radiogroup")!,
-  );
+const CASOS_ATIVOS = CASOS_PERSONALIZACAO.filter(
+  (c) => c.operacao.tipo !== "corBotao" && c.operacao.tipo !== "destaque",
+);
 
 /** Faz no ecrã o que a pessoa faz. */
 async function fazer(c: CasoPersonalizacao) {
@@ -184,19 +173,6 @@ async function fazer(c: CasoPersonalizacao) {
       );
       await fireEvent.press(
         folha("Cor do Veículo").getByRole("button", {
-          name: op.valor ? `Cor ${nomeDaCor(op.valor)}` : "Cor automática",
-        }),
-      );
-      return;
-    case "corBotao":
-      await fireEvent.press(screen.getByRole("button", { name: "Cor do botão flutuante" }));
-      await fireEvent.press(
-        folha("Cor do botão flutuante").getByRole("button", {
-          name: `Cor do botão em ${op.nome}`,
-        }),
-      );
-      await fireEvent.press(
-        folha(`Cor do botão em ${op.nome}`).getByRole("button", {
           name: op.valor ? `Cor ${nomeDaCor(op.valor)}` : "Cor automática",
         }),
       );
@@ -220,12 +196,6 @@ async function fazer(c: CasoPersonalizacao) {
         }),
       );
       return;
-    case "destaque": {
-      await fireEvent.press(screen.getByRole("button", { name: "Número em destaque" }));
-      const grupo = grupoDe(op.pagina);
-      await fireEvent.press(grupo.getByRole("radio", { name: textoDaPilula(op.pagina, op.chave) }));
-      return;
-    }
   }
 }
 
@@ -233,14 +203,13 @@ async function fazer(c: CasoPersonalizacao) {
 function pedirForcado(c: CasoPersonalizacao) {
   const op = c.operacao;
   if (op.tipo === "corVeiculo") return escolherCor("A", "Veículo", op.valor);
-  if (op.tipo === "corBotao") return escolherCor("A", op.nome, op.valor);
   if (op.tipo === "iconeVeiculo") return escolherIconeVeiculo("A", op.valor);
   if (op.tipo === "notificacao") return alternarNotificacao("A", op.alvo);
-  return escolherDestaque("A", op.pagina, op.chave);
+  throw new Error(`Caso não ativo na nativa: ${op.tipo}`);
 }
 
 describe("EcraDefinicoes: a escrita dá os pacotes da web, byte a byte, em cada caso", () => {
-  it.each(CASOS_PERSONALIZACAO.map((c) => [c.nome, c] as const))("%s", async (_nome, c) => {
+  it.each(CASOS_ATIVOS.map((c) => [c.nome, c] as const))("%s", async (_nome, c) => {
     await fazer(c);
     if ("recusado" in c.esperado) {
       const r = await pedirForcado(c);
@@ -262,7 +231,7 @@ describe("EcraDefinicoes: a escrita dá os pacotes da web, byte a byte, em cada 
 });
 
 describe("o ecrã", () => {
-  it("tem as secções Geral (com Notificações) e Aparência (com a cor do botão e o Número em destaque)", async () => {
+  it("tem as secções Geral (com Notificações) e Aparência (só Tema/Cores, sem Cor do botão nem Número em destaque)", async () => {
     carregar();
     await render(<EcraDefinicoes />);
     const titulos = screen.getAllByRole("header").map((h) => h.props.children);
@@ -271,49 +240,37 @@ describe("o ecrã", () => {
     expect(titulos).not.toContain("Notificações");
     const ordem = ["Geral", "Registo", "Veículo", "Aparência", "Dados"];
     expect(titulos.filter((t) => ordem.includes(t))).toEqual(ordem);
-    expect(screen.getByRole("button", { name: "Cor do botão flutuante" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Número em destaque" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Cor do botão flutuante" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Número em destaque" })).toBeNull();
     expect(screen.getByRole("button", { name: "Notificações" })).toBeTruthy();
     // O Copiloto é de uma fase à parte (as Cores do aplicativo são da P9c: `EcraCoresApp.test.tsx`).
     expect(screen.queryByText(/Copiloto/)).toBeNull();
   });
 
-  it("a folha da cor do botão traz o texto da web e as três páginas, cada uma com o seu botão", async () => {
+  it("o seletor de cor do Veículo traz as 27 cores da grelha, nenhuma verde, e «Cor automática»", async () => {
     carregar();
     await render(<EcraDefinicoes />);
-    await fireEvent.press(screen.getByRole("button", { name: "Cor do botão flutuante" }));
-    const f = folha("Cor do botão flutuante");
-    expect(
-      f.getByText(
-        "O botão de registo rápido veste esta cor quando está na página. Nas outras fica na cor de destaque da app.",
-      ),
-    ).toBeTruthy();
-    for (const nome of ["Despesa", "Receita", "Veículo"]) {
-      expect(f.getByText(nome)).toBeTruthy();
-      expect(f.getByRole("button", { name: `Cor do botão em ${nome}` })).toBeTruthy();
-    }
-  });
-
-  it("o seletor de cor traz as 27 cores da grelha, nenhuma verde, e «Cor automática»", async () => {
-    carregar();
-    await render(<EcraDefinicoes />);
-    await fireEvent.press(screen.getByRole("button", { name: "Cor do botão flutuante" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Cor do botão em Receita" }));
-    const f = folha("Cor do botão em Receita");
+    await fireEvent.press(veiculo());
+    await fireEvent.press(
+      folha("Opções do veículo").getByRole("button", { name: /^Cor do Veículo, / }),
+    );
+    const f = folha("Cor do Veículo");
     const nomes = f
       .getAllByRole("button", { name: BOTAO_DE_COR })
-      .map((b) => b.props.accessibilityLabel);
+      .map((b) => b.props.accessibilityLabel.replace(/, já usada por outra categoria$/, ""));
     expect(nomes).toEqual(CORES_GRELHA.map((c) => `Cor ${nomeDaCor(c)}`));
     expect(nomes).not.toContain("Cor verde");
     expect(f.getByRole("button", { name: "Cor automática" })).toBeTruthy();
   });
 
-  it("a cor ativa leva a marca com a cor do contraste e as outras não", async () => {
-    carregar({ categoriaCor: { Despesa: "#facc15" } });
+  it("a cor ativa do Veículo leva a marca com a cor do contraste e as outras não", async () => {
+    carregar({ categoriaCor: { Veículo: "#facc15" } });
     await render(<EcraDefinicoes />);
-    await fireEvent.press(screen.getByRole("button", { name: "Cor do botão flutuante" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Cor do botão em Despesa" }));
-    const f = folha("Cor do botão em Despesa");
+    await fireEvent.press(veiculo());
+    await fireEvent.press(
+      folha("Opções do veículo").getByRole("button", { name: /^Cor do Veículo, / }),
+    );
+    const f = folha("Cor do Veículo");
     const ativa = f.getByRole("button", { name: "Cor amarelo vivo" });
     expect(ativa.props.accessibilityState).toMatchObject({ selected: true });
     // Amarelo claro: o traço é escuro (`corDoIconeSobre`).
@@ -451,43 +408,6 @@ describe("notificações: o estado dos interruptores", () => {
         .accessibilityState,
     ).toMatchObject({ checked: false });
   });
-
-  it("o destaque escolhido é o que a conta tem (ou o 1.º da página) e mostra-se marcado", async () => {
-    carregar({ kpiDestaque: { despesas: "Média (3 meses)" } });
-    await render(<EcraDefinicoes />);
-    await fireEvent.press(screen.getByRole("button", { name: "Número em destaque" }));
-    const f = folha("Número em destaque");
-    const marcada = (pagina: string, chave: string) =>
-      grupoDe(pagina).getByRole("radio", {
-        name: textoDaPilula(pagina, chave),
-      }).props.accessibilityState.checked as boolean;
-    expect(marcada("despesas", "Média (3 meses)")).toBe(true);
-    expect(marcada("despesas", "Total do mês")).toBe(false);
-    // Nunca escolheu: a 1.ª da página.
-    expect(marcada("receitas", "Total do mês")).toBe(true);
-    expect(marcada("planejamento", "Total")).toBe(true);
-    expect(f.getByText("Total dos tetos")).toBeTruthy();
-    expect(mockTamanhos["Número em destaque"]).toBe("grande");
-    expect(
-      f.getByText(
-        "Cada página mostra todos os seus números num quadro só: escolha qual deles aparece grande.",
-      ),
-    ).toBeTruthy();
-  });
-
-  it("cada pílula tem pelo menos 44 de altura", async () => {
-    carregar();
-    await render(<EcraDefinicoes />);
-    await fireEvent.press(screen.getByRole("button", { name: "Número em destaque" }));
-    const radios = folha("Número em destaque").getAllByRole("radio");
-    expect(radios).toHaveLength(KPIS_POR_PAGINA.reduce((n, p) => n + p.rotulos.length, 0));
-    for (const r of radios) {
-      const estilo = Array.isArray(r.props.style)
-        ? Object.assign({}, ...r.props.style)
-        : r.props.style;
-      expect(estilo.minHeight).toBeGreaterThanOrEqual(44);
-    }
-  });
 });
 
 describe("as gravações leem a configuração NO INSTANTE do toque, não a do ecrã", () => {
@@ -536,20 +456,6 @@ describe("as gravações leem a configuração NO INSTANTE do toque, não a do e
     expect(mockPacotes).toHaveLength(3);
   });
 
-  it("sem rede, dois destaques seguidos em páginas diferentes acabam com os dois efeitos", async () => {
-    carregar();
-    const eco = (mapa: unknown) =>
-      useCfgStore.setState({ cfg: { ...useCfgStore.getState().cfg, kpiDestaque: mapa as never } });
-    mockEscrita.resposta = () => new Promise<void>(() => {});
-    void escolherDestaque("A", "despesas", "Maior categoria");
-    eco(mockPacotes.at(-1)!["cfg/kpiDestaque"]);
-    void escolherDestaque("A", "veiculo", "Km no mês");
-    expect(mockPacotes.at(-1)).toEqual({
-      "cfg/kpiDestaque": { despesas: "Maior categoria", veiculo: "Km no mês" },
-    });
-    expect(mockPacotes).toHaveLength(2);
-  });
-
   it("uma lista de notificações estragada na base de dados perde os tipos inválidos antes de alternar", async () => {
     carregar({ notificacoesAtivas: ["fatura", "push" as never, "fixa"] });
     await alternarNotificacao("A", "parcela");
@@ -576,7 +482,6 @@ describe("recusas", () => {
     ["Cor", () => escolherCor("A", "Veículo", "#ef4444")],
     ["Ícone", () => escolherIconeVeiculo("A", "car")],
     ["Notificação", () => alternarNotificacao("A", "fatura")],
-    ["Destaque", () => escolherDestaque("A", "despesas", "Maior categoria")],
   ])("%s com a configuração com erro de sincronização: não grava", async (_nome, pedir) => {
     carregar();
     useCfgStore.setState({ erro: true });
@@ -615,7 +520,6 @@ describe("recusas", () => {
       estado: "invalido",
     });
     expect(await escolherIconeVeiculo("A", " car")).toMatchObject({ estado: "invalido" });
-    expect(await escolherDestaque("A", "despesas", "")).toMatchObject({ estado: "invalido" });
     expect(mockPacotes).toEqual([]);
   });
 });
@@ -635,24 +539,6 @@ describe("um pedido de cada vez por controlo", () => {
     expect(interruptor().props.accessibilityState).toMatchObject({ disabled: true });
     // Os outros tipos continuam livres.
     await fireEvent.press(folha("Notificações").getByRole("switch", { name: "Parcelas vencidas" }));
-    expect(mockPacotes).toHaveLength(2);
-    await act(async () => acabar.forEach((f) => f()));
-  });
-
-  it("as pílulas de uma página desligam enquanto o pedido corre; as outras páginas ficam livres", async () => {
-    const acabar: (() => void)[] = [];
-    mockEscrita.resposta = () => new Promise<void>((r) => acabar.push(r));
-    carregar();
-    await render(<EcraDefinicoes />);
-    await fireEvent.press(screen.getByRole("button", { name: "Número em destaque" }));
-    const grupo = (p: string) => grupoDe(p);
-    await fireEvent.press(grupo("despesas").getByRole("radio", { name: "Maior categoria" }));
-    await fireEvent.press(grupo("despesas").getByRole("radio", { name: "Média (3 meses)" }));
-    expect(mockPacotes).toHaveLength(1);
-    expect(
-      grupo("despesas").getByRole("radio", { name: "Média (3 meses)" }).props.accessibilityState,
-    ).toMatchObject({ disabled: true });
-    await fireEvent.press(grupo("veiculo").getByRole("radio", { name: "Km no mês" }));
     expect(mockPacotes).toHaveLength(2);
     await act(async () => acabar.forEach((f) => f()));
   });

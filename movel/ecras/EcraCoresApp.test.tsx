@@ -252,14 +252,12 @@ describe("o verde-azulado escuro no Terracota claro novo", () => {
 });
 
 describe("a folha «Editar cores»", () => {
-  it("está em Aparência, antes da cor do botão flutuante, e abre sem escrever nada", async () => {
+  it("está em Aparência, sem a antiga «Cor do botão flutuante», e abre sem escrever nada", async () => {
     carregar();
     await render(<EcraDefinicoes />);
     const botoes = screen.getAllByRole("button").map((b) => b.props.accessibilityLabel);
     expect(botoes.indexOf("Cores do aplicativo")).toBeGreaterThan(-1);
-    expect(botoes.indexOf("Cores do aplicativo")).toBeLessThan(
-      botoes.indexOf("Cor do botão flutuante"),
-    );
+    expect(botoes).not.toContain("Cor do botão flutuante");
     await abrirFolha();
     expect(mockPacotes).toEqual([]);
   });

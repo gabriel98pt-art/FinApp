@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 18/12/2026 (Limpeza das Definições, giro lapidado e leque do «+» padronizado)
+
+- **Definições simplificadas e herói fixo (`EcraDefinicoes` e `QuadroResumo`):** removidas das Definições as opções legadas _Cor do botão flutuante_ e _Número em destaque_ — cada página passa a mostrar sempre o seu número principal padrão na frente, sem configurador escondido.
+- **Giro dos cards principais lapidado (`QuadroQueGira` e Planear):** adicionado feedback tátil leve ao virar, micro-escala de profundidade no meio do giro, troca limpa de opacidade aos 90° e ícone discreto de rotação (`Repeat2`) no canto superior direito; estendido também para **Orçamento** e **Metas** em Planear.
+- **Cores e ícones do `+` padronizados pelo tema (`BarraAbas`, `MenuRegisto` e `MenuEmLeque`):** as ações do leque abandonaram as cores avulsas e agora seguem os tokens do tema ativo (`vermelho` para Despesa, `verde` para Receita e `destaque` para Veículo), com novos ícones geométricos equilibrados (`ArrowUpRight`, `ArrowDownLeft` e `Car`).
+
+---
+
 ## 18/12/2026 (Parcelas: `Meses` recolhível, retorno por `←` e ícones com equilíbrio óptico)
 
 - **`Meses` recolhido por padrão (`SecaoParcelas`):** a secção `Meses` dentro do cartão flutuante de detalhe da parcela agora inicia recolhida, mostrando a contagem total de prestações ao lado da seta animada, e expande ao tocar para revelar ou ocultar a lista de meses.

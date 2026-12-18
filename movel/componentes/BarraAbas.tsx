@@ -13,7 +13,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import { useUiStore } from "@partilhado/stores/uiStore";
-import { corDaCategoriaVisual } from "@partilhado/utils/interface/categoriaVisual";
 import { NAV_DIREITA, NAV_ESQUERDA, ORIGEM_DA_SUBPAGINA, type AbaDef } from "../navegacao/abas";
 import { usePedidoAgendadaStore } from "../agendadas/pedidoAgendada";
 import type { PedidoRegisto } from "../navegacao/linkRegisto";
@@ -180,13 +179,19 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
     );
   };
 
-  // O leque do «+»: escolher um tipo abre logo a folha do registo e o leque recolhe.
+  // O leque do «+»: escolher um tipo abre logo a folha do registo e o leque recolhe;
+  // as cores seguem a paleta semântica do tema ativo (sem depender de cor avulsa).
+  const corDaAcaoDoLeque = (tipo: TipoFolha) => {
+    if (tipo === "despesa") return tema.vermelho;
+    if (tipo === "receita") return tema.verde;
+    return tema.destaque;
+  };
   const itensRegisto: ItemLeque[] = opcoesDoRegisto(cfg.showVeiculo).map((o) => ({
     id: o.tipo,
     rotulo: o.titulo,
     dica: o.subtitulo,
     Icone: o.Icone,
-    cor: corDaCategoriaVisual(cfg, o.categoria),
+    cor: corDaAcaoDoLeque(o.tipo),
     aoEscolher: () => {
       setTipoRegisto(o.tipo);
       setPreenchimento(undefined);

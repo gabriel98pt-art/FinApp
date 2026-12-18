@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";
+import { Repeat2 } from "lucide-react-native";
 import Animated, {
   useAnimatedStyle,
   type SharedValue,
@@ -10,8 +11,7 @@ import Animated, {
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { partirValor } from "@partilhado/utils/dinheiro/partirValor";
-import { chaveEmDestaque } from "@partilhado/utils/planeamento/kpis";
-import { alvo, duracao, espaco, letra, mola, raio, useTema, peso } from "../tema";
+import { alvo, duracao, espaco, icones, letra, mola, raio, useTema, peso } from "../tema";
 import { comOpacidade, estiloVidro, numeros, useReduzirMovimento } from "./base";
 import { EsqueletoBloco, EsqueletoRegiao } from "./Esqueleto";
 import KpiCard, { corDoTom, VALOR_DISCRETO, type PropsKpi } from "./KpiCard";
@@ -20,6 +20,7 @@ import Toque from "./Toque";
 import Texto from "./Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
 import { useValorVivo } from "./useValorVivo";
+import { vibrarLeve } from "./vibrar";
 
 // O número grande a `letra.pagina` (34, o Large Title da Apple, como Wallet e Bolsa), um tamanho só:
 // cabe no iPhone SE até «−€ 12.345,67» com o teto de letra grande. Símbolo e centavos a
@@ -271,12 +272,10 @@ export function NotaDoQuadro({
 }
 
 /** O quadro de resumo de uma página (porte de `Kpis` em `src/components/Pagina.tsx`): UM cartão
- *  com o KPI em destaque em número grande e os outros em linhas por baixo, separadas por um fio.
- *  Qual vai em destaque é escolha da pessoa por `pagina` (`chaveEmDestaque`); sem ela, o 1.º. O
- *  modo discreto vem da configuração. */
+ *  com o primeiro KPI em destaque em número grande e os outros em linhas por baixo (ou no verso,
+ *  com `recolher`). O modo discreto vem da configuração. */
 export function Kpis({
   kpis,
-  pagina,
   carregando = false,
   recolher = false,
 }: {
@@ -291,9 +290,8 @@ export function Kpis({
   const cfg = useCfgStore((s) => s.cfg);
   if (kpis.length === 0) return null;
   const chaveDe = (k: PropsKpi) => k.chave ?? k.rotulo;
-  const destaqueChave = chaveEmDestaque(pagina, kpis.map(chaveDe), cfg);
-  const destaque = kpis.find((k) => chaveDe(k) === destaqueChave) ?? kpis[0];
-  const outros = kpis.filter((k) => k !== destaque);
+  const destaque = kpis[0];
+  const outros = kpis.slice(1);
   if (carregando) {
     return (
       <QuadroResumo rotulo={destaque.rotulo}>
@@ -382,10 +380,9 @@ export function Kpis({
 const PERSPECTIVA = 1000;
 
 /** O cartão de resumo que gira no eixo horizontal: a frente é o resumo, o verso os números de
- *  detalhe, um por linha. O cartão inteiro é um só toque. A altura é sempre a da face à vista: cada face tem a
- *  sua altura natural (sem `bottom`, medida limpa) e o contentor anima entre as duas com a mesma
- *  mola do giro. A face escondida fica calada para o leitor de ecrã. Com movimento reduzido, em
- *  vez de girar as faces trocam por desvanecimento (150 ms). */
+ *  detalhe, um por linha. O cartão inteiro é um só toque, com feedback tátil leve, micro-escala de
+ *  profundidade e troca limpa de opacidade no meio do giro (90°). A altura anima pela mesma mola
+ *  do giro. Com movimento reduzido, as faces trocam por desvanecimento (150 ms). */
 function QuadroQueGira({
   rotulo,
   valor,
@@ -397,6 +394,7 @@ function QuadroQueGira({
   frente: ReactNode;
   verso: ReactNode[];
 }) {
+  const tema = useTema();
   const reduzir = useReduzirMovimento();
   const [virado, setVirado] = useState(false);
   const v = useSharedValue(0);
@@ -408,6 +406,7 @@ function QuadroQueGira({
     };
   const alternar = () => {
     const destino = virado ? 0 : 1;
+    vibrarLeve();
     setVirado(!virado);
     v.set(
       reduzir
@@ -421,15 +420,38 @@ function QuadroQueGira({
       ? { height: alturaFrente.get() + (alturaVerso.get() - alturaFrente.get()) * v.get() }
       : {},
   );
-  const estiloFrente = useAnimatedStyle(() =>
-    reduzir
-      ? { opacity: 1 - v.value }
-      : { transform: [{ perspective: PERSPECTIVA }, { rotateX: `${v.value * 180}deg` }] },
-  );
-  const estiloVerso = useAnimatedStyle(() =>
-    reduzir
-      ? { opacity: v.value }
-      : { transform: [{ perspective: PERSPECTIVA }, { rotateX: `${180 + v.value * 180}deg` }] },
+  const estiloFrente = useAnimatedStyle(() => {
+    if (reduzir) return { opacity: 1 - v.value };
+    const escala = 1 - 0.03 * Math.sin(v.value * Math.PI);
+    return {
+      opacity: v.value < 0.5 ? 1 : 0,
+      transform: [
+        { perspective: PERSPECTIVA },
+        { scale: escala },
+        { rotateX: `${v.value * 180}deg` },
+      ],
+    };
+  });
+  const estiloVerso = useAnimatedStyle(() => {
+    if (reduzir) return { opacity: v.value };
+    const escala = 1 - 0.03 * Math.sin(v.value * Math.PI);
+    return {
+      opacity: v.value >= 0.5 ? 1 : 0,
+      transform: [
+        { perspective: PERSPECTIVA },
+        { scale: escala },
+        { rotateX: `${180 + v.value * 180}deg` },
+      ],
+    };
+  });
+  const indicador = (ativo: boolean) => (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{ opacity: ativo ? 0.9 : 0.55 }}
+    >
+      <Repeat2 size={icones.pequeno} color={ativo ? tema.destaqueTexto : tema.textoSuave} />
+    </View>
   );
   const face = {
     position: "absolute",
@@ -457,14 +479,16 @@ function QuadroQueGira({
           style={[face, estiloFrente]}
           {...(virado ? escondida : {})}
         >
-          <QuadroResumo rotulo={rotulo}>{frente}</QuadroResumo>
+          <QuadroResumo rotulo={rotulo} acao={indicador(false)}>
+            {frente}
+          </QuadroResumo>
         </Animated.View>
         <Animated.View
           onLayout={medir(alturaVerso)}
           style={[face, estiloVerso]}
           {...(virado ? {} : escondida)}
         >
-          <QuadroResumo rotulo={rotulo}>
+          <QuadroResumo rotulo={rotulo} acao={indicador(true)}>
             {/* Uma coluna, largura toda: nenhuma palavra parte. A margem negativa tira o
                 espaço do fim da última linha para o cartão acabar logo a seguir. */}
             <View style={{ marginTop: espaco.pequeno, marginBottom: -espaco.medio }}>{verso}</View>

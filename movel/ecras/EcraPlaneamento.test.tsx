@@ -162,8 +162,8 @@ async function desenhar(
   if (aba === "metas") await fireEvent.press(screen.getByRole("tab", { name: "Metas" }));
 }
 
-/** O que o ecrã diz dos KPIs: o primeiro vem em destaque (número grande), os outros em linha. */
-function conferirKpis(kpis: { rotulo: string; valor: string; sub?: string }[]) {
+/** O que o ecrã diz dos KPIs: com `recolher`, o primeiro vem à frente e os restantes no verso ao tocar. */
+async function conferirKpis(kpis: { rotulo: string; valor: string; sub?: string }[]) {
   // Sem total («Definir») a nativa mostra um convite com botão, sem o valor nem as linhas de traços.
   if (kpis[0]?.valor === "Definir") {
     expect(screen.getByText(kpis[0].rotulo)).toBeTruthy();
@@ -172,15 +172,17 @@ function conferirKpis(kpis: { rotulo: string; valor: string; sub?: string }[]) {
     kpis.slice(1).forEach((k) => expect(screen.queryByText(k.rotulo)).toBeNull());
     return;
   }
-  kpis.forEach((k, i) => {
-    if (i === 0) {
-      expect(screen.getByText(k.rotulo)).toBeTruthy();
-      expect(screen.getByLabelText(k.valor)).toBeTruthy();
-    } else {
+  const [primeiro, ...restantes] = kpis;
+  expect(screen.getByText(primeiro.rotulo)).toBeTruthy();
+  expect(screen.getByLabelText(primeiro.valor)).toBeTruthy();
+  if (primeiro.sub) expect(screen.getByText(primeiro.sub)).toBeTruthy();
+  if (restantes.length > 0) {
+    await fireEvent.press(screen.getByRole("button", { name: "Ver detalhes" }));
+    for (const k of restantes) {
       expect(screen.getByLabelText(`${k.rotulo}: ${k.valor}`)).toBeTruthy();
+      if (k.sub) expect(screen.getByText(k.sub)).toBeTruthy();
     }
-    if (k.sub) expect(screen.getByText(k.sub)).toBeTruthy();
-  });
+  }
 }
 
 describe("EcraPlaneamento", () => {
@@ -224,7 +226,7 @@ describe("Orçamento (nativa): os textos desenhados são os da conta fixa", () =
   for (const caso of CASOS_ORCAMENTO as CasoOrcamento[]) {
     it(caso.nome, async () => {
       await desenhar("orcamento", caso);
-      conferirKpis(caso.kpis);
+      await conferirKpis(caso.kpis);
 
       if (caso.aviso) {
         expect(screen.getByText(caso.aviso)).toBeTruthy();
@@ -360,7 +362,7 @@ describe("Metas (nativa): os textos desenhados são os da conta fixa", () => {
   for (const caso of CASOS_METAS as CasoMetas[]) {
     it(caso.nome, async () => {
       await desenhar("metas", caso, caso.fundos);
-      conferirKpis(caso.kpis);
+      await conferirKpis(caso.kpis);
 
       // O cartão da meta.
       const c = caso.cartao;
@@ -504,10 +506,26 @@ describe("Modo discreto (nativa): euros ocultos; percentagens, barras e selos à
       await desenhar(caso.aba, caso, "fundos" in caso ? caso.fundos : [], { modoDiscreto: true });
       // Cada lista tem de dar [] (o que falta ou o que sobra), para o erro dizer o texto.
       const n = (t: string) => screen.queryAllByText(t).length;
-      expect(d.visiveis.filter((t) => n(t) === 0)).toEqual([]);
-      expect(d.ausentes.filter((t) => n(t) > 0)).toEqual([]);
-      expect(d.ocultos.filter((t) => n(t) === 0)).toEqual([]);
-      expect(d.leituras.filter((l) => screen.queryAllByLabelText(l).length === 0)).toEqual([]);
+      const detalhes = screen.queryAllByRole("button", { name: "Ver detalhes" });
+      if (detalhes.length > 0) {
+        expect(d.ausentes.filter((t) => n(t) > 0)).toEqual([]);
+        expect(d.ocultos.filter((t) => n(t) === 0)).toEqual([]);
+        const visiveisFrente = d.visiveis.filter((t) => n(t) > 0);
+        const leiturasFrente = d.leituras.filter((l) => screen.queryAllByLabelText(l).length > 0);
+        await fireEvent.press(detalhes[0]);
+        expect(d.ausentes.filter((t) => n(t) > 0)).toEqual([]);
+        expect(d.visiveis.filter((t) => n(t) === 0 && !visiveisFrente.includes(t))).toEqual([]);
+        expect(
+          d.leituras.filter(
+            (l) => screen.queryAllByLabelText(l).length === 0 && !leiturasFrente.includes(l),
+          ),
+        ).toEqual([]);
+      } else {
+        expect(d.visiveis.filter((t) => n(t) === 0)).toEqual([]);
+        expect(d.ausentes.filter((t) => n(t) > 0)).toEqual([]);
+        expect(d.ocultos.filter((t) => n(t) === 0)).toEqual([]);
+        expect(d.leituras.filter((l) => screen.queryAllByLabelText(l).length === 0)).toEqual([]);
+      }
     });
   }
 });

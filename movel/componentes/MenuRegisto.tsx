@@ -1,5 +1,11 @@
 import { View } from "react-native";
-import { Car, ChevronRight, TrendingDown, TrendingUp, type LucideIcon } from "lucide-react-native";
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  Car,
+  ChevronRight,
+  type LucideIcon,
+} from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { corDaCategoriaVisual } from "@partilhado/utils/interface/categoriaVisual";
 import { alvo, espaco, letra, raio, useTema, peso, icones } from "../tema";
@@ -21,14 +27,14 @@ export const OPCOES_DO_REGISTO: {
     tipo: "despesa",
     titulo: "Nova despesa",
     subtitulo: "Compra, conta ou saída de dinheiro",
-    Icone: TrendingDown,
+    Icone: ArrowUpRight,
   },
   {
     categoria: "Receita",
     tipo: "receita",
     titulo: "Nova receita",
     subtitulo: "Salário ou outra entrada",
-    Icone: TrendingUp,
+    Icone: ArrowDownLeft,
   },
   {
     categoria: "Veículo",

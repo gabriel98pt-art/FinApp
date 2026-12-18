@@ -76,7 +76,7 @@ export default function SecaoOrcamento() {
       {erroDados && <AvisoDados mensagem="Alguns dados não sincronizaram" />}
       <View>
         {resumo.definido ? (
-          <Kpis pagina="planejamento" kpis={kpis} />
+          <Kpis recolher pagina="planejamento" kpis={kpis} />
         ) : (
           // Sem total não há números a mostrar: um convite curto em vez de «Definir» e três traços.
           <QuadroResumo rotulo="Total dos tetos">

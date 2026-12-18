@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
-import { Car, TrendingDown, TrendingUp } from "lucide-react-native";
+import { ArrowDownLeft, ArrowUpRight, Car } from "lucide-react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { corDaCategoriaVisual, razaoContraste } from "@partilhado/utils/interface/categoriaVisual";
 import { claro, duracao, escuro, espaco, icones, letra, raio, alvo } from "../tema";
@@ -41,11 +41,11 @@ const itens = (aoEscolher: () => void = () => {}): ItemLeque[] => [
     id: "despesa",
     rotulo: "Nova despesa",
     dica: "Compra, conta ou saída de dinheiro",
-    Icone: TrendingDown,
+    Icone: ArrowUpRight,
     cor: "#ef4444",
     aoEscolher,
   },
-  { id: "receita", rotulo: "Nova receita", Icone: TrendingUp, cor: "#22c55e", aoEscolher },
+  { id: "receita", rotulo: "Nova receita", Icone: ArrowDownLeft, cor: "#22c55e", aoEscolher },
   { id: "veiculo", rotulo: "Veículo", Icone: Car, cor: "#3b82f6", aoEscolher },
 ];
 

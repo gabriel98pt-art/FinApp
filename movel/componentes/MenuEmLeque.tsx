@@ -116,7 +116,7 @@ function Bolha({
         { width: diametro, height: diametro, borderRadius: diametro / 2, backgroundColor: fundo },
       ]}
     >
-      <item.Icone size={tamanhoIcone} color={corIcone} />
+      <item.Icone size={tamanhoIcone} color={corIcone} strokeWidth={2} />
     </View>
   );
 }

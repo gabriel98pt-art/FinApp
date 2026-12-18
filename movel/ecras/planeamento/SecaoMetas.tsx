@@ -174,7 +174,7 @@ export default function SecaoMetas() {
   return (
     <>
       {erroDados && <AvisoDados mensagem="Alguns dados não sincronizaram" />}
-      <Kpis pagina="metas" kpis={kpis} />
+      <Kpis recolher pagina="metas" kpis={kpis} />
 
       <View style={[estiloVidro(tema), { padding: espaco.margem, gap: espaco.bloco }]}>
         <View style={{ ...linhaAoLado, justifyContent: "space-between", gap: espaco.bloco }}>

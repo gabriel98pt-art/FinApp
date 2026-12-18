@@ -1,6 +1,6 @@
 // Definições. P3: a porta da Caixa de saída (a quarentena tem de se ver FORA do modo de
 // desenvolvimento) e, na variante development, as ferramentas de prova. P9a a P9h: Geral, Registo,
-// Veículo, Aparência (Tema, Cores, Cor do botão, Número em destaque) e Dados.
+// Veículo, Aparência (Tema, Cores do aplicativo) e Dados.
 // Remodelação de 01/12/2026 (lote A1, ver `docs/planos/remodelacao-definicoes-temas-copiloto.md`):
 // a moeda sobe para a 1.ª linha de Geral, o Veículo é um interruptor aqui (as opções só aparecem
 // ligado) e o ritmo é o comum (`espaco.secao` entre blocos). O lote A2 levou a conta (e o «Apagar a
@@ -34,13 +34,11 @@ import { armazem } from "@partilhado/services/plataformaOutbox";
 import { lerARever } from "../atalho/filaAtalho";
 import FolhaAppleWallet from "./definicoes/FolhaAppleWallet";
 import FolhaBackup from "./definicoes/FolhaBackup";
-import FolhaCorBotao from "./definicoes/FolhaCorBotao";
 import FolhaCategorias from "./definicoes/FolhaCategorias";
 import FolhaContasCartoes from "./definicoes/FolhaContasCartoes";
 import EcraSobreposto from "../componentes/EcraSobreposto";
 import ServicosDePrestacoes from "./ServicosDePrestacoes";
 import FolhaCoresApp from "./definicoes/FolhaCoresApp";
-import FolhaKpiDestaque from "./definicoes/FolhaKpiDestaque";
 import FolhaNotificacoes from "./definicoes/FolhaNotificacoes";
 import FolhaTema from "./definicoes/FolhaTema";
 import FolhaVeiculo from "./definicoes/FolhaVeiculo";
@@ -91,8 +89,6 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
   const [veiculoAberto, setVeiculoAberto] = useState(false);
   const [temaAberto, setTemaAberto] = useState(false);
   const [coresAberto, setCoresAberto] = useState(false);
-  const [corBotaoAberto, setCorBotaoAberto] = useState(false);
-  const [destaqueAberto, setDestaqueAberto] = useState(false);
   const [notificacoesAberto, setNotificacoesAberto] = useState(false);
   const [categoriasAberto, setCategoriasAberto] = useState(false);
   const [contasAberto, setContasAberto] = useState(false);
@@ -262,8 +258,6 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
           {(temaCores === "terracota" || temaCores === "terracota-escura") && (
             <LinhaDefinicao titulo="Cores do aplicativo" aoTocar={() => setCoresAberto(true)} />
           )}
-          <LinhaDefinicao titulo="Cor do botão flutuante" aoTocar={() => setCorBotaoAberto(true)} />
-          <LinhaDefinicao titulo="Número em destaque" aoTocar={() => setDestaqueAberto(true)} />
         </SecaoDefinicoes>
 
         <SecaoDefinicoes titulo="Dados">
@@ -321,8 +315,6 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
       <FolhaVeiculo aberta={veiculoAberto} aoFechar={() => setVeiculoAberto(false)} />
       <FolhaTema aberta={temaAberto} aoFechar={() => setTemaAberto(false)} />
       <FolhaCoresApp aberta={coresAberto} aoFechar={() => setCoresAberto(false)} />
-      <FolhaCorBotao aberta={corBotaoAberto} aoFechar={() => setCorBotaoAberto(false)} />
-      <FolhaKpiDestaque aberta={destaqueAberto} aoFechar={() => setDestaqueAberto(false)} />
       <FolhaNotificacoes
         aberta={notificacoesAberto}
         aoFechar={() => setNotificacoesAberto(false)}
