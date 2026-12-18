@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 18/12/2026 (Cartão flutuante em Parcelas, leque do «+» em vidro e títulos proporcionais)
+
+- **Detalhe de Parcelas em Cartão Flutuante (`PainelFlutuante`):** ao tocar numa parcela em `Carteira`, abre agora um cartão flutuante centralizado no lugar de ecrã inteiro, com faixa superior de ações rápidas circulares (`AcoesDaParcela`), grade de 2 colunas com ícones (`Por mês`, `Falta pagar`, `Parcelas pagas`, `Próximo mês em aberto`, `Cartão`, `Categoria`, `Débito direto`) e lista limpa de `Meses`.
+- **Botões do `+` no estilo da app (`MenuEmLeque`):** substituídas as bolhas grandes saturadas por cartões de vidro compactos com bolha tintada de 44 pt (`coresDoIconeDaCategoria`) e rótulo integrado em arco suave acima da barra.
+- **Títulos de painéis e folhas proporcionais:** reduzido o tamanho padrão dos cabeçalhos de `PainelFlutuante`, `EcraSobreposto`, `BottomSheet`, `FolhaCopiloto`, `EcraCadastro` e `FolhaConfirmacaoImportacao` de `20/700` para `17/600` (`letra.cabecalho` e `peso.medio`).
+
+---
+
 ## 18/12/2026 (Refatoração dos 12 temas: barra, pílulas e botões com identidade cromática)
 
 - **Fim do preto/branco genérico nos temas cromáticos (`movel/tema.ts`):** `abaAtiva`, `sobreAbaAtiva`, `botao` e `sobreBotao` agora usam a identidade cromática de cada tema (tom profundo com texto branco nos claros; acento luminoso com tinta escura nos escuros), reservando o estilo monocromático exclusivamente aos 2 temas neutros (`Papel e tinta` e `Grafite`).

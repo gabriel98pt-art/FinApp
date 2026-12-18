@@ -107,7 +107,7 @@ export default function FolhaConfirmacaoImportacao({
         <View style={{ gap: espaco.medio }}>
           <Texto
             accessibilityRole="header"
-            style={{ color: tema.texto, fontSize: letra.destaque, fontWeight: peso.forte }}
+            style={{ color: tema.texto, fontSize: letra.cabecalho, fontWeight: peso.medio }}
           >
             {`${totalImportar} ${totalImportar === 1 ? "lançamento entra" : "lançamentos entram"}`}
           </Texto>

@@ -19,7 +19,19 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { ArrowLeft, ChevronRight, Layers } from "lucide-react-native";
+import {
+  ArrowLeft,
+  Banknote,
+  Briefcase,
+  Calendar,
+  ChevronRight,
+  Clock,
+  CreditCard,
+  Layers,
+  RotateCw,
+  Tag,
+  type LucideIcon,
+} from "lucide-react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore } from "@partilhado/stores/lancamentosStore";
@@ -49,12 +61,13 @@ import AnelProgresso from "../componentes/AnelProgresso";
 import AvisoDados from "../componentes/AvisoDados";
 import { estiloVidro, numeros, useReduzirMovimento } from "../componentes/base";
 import Botao from "../componentes/Botao";
-import EcraSobreposto from "../componentes/EcraSobreposto";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import EstadoVazio from "../componentes/EstadoVazio";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import LinhaDetalhe from "../componentes/LinhaDetalhe";
+import PainelFlutuante from "../componentes/PainelFlutuante";
 import SeletorOrdemFolha from "../componentes/SeletorOrdemFolha";
+import { useLetraGrande } from "../componentes/useLetraGrande";
 import { MSG_SEM_SESSAO, type ResultadoRegisto } from "../registo/registarLancamento";
 import { montarApagarFatia, mesParaDividir, podeDesfazerDivisao } from "../registo/divisaoParcela";
 import {
@@ -79,6 +92,56 @@ import FolhaValoresParcela from "./FolhaValoresParcela";
 import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
 import { adaptarAoIdioma, fraseComDado } from "../idioma/idioma";
+
+function CelulaDetalhe({
+  Icone,
+  rotulo,
+  valor,
+  larga,
+}: {
+  Icone: LucideIcon;
+  rotulo: string;
+  valor: string;
+  larga: boolean;
+}) {
+  const tema = useTema();
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${adaptarAoIdioma(rotulo)}: ${valor}`}
+      style={{
+        width: larga ? "100%" : "47%",
+        flexDirection: "row",
+        alignItems: "flex-start",
+        gap: espaco.medio,
+      }}
+    >
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={{ paddingTop: espaco.fino }}
+      >
+        <Icone size={icones.pequeno} color={tema.textoSuave} />
+      </View>
+      <View style={{ flex: 1, minWidth: 0, gap: espaco.fino }}>
+        <Texto numberOfLines={1} style={{ color: tema.textoSuave, fontSize: letra.micro }}>
+          {rotulo}
+        </Texto>
+        <Text
+          numberOfLines={2}
+          style={{
+            color: tema.texto,
+            fontSize: letra.corpo,
+            fontWeight: peso.medio,
+            ...numeros,
+          }}
+        >
+          {valor}
+        </Text>
+      </View>
+    </View>
+  );
+}
 
 /** Uma linha da lista: o anel, o nome, o cartão e o «por mês» e, à direita, o que falta pagar. */
 function LinhaDaParcela({
@@ -195,6 +258,7 @@ export default function SecaoParcelas({
 } = {}) {
   const tema = useTema();
   const reduzir = useReduzirMovimento();
+  const letraGrande = useLetraGrande();
   const { width } = useWindowDimensions();
   const cfg = useCfgStore((s) => s.cfg);
   const moeda = cfg.currency;
@@ -616,7 +680,7 @@ export default function SecaoParcelas({
         )}
       </Animated.View>
 
-      <EcraSobreposto
+      <PainelFlutuante
         aberta={detalheAberto}
         aoFechar={() => setDetalheAberto(false)}
         titulo={aberta ? aberta.descricao : ""}
@@ -628,50 +692,95 @@ export default function SecaoParcelas({
         }}
       >
         {aberta && (
-          <View style={{ gap: espaco.bloco, paddingBottom: espaco.margem }}>
-            <View>
-              <LinhaDetalhe rotulo="Cartão" valor={aberta.nomeCartao ?? "Sem cartão"} primeira />
-              <LinhaDetalhe rotulo="Categoria" valor={aberta.categoria} />
-              {aberta.intermediador !== null && (
-                <LinhaDetalhe rotulo="Serviço de prestações" valor={aberta.intermediador} />
-              )}
-              <LinhaDetalhe rotulo="Parcelas pagas" valor={`${aberta.pagas} de ${aberta.total}`} />
-              <LinhaDetalhe rotulo="Por mês" valor={dinheiro(aberta.porMes)} />
-              <LinhaDetalhe rotulo="Falta pagar" valor={dinheiro(aberta.porPagar)} />
-              <LinhaDetalhe
-                rotulo="Próximo mês em aberto"
-                valor={aberta.proximoMes ? rotuloMes(aberta.proximoMes) : "Nenhum"}
-              />
-              <LinhaDetalhe
-                rotulo="Débito direto"
-                valor={aberta.debitoDireto ? "Sim, entra na fatura do cartão" : "Não"}
-              />
-            </View>
+          <View style={{ gap: espaco.margem, paddingBottom: espaco.medio }}>
             {acoes && <AcoesDaParcelaBotoes acoes={acoes} divisao={divisao} pedidos={pedidos} />}
-            <Texto
-              accessibilityRole="header"
+            <View style={{ height: 1, backgroundColor: tema.separador }} />
+            <View
               style={{
-                color: tema.texto,
-                fontSize: letra.titulo,
-                fontWeight: peso.medio,
+                flexDirection: "row",
+                flexWrap: "wrap",
+                rowGap: espaco.bloco,
+                columnGap: espaco.bloco,
               }}
             >
-              Meses
-            </Texto>
-            <View>
-              {aberta.meses.map((m, i) => (
-                <LinhaDetalhe
-                  key={m.mes}
-                  rotulo={`${rotuloMes(m.mes)} · ${m.paga ? "paga" : "em aberto"}${m.dividida ? " · dividida" : ""}`}
-                  valor={dinheiro(m.valor)}
-                  primeira={i === 0}
-                  cor={m.paga ? tema.verde : undefined}
+              <CelulaDetalhe
+                Icone={Banknote}
+                rotulo="Por mês"
+                valor={dinheiro(aberta.porMes)}
+                larga={letraGrande}
+              />
+              <CelulaDetalhe
+                Icone={Clock}
+                rotulo="Falta pagar"
+                valor={dinheiro(aberta.porPagar)}
+                larga={letraGrande}
+              />
+              <CelulaDetalhe
+                Icone={Layers}
+                rotulo="Parcelas pagas"
+                valor={`${aberta.pagas} de ${aberta.total}`}
+                larga={letraGrande}
+              />
+              <CelulaDetalhe
+                Icone={Calendar}
+                rotulo="Próximo mês em aberto"
+                valor={aberta.proximoMes ? rotuloMes(aberta.proximoMes) : "Nenhum"}
+                larga={letraGrande}
+              />
+              <CelulaDetalhe
+                Icone={CreditCard}
+                rotulo="Cartão"
+                valor={aberta.nomeCartao ?? "Sem cartão"}
+                larga={letraGrande}
+              />
+              <CelulaDetalhe
+                Icone={Tag}
+                rotulo="Categoria"
+                valor={aberta.categoria}
+                larga={letraGrande}
+              />
+              <CelulaDetalhe
+                Icone={RotateCw}
+                rotulo="Débito direto"
+                valor={aberta.debitoDireto ? "Sim, entra na fatura do cartão" : "Não"}
+                larga={letraGrande}
+              />
+              {aberta.intermediador !== null && (
+                <CelulaDetalhe
+                  Icone={Briefcase}
+                  rotulo="Serviço de prestações"
+                  valor={aberta.intermediador}
+                  larga={letraGrande}
                 />
-              ))}
+              )}
+            </View>
+            <View style={{ height: 1, backgroundColor: tema.separador }} />
+            <View style={{ gap: espaco.pequeno }}>
+              <Texto
+                accessibilityRole="header"
+                style={{
+                  color: tema.texto,
+                  fontSize: letra.corpo,
+                  fontWeight: peso.medio,
+                }}
+              >
+                Meses
+              </Texto>
+              <View>
+                {aberta.meses.map((m, i) => (
+                  <LinhaDetalhe
+                    key={m.mes}
+                    rotulo={`${rotuloMes(m.mes)} · ${m.paga ? "paga" : "em aberto"}${m.dividida ? " · dividida" : ""}`}
+                    valor={dinheiro(m.valor)}
+                    primeira={i === 0}
+                    cor={m.paga ? tema.verde : undefined}
+                  />
+                ))}
+              </View>
             </View>
           </View>
         )}
-      </EcraSobreposto>
+      </PainelFlutuante>
 
       <FolhaPagarMes
         aberta={pagarAberto}

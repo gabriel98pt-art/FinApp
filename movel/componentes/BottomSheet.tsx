@@ -186,8 +186,8 @@ export default function BottomSheet({
           accessibilityRole="header"
           style={{
             color: tema.texto,
-            fontSize: letra.destaque,
-            fontWeight: peso.forte,
+            fontSize: letra.cabecalho,
+            fontWeight: peso.medio,
             textAlign: "center",
             paddingHorizontal: aoVoltar ? alvo : 0,
           }}

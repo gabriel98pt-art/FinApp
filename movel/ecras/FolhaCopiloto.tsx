@@ -342,7 +342,7 @@ export default function FolhaCopiloto({
             <View style={{ marginTop: espaco.secao, gap: espaco.medio }}>
               <Texto
                 accessibilityRole="header"
-                style={{ color: tema.texto, fontSize: letra.destaque, fontWeight: peso.forte }}
+                style={{ color: tema.texto, fontSize: letra.cabecalho, fontWeight: peso.medio }}
               >
                 {BOAS_VINDAS}
               </Texto>

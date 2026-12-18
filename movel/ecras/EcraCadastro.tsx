@@ -485,7 +485,7 @@ export default function EcraCadastro() {
             ref={titulo}
             accessibilityRole="header"
             maxFontSizeMultiplier={ESCALA_MAXIMA_CROMO}
-            style={{ color: tema.texto, fontSize: letra.destaque, fontWeight: peso.forte }}
+            style={{ color: tema.texto, fontSize: letra.cabecalho, fontWeight: peso.medio }}
           >
             {adaptar(TEXTOS[passo].titulo)}
           </Text>

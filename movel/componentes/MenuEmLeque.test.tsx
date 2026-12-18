@@ -3,7 +3,8 @@ import { StyleSheet } from "react-native";
 import { Car, TrendingDown, TrendingUp } from "lucide-react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { corDaCategoriaVisual, razaoContraste } from "@partilhado/utils/interface/categoriaVisual";
-import { alvo, claro, duracao, escuro, espaco, opacidadeSombraCor } from "../tema";
+import { claro, duracao, escuro, espaco, icones, letra, raio, alvo } from "../tema";
+import { coresDoIconeDaCategoria } from "./IconeLinha";
 import { useTemaEscolhidoStore } from "../temaEscolhido";
 import MenuEmLeque, {
   DIAMETRO_BOLHA_ARCO,
@@ -198,11 +199,14 @@ describe("MenuEmLeque", () => {
     expect(bolha.shadowColor).toBeUndefined();
   });
 
-  it("no arco cada ação é uma bolha redonda da cor da categoria, com sombra da própria cor e fio claro", async () => {
+  it("no arco cada ação é um cartão de vidro compacto com bolha tintada de 44 e rótulo em baixo", async () => {
     await render(<MenuEmLeque {...propsBase} aberto forma="arco" itens={itens()} />);
-    // A cor que o ícone branco lê fica; a que não lê (verde claro) escurece.
-    const cores = { despesa: "#ef4444", receita: fundoDaBolha("#22c55e"), veiculo: "#3b82f6" };
-    for (const [id, cor] of Object.entries(cores)) {
+    const esperado = {
+      despesa: coresDoIconeDaCategoria("#ef4444", claro.vidroSolido, claro.texto),
+      receita: coresDoIconeDaCategoria("#22c55e", claro.vidroSolido, claro.texto),
+      veiculo: coresDoIconeDaCategoria("#3b82f6", claro.vidroSolido, claro.texto),
+    };
+    for (const [id, cores] of Object.entries(esperado)) {
       const bolha = StyleSheet.flatten(
         screen.getByTestId(`bolha-${id}`, { includeHiddenElements: true }).props.style,
       );
@@ -210,48 +214,31 @@ describe("MenuEmLeque", () => {
         width: DIAMETRO_BOLHA_ARCO,
         height: DIAMETRO_BOLHA_ARCO,
         borderRadius: DIAMETRO_BOLHA_ARCO / 2,
-        backgroundColor: cor,
-        shadowColor: cor,
-        shadowOpacity: opacidadeSombraCor,
-        shadowRadius: 12,
-        shadowOffset: { width: 0, height: 6 },
-        borderWidth: 1,
-        borderColor: "rgba(255, 255, 255, 0.25)",
+        backgroundColor: cores.fundo,
       });
     }
-    expect(cores.receita).not.toBe("#22c55e");
-    // O ícone é branco e grande (o desenho do lucide leva a cor em `stroke`).
     const bolha = screen.getByTestId("bolha-despesa", { includeHiddenElements: true });
     const icone = bolha.children[0];
     expect(typeof icone === "string" ? icone : icone.props).toMatchObject({
-      stroke: "#ffffff",
-      width: 32,
-      height: 32,
+      stroke: esperado.despesa.icone,
+      width: icones.grande,
+      height: icones.grande,
     });
-  });
-
-  it("no arco o nome fica numa cápsula de vidro opaco, numa só linha, sem cartão atrás", async () => {
-    await render(<MenuEmLeque {...propsBase} aberto forma="arco" itens={itens()} />);
-    const botao = StyleSheet.flatten(
+    const cartao = StyleSheet.flatten(
       screen.getByRole("button", { name: "Nova despesa" }).props.style,
     );
-    // Sem cartão: nenhum fundo nem contorno no botão; a bolha e o nome juntos são a área de toque.
-    expect(botao.backgroundColor).toBeUndefined();
-    expect(botao.borderWidth).toBeUndefined();
+    expect(cartao).toMatchObject({
+      width: LARGURA_ARCO,
+      backgroundColor: claro.vidroSolido,
+      borderColor: claro.vidroContorno,
+      borderRadius: raio.cartao,
+    });
     const nome = screen.getByText("Nova despesa");
     expect(nome).toHaveProp("numberOfLines", 1);
     expect(StyleSheet.flatten(nome.props.style)).toMatchObject({
       color: claro.texto,
-      fontSize: 14,
+      fontSize: letra.rotulo,
     });
-    const capsula = StyleSheet.flatten(nome.parent?.props.style);
-    expect(capsula).toMatchObject({
-      backgroundColor: claro.vidroSolido,
-      borderColor: claro.vidroContorno,
-      borderRadius: 99,
-    });
-    // A cápsula do nome nunca é mais larga que o passo entre botões (não toca na bolha do vizinho).
-    expect(capsula.maxWidth).toBe(LARGURA_ARCO + espaco.medio);
   });
 
   it("o ícone branco lê-se (3:1) sobre a bolha de cada categoria do registo, tenha ou não escolha da pessoa", () => {

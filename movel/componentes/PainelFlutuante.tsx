@@ -413,8 +413,8 @@ export default function PainelFlutuante({
             numberOfLines={2}
             style={{
               color: tema.texto,
-              fontSize: letra.destaque,
-              fontWeight: peso.forte,
+              fontSize: letra.cabecalho,
+              fontWeight: peso.medio,
               textAlign: "center",
               paddingHorizontal: alvo,
             }}

@@ -1,14 +1,25 @@
-// As ações de uma parcela no detalhe (P5c): pagar o mês, pagar tudo, ajustar os valores, estornar,
-// editar e apagar. É o menu da linha da web (`LinhaParcela`), com as mesmas condições (vêm de
-// `acoesDaParcela`) e o estorno e o desfazer pagar tudo a mais. Um só botão primário: o pagamento que a parcela deixa
-// fazer (o mês, ou tudo se a parcela é em débito direto); vermelho só para apagar. Quem usa fecha
-// a folha primeiro e só então corre a ação (um alerta por cima de uma folha a sair falha no iOS).
-// «Dividir no cartão» e «Desfazer divisão» vêm de `registo/divisaoParcela.ts` (só a nativa).
+// As ações rápidas de uma parcela no cartão flutuante de detalhe: faixa horizontal com botões
+// circulares (ícone + rótulo curto em baixo). Um só botão primário quando há pagamento disponível;
+// apagar usa fundo suave vermelho. Os textos completos ficam no `accessibilityLabel`.
 import { View } from "react-native";
+import {
+  Check,
+  CheckCheck,
+  Pencil,
+  RotateCcw,
+  Scissors,
+  SlidersHorizontal,
+  Trash2,
+  Undo2,
+  type LucideIcon,
+} from "lucide-react-native";
 import type { AcoesDaParcela } from "@partilhado/utils/cartoes-e-parcelas/acoesParcela";
 import { rotuloMes } from "@partilhado/utils/lancamentos/calculos";
-import Botao from "../componentes/Botao";
-import { espaco } from "../tema";
+import { comOpacidade } from "../componentes/base";
+import Texto from "../componentes/Texto";
+import Toque from "../componentes/Toque";
+import { adaptarAoIdioma } from "../idioma/idioma";
+import { alvo, espaco, icones, letra, peso, useTema } from "../tema";
 
 const nomeDoMes = (mes: string) => rotuloMes(mes).split(" ")[0];
 
@@ -31,6 +42,75 @@ export interface DivisaoDaParcela {
   desfazer: boolean;
 }
 
+interface ItemAcao {
+  chave: string;
+  rotulo: string;
+  rotuloCurto?: string;
+  Icone: LucideIcon;
+  estilo: "primario" | "secundario" | "neutro" | "perigo";
+  aoTocar: () => void;
+}
+
+function BotaoAcaoCircular({ item }: { item: ItemAcao }) {
+  const tema = useTema();
+  const cores = {
+    primario: { fundo: tema.botao, icone: tema.sobreBotao, texto: tema.texto },
+    secundario: {
+      fundo: comOpacidade(tema.destaque, 0.14),
+      icone: tema.destaqueTexto,
+      texto: tema.texto,
+    },
+    neutro: { fundo: tema.superficie2, icone: tema.texto, texto: tema.texto },
+    perigo: {
+      fundo: comOpacidade(tema.vermelho, 0.12),
+      icone: tema.vermelho,
+      texto: tema.vermelho,
+    },
+  }[item.estilo];
+
+  return (
+    <Toque
+      resposta="encolher"
+      accessibilityRole="button"
+      accessibilityLabel={adaptarAoIdioma(item.rotulo)}
+      onPress={item.aoTocar}
+      style={{
+        minWidth: alvo + espaco.margem,
+        flexBasis: "22%",
+        alignItems: "center",
+        gap: espaco.pequeno,
+        paddingVertical: espaco.fino,
+      }}
+    >
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={{
+          width: alvo,
+          height: alvo,
+          borderRadius: alvo / 2,
+          backgroundColor: cores.fundo,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <item.Icone size={icones.medio} color={cores.icone} />
+      </View>
+      <Texto
+        numberOfLines={2}
+        style={{
+          color: cores.texto,
+          fontSize: letra.micro,
+          fontWeight: peso.medio,
+          textAlign: "center",
+        }}
+      >
+        {item.rotuloCurto ?? item.rotulo}
+      </Texto>
+    </Toque>
+  );
+}
+
 export default function AcoesDaParcelaBotoes({
   acoes,
   divisao,
@@ -40,54 +120,101 @@ export default function AcoesDaParcelaBotoes({
   divisao: DivisaoDaParcela;
   pedidos: PedidosDaParcela;
 }) {
-  const largo = { alignSelf: "stretch" } as const;
+  const itens: ItemAcao[] = [];
+  if (acoes.pagarMes !== null) {
+    itens.push({
+      chave: "pagar-mes",
+      rotulo: `Pagar ${nomeDoMes(acoes.pagarMes)}`,
+      Icone: Check,
+      estilo: "primario",
+      aoTocar: pedidos.aoPagarMes,
+    });
+  }
+  if (acoes.pagarTudo !== null) {
+    itens.push({
+      chave: "pagar-tudo",
+      rotulo: "Pagar tudo",
+      Icone: CheckCheck,
+      estilo: acoes.pagarMes === null ? "primario" : "secundario",
+      aoTocar: pedidos.aoPagarTudo,
+    });
+  }
+  if (acoes.podeAjustar) {
+    itens.push({
+      chave: "ajustar",
+      rotulo: "Ajustar valores por mês",
+      rotuloCurto: "Ajustar",
+      Icone: SlidersHorizontal,
+      estilo: "neutro",
+      aoTocar: pedidos.aoAjustar,
+    });
+  }
+  if (acoes.estornar !== null) {
+    itens.push({
+      chave: "estornar",
+      rotulo: `Estornar ${nomeDoMes(acoes.estornar)}`,
+      Icone: RotateCcw,
+      estilo: "neutro",
+      aoTocar: pedidos.aoEstornar,
+    });
+  }
+  if (divisao.dividir) {
+    itens.push({
+      chave: "dividir",
+      rotulo: "Dividir no cartão",
+      rotuloCurto: "Dividir",
+      Icone: Scissors,
+      estilo: "neutro",
+      aoTocar: pedidos.aoDividir,
+    });
+  }
+  if (divisao.desfazer) {
+    itens.push({
+      chave: "desfazer-divisao",
+      rotulo: "Desfazer divisão",
+      Icone: Undo2,
+      estilo: "neutro",
+      aoTocar: pedidos.aoDesfazerDivisao,
+    });
+  }
+  if (acoes.desfazerPagarTudo !== null) {
+    itens.push({
+      chave: "desfazer-tudo",
+      rotulo: "Desfazer pagar tudo",
+      rotuloCurto: "Desfazer",
+      Icone: Undo2,
+      estilo: "neutro",
+      aoTocar: pedidos.aoDesfazerPagarTudo,
+    });
+  }
+  itens.push({
+    chave: "editar",
+    rotulo: "Editar",
+    Icone: Pencil,
+    estilo: "neutro",
+    aoTocar: pedidos.aoEditar,
+  });
+  itens.push({
+    chave: "apagar",
+    rotulo: "Apagar",
+    Icone: Trash2,
+    estilo: "perigo",
+    aoTocar: pedidos.aoApagar,
+  });
+
   return (
-    <View style={{ gap: espaco.medio }}>
-      {acoes.pagarMes !== null && (
-        <Botao variante="primario" style={largo} aoTocar={pedidos.aoPagarMes}>
-          {`Pagar ${nomeDoMes(acoes.pagarMes)}`}
-        </Botao>
-      )}
-      {acoes.pagarTudo !== null && (
-        <Botao
-          variante={acoes.pagarMes === null ? "primario" : "secundario"}
-          style={largo}
-          aoTocar={pedidos.aoPagarTudo}
-        >
-          Pagar tudo
-        </Botao>
-      )}
-      {acoes.podeAjustar && (
-        <Botao variante="neutro" style={largo} aoTocar={pedidos.aoAjustar}>
-          Ajustar valores por mês
-        </Botao>
-      )}
-      {acoes.estornar !== null && (
-        <Botao variante="neutro" style={largo} aoTocar={pedidos.aoEstornar}>
-          {`Estornar ${nomeDoMes(acoes.estornar)}`}
-        </Botao>
-      )}
-      {divisao.dividir && (
-        <Botao variante="neutro" style={largo} aoTocar={pedidos.aoDividir}>
-          Dividir no cartão
-        </Botao>
-      )}
-      {divisao.desfazer && (
-        <Botao variante="neutro" style={largo} aoTocar={pedidos.aoDesfazerDivisao}>
-          Desfazer divisão
-        </Botao>
-      )}
-      {acoes.desfazerPagarTudo !== null && (
-        <Botao variante="neutro" style={largo} aoTocar={pedidos.aoDesfazerPagarTudo}>
-          Desfazer pagar tudo
-        </Botao>
-      )}
-      <Botao variante="neutro" style={largo} aoTocar={pedidos.aoEditar}>
-        Editar
-      </Botao>
-      <Botao variante="perigo" style={largo} aoTocar={pedidos.aoApagar}>
-        Apagar
-      </Botao>
+    <View
+      style={{
+        flexDirection: "row",
+        flexWrap: "wrap",
+        justifyContent: "space-around",
+        rowGap: espaco.bloco,
+        columnGap: espaco.pequeno,
+      }}
+    >
+      {itens.map((item) => (
+        <BotaoAcaoCircular key={item.chave} item={item} />
+      ))}
     </View>
   );
 }
