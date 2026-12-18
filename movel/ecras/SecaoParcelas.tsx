@@ -24,12 +24,12 @@ import {
   Banknote,
   Briefcase,
   Calendar,
+  ChevronDown,
   ChevronRight,
   Clock,
   CreditCard,
   Layers,
   RotateCw,
-  Tag,
   type LucideIcon,
 } from "lucide-react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
@@ -59,8 +59,9 @@ import {
 import { hojeIso, mesAtual, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import AnelProgresso from "../componentes/AnelProgresso";
 import AvisoDados from "../componentes/AvisoDados";
-import { estiloVidro, numeros, useReduzirMovimento } from "../componentes/base";
+import { comOpacidade, estiloVidro, numeros, useReduzirMovimento } from "../componentes/base";
 import Botao from "../componentes/Botao";
+import CategoriaBolha from "../componentes/CategoriaBolha";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import EstadoVazio from "../componentes/EstadoVazio";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
@@ -82,7 +83,7 @@ import {
   pagarMes,
   pagarTudo,
 } from "../registo/registarParcelas";
-import { altura, alvo, duracao, espaco, icones, letra, mola, peso, useTema } from "../tema";
+import { altura, alvo, duracao, espaco, icones, letra, mola, peso, raio, useTema } from "../tema";
 import AcoesDaParcelaBotoes from "./AcoesDaParcela";
 import CabecalhoSecao from "./CabecalhoSecao";
 import FolhaDividirParcela from "./FolhaDividirParcela";
@@ -93,18 +94,49 @@ import Toque from "../componentes/Toque";
 import Texto from "../componentes/Texto";
 import { adaptarAoIdioma, fraseComDado } from "../idioma/idioma";
 
+function SetaRecolher({ aberta }: { aberta: boolean }) {
+  const tema = useTema();
+  const reduzir = useReduzirMovimento();
+  const p = useSharedValue(aberta ? 1 : 0);
+  useEffect(() => {
+    const dest = aberta ? 1 : 0;
+    p.set(reduzir ? dest : withSpring(dest, mola.padrao));
+  }, [aberta, reduzir, p]);
+  const estilo = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${p.get() * 180}deg` }],
+  }));
+  return (
+    <Animated.View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={estilo}
+    >
+      <ChevronDown size={icones.pequeno} color={tema.textoSuave} />
+    </Animated.View>
+  );
+}
+
 function CelulaDetalhe({
   Icone,
   rotulo,
   valor,
   larga,
+  tom = "neutro",
+  categoria,
 }: {
-  Icone: LucideIcon;
+  Icone?: LucideIcon;
   rotulo: string;
   valor: string;
   larga: boolean;
+  tom?: "neutro" | "destaque" | "verde";
+  categoria?: string;
 }) {
   const tema = useTema();
+  const coresSlot = {
+    neutro: { fundo: tema.superficie2, icone: tema.textoSuave },
+    destaque: { fundo: comOpacidade(tema.destaque, 0.14), icone: tema.destaqueTexto },
+    verde: { fundo: tema.suaveVerde, icone: tema.verde },
+  }[tom];
   return (
     <View
       accessible
@@ -116,13 +148,24 @@ function CelulaDetalhe({
         gap: espaco.medio,
       }}
     >
-      <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={{ paddingTop: espaco.fino }}
-      >
-        <Icone size={icones.pequeno} color={tema.textoSuave} />
-      </View>
+      {categoria !== undefined ? (
+        <CategoriaBolha categoria={categoria} tamanho={icones.quadrado} />
+      ) : Icone ? (
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            width: icones.quadrado,
+            height: icones.quadrado,
+            borderRadius: raio.pequeno,
+            backgroundColor: coresSlot.fundo,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Icone size={icones.pequeno} color={coresSlot.icone} />
+        </View>
+      ) : null}
       <View style={{ flex: 1, minWidth: 0, gap: espaco.fino }}>
         <Texto numberOfLines={1} style={{ color: tema.textoSuave, fontSize: letra.micro }}>
           {rotulo}
@@ -273,6 +316,7 @@ export default function SecaoParcelas({
   // A parcela aberta guarda-se à parte do estado da folha: ao fechar, o conteúdo fica até ela sair.
   const [abertaId, setAbertaId] = useState<string | null>(null);
   const [detalheAberto, setDetalheAberto] = useState(false);
+  const [mesesAbertos, setMesesAbertos] = useState(false);
   const [editarAberto, setEditarAberto] = useState(false);
   const [valoresAberto, setValoresAberto] = useState(false);
   // Pagar um mês e dividir um mês abrem a sua folha depois de o detalhe sair; o que se grava corre
@@ -343,13 +387,19 @@ export default function SecaoParcelas({
   };
   const abrir = (id: string) => {
     setAbertaId(id);
+    setMesesAbertos(false);
     setDetalheAberto(true);
   };
-  /** O que ficou à espera de a folha de pagar ou de dividir sair; corre uma só vez. */
+  /** O que ficou à espera de o cartão filho sair; corre uma só vez. */
   const correrDepoisDaFolha = () => {
     const seguir = depoisDaFolha.current;
     depoisDaFolha.current = null;
     seguir?.();
+  };
+  /** Volta de um cartão flutuante filho para o detalhe da parcela. */
+  const voltarAoDetalhe = (fecharFilho: () => void) => {
+    depoisDaFolha.current = () => setDetalheAberto(true);
+    fecharFilho();
   };
   /** Fecha o detalhe e só então corre `acao`. */
   const depoisDeFechar = (acao: () => void) => {
@@ -708,18 +758,21 @@ export default function SecaoParcelas({
                 rotulo="Por mês"
                 valor={dinheiro(aberta.porMes)}
                 larga={letraGrande}
+                tom="destaque"
               />
               <CelulaDetalhe
                 Icone={Clock}
                 rotulo="Falta pagar"
                 valor={dinheiro(aberta.porPagar)}
                 larga={letraGrande}
+                tom="destaque"
               />
               <CelulaDetalhe
                 Icone={Layers}
                 rotulo="Parcelas pagas"
                 valor={`${aberta.pagas} de ${aberta.total}`}
                 larga={letraGrande}
+                tom={aberta.quitada ? "verde" : "destaque"}
               />
               <CelulaDetalhe
                 Icone={Calendar}
@@ -734,10 +787,10 @@ export default function SecaoParcelas({
                 larga={letraGrande}
               />
               <CelulaDetalhe
-                Icone={Tag}
                 rotulo="Categoria"
                 valor={aberta.categoria}
                 larga={letraGrande}
+                categoria={aberta.categoria}
               />
               <CelulaDetalhe
                 Icone={RotateCw}
@@ -756,27 +809,49 @@ export default function SecaoParcelas({
             </View>
             <View style={{ height: 1, backgroundColor: tema.separador }} />
             <View style={{ gap: espaco.pequeno }}>
-              <Texto
-                accessibilityRole="header"
+              <Toque
+                resposta="fundo"
+                accessibilityRole="button"
+                accessibilityLabel={adaptarAoIdioma("Meses")}
+                accessibilityState={{ expanded: mesesAbertos }}
+                onPress={() => setMesesAbertos((v) => !v)}
                 style={{
-                  color: tema.texto,
-                  fontSize: letra.corpo,
-                  fontWeight: peso.medio,
+                  minHeight: alvo,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  paddingVertical: espaco.pequeno,
                 }}
               >
-                Meses
-              </Texto>
-              <View>
-                {aberta.meses.map((m, i) => (
-                  <LinhaDetalhe
-                    key={m.mes}
-                    rotulo={`${rotuloMes(m.mes)} · ${m.paga ? "paga" : "em aberto"}${m.dividida ? " · dividida" : ""}`}
-                    valor={dinheiro(m.valor)}
-                    primeira={i === 0}
-                    cor={m.paga ? tema.verde : undefined}
-                  />
-                ))}
-              </View>
+                <Texto
+                  style={{
+                    color: tema.texto,
+                    fontSize: letra.corpo,
+                    fontWeight: peso.medio,
+                  }}
+                >
+                  Meses
+                </Texto>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.pequeno }}>
+                  <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}>
+                    {aberta.meses.length}
+                  </Text>
+                  <SetaRecolher aberta={mesesAbertos} />
+                </View>
+              </Toque>
+              {mesesAbertos && (
+                <View>
+                  {aberta.meses.map((m, i) => (
+                    <LinhaDetalhe
+                      key={m.mes}
+                      rotulo={`${rotuloMes(m.mes)} · ${m.paga ? "paga" : "em aberto"}${m.dividida ? " · dividida" : ""}`}
+                      valor={dinheiro(m.valor)}
+                      primeira={i === 0}
+                      cor={m.paga ? tema.verde : undefined}
+                    />
+                  ))}
+                </View>
+              )}
             </View>
           </View>
         )}
@@ -785,6 +860,7 @@ export default function SecaoParcelas({
       <FolhaPagarMes
         aberta={pagarAberto}
         pagamento={pagamento}
+        aoVoltar={() => voltarAoDetalhe(() => setPagarAberto(false))}
         aoFechar={() => setPagarAberto(false)}
         aoPagar={(cartao) => {
           const m = pagamento?.mes;
@@ -805,6 +881,7 @@ export default function SecaoParcelas({
         aberta={dividirAberto}
         parcelaId={abertaId}
         mes={mesADividir}
+        aoVoltar={() => voltarAoDetalhe(() => setDividirAberto(false))}
         aoFechar={() => setDividirAberto(false)}
         aoDividir={(entrada) => {
           depoisDaFolha.current = () =>
@@ -828,12 +905,16 @@ export default function SecaoParcelas({
       <FolhaEditarParcela
         aberta={editarAberto}
         parcelaId={abertaId}
+        aoVoltar={() => voltarAoDetalhe(() => setEditarAberto(false))}
         aoFechar={() => setEditarAberto(false)}
+        aoFicarFechada={correrDepoisDaFolha}
       />
       <FolhaValoresParcela
         aberta={valoresAberto}
         parcelaId={abertaId}
+        aoVoltar={() => voltarAoDetalhe(() => setValoresAberto(false))}
         aoFechar={() => setValoresAberto(false)}
+        aoFicarFechada={correrDepoisDaFolha}
       />
     </View>
   );

@@ -28,12 +28,14 @@ export interface PagamentoDoMes {
 export default function FolhaPagarMes({
   aberta,
   pagamento,
+  aoVoltar,
   aoFechar,
   aoPagar,
   aoFicarFechada,
 }: {
   aberta: boolean;
   pagamento: PagamentoDoMes | null;
+  aoVoltar?: () => void;
   aoFechar: () => void;
   /** O cartão escolhido (vazio: sem cartão). Quem abre fecha a folha e grava depois. */
   aoPagar: (cartao: string) => void;
@@ -52,6 +54,7 @@ export default function FolhaPagarMes({
     <PainelFlutuante
       tituloFixo
       aberta={aberta}
+      aoVoltar={aoVoltar}
       aoFechar={aoFechar}
       titulo={pagamento?.titulo ?? ""}
       aoFicarFechada={aoFicarFechada}

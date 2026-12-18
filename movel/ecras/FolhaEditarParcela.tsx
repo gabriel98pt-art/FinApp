@@ -54,11 +54,15 @@ export const MSG_PARCELA_MUDOU = "A parcela mudou entretanto. Veja os valores e 
 export default function FolhaEditarParcela({
   aberta,
   parcelaId,
+  aoVoltar,
   aoFechar,
+  aoFicarFechada,
 }: {
   aberta: boolean;
   parcelaId: Id | null;
+  aoVoltar?: () => void;
   aoFechar: () => void;
+  aoFicarFechada?: () => void;
 }) {
   const tema = useTema();
   const alturaDoCampo = useAlturaDoCampo();
@@ -193,7 +197,9 @@ export default function FolhaEditarParcela({
     <PainelFlutuante
       tituloFixo
       aberta={aberta}
+      aoVoltar={aoVoltar}
       aoFechar={aoFechar}
+      aoFicarFechada={aoFicarFechada}
       titulo="Editar parcela"
       tamanho="grande"
       temAlteracoes={aberta && sujo && !salvando && !guardadoNoTelemovel}

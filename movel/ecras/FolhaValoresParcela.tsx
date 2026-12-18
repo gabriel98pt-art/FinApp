@@ -24,10 +24,10 @@ import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { hojeIso, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import { estiloVidro, numeros } from "../componentes/base";
 import Botao from "../componentes/Botao";
-import EcraSobreposto from "../componentes/EcraSobreposto";
 import CampoMoeda from "../componentes/CampoMoeda";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import LinhaDetalhe from "../componentes/LinhaDetalhe";
+import PainelFlutuante from "../componentes/PainelFlutuante";
 import { MSG_SEM_SESSAO } from "../registo/registarLancamento";
 import {
   definirValor,
@@ -49,11 +49,15 @@ const NOTA_DO_MES_PAGO: Record<AvisoMesPago, string> = {
 export default function FolhaValoresParcela({
   aberta,
   parcelaId,
+  aoVoltar,
   aoFechar,
+  aoFicarFechada,
 }: {
   aberta: boolean;
   parcelaId: Id | null;
+  aoVoltar?: () => void;
   aoFechar: () => void;
+  aoFicarFechada?: () => void;
 }) {
   const tema = useTema();
   const alturaDoCampo = useAlturaDoCampo();
@@ -122,9 +126,11 @@ export default function FolhaValoresParcela({
   }
 
   return (
-    <EcraSobreposto
+    <PainelFlutuante
       aberta={aberta}
+      aoVoltar={aoVoltar}
       aoFechar={aoFechar}
+      aoFicarFechada={aoFicarFechada}
       titulo={p ? `Valores por mês · ${p.descricao}` : "Valores por mês"}
       tamanho="grande"
     >
@@ -285,6 +291,6 @@ export default function FolhaValoresParcela({
           )}
         </Pressable>
       ) : null}
-    </EcraSobreposto>
+    </PainelFlutuante>
   );
 }

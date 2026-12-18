@@ -75,6 +75,8 @@ jest.mock("../componentes/ConfirmarAcao", () => ({
 // A folha nativa é do sistema; aqui mostra-se o conteúdo quando está aberta e guarda-se o aviso de
 // «já saiu» (as ações correm só depois dele).
 const fechadas: Record<string, (() => void) | undefined> = {};
+const voltas: Record<string, (() => void) | undefined> = {};
+const fechos: Record<string, (() => void) | undefined> = {};
 jest.mock("../componentes/BottomSheet", () => {
   const { View, Text } = jest.requireActual("react-native");
   return {
@@ -83,9 +85,13 @@ jest.mock("../componentes/BottomSheet", () => {
       aberta: boolean;
       titulo: string;
       children: unknown;
+      aoVoltar?: () => void;
+      aoFechar?: () => void;
       aoFicarFechada?: () => void;
     }) => {
       fechadas[props.titulo] = props.aoFicarFechada;
+      voltas[props.titulo] = props.aoVoltar;
+      fechos[props.titulo] = props.aoFechar;
       return props.aberta ? (
         <View>
           <Text accessibilityRole="header">{props.titulo}</Text>
@@ -103,9 +109,13 @@ jest.mock("../componentes/EcraSobreposto", () => {
       aberta: boolean;
       titulo: string;
       children: unknown;
+      aoVoltar?: () => void;
+      aoFechar?: () => void;
       aoFicarFechada?: () => void;
     }) => {
       fechadas[props.titulo] = props.aoFicarFechada;
+      voltas[props.titulo] = props.aoVoltar;
+      fechos[props.titulo] = props.aoFechar;
       return props.aberta ? (
         <View>
           <Text accessibilityRole="header">{props.titulo}</Text>
@@ -123,9 +133,13 @@ jest.mock("../componentes/PainelFlutuante", () => {
       aberta: boolean;
       titulo: string;
       children: unknown;
+      aoVoltar?: () => void;
+      aoFechar?: () => void;
       aoFicarFechada?: () => void;
     }) => {
       fechadas[props.titulo] = props.aoFicarFechada;
+      voltas[props.titulo] = props.aoVoltar;
+      fechos[props.titulo] = props.aoFechar;
       return props.aberta ? (
         <View>
           <Text accessibilityRole="header">{props.titulo}</Text>
@@ -905,6 +919,7 @@ describe("SecaoParcelas: pagar com outro cartão e dividir no cartão (só a nat
     useDespesasStore.setState(lista(despesasDivisaoEscrita.filter((d) => d.id !== "dM7")));
     await render(<SecaoParcelas />);
     await fireEvent.press(linhaDe("Monitor"));
+    await fireEvent.press(screen.getByRole("button", { name: "Meses" }));
     expect(screen.getByText(/junho 2026 · paga · dividida/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Estornar / })).toBeNull();
     expect(screen.queryByRole("button", { name: "Dividir no cartão" })).toBeNull();
@@ -1013,5 +1028,19 @@ describe("SecaoParcelas: pagar com outro cartão e dividir no cartão (só a nat
     await tocarNo("pM", "Dividir no cartão");
     await digitar("Valor de cada", "1700");
     expect(screen.getByText("3 × € 17,00 = € 51,00 · juros € 1,00")).toBeTruthy();
+  });
+
+  it("voltar (←) num cartão filho reabre o detalhe da parcela; fechar (×) sai direto para a Carteira", async () => {
+    await abrir("pM");
+    await tocarNo("pM", "Dividir no cartão");
+    expect(screen.getByRole("header", { name: "Dividir no cartão" })).toBeTruthy();
+    await act(async () => voltas["Dividir no cartão"]?.());
+    await act(async () => fechadas["Dividir no cartão"]?.());
+    expect(screen.getByRole("header", { name: descricao("pM") })).toBeTruthy();
+
+    await tocarNo("pM", "Dividir no cartão");
+    await act(async () => fechos["Dividir no cartão"]?.());
+    await act(async () => fechadas["Dividir no cartão"]?.());
+    expect(screen.queryByRole("header", { name: descricao("pM") })).toBeNull();
   });
 });

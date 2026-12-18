@@ -35,6 +35,7 @@ export default function FolhaDividirParcela({
   aberta,
   parcelaId,
   mes,
+  aoVoltar,
   aoFechar,
   aoDividir,
   aoFicarFechada,
@@ -42,6 +43,7 @@ export default function FolhaDividirParcela({
   aberta: boolean;
   parcelaId: Id | null;
   mes: YearMonth | null;
+  aoVoltar?: () => void;
   aoFechar: () => void;
   /** A entrada já validada. Quem abre fecha a folha e grava depois. */
   aoDividir: (entrada: Omit<EntradaDivisao, "original">) => void;
@@ -101,6 +103,7 @@ export default function FolhaDividirParcela({
     <PainelFlutuante
       tituloFixo
       aberta={aberta}
+      aoVoltar={aoVoltar}
       aoFechar={aoFechar}
       titulo="Dividir no cartão"
       tamanho="grande"

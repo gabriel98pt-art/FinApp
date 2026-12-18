@@ -202,6 +202,14 @@ describe("SecaoParcelas: o detalhe de cada compra", () => {
     expect(within(detalhe("Falta pagar")).getByText(eur(37500))).toBeTruthy();
     expect(within(detalhe("Próximo mês em aberto")).getByText("julho 2026")).toBeTruthy();
     expect(within(detalhe("Débito direto")).getByText("Não")).toBeTruthy();
+    // Meses começam recolhidos e expandem ao toque.
+    expect(screen.queryByLabelText(/junho 2026/)).toBeNull();
+    const botaoMeses = screen.getByRole("button", { name: "Meses" });
+    expect(botaoMeses).toHaveProp("accessibilityState", { expanded: false });
+    await fireEvent.press(botaoMeses);
+    expect(screen.getByRole("button", { name: "Meses" })).toHaveProp("accessibilityState", {
+      expanded: true,
+    });
     for (const m of MESES_DA_MAQUINA) {
       const rotulo = `${{ "06": "junho", "07": "julho", "08": "agosto", "09": "setembro" }[m.mes.slice(5)]} 2026 · ${m.paga ? "paga" : "em aberto"}`;
       expect(within(detalhe(rotulo)).getByText(eur(m.valor))).toBeTruthy();
@@ -218,6 +226,7 @@ describe("SecaoParcelas: o detalhe de cada compra", () => {
     ).toBeTruthy();
     expect(within(detalhe("Parcelas pagas")).getByText("2 de 4")).toBeTruthy();
     expect(within(detalhe("Próximo mês em aberto")).getByText("janeiro 2027")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Meses" }));
     // 150,01 + 150,00 + 150,00 + 150,00: o cêntimo que sobra fica no primeiro mês.
     expect(within(detalhe("novembro 2026 · paga")).getByText(eur(15001))).toBeTruthy();
     expect(within(detalhe("fevereiro 2027 · em aberto")).getByText(eur(15000))).toBeTruthy();

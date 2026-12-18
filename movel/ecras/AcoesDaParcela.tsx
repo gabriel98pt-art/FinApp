@@ -94,7 +94,7 @@ function BotaoAcaoCircular({ item }: { item: ItemAcao }) {
           justifyContent: "center",
         }}
       >
-        <item.Icone size={icones.medio} color={cores.icone} />
+        <item.Icone size={icones.grande} color={cores.icone} />
       </View>
       <Texto
         numberOfLines={2}

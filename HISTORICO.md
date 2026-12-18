@@ -9,6 +9,14 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 18/12/2026 (Parcelas: `Meses` recolhível, retorno por `←` e ícones com equilíbrio óptico)
+
+- **`Meses` recolhido por padrão (`SecaoParcelas`):** a secção `Meses` dentro do cartão flutuante de detalhe da parcela agora inicia recolhida, mostrando a contagem total de prestações ao lado da seta animada, e expande ao tocar para revelar ou ocultar a lista de meses.
+- **Navegação `←` vs `×` nos painéis filhos de Parcelas (`PainelFlutuante`):** ao abrir `Pagar mês`, `Dividir no cartão`, `Editar parcela` ou `Valores por mês` a partir do detalhe de uma parcela, tocar na seta `←` regressa ao detalhe da parcela, enquanto `×` ou tocar fora fecha tudo direto para a `Carteira` (`FolhaValoresParcela` também migrado para `PainelFlutuante`).
+- **Polimento óptico de ícones (`CelulaDetalhe` e `AcoesDaParcela`):** cada célula da grade do detalhe passou a usar encaixe óptico quadrado uniforme de `32×32`, com `CategoriaBolha` na célula `Categoria` e fundos semânticos nas demais linhas; os botões circulares de ação rápida em `AcoesDaParcela` passaram para o tamanho `grande` (`20 pt`) centrado nos círculos de `44×44`.
+
+---
+
 ## 18/12/2026 (Cartão flutuante em Parcelas, leque do «+» em vidro e títulos proporcionais)
 
 - **Detalhe de Parcelas em Cartão Flutuante (`PainelFlutuante`):** ao tocar numa parcela em `Carteira`, abre agora um cartão flutuante centralizado no lugar de ecrã inteiro, com faixa superior de ações rápidas circulares (`AcoesDaParcela`), grade de 2 colunas com ícones (`Por mês`, `Falta pagar`, `Parcelas pagas`, `Próximo mês em aberto`, `Cartão`, `Categoria`, `Débito direto`) e lista limpa de `Meses`.
