@@ -30,6 +30,8 @@ As regras das lojas abaixo são conhecimento geral e **não foram reverificadas*
 - [ ] **Variante de produção no arquivo:** o projeto iOS tem de ser refeito com `APP_VARIANT=production` antes de arquivar (`movel/ios` fica com `FinAppDev` depois de capturas com o modo demo). Conferir no arquivo: `"variante":"production"` em `EXConstants.bundle/app.config` e os dados do demo fora do `main.jsbundle`. Conferido a 28/11/2026 no arquivo da compilação 2.
 - [ ] Versão e build: `1.0.0` e compilação 1 na P14; subir a compilação a cada envio. **[iOS]**
 - [ ] Registo de falhas para os testers: sem Crashlytics nem Sentry por agora (pergunta 65); usar os relatórios do TestFlight e do Xcode.
+- [ ] Textos dos App Intents (Atalhos): sem a palavra «Apple» nas descrições, senão o envio falha com o erro 90626 (aconteceu a 18/12/2026 na compilação 7; há teste em `movel/plugins/comAtalhoWallet.test.ts`).
+- [ ] Depois do upload, «EXPORT SUCCEEDED» não chega: esperar o processamento e confirmar em App Store Connect (API `/v1/apps/{id}/buildUploads`) que o envio não ficou FAILED.
 - [ ] TestFlight interno (só o Gabriel) antes do externo.
 - [ ] Android: projeto Android da app nativa (Expo), ícones adaptativos, ficha da Play Store e formulário de segurança de dados. Ainda não existe.
 
