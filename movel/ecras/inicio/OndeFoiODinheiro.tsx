@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import Animated, { useAnimatedProps } from "react-native-reanimated";
 import Svg, { Circle } from "react-native-svg";
 import type { Currency, YearMonth } from "@partilhado/types";
@@ -119,7 +119,8 @@ function AnelOrcamento({
             />
           )}
         </Svg>
-        <Text
+        <Texto
+          literal
           allowFontScaling={false}
           numberOfLines={1}
           style={{
@@ -130,14 +131,15 @@ function AnelOrcamento({
           }}
         >
           {`${item.pct}%`}
-        </Text>
+        </Texto>
       </View>
-      <Text
+      <Texto
+        literal
         numberOfLines={1}
         style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.medio }}
       >
         {item.categoria}
-      </Text>
+      </Texto>
       <Texto
         numberOfLines={1}
         style={{
@@ -242,13 +244,18 @@ export default function OndeFoiODinheiro({
           }}
         >
           <View style={{ flexDirection: "row", alignItems: "baseline", gap: espaco.medio }}>
-            <Text numberOfLines={1} style={{ flex: 1, color: tema.texto, fontSize: letra.titulo }}>
+            <Texto
+              literal
+              numberOfLines={1}
+              style={{ flex: 1, color: tema.texto, fontSize: letra.titulo }}
+            >
               {f.categoria}
-            </Text>
-            <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}>
+            </Texto>
+            <Texto literal style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}>
               {f.pct}%
-            </Text>
-            <Text
+            </Texto>
+            <Texto
+              literal
               style={{
                 minWidth: 78,
                 textAlign: "right",
@@ -259,7 +266,7 @@ export default function OndeFoiODinheiro({
               }}
             >
               {dinheiro(f.valor)}
-            </Text>
+            </Texto>
           </View>
           <View
             style={{
@@ -294,7 +301,9 @@ export default function OndeFoiODinheiro({
         tamanho="grande"
       >
         <View style={{ gap: espaco.bloco, paddingBottom: espaco.margem }}>
-          <Text style={{ color: tema.textoSuave, fontSize: letra.corpo }}>{rotuloMes(mes)}</Text>
+          <Texto literal style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+            {rotuloMes(mes)}
+          </Texto>
           <Segmentado rotulo="Ordenar por" opcoes={ORDENS} valor={ordem} aoMudar={setOrdem} />
           {ordenarFatias(fatias, ordem).map((f) => (
             // `View` e não `Pressable`: a linha não faz nada ao toque, só se lê inteira.
@@ -310,16 +319,18 @@ export default function OndeFoiODinheiro({
               }}
             >
               <CategoriaBolha categoria={f.categoria} tamanho={28} />
-              <Text
+              <Texto
+                literal
                 numberOfLines={1}
                 style={{ flex: 1, color: tema.texto, fontSize: letra.titulo }}
               >
                 {f.categoria}
-              </Text>
-              <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}>
+              </Texto>
+              <Texto literal style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}>
                 {f.pct}%
-              </Text>
-              <Text
+              </Texto>
+              <Texto
+                literal
                 style={{
                   color: tema.texto,
                   fontSize: letra.titulo,
@@ -328,7 +339,7 @@ export default function OndeFoiODinheiro({
                 }}
               >
                 {dinheiro(f.valor)}
-              </Text>
+              </Texto>
             </View>
           ))}
         </View>

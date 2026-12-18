@@ -6,7 +6,7 @@
 // atrasados, ficam até serem confirmados ou descartados) por cima dos lembretes, e «Agendadas»
 // (as futuras) no fim. O selo conta os lembretes e os que há para confirmar.
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import {
   Bell,
   BellOff,
@@ -51,6 +51,7 @@ import EstadoVazio from "./EstadoVazio";
 import { haFolhaAberta } from "./folhasAbertas";
 import MenuAcoesItem from "./MenuAcoesItem";
 import PainelFlutuante from "./PainelFlutuante";
+import Texto from "./Texto";
 import TituloGrupo from "./TituloGrupo";
 import Toque from "./Toque";
 import { vibrarSucesso } from "./vibrar";
@@ -213,17 +214,19 @@ export default function SinoNotificacoes({
                 <Icone size={icones.pequeno} color={tema.vermelho} />
               </QuadradoIcone>
               <View style={{ flex: 1, gap: espaco.fino }}>
-                <Text
+                <Texto
+                  literal
                   numberOfLines={1}
                   style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio }}
                 >
                   {nt.titulo}
-                </Text>
-                <Text style={{ color: tema.vermelho, fontSize: letra.rotulo }}>
+                </Texto>
+                <Texto literal style={{ color: tema.vermelho, fontSize: letra.rotulo }}>
                   {detalheDaNotificacao(nt)}
-                </Text>
+                </Texto>
               </View>
-              <Text
+              <Texto
+                literal
                 style={{
                   color: tema.texto,
                   fontSize: letra.titulo,
@@ -232,7 +235,7 @@ export default function SinoNotificacoes({
                 }}
               >
                 {valor}
-              </Text>
+              </Texto>
             </Toque>
           </Fragment>
         );
@@ -271,7 +274,8 @@ export default function SinoNotificacoes({
               }}
             >
               {/* O selo tem tamanho fixo (16): o número dentro não cresce com a letra do sistema. */}
-              <Text
+              <Texto
+                literal
                 allowFontScaling={false}
                 style={{
                   color: tema.fundo,
@@ -281,7 +285,7 @@ export default function SinoNotificacoes({
                 }}
               >
                 {n}
-              </Text>
+              </Texto>
             </View>
           )}
         </View>
@@ -353,7 +357,8 @@ export default function SinoNotificacoes({
                               />
                             </QuadradoIcone>
                             <View style={{ flex: 1, gap: espaco.fino }}>
-                              <Text
+                              <Texto
+                                literal
                                 numberOfLines={1}
                                 style={{
                                   color: tema.texto,
@@ -362,13 +367,19 @@ export default function SinoNotificacoes({
                                 }}
                               >
                                 {a.descricao}
-                              </Text>
-                              <Text numberOfLines={1} style={{ fontSize: letra.rotulo }}>
-                                <Text style={{ color: atrasada ? tema.vermelho : tema.textoSuave }}>
+                              </Texto>
+                              <Texto literal numberOfLines={1} style={{ fontSize: letra.rotulo }}>
+                                <Texto
+                                  literal
+                                  style={{ color: atrasada ? tema.vermelho : tema.textoSuave }}
+                                >
                                   {detalheDaAgendada(a, hoje)}
-                                </Text>
-                                <Text style={{ color: tema.textoSuave }}>{" · "}</Text>
-                                <Text
+                                </Texto>
+                                <Texto literal style={{ color: tema.textoSuave }}>
+                                  {" · "}
+                                </Texto>
+                                <Texto
+                                  literal
                                   style={{
                                     color: a.tipo === "receita" ? tema.verde : tema.texto,
                                     fontWeight: peso.medio,
@@ -376,8 +387,8 @@ export default function SinoNotificacoes({
                                   }}
                                 >
                                   {valorDe(a)}
-                                </Text>
-                              </Text>
+                                </Texto>
+                              </Texto>
                             </View>
                           </Toque>
 
@@ -467,7 +478,8 @@ export default function SinoNotificacoes({
                           <CalendarClock size={icones.pequeno} color={tema.destaqueTexto} />
                         </QuadradoIcone>
                         <View style={{ flex: 1, gap: espaco.fino }}>
-                          <Text
+                          <Texto
+                            literal
                             numberOfLines={1}
                             style={{
                               color: tema.texto,
@@ -476,12 +488,13 @@ export default function SinoNotificacoes({
                             }}
                           >
                             {a.descricao}
-                          </Text>
-                          <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
+                          </Texto>
+                          <Texto literal style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
                             {diaEMes(a.data)}
-                          </Text>
+                          </Texto>
                         </View>
-                        <Text
+                        <Texto
+                          literal
                           style={{
                             color: tema.texto,
                             fontSize: letra.titulo,
@@ -490,7 +503,7 @@ export default function SinoNotificacoes({
                           }}
                         >
                           {valorDe(a)}
-                        </Text>
+                        </Texto>
                       </Toque>
                     </Fragment>
                   ))}

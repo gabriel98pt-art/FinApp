@@ -2,7 +2,7 @@ import type { ComponentRef, Ref } from "react";
 import { TextInput, type StyleProp, type TextStyle } from "react-native";
 import type { Cents } from "@partilhado/types";
 import { formatCents } from "@partilhado/utils/dinheiro/money";
-import { letra, useTema, alvo } from "../tema";
+import { fontePorPeso, letra, useTema, alvo } from "../tema";
 import { useAcessorioConcluir } from "./AcessorioConcluir";
 import { valorAposEntrada } from "./entradaCampo";
 
@@ -72,6 +72,7 @@ export default function CampoMoeda({
           {
             color: zeroVisivel && vazio ? tema.textoSuave : tema.texto,
             fontSize: letra.cabecalho,
+            fontFamily: fontePorPeso(),
             minHeight: alvo,
           },
           estilo,

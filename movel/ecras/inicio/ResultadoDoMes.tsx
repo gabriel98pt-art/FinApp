@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import type { Cents, Currency, IsoDate, YearMonth } from "@partilhado/types";
 import { CURRENCY_SYMBOLS, formatCents, formatMoney } from "@partilhado/utils/dinheiro/money";
 import { hojeIso, mesAtual } from "@partilhado/utils/lancamentos/calculos";
@@ -63,7 +63,8 @@ export default function ResultadoDoMes({
         <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: cor }} />
         <Texto style={{ color: tema.sobreDegrade, fontSize: letra.rotulo }}>{rotulo}</Texto>
       </View>
-      <Text
+      <Texto
+        literal
         style={{
           marginTop: espaco.fino,
           color: tema.sobreDegrade,
@@ -73,7 +74,7 @@ export default function ResultadoDoMes({
         }}
       >
         {discreto ? VALOR_DISCRETO : formatMoney(valor, moeda)}
-      </Text>
+      </Texto>
     </Toque>
   );
 
@@ -100,7 +101,8 @@ export default function ResultadoDoMes({
               {ritmo.rotulo}
             </Texto>
             {ritmo.detalhe && (
-              <Text
+              <Texto
+                literal
                 style={{
                   color: tema.sobreDegrade,
                   fontSize: letra.rotulo,
@@ -109,7 +111,7 @@ export default function ResultadoDoMes({
                 }}
               >
                 {ritmo.detalhe}
-              </Text>
+              </Texto>
             )}
           </View>
         )}

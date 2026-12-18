@@ -1,14 +1,15 @@
 import { useRef, type ComponentRef } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View, type TextStyle } from "react-native";
+import { Pressable, StyleSheet, TextInput, View, type TextStyle } from "react-native";
 import type { Cents } from "@partilhado/types";
 import { formatCents } from "@partilhado/utils/dinheiro/money";
-import { espaco, letra, raio, useTema, peso } from "../tema";
+import { espaco, fonte, letra, raio, useTema, peso } from "../tema";
 import { numeros } from "./base";
 import CampoMoeda from "./CampoMoeda";
 import { ESCALA_MAXIMA_NUMERO } from "./useLetraGrande";
 import Texto from "./Texto";
 
 const numeroGrande: TextStyle = {
+  fontFamily: fonte.extra,
   fontSize: letra.numero,
   lineHeight: 48,
   fontWeight: peso.extra,
@@ -47,14 +48,15 @@ export default function CampoValorDestaque({
       <Texto style={[estilos.rotulo, { color: tema.textoSuave }]}>{rotulo}</Texto>
       <View style={estilos.conjunto}>
         <View style={estilos.medida}>
-          <Text
+          <Texto
+            literal
             maxFontSizeMultiplier={ESCALA_MAXIMA_NUMERO}
             style={[numeroGrande, estilos.espelho]}
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
           >
             {formatCents(valor ?? 0)}
-          </Text>
+          </Texto>
           <CampoMoeda
             ref={entrada}
             valor={valor}

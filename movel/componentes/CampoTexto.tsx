@@ -5,7 +5,7 @@ import { useAcessorioConcluir } from "./AcessorioConcluir";
 import { useIdioma } from "../idioma/idioma";
 import Texto from "./Texto";
 import Toque from "./Toque";
-import { alvo, espaco, icones, letra, raio, useTema } from "../tema";
+import { alvo, espaco, fonte, icones, letra, raio, useTema } from "../tema";
 import { useAlturaDoCampo } from "./useLetraGrande";
 
 /** O olho dos campos de senha: mostra ou esconde o que se escreveu. Fica por cima do campo, à
@@ -92,6 +92,7 @@ export default function CampoTexto({
             borderWidth: 1,
             borderRadius: raio.pequeno,
             paddingHorizontal: espaco.bloco,
+            fontFamily: fonte.regular,
             fontSize: letra.titulo,
             backgroundColor: tema.superficie2,
             color: tema.texto,

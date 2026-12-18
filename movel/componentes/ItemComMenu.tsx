@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { Pencil, Trash2 } from "lucide-react-native";
 import { letra, espaco, useTema, peso, altura } from "../tema";
 import { numeros } from "./base";
 import MenuAcoesItem, { type AcaoItem } from "./MenuAcoesItem";
 import { useLetraGrande } from "./useLetraGrande";
 import Toque from "./Toque";
+import Texto from "./Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
 
 type PropsComuns = {
@@ -63,11 +64,13 @@ export default function ItemComMenu(props: Props) {
   const texto = (
     <>
       <View style={letraGrande ? { gap: espaco.fino } : { flex: 1, gap: espaco.fino }}>
-        <Text style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.leve }}>
+        <Texto literal style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.leve }}>
           {nome}
-        </Text>
+        </Texto>
         {typeof detalhe === "string" ? (
-          <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{detalhe}</Text>
+          <Texto literal style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
+            {detalhe}
+          </Texto>
         ) : (
           <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.pequeno }}>
             {detalhe}
@@ -75,11 +78,12 @@ export default function ItemComMenu(props: Props) {
         )}
       </View>
       {valor !== undefined && (
-        <Text
+        <Texto
+          literal
           style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio, ...numeros }}
         >
           {valor}
-        </Text>
+        </Texto>
       )}
     </>
   );

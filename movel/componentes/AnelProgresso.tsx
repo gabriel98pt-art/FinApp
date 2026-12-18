@@ -1,9 +1,10 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import Animated, { useAnimatedProps } from "react-native-reanimated";
 import Svg, { Circle } from "react-native-svg";
 import { letra, useTema, peso } from "../tema";
 import { numeros } from "./base";
 import { useCrescer } from "./BarraCresce";
+import Texto from "./Texto";
 
 const CirculoAnimado = Animated.createAnimatedComponent(Circle);
 
@@ -56,12 +57,13 @@ export default function AnelProgresso({
         />
       </Svg>
       {/* O anel tem tamanho fixo: o número dentro não cresce com a letra do sistema. */}
-      <Text
+      <Texto
+        literal
         allowFontScaling={false}
         style={{ color: tema.texto, fontSize: letra.micro, fontWeight: peso.forte, ...numeros }}
       >
         {pagas}/{total}
-      </Text>
+      </Texto>
     </View>
   );
 }

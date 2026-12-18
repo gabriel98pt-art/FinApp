@@ -260,7 +260,6 @@ export default function SecaoMetas() {
                 color: tema.texto,
                 fontSize: letra.cabecalho,
                 fontWeight: peso.medio,
-                letterSpacing: -0.25,
               }}
             />
           </View>

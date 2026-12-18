@@ -1,7 +1,8 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { leituraDoChip, textoVisivelDoChip } from "@partilhado/utils/analise/textosAnalise";
 import { letra, raio, useTema, peso, espaco } from "../tema";
 import { comOpacidade, numeros } from "./base";
+import Texto from "./Texto";
 
 /** Chip de variação contra uma referência (porte de `src/components/ChipVariacao.tsx`): ▲/▼ e o
  *  valor, sempre em cinza calmo (a web pinta de verde e vermelho; a nativa deixou de o fazer a
@@ -37,12 +38,13 @@ export default function ChipVariacao({
         alignSelf: "flex-start",
       }}
     >
-      <Text
+      <Texto
+        literal
         numberOfLines={1}
         style={{ color: tinta, fontSize: letra.rotulo, fontWeight: peso.medio, ...numeros }}
       >
         {textoVisivelDoChip(sentido, texto)}
-      </Text>
+      </Texto>
     </View>
   );
 }

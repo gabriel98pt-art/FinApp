@@ -24,7 +24,7 @@ import {
   trocarLadoLancamento,
 } from "../registo/registarLancamento";
 import { rotuloContaComTipo } from "../registo/rotuloConta";
-import { alvo, espaco, icones, letra, peso, raio, useTema } from "../tema";
+import { alvo, espaco, fonte, icones, letra, peso, raio, useTema } from "../tema";
 import Botao from "./Botao";
 import CampoValorDestaque from "./CampoValorDestaque";
 import CategoriaBolha from "./CategoriaBolha";
@@ -437,6 +437,7 @@ export default function PainelEditarDespesa({
     borderWidth: 1,
     borderRadius: raio.pequeno,
     paddingHorizontal: espaco.bloco,
+    fontFamily: fonte.regular,
     fontSize: letra.titulo,
     backgroundColor: tema.superficie2,
     color: tema.texto,

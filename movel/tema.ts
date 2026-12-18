@@ -3,7 +3,7 @@
 // em mesh é desenhado por `FundoMesh`, a partir de `fundoMesh` (as manchas de `--fundo-mesh`).
 
 import { useEffect, useMemo } from "react";
-import { Appearance, useColorScheme } from "react-native";
+import { Appearance, useColorScheme, type TextStyle } from "react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import type { TokenCorApp } from "@partilhado/types";
 import { TOKENS_COR_APP } from "@partilhado/utils/dados/montarDefinicoes";
@@ -856,6 +856,33 @@ export const peso = {
   forte: "700",
   extra: "800",
 } as const;
+
+/** Família editorial da app (Plus Jakarta Sans, carregada na raiz via `expo-font`). */
+export const fonte = {
+  regular: "PlusJakartaSans-Regular",
+  medio: "PlusJakartaSans-Medium",
+  semi: "PlusJakartaSans-SemiBold",
+  forte: "PlusJakartaSans-Bold",
+  extra: "PlusJakartaSans-ExtraBold",
+} as const;
+
+/** Devolve o ficheiro estático certo para cada peso, garantindo renderização nítida no iOS/Android. */
+export function fontePorPeso(p?: TextStyle["fontWeight"]): string {
+  switch (p) {
+    case "500":
+      return fonte.medio;
+    case "600":
+      return fonte.semi;
+    case "700":
+    case "bold":
+      return fonte.forte;
+    case "800":
+    case "900":
+      return fonte.extra;
+    default:
+      return fonte.regular;
+  }
+}
 
 /** Ícones Lucide: 3 tamanhos e um traço único (posto uma vez, no `LucideProvider` de `app/_layout.tsx`).
  *  `mais` (24) é só o «+» da barra de abas. */

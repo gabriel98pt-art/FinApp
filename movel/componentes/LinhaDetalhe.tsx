@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { alvo, espaco, letra, peso, useTema } from "../tema";
 import { numeros } from "./base";
 import { VALOR_DISCRETO } from "./KpiCard";
@@ -47,7 +47,8 @@ export default function LinhaDetalhe({
       >
         {rotulo}
       </Texto>
-      <Text
+      <Texto
+        literal
         style={{
           color: cor ?? tema.texto,
           fontSize: letra.titulo,
@@ -58,7 +59,7 @@ export default function LinhaDetalhe({
         }}
       >
         {valor}
-      </Text>
+      </Texto>
     </View>
   );
 }

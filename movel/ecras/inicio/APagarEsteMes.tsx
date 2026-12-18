@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { CreditCard, Receipt, Repeat, type LucideIcon } from "lucide-react-native";
 import type { Cents, Currency, IsoDate } from "@partilhado/types";
 import { rotuloDoVencimento } from "@partilhado/utils/cartoes-e-parcelas/compromissos";
@@ -59,9 +59,9 @@ export default function APagarEsteMes({
             ...numeros,
           }}
         >
-          <Text style={{ color: tema.texto, fontWeight: peso.medio }}>
+          <Texto literal style={{ color: tema.texto, fontWeight: peso.medio }}>
             {discreto ? VALOR_DISCRETO : formatMoney(total, moeda)}
-          </Text>
+          </Texto>
           {` em ${n} ${n === 1 ? "pagamento" : "pagamentos"}`}
         </Texto>
       }
@@ -104,24 +104,28 @@ export default function APagarEsteMes({
                 <Icone size={icones.medio} color={tema.textoSuave} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text
+                <Texto
+                  literal
                   numberOfLines={1}
                   style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.leve }}
                 >
                   {v.titulo}
-                </Text>
-                <Text
+                </Texto>
+                <Texto
+                  literal
                   style={{ color: tema.textoSuave, fontSize: letra.rotulo, marginTop: espaco.fino }}
                 >
                   {detalhe} {"· "}
-                  <Text
+                  <Texto
+                    literal
                     style={dia.perto ? { color: tema.amarelo, fontWeight: peso.leve } : undefined}
                   >
                     {dia.texto}
-                  </Text>
-                </Text>
+                  </Texto>
+                </Texto>
               </View>
-              <Text
+              <Texto
+                literal
                 style={{
                   color: tema.texto,
                   fontSize: letra.titulo,
@@ -130,7 +134,7 @@ export default function APagarEsteMes({
                 }}
               >
                 {valor}
-              </Text>
+              </Texto>
             </Toque>
           </View>
         );

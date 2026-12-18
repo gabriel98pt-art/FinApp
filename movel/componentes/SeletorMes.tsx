@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -19,6 +19,7 @@ import {
 import { alvo, duracao, espaco, letra, mola, raio, useTema, peso, icones } from "../tema";
 import { useReduzirMovimento } from "./base";
 import PainelFlutuante from "./PainelFlutuante";
+import Texto from "./Texto";
 import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
 import { vibrarSelecao } from "./vibrar";
 import Toque from "./Toque";
@@ -117,7 +118,8 @@ export default function SeletorMes({
         }}
       >
         <Animated.View style={estiloTitulo}>
-          <Text
+          <Texto
+            literal
             numberOfLines={1}
             // Com a letra maior, «Setembro 2026» pode não caber no cabeçalho: encolhe em vez de cortar.
             adjustsFontSizeToFit={compacto}
@@ -133,7 +135,7 @@ export default function SeletorMes({
             }}
           >
             {rotuloMes(mes)}
-          </Text>
+          </Texto>
         </Animated.View>
       </Toque>
       <Seta
@@ -160,7 +162,8 @@ export default function SeletorMes({
             }}
           >
             <Seta sentido={-1} rotulo="Ano anterior" aoTocar={() => setAno(ano - 1)} />
-            <Text
+            <Texto
+              literal
               accessibilityRole="header"
               style={{
                 minWidth: 68,
@@ -171,7 +174,7 @@ export default function SeletorMes({
               }}
             >
               {ano}
-            </Text>
+            </Texto>
             <Seta sentido={1} rotulo="Ano seguinte" aoTocar={() => setAno(ano + 1)} />
           </View>
           <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
@@ -198,7 +201,8 @@ export default function SeletorMes({
                       borderColor: tema.contorno,
                     }}
                   >
-                    <Text
+                    <Texto
+                      literal
                       style={{
                         color: escolhido
                           ? tema.sobreDestaque
@@ -211,7 +215,7 @@ export default function SeletorMes({
                       }}
                     >
                       {nome}
-                    </Text>
+                    </Texto>
                   </Toque>
                 </View>
               );

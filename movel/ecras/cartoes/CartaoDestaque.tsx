@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -173,7 +173,8 @@ export default function CartaoDestaque({
                   justifyContent: "center",
                 }}
               >
-                <Text
+                <Texto
+                  literal
                   numberOfLines={1}
                   style={{
                     color: selecionado ? tema.sobreAbaAtiva : tema.textoSuave,
@@ -182,7 +183,7 @@ export default function CartaoDestaque({
                   }}
                 >
                   {l.nome}
-                </Text>
+                </Texto>
               </Toque>
             );
           })}
@@ -308,7 +309,8 @@ export default function CartaoDestaque({
             <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
               Saldo disponível
             </Texto>
-            <Text
+            <Texto
+              literal
               numberOfLines={1}
               style={{
                 color: saldoDisponivel < 0 ? tema.vermelho : tema.verde,
@@ -318,7 +320,7 @@ export default function CartaoDestaque({
               }}
             >
               {dinheiro(saldoDisponivel)}
-            </Text>
+            </Texto>
           </View>
           <View
             style={{
@@ -336,7 +338,8 @@ export default function CartaoDestaque({
             <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
               Faturas a pagar
             </Texto>
-            <Text
+            <Texto
+              literal
               numberOfLines={1}
               style={{
                 color: tema.texto,
@@ -346,7 +349,7 @@ export default function CartaoDestaque({
               }}
             >
               {dinheiro(faturasAPagar)}
-            </Text>
+            </Texto>
           </View>
         </View>
       )}

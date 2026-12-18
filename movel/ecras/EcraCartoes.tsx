@@ -10,7 +10,7 @@
 // ecrã, e Reabrir e Apagar perguntam por cima dele, sem o fechar antes. Por baixo da lista, as abas Transações e Parcelas e, no fim,
 // as transferências entre contas (P5e): criar, editar e apagar, também a partir do detalhe do extrato.
 import { useCallback, useMemo, useRef, useState } from "react";
-import { LayoutAnimation, Text, View } from "react-native";
+import { LayoutAnimation, View } from "react-native";
 import { ChevronDown, ChevronUp, CreditCard, Landmark, Upload, X } from "lucide-react-native";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCartoesVistaStore } from "@partilhado/stores/cartoesVistaStore";
@@ -188,23 +188,26 @@ function LinhaDaLista({
         }
       >
         <View style={{ flex: letraGrande ? undefined : 1, gap: espaco.fino }}>
-          <Text
+          <Texto
+            literal
             numberOfLines={letraGrande ? undefined : 1}
             style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio }}
           >
             {linha.nome}
-          </Text>
+          </Texto>
           {sub && (
-            <Text
+            <Texto
+              literal
               numberOfLines={letraGrande ? undefined : 1}
               style={{ color: tema.textoSuave, fontSize: letra.rotulo }}
             >
               {sub}
-            </Text>
+            </Texto>
           )}
         </View>
         <View style={{ alignItems: letraGrande ? "flex-start" : "flex-end", gap: espaco.fino }}>
-          <Text
+          <Texto
+            literal
             numberOfLines={letraGrande ? undefined : 1}
             style={{
               // O vermelho é só do saldo negativo de uma conta de débito.
@@ -215,7 +218,7 @@ function LinhaDaLista({
             }}
           >
             {valor}
-          </Text>
+          </Texto>
           {credito && (
             <Texto style={{ color: tema.textoSuave, fontSize: letra.micro }}>{estado}</Texto>
           )}
@@ -373,11 +376,12 @@ export default function EcraCartoes({
       }}
     >
       <Texto style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}>{rotulo}</Texto>
-      <Text
+      <Texto
+        literal
         style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio, ...numeros }}
       >
         {valor}
-      </Text>
+      </Texto>
     </View>
   );
 
@@ -831,7 +835,8 @@ export default function EcraCartoes({
                       >
                         {rotulo}
                       </Texto>
-                      <Text
+                      <Texto
+                        literal
                         numberOfLines={1}
                         adjustsFontSizeToFit
                         style={{
@@ -842,7 +847,7 @@ export default function EcraCartoes({
                         }}
                       >
                         {dinheiro(valor)}
-                      </Text>
+                      </Texto>
                     </View>
                   ))}
                 </View>
@@ -876,15 +881,19 @@ export default function EcraCartoes({
                           gap: espaco.bloco,
                         }}
                       >
-                        <Text
+                        <Texto
+                          literal
                           numberOfLines={1}
                           style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}
                         >
                           {textoDoPagamento(p.data, p.de ? nomeAtualDoMetodo(cfg, p.de) : "")}
-                        </Text>
-                        <Text style={{ color: tema.texto, fontSize: letra.corpo, ...numeros }}>
+                        </Texto>
+                        <Texto
+                          literal
+                          style={{ color: tema.texto, fontSize: letra.corpo, ...numeros }}
+                        >
                           {dinheiro(p.valor)}
-                        </Text>
+                        </Texto>
                       </View>
                       <Botao
                         variante="perigo"

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import Animated, { useAnimatedProps, type SharedValue } from "react-native-reanimated";
 import Svg, { Circle } from "react-native-svg";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -167,14 +167,16 @@ export default function DonutCategorias({
           >
             {fatiaAtiva ? (
               <>
-                <Text
+                <Texto
+                  literal
                   allowFontScaling={false}
                   numberOfLines={1}
                   style={{ color: tema.textoSuave, fontSize: letra.micro, fontWeight: peso.medio }}
                 >
                   {fatiaAtiva.categoria}
-                </Text>
-                <Text
+                </Texto>
+                <Texto
+                  literal
                   allowFontScaling={false}
                   style={{
                     color: tema.texto,
@@ -184,13 +186,14 @@ export default function DonutCategorias({
                   }}
                 >
                   {formatar(fatiaAtiva.valor)}
-                </Text>
-                <Text
+                </Texto>
+                <Texto
+                  literal
                   allowFontScaling={false}
                   style={{ color: tema.textoSuave, fontSize: letra.micro, ...numeros }}
                 >
                   {fatiaAtiva.pct}%
-                </Text>
+                </Texto>
               </>
             ) : (
               <>
@@ -200,7 +203,8 @@ export default function DonutCategorias({
                 >
                   Total
                 </Texto>
-                <Text
+                <Texto
+                  literal
                   allowFontScaling={false}
                   style={{
                     color: tema.texto,
@@ -210,7 +214,7 @@ export default function DonutCategorias({
                   }}
                 >
                   {formatar(total)}
-                </Text>
+                </Texto>
               </>
             )}
           </View>
@@ -254,7 +258,8 @@ export default function DonutCategorias({
               >
                 <CategoriaBolha categoria={f.categoria} tamanho={28} />
                 <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text
+                  <Texto
+                    literal
                     numberOfLines={letraGrande ? undefined : 1}
                     style={{
                       color: tema.texto,
@@ -263,13 +268,14 @@ export default function DonutCategorias({
                     }}
                   >
                     {f.categoria}
-                  </Text>
+                  </Texto>
                   <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}>
                     {contagem}
                   </Texto>
                 </View>
               </View>
-              <Text
+              <Texto
+                literal
                 style={{
                   color: tema.texto,
                   fontSize: letra.titulo,
@@ -278,7 +284,7 @@ export default function DonutCategorias({
                 }}
               >
                 {formatar(f.valor)}
-              </Text>
+              </Texto>
             </Toque>
           );
         })}

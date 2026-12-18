@@ -42,7 +42,7 @@ import {
   trocarLadoLancamento,
   type ResultadoRegisto,
 } from "../registo/registarLancamento";
-import { espaco, letra, raio, useTema, peso, icones } from "../tema";
+import { espaco, fonte, letra, raio, useTema, peso, icones } from "../tema";
 import Botao from "./Botao";
 import BottomSheet from "./BottomSheet";
 import CampoValorDestaque from "./CampoValorDestaque";
@@ -179,6 +179,7 @@ export default function RegistoRapido({
     borderWidth: 1,
     borderRadius: raio.pequeno,
     paddingHorizontal: espaco.bloco,
+    fontFamily: fonte.regular,
     fontSize: letra.titulo,
     backgroundColor: tema.superficie2,
     color: tema.texto,

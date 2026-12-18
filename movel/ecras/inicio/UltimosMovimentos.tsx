@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import type { Currency, Id } from "@partilhado/types";
 import { MESES_CURTOS_PT } from "@partilhado/utils/lancamentos/calculos";
 import { CURRENCY_SYMBOLS, formatCents } from "@partilhado/utils/dinheiro/money";
@@ -9,6 +9,7 @@ import { VALOR_DISCRETO } from "../../componentes/KpiCard";
 import { espaco, letra, useTema, peso, altura } from "../../tema";
 import SecaoInicio, { FioDeLinha } from "./SecaoInicio";
 import Toque from "../../componentes/Toque";
+import Texto from "../../componentes/Texto";
 import { adaptarAoIdioma } from "../../idioma/idioma";
 import { irPara } from "../../navegacao/irPara";
 
@@ -56,17 +57,22 @@ function LinhaMovimento({
     <>
       <IconeLinha categoria={t.categoria} entrada={entrada} />
       <View style={{ flex: 1 }}>
-        <Text
+        <Texto
+          literal
           numberOfLines={1}
           style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.leve }}
         >
           {t.titulo}
-        </Text>
-        <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, marginTop: espaco.fino }}>
+        </Texto>
+        <Texto
+          literal
+          style={{ color: tema.textoSuave, fontSize: letra.rotulo, marginTop: espaco.fino }}
+        >
           {sub}
-        </Text>
+        </Texto>
       </View>
-      <Text
+      <Texto
+        literal
         style={{
           color: entrada ? tema.verde : tema.texto,
           fontSize: letra.titulo,
@@ -75,7 +81,7 @@ function LinhaMovimento({
         }}
       >
         {valor}
-      </Text>
+      </Texto>
     </>
   );
   const estilo = {

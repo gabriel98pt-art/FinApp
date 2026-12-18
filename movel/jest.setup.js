@@ -8,6 +8,13 @@ jest.mock("react-native-nitro-modules", () => ({
 // O Reanimated precisa do módulo nativo; em teste usa um substituto mínimo.
 jest.mock("react-native-reanimated", () => require("./jest.reanimated-mock"));
 
+// A fonte editorial (`Plus Jakarta Sans`) já está pronta nos testes de componente.
+jest.mock("expo-font", () => ({
+  useFonts: () => [true, null],
+  loadAsync: jest.fn(async () => {}),
+  isLoaded: () => true,
+}));
+
 // A folha nativa (formSheet) não existe no jest: o ecrã e a pilha desenham só o conteúdo.
 jest.mock("react-native-screens", () => {
   const React = require("react");

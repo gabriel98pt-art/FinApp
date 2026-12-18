@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import Animated, {
   useAnimatedStyle,
   type SharedValue,
@@ -195,7 +195,8 @@ export function ValorGrande({
       {p ? (
         <>
           {p.prefixo !== "" && (
-            <Text
+            <Texto
+              literal
               maxFontSizeMultiplier={ESCALA_MAXIMA_NUMERO}
               style={{
                 color: corFinal,
@@ -206,9 +207,10 @@ export function ValorGrande({
               }}
             >
               {p.prefixo}
-            </Text>
+            </Texto>
           )}
-          <Text
+          <Texto
+            literal
             maxFontSizeMultiplier={ESCALA_MAXIMA_NUMERO}
             style={{
               color: corFinal,
@@ -219,9 +221,10 @@ export function ValorGrande({
             }}
           >
             {p.inteiro}
-          </Text>
+          </Texto>
           {p.centavos !== "" && (
-            <Text
+            <Texto
+              literal
               maxFontSizeMultiplier={ESCALA_MAXIMA_NUMERO}
               style={{
                 color: corFinal,
@@ -232,17 +235,21 @@ export function ValorGrande({
               }}
             >
               {p.centavos}
-            </Text>
+            </Texto>
           )}
           {p.sufixo !== "" && (
-            <Text style={{ color: corFinal, fontSize: letra.cabecalho, fontWeight: peso.medio }}>
+            <Texto
+              literal
+              style={{ color: corFinal, fontSize: letra.cabecalho, fontWeight: peso.medio }}
+            >
               {p.sufixo}
-            </Text>
+            </Texto>
           )}
         </>
       ) : (
         // O valor que não é número (o nome de uma categoria): mais pequeno e com reticências.
-        <Text
+        <Texto
+          literal
           maxFontSizeMultiplier={ESCALA_MAXIMA_NUMERO}
           numberOfLines={1}
           style={{
@@ -253,7 +260,7 @@ export function ValorGrande({
           }}
         >
           {textoAtivo}
-        </Text>
+        </Texto>
       )}
     </Animated.View>
   );
@@ -269,7 +276,8 @@ export function NotaDoQuadro({
 }) {
   const tema = useTema();
   return (
-    <Text
+    <Texto
+      literal
       style={{
         marginTop: espaco.pequeno,
         color: sobreDestaque ? tema.sobreDegrade : tema.textoSuave,
@@ -277,7 +285,7 @@ export function NotaDoQuadro({
       }}
     >
       {children}
-    </Text>
+    </Texto>
   );
 }
 

@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from "react-native-svg";
 import type { PontoMes } from "@partilhado/utils/analise/analise";
 import { caminhoSuave, pontosDaSerie, tetoDaEscala } from "@partilhado/utils/analise/graficos";
@@ -15,6 +15,7 @@ import { rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import { espaco, letra, peso, raio, useTema } from "../../tema";
 import { numeros } from "../base";
 import { ESCALA_MAXIMA_NUMERO } from "../useLetraGrande";
+import Texto from "../Texto";
 import { vibrarSelecao } from "../vibrar";
 import { adaptarAoIdioma } from "../../idioma/idioma";
 
@@ -87,7 +88,8 @@ export default function GraficoLinhas({
       <View style={{ minHeight: 22, justifyContent: "center", marginTop: espaco.medio }}>
         {mesAtivo ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: espaco.bloco }}>
-            <Text
+            <Texto
+              literal
               numberOfLines={1}
               style={{
                 fontSize: letra.rotulo,
@@ -97,8 +99,9 @@ export default function GraficoLinhas({
               }}
             >
               {rotuloMes(mesAtivo.mes)}
-            </Text>
-            <Text
+            </Texto>
+            <Texto
+              literal
               numberOfLines={1}
               style={{
                 fontSize: letra.rotulo,
@@ -108,8 +111,9 @@ export default function GraficoLinhas({
               }}
             >
               {formatarVisivel(mesAtivo.receitas)}
-            </Text>
-            <Text
+            </Texto>
+            <Texto
+              literal
               numberOfLines={1}
               style={{
                 fontSize: letra.rotulo,
@@ -119,7 +123,7 @@ export default function GraficoLinhas({
               }}
             >
               {formatarVisivel(mesAtivo.despesas)}
-            </Text>
+            </Texto>
           </View>
         ) : (
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: espaco.bloco }}>
@@ -135,7 +139,7 @@ export default function GraficoLinhas({
                   accessibilityElementsHidden
                   style={{ width: 12, height: 3, borderRadius: raio.interno, backgroundColor: cor }}
                 />
-                <Text style={{ fontSize: letra.rotulo, color: tema.textoSuave }}>{nome}</Text>
+                <Texto style={{ fontSize: letra.rotulo, color: tema.textoSuave }}>{nome}</Texto>
               </View>
             ))}
           </View>
@@ -227,7 +231,8 @@ export default function GraficoLinhas({
         </Svg>
         <View style={{ height: 16, marginTop: espaco.rotulo }}>
           {rotulosDoEixo(meses).map((r) => (
-            <Text
+            <Texto
+              literal
               key={r.mes}
               numberOfLines={1}
               // Rótulo de eixo, de largura fixa debaixo do gráfico: com letra enorme cortava-se
@@ -248,7 +253,7 @@ export default function GraficoLinhas({
               }}
             >
               {r.rotulo}
-            </Text>
+            </Texto>
           ))}
         </View>
       </View>

@@ -1,6 +1,7 @@
-import { Image, Text, View } from "react-native";
+import { Image, View } from "react-native";
 import { fotoValida, iniciaisDe } from "@partilhado/utils/dados/perfil";
 import { useTema, peso } from "../tema";
+import Texto from "./Texto";
 
 /** O avatar da pessoa (porte de `src/components/Avatar.tsx`): a foto ou, sem ela ou com uma
  *  foto que não passa a validação, as iniciais do nome (sem nome, a 1.ª letra do e-mail).
@@ -42,7 +43,8 @@ export default function Avatar({
         />
       ) : (
         // O círculo tem tamanho fixo e não cresce: as iniciais também não (o nome lê-se no texto ao lado).
-        <Text
+        <Texto
+          literal
           allowFontScaling={false}
           style={{
             color: tema.destaqueTexto,
@@ -52,7 +54,7 @@ export default function Avatar({
           }}
         >
           {iniciaisDe(nome, email)}
-        </Text>
+        </Texto>
       )}
     </View>
   );

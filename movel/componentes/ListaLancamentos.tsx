@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { CloudOff, Pencil, Plus, Trash2, type LucideIcon } from "lucide-react-native";
 import type { Cents, Currency, Id, IsoDate } from "@partilhado/types";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
@@ -98,24 +98,28 @@ function LinhaLancamento({
       >
         <IconeLinha categoria={item.categoria} entrada={entrada} />
         <View style={{ flex: 1, gap: espaco.fino }}>
-          <Text
+          <Texto
+            literal
             numberOfLines={letraGrande ? undefined : 2}
             style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.leve }}
           >
             {item.descricao}
-          </Text>
+          </Texto>
           {detalhe !== "" && (
-            <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>{detalhe}</Text>
+            <Texto literal style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
+              {detalhe}
+            </Texto>
           )}
           {item.sub !== undefined && (
-            <Text style={{ color: tema.verde, fontSize: letra.rotulo, ...numeros }}>
+            <Texto literal style={{ color: tema.verde, fontSize: letra.rotulo, ...numeros }}>
               {item.sub}
-            </Text>
+            </Texto>
           )}
         </View>
       </View>
       {/* Só o dinheiro que entra leva sinal e verde: a saída é o valor simples. */}
-      <Text
+      <Texto
+        literal
         // Letra muito grande: o valor fica numa só linha que encolhe, em vez de partir em «+€» e o resto.
         numberOfLines={letraGrande ? 1 : undefined}
         adjustsFontSizeToFit={letraGrande}
@@ -129,7 +133,7 @@ function LinhaLancamento({
         }}
       >
         {valor}
-      </Text>
+      </Texto>
     </>
   );
   const nome = `${item.descricao}, ${detalhe ? `${detalhe}, ` : ""}${valor}`;
@@ -305,7 +309,8 @@ export default function ListaLancamentos({
             minHeight: 32,
           }}
         >
-          <Text
+          <Texto
+            literal
             accessibilityRole="header"
             maxFontSizeMultiplier={ESCALA_MAXIMA_CROMO}
             style={{
@@ -313,11 +318,10 @@ export default function ListaLancamentos({
               color: tema.texto,
               fontSize: letra.cabecalho,
               fontWeight: peso.medio,
-              letterSpacing: -0.25,
             }}
           >
             {titulo}
-          </Text>
+          </Texto>
           {aoAdicionar && (
             <Botao
               variante="secundario"
@@ -359,7 +363,8 @@ export default function ListaLancamentos({
                         minHeight: 24,
                       }}
                     >
-                      <Text
+                      <Texto
+                        literal
                         accessibilityRole="header"
                         style={{
                           color: tema.textoSuave,
@@ -368,16 +373,17 @@ export default function ListaLancamentos({
                         }}
                       >
                         {rotuloDoDia(g.dia)}
-                      </Text>
+                      </Texto>
                       {/* Um movimento só: o total repetiria o valor da linha. Conta-se só o que
                           entra no total: um dia de espelhos daria «€ 0,00» ao lado de linhas
                           com valor. */}
                       {contam.length >= 2 && (
-                        <Text
+                        <Texto
+                          literal
                           style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}
                         >
                           {formatMoney(somar(contam), moeda)}
-                        </Text>
+                        </Texto>
                       )}
                     </View>
                     {comFios(g.itens.map(linha(false)))}
@@ -422,7 +428,8 @@ export default function ListaLancamentos({
               >
                 {rotuloTotal}
               </Texto>
-              <Text
+              <Texto
+                literal
                 style={{
                   color: tom === "verde" ? tema.verde : tema.texto,
                   fontSize: letra.titulo,
@@ -431,7 +438,7 @@ export default function ListaLancamentos({
                 }}
               >
                 {formatMoney(totalGeral, moeda)}
-              </Text>
+              </Texto>
             </View>
           )}
         </>

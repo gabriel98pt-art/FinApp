@@ -1,8 +1,8 @@
-import { Text } from "react-native";
 import { ChevronRight, TriangleAlert } from "lucide-react-native";
 import { avisoDeOrcamento } from "@partilhado/utils/planeamento/avisoOrcamento";
 import type { StatusOrcamento } from "@partilhado/utils/planeamento/orcamento";
 import { alvo, letra, raio, useTema, peso, icones, espaco } from "../../tema";
+import Texto from "../../componentes/Texto";
 import Toque from "../../componentes/Toque";
 
 /** Linha discreta, sem cartão, que resume o orçamento por categoria no Início (porte de
@@ -34,10 +34,16 @@ export default function AvisoOrcamento({
       }}
     >
       <TriangleAlert size={icones.pequeno} color={tema.amarelo} />
-      <Text numberOfLines={1} style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}>
-        <Text style={{ color: tema.amarelo, fontWeight: peso.medio }}>{aviso.texto}</Text>
+      <Texto
+        literal
+        numberOfLines={1}
+        style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}
+      >
+        <Texto literal style={{ color: tema.amarelo, fontWeight: peso.medio }}>
+          {aviso.texto}
+        </Texto>
         {` · ${aviso.nomes}`}
-      </Text>
+      </Texto>
       <ChevronRight size={icones.pequeno} color={tema.textoSuave} />
     </Toque>
   );

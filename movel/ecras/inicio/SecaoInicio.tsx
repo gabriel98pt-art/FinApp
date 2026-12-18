@@ -46,10 +46,10 @@ export default function SecaoInicio({
         <Texto
           accessibilityRole="header"
           style={{
+            flexShrink: 1,
             color: tema.texto,
             fontSize: letra.cabecalho,
             fontWeight: peso.medio,
-            letterSpacing: -0.35,
           }}
         >
           {titulo}

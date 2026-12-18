@@ -101,7 +101,7 @@ export default function Pagina({
                 color: tema.texto,
                 fontSize: letra.pagina,
                 fontWeight: peso.forte,
-                letterSpacing: -0.85,
+                letterSpacing: -0.3,
                 lineHeight: 38,
               }}
             >

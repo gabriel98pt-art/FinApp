@@ -7,7 +7,7 @@
 // a da conta e abrir outra por baixo. Nascem com os valores iniciais de cada vez que aparecem. Um só
 // botão primário por formulário.
 import { useState } from "react";
-import { Keyboard, Pressable, Text, View } from "react-native";
+import { Keyboard, Pressable, View } from "react-native";
 import type { Cents, IsoDate } from "@partilhado/types";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { numeros } from "../componentes/base";
@@ -117,7 +117,8 @@ export function CorpoPagarFatura({
               >
                 {rotulo}
               </Texto>
-              <Text
+              <Texto
+                literal
                 numberOfLines={1}
                 adjustsFontSizeToFit
                 style={{
@@ -128,7 +129,7 @@ export function CorpoPagarFatura({
                 }}
               >
                 {dinheiro(quantia)}
-              </Text>
+              </Texto>
             </View>
           ))}
         </View>

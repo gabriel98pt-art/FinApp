@@ -5,7 +5,7 @@
 // No modo discreto os valores mostram `••••` (a web desfoca) e o leitor de ecrã diz «valor oculto»;
 // as formas dos gráficos desenham-se na mesma, porque só mostram proporções.
 import { useMemo, useState, type ReactNode } from "react";
-import { Text, View, type TextStyle } from "react-native";
+import { View, type TextStyle } from "react-native";
 import { ChartColumn } from "lucide-react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import {
@@ -335,9 +335,9 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
             {a.categorias.map((c, i) => (
               <Linha key={c.categoria} primeira={i === 0}>
                 <View style={blocoNome}>
-                  <Text numberOfLines={linhasDoNome} style={nome}>
+                  <Texto literal numberOfLines={linhasDoNome} style={nome}>
                     {c.categoria}
-                  </Text>
+                  </Texto>
                   <TextoComValor
                     visivel={exato(c.atual)}
                     lido={lidoExato(c.atual)}
@@ -373,10 +373,12 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
               <Linha key={g.chave} primeira={i === 0}>
                 <IconeLinha categoria={g.categoria} entrada={false} />
                 <View style={blocoNome}>
-                  <Text numberOfLines={linhasDoNome} style={nome}>
+                  <Texto literal numberOfLines={linhasDoNome} style={nome}>
                     {g.titulo}
-                  </Text>
-                  <Text style={{ ...sub, marginTop: espaco.fino }}>{subDoMaiorGasto(g)}</Text>
+                  </Texto>
+                  <Texto literal style={{ ...sub, marginTop: espaco.fino }}>
+                    {subDoMaiorGasto(g)}
+                  </Texto>
                 </View>
                 <TextoComValor visivel={exato(g.valor)} lido={lidoExato(g.valor)} style={valor} />
               </Linha>

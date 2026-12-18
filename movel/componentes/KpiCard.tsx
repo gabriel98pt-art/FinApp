@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import type { TomKpi } from "@partilhado/utils/planeamento/kpis";
 import { alvo, espaco, letra, useTema, type Tema, peso } from "../tema";
 import { numeros } from "./base";
@@ -71,12 +71,13 @@ export default function KpiCard({
           {rotulo}
         </Texto>
         {sub ? (
-          <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}>
+          <Texto literal style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}>
             {discreto ? VALOR_DISCRETO : sub}
-          </Text>
+          </Texto>
         ) : null}
       </View>
-      <Text
+      <Texto
+        literal
         numberOfLines={1}
         // Letra enorme (AX5) e um valor de 6 dígitos não cabem numa linha: encolhe em vez de «…».
         adjustsFontSizeToFit
@@ -89,7 +90,7 @@ export default function KpiCard({
         }}
       >
         {mostrado}
-      </Text>
+      </Texto>
     </>
   );
   const estilo = {

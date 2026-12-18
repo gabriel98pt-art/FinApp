@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import Animated, { useAnimatedProps } from "react-native-reanimated";
 import Svg, { Circle } from "react-native-svg";
 import {
@@ -9,6 +9,7 @@ import {
 import { letra, useTema, peso } from "../../tema";
 import { comOpacidade, numeros } from "../base";
 import { useCrescer } from "../BarraCresce";
+import Texto from "../Texto";
 import { adaptarAoIdioma } from "../../idioma/idioma";
 
 const CirculoAnimado = Animated.createAnimatedComponent(Circle);
@@ -60,7 +61,8 @@ export default function AnelTaxa({ pct }: { pct: number | null }) {
         )}
       </Svg>
       {/* O anel tem tamanho fixo: o número dentro não cresce com a letra do sistema. */}
-      <Text
+      <Texto
+        literal
         allowFontScaling={false}
         style={{
           color: tema.sobreDegrade,
@@ -70,7 +72,7 @@ export default function AnelTaxa({ pct }: { pct: number | null }) {
         }}
       >
         {texto}
-      </Text>
+      </Texto>
     </View>
   );
 }
