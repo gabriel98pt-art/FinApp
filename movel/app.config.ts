@@ -109,8 +109,9 @@ export function criarConfig(
     // O esquema do link interno (`finapp://registo/...`, P4); o da variante dev difere para não colidir.
     scheme: dev ? "finapp-dev" : "finapp",
     // 1.0.0 saiu grátis na App Store (01/12/2026) e uma versão lançada não aceita compilações novas:
-    // as mudanças seguintes vão na 1.1.0. `buildNumber` sobe a cada envio para a Apple.
-    version: "1.1.0",
+    // a 1.1.0 também já foi lançada: as mudanças seguintes vão na 1.2.0. `buildNumber` sobe a cada
+    // envio para a Apple.
+    version: "1.2.0",
     // O fingerprint inclui esta config: build e update têm de usar o mesmo ambiente (APP_VARIANT, APPLE_TEAM_ID).
     runtimeVersion: { policy: "fingerprint" },
     // Atualizações pela internet (OTA) só na variante dev. A da loja não as tem (30/11/2026): não
@@ -131,7 +132,7 @@ export function criarConfig(
     userInterfaceStyle: "automatic",
     ios: {
       bundleIdentifier: id,
-      buildNumber: "6",
+      buildNumber: "7",
       supportsTablet: false,
       // Só a criptografia do sistema (HTTPS): ITSAppUsesNonExemptEncryption = false no Info.plist.
       config: { usesNonExemptEncryption: false },
