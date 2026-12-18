@@ -138,7 +138,7 @@ export default function FolhaDespesaVeiculo({
               <View style={{ borderTopWidth: 1, borderTopColor: tema.separador }}>
                 <Seletor
                   variante="linha"
-                  rotulo="Cartão"
+                  rotulo="Origem"
                   valor={campos.conta}
                   opcoes={cfg.contasCartoes}
                   rotuloOpcao={(c) => rotuloContaComTipo(cfg, c)}

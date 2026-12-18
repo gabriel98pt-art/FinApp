@@ -192,11 +192,11 @@ describe("RegistoRapido: formulário", () => {
 
   it("o cartão só aparece havendo contas e usa o nome atual", async () => {
     const { unmount } = await montar();
-    expect(screen.queryByRole("button", { name: /^Cartão/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Origem/ })).toBeNull();
     await unmount();
     definirConta({ contasCartoes: ["Nubank"] });
     await montar();
-    expect(screen.getByRole("button", { name: "Cartão, Escolher" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Origem, Escolher" })).toBeTruthy();
   });
 
   it("sem categorias (lista vazia) o seletor abre e avisa; o registo cai em Outros", async () => {
@@ -235,7 +235,7 @@ describe("RegistoRapido: Categoria e Cartão", () => {
     const { unmount } = await montar();
     expect(screen.getByTestId("categoria-cartao")).toHaveStyle({ flexDirection: "row" });
     expect(screen.getByRole("button", { name: /^Categoria/ })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /^Cartão/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Origem/ })).toBeTruthy();
     await unmount();
     // A despesa do veículo não tem categoria: o cartão fica sozinho.
     await montar("despesaVeiculo");
@@ -248,7 +248,7 @@ describe("RegistoRapido: Categoria e Cartão", () => {
     await definirEscalaDeLetra(ESCALA_GRANDE);
     await montar();
     expect(screen.getByTestId("categoria-cartao")).not.toHaveStyle({ flexDirection: "row" });
-    expect(screen.getByRole("button", { name: /^Cartão/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Origem/ })).toBeTruthy();
   });
 });
 
@@ -557,7 +557,7 @@ describe("RegistoRapido: paridade com a web (mesmos casos, mesmo pacote)", () =>
     }
     if (c.etiqueta) await escolher(c.tipo === "receita" ? /^Fonte/ : /^Categoria/, c.etiqueta);
     if (c.reembolsoDe !== undefined) await escolherOrigem(c.reembolsoDe, c.existentes);
-    if (c.conta) await escolher(/^Cartão/, c.conta);
+    if (c.conta) await escolher(/^Origem/, c.conta);
     await registar();
   }
 
@@ -620,7 +620,7 @@ describe("RegistoRapido: editar", () => {
     expect(screen.getByLabelText("Quanto?")).toHaveDisplayValue("12,50");
     expect(screen.getByText("10/07/2026")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Categoria, Alimentação" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Cartão, Nubank · conta" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Origem, Nubank · conta" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Registar" })).toBeNull();
     // Um só primário, como no registo novo.
     expect(screen.getAllByRole("button", { name: "Guardar alterações" })).toHaveLength(1);
@@ -778,7 +778,7 @@ describe("RegistoRapido: paridade da edição com a web (mesmos casos, mesmo pac
       await escolher(c.tipo === "receita" ? /^Fonte/ : /^Categoria/, c.muda.etiqueta);
     }
     if (c.muda.reembolsoDe !== undefined) await escolherOrigem(c.muda.reembolsoDe, c.existentes);
-    if (c.muda.conta) await escolher(/^Cartão/, c.muda.conta);
+    if (c.muda.conta) await escolher(/^Origem/, c.muda.conta);
     await guardarAlteracoes();
   }
 
@@ -868,7 +868,7 @@ describe("RegistoRapido: trocar o lado", () => {
       await escolher(c.tipo === "despesa" ? /^Fonte/ : /^Categoria/, c.muda.etiqueta);
     }
     if (c.muda.reembolsoDe !== undefined) await escolherOrigem(c.muda.reembolsoDe, c.existentes);
-    if (c.muda.conta) await escolher(/^Cartão/, c.muda.conta);
+    if (c.muda.conta) await escolher(/^Origem/, c.muda.conta);
     await guardarAlteracoes();
   }
 
@@ -953,10 +953,10 @@ describe("RegistoRapido: reembolso", () => {
       ],
     });
     await montar("despesa");
-    await escolher(/^Cartão/, "Nubank");
-    expect(screen.getByRole("button", { name: "Cartão, Nubank · conta" })).toBeTruthy();
+    await escolher(/^Origem/, "Nubank");
+    expect(screen.getByRole("button", { name: "Origem, Nubank · conta" })).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "Reembolso" }));
-    expect(screen.getByRole("button", { name: "Cartão, Escolher" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Origem, Escolher" })).toBeTruthy();
     // O cartão fica vazio sem legenda a explicar (cortada a 28/11/2026).
     expect(screen.queryByText("Um reembolso não usa cartão.")).toBeNull();
     // Parcelar fica no mesmo sítio, esbatido: um reembolso não se parcela.
@@ -1030,7 +1030,7 @@ describe("RegistoRapido: reembolso", () => {
       await escrever("Descrição", "Parte do jantar");
       await digitar("3000");
       await escolher(/^Categoria/, CONFIG_PADRAO.categoriasDespesa[0]);
-      await escolher(/^Cartão/, "Nubank");
+      await escolher(/^Origem/, "Nubank");
       await escolherOrigem("A", [{ id: "A", descricao: "Jantar" }]);
       await registar();
       await waitFor(() => expect(aoFechar).toHaveBeenCalledTimes(1));
@@ -1046,16 +1046,16 @@ describe("RegistoRapido: reembolso", () => {
       const { aoFechar } = await montar("receita");
       await fireEvent.press(screen.getByRole("button", { name: "Reembolso" }));
       await escolher(/^Categoria/, CONFIG_PADRAO.categoriasDespesa[0]);
-      await escolher(/^Cartão/, "Nubank");
+      await escolher(/^Origem/, "Nubank");
       await fireEvent.press(screen.getByRole("button", { name: "Reembolso", selected: true }));
       expect(screen.getByText("Nova receita")).toBeTruthy();
       expect(screen.getByRole("button", { name: "Fonte, Escolher" })).toBeTruthy();
-      expect(screen.getByRole("button", { name: "Cartão, Escolher" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Origem, Escolher" })).toBeTruthy();
       expect(screen.queryByRole("button", { name: /^Despesa de origem/ })).toBeNull();
       await escrever("Descrição", "Salário");
       await digitar("100000");
       await escolher(/^Fonte/, CONFIG_PADRAO.fontesReceita[0]);
-      await escolher(/^Cartão/, "Nubank");
+      await escolher(/^Origem/, "Nubank");
       await registar();
       await waitFor(() => expect(aoFechar).toHaveBeenCalledTimes(1));
       expect(Object.keys(mockGravado)).toEqual([`receitas/${ID_FIXO}`]);
@@ -1107,7 +1107,7 @@ async function parcelar(c: CasoParcelada) {
     await fireEvent.press(screen.getByRole("button", { name: rotuloDia }));
   }
   if (c.etiqueta) await escolher(/^Categoria/, c.etiqueta);
-  if (c.conta) await escolher(/^Cartão/, c.conta);
+  if (c.conta) await escolher(/^Origem/, c.conta);
 
   await fireEvent.press(screen.getByRole("button", { name: "Parcelar" }));
   if (c.modo === "parcela")
@@ -1230,11 +1230,11 @@ describe("RegistoRapido: compra parcelada", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Parcelar" }));
     const sim = () => screen.getByLabelText("Sim").props.accessibilityState.checked;
     expect(sim()).toBe(false);
-    await escolher(/^Cartão/, "Nubank");
+    await escolher(/^Origem/, "Nubank");
     expect(sim()).toBe(true);
     await fireEvent.press(screen.getByLabelText("Não"));
-    await escolher(/^Cartão/, "Carteira");
-    await escolher(/^Cartão/, "Nubank");
+    await escolher(/^Origem/, "Carteira");
+    await escolher(/^Origem/, "Nubank");
     expect(sim()).toBe(false);
   });
 
@@ -1346,7 +1346,7 @@ async function registarVeiculo(c: CasoVeiculo) {
     }
     await fireEvent.press(screen.getByRole("button", { name: rotuloDia }));
   }
-  if (c.conta) await escolher(/^Cartão/, c.conta);
+  if (c.conta) await escolher(/^Origem/, c.conta);
   await registar();
   return ecra;
 }

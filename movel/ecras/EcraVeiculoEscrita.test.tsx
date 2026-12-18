@@ -122,7 +122,7 @@ beforeEach(() => {
 
 /** Os seletores (cartão, local, data) abrem a sua folha por cima da de edição, como em todo o app;
  *  fora isso, o menu da linha e a folha de edição nunca estão abertos ao mesmo tempo. */
-const SELETORES = ["Cartão", "Local", "Data", "Escolher data"];
+const SELETORES = ["Origem", "Local", "Data", "Escolher data"];
 function soUmaFolhaPrincipal() {
   for (const abertas of instantaneos) {
     expect(abertas.filter((t) => !SELETORES.includes(t)).length).toBeLessThanOrEqual(1);
@@ -250,7 +250,7 @@ async function fazer(c: CasoVeiculoEscrita) {
     if (p.digitos !== undefined) await digitar("Quanto?", p.digitos);
     if (p.data) await fireEvent.press(dia(p.data));
     if (p.conta !== undefined)
-      await escolher(titulo, /^Cartão,/, p.conta === "" ? "Sem conta" : p.conta);
+      await escolher(titulo, /^Origem,/, p.conta === "" ? "Sem conta" : p.conta);
     if (p.descricao !== undefined) {
       await fireEvent.changeText(screen.getByLabelText("Descrição"), p.descricao);
     }
@@ -273,7 +273,7 @@ async function fazer(c: CasoVeiculoEscrita) {
     if (p.data) await fireEvent.press(dia(p.data));
     if (p.local !== undefined) await escolher(titulo, /^Local,/, p.local);
     if (p.conta !== undefined)
-      await escolher(titulo, /^Cartão,/, p.conta === "" ? "Sem conta" : p.conta);
+      await escolher(titulo, /^Origem,/, p.conta === "" ? "Sem conta" : p.conta);
     if (p.sessao !== undefined) {
       await fireEvent.changeText(screen.getByLabelText("Sessão (opcional)"), p.sessao);
     }

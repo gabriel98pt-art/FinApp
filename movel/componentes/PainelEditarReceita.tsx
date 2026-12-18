@@ -229,7 +229,7 @@ export default function PainelEditarReceita({
   const titulosPasso: Record<Passo, string> = {
     principal: virouDespesa ? "Virar despesa" : "Editar receita",
     etiqueta: virouDespesa ? "Categoria" : "Fonte",
-    conta: virouDespesa ? "Cartão" : "Conta",
+    conta: virouDespesa ? "Origem" : "Conta",
     data: "Escolher data",
   };
 
@@ -260,7 +260,7 @@ export default function PainelEditarReceita({
   const linhaConta =
     cfg.contasCartoes.length > 0 ? (
       <LinhaCampo
-        rotulo={virouDespesa ? "Cartão" : "Conta"}
+        rotulo={virouDespesa ? "Origem" : "Conta"}
         valor={conta ? rotuloContaComTipo(cfg, conta) : ""}
         desativado={salvando}
         aoTocar={() => {

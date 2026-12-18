@@ -607,7 +607,7 @@ export default function RegistoRapido({
   const cartaoEl =
     cfg.contasCartoes.length > 0 ? (
       <Seletor
-        rotulo="Cartão"
+        rotulo="Origem"
         valor={conta}
         opcoes={cfg.contasCartoes}
         aoMudar={setConta}
