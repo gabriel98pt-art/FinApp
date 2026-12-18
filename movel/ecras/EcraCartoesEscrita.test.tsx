@@ -656,11 +656,9 @@ describe("as folhas de escrita: o que mostram e protegem", () => {
     expect(screen.getByRole("header", { name: nomeDe(c) })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Pagar" })).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "Pagar" }));
-    // O que falta pagar vem preenchido e o resumo em 3 colunas está à vista.
+    // O que falta pagar vem preenchido e sem repetição tripla quando pago === 0.
     expect(screen.getByLabelText("Valor (€), pode ser parcial").props.value).toBe("525,00");
-    expect(screen.getByLabelText("Total: € 525,00")).toBeTruthy();
-    expect(screen.getByLabelText("Pago: € 0,00")).toBeTruthy();
-    expect(screen.getByLabelText("Restante: € 525,00")).toBeTruthy();
+    expect(screen.queryByLabelText(/^Total: /)).toBeNull();
     // Um só botão primário por folha.
     expect(screen.getByRole("button", { name: "Registar pagamento" })).toBeTruthy();
   });
@@ -700,11 +698,11 @@ describe("as folhas de escrita: o que mostram e protegem", () => {
   });
 
   it("modo discreto: os valores do resumo e do cálculo viram ••••", async () => {
-    const c = caso("pagar o total, com uma parcela");
+    const c = caso("segundo parcial que quita");
     carregar(c);
     useCfgStore.setState({ cfg: { ...useCfgStore.getState().cfg, modoDiscreto: true } });
     await render(<EcraCartoes />);
-    await fireEvent.press(screen.getByLabelText(/^Visa A, /));
+    await fireEvent.press(screen.getByLabelText(new RegExp(`^${nomeDe(c)}, `)));
     await abrirPasso("Pagar");
     expect(screen.getByLabelText("Total: valor oculto")).toBeTruthy();
     expect(screen.getByLabelText("Pago: valor oculto")).toBeTruthy();

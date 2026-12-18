@@ -141,35 +141,38 @@ describe("EcraCartoes: os números desenhados são os da conta fixa de casosCart
           expect(screen.getByRole("header", { name: e.nome })).toBeTruthy();
           const linhaDe = (rotulo: string) =>
             screen.getByLabelText(new RegExp(`^${escapar(rotulo)}: `));
-          // O cartão grande de cima diz o tipo.
-          expect(
-            screen.getByRole("header", { name: e.tipo === "credit" ? "Crédito" : "Conta" }),
-          ).toBeTruthy();
-          expect(
-            within(linhaDe(`Despesas em ${caso.rotulo}`)).getByText(String(e.despesas)),
-          ).toBeTruthy();
-          expect(
-            within(linhaDe(`Receitas em ${caso.rotulo}`)).getByText(String(e.receitas)),
-          ).toBeTruthy();
+          expect(within(linhaDe("Despesas")).getByText(String(e.despesas))).toBeTruthy();
+          expect(within(linhaDe("Receitas")).getByText(String(e.receitas))).toBeTruthy();
 
           if (e.fatura === null) {
-            expect(within(linhaDe("Saldo atual")).getByText(eur(e.valor))).toBeTruthy();
+            expect(within(linhaDe("Saldo atual")).getByLabelText(eur(e.valor))).toBeTruthy();
             expect(screen.queryByLabelText(/^Fatura de /)).toBeNull();
             return;
           }
 
           const f = e.fatura;
-          expect(within(linhaDe(`Fatura de ${caso.rotulo}`)).getByText(eur(f.devido))).toBeTruthy();
-          const seguinte = `Fatura de ${caso.rotuloSeguinte}${caso.emFormacao ? " (em formação)" : ""}`;
+          expect(
+            within(linhaDe(`Fatura de ${caso.rotulo}`)).getByLabelText(eur(f.devido)),
+          ).toBeTruthy();
+          const seguinte = `Próxima fatura · ${caso.rotuloSeguinte.split(" ")[0]}${caso.emFormacao ? " (em formação)" : ""}`;
           expect(within(linhaDe(seguinte)).getByText(eur(f.seguinte))).toBeTruthy();
 
-          expect(screen.getByText(`Compras de ${e.ciclo ?? caso.ciclo}`)).toBeTruthy();
-          expect(screen.queryByText("Valor manual") !== null).toBe(f.manual);
+          const cicloEsperado = e.ciclo ?? caso.ciclo;
+          if (cicloEsperado !== caso.rotulo) {
+            expect(
+              screen.getByText(new RegExp(`compras de ${escapar(cicloEsperado)}`)),
+            ).toBeTruthy();
+          }
+          expect(screen.queryByText(/Valor manual/) !== null).toBe(f.manual);
           const selo = screen.getByLabelText(/^Estado da fatura: /);
           expect(within(selo).getByText(e.estado ?? "")).toBeTruthy();
-          expect(within(linhaDe("Total")).getByText(eur(f.devido))).toBeTruthy();
-          expect(within(linhaDe("Pago")).getByText(eur(f.pago))).toBeTruthy();
-          expect(within(linhaDe("Falta pagar")).getByText(eur(f.falta))).toBeTruthy();
+          if (f.pago > 0) {
+            expect(within(linhaDe("Total")).getByText(eur(f.devido))).toBeTruthy();
+            expect(within(linhaDe("Pago")).getByText(eur(f.pago))).toBeTruthy();
+            expect(within(linhaDe("Falta pagar")).getByText(eur(f.falta))).toBeTruthy();
+          } else {
+            expect(screen.queryByLabelText(/^Total: /)).toBeNull();
+          }
 
           const pagamentos = screen.queryAllByLabelText(/^\d\d\/\d\d, /);
           expect(pagamentos).toHaveLength(e.pagamentos.length);
@@ -290,10 +293,9 @@ describe("EcraCartoes: pagamentos e faturas fora do comum", () => {
     });
     await abrirC();
     expect(within(screen.getByLabelText(/^Estado da fatura: /)).getByText("A pagar")).toBeTruthy();
-    expect(within(linhaDe("Total")).getByText(eur(-2000))).toBeTruthy();
-    expect(within(linhaDe("Pago")).getByText(eur(0))).toBeTruthy();
-    expect(within(linhaDe("Falta pagar")).getByText(eur(0))).toBeTruthy();
-    expect(screen.getByText("Valor manual")).toBeTruthy();
+    expect(within(linhaDe("Fatura de julho 2026")).getByLabelText(eur(-2000))).toBeTruthy();
+    expect(screen.queryByLabelText(/^Total: /)).toBeNull();
+    expect(screen.getByText(/Valor manual/)).toBeTruthy();
   });
 
   it("pagamento sem data (formato antigo): mostra só a conta, nunca uma barra solta", async () => {
@@ -412,8 +414,8 @@ describe("EcraCartoes: estados do ecrã", () => {
     expect(screen.queryByText(/€/)).toBeNull();
     await fireEvent.press(screen.getByLabelText(/^Mastercard B, /));
     expect(screen.queryByText(/€/)).toBeNull();
-    expect(screen.getByLabelText(/^Despesas em julho 2026: /)).toBeTruthy();
-    expect(within(screen.getByLabelText(/^Despesas em julho 2026: /)).getByText("1")).toBeTruthy();
+    expect(screen.getByLabelText(/^Despesas: /)).toBeTruthy();
+    expect(within(screen.getByLabelText(/^Despesas: /)).getByText("1")).toBeTruthy();
     expect(screen.getByLabelText(/^Total: .*valor oculto$/)).toBeTruthy();
   });
 

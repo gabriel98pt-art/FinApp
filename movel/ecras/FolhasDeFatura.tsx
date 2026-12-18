@@ -67,7 +67,7 @@ export function CorpoPagarFatura({
   const colunasResumo = [
     ["Total", dados.vista.devido, tema.texto],
     ["Pago", dados.pago, tema.verde],
-    ["Restante", dados.restante, dados.restante > 0 ? tema.amarelo : tema.verde],
+    ["Restante", dados.restante, tema.texto],
   ] as const;
 
   return (
@@ -77,20 +77,30 @@ export function CorpoPagarFatura({
       onPress={Keyboard.dismiss}
       style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
     >
-      <View
-        style={{
-          backgroundColor: tema.superficie2,
-          borderRadius: raio.pequeno,
-          padding: espaco.bloco,
-          gap: espaco.medio,
-        }}
-      >
-        {dados.subtitulo ? (
-          <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo, fontWeight: peso.medio }}>
-            {dados.subtitulo}
-          </Texto>
-        ) : null}
-        <View style={{ flexDirection: "row", gap: espaco.medio }}>
+      {dados.subtitulo ? (
+        <Texto
+          style={{
+            color: tema.textoSuave,
+            fontSize: letra.rotulo,
+            fontWeight: peso.medio,
+            textAlign: "center",
+          }}
+        >
+          {dados.subtitulo}
+        </Texto>
+      ) : null}
+
+      {dados.pago > 0 && (
+        <View
+          style={{
+            backgroundColor: tema.superficie2,
+            borderRadius: raio.pequeno,
+            paddingVertical: espaco.medio,
+            paddingHorizontal: espaco.bloco,
+            flexDirection: "row",
+            gap: espaco.medio,
+          }}
+        >
           {colunasResumo.map(([rotulo, quantia, cor]) => (
             <View
               key={rotulo}
@@ -122,7 +132,7 @@ export function CorpoPagarFatura({
             </View>
           ))}
         </View>
-      </View>
+      )}
 
       <CampoValorDestaque
         rotulo="Valor (€), pode ser parcial"

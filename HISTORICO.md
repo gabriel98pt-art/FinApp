@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 18/12/2026 (Polimento visual dos painéis de Cartões: menos ruído e repetição)
+
+- Eliminada a repetição do mês atual (antes aparecia 4 vezes no detalhe do cartão), simplificando os rótulos de `Despesas`, `Receitas` e `Próxima fatura`.
+- Removida a caixa duplicada de degradê de dentro do painel de detalhes e os blocos redundantes de `Total / Pago / Restante` quando nada ainda foi pago (`pago === 0`), tanto nos detalhes quanto em **Pagar fatura**.
+- Reduzida a quantidade de cores concorrentes: mantido apenas um acento principal (`Pagar` / `Registar pagamento`), verde exclusivo para o estado ou valor pago, selo `A pagar` neutro e ação de apagar discreta em texto no rodapé.
+
 ## 18/12/2026 (Cartões: detalhe e «Pagar fatura» em cartão flutuante e voltar direto)
 
 - Convertido o detalhe de conta/cartão e os seus passos (**Pagar fatura**, **Ajustar valor** e **Ajustar saldo**) de página inteira para cartão flutuante (`PainelFlutuante`), mantendo o padrão dos demais cartões de edição da app.
