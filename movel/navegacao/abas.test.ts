@@ -1,40 +1,53 @@
-import { ABAS as ABAS_WEB, ABAS_MENU_MAIS as MAIS_WEB } from "@partilhado/constants/abas";
+import { ABAS as ABAS_WEB } from "@partilhado/constants/abas";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
-import { ABAS, ABAS_MENU_MAIS, NAV_DIREITA, NAV_ESQUERDA, ROTAS_COM_MES, abasDoMais } from "./abas";
+import {
+  ABAS,
+  ABAS_MENU_MAIS,
+  NAV_DIREITA,
+  NAV_ESQUERDA,
+  ORIGEM_DA_SUBPAGINA,
+  ROTAS_COM_MES,
+  ROTAS_SUBPAGINA,
+  abasDoMais,
+} from "./abas";
 
 describe("abas da app nativa", () => {
   // O TVDE saiu da nativa (tem app própria); a web, congelada, ainda o tem.
   const semTvde = <T extends { id: string }>(abas: T[]) => abas.filter((a) => a.id !== "tvde");
 
-  it("têm o mesmo id, a mesma ordem e o mesmo título que na web, sem o TVDE", () => {
-    expect(ABAS.map((a) => [a.id, a.titulo])).toEqual(
-      semTvde(ABAS_WEB).map((a) => [a.id, a.id === "planejamento" ? "Planear" : a.titulo]),
-    );
+  it("mantém os mesmos ids e ordem da web, sem o TVDE, com títulos do Control Fin 2.0", () => {
+    expect(ABAS.map((a) => a.id)).toEqual(semTvde(ABAS_WEB).map((a) => a.id));
+    expect(ABAS.find((a) => a.id === "despesas")?.titulo).toBe("Extrato");
+    expect(ABAS.find((a) => a.id === "cartoes")?.titulo).toBe("Carteira");
+    expect(ABAS.find((a) => a.id === "planejamento")?.titulo).toBe("Planear");
   });
 
-  it("o «Mais» tem as mesmas abas e a mesma ordem que na web, sem o TVDE nem as Definições", () => {
-    // Definições saiu do «Mais» da nativa: abre-se pelo avatar (como na Meu TVDE).
-    expect(ABAS_MENU_MAIS.map((a) => a.id)).toEqual(
-      semTvde(MAIS_WEB)
-        .filter((a) => a.id !== "definicoes")
-        .map((a) => a.id),
-    );
-  });
-
-  it("a barra é Início, Receitas, Despesas (o «+» e o «Mais» não são abas)", () => {
+  it("a barra fixa tem Início, Extrato, o «+» ao centro, Carteira e Planear", () => {
     expect([...NAV_ESQUERDA, ...NAV_DIREITA].map((a) => a.id)).toEqual([
       "inicio",
-      "receitas",
       "despesas",
+      "cartoes",
+      "planejamento",
     ]);
   });
 
-  it("o Veículo segue a configuração", () => {
+  it("os destinos secundários (Análise e Veículo) respeitam o módulo Veículo", () => {
+    expect(ABAS_MENU_MAIS.map((a) => a.id)).toEqual(["analise", "veiculo"]);
     const ids = (c: { showVeiculo: boolean }) => abasDoMais(c).map((a) => a.id);
-    expect(ids({ showVeiculo: true })).toEqual(["cartoes", "planejamento", "analise", "veiculo"]);
-    expect(ids({ showVeiculo: false })).toEqual(["cartoes", "planejamento", "analise"]);
+    expect(ids({ showVeiculo: true })).toEqual(["analise", "veiculo"]);
+    expect(ids({ showVeiculo: false })).toEqual(["analise"]);
     // A conta nova nasce com o Veículo ligado.
     expect(ids(CONFIG_PADRAO)).toContain("veiculo");
+  });
+
+  it("Veículo e Análise são subpáginas ligadas às respetivas abas mãe", () => {
+    expect(ROTAS_SUBPAGINA).toContain("veiculo");
+    expect(ROTAS_SUBPAGINA).toContain("analise");
+    expect(ORIGEM_DA_SUBPAGINA).toMatchObject({
+      importar: "despesas",
+      veiculo: "index",
+      analise: "planeamento",
+    });
   });
 
   it("o seletor de mês aparece nas mesmas rotas que na web, menos Definições", () => {

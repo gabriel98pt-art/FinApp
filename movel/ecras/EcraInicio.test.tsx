@@ -125,9 +125,15 @@ describe("EcraInicio", () => {
   it("os totais do resultado e o aviso levam aos ecrãs certos", async () => {
     await render(<EcraInicio />);
     await fireEvent.press(screen.getByLabelText(/^Receitas: /));
-    expect(irPara).toHaveBeenCalledWith("receitas");
+    expect(irPara).toHaveBeenCalledWith("despesas", {
+      aba: "receitas",
+      pedido: expect.any(String),
+    });
     await fireEvent.press(screen.getByLabelText(/^Despesas: /));
-    expect(irPara).toHaveBeenCalledWith("despesas");
+    expect(irPara).toHaveBeenCalledWith("despesas", {
+      aba: "despesas",
+      pedido: expect.any(String),
+    });
     await fireEvent.press(screen.getByLabelText(/categorias perto ou acima do limite/));
     expect(irPara).toHaveBeenCalledWith("planeamento");
     const verTodos = screen.getAllByText("Ver todos");
@@ -138,7 +144,19 @@ describe("EcraInicio", () => {
       pedido: expect.any(String),
     });
     await fireEvent.press(verTodos[1]);
-    expect(irPara).toHaveBeenCalledWith("cartoes");
+    expect(irPara).toHaveBeenCalledWith("despesas");
+  });
+
+  it("o atalho de Veículo aparece ligado e desaparece quando desligado", async () => {
+    useCfgStore.setState({ cfg: { ...cfgExemplo, showVeiculo: true } });
+    await render(<EcraInicio />);
+    const veiculo = screen.getByRole("button", { name: /^Veículo, / });
+    await fireEvent.press(veiculo);
+    expect(irPara).toHaveBeenCalledWith("veiculo");
+
+    useCfgStore.setState({ cfg: { ...cfgExemplo, showVeiculo: false } });
+    await render(<EcraInicio />);
+    expect(screen.queryByRole("button", { name: /^Veículo, / })).toBeNull();
   });
 
   it("A pagar: cada linha abre o ecrã onde o item se gere", async () => {

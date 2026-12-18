@@ -9,6 +9,13 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 18/12/2026 (Fase 2 — Control Fin 2.0: barra fixa, Extrato unificado e tipografia Plus Jakarta Sans)
+
+- Adotada a nova família tipográfica editorial **Plus Jakarta Sans** em toda a app (pesos regular, médio, semi-negrito, negrito e extra-negrito carregados na raiz), eliminando o aspeto genérico de sistema e ajustando o espaçamento dos cabeçalhos para evitar qualquer corte em títulos.
+- Substituída a antiga barra com o menu mutante «Mais» por uma barra fixa de 5 posições previsíveis: **Início**, **Extrato**, **+**, **Carteira** e **Planear**.
+- Unificadas as despesas correntes, receitas e fixas no novo ecrã **Extrato** (`Tudo | Despesas | Receitas | Fixas`), com pesquisa em tempo real, atalho direto para **Importar** e abertura direta dos painéis de edição ao tocar em qualquer movimento.
+- Adicionados atalhos limpos para **Veículo** (no Início e nas Definições quando o módulo está ativo) e para **Análise financeira** (dentro de **Planear**), mantendo a navegação de regresso e o destaque da aba mãe na barra inferior.
+
 ## 18/12/2026 (Fase 1 — Control Fin 2.0: Sino limpo em cartão flutuante)
 
 - Convertido o painel do Sino (`SinoNotificacoes`) de ecrã cheio para cartão flutuante (`PainelFlutuante`), alinhado com o padrão de toda a app.

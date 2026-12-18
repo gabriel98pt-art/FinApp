@@ -48,7 +48,7 @@ describe("o ecrã nativo passa ao Kpis o `pagina=` e as chaves da lista da web",
     expect(chavesDe("receitas")).toEqual(KPIS_POR_PAGINA.find((p) => p.id === "receitas")?.rotulos);
   });
   it("Despesas", async () => {
-    await render(<EcraDespesas />);
+    await render(<EcraDespesas abaInicial="despesas" />);
     expect(chavesDe("despesas")).toEqual(KPIS_POR_PAGINA.find((p) => p.id === "despesas")?.rotulos);
   });
   it("Planeamento: Orçamento (planejamento) e Metas (metas)", async () => {

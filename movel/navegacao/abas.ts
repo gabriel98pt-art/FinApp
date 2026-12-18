@@ -1,13 +1,14 @@
-// As abas da app (porte de `src/constants/abas.ts`, que usa componentes da web): o mesmo id, a
-// mesma ordem e os mesmos títulos, menos o TVDE, que saiu da nativa (28/11/2026: tem app própria).
-// `abas.test.ts` confere-os com a web. Os nomes das rotas são os ficheiros de `app/(conta)/(abas)/`.
+// As abas fixas da app (Control Fin 2.0): Início, Extrato, o «+» ao centro, Carteira e Planear.
+// Sem aba «Mais» mutante; Receitas e Despesas unificam-se em Extrato (`despesas`), Análise abre
+// dentro de Planear e Veículo fica acessível pelo Início e Definições. Os nomes das rotas
+// mantêm-se em `app/(conta)/(abas)/` para preservar links profundos e navegação interna.
 import {
   Car,
   ClipboardList,
   CreditCard,
   House,
+  ReceiptText,
   Settings,
-  TrendingDown,
   TrendingUp,
   type LucideIcon,
 } from "lucide-react-native";
@@ -38,9 +39,9 @@ export interface AbaDef {
 export const ABAS: AbaDef[] = [
   { id: "inicio", rota: "index", titulo: "Início", Icone: House },
   { id: "receitas", rota: "receitas", titulo: "Receitas", Icone: TrendingUp },
-  { id: "despesas", rota: "despesas", titulo: "Despesas", Icone: TrendingDown },
+  { id: "despesas", rota: "despesas", titulo: "Extrato", Icone: ReceiptText },
   { id: "veiculo", rota: "veiculo", titulo: "Veículo", Icone: Car },
-  { id: "cartoes", rota: "cartoes", titulo: "Cartões", Icone: CreditCard },
+  { id: "cartoes", rota: "cartoes", titulo: "Carteira", Icone: CreditCard },
   { id: "planejamento", rota: "planeamento", titulo: "Planear", Icone: ClipboardList },
   { id: "analise", rota: "analise", titulo: "Análise", Icone: IconeAnalise },
   { id: "definicoes", rota: "definicoes", titulo: "Definições", Icone: Settings },
@@ -52,18 +53,12 @@ const aba = (id: AbaId): AbaDef => {
   return a;
 };
 
-/** Barra: Início, Receitas, o «+» ao centro, Despesas e Mais. */
-export const NAV_ESQUERDA: AbaDef[] = [aba("inicio"), aba("receitas")];
-export const NAV_DIREITA: AbaDef[] = [aba("despesas")];
+/** Barra fixa de 5 posições: Início, Extrato, o «+» ao centro, Carteira e Planear. */
+export const NAV_ESQUERDA: AbaDef[] = [aba("inicio"), aba("despesas")];
+export const NAV_DIREITA: AbaDef[] = [aba("cartoes"), aba("planejamento")];
 
-/** O que o «Mais» abre, na mesma ordem da web, sem Definições: na nativa abre-se pelo avatar
- *  (ecrã empurrado por cima das abas, como na Meu TVDE). */
-export const ABAS_MENU_MAIS: AbaDef[] = [
-  aba("cartoes"),
-  aba("planejamento"),
-  aba("analise"),
-  aba("veiculo"),
-];
+/** Destinos secundários fora da barra fixa (análise e veículo). */
+export const ABAS_MENU_MAIS: AbaDef[] = [aba("analise"), aba("veiculo")];
 
 /** O Veículo só aparece com o módulo ligado (`cfg.showVeiculo`). */
 export function abasDoMais(cfg: Pick<ConfigConta, "showVeiculo">): AbaDef[] {
@@ -81,16 +76,21 @@ export const ROTAS_COM_MES: string[] = [
   "analise",
 ];
 
-/** Ecrãs em que o canto esquerdo é «Voltar» e não o perfil (`SUBPAGINAS` da web: as Definições,
- *  que se abrem do avatar, mais a Minha conta e a caixa de saída, que se abrem delas, e o importar
- *  extrato, que se abre de Cartões). */
-export const ROTAS_SUBPAGINA: string[] = ["definicoes", "conta", "caixa", "importar"];
+/** Ecrãs em que o canto esquerdo é «Voltar» e não o perfil: Definições, Minha conta, Caixa de
+ *  saída, Importar extrato, Veículo e Análise. */
+export const ROTAS_SUBPAGINA: string[] = [
+  "definicoes",
+  "conta",
+  "caixa",
+  "importar",
+  "veiculo",
+  "analise",
+];
 
-/** Subpáginas que se abrem de outra aba: o «Voltar» leva à de origem, e a aba Mais da barra
- *  mostra a de origem enquanto elas estão abertas. A caixa (ecrã empurrado por cima das abas, sem
- *  barra à vista, como as Definições) só usa a origem como destino do «Voltar» quando abre a frio;
- *  na barra não conta. */
+/** Subpáginas que se abrem de outra aba: o «Voltar» leva à de origem e a barra acende a aba mãe. */
 export const ORIGEM_DA_SUBPAGINA: Record<string, string> = {
   caixa: "definicoes",
-  importar: "cartoes",
+  importar: "despesas",
+  veiculo: "index",
+  analise: "planeamento",
 };

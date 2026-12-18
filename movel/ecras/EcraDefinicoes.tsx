@@ -234,11 +234,18 @@ export default function EcraDefinicoes({ recuo = 0 }: { recuo?: number }) {
             aoAlternar={() => void veiculo.alterar((uid) => alternarModuloVeiculo(uid))}
           />
           {cfg.showVeiculo ? (
-            <LinhaDefinicao
-              titulo="Opções do veículo"
-              valor={rotuloTipoVeiculo(cfg.tipoVeiculo)}
-              aoTocar={() => setVeiculoAberto(true)}
-            />
+            <>
+              <LinhaDefinicao
+                titulo="Abrir Veículo"
+                descricao="Abastecimentos, manutenção e custos"
+                aoTocar={() => irPara("veiculo")}
+              />
+              <LinhaDefinicao
+                titulo="Opções do veículo"
+                valor={rotuloTipoVeiculo(cfg.tipoVeiculo)}
+                aoTocar={() => setVeiculoAberto(true)}
+              />
+            </>
           ) : null}
         </SecaoDefinicoes>
 

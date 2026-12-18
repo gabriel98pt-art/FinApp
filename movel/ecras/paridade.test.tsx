@@ -249,10 +249,10 @@ describe("paridade: Receitas", () => {
 
 describe("Receitas e Despesas já não têm a vista por semana", () => {
   it.each([
-    ["Receitas", EcraReceitas],
-    ["Despesas", EcraDespesas],
-  ] as const)("%s mostra sempre o total do mês, sem «Semana»", async (_nome, Ecra) => {
-    await render(<Ecra />);
+    ["Receitas", () => <EcraReceitas />],
+    ["Despesas", () => <EcraDespesas abaInicial="despesas" />],
+  ] as const)("%s mostra sempre o total do mês, sem «Semana»", async (_nome, montar) => {
+    await render(montar());
     expect(screen.queryByLabelText("Semana")).toBeNull();
     expect(screen.queryByLabelText("Período")).toBeNull();
     expect(screen.queryByText("Semana")).toBeNull();
@@ -262,7 +262,7 @@ describe("Receitas e Despesas já não têm a vista por semana", () => {
 
 describe("paridade: Despesas", () => {
   it("os quatro quadros, o rodapé e as fixas", async () => {
-    await render(<EcraDespesas />);
+    await render(<EcraDespesas abaInicial="despesas" />);
     const totalMes = despesaRealizadaMes(
       despesasExemplo,
       fixasExemplo,

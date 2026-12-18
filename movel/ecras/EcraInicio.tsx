@@ -3,6 +3,8 @@
 // `src/utils` (nada de cálculo aqui). No fim, «Perguntar ao Copiloto» abre a folha do Copiloto local
 // (P7e); a conversa vive aqui, por isso sobrevive a fechar a folha e morre ao sair da conta.
 import { useMemo, useState } from "react";
+import { View } from "react-native";
+import { Car, ChevronRight, Wallet } from "lucide-react-native";
 import { useDadosFatura } from "@partilhado/hooks/useDadosFatura";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import {
@@ -21,11 +23,16 @@ import { despesaPorCategoriaRegistradaMes } from "@partilhado/utils/lancamentos/
 import { resultadoDoMes } from "@partilhado/utils/lancamentos/resumoMensal";
 import { transacoesDoMes } from "@partilhado/utils/lancamentos/transacoes";
 import { statusOrcamentoMes } from "@partilhado/utils/planeamento/orcamento";
-import { Wallet } from "lucide-react-native";
+import { formatMoney } from "@partilhado/utils/dinheiro/money";
+import { totalVeiculoMes } from "@partilhado/utils/tvde-e-veiculo/veiculo";
 import AvisoDados from "../componentes/AvisoDados";
+import { estiloVidro, numeros } from "../componentes/base";
 import EstadoVazio from "../componentes/EstadoVazio";
 import Pagina from "../componentes/Pagina";
 import { irParaTipo } from "../componentes/SinoNotificacoes";
+import Texto from "../componentes/Texto";
+import Toque from "../componentes/Toque";
+import { espaco, icones, letra, peso, raio, useTema } from "../tema";
 import { irPara } from "../navegacao/irPara";
 import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
 import FolhaCopiloto from "./FolhaCopiloto";
@@ -37,6 +44,7 @@ import ResultadoDoMes from "./inicio/ResultadoDoMes";
 import UltimosMovimentos, { QUANTOS_MOVIMENTOS } from "./inicio/UltimosMovimentos";
 
 export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
+  const tema = useTema();
   const cfg = useCfgStore((s) => s.cfg);
   const receitas = useReceitasStore((s) => s.itens);
   const despesas = useDespesasStore((s) => s.itens);
@@ -101,6 +109,11 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
     [receitas, despesas, despesasFixas, parcelas, transferencias, veiculo, mes, mesReal, hoje, cfg],
   );
 
+  const gastoVeiculo = useMemo(
+    () => (cfg.showVeiculo ? totalVeiculoMes(veiculo, mes, mesReal, hoje) : 0),
+    [cfg.showVeiculo, veiculo, mes, mesReal, hoje],
+  );
+
   return (
     <Pagina titulo="Início" tituloVisivel={false} style={{ paddingBottom: recuo }}>
       {erroDados && <AvisoDados mensagem="Alguns dados não sincronizaram" />}
@@ -119,8 +132,12 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
           discreto={cfg.modoDiscreto}
           mes={mes}
           hoje={hoje}
-          aoAbrirReceitas={() => irPara("receitas")}
-          aoAbrirDespesas={() => irPara("despesas")}
+          aoAbrirReceitas={() =>
+            irPara("despesas", { aba: "receitas", pedido: String(Date.now()) })
+          }
+          aoAbrirDespesas={() =>
+            irPara("despesas", { aba: "despesas", pedido: String(Date.now()) })
+          }
         />
       )}
       <APagarEsteMes
@@ -146,10 +163,58 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
         movimentos={movimentos}
         moeda={cfg.currency}
         discreto={cfg.modoDiscreto}
-        aoVerTodos={() => irPara("cartoes")}
+        aoVerTodos={() => irPara("despesas")}
         aoEditar={editarLancamento}
         aoExcluir={(tipo, id) => void excluirLancamento(tipo, id)}
       />
+      {cfg.showVeiculo && (
+        <Toque
+          resposta="encolher"
+          accessibilityRole="button"
+          accessibilityLabel={
+            cfg.modoDiscreto || gastoVeiculo <= 0
+              ? "Veículo, abastecimentos e manutenção"
+              : `Veículo, ${formatMoney(gastoVeiculo, cfg.currency)} no mês`
+          }
+          onPress={() => irPara("veiculo")}
+          style={[
+            estiloVidro(tema),
+            {
+              flexDirection: "row",
+              alignItems: "center",
+              gap: espaco.bloco,
+              padding: espaco.margem,
+            },
+          ]}
+        >
+          <View
+            style={{
+              width: icones.quadrado,
+              height: icones.quadrado,
+              borderRadius: raio.pequeno,
+              backgroundColor: tema.superficie2,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Car size={icones.medio} color={tema.destaqueTexto} />
+          </View>
+          <View style={{ flex: 1, gap: espaco.fino }}>
+            <Texto style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio }}>
+              Veículo
+            </Texto>
+            <Texto
+              literal={gastoVeiculo > 0 && !cfg.modoDiscreto}
+              style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}
+            >
+              {!cfg.modoDiscreto && gastoVeiculo > 0
+                ? `${formatMoney(gastoVeiculo, cfg.currency)} neste mês`
+                : "Abastecimentos e manutenção"}
+            </Texto>
+          </View>
+          <ChevronRight size={icones.pequeno} color={tema.textoSuave} />
+        </Toque>
+      )}
       <PerguntarAoCopiloto aoAbrir={() => setCopilotoAberto(true)} />
       <FolhaCopiloto
         aberta={copilotoAberto}

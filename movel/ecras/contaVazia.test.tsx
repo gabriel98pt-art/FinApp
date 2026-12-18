@@ -188,7 +188,7 @@ describe("conta nova vazia", () => {
     expect(screen.getByLabelText("Contas e cartões, 0 ativas")).toBeTruthy();
   });
 
-  it("o leque do Mais abre com as outras abas", async () => {
+  it("a barra fixa mostra as quatro abas e o leque do + abre sem valores partidos", async () => {
     const nomes = ["index", "receitas", "despesas", "cartoes", "planeamento", "analise", "veiculo"];
     const props = {
       state: { index: 0, routes: nomes.map((name) => ({ key: `k-${name}`, name })) },
@@ -199,9 +199,9 @@ describe("conta nova vazia", () => {
     };
     // @ts-expect-error props mínimas de teste: só o que a barra lê
     await render(<BarraAbas {...props} />);
-    await fireEvent.press(screen.getByHintText("Abre as outras abas"));
+    await fireEvent.press(screen.getByRole("button", { name: "Registo rápido" }));
     semValoresPartidos();
     expect(screen.getByRole("button", { name: "Fechar menu" })).toBeTruthy();
-    expect(screen.getByText("Cartões")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Nova despesa" })).toBeTruthy();
   });
 });

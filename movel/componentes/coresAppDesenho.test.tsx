@@ -3,7 +3,7 @@
 // negativo, o «+» da barra e a página aberta no leque do «Mais», e os botões. Sem `coresApp` voltam ao padrão;
 // o outro tema (o claro) fica intocado; e o botão primário NÃO muda, porque `--btn-bg` não é um dos
 // 5 acentos (na web também não).
-import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
+import { act, render, screen } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -152,21 +152,15 @@ describe("BarraAbas", () => {
     });
   });
 
-  it("a página aberta no leque do «Mais» é a cápsula com o destaque da conta", async () => {
+  it("a barra fixa mantém o «+» com o destaque da conta e marca Carteira selecionada", async () => {
     await comTema("light", { light: CORES.light });
     await montar("cartoes");
-    await fireEvent.press(screen.getByHintText("Abre as outras abas"));
-    const ativa = screen.getByRole("button", { name: "Cartões" });
-    expect(ativa.props.accessibilityState).toMatchObject({ selected: true });
-    expect(estilo(ativa)).toMatchObject({ backgroundColor: "#92400e" });
-    expect(estilo(within(ativa).getByText("Cartões"))).toMatchObject({
-      color: claro.sobreDestaque,
+    expect(screen.getByRole("tab", { name: "Carteira" })).toHaveProp("accessibilityState", {
+      selected: true,
     });
-    // As outras ficam em vidro, com o texto normal.
-    expect(estilo(screen.getByRole("button", { name: "Análise" }))).toMatchObject({
-      backgroundColor: claro.vidroSolido,
+    expect(estilo(screen.getByRole("button", { name: "Registo rápido" }))).toMatchObject({
+      backgroundColor: "#92400e",
     });
-    expect(estilo(screen.getByText("Análise"))).toMatchObject({ color: claro.texto });
   });
 });
 

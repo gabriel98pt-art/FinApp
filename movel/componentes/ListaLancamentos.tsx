@@ -31,6 +31,8 @@ export interface ItemLista {
   categoria?: string;
   /** Terceira linha: hoje só a conta do líquido quando a despesa tem reembolso. */
   sub?: string;
+  /** Sobrepõe o `tom` da lista numa lista mista (Extrato com receitas e despesas). */
+  tom?: "verde" | "vermelho";
   /** A linha aparece na lista mas não conta nos totais (pagamento de fatura, espelho de
    *  parcela). O total do dia também a deixa de fora, para bater com o do rodapé. */
   foraDoTotal?: boolean;
@@ -73,7 +75,8 @@ function LinhaLancamento({
   const [menuAberto, setMenuAberto] = useState(false);
   // O sinal e a cor são POR ITEM, não pelo `tom` da lista: um reembolso é uma despesa de valor
   // negativo, dinheiro que VOLTOU (verde e com «+»), e o módulo evita o menos duplicado.
-  const entrada = item.valor < 0 ? true : tom === "verde";
+  const tomEfetivo = item.tom ?? tom;
+  const entrada = item.valor < 0 ? true : tomEfetivo === "verde";
   const valor = `${entrada ? "+" : ""}${formatMoney(Math.abs(item.valor), moeda)}`;
   // A etiqueta igual à descrição («Salário / Salário») não se repete na segunda linha.
   const detalhe = [

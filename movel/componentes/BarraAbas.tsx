@@ -1,30 +1,20 @@
-// A barra de abas da app (porte de `layout/MobileNav.tsx`): uma cápsula flutuante com Início,
-// Receitas, o «+» ao centro, Despesas e Mais, cada aba com o nome por baixo do ícone. A aba ativa
-// é uma pílula de 44 de altura que desliza (mola crítica, sem ressalto; com movimento reduzido
-// salta) entre os quatro destinos; a aba Mais é sempre «Mais» (ícone de três pontos) e acende-se
-// quando a página aberta é uma do leque; o «+» nunca é destino. «Mais» abre um leque em coluna
-// (`MenuEmLeque`, sem folha) com o resto das abas, menos o Veículo se o módulo estiver desligado, a
-// marcar a página aberta, e muda de página na hora. O «+» roda para «×» e abre um leque em arco com
-// Despesa, Receita e, com o módulo ligado, Veículo; escolher um abre logo a folha
-// `RegistoRapido`, e a seta de voltar dela traz o leque de volta. Os leques desenham-se por baixo
-// da barra (a barra fica à vista e o «+» continua a ser tocável).
+// A barra fixa da app (Control Fin 2.0): uma cápsula flutuante com Início, Extrato, o «+» ao
+// centro, Carteira e Planear, cada aba com o nome por baixo do ícone. A aba ativa é uma pílula de
+// 44 de altura que desliza (mola crítica, sem ressalto; com movimento reduzido salta) entre os
+// quatro destinos fixos; o «+» nunca é destino. O «+» roda para «×» e abre um leque em arco com
+// Despesa, Receita e, com o módulo ligado, Veículo; escolher um abre logo a folha `RegistoRapido`,
+// e a seta de voltar dela traz o leque de volta. Os leques desenham-se por baixo da barra.
 import { useEffect, useState, type ComponentProps } from "react";
 import { StyleSheet, View } from "react-native";
 import type { Tabs } from "expo-router";
-import { MoreHorizontal, Plus } from "lucide-react-native";
+import { Plus } from "lucide-react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore } from "@partilhado/stores/lancamentosStore";
 import { useUiStore } from "@partilhado/stores/uiStore";
 import { corDaCategoriaVisual } from "@partilhado/utils/interface/categoriaVisual";
-import {
-  abasDoMais,
-  NAV_DIREITA,
-  NAV_ESQUERDA,
-  ORIGEM_DA_SUBPAGINA,
-  type AbaDef,
-} from "../navegacao/abas";
+import { NAV_DIREITA, NAV_ESQUERDA, ORIGEM_DA_SUBPAGINA, type AbaDef } from "../navegacao/abas";
 import { usePedidoAgendadaStore } from "../agendadas/pedidoAgendada";
 import type { PedidoRegisto } from "../navegacao/linkRegisto";
 import { useAbrirRegistoPorLink } from "../navegacao/useAbrirRegistoPorLink";
@@ -80,7 +70,7 @@ export function useRecuoSobBarra(): number {
   return ALTURA_BARRA + margemInferiorBarra(bottom) + espaco.margem;
 }
 
-type Destino = AbaDef["id"] | "mais";
+type Destino = AbaDef["id"];
 
 export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
   const tema = useTema();
@@ -89,8 +79,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
   const claro = useModoTema() === "light";
   const reduzir = useReduzirMovimento();
   const cfg = useCfgStore((s) => s.cfg);
-  const [maisAberto, setMaisAberto] = useState(false);
-  // O leque do «+» (arco com os tipos de registo); o do «Mais» é o `maisAberto`.
+  // O leque do «+» (arco com os tipos de registo).
   const [menuRegistoAberto, setMenuRegistoAberto] = useState(false);
   const [registoAberto, setRegistoAberto] = useState(false);
   // A folha veio do leque do «+»: só então tem a seta de voltar a ele (o link do registo não).
@@ -118,12 +107,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
   // O link `finapp://registo/<tipo>` abre a folha diretamente, sem passar pelo leque do «+». Com um
   // leque aberto (`maisAberto`, `menuRegistoAberto`) o pedido é recusado, como com uma folha.
   useAbrirRegistoPorLink(
-    maisAberto ||
-      menuRegistoAberto ||
-      registoAberto ||
-      edicaoAberta ||
-      criacaoAberta ||
-      pedidoAgendada !== null,
+    menuRegistoAberto || registoAberto || edicaoAberta || criacaoAberta || pedidoAgendada !== null,
     ({ tipo, ...sugestao }) => {
       setTipoRegisto(tipo);
       setPreenchimento(sugestao);
@@ -134,15 +118,10 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
   const [medidas, setMedidas] = useState<Partial<Record<Destino, { x: number; w: number }>>>({});
 
   const atual = state.routes[state.index]?.name ?? "";
-  const abasMais = abasDoMais(cfg);
-  // Caixa de saída e Importar contam como a página de onde se abrem. A aba é sempre «Mais»: acende-se
-  // quando a página aberta é uma do leque (com o módulo desligado ela não está em `abasMais`), e o
-  // leque marca qual é.
-  const rotaBase = ORIGEM_DA_SUBPAGINA[atual] ?? atual;
-  const maisAtivo = abasMais.some((a) => a.rota === rotaBase);
+  // Caixa de saída, Importar, Veículo e Análise acendem a aba mãe; Receitas legadas mapeiam para Extrato.
+  const rotaBase = atual === "receitas" ? "despesas" : (ORIGEM_DA_SUBPAGINA[atual] ?? atual);
   const fixas = [...NAV_ESQUERDA, ...NAV_DIREITA];
-  const ativo: Destino | null =
-    fixas.find((a) => a.rota === atual)?.id ?? (maisAtivo ? "mais" : null);
+  const ativo: Destino | null = fixas.find((a) => a.rota === rotaBase)?.id ?? null;
 
   const irPara = (rota: string) => {
     const r = state.routes.find((x) => x.name === rota);
@@ -201,17 +180,6 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
     );
   };
 
-  // O leque do «Mais»: as páginas do resto da app; escolher uma muda de página na hora.
-  const itensMais: ItemLeque[] = abasMais.map((a) => ({
-    id: a.id,
-    rotulo: a.titulo,
-    Icone: a.Icone,
-    selecionado: a.rota === rotaBase,
-    aoEscolher: () => {
-      setMaisAberto(false);
-      irPara(a.rota);
-    },
-  }));
   // O leque do «+»: escolher um tipo abre logo a folha do registo e o leque recolhe.
   const itensRegisto: ItemLeque[] = opcoesDoRegisto(cfg.showVeiculo).map((o) => ({
     id: o.tipo,
@@ -241,7 +209,6 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
         accessibilityLabel={a.titulo}
         accessibilityState={{ selected: selecionado }}
         onPress={() => {
-          setMaisAberto(false);
           setMenuRegistoAberto(false);
           if (!selecionado) irPara(a.rota);
         }}
@@ -254,14 +221,6 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
 
   return (
     <>
-      <MenuEmLeque
-        forma="coluna"
-        aberto={maisAberto}
-        aoFechar={() => setMaisAberto(false)}
-        itens={itensMais}
-        topoDaBarra={topoDaBarra}
-        margemLateral={MARGEM_LATERAL}
-      />
       <MenuEmLeque
         forma="arco"
         aberto={menuRegistoAberto}
@@ -374,7 +333,6 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
             accessibilityLabel={adaptarAoIdioma("Registo rápido")}
             accessibilityState={{ expanded: menuRegistoAberto }}
             onPress={() => {
-              setMaisAberto(false);
               setMenuRegistoAberto(!menuRegistoAberto);
             }}
             hitSlop={{ top: 6, bottom: 6 }}
@@ -396,21 +354,6 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
             </Animated.View>
           </Toque>
           {NAV_DIREITA.map(item)}
-          <Toque
-            resposta="encolher"
-            onLayout={medir("mais")}
-            accessibilityRole="tab"
-            accessibilityLabel="Mais"
-            accessibilityHint={adaptarAoIdioma("Abre as outras abas")}
-            accessibilityState={{ selected: ativo === "mais", expanded: maisAberto }}
-            onPress={() => {
-              setMenuRegistoAberto(false);
-              setMaisAberto(!maisAberto);
-            }}
-            style={estilos.item}
-          >
-            {conteudo(MoreHorizontal, "Mais", ativo === "mais")}
-          </Toque>
         </View>
       </View>
     </>

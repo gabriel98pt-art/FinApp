@@ -1,9 +1,15 @@
-// Planeamento: as três abas da web (Orçamento, Metas e Calendário). Desde a P7b o Orçamento e as
-// Metas mostram-se; a P7c ligou a escrita do Orçamento (tetos e total) e a P7d a dos Fundos (registar,
-// contribuir e apagar). Abre no Orçamento, como a web. O Calendário é a aba da P3.
+// Planeamento: as três abas da web (Orçamento, Metas e Calendário) mais o atalho para Análise.
+// Abre no Orçamento, como a web.
 import { useState } from "react";
+import { View } from "react-native";
+import { ChartColumn, ChevronRight } from "lucide-react-native";
+import { estiloVidro } from "../componentes/base";
 import Pagina from "../componentes/Pagina";
 import Segmentado from "../componentes/Segmentado";
+import Texto from "../componentes/Texto";
+import Toque from "../componentes/Toque";
+import { irPara } from "../navegacao/irPara";
+import { espaco, icones, letra, peso, raio, useTema } from "../tema";
 import SecaoCalendario from "./SecaoCalendario";
 import SecaoMetas from "./planeamento/SecaoMetas";
 import SecaoOrcamento from "./planeamento/SecaoOrcamento";
@@ -27,6 +33,7 @@ export default function EcraPlaneamento({
   /** Muda a cada pedido novo: com o ecrã já montado, repete a mesma aba. */
   pedidoDeAba?: string;
 }) {
+  const tema = useTema();
   const [aba, setAba] = useState<Aba>(abaInicial ?? "orcamento");
   // Um pedido novo de aba (ecrã já montado) muda a aba na hora ("ajustar durante o render").
   const [pedidoVisto, setPedidoVisto] = useState(pedidoDeAba);
@@ -37,6 +44,43 @@ export default function EcraPlaneamento({
   return (
     <Pagina titulo="Planear" style={{ paddingBottom: recuo }}>
       <Segmentado rotulo="Planear" opcoes={ABAS} valor={aba} aoMudar={setAba} />
+      <Toque
+        resposta="encolher"
+        accessibilityRole="button"
+        accessibilityLabel="Análise financeira, gráficos, categorias e evolução"
+        onPress={() => irPara("analise")}
+        style={[
+          estiloVidro(tema),
+          {
+            flexDirection: "row",
+            alignItems: "center",
+            gap: espaco.bloco,
+            padding: espaco.margem,
+          },
+        ]}
+      >
+        <View
+          style={{
+            width: icones.quadrado,
+            height: icones.quadrado,
+            borderRadius: raio.pequeno,
+            backgroundColor: tema.superficie2,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <ChartColumn size={icones.medio} color={tema.destaqueTexto} />
+        </View>
+        <View style={{ flex: 1, gap: espaco.fino }}>
+          <Texto style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.medio }}>
+            Análise financeira
+          </Texto>
+          <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
+            Gráficos, categorias e evolução
+          </Texto>
+        </View>
+        <ChevronRight size={icones.pequeno} color={tema.textoSuave} />
+      </Toque>
       {aba === "orcamento" ? (
         <SecaoOrcamento />
       ) : aba === "metas" ? (

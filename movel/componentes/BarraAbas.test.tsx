@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { AccessibilityInfo, Alert, StyleSheet } from "react-native";
 import { CONFIG_PADRAO } from "@partilhado/constants/configPadrao";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
@@ -76,30 +76,40 @@ describe("BarraAbas", () => {
     useToastStore.setState({ mensagem: "", visivel: false });
   });
 
-  it("tem Início, Receitas, o botão +, Despesas e Mais, por esta ordem", async () => {
+  it("tem Início, Extrato, o botão +, Carteira e Planear, por esta ordem", async () => {
     await montar("index");
     const nomesNaBarra = screen.getAllByRole("tab").map((t) => t.props.accessibilityLabel);
-    expect(nomesNaBarra).toEqual(["Início", "Receitas", "Despesas", "Mais"]);
+    expect(nomesNaBarra).toEqual(["Início", "Extrato", "Carteira", "Planear"]);
     expect(screen.getByLabelText("Registo rápido")).toBeTruthy();
+    expect(screen.queryByLabelText("Mais")).toBeNull();
   });
 
-  it("marca só a aba ativa; as abas do Mais acendem o Mais", async () => {
-    await montar("receitas");
+  it("marca só a aba ativa; Receitas legadas acendem Extrato", async () => {
+    await montar("despesas");
     expect(screen.getAllByRole("tab", { selected: true })).toHaveLength(1);
-    expect(screen.getByLabelText("Receitas")).toHaveProp("accessibilityState", {
+    expect(screen.getByLabelText("Extrato")).toHaveProp("accessibilityState", {
+      selected: true,
+    });
+    await montar("receitas");
+    expect(screen.getByLabelText("Extrato")).toHaveProp("accessibilityState", {
       selected: true,
     });
   });
 
-  it("estando numa aba do Mais, o Mais é o selecionado", async () => {
+  it("estando em Carteira ou Planear, a respetiva aba fica selecionada", async () => {
     await montar("cartoes");
-    const selecionadas = screen.getAllByRole("tab", { selected: true });
-    expect(selecionadas.map((t) => t.props.accessibilityLabel)).toEqual(["Mais"]);
+    expect(
+      screen.getAllByRole("tab", { selected: true }).map((t) => t.props.accessibilityLabel),
+    ).toEqual(["Carteira"]);
+    await montar("planeamento");
+    expect(
+      screen.getAllByRole("tab", { selected: true }).map((t) => t.props.accessibilityLabel),
+    ).toEqual(["Planear"]);
   });
 
   it("cada aba mostra o seu nome, numa linha e com teto de escala", async () => {
     await montar("index");
-    for (const nome of ["Início", "Receitas", "Despesas", "Mais"]) {
+    for (const nome of ["Início", "Extrato", "Carteira", "Planear"]) {
       const texto = screen.getByText(nome);
       expect(texto).toHaveProp("numberOfLines", 1);
       expect(texto).toHaveProp("maxFontSizeMultiplier", ESCALA_MAXIMA_CROMO);
@@ -107,49 +117,24 @@ describe("BarraAbas", () => {
     }
   });
 
-  it("em Cartões a aba continua a ser Mais, com o ícone de sempre, e o toque abre o leque", async () => {
-    await montar("cartoes");
-    const aba = screen.getByHintText("Abre as outras abas");
-    expect(aba).toHaveProp("accessibilityLabel", "Mais");
-    expect(within(aba).getByText("Mais")).toBeTruthy();
-    const icone = aba.children[0];
-    expect(typeof icone === "string" ? icone : icone.props.className).toContain("lucide-ellipsis");
-    // Nem o nome nem o ícone da página aberta vão para a barra.
-    expect(within(aba).queryByText("Cartões")).toBeNull();
-    expect(aba).toHaveProp("accessibilityState", { selected: true, expanded: false });
-    await fireEvent.press(aba);
-    expect(screen.getByLabelText("Fechar menu")).toBeTruthy();
-    expect(screen.getByLabelText("Análise")).toBeTruthy();
-    // Sem folha: nenhum título de folha.
-    expect(screen.queryByRole("header")).toBeNull();
-  });
-
-  it("Importar conta como Cartões: o Mais acende e o Cartões vem selecionado no leque", async () => {
+  it("subpáginas mantêm a pílula na aba mãe (Importar -> Extrato, Análise -> Planear, Veículo -> Início)", async () => {
     nomes.push("importar");
     try {
       await montar("importar");
-      const aba = screen.getByHintText("Abre as outras abas");
-      expect(aba).toHaveProp("accessibilityLabel", "Mais");
-      expect(aba).toHaveProp("accessibilityState", { selected: true, expanded: false });
-      await fireEvent.press(aba);
-      expect(screen.getByRole("button", { name: "Cartões" })).toHaveProp("accessibilityState", {
-        selected: true,
-      });
-      expect(screen.getByRole("button", { name: "Análise" })).toHaveProp("accessibilityState", {
-        selected: false,
-      });
+      expect(
+        screen.getAllByRole("tab", { selected: true }).map((t) => t.props.accessibilityLabel),
+      ).toEqual(["Extrato"]);
+      await montar("analise");
+      expect(
+        screen.getAllByRole("tab", { selected: true }).map((t) => t.props.accessibilityLabel),
+      ).toEqual(["Planear"]);
+      await montar("veiculo");
+      expect(
+        screen.getAllByRole("tab", { selected: true }).map((t) => t.props.accessibilityLabel),
+      ).toEqual(["Início"]);
     } finally {
       nomes.length = 7;
     }
-  });
-
-  it("com o Veículo desligado e a página aberta, o Mais não acende", async () => {
-    useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showVeiculo: false } });
-    await montar("veiculo");
-    const aba = screen.getByHintText("Abre as outras abas");
-    expect(aba).toHaveProp("accessibilityLabel", "Mais");
-    expect(aba).toHaveProp("accessibilityState", { selected: false, expanded: false });
-    expect(screen.queryAllByRole("tab", { selected: true })).toHaveLength(0);
   });
 
   it("alvos de toque de pelo menos 44", async () => {
@@ -166,71 +151,17 @@ describe("BarraAbas", () => {
     const { navigateToTab } = await montar("index");
     await fireEvent.press(screen.getByLabelText("Início"));
     expect(navigateToTab).not.toHaveBeenCalled();
-    await fireEvent.press(screen.getByLabelText("Despesas"));
+    await fireEvent.press(screen.getByLabelText("Extrato"));
     expect(navigateToTab).toHaveBeenCalledWith("k-despesas");
+    await fireEvent.press(screen.getByLabelText("Carteira"));
+    expect(navigateToTab).toHaveBeenCalledWith("k-cartoes");
   });
 
-  it("o Mais lista Cartões, Planear, Análise e Veículo, sem Definições (abre pelo avatar) nem TVDE", async () => {
-    useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showTvde: true, showVeiculo: true } });
-    await montar("index");
-    await fireEvent.press(screen.getByLabelText("Mais"));
-    for (const t of ["Cartões", "Planear", "Análise", "Veículo"]) {
-      expect(screen.getByLabelText(t)).toBeTruthy();
-    }
-    expect(screen.queryByLabelText("Definições")).toBeNull();
-    expect(screen.queryByLabelText("TVDE")).toBeNull();
-  });
-
-  it("com o Veículo desligado, o Mais não o mostra", async () => {
-    useCfgStore.setState({ cfg: { ...CONFIG_PADRAO, showVeiculo: false } });
-    await montar("index");
-    await fireEvent.press(screen.getByLabelText("Mais"));
-    expect(screen.queryByLabelText("Veículo")).toBeNull();
-  });
-
-  it("escolher uma aba do Mais navega para ela na hora e fecha o leque", async () => {
-    const { navigateToTab } = await montar("index");
-    await fireEvent.press(screen.getByLabelText("Mais"));
-    await fireEvent.press(screen.getByLabelText("Análise"));
-    expect(navigateToTab).toHaveBeenCalledTimes(1);
-    expect(navigateToTab).toHaveBeenCalledWith("k-analise");
-    // Fechado: o leque sai da vista do leitor de ecrã (fica montado só o tempo de recolher).
-    expect(screen.queryByLabelText("Cartões")).toBeNull();
-  });
-
-  it("no leque do Mais a página aberta vem selecionada", async () => {
-    await montar("analise");
-    await fireEvent.press(screen.getByHintText("Abre as outras abas"));
-    expect(screen.getByRole("button", { name: "Análise" })).toHaveProp("accessibilityState", {
-      selected: true,
-    });
-    expect(screen.getByRole("button", { name: "Cartões" })).toHaveProp("accessibilityState", {
-      selected: false,
-    });
-  });
-
-  it("o toque fora dos botões fecha o leque do Mais sem navegar", async () => {
-    const { navigateToTab } = await montar("index");
-    await fireEvent.press(screen.getByLabelText("Mais"));
-    expect(screen.getByLabelText("Cartões")).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText("Fechar menu"));
-    expect(screen.queryByLabelText("Cartões")).toBeNull();
-    expect(navigateToTab).not.toHaveBeenCalled();
-  });
-
-  it("abrir o Mais fecha o leque do «+» e o contrário, e tocar numa aba fecha os dois", async () => {
+  it("tocar numa aba fecha o leque do «+»", async () => {
     await montar("index");
     await fireEvent.press(screen.getByLabelText("Registo rápido"));
     expect(screen.getByLabelText("Nova despesa")).toBeTruthy();
-    // Com o leque aberto o resto da barra fica fora da vista do leitor, mas o toque chega.
-    const mais = screen.getByLabelText("Mais", { includeHiddenElements: true });
-    await fireEvent.press(mais);
-    expect(screen.queryByLabelText("Nova despesa")).toBeNull();
-    expect(screen.getByLabelText("Análise")).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText("Registo rápido", { includeHiddenElements: true }));
-    expect(screen.queryByLabelText("Análise")).toBeNull();
-    expect(screen.getByLabelText("Nova despesa")).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText("Receitas", { includeHiddenElements: true }));
+    await fireEvent.press(screen.getByLabelText("Extrato", { includeHiddenElements: true }));
     expect(screen.queryByLabelText("Nova despesa")).toBeNull();
   });
 
@@ -429,7 +360,7 @@ describe("BarraAbas", () => {
 
   it("o véu do leque escurece o que está atrás sem desfoque lento", async () => {
     await montar("index");
-    await fireEvent.press(screen.getByLabelText("Mais"));
+    await fireEvent.press(screen.getByLabelText("Registo rápido"));
     expect(screen.queryByTestId("veu-desfocado")).toBeNull();
     expect(StyleSheet.flatten(screen.getByTestId("veu-cor").props.style).backgroundColor).toBe(
       claro.veu,
