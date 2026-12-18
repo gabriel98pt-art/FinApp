@@ -157,7 +157,7 @@ describe("Segmentado: fundo que desliza", () => {
     // A primeira medida pousa; a troca seguinte desliza com mola.
     expect(reanimated.reduzir.molas).toBe(0);
     await rerender(<Segmentado rotulo="D" opcoes={opcoes} valor="b" aoMudar={jest.fn()} />);
-    expect(reanimated.reduzir.molas).toBe(2);
+    expect(reanimated.reduzir.molas).toBe(4);
     expect(screen.getByTestId("segmentado-fundo").props.style).toBeTruthy();
   });
 

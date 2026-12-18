@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { useFocusEffect } from "expo-router";
 import { ScrollView, View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, {
+  Easing,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -44,14 +45,29 @@ export default function Pagina({
   // o seu próprio scroll e só escreve no topo enquanto está em foco; ao ganhar foco repõe-no.
   const offset = useRef(0);
   const emFoco = useRef(false);
+  const jaFocou = useRef(false);
+  const opacidadeFoco = useSharedValue(1);
+  const deslocamentoY = useSharedValue(0);
   useFocusEffect(
     useCallback(() => {
       emFoco.current = true;
       definirRolado(offset.current > LIMITE_ROLADO);
+      if (jaFocou.current) {
+        opacidadeFoco.set(0.78);
+        opacidadeFoco.set(
+          withTiming(1, { duration: duracao.saida, easing: Easing.out(Easing.cubic) }),
+        );
+        if (!reduzir) {
+          deslocamentoY.set(8);
+          deslocamentoY.set(withSpring(0, mola.padrao));
+        }
+      } else {
+        jaFocou.current = true;
+      }
       return () => {
         emFoco.current = false;
       };
-    }, [definirRolado]),
+    }, [definirRolado, reduzir, opacidadeFoco, deslocamentoY]),
   );
 
   // Troca de mês direcional: o conteúdo desliza suavemente na direção do mês escolhido (só na aba
@@ -71,8 +87,13 @@ export default function Pagina({
     );
   }, [mes, reduzir, progressoMes, direcaoMes]);
   const estiloMes = useAnimatedStyle(() => ({
-    opacity: 0.45 + progressoMes.get() * 0.55,
-    transform: reduzir ? [] : [{ translateX: (1 - progressoMes.get()) * direcaoMes.get() * 24 }],
+    opacity: (0.45 + progressoMes.get() * 0.55) * opacidadeFoco.get(),
+    transform: reduzir
+      ? []
+      : [
+          { translateX: (1 - progressoMes.get()) * direcaoMes.get() * 24 },
+          { translateY: deslocamentoY.get() },
+        ],
   }));
   return (
     <ScrollView

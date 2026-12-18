@@ -6,16 +6,25 @@ describe("valorVivo", () => {
       centimos: 107726,
       simbolo: "€",
       sufixo: "",
+      temCentavos: true,
     });
     expect(extrairValorNumerico("−€ 120,50")).toEqual({
       centimos: -12050,
       simbolo: "€",
       sufixo: "",
+      temCentavos: true,
     });
     expect(extrairValorNumerico("R$ 450,00")).toEqual({
       centimos: 45000,
       simbolo: "R$",
       sufixo: "",
+      temCentavos: true,
+    });
+    expect(extrairValorNumerico("24%")).toEqual({
+      centimos: 2400,
+      simbolo: "",
+      sufixo: "%",
+      temCentavos: false,
     });
     expect(extrairValorNumerico("••••")).toBeNull();
     expect(extrairValorNumerico("Alimentação")).toBeNull();
@@ -37,5 +46,12 @@ describe("valorVivo", () => {
   it("não interpola quando a moeda muda ou o texto não é número", () => {
     expect(interpolarValorTexto("€ 100,00", "R$ 200,00", 0.5)).toBe("R$ 200,00");
     expect(interpolarValorTexto("Alimentação", "€ 50,00", 0.5)).toBe("€ 50,00");
+  });
+
+  it("interpola valores inteiros e percentagens sem acrescentar ,00", () => {
+    expect(interpolarValorTexto("€ 100", "€ 200", 0.5)).toBe("€ 188");
+    expect(interpolarValorTexto("€ 100", "€ 200", 1)).toBe("€ 200");
+    expect(interpolarValorTexto("20%", "40%", 0.5)).toBe("38%");
+    expect(interpolarValorTexto("20%", "40%", 1)).toBe("40%");
   });
 });

@@ -36,14 +36,16 @@ export function useCrescer(alvo: number, indice = 0) {
 /** Barra de progresso sem filhos: `pct` (0 a 100) é a largura, que cresce com `useCrescer`. */
 export default function BarraCresce({
   pct,
+  indice = 0,
   style,
   testID,
 }: {
   pct: number;
+  indice?: number;
   style: ViewStyle;
   testID?: string;
 }) {
-  const v = useCrescer(pct);
+  const v = useCrescer(pct, indice);
   const animado = useAnimatedStyle(() => ({ width: `${v.value}%` }));
   return <Animated.View testID={testID} style={[style, animado]} />;
 }

@@ -51,10 +51,12 @@ import IconeLinha from "../componentes/IconeLinha";
 import Pagina from "../componentes/Pagina";
 import QuadroResumo from "../componentes/QuadroResumo";
 import Segmentado from "../componentes/Segmentado";
+import TrocaAba from "../componentes/TrocaAba";
 import { espaco, letra, useTema, peso, altura } from "../tema";
 import CartaoAnalise from "./analise/CartaoAnalise";
 import { formatadoresDaAnalise } from "./analise/formatadores";
 import Texto from "../componentes/Texto";
+import { useValorVivo } from "../componentes/useValorVivo";
 
 const OPCOES_PERIODO = PERIODOS_ANALISE.map((p) => ({ valor: String(p), rotulo: `${p} meses` }));
 
@@ -69,9 +71,10 @@ function TextoComValor({
   lido: string;
   style: TextStyle;
 }) {
+  const exibido = useValorVivo(visivel);
   return (
     <Texto accessibilityLabel={lido !== visivel ? lido : undefined} style={style}>
-      {visivel}
+      {exibido}
     </Texto>
   );
 }
@@ -278,127 +281,133 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
   return (
     <Pagina titulo="Análise" acao={seletor} style={{ paddingBottom: recuo }}>
       {aviso}
-      <QuadroResumo rotulo="Taxa de poupança" destaque>
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            gap: espaco.margem,
-            marginTop: espaco.medio,
-          }}
-        >
-          <AnelTaxa pct={t.atual} />
-          <View style={{ flex: 1, minWidth: 0, gap: espaco.pequeno }}>
-            <TextoComValor
-              visivel={fraseDaTaxa(t, inteiro)}
-              lido={fraseDaTaxa(t, lidoInteiro)}
-              style={{
-                ...textoSobreDestaque,
-                fontSize: letra.titulo,
-                fontWeight: peso.medio,
-                ...numeros,
-              }}
+      <TrocaAba
+        chave={String(periodo)}
+        indice={PERIODOS_ANALISE.indexOf(periodo)}
+        style={{ gap: espaco.margem }}
+      >
+        <QuadroResumo rotulo="Taxa de poupança" destaque>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: espaco.margem,
+              marginTop: espaco.medio,
+            }}
+          >
+            <AnelTaxa pct={t.atual} />
+            <View style={{ flex: 1, minWidth: 0, gap: espaco.pequeno }}>
+              <TextoComValor
+                visivel={fraseDaTaxa(t, inteiro)}
+                lido={fraseDaTaxa(t, lidoInteiro)}
+                style={{
+                  ...textoSobreDestaque,
+                  fontSize: letra.titulo,
+                  fontWeight: peso.medio,
+                  ...numeros,
+                }}
+              />
+              {t.media !== null && (
+                <Texto style={{ ...textoSobreDestaque, fontSize: letra.rotulo }}>
+                  {curto
+                    ? `Média dos ${nMeses} ${nMeses === 1 ? "mês" : "meses"} com registos: ${rotuloPct(t.media)}`
+                    : notaDaMediaDaTaxa(t.media, nMeses)}
+                </Texto>
+              )}
+            </View>
+          </View>
+        </QuadroResumo>
+
+        {nMeses >= 2 && (
+          <CartaoAnalise
+            titulo="Receitas e despesas"
+            subtitulo={curto ? `${nMeses} meses com registos` : periodoDasLinhas(nMeses)}
+          >
+            <GraficoLinhas meses={a.meses} formatar={lidoInteiro} formatarVisivel={inteiro} />
+          </CartaoAnalise>
+        )}
+
+        {a.mesesNaMedia > 0 && (
+          <CartaoAnalise titulo={tituloVsMedia(mes)}>
+            <View style={{ marginTop: espaco.rotulo }}>
+              {linhaComparacao("Despesas", a.vsMedia.despesas, true)}
+              {linhaComparacao("Receitas", a.vsMedia.receitas, false)}
+              {linhaComparacao("Sobra", a.vsMedia.sobra, false)}
+            </View>
+          </CartaoAnalise>
+        )}
+
+        {a.categorias.length > 0 && (
+          <CartaoAnalise titulo="Categorias mês a mês">
+            <View style={{ marginTop: espaco.rotulo }}>
+              {a.categorias.map((c, i) => (
+                <Linha key={c.categoria} primeira={i === 0}>
+                  <View style={blocoNome}>
+                    <Texto literal numberOfLines={linhasDoNome} style={nome}>
+                      {c.categoria}
+                    </Texto>
+                    <TextoComValor
+                      visivel={exato(c.atual)}
+                      lido={lidoExato(c.atual)}
+                      style={{ ...sub, marginTop: espaco.fino }}
+                    />
+                  </View>
+                  <MiniBarras serie={c.serie} />
+                  <View style={letraGrande ? undefined : { width: 72, alignItems: "flex-end" }}>
+                    {chip(c)}
+                  </View>
+                </Linha>
+              ))}
+            </View>
+          </CartaoAnalise>
+        )}
+
+        {fatiasDonut.length > 0 && (
+          <CartaoAnalise titulo="Distribuição por categoria">
+            <DonutCategorias
+              fatias={fatiasDonut}
+              total={totalDonut}
+              formatar={exato}
+              formatarLido={lidoExato}
+              discreto={discreto}
             />
-            {t.media !== null && (
-              <Texto style={{ ...textoSobreDestaque, fontSize: letra.rotulo }}>
-                {curto
-                  ? `Média dos ${nMeses} ${nMeses === 1 ? "mês" : "meses"} com registos: ${rotuloPct(t.media)}`
-                  : notaDaMediaDaTaxa(t.media, nMeses)}
-              </Texto>
-            )}
-          </View>
-        </View>
-      </QuadroResumo>
+          </CartaoAnalise>
+        )}
 
-      {nMeses >= 2 && (
-        <CartaoAnalise
-          titulo="Receitas e despesas"
-          subtitulo={curto ? `${nMeses} meses com registos` : periodoDasLinhas(nMeses)}
-        >
-          <GraficoLinhas meses={a.meses} formatar={lidoInteiro} formatarVisivel={inteiro} />
-        </CartaoAnalise>
-      )}
+        {a.maioresGastos.length > 0 && (
+          <CartaoAnalise titulo="Maiores gastos do mês">
+            <View style={{ marginTop: espaco.rotulo }}>
+              {a.maioresGastos.map((g, i) => (
+                <Linha key={g.chave} primeira={i === 0}>
+                  <IconeLinha categoria={g.categoria} entrada={false} />
+                  <View style={blocoNome}>
+                    <Texto literal numberOfLines={linhasDoNome} style={nome}>
+                      {g.titulo}
+                    </Texto>
+                    <Texto literal style={{ ...sub, marginTop: espaco.fino }}>
+                      {subDoMaiorGasto(g)}
+                    </Texto>
+                  </View>
+                  <TextoComValor visivel={exato(g.valor)} lido={lidoExato(g.valor)} style={valor} />
+                </Linha>
+              ))}
+            </View>
+          </CartaoAnalise>
+        )}
 
-      {a.mesesNaMedia > 0 && (
-        <CartaoAnalise titulo={tituloVsMedia(mes)}>
-          <View style={{ marginTop: espaco.rotulo }}>
-            {linhaComparacao("Despesas", a.vsMedia.despesas, true)}
-            {linhaComparacao("Receitas", a.vsMedia.receitas, false)}
-            {linhaComparacao("Sobra", a.vsMedia.sobra, false)}
-          </View>
-        </CartaoAnalise>
-      )}
-
-      {a.categorias.length > 0 && (
-        <CartaoAnalise titulo="Categorias mês a mês">
-          <View style={{ marginTop: espaco.rotulo }}>
-            {a.categorias.map((c, i) => (
-              <Linha key={c.categoria} primeira={i === 0}>
-                <View style={blocoNome}>
-                  <Texto literal numberOfLines={linhasDoNome} style={nome}>
-                    {c.categoria}
-                  </Texto>
-                  <TextoComValor
-                    visivel={exato(c.atual)}
-                    lido={lidoExato(c.atual)}
-                    style={{ ...sub, marginTop: espaco.fino }}
-                  />
-                </View>
-                <MiniBarras serie={c.serie} />
-                <View style={letraGrande ? undefined : { width: 72, alignItems: "flex-end" }}>
-                  {chip(c)}
-                </View>
-              </Linha>
-            ))}
-          </View>
-        </CartaoAnalise>
-      )}
-
-      {fatiasDonut.length > 0 && (
-        <CartaoAnalise titulo="Distribuição por categoria">
-          <DonutCategorias
-            fatias={fatiasDonut}
-            total={totalDonut}
-            formatar={exato}
-            formatarLido={lidoExato}
-            discreto={discreto}
-          />
-        </CartaoAnalise>
-      )}
-
-      {a.maioresGastos.length > 0 && (
-        <CartaoAnalise titulo="Maiores gastos do mês">
-          <View style={{ marginTop: espaco.rotulo }}>
-            {a.maioresGastos.map((g, i) => (
-              <Linha key={g.chave} primeira={i === 0}>
-                <IconeLinha categoria={g.categoria} entrada={false} />
-                <View style={blocoNome}>
-                  <Texto literal numberOfLines={linhasDoNome} style={nome}>
-                    {g.titulo}
-                  </Texto>
-                  <Texto literal style={{ ...sub, marginTop: espaco.fino }}>
-                    {subDoMaiorGasto(g)}
-                  </Texto>
-                </View>
-                <TextoComValor visivel={exato(g.valor)} lido={lidoExato(g.valor)} style={valor} />
-              </Linha>
-            ))}
-          </View>
-        </CartaoAnalise>
-      )}
-
-      {nMeses < 2 && (
-        <Texto
-          style={{
-            fontSize: letra.corpo,
-            color: tema.textoSuave,
-            textAlign: "center",
-            paddingHorizontal: espaco.medio,
-          }}
-        >
-          As comparações aparecem com 2 meses de registos
-        </Texto>
-      )}
+        {nMeses < 2 && (
+          <Texto
+            style={{
+              fontSize: letra.corpo,
+              color: tema.textoSuave,
+              textAlign: "center",
+              paddingHorizontal: espaco.medio,
+            }}
+          >
+            As comparações aparecem com 2 meses de registos
+          </Texto>
+        )}
+      </TrocaAba>
     </Pagina>
   );
 }

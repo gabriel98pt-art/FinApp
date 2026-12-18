@@ -10,6 +10,7 @@ import { letra, useTema, peso } from "../../tema";
 import { comOpacidade, numeros } from "../base";
 import { useCrescer } from "../BarraCresce";
 import Texto from "../Texto";
+import { useValorVivo } from "../useValorVivo";
 import { adaptarAoIdioma } from "../../idioma/idioma";
 
 const CirculoAnimado = Animated.createAnimatedComponent(Circle);
@@ -25,6 +26,7 @@ export default function AnelTaxa({ pct }: { pct: number | null }) {
   const tema = useTema();
   const cheio = preenchimentoDoAnel(pct);
   const texto = textoDoAnel(pct);
+  const textoVivo = useValorVivo(texto);
   const fracao = useCrescer(cheio / 100);
   const propsDoAnel = useAnimatedProps(() => ({
     strokeDasharray: `${fracao.value * CIRCUNFERENCIA} ${CIRCUNFERENCIA}`,
@@ -71,7 +73,7 @@ export default function AnelTaxa({ pct }: { pct: number | null }) {
           ...numeros,
         }}
       >
-        {texto}
+        {textoVivo}
       </Texto>
     </View>
   );

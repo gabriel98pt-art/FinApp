@@ -3,6 +3,7 @@ import type { TomKpi } from "@partilhado/utils/planeamento/kpis";
 import { alvo, espaco, letra, useTema, type Tema, peso } from "../tema";
 import { numeros } from "./base";
 import { useLetraGrande } from "./useLetraGrande";
+import { useValorVivo } from "./useValorVivo";
 import Toque from "./Toque";
 import Texto from "./Texto";
 
@@ -57,6 +58,7 @@ export default function KpiCard({
   const letraGrande = useLetraGrande();
   const discreto = discretoPedido && !semEuros;
   const mostrado = discreto ? VALOR_DISCRETO : valor;
+  const exibido = useValorVivo(mostrado, discreto);
   const conteudo = (
     <>
       <View style={letraGrande ? { gap: espaco.fino } : { flex: 1, gap: espaco.fino }}>
@@ -89,7 +91,7 @@ export default function KpiCard({
           ...numeros,
         }}
       >
-        {mostrado}
+        {exibido}
       </Texto>
     </>
   );

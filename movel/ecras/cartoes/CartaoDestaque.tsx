@@ -4,6 +4,7 @@ import Animated, {
   Easing,
   useAnimatedStyle,
   useSharedValue,
+  withSpring,
   withTiming,
 } from "react-native-reanimated";
 import { ChevronRight } from "lucide-react-native";
@@ -16,9 +17,10 @@ import { VALOR_DISCRETO } from "../../componentes/KpiCard";
 import QuadroResumo, { NotaDoQuadro, ValorGrande } from "../../componentes/QuadroResumo";
 import Texto from "../../componentes/Texto";
 import Toque from "../../componentes/Toque";
+import { useValorVivo } from "../../componentes/useValorVivo";
 import { vibrarSelecao } from "../../componentes/vibrar";
 import { adaptarAoIdioma, fraseComDado } from "../../idioma/idioma";
-import { altura, duracao, espaco, icones, letra, peso, raio, useTema } from "../../tema";
+import { altura, duracao, espaco, icones, letra, mola, peso, raio, useTema } from "../../tema";
 
 /** Conta quantas parcelas ainda em aberto pertencem a `idCartao` (aceita id ou nome atual). */
 export function contarParcelasAtivasDoCartao(
@@ -99,6 +101,10 @@ export default function CartaoDestaque({
     };
   }, [linhas]);
 
+  const dinheiro = (c: number) => (discreto ? VALOR_DISCRETO : formatMoney(c, moeda));
+  const saldoVivo = useValorVivo(dinheiro(saldoDisponivel), discreto);
+  const faturasVivas = useValorVivo(dinheiro(faturasAPagar), discreto);
+
   if (!atual) return null;
 
   const selecionar = (id: string, novoIndice: number) => {
@@ -115,12 +121,7 @@ export default function CartaoDestaque({
     }
     deslocamentoX.set(direcao * 20);
     opacidade.set(0.65);
-    deslocamentoX.set(
-      withTiming(0, {
-        duration: duracao.saida,
-        easing: Easing.out(Easing.cubic),
-      }),
-    );
+    deslocamentoX.set(withSpring(0, mola.padrao));
     opacidade.set(
       withTiming(1, {
         duration: duracao.rapido,
@@ -143,7 +144,6 @@ export default function CartaoDestaque({
     .join(" · ");
   const detalhe = credito ? subCredito : "Saldo disponível hoje";
   const podePagar = credito && Boolean(atual.fatura && atual.fatura.restante > 0);
-  const dinheiro = (c: number) => (discreto ? VALOR_DISCRETO : formatMoney(c, moeda));
 
   return (
     <View style={{ gap: espaco.bloco }}>
@@ -319,7 +319,7 @@ export default function CartaoDestaque({
                 ...numeros,
               }}
             >
-              {dinheiro(saldoDisponivel)}
+              {saldoVivo}
             </Texto>
           </View>
           <View
@@ -348,7 +348,7 @@ export default function CartaoDestaque({
                 ...numeros,
               }}
             >
-              {dinheiro(faturasAPagar)}
+              {faturasVivas}
             </Texto>
           </View>
         </View>

@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 18/12/2026 (Coesão de motion em pílulas, subpáginas, números vivos e gráficos)
+
+- **Números vivos unificados (`useValorVivo`):** extraído o hook reutilizável `useValorVivo` (interpolação suave em ~400 ms com suporte a valores inteiros e percentuais sem `,00`, respeitando modo discreto e «Reduzir movimento») e aplicado de forma coesa em `QuadroResumo`, `KpiCard`, `ResultadoDoMes`, `CartaoDestaque`, `AnelTaxa`, `DonutCategorias` e `EcraAnalise`.
+- **Pílulas e troca direcional de abas (`Segmentado` e `TrocaAba`):** a pílula ativa do `Segmentado` agora anima também largura e altura com `mola.padrao`, e o novo componente `TrocaAba` dá transição direcional (mola horizontal + fade) em todas as seções com pílulas (`Extrato`, `Planear`, `Veículo` e `Análise`).
+- **Transição coesa entre páginas e subpáginas (`Pagina`):** ao regressar ou alternar entre páginas e subpáginas em foco, o conteúdo entra com micro-transição suave de opacidade e elevação, alinhada à mola padrão.
+- **Gráficos animados em toda a app:** adicionado desenho progressivo da esquerda para a direita em `GraficoLinhas` (`ClipPath` animado ao abrir e trocar período), entrada em cascata nas barras de `MiniBarras` e nas categorias do Início (`BarraCresce` com `indice`), e mola padrão na troca entre cartões em `CartaoDestaque`.
+
+---
+
 ## 18/12/2026 (Ajustes pós-Fase 2: cards uniformes no Extrato, lupa compacta, Carteira sem duplicação e Carregamento)
 
 - **Extrato com cards do mesmo tamanho e legendas distintas:** `Receitas` recebeu subtítulo com a contagem de receitas do mês (`"X receita(s) no mês"`) e `Fixas` passou a ter KPI próprio (`Fixas do mês`, com contagem `"X de Y pagas"`), mantendo todos os 4 cards do topo alinhados.

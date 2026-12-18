@@ -28,6 +28,7 @@ import AvisoDados from "../componentes/AvisoDados";
 import Pagina from "../componentes/Pagina";
 import { Kpis } from "../componentes/QuadroResumo";
 import Segmentado from "../componentes/Segmentado";
+import TrocaAba from "../componentes/TrocaAba";
 import FolhaRenomear from "../componentes/FolhaRenomear";
 import {
   alternarPagoComAviso,
@@ -39,6 +40,7 @@ import {
   registarLocalComAviso,
 } from "../registo/acoesVeiculo";
 import { renomearLocalVeiculo } from "../registo/registarVeiculo";
+import { espaco } from "../tema";
 import FolhaAbastecimento from "./veiculo/FolhaAbastecimento";
 import FolhaDespesaVeiculo from "./veiculo/FolhaDespesaVeiculo";
 import FolhaFixaVeiculo from "./veiculo/FolhaFixaVeiculo";
@@ -172,25 +174,31 @@ function ConteudoVeiculo({
       <Segmentado rolavel rotulo="Veículo" opcoes={opcoes} valor={aba} aoMudar={setAba} />
       {/* As cinco abas vêm da mesma store: o aviso é um só, acima delas. */}
       {erro && <AvisoDados />}
-      {aba === "resumo" && <SecaoResumo {...secao} />}
-      {aba === "cargas" && (
-        <SecaoAbastecimentos
-          {...secao}
-          tipoVeiculo={cfg.tipoVeiculo}
-          locais={cfg.locaisCarregamento}
-          aoRenomearLocal={setRenomeando}
-          aoApagarLocal={(nome) => void excluirLocal(nome)}
-          aoRegistarLocal={registarLocalComAviso}
-          aoNovo={() => novoRegisto("carga")}
-        />
-      )}
-      {aba === "despesas" && (
-        <SecaoDespesasVeiculo {...secao} aoNovo={() => novoRegisto("despesaVeiculo")} />
-      )}
-      {aba === "fixas" && (
-        <SecaoFixasVeiculo {...secao} aoNovo={() => setFolha({ tipo: "fixa", id: null })} />
-      )}
-      {aba === "km" && <SecaoKm {...secao} aoNovo={() => setFolha({ tipo: "km", id: null })} />}
+      <TrocaAba
+        chave={aba}
+        indice={opcoes.findIndex((o) => o.valor === aba)}
+        style={{ gap: espaco.margem }}
+      >
+        {aba === "resumo" && <SecaoResumo {...secao} />}
+        {aba === "cargas" && (
+          <SecaoAbastecimentos
+            {...secao}
+            tipoVeiculo={cfg.tipoVeiculo}
+            locais={cfg.locaisCarregamento}
+            aoRenomearLocal={setRenomeando}
+            aoApagarLocal={(nome) => void excluirLocal(nome)}
+            aoRegistarLocal={registarLocalComAviso}
+            aoNovo={() => novoRegisto("carga")}
+          />
+        )}
+        {aba === "despesas" && (
+          <SecaoDespesasVeiculo {...secao} aoNovo={() => novoRegisto("despesaVeiculo")} />
+        )}
+        {aba === "fixas" && (
+          <SecaoFixasVeiculo {...secao} aoNovo={() => setFolha({ tipo: "fixa", id: null })} />
+        )}
+        {aba === "km" && <SecaoKm {...secao} aoNovo={() => setFolha({ tipo: "km", id: null })} />}
+      </TrocaAba>
       <FolhaAbastecimento
         aberta={folha?.tipo === "carga"}
         editandoId={folha?.tipo === "carga" ? folha.id : null}

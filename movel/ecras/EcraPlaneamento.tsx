@@ -8,6 +8,7 @@ import Pagina from "../componentes/Pagina";
 import Segmentado from "../componentes/Segmentado";
 import Texto from "../componentes/Texto";
 import Toque from "../componentes/Toque";
+import TrocaAba from "../componentes/TrocaAba";
 import { irPara } from "../navegacao/irPara";
 import { espaco, icones, letra, peso, raio, useTema } from "../tema";
 import SecaoCalendario from "./SecaoCalendario";
@@ -81,13 +82,19 @@ export default function EcraPlaneamento({
         </View>
         <ChevronRight size={icones.pequeno} color={tema.textoSuave} />
       </Toque>
-      {aba === "orcamento" ? (
-        <SecaoOrcamento />
-      ) : aba === "metas" ? (
-        <SecaoMetas />
-      ) : (
-        <SecaoCalendario />
-      )}
+      <TrocaAba
+        chave={aba}
+        indice={ABAS.findIndex((a) => a.valor === aba)}
+        style={{ gap: espaco.margem }}
+      >
+        {aba === "orcamento" ? (
+          <SecaoOrcamento />
+        ) : aba === "metas" ? (
+          <SecaoMetas />
+        ) : (
+          <SecaoCalendario />
+        )}
+      </TrocaAba>
     </Pagina>
   );
 }

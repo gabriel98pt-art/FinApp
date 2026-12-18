@@ -19,11 +19,7 @@ import { ESCALA_MAXIMA_NUMERO } from "./useLetraGrande";
 import Toque from "./Toque";
 import Texto from "./Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
-import { interpolarValorTexto } from "./valorVivo";
-
-/** Duração da contagem de «números vivos» quando o valor-herói muda (350–500 ms). */
-const DURACAO_VALOR_VIVO_MS = 400;
-const agoraMs = () => Date.now();
+import { useValorVivo } from "./useValorVivo";
 
 // O número grande a `letra.pagina` (34, o Large Title da Apple, como Wallet e Bolsa), um tamanho só:
 // cabe no iPhone SE até «−€ 12.345,67» com o teto de letra grande. Símbolo e centavos a
@@ -132,32 +128,17 @@ export function ValorGrande({
   // Números vivos: ao mudar de valor (trocar de mês, registar ou pagar), conta suavemente em
   // ~400 ms sem saltar; com movimento reduzido troca por um fade curto. No primeiro desenho mostra
   // logo o valor final sem piscar.
+  const exibido = useValorVivo(texto, discreto);
   const anteriorRef = useRef(texto);
-  const [exibido, setExibido] = useState(texto);
   const opacidade = useSharedValue(1);
 
   useEffect(() => {
-    const de = anteriorRef.current;
-    if (de === texto) return undefined;
+    if (anteriorRef.current === texto) return;
     anteriorRef.current = texto;
-
-    if (discreto || reduzir || typeof requestAnimationFrame !== "function") {
-      if (reduzir) {
-        opacidade.set(0.45);
-        opacidade.set(withTiming(1, { duration: duracao.rapido }));
-      }
-      return undefined;
+    if (reduzir && !discreto) {
+      opacidade.set(0.45);
+      opacidade.set(withTiming(1, { duration: duracao.rapido }));
     }
-
-    let quadro = 0;
-    const inicio = agoraMs();
-    const passo = () => {
-      const t = Math.min(1, (agoraMs() - inicio) / DURACAO_VALOR_VIVO_MS);
-      setExibido(interpolarValorTexto(de, texto, t));
-      if (t < 1) quadro = requestAnimationFrame(passo);
-    };
-    quadro = requestAnimationFrame(passo);
-    return () => cancelAnimationFrame(quadro);
   }, [texto, discreto, reduzir, opacidade]);
 
   const estiloOpacidade = useAnimatedStyle(() => ({ opacity: opacidade.get() }));

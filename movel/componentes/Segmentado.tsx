@@ -74,8 +74,8 @@ export default function Segmentado<T extends string>({
     const instante = reduzir || primeira.get();
     x.set(instante ? destX : withSpring(destX, mola.padrao));
     y.set(instante ? destY : withSpring(destY, mola.padrao));
-    l.set(medida.width);
-    h.set(medida.height);
+    l.set(instante ? medida.width : withSpring(medida.width, mola.padrao));
+    h.set(instante ? medida.height : withSpring(medida.height, mola.padrao));
     primeira.set(false);
   }, [medida, reduzir, x, y, l, h, primeira]);
   const fundoDeslizante = useAnimatedStyle(() => ({

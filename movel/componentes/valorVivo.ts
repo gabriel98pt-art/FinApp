@@ -10,6 +10,8 @@ export interface ValorExtraido {
   simbolo: string;
   /** Sufixo eventual (ex.: `"%"`). */
   sufixo: string;
+  /** Se o texto original inclui vírgula decimal (ex.: `",38"`). */
+  temCentavos: boolean;
 }
 
 /** Extrai o valor em cêntimos e o símbolo de um texto formatado (ex.: `"−€ 1.234,56"`).
@@ -27,6 +29,7 @@ export function extrairValorNumerico(texto: string): ValorExtraido | null {
     centimos: negativo ? -abs : abs,
     simbolo,
     sufixo: p.sufixo,
+    temCentavos: p.centavos !== "",
   };
 }
 
@@ -48,7 +51,9 @@ export function interpolarValorTexto(deTexto: string, paraTexto: string, t: numb
   const e = easeOutCubic(t);
   const atual = Math.round(de.centimos + (para.centimos - de.centimos) * e);
   const sinal = atual < 0 ? "−" : "";
-  const corpo = formatCents(Math.abs(atual));
+  const corpo = para.temCentavos
+    ? formatCents(Math.abs(atual))
+    : formatCents(Math.round(Math.abs(atual) / 100) * 100).slice(0, -3);
   const prefixo = para.simbolo ? `${sinal}${para.simbolo} ` : sinal;
   return `${prefixo}${corpo}${para.sufixo}`;
 }

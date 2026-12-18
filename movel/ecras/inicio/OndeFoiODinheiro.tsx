@@ -279,6 +279,7 @@ export default function OndeFoiODinheiro({
           >
             <BarraCresce
               pct={maior > 0 ? (f.valor / maior) * 100 : 0}
+              indice={i}
               style={{
                 height: "100%",
                 borderRadius: raio.capsula,

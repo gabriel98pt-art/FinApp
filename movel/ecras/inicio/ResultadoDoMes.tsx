@@ -9,7 +9,36 @@ import { VALOR_DISCRETO } from "../../componentes/KpiCard";
 import { espaco, letra, raio, useTema, peso, alvo, altura } from "../../tema";
 import Toque from "../../componentes/Toque";
 import Texto from "../../componentes/Texto";
+import { useValorVivo } from "../../componentes/useValorVivo";
 import { calcularRitmoDoMes } from "./ritmoDoMes";
+
+function ValorVivoTotal({
+  valor,
+  moeda,
+  discreto,
+  cor,
+}: {
+  valor: Cents;
+  moeda: Currency;
+  discreto: boolean;
+  cor: string;
+}) {
+  const texto = useValorVivo(discreto ? VALOR_DISCRETO : formatMoney(valor, moeda), discreto);
+  return (
+    <Texto
+      literal
+      style={{
+        marginTop: espaco.fino,
+        color: cor,
+        fontSize: letra.titulo,
+        fontWeight: peso.medio,
+        ...numeros,
+      }}
+    >
+      {texto}
+    </Texto>
+  );
+}
 
 /** Quadro de destaque do Início (porte de `components/ResultadoDoMes.tsx`): o resultado do mês
  *  (receitas menos despesas, em fluxo de caixa; os totais chegam prontos), a barra de ritmo do mês
@@ -63,18 +92,7 @@ export default function ResultadoDoMes({
         <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: cor }} />
         <Texto style={{ color: tema.sobreDegrade, fontSize: letra.rotulo }}>{rotulo}</Texto>
       </View>
-      <Texto
-        literal
-        style={{
-          marginTop: espaco.fino,
-          color: tema.sobreDegrade,
-          fontSize: letra.titulo,
-          fontWeight: peso.medio,
-          ...numeros,
-        }}
-      >
-        {discreto ? VALOR_DISCRETO : formatMoney(valor, moeda)}
-      </Texto>
+      <ValorVivoTotal valor={valor} moeda={moeda} discreto={discreto} cor={tema.sobreDegrade} />
     </Toque>
   );
 

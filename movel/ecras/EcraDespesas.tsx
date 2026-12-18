@@ -51,6 +51,7 @@ import Segmentado from "../componentes/Segmentado";
 import SeletorOrdem from "../componentes/SeletorOrdem";
 import Texto from "../componentes/Texto";
 import Toque from "../componentes/Toque";
+import TrocaAba from "../componentes/TrocaAba";
 import { adaptarAoIdioma } from "../idioma/idioma";
 import { irPara } from "../navegacao/irPara";
 import { alternarPagoFixaComAviso, excluirDespesaFixa } from "../registo/acoesDespesaFixa";
@@ -466,227 +467,251 @@ export default function EcraDespesas({
 
       <Segmentado rotulo="Extrato" opcoes={ABAS} valor={aba} aoMudar={setAba} />
 
-      {aba === "tudo" && (
-        <View style={{ gap: espaco.medio }}>
-          {cabecalhoLista}
-          <ListaLancamentos
-            key={`tudo-${mes}-${ordem}`}
-            agruparPorDia={ordemPorData(ordem)}
-            edicaoDireta
-            aoEditar={editarDoTudo}
-            aoExcluir={excluirDoTudo}
-            itens={tudoFiltrado}
-            carregado={carregadoDespesas && carregadoReceitas}
-            erro={erroDespesas || erroReceitas}
-            tom="vermelho"
-            moeda={moeda}
-            comRodape={false}
-            vazio={
-              termo !== "" ? "Nenhum movimento encontrado" : `Nenhum movimento em ${rotuloMes(mes)}`
-            }
-            vazioSub={termo !== "" ? "Tente outro termo de pesquisa." : "Toque em + para registar."}
-            vazioIcone={ArrowLeftRight}
-          />
-        </View>
-      )}
+      <TrocaAba chave={aba} indice={ABAS.findIndex((a) => a.valor === aba)}>
+        {aba === "tudo" && (
+          <View style={{ gap: espaco.medio }}>
+            {cabecalhoLista}
+            <ListaLancamentos
+              key={`tudo-${mes}-${ordem}`}
+              agruparPorDia={ordemPorData(ordem)}
+              edicaoDireta
+              aoEditar={editarDoTudo}
+              aoExcluir={excluirDoTudo}
+              itens={tudoFiltrado}
+              carregado={carregadoDespesas && carregadoReceitas}
+              erro={erroDespesas || erroReceitas}
+              tom="vermelho"
+              moeda={moeda}
+              comRodape={false}
+              vazio={
+                termo !== ""
+                  ? "Nenhum movimento encontrado"
+                  : `Nenhum movimento em ${rotuloMes(mes)}`
+              }
+              vazioSub={
+                termo !== "" ? "Tente outro termo de pesquisa." : "Toque em + para registar."
+              }
+              vazioIcone={ArrowLeftRight}
+            />
+          </View>
+        )}
 
-      {aba === "despesas" && (
-        <View style={{ gap: espaco.medio }}>
-          {cabecalhoLista}
-          <ListaLancamentos
-            key={`despesas-${mes}-${ordem}`}
-            agruparPorDia={ordemPorData(ordem)}
-            edicaoDireta
-            aoEditar={abrirVeiculoOuDespesa}
-            aoExcluir={(id) => {
-              if (!id.startsWith("vc:") && !id.startsWith("vd:"))
-                void excluirLancamento("despesa", id);
-            }}
-            itens={despesasFiltradas}
-            carregado={carregadoDespesas}
-            erro={erroDespesas}
-            tom="vermelho"
-            moeda={moeda}
-            // Soma só das despesas do dia a dia do período: não é o «Total do mês» de cima, que
-            // soma também fixas, parcelas e veículo.
-            rotuloTotal="Dia a dia"
-            total={k.totalLista}
-            vazio={
-              termo !== "" ? "Nenhuma despesa encontrada" : `Nenhuma despesa em ${rotuloMes(mes)}`
-            }
-            vazioSub={termo !== "" ? "Tente outro termo de pesquisa." : "Toque em + para registar."}
-            vazioIcone={TrendingDown}
-          />
-        </View>
-      )}
+        {aba === "despesas" && (
+          <View style={{ gap: espaco.medio }}>
+            {cabecalhoLista}
+            <ListaLancamentos
+              key={`despesas-${mes}-${ordem}`}
+              agruparPorDia={ordemPorData(ordem)}
+              edicaoDireta
+              aoEditar={abrirVeiculoOuDespesa}
+              aoExcluir={(id) => {
+                if (!id.startsWith("vc:") && !id.startsWith("vd:"))
+                  void excluirLancamento("despesa", id);
+              }}
+              itens={despesasFiltradas}
+              carregado={carregadoDespesas}
+              erro={erroDespesas}
+              tom="vermelho"
+              moeda={moeda}
+              // Soma só das despesas do dia a dia do período: não é o «Total do mês» de cima, que
+              // soma também fixas, parcelas e veículo.
+              rotuloTotal="Dia a dia"
+              total={k.totalLista}
+              vazio={
+                termo !== "" ? "Nenhuma despesa encontrada" : `Nenhuma despesa em ${rotuloMes(mes)}`
+              }
+              vazioSub={
+                termo !== "" ? "Tente outro termo de pesquisa." : "Toque em + para registar."
+              }
+              vazioIcone={TrendingDown}
+            />
+          </View>
+        )}
 
-      {aba === "receitas" && (
-        <View style={{ gap: espaco.medio }}>
-          {cabecalhoLista}
-          <ListaLancamentos
-            key={`receitas-${mes}-${ordem}`}
-            agruparPorDia={ordemPorData(ordem)}
-            edicaoDireta
-            aoEditar={(id) => editarLancamento("receita", id)}
-            aoExcluir={(id) => void excluirLancamento("receita", id)}
-            itens={receitasFiltradas}
-            carregado={carregadoReceitas}
-            erro={erroReceitas}
-            tom="verde"
-            moeda={moeda}
-            rotuloTotal="Total"
-            total={kRec.totalPeriodo}
-            comRodape={false}
-            vazio={
-              termo !== "" ? "Nenhuma receita encontrada" : `Nenhuma receita em ${rotuloMes(mes)}`
-            }
-            vazioSub={termo !== "" ? "Tente outro termo de pesquisa." : "Toque em + para registar."}
-            vazioIcone={TrendingUp}
-          />
-        </View>
-      )}
+        {aba === "receitas" && (
+          <View style={{ gap: espaco.medio }}>
+            {cabecalhoLista}
+            <ListaLancamentos
+              key={`receitas-${mes}-${ordem}`}
+              agruparPorDia={ordemPorData(ordem)}
+              edicaoDireta
+              aoEditar={(id) => editarLancamento("receita", id)}
+              aoExcluir={(id) => void excluirLancamento("receita", id)}
+              itens={receitasFiltradas}
+              carregado={carregadoReceitas}
+              erro={erroReceitas}
+              tom="verde"
+              moeda={moeda}
+              rotuloTotal="Total"
+              total={kRec.totalPeriodo}
+              comRodape={false}
+              vazio={
+                termo !== "" ? "Nenhuma receita encontrada" : `Nenhuma receita em ${rotuloMes(mes)}`
+              }
+              vazioSub={
+                termo !== "" ? "Tente outro termo de pesquisa." : "Toque em + para registar."
+              }
+              vazioIcone={TrendingUp}
+            />
+          </View>
+        )}
 
-      {aba === "fixas" && (
-        <View style={{ gap: espaco.medio }}>
-          <CabecalhoSecao titulo="Despesas fixas">
-            <Botao
-              variante="secundario"
-              tamanho="pequeno"
-              soIcone
-              accessibilityLabel={adaptarAoIdioma("Registar despesa fixa")}
-              aoTocar={() => abrirFolhaFixa(null)}
+        {aba === "fixas" && (
+          <View style={{ gap: espaco.medio }}>
+            <CabecalhoSecao titulo="Despesas fixas">
+              <Botao
+                variante="secundario"
+                tamanho="pequeno"
+                soIcone
+                accessibilityLabel={adaptarAoIdioma("Registar despesa fixa")}
+                aoTocar={() => abrirFolhaFixa(null)}
+              >
+                <Plus size={icones.medio} color={tema.texto} />
+              </Botao>
+            </CabecalhoSecao>
+            <View
+              style={[
+                estiloVidro(tema),
+                { paddingHorizontal: espaco.margem, paddingVertical: espaco.pequeno },
+              ]}
             >
-              <Plus size={icones.medio} color={tema.texto} />
-            </Botao>
-          </CabecalhoSecao>
-          <View
-            style={[
-              estiloVidro(tema),
-              { paddingHorizontal: espaco.margem, paddingVertical: espaco.pequeno },
-            ]}
-          >
-            {erroFixas && <AvisoDados />}
-            {fixasVisiveis.length === 0 && !erroFixas ? (
-              <EstadoVazio
-                Icone={Repeat}
-                mensagem={
-                  despesasFixas.length === 0
-                    ? "Nenhuma despesa fixa ainda"
-                    : `Nenhuma despesa fixa em ${rotuloMes(mes)}`
-                }
-                sub={
-                  despesasFixas.length === 0
-                    ? "Toque em + para registar."
-                    : "Há fixas noutros meses"
-                }
-              />
-            ) : (
-              fixasVisiveis.map((f, i) => {
-                // Débito automático paga sozinho a partir do dia de vencimento.
-                const paga = fixaEfetivamentePaga(f, mes, mesReal, hoje);
-                const detalhe = [
-                  f.categoria,
-                  f.nota,
-                  f.contaCartao ? nomeAtualDoMetodo(cfg, f.contaCartao) : null,
-                  f.diaVencimento ? `dia ${f.diaVencimento}` : null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ");
-                const valor = formatMoney(f.valor, moeda);
-                return (
-                  <Toque
-                    key={f.id}
-                    resposta="fundo"
-                    accessibilityRole="button"
-                    accessibilityLabel={`${f.descricao}, ${detalhe}${f.autoDebit ? ", débito direto" : ""}, ${valor}, ${paga ? "pago" : "a pagar"}`}
-                    accessibilityHint={adaptarAoIdioma("Abre a edição")}
-                    onPress={() => abrirFolhaFixa(f.id)}
-                    style={{
-                      minHeight: altura.linhaLista,
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: espaco.bloco,
-                      borderTopWidth: i > 0 ? 1 : 0,
-                      borderTopColor: tema.separador,
-                    }}
-                  >
-                    <View style={{ flex: 1, gap: espaco.fino }}>
-                      <Texto
-                        literal
-                        style={{ color: tema.texto, fontSize: letra.titulo, fontWeight: peso.leve }}
-                      >
-                        {f.descricao}
-                      </Texto>
-                      <View
-                        style={{ flexDirection: "row", alignItems: "center", gap: espaco.pequeno }}
-                      >
-                        <Texto
-                          literal
-                          style={{ flexShrink: 1, color: tema.textoSuave, fontSize: letra.rotulo }}
-                        >
-                          {detalhe}
-                        </Texto>
-                        {f.autoDebit && <RotateCw size={icones.pequeno} color={tema.textoSuave} />}
-                      </View>
-                    </View>
-                    <Texto
-                      literal
+              {erroFixas && <AvisoDados />}
+              {fixasVisiveis.length === 0 && !erroFixas ? (
+                <EstadoVazio
+                  Icone={Repeat}
+                  mensagem={
+                    despesasFixas.length === 0
+                      ? "Nenhuma despesa fixa ainda"
+                      : `Nenhuma despesa fixa em ${rotuloMes(mes)}`
+                  }
+                  sub={
+                    despesasFixas.length === 0
+                      ? "Toque em + para registar."
+                      : "Há fixas noutros meses"
+                  }
+                />
+              ) : (
+                fixasVisiveis.map((f, i) => {
+                  // Débito automático paga sozinho a partir do dia de vencimento.
+                  const paga = fixaEfetivamentePaga(f, mes, mesReal, hoje);
+                  const detalhe = [
+                    f.categoria,
+                    f.nota,
+                    f.contaCartao ? nomeAtualDoMetodo(cfg, f.contaCartao) : null,
+                    f.diaVencimento ? `dia ${f.diaVencimento}` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ");
+                  const valor = formatMoney(f.valor, moeda);
+                  return (
+                    <Toque
+                      key={f.id}
+                      resposta="fundo"
+                      accessibilityRole="button"
+                      accessibilityLabel={`${f.descricao}, ${detalhe}${f.autoDebit ? ", débito direto" : ""}, ${valor}, ${paga ? "pago" : "a pagar"}`}
+                      accessibilityHint={adaptarAoIdioma("Abre a edição")}
+                      onPress={() => abrirFolhaFixa(f.id)}
                       style={{
-                        color: tema.texto,
-                        fontSize: letra.titulo,
-                        fontWeight: peso.medio,
-                        ...numeros,
-                      }}
-                    >
-                      {semQuebra(valor)}
-                    </Texto>
-                    <View
-                      style={{
+                        minHeight: altura.linhaLista,
                         flexDirection: "row",
                         alignItems: "center",
-                        gap: espaco.pequeno,
-                        paddingHorizontal: espaco.selo,
-                        paddingVertical: espaco.pequeno,
-                        borderRadius: raio.capsula,
-                        backgroundColor: paga ? tema.suaveVerde : tema.suaveAmarelo,
+                        gap: espaco.bloco,
+                        borderTopWidth: i > 0 ? 1 : 0,
+                        borderTopColor: tema.separador,
                       }}
                     >
-                      {paga ? (
-                        <Check size={letra.micro} color={tema.verde} />
-                      ) : (
-                        <Clock size={letra.micro} color={tema.amarelo} />
-                      )}
+                      <View style={{ flex: 1, gap: espaco.fino }}>
+                        <Texto
+                          literal
+                          style={{
+                            color: tema.texto,
+                            fontSize: letra.titulo,
+                            fontWeight: peso.leve,
+                          }}
+                        >
+                          {f.descricao}
+                        </Texto>
+                        <View
+                          style={{
+                            flexDirection: "row",
+                            alignItems: "center",
+                            gap: espaco.pequeno,
+                          }}
+                        >
+                          <Texto
+                            literal
+                            style={{
+                              flexShrink: 1,
+                              color: tema.textoSuave,
+                              fontSize: letra.rotulo,
+                            }}
+                          >
+                            {detalhe}
+                          </Texto>
+                          {f.autoDebit && (
+                            <RotateCw size={icones.pequeno} color={tema.textoSuave} />
+                          )}
+                        </View>
+                      </View>
                       <Texto
+                        literal
                         style={{
-                          fontSize: letra.micro,
-                          fontWeight: peso.forte,
-                          color: paga ? tema.verde : tema.amarelo,
+                          color: tema.texto,
+                          fontSize: letra.titulo,
+                          fontWeight: peso.medio,
+                          ...numeros,
                         }}
                       >
-                        {paga ? "Pago" : "A pagar"}
+                        {semQuebra(valor)}
                       </Texto>
-                    </View>
-                  </Toque>
-                );
-              })
-            )}
+                      <View
+                        style={{
+                          flexDirection: "row",
+                          alignItems: "center",
+                          gap: espaco.pequeno,
+                          paddingHorizontal: espaco.selo,
+                          paddingVertical: espaco.pequeno,
+                          borderRadius: raio.capsula,
+                          backgroundColor: paga ? tema.suaveVerde : tema.suaveAmarelo,
+                        }}
+                      >
+                        {paga ? (
+                          <Check size={letra.micro} color={tema.verde} />
+                        ) : (
+                          <Clock size={letra.micro} color={tema.amarelo} />
+                        )}
+                        <Texto
+                          style={{
+                            fontSize: letra.micro,
+                            fontWeight: peso.forte,
+                            color: paga ? tema.verde : tema.amarelo,
+                          }}
+                        >
+                          {paga ? "Pago" : "A pagar"}
+                        </Texto>
+                      </View>
+                    </Toque>
+                  );
+                })
+              )}
+            </View>
+            <FolhaFixaGeral
+              aberta={folhaFixaAberta}
+              editandoId={folhaFixaId}
+              aoFechar={() => setFolhaFixaAberta(false)}
+              aoPedirApagar={(id) => void excluirDespesaFixa(id)}
+              pagaNoMes={
+                fixaAberta ? fixaEfetivamentePaga(fixaAberta, mes, mesReal, hoje) : undefined
+              }
+              podeAlternarPago={Boolean(fixaAberta && !fixaAberta.autoDebit)}
+              aoAlternarPago={(id) => {
+                setFolhaFixaAberta(false);
+                void alternarPagoFixaComAviso(id, mes);
+              }}
+            />
           </View>
-          <FolhaFixaGeral
-            aberta={folhaFixaAberta}
-            editandoId={folhaFixaId}
-            aoFechar={() => setFolhaFixaAberta(false)}
-            aoPedirApagar={(id) => void excluirDespesaFixa(id)}
-            pagaNoMes={
-              fixaAberta ? fixaEfetivamentePaga(fixaAberta, mes, mesReal, hoje) : undefined
-            }
-            podeAlternarPago={Boolean(fixaAberta && !fixaAberta.autoDebit)}
-            aoAlternarPago={(id) => {
-              setFolhaFixaAberta(false);
-              void alternarPagoFixaComAviso(id, mes);
-            }}
-          />
-        </View>
-      )}
+        )}
+      </TrocaAba>
     </Pagina>
   );
 }

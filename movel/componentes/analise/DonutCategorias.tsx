@@ -13,6 +13,7 @@ import { corComContraste } from "../IconeLinha";
 import Texto from "../Texto";
 import Toque from "../Toque";
 import { useLetraGrande } from "../useLetraGrande";
+import { useValorVivo } from "../useValorVivo";
 import { vibrarSelecao } from "../vibrar";
 
 const CirculoAnimado = Animated.createAnimatedComponent(Circle);
@@ -88,10 +89,11 @@ export default function DonutCategorias({
   const [selecionada, setSelecionada] = useState<string | null>(null);
   const progresso = useCrescer(1);
 
-  if (fatias.length === 0) return null;
-
   const soma = fatias.reduce((s, f) => s + Math.max(0, f.valor), 0);
   const fatiaAtiva = selecionada ? (fatias.find((f) => f.categoria === selecionada) ?? null) : null;
+  const valorCentralVivo = useValorVivo(formatar(fatiaAtiva ? fatiaAtiva.valor : total), discreto);
+
+  if (fatias.length === 0) return null;
 
   const arcos = fatias.reduce<Array<FatiaDonut & { inicio: number; fracao: number; cor: string }>>(
     (acc, f) => {
@@ -185,7 +187,7 @@ export default function DonutCategorias({
                     ...numeros,
                   }}
                 >
-                  {formatar(fatiaAtiva.valor)}
+                  {valorCentralVivo}
                 </Texto>
                 <Texto
                   literal
@@ -213,7 +215,7 @@ export default function DonutCategorias({
                     ...numeros,
                   }}
                 >
-                  {formatar(total)}
+                  {valorCentralVivo}
                 </Texto>
               </>
             )}

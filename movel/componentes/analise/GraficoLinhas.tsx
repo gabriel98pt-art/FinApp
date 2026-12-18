@@ -1,6 +1,22 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { View } from "react-native";
-import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from "react-native-svg";
+import Animated, {
+  Easing,
+  useAnimatedProps,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
+import Svg, {
+  Circle,
+  ClipPath,
+  Defs,
+  G,
+  Line,
+  LinearGradient,
+  Path,
+  Rect,
+  Stop,
+} from "react-native-svg";
 import type { PontoMes } from "@partilhado/utils/analise/analise";
 import { caminhoSuave, pontosDaSerie, tetoDaEscala } from "@partilhado/utils/analise/graficos";
 import {
@@ -12,12 +28,14 @@ import {
   type Formatar,
 } from "@partilhado/utils/analise/textosAnalise";
 import { rotuloMes } from "@partilhado/utils/lancamentos/calculos";
-import { espaco, letra, peso, raio, useTema } from "../../tema";
-import { numeros } from "../base";
+import { duracao, espaco, letra, peso, raio, useTema } from "../../tema";
+import { numeros, useReduzirMovimento } from "../base";
 import { ESCALA_MAXIMA_NUMERO } from "../useLetraGrande";
 import Texto from "../Texto";
 import { vibrarSelecao } from "../vibrar";
 import { adaptarAoIdioma } from "../../idioma/idioma";
+
+const RectAnimado = Animated.createAnimatedComponent(Rect);
 
 const LARGURA_ROTULO = 36;
 /** Folga do quadro em volta do desenho, em unidades do quadro: o marcador do último mês (raio 5 mais
@@ -25,6 +43,8 @@ const LARGURA_ROTULO = 36;
  *  usa `overflow: visible`). Compensa-se com margens negativas, por isso o espaço ocupado e a
  *  posição dos rótulos não mudam. */
 const MARGEM_QUADRO = 8;
+const LARGURA_TOTAL_QUADRO = LARGURA_LINHAS + 2 * MARGEM_QUADRO;
+const ALTURA_TOTAL_QUADRO = ALTURA_LINHAS + 2 * MARGEM_QUADRO;
 
 /** Receitas e despesas mês a mês (porte de `GraficoLinhas`): duas linhas com área, eixos mínimos
  *  (três linhas de grelha e o nome dos meses). Pede 2 meses ou mais. O desenho usa o mesmo quadro
@@ -41,6 +61,7 @@ export default function GraficoLinhas({
   formatarVisivel?: Formatar;
 }) {
   const tema = useTema();
+  const reduzir = useReduzirMovimento();
   const id = useId().replace(/:/g, "");
   // Antes da primeira medida usa-se a largura do quadro; `onLayout` acerta-a logo a seguir.
   const [largura, setLargura] = useState(LARGURA_LINHAS);
@@ -49,6 +70,24 @@ export default function GraficoLinhas({
   const escala = largura / LARGURA_LINHAS;
   const altura = ALTURA_LINHAS * escala;
   const folga = MARGEM_QUADRO * escala;
+
+  // Desenho progressivo da esquerda para a direita ao abrir ou mudar os meses exibidos.
+  const chaveMeses = meses.map((m) => m.mes).join(",");
+  const progresso = useSharedValue(reduzir ? 1 : 0);
+  useEffect(() => {
+    progresso.set(reduzir ? 1 : 0);
+    if (!reduzir) {
+      progresso.set(
+        withTiming(1, {
+          duration: duracao.entradaGrande,
+          easing: Easing.out(Easing.cubic),
+        }),
+      );
+    }
+  }, [chaveMeses, reduzir, progresso]);
+  const propsClip = useAnimatedProps(() => ({
+    width: LARGURA_TOTAL_QUADRO * progresso.value,
+  }));
 
   const receitas = meses.map((m) => m.receitas);
   const despesas = meses.map((m) => m.despesas);
@@ -174,6 +213,14 @@ export default function GraficoLinhas({
                 <Stop offset="1" stopColor={cor} stopOpacity={0} />
               </LinearGradient>
             ))}
+            <ClipPath id={`${id}clip`}>
+              <RectAnimado
+                animatedProps={propsClip}
+                x={-MARGEM_QUADRO}
+                y={-MARGEM_QUADRO}
+                height={ALTURA_TOTAL_QUADRO}
+              />
+            </ClipPath>
           </Defs>
           {[0.2, 0.55, 0.9].map((f) => (
             <Line
@@ -197,23 +244,25 @@ export default function GraficoLinhas({
               strokeWidth={1}
             />
           )}
-          {series.map(({ grad, pontos, linha }) => (
-            <Path
-              key={`a${grad}`}
-              d={`${linha} ${fechoDaArea(pontos, ALTURA_LINHAS)}`}
-              fill={`url(#${grad})`}
-            />
-          ))}
-          {series.map(({ cor, grad, linha }) => (
-            <Path
-              key={`l${grad}`}
-              d={linha}
-              fill="none"
-              stroke={cor}
-              strokeWidth={2.4}
-              strokeLinecap="round"
-            />
-          ))}
+          <G clipPath={`url(#${id}clip)`}>
+            {series.map(({ grad, pontos, linha }) => (
+              <Path
+                key={`a${grad}`}
+                d={`${linha} ${fechoDaArea(pontos, ALTURA_LINHAS)}`}
+                fill={`url(#${grad})`}
+              />
+            ))}
+            {series.map(({ cor, grad, linha }) => (
+              <Path
+                key={`l${grad}`}
+                d={linha}
+                fill="none"
+                stroke={cor}
+                strokeWidth={2.4}
+                strokeLinecap="round"
+              />
+            ))}
+          </G>
           {series.map(({ cor, grad, pontos }) => {
             const ponto = pontos[indiceMarcado];
             return (

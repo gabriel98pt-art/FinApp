@@ -1,11 +1,12 @@
 import { render, screen } from "@testing-library/react-native";
+import { StyleSheet, type StyleProp, type ViewStyle } from "react-native";
 import MiniBarras from "./MiniBarras";
 
 const barras = () => {
   const raiz = screen.toJSON() as unknown as {
-    children: { props: { style: Record<string, number> } }[];
+    children: { props: { style: StyleProp<ViewStyle> } }[];
   };
-  return raiz.children.map((b) => b.props.style);
+  return raiz.children.map((b) => StyleSheet.flatten(b.props.style) ?? {});
 };
 
 describe("MiniBarras", () => {
