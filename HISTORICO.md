@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 18/12/2026 (Cartões: detalhe e «Pagar fatura» em cartão flutuante e voltar direto)
+
+- Convertido o detalhe de conta/cartão e os seus passos (**Pagar fatura**, **Ajustar valor** e **Ajustar saldo**) de página inteira para cartão flutuante (`PainelFlutuante`), mantendo o padrão dos demais cartões de edição da app.
+- Corrigido o retorno ao tocar em **Pagar fatura** direto no cartão em destaque: agora fecha e volta direto para a aba **Cartões** (sem botão de voltar para os detalhes que não tinham sido abertos); quando aberto por **Ver detalhes › Pagar**, mantém a seta de voltar à conta.
+- Redesenhado o cartão **Pagar fatura** (`FolhasDeFatura`) com faixa de resumo em 3 colunas (`Total`, `Pago`, `Restante`), hierarquia tipográfica mais limpa e linha agrupada horizontal para escolher a conta de origem (`Sai de`).
+
 ## 18/12/2026 (Lote 9: Cartões em foco, troca direcional e saldo vs. faturas)
 
 - Adicionado o cartão grande em destaque no topo da aba **Cartões** para o cartão ou conta selecionado, mantendo o visual consistente da marca, o número principal vivo, fecho, vencimento, contagem de parcelas ativas e os botões diretos **Pagar fatura** e **Ver detalhes ›**.

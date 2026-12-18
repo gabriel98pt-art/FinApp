@@ -44,7 +44,7 @@ import { estiloVidro, numeros, useReduzirMovimento } from "../componentes/base";
 import Botao from "../componentes/Botao";
 import FolhaContasCartoes from "./definicoes/FolhaContasCartoes";
 import TituloGrupo from "../componentes/TituloGrupo";
-import EcraSobreposto, { EntradaEscalonada } from "../componentes/EcraSobreposto";
+import PainelFlutuante from "../componentes/PainelFlutuante";
 import { confirmarAcao } from "../componentes/ConfirmarAcao";
 import EstadoVazio from "../componentes/EstadoVazio";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
@@ -267,6 +267,7 @@ export default function EcraCartoes({
   // A conta aberta guarda-se à parte do estado da folha: ao fechar, o conteúdo fica até ela sair.
   const [contaAberta, setContaAberta] = useState<string | null>(null);
   const [folhaAberta, setFolhaAberta] = useState(false);
+  const [abriuDiretoNoPasso, setAbriuDiretoNoPasso] = useState(false);
   const [aba, setAba] = useState<Aba>(abaInicial ?? "transacoes");
   const [focoParcelas, setFocoParcelas] = useState(false);
   const aoMudarFocoParcelas = useCallback(
@@ -453,7 +454,8 @@ export default function EcraCartoes({
     const contasDebito = cfg.contasCartoes.filter((c) => cfg.tipoCartao[c] !== "credit");
     setPagar({
       vista,
-      titulo: `Pagar fatura · ${l.nome} · ${rotuloMes(vista.mes)}`,
+      titulo: "Pagar fatura",
+      subtitulo: `${l.nome} · ${rotuloMes(vista.mes)}`,
       pago: l.fatura?.pago ?? 0,
       restante: l.fatura?.restante ?? 0,
       contasDebito,
@@ -626,11 +628,13 @@ export default function EcraCartoes({
                       moeda={moeda}
                       discreto={discreto}
                       aoAbrirDetalhe={(l) => {
+                        setAbriuDiretoNoPasso(false);
                         setContaAberta(l.id);
                         mudarPasso(null);
                         setFolhaAberta(true);
                       }}
                       aoPagarFatura={(l) => {
+                        setAbriuDiretoNoPasso(true);
                         setContaAberta(l.id);
                         setFolhaAberta(true);
                         aoPagar(l);
@@ -655,6 +659,7 @@ export default function EcraCartoes({
                               discreto={discreto}
                               primeira={i === 0}
                               aoAbrir={() => {
+                                setAbriuDiretoNoPasso(false);
                                 setContaAberta(l.id);
                                 mudarPasso(null);
                                 setFolhaAberta(true);
@@ -698,12 +703,18 @@ export default function EcraCartoes({
         />
       )}
 
-      <EcraSobreposto
-        // Uma conta apagada fecha o ecrã (a linha já não existe).
+      <PainelFlutuante
+        tamanho="grande"
+        // Uma conta apagada fecha o painel (a linha já não existe).
         aberta={folhaAberta && atual !== null}
-        aoFechar={() => setFolhaAberta(false)}
+        aoFechar={() => {
+          setFolhaAberta(false);
+          setAbriuDiretoNoPasso(false);
+        }}
         titulo={tituloDoPasso ?? (aberta ? aberta.nome : "")}
-        aoVoltar={tituloDoPasso !== null ? () => mudarPasso(null) : undefined}
+        aoVoltar={
+          tituloDoPasso !== null && !abriuDiretoNoPasso ? () => mudarPasso(null) : undefined
+        }
         rotuloVoltar="Voltar à conta"
       >
         {passoPagar && (
@@ -735,282 +746,272 @@ export default function EcraCartoes({
           />
         )}
         {tituloDoPasso === null && aberta && (
-          <View style={{ gap: espaco.margem }}>
-            <EntradaEscalonada indice={0}>
-              <QuadroResumo rotulo={credito ? "Crédito" : "Conta"} destaque>
-                {/* A fatura do mês cobra um ciclo JÁ FECHADO (o do mês anterior; nos cartões que
-                    vencem depois de fechar, a partir de dez/2026, o que fechou nesse mês); o que se
-                    gasta agora é a fatura do mês seguinte, na lista de baixo. */}
-                <View
-                  accessible
-                  accessibilityLabel={`${tituloDoValor}: ${valorDoCartao === VALOR_DISCRETO ? "valor oculto" : valorDoCartao}`}
+          <View style={{ gap: espaco.margem, paddingBottom: espaco.margem }}>
+            <QuadroResumo rotulo={credito ? "Crédito" : "Conta"} destaque>
+              {/* A fatura do mês cobra um ciclo JÁ FECHADO (o do mês anterior; nos cartões que
+                  vencem depois de fechar, a partir de dez/2026, o que fechou nesse mês); o que se
+                  gasta agora é a fatura do mês seguinte, na lista de baixo. */}
+              <View
+                accessible
+                accessibilityLabel={`${tituloDoValor}: ${valorDoCartao === VALOR_DISCRETO ? "valor oculto" : valorDoCartao}`}
+              >
+                <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  maxFontSizeMultiplier={ESCALA_MAXIMA_NUMERO}
+                  style={{
+                    marginTop: espaco.pequeno,
+                    color: tema.sobreDegrade,
+                    fontSize: letra.pagina,
+                    fontWeight: peso.forte,
+                    ...numeros,
+                  }}
                 >
-                  <Text
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    maxFontSizeMultiplier={ESCALA_MAXIMA_NUMERO}
-                    style={{
-                      marginTop: espaco.pequeno,
-                      color: tema.sobreDegrade,
-                      fontSize: letra.pagina,
-                      fontWeight: peso.medio,
-                      ...numeros,
-                    }}
-                  >
-                    {valorDoCartao}
-                  </Text>
-                  <NotaDoQuadro sobreDestaque>{tituloDoValor}</NotaDoQuadro>
-                </View>
-                {credito && !!(aberta.diaFecho || aberta.diaVencimento) && (
-                  <NotaDoQuadro sobreDestaque>
-                    {[
-                      aberta.diaFecho ? `fecha dia ${aberta.diaFecho}` : "",
-                      aberta.diaVencimento ? `vence dia ${aberta.diaVencimento}` : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </NotaDoQuadro>
-                )}
-              </QuadroResumo>
-            </EntradaEscalonada>
-
-            <EntradaEscalonada indice={1}>
-              <View style={[estiloVidro(tema), { paddingHorizontal: espaco.margem }]}>
-                {credito &&
-                  linhaDetalhe(
-                    `Fatura de ${rotuloMes(somarMeses(mes, 1))}${aberta.seguinteEmFormacao ? " (em formação)" : ""}`,
-                    dinheiro(aberta.faturaSeguinte?.devido ?? 0),
-                    true,
-                  )}
-                {linhaDetalhe(
-                  `Despesas em ${rotuloMes(mes)}`,
-                  String(aberta.despesasMes),
-                  !credito,
-                )}
-                {linhaDetalhe(`Receitas em ${rotuloMes(mes)}`, String(aberta.receitasMes))}
+                  {valorDoCartao}
+                </Text>
+                <NotaDoQuadro sobreDestaque>{tituloDoValor}</NotaDoQuadro>
               </View>
-            </EntradaEscalonada>
+              {credito && !!(aberta.diaFecho || aberta.diaVencimento) && (
+                <NotaDoQuadro sobreDestaque>
+                  {[
+                    aberta.diaFecho ? `fecha dia ${aberta.diaFecho}` : "",
+                    aberta.diaVencimento ? `vence dia ${aberta.diaVencimento}` : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </NotaDoQuadro>
+              )}
+            </QuadroResumo>
+
+            <View
+              style={{
+                backgroundColor: tema.superficie2,
+                borderRadius: raio.cartao,
+                paddingHorizontal: espaco.margem,
+              }}
+            >
+              {credito &&
+                linhaDetalhe(
+                  `Fatura de ${rotuloMes(somarMeses(mes, 1))}${aberta.seguinteEmFormacao ? " (em formação)" : ""}`,
+                  dinheiro(aberta.faturaSeguinte?.devido ?? 0),
+                  true,
+                )}
+              {linhaDetalhe(`Despesas em ${rotuloMes(mes)}`, String(aberta.despesasMes), !credito)}
+              {linhaDetalhe(`Receitas em ${rotuloMes(mes)}`, String(aberta.receitasMes))}
+            </View>
 
             {/* Débito não tem fatura para ajustar, mas tem o saldo. */}
             {aberta.tipo !== "credit" && (
-              <EntradaEscalonada indice={2}>
-                <View>
-                  <Botao
-                    variante="neutro"
-                    tamanho="grande"
-                    desativado={emCurso}
-                    aoTocar={() => aoAjustarSaldo(aberta)}
-                  >
-                    Ajustar saldo
-                  </Botao>
-                </View>
-              </EntradaEscalonada>
+              <View>
+                <Botao
+                  variante="neutro"
+                  tamanho="grande"
+                  desativado={emCurso}
+                  aoTocar={() => aoAjustarSaldo(aberta)}
+                >
+                  Ajustar saldo
+                </Botao>
+              </View>
             )}
 
             {fatura && (
-              <EntradaEscalonada indice={2}>
+              <View
+                style={{
+                  paddingHorizontal: espaco.margem,
+                  borderRadius: raio.cartao,
+                  backgroundColor: tema.superficie2,
+                }}
+              >
                 <View
                   style={{
-                    paddingHorizontal: espaco.margem,
-                    borderRadius: raio.cartao,
-                    borderWidth: 1,
-                    borderColor: tema.contorno,
-                    backgroundColor: tema.superficie,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: espaco.medio,
+                    paddingVertical: espaco.bloco,
                   }}
                 >
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: espaco.medio,
-                      paddingVertical: espaco.bloco,
-                    }}
-                  >
-                    <View style={{ flex: 1, gap: espaco.fino }}>
+                  <View style={{ flex: 1, gap: espaco.fino }}>
+                    <Texto
+                      style={{
+                        color: tema.texto,
+                        fontSize: letra.titulo,
+                        fontWeight: peso.medio,
+                      }}
+                    >
+                      {`Compras de ${rotuloMes(cicloDaFatura(fatura.mes, aberta.diaFecho ?? undefined, aberta.diaVencimento ?? undefined))}`}
+                    </Texto>
+                    {fatura.overrideManual !== null && (
+                      <Texto style={{ color: tema.amarelo, fontSize: letra.rotulo }}>
+                        Valor manual
+                      </Texto>
+                    )}
+                  </View>
+                  {aberta.estado && <Selo texto={aberta.estado} pago={paga} tema={tema} />}
+                </View>
+
+                <View style={[blocoDaFatura, { flexDirection: "row", gap: espaco.medio }]}>
+                  {(
+                    [
+                      ["Total", fatura.devido, tema.texto],
+                      ["Pago", fatura.pago, tema.verde],
+                      [
+                        "Falta pagar",
+                        fatura.restante,
+                        fatura.restante > 0 ? tema.amarelo : tema.verde,
+                      ],
+                    ] as const
+                  ).map(([rotulo, valor, cor]) => (
+                    <View
+                      key={rotulo}
+                      accessible
+                      accessibilityLabel={`${rotulo}: ${discreto ? "valor oculto" : dinheiro(valor)}`}
+                      style={{ flex: 1, gap: espaco.fino }}
+                    >
                       <Texto
                         style={{
-                          color: tema.texto,
-                          fontSize: letra.titulo,
+                          color: tema.textoSuave,
+                          fontSize: letra.rotulo,
                           fontWeight: peso.medio,
                         }}
                       >
-                        {`Compras de ${rotuloMes(cicloDaFatura(fatura.mes, aberta.diaFecho ?? undefined, aberta.diaVencimento ?? undefined))}`}
+                        {rotulo}
                       </Texto>
-                      {fatura.overrideManual !== null && (
-                        <Texto style={{ color: tema.amarelo, fontSize: letra.rotulo }}>
-                          Valor manual
-                        </Texto>
-                      )}
-                    </View>
-                    {aberta.estado && <Selo texto={aberta.estado} pago={paga} tema={tema} />}
-                  </View>
-
-                  <View style={[blocoDaFatura, { flexDirection: "row", gap: espaco.medio }]}>
-                    {(
-                      [
-                        ["Total", fatura.devido, tema.texto],
-                        ["Pago", fatura.pago, tema.verde],
-                        [
-                          "Falta pagar",
-                          fatura.restante,
-                          fatura.restante > 0 ? tema.amarelo : tema.verde,
-                        ],
-                      ] as const
-                    ).map(([rotulo, valor, cor]) => (
-                      <View
-                        key={rotulo}
-                        accessible
-                        accessibilityLabel={`${rotulo}: ${discreto ? "valor oculto" : dinheiro(valor)}`}
-                        style={{ flex: 1, gap: espaco.fino }}
+                      <Text
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        style={{
+                          color: valor === 0 ? tema.textoSuave : cor,
+                          fontSize: letra.titulo,
+                          fontWeight: peso.forte,
+                          ...numeros,
+                        }}
                       >
-                        <Texto
-                          style={{
-                            color: tema.textoSuave,
-                            fontSize: letra.rotulo,
-                            fontWeight: peso.medio,
-                          }}
-                        >
-                          {rotulo}
-                        </Texto>
-                        <Text
-                          numberOfLines={1}
-                          adjustsFontSizeToFit
-                          style={{
-                            color: valor === 0 ? tema.textoSuave : cor,
-                            fontSize: letra.titulo,
-                            fontWeight: peso.forte,
-                            ...numeros,
-                          }}
-                        >
-                          {dinheiro(valor)}
-                        </Text>
-                      </View>
-                    ))}
-                  </View>
+                        {dinheiro(valor)}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
 
-                  {fatura.pago > 0 && (
-                    <View style={[blocoDaFatura, { gap: espaco.pequeno }]}>
-                      {aberta.pagamentos.map((p) => (
+                {fatura.pago > 0 && (
+                  <View style={[blocoDaFatura, { gap: espaco.pequeno }]}>
+                    {aberta.pagamentos.map((p) => (
+                      <View
+                        key={p.id}
+                        style={{
+                          minHeight: alvo,
+                          flexDirection: "row",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          gap: espaco.bloco,
+                        }}
+                      >
                         <View
-                          key={p.id}
+                          accessible
+                          accessibilityLabel={[
+                            ddmm(p.data),
+                            p.de ? nomeAtualDoMetodo(cfg, p.de) : "",
+                            discreto ? "valor oculto" : dinheiro(p.valor),
+                          ]
+                            .filter(Boolean)
+                            .join(", ")}
                           style={{
-                            minHeight: alvo,
+                            flex: 1,
                             flexDirection: "row",
                             alignItems: "center",
                             justifyContent: "space-between",
                             gap: espaco.bloco,
                           }}
                         >
-                          <View
-                            accessible
-                            accessibilityLabel={[
-                              ddmm(p.data),
-                              p.de ? nomeAtualDoMetodo(cfg, p.de) : "",
-                              discreto ? "valor oculto" : dinheiro(p.valor),
-                            ]
-                              .filter(Boolean)
-                              .join(", ")}
-                            style={{
-                              flex: 1,
-                              flexDirection: "row",
-                              alignItems: "center",
-                              justifyContent: "space-between",
-                              gap: espaco.bloco,
-                            }}
+                          <Text
+                            numberOfLines={1}
+                            style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}
                           >
-                            <Text
-                              numberOfLines={1}
-                              style={{ flex: 1, color: tema.textoSuave, fontSize: letra.corpo }}
-                            >
-                              {textoDoPagamento(p.data, p.de ? nomeAtualDoMetodo(cfg, p.de) : "")}
-                            </Text>
-                            <Text style={{ color: tema.texto, fontSize: letra.corpo, ...numeros }}>
-                              {dinheiro(p.valor)}
-                            </Text>
-                          </View>
-                          <Botao
-                            variante="perigo"
-                            tamanho="pequeno"
-                            soIcone
-                            style={{ alignSelf: "center" }}
-                            accessibilityLabel={adaptarAoIdioma("Apagar pagamento")}
-                            desativado={emCurso}
-                            aoTocar={() => aoApagarPagamento(aberta, p)}
-                          >
-                            <X size={icones.pequeno} color={tema.vermelho} />
-                          </Botao>
+                            {textoDoPagamento(p.data, p.de ? nomeAtualDoMetodo(cfg, p.de) : "")}
+                          </Text>
+                          <Text style={{ color: tema.texto, fontSize: letra.corpo, ...numeros }}>
+                            {dinheiro(p.valor)}
+                          </Text>
                         </View>
-                      ))}
-                    </View>
-                  )}
+                        <Botao
+                          variante="perigo"
+                          tamanho="pequeno"
+                          soIcone
+                          style={{ alignSelf: "center" }}
+                          accessibilityLabel={adaptarAoIdioma("Apagar pagamento")}
+                          desativado={emCurso}
+                          aoTocar={() => aoApagarPagamento(aberta, p)}
+                        >
+                          <X size={icones.pequeno} color={tema.vermelho} />
+                        </Botao>
+                      </View>
+                    ))}
+                  </View>
+                )}
 
-                  {/* A fila divide a largura por igual; com os três (paga em parte) o Pagar fica
-                    numa linha só dele, e com letra muito grande vão em coluna. */}
-                  <View
-                    style={[
-                      blocoDaFatura,
-                      {
-                        flexDirection: letraGrande ? "column" : "row",
-                        flexWrap: letraGrande ? "nowrap" : "wrap",
-                        alignItems: "center",
-                        gap: espaco.medio,
-                      },
-                    ]}
-                  >
-                    {fatura.restante > 0 && (
-                      <Botao
-                        variante="primario"
-                        desativado={emCurso}
-                        aoTocar={() => aoPagar(aberta)}
-                        style={
-                          !letraGrande && fatura.pago > 0
-                            ? // Com os três, a largura toda: os outros dois passam para a linha de baixo.
-                              { width: "100%", alignSelf: "center" }
-                            : botaoDaFatura
-                        }
-                      >
-                        Pagar
-                      </Botao>
-                    )}
-                    {fatura.pago > 0 && (
-                      <Botao
-                        variante="neutro"
-                        desativado={emCurso}
-                        aoTocar={() => aoReabrir(aberta)}
-                        style={botaoDaFatura}
-                      >
-                        Reabrir
-                      </Botao>
-                    )}
+                {/* A fila divide a largura por igual; com os três (paga em parte) o Pagar fica
+                  numa linha só dele, e com letra muito grande vão em coluna. */}
+                <View
+                  style={[
+                    blocoDaFatura,
+                    {
+                      flexDirection: letraGrande ? "column" : "row",
+                      flexWrap: letraGrande ? "nowrap" : "wrap",
+                      alignItems: "center",
+                      gap: espaco.medio,
+                    },
+                  ]}
+                >
+                  {fatura.restante > 0 && (
+                    <Botao
+                      variante="primario"
+                      desativado={emCurso}
+                      aoTocar={() => aoPagar(aberta)}
+                      style={
+                        !letraGrande && fatura.pago > 0
+                          ? // Com os três, a largura toda: os outros dois passam para a linha de baixo.
+                            { width: "100%", alignSelf: "center" }
+                          : botaoDaFatura
+                      }
+                    >
+                      Pagar
+                    </Botao>
+                  )}
+                  {fatura.pago > 0 && (
                     <Botao
                       variante="neutro"
                       desativado={emCurso}
-                      aoTocar={() => aoAjustarValor(aberta)}
+                      aoTocar={() => aoReabrir(aberta)}
                       style={botaoDaFatura}
                     >
-                      Ajustar valor
+                      Reabrir
                     </Botao>
-                  </View>
+                  )}
+                  <Botao
+                    variante="neutro"
+                    desativado={emCurso}
+                    aoTocar={() => aoAjustarValor(aberta)}
+                    style={botaoDaFatura}
+                  >
+                    Ajustar valor
+                  </Botao>
                 </View>
-              </EntradaEscalonada>
+              </View>
             )}
 
-            {/* O mesmo Apagar das Definições (mesma pergunta e mesmos avisos), por cima deste ecrã. */}
-            <EntradaEscalonada indice={3}>
-              <Botao
-                variante="perigo"
-                tamanho="pequeno"
-                desativado={emCurso}
-                aoTocar={() => void excluirContaOuCartao(aberta.id)}
-                style={{ alignSelf: "center" }}
-              >
-                {aberta.tipo === "credit" ? "Apagar cartão" : "Apagar conta"}
-              </Botao>
-            </EntradaEscalonada>
+            {/* O mesmo Apagar das Definições (mesma pergunta e mesmos avisos), por cima deste painel. */}
+            <Botao
+              variante="perigo"
+              tamanho="pequeno"
+              desativado={emCurso}
+              aoTocar={() => void excluirContaOuCartao(aberta.id)}
+              style={{ alignSelf: "center" }}
+            >
+              {aberta.tipo === "credit" ? "Apagar cartão" : "Apagar conta"}
+            </Botao>
           </View>
         )}
-      </EcraSobreposto>
+      </PainelFlutuante>
 
       <FolhaTransferencia
         aberta={tfAberta}

@@ -60,10 +60,9 @@ jest.mock("../componentes/BottomSheet", () => {
   };
 });
 
-// O ecrã sobreposto do detalhe da conta: no jest mostra o conteúdo quando aberto (o `EntradaEscalonada`
-// verdadeiro fica, só o ecrã é trocado).
-jest.mock("../componentes/EcraSobreposto", () => ({
-  ...jest.requireActual("../componentes/EcraSobreposto"),
+// O detalhe da conta usa PainelFlutuante: no jest mostra o conteúdo quando aberto.
+jest.mock("../componentes/PainelFlutuante", () => ({
+  ...jest.requireActual("../componentes/PainelFlutuante"),
   __esModule: true,
   default: jest.requireActual("./folhaDeTeste").default,
 }));
@@ -462,5 +461,26 @@ describe("EcraCartoes: a linha da lista com letra muito grande (P13a)", () => {
     expect(within(linhaDe()).queryByText("Saldo de hoje")).toBeNull();
     expect(within(linhaDe()).getByText(eur(conta.valor)).props.numberOfLines).toBeUndefined();
     expect(paiDoValor()).toHaveStyle({ alignItems: "flex-start" });
+  });
+});
+
+describe("EcraCartoes: painel flutuante e voltar direto", () => {
+  it("tocar em Pagar fatura no cartão em foco abre sem voltar à conta; por Ver detalhes mantém o voltar", async () => {
+    await render(<EcraCartoes />);
+
+    // Direto pelo cartão em destaque: abre Pagar fatura sem botão de voltar ao detalhe.
+    await fireEvent.press(screen.getByRole("button", { name: "Pagar fatura de Visa A" }));
+    expect(screen.getByRole("header", { name: "Pagar fatura" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Voltar à conta" })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Fechar Pagar fatura" }));
+    expect(screen.queryByRole("header", { name: "Pagar fatura" })).toBeNull();
+
+    // Via Ver detalhes -> Pagar: mantém a seta de voltar à conta.
+    await fireEvent.press(screen.getByRole("button", { name: "Ver detalhes de Visa A" }));
+    expect(screen.getByRole("header", { name: "Visa A" })).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Pagar" }));
+    expect(screen.getByRole("header", { name: "Pagar fatura" })).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Voltar à conta" }));
+    expect(screen.getByRole("header", { name: "Visa A" })).toBeTruthy();
   });
 });

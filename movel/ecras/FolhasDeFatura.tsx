@@ -7,16 +7,17 @@
 // a da conta e abrir outra por baixo. Nascem com os valores iniciais de cada vez que aparecem. Um só
 // botão primário por formulário.
 import { useState } from "react";
-import { Keyboard, Pressable, View } from "react-native";
+import { Keyboard, Pressable, Text, View } from "react-native";
 import type { Cents, IsoDate } from "@partilhado/types";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
+import { numeros } from "../componentes/base";
 import Botao from "../componentes/Botao";
 import CampoMoeda from "../componentes/CampoMoeda";
 import CampoValorDestaque from "../componentes/CampoValorDestaque";
 import { VALOR_DISCRETO } from "../componentes/KpiCard";
 import Seletor from "../componentes/Seletor";
 import SeletorData from "../componentes/SeletorData";
-import { espaco, letra, raio, useTema } from "../tema";
+import { espaco, letra, peso, raio, useTema } from "../tema";
 import type { FaturaVista } from "../registo/registarFaturas";
 import Texto from "../componentes/Texto";
 import { adaptarAoIdioma } from "../idioma/idioma";
@@ -28,8 +29,10 @@ import { useAlturaDoCampo } from "../componentes/useLetraGrande";
 
 export interface DadosDoPagamento {
   vista: FaturaVista;
-  /** O título: «Pagar fatura · {cartão} · {mês}». */
+  /** Título curto da barra superior do cartão flutuante. */
   titulo: string;
+  /** Contexto da fatura (ex.: «Cartão principal · Dezembro 2026»). */
+  subtitulo?: string;
   pago: Cents;
   restante: Cents;
   /** As contas de onde o dinheiro pode sair, e as que começam escolhidas. */
@@ -61,6 +64,12 @@ export function CorpoPagarFatura({
   const [data, setData] = useState<IsoDate>(dados.dataInicial);
   const dinheiro = (c: Cents) => (discreto ? VALOR_DISCRETO : formatMoney(c, moeda));
 
+  const colunasResumo = [
+    ["Total", dados.vista.devido, tema.texto],
+    ["Pago", dados.pago, tema.verde],
+    ["Restante", dados.restante, dados.restante > 0 ? tema.amarelo : tema.verde],
+  ] as const;
+
   return (
     // O teclado numérico não tem tecla de concluir: um toque no espaço livre fecha-o.
     <Pressable
@@ -68,26 +77,82 @@ export function CorpoPagarFatura({
       onPress={Keyboard.dismiss}
       style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
     >
-      <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-        {`A pagar ${dinheiro(dados.vista.devido)} · Pago ${dinheiro(dados.pago)} · Restante ${dinheiro(dados.restante)}`}
-      </Texto>
+      <View
+        style={{
+          backgroundColor: tema.superficie2,
+          borderRadius: raio.pequeno,
+          padding: espaco.bloco,
+          gap: espaco.medio,
+        }}
+      >
+        {dados.subtitulo ? (
+          <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo, fontWeight: peso.medio }}>
+            {dados.subtitulo}
+          </Texto>
+        ) : null}
+        <View style={{ flexDirection: "row", gap: espaco.medio }}>
+          {colunasResumo.map(([rotulo, quantia, cor]) => (
+            <View
+              key={rotulo}
+              accessible
+              accessibilityLabel={`${rotulo}: ${discreto ? "valor oculto" : dinheiro(quantia)}`}
+              style={{ flex: 1, gap: espaco.fino }}
+            >
+              <Texto
+                style={{
+                  color: tema.textoSuave,
+                  fontSize: letra.micro,
+                  fontWeight: peso.medio,
+                }}
+              >
+                {rotulo}
+              </Texto>
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={{
+                  color: quantia === 0 ? tema.textoSuave : cor,
+                  fontSize: letra.titulo,
+                  fontWeight: peso.forte,
+                  ...numeros,
+                }}
+              >
+                {dinheiro(quantia)}
+              </Text>
+            </View>
+          ))}
+        </View>
+      </View>
+
       <CampoValorDestaque
         rotulo="Valor (€), pode ser parcial"
         valor={valor}
         aoMudar={setValor}
         disabled={ocupado}
       />
+
       <SeletorData valor={data} aoMudar={setData} />
-      <Seletor
-        rotulo="Sai de"
-        valor={de}
-        opcoes={dados.contasDebito}
-        rotuloOpcao={nomeDe}
-        aoMudar={setDe}
-        desativado={ocupado}
-      />
+
+      <View
+        style={{
+          backgroundColor: tema.superficie2,
+          borderRadius: raio.pequeno,
+          paddingHorizontal: espaco.bloco,
+        }}
+      >
+        <Seletor
+          rotulo="Sai de"
+          variante="linha"
+          valor={de}
+          opcoes={dados.contasDebito}
+          rotuloOpcao={nomeDe}
+          aoMudar={setDe}
+          desativado={ocupado}
+        />
+      </View>
+
       {dados.contasDebito.length === 0 && (
-        <Texto style={{ color: tema.amarelo, fontSize: letra.corpo }}>
+        <Texto style={{ color: tema.amarelo, fontSize: letra.rotulo }}>
           Adicione primeiro uma conta.
         </Texto>
       )}
@@ -139,11 +204,19 @@ export function CorpoValorManual({
       onPress={Keyboard.dismiss}
       style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
     >
-      <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-        {`Cálculo automático: ${discreto ? VALOR_DISCRETO : formatMoney(dados.devidoAutomatico, moeda)}`}
-      </Texto>
+      <View
+        style={{
+          backgroundColor: tema.superficie2,
+          borderRadius: raio.pequeno,
+          padding: espaco.bloco,
+        }}
+      >
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}>
+          {`Cálculo automático: ${discreto ? VALOR_DISCRETO : formatMoney(dados.devidoAutomatico, moeda)}`}
+        </Texto>
+      </View>
       <View style={{ gap: espaco.rotulo }}>
-        <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
           Valor manual (€), vazio volta ao automático
         </Texto>
         <View
@@ -206,9 +279,17 @@ export function CorpoSaldo({
       onPress={Keyboard.dismiss}
       style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
     >
-      <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
-        {`Calculado agora: ${discreto ? VALOR_DISCRETO : formatMoney(saldoAtual, moeda)}`}
-      </Texto>
+      <View
+        style={{
+          backgroundColor: tema.superficie2,
+          borderRadius: raio.pequeno,
+          padding: espaco.bloco,
+        }}
+      >
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}>
+          {`Calculado agora: ${discreto ? VALOR_DISCRETO : formatMoney(saldoAtual, moeda)}`}
+        </Texto>
+      </View>
       <CampoValorDestaque
         rotulo="Saldo que a conta tem hoje (€)"
         valor={valor}
@@ -216,7 +297,7 @@ export function CorpoSaldo({
         disabled={ocupado}
       />
       {/* Nota, não aviso: nada aqui corre mal, só se explica o que a gravação faz por baixo. */}
-      <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
+      <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
         Os lançamentos não mudam: o que se acerta é o ponto de partida da conta, para o saldo bater
         com o do banco.
       </Texto>

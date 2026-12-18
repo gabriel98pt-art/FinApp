@@ -128,10 +128,9 @@ jest.mock("../componentes/BottomSheet", () => {
   };
 });
 
-// O ecrã sobreposto do detalhe da conta: no jest mostra o conteúdo quando aberto (o `EntradaEscalonada`
-// verdadeiro fica, só o ecrã é trocado).
-jest.mock("../componentes/EcraSobreposto", () => ({
-  ...jest.requireActual("../componentes/EcraSobreposto"),
+// O detalhe da conta usa PainelFlutuante: no jest mostra o conteúdo quando aberto.
+jest.mock("../componentes/PainelFlutuante", () => ({
+  ...jest.requireActual("../componentes/PainelFlutuante"),
   __esModule: true,
   default: jest.requireActual("./folhaDeTeste").default,
 }));
@@ -215,7 +214,7 @@ async function escolher(gatilho: RegExp, opcao: string) {
   await fireEvent.press(screen.getByRole("button", { name: opcao }));
 }
 
-const tituloPagar = (c: CasoFatura) => `Pagar fatura · ${nomeDe(c)} · ${rotuloMes(c.mes)}`;
+const tituloPagar = () => "Pagar fatura";
 
 /** Faz no ecrã o que a pessoa faz. */
 async function fazer(c: CasoFatura) {
@@ -224,7 +223,8 @@ async function fazer(c: CasoFatura) {
   switch (op.tipo) {
     case "pagar": {
       await abrirPasso("Pagar");
-      expect(screen.getByRole("header", { name: tituloPagar(c) })).toBeTruthy();
+      expect(screen.getByRole("header", { name: tituloPagar() })).toBeTruthy();
+      expect(screen.getByText(`${nomeDe(c)} · ${rotuloMes(c.mes)}`)).toBeTruthy();
       if (op.digitos !== undefined) await digitar("Valor (€), pode ser parcial", op.digitos);
       if (op.data === "ontem") await fireEvent.press(screen.getByRole("button", { name: "Ontem" }));
       if (op.de !== undefined)
@@ -513,7 +513,7 @@ describe("pagar, apagar e reabrir: só com rede, uma escrita direta, nunca pela 
     await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("regra do servidor"));
     expect(mockRegistarErro).toHaveBeenCalledTimes(1);
     // A folha continua aberta (pode corrigir e repetir) e o botão voltou a estar livre.
-    expect(screen.getByRole("header", { name: tituloPagar(c) })).toBeTruthy();
+    expect(screen.getByRole("header", { name: tituloPagar() })).toBeTruthy();
     expect(
       screen.getByRole("button", { name: "Registar pagamento" }).props.accessibilityState.disabled,
     ).toBe(false);
@@ -571,7 +571,7 @@ describe("sem resposta do servidor em 15 s: os botões ficam desligados até hav
     expect(mockPacotes).toHaveLength(1);
     // Os botões das outras operações também estão desligados (a folha da conta, por baixo).
     await act(async () => responder());
-    await waitFor(() => expect(screen.queryByRole("header", { name: tituloPagar(c) })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("header", { name: tituloPagar() })).toBeNull());
   });
 
   it("se a resposta chega tarde e foi aceite, o sucesso diz-se na mesma", async () => {
@@ -597,7 +597,7 @@ describe("sem resposta do servidor em 15 s: os botões ficam desligados até hav
     });
     await act(async () => falhar(new Error("a ligação caiu")));
     await waitFor(() => expect(mostrarToast).toHaveBeenCalledWith("a ligação caiu"));
-    expect(screen.getByRole("header", { name: tituloPagar(c) })).toBeTruthy();
+    expect(screen.getByRole("header", { name: tituloPagar() })).toBeTruthy();
     await waitFor(() =>
       expect(
         screen.getByRole("button", { name: "Registar pagamento" }).props.accessibilityState
@@ -648,16 +648,19 @@ describe("as folhas de escrita: o que mostram e protegem", () => {
     await abrirConta(c);
     await fireEvent.press(screen.getByRole("button", { name: "Pagar" }));
     // A folha da conta não fecha: o formulário toma o lugar do resumo, com o título dele.
-    expect(screen.getByRole("header", { name: tituloPagar(c) })).toBeTruthy();
+    expect(screen.getByRole("header", { name: tituloPagar() })).toBeTruthy();
+    expect(screen.getByText(`${nomeDe(c)} · ${rotuloMes(c.mes)}`)).toBeTruthy();
     expect(screen.queryByRole("header", { name: nomeDe(c) })).toBeNull();
     expect(screen.queryByRole("button", { name: "Reabrir" })).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Voltar à conta" }));
     expect(screen.getByRole("header", { name: nomeDe(c) })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Pagar" })).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "Pagar" }));
-    // O que falta pagar vem preenchido e o resumo é o da web.
+    // O que falta pagar vem preenchido e o resumo em 3 colunas está à vista.
     expect(screen.getByLabelText("Valor (€), pode ser parcial").props.value).toBe("525,00");
-    expect(screen.getByText("A pagar € 525,00 · Pago € 0,00 · Restante € 525,00")).toBeTruthy();
+    expect(screen.getByLabelText("Total: € 525,00")).toBeTruthy();
+    expect(screen.getByLabelText("Pago: € 0,00")).toBeTruthy();
+    expect(screen.getByLabelText("Restante: € 525,00")).toBeTruthy();
     // Um só botão primário por folha.
     expect(screen.getByRole("button", { name: "Registar pagamento" })).toBeTruthy();
   });
@@ -703,7 +706,9 @@ describe("as folhas de escrita: o que mostram e protegem", () => {
     await render(<EcraCartoes />);
     await fireEvent.press(screen.getByLabelText(/^Visa A, /));
     await abrirPasso("Pagar");
-    expect(screen.getByText(/^A pagar ••••/)).toBeTruthy();
+    expect(screen.getByLabelText("Total: valor oculto")).toBeTruthy();
+    expect(screen.getByLabelText("Pago: valor oculto")).toBeTruthy();
+    expect(screen.getByLabelText("Restante: valor oculto")).toBeTruthy();
   });
 
   it("sem sessão diz que a sessão terminou e não grava", async () => {
