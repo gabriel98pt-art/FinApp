@@ -34,7 +34,7 @@ import { comOpacidade, useReduzirMovimento } from "./base";
 import CartaoDoPagamento from "./CartaoDoPagamento";
 import FundoVidro from "./FundoVidro";
 import { ESCALA_MAXIMA_CROMO } from "./useLetraGrande";
-import MenuEmLeque, { type ItemLeque } from "./MenuEmLeque";
+import MenuEmLeque, { MOLA_LEQUE, type ItemLeque } from "./MenuEmLeque";
 import { opcoesDoRegisto } from "./MenuRegisto";
 import PainelEditarDespesa from "./PainelEditarDespesa";
 import PainelEditarReceita from "./PainelEditarReceita";
@@ -135,7 +135,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
   const rotacaoMais = useSharedValue(0);
   useEffect(() => {
     const destino = menuRegistoAberto ? 1 : 0;
-    rotacaoMais.set(reduzir ? destino : withSpring(destino, mola.padrao));
+    rotacaoMais.set(reduzir ? destino : withSpring(destino, MOLA_LEQUE));
   }, [menuRegistoAberto, reduzir, rotacaoMais]);
   const estiloMais = useAnimatedStyle(() => ({
     transform: [{ rotate: `${45 * rotacaoMais.get()}deg` }],
@@ -190,7 +190,7 @@ export function BarraAbas({ state, navigateToTab, insets }: PropsBarra) {
   };
   const itensRegisto: ItemLeque[] = opcoesDoRegisto(cfg.showVeiculo).map((o) => ({
     id: o.tipo,
-    rotulo: o.titulo,
+    rotulo: o.categoria,
     dica: o.subtitulo,
     Icone: o.Icone,
     cor: corDaAcaoDoLeque(o.tipo),

@@ -24,7 +24,6 @@ import {
   espaco,
   icones,
   letra,
-  mola,
   peso,
   raio,
   useTema,
@@ -66,7 +65,9 @@ const RAIO_COLUNA = ALTURA_COLUNA / 2;
 const LARGURA_COLUNA = 168;
 /** De onde os botões partem, abaixo da posição final: perto do botão da barra que abriu o leque. */
 const DESCIDA = alvo * 2;
-const ESCALA_INICIAL = 0.6;
+const ESCALA_INICIAL = 0.35;
+/** Mola curta e ágil do leque do «+»: os 3 cartões nascem e recolhem rápido junto ao giro para «×». */
+export const MOLA_LEQUE = { stiffness: 480, damping: 34, mass: 0.85 } as const;
 /** Fundo da bolha do ícone na coluna: o mesmo tom (14 % do destaque) do botão secundário, sobre o
  *  qual `destaqueTexto` já está medido a 4,5:1 nos 12 temas (`temasContraste.test.ts`). */
 const OPACIDADE_BOLHA_COLUNA = 0.14;
@@ -222,7 +223,7 @@ function BotaoDoLeque({ item, indice, total, aberto, forma, reduzir }: PropsBota
     progresso.set(
       reduzir
         ? withTiming(destino, { duration: duracao.rapido })
-        : withDelay(passo * duracao.escalonarMenu, withSpring(destino, mola.padrao)),
+        : withDelay(passo * duracao.escalonarMenu, withSpring(destino, MOLA_LEQUE)),
     );
   }, [aberto, ordem, total, reduzir, progresso]);
 
@@ -314,8 +315,8 @@ export default function MenuEmLeque({
     : duracao.mola + (itens.length - 1) * duracao.escalonarMenu;
 
   useEffect(() => {
-    veu.set(withTiming(aberto ? 1 : 0, { duration: duracao.rapido }));
-  }, [aberto, veu]);
+    veu.set(withTiming(aberto ? 1 : 0, { duration: reduzir ? duracao.rapido : duracao.saida }));
+  }, [aberto, reduzir, veu]);
 
   useEffect(() => {
     if (aberto || !montado) return;

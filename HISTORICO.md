@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 18/12/2026 (Leque rápido do `+` com rótulos curtos e recolhimento ágil)
+
+- **Leque em arco sincronizado (`BarraAbas` e `MenuEmLeque`):** os 3 cartões agora nascem e recolhem do botão central com animação curta (`MOLA_LEQUE`), escala inicial `0.35`, fundo escurecido em `200 ms`, botão `+ ↔ ×` rodando na mesma mola e rótulos diretos **Despesa**, **Receita** e **Veículo**.
+
+---
+
 ## 18/12/2026 (Campo «Origem» ao registar ou editar transações)
 
 - **Nomenclatura mais clara no registo (`RegistoRapido`, `PainelEditarDespesa`, `PainelEditarReceita`, `FolhaDespesaVeiculo`, `FolhaAbastecimento`):** trocado o rótulo de «Cartão» para «Origem» ao escolher a conta ou cartão onde o lançamento entrou ou saiu.

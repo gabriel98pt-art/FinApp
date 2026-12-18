@@ -200,6 +200,6 @@ describe("conta nova vazia", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Registo rápido" }));
     semValoresPartidos();
     expect(screen.getByRole("button", { name: "Fechar menu" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Nova despesa" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Despesa" })).toBeTruthy();
   });
 });
