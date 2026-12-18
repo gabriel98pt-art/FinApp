@@ -8,13 +8,13 @@ import Foundation
 struct RegistarPagamentoWalletIntent: AppIntent {
   static var title: LocalizedStringResource = "Registar pagamento"
   static var description = IntentDescription(
-    "Guarda um pagamento do Apple Wallet na fila do Control Fin sem abrir a app."
+    "Guarda um pagamento do Wallet na fila do Control Fin sem abrir a app."
   )
   static var openAppWhenRun: Bool = false
 
   @Parameter(
     title: "Valor",
-    description: "Valor da compra (ex.: variável Valor da transação do Apple Wallet)."
+    description: "Valor da compra (ex.: variável Valor da transação do Wallet)."
   )
   var valor: String
 
