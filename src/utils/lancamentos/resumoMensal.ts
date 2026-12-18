@@ -202,6 +202,9 @@ export interface DadosDeCaixa {
   veiculo: DadosVeiculo;
   /** Sem as parcelas (a web), não entram as parcelas sem lançamento. */
   parcelas?: Parcela[];
+  /** Só a web (congelada) liga: a parcela em débito automático sem lançamento fica de fora, como
+   *  sempre ficou lá. */
+  soParcelasLancadas?: boolean;
 }
 
 // 'fat' fica de fora sempre: a compra no cartão que formou a fatura já conta com a sua própria
@@ -285,6 +288,7 @@ export function saidasDoMes(
   const parcelas = parcelasDoMes(d, ym)
     .filter(
       (x) =>
+        !d.soParcelasLancadas &&
         !x.resolvida &&
         x.comLancamento === 0 &&
         // Sem lançamento, só o débito automático prova que o dinheiro saiu: marcar à mão grava
@@ -373,9 +377,11 @@ export function despesaRegistradaMes(
   /** Opcional: com as parcelas, entram as pagas sem lançamento e sai o espelho de um mês
    *  dividido no cartão (esse dinheiro já conta nas fatias). */
   parcelas?: Parcela[],
+  /** Ver `DadosDeCaixa`. */
+  soParcelasLancadas?: boolean,
 ): Cents {
   return saidasDoMes(
-    { despesasCorrentes, despesasFixas, veiculo, parcelas },
+    { despesasCorrentes, despesasFixas, veiculo, parcelas, soParcelasLancadas },
     ym,
     mesReal,
     hoje,
@@ -403,6 +409,7 @@ export function resultadoDoMes(
   hoje?: IsoDate,
   /** Ver `despesaRegistradaMes`: opcional, tira o espelho de um mês dividido. */
   parcelas?: Parcela[],
+  soParcelasLancadas?: boolean,
 ): ResultadoDoMes {
   const r = totalDoMes(receitasNosTotais(receitas), ym);
   const d = despesaRegistradaMes(
@@ -413,6 +420,7 @@ export function resultadoDoMes(
     mesReal,
     hoje,
     parcelas,
+    soParcelasLancadas,
   );
   return { receitas: r, despesas: d, saldo: r - d };
 }

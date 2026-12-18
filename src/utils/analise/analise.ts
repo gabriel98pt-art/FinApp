@@ -47,6 +47,8 @@ export interface DadosAnalise {
   parcelas: Parcela[];
   transferencias: Transferencia[];
   veiculo: DadosVeiculo;
+  /** Ver `DadosDeCaixa`: só a web liga. */
+  soParcelasLancadas?: boolean;
 }
 
 export interface PontoMes {
@@ -252,6 +254,7 @@ export function analisarMes(
       mesReal,
       hoje,
       d.parcelas,
+      d.soParcelasLancadas,
     );
 
   const vazioBase: AnaliseMes = {
@@ -323,6 +326,7 @@ export function analisarMes(
       mesReal,
       hoje,
       d.parcelas,
+      d.soParcelasLancadas,
     ),
   );
   const fatiasAtual = fatiasPorMes[fatiasPorMes.length - 1];

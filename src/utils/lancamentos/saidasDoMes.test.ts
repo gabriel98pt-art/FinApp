@@ -99,6 +99,11 @@ describe("1. parcela em débito automático sem lançamento", () => {
     expect(contas({ parcelas: [manual] })).toMatchObject({ total: 0, previsto: 0 });
   });
 
+  test("a web (congelada) só conta as parcelas com lançamento", () => {
+    expect(despesaRegistradaMes([], [], semVeiculo, MES, MES, HOJE, [tv])).toBeGreaterThan(0);
+    expect(despesaRegistradaMes([], [], semVeiculo, MES, MES, HOJE, [tv], true)).toBe(0);
+  });
+
   test("com lançamento gravado conta uma vez", () => {
     const r = contas({
       despesas: [espelhoDaTv({})],

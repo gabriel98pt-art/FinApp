@@ -102,11 +102,12 @@ export function despesaPorCategoriaRegistradaMes(
   hoje?: IsoDate,
   /** Opcional, como em `despesaRegistradaMes`. */
   parcelas?: Parcela[],
+  soParcelasLancadas?: boolean,
 ): FatiaCategoria[] {
   const porCategoria = new Map<string, Cents>();
   const doVeiculo = new Set(["carga", "veiculo", "fixaVeiculo"]);
   const saidas = saidasDoMes(
-    { despesasCorrentes, despesasFixas, veiculo, parcelas },
+    { despesasCorrentes, despesasFixas, veiculo, parcelas, soParcelasLancadas },
     ym,
     mesReal,
     hoje,

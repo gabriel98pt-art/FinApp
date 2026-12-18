@@ -63,7 +63,15 @@ export default function Analise() {
   const a = useMemo(
     () =>
       analisarMes(
-        { receitas, despesasCorrentes, despesasFixas, parcelas, transferencias, veiculo },
+        {
+          receitas,
+          despesasCorrentes,
+          despesasFixas,
+          parcelas,
+          transferencias,
+          veiculo,
+          soParcelasLancadas: true,
+        },
         { diaInicioSemana: cfg.diaInicioSemana },
         mes,
         mesAtual(),
