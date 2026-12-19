@@ -9,6 +9,15 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 19/12/2026 (Versão 1.2.0: o cartão conta quando a fatura é paga)
+
+- **Pago e A pagar:** «Pago» é o dinheiro que saiu da conta no mês, pela data do pagamento. O que se compra no cartão fica «A pagar» no mês em que a fatura vence, até ser paga. Os limites usam o total previsto (pago + a pagar).
+- **Fatura:** pagamento parcial reparte-se pelas categorias; juros ficam em «Juros e encargos»; o que falta pode passar para outro mês; há débito automático opcional por cartão, com «Não foi debitado».
+- **Na primeira abertura:** guarda-se uma cópia dos dados tal como estavam e pede-se confirmação das faturas antigas sem pagamento registado. A cópia pode ser reposta em Definições > Backup.
+- **Substitui a regra anterior**, em que a compra no cartão contava na data da compra.
+
+---
+
 ## 18/12/2026 (Leque rápido do `+` com rótulos curtos e recolhimento ágil)
 
 - **Leque em arco sincronizado (`BarraAbas` e `MenuEmLeque`):** os 3 cartões agora nascem e recolhem do botão central com animação curta (`MOLA_LEQUE`), escala inicial `0.35`, fundo escurecido em `200 ms`, botão `+ ↔ ×` rodando na mesma mola e rótulos diretos **Despesa**, **Receita** e **Veículo**.

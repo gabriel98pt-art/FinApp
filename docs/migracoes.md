@@ -30,6 +30,16 @@ Como a versão não é gravada, uma conta antiga volta a passar por toda a norma
 
 `cicloDaFatura` passou a cobrir o ciclo do próprio mês nos cartões com vencimento depois do fecho, mas só a partir de `MES_CORTE_CICLO_CERTO` (`2026-12`, `utils/cartoes-e-parcelas/fatura.ts`). O corte é fixo no código e igual para todos: não há campo novo, nada se grava e nada se migra. Faturas, pagamentos (`faturasPagas`, `fatMes`), ajustes manuais, `pagoPorMes="fatura"` e espelhos `parc` de nov/2026 para trás mantêm o mesmo ciclo e o mesmo valor. Consequência aceite: nesses cartões o ciclo de nov/2026 (compras de 3/10 a 2/11, por exemplo com fecho dia 2) não é cobrado por nenhuma fatura. Se o corte mudar, as faturas já gravadas mudam de ciclo: não o mexer sem este cuidado.
 
+## Contagem pela fatura paga (v1.2.0, 19/12/2026)
+
+«Pago» e «A pagar» **derivam-se** dos dados que já existiam mais `cfg.faturasPagas`; nenhum lançamento antigo é reescrito. Campos novos, todos opcionais (a versão anterior ignora-os): `juros`, `automatico` e `migracao` no pagamento; `cfg.faturasAdiadas`, `cfg.debitoAutomaticoFatura`, `cfg.debitoFalhado`, `cfg.contagemPorFatura`; `debitoFalhado` em fixas e parcelas.
+
+- **Cópia de segurança:** `users/{uid}/_seguranca/antesDaContagemV120` (`services/contagemService.ts`). Grava-se uma vez, na primeira abertura, antes de qualquer escrita da versão nova, e nunca por cima. Fica até a conta ser apagada. A própria pessoa repõe em Definições > Backup.
+- **Ao repor:** o estado atual, com o que se registou depois da mudança, vai para a cópia de «desfazer restauração» e só depois `fin_v5` é substituído. Esses registos saem da app até se desfazer a restauração.
+- **Repetir é seguro:** os pagamentos confirmados (`mig_<cartão>_<mês>`) e os do débito automático (`auto_<cartão>_<mês>`) têm id fixo, e uma fatura sem saldo em aberto não recebe outro.
+- **Saldos:** um pagamento confirmado na migração não tem conta de origem, por isso não mexe no saldo de nenhuma conta.
+- **Publicar as regras** (`firebase deploy --only database`) antes de sair a versão: o nó da cópia é novo.
+
 ## Para uma mudança de formato
 
 1. Escrever o tipo novo e a constante dos valores aceites.
