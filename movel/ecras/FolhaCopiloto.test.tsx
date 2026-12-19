@@ -355,7 +355,7 @@ describe("FolhaCopiloto: o campo, as sugestões e a conversa", () => {
     await perguntar("qual meu saldo?");
     expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledTimes(1);
     expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith(
-      "O saldo de julho 2026 é € 1.340,00 (receitas menos despesas).",
+      "O saldo de julho 2026 é € 1.420,00 (receitas menos despesas).",
     );
   });
 
@@ -373,7 +373,7 @@ describe("FolhaCopiloto: o campo, as sugestões e a conversa", () => {
     useCfgStore.setState({ cfg: { ...useCfgStore.getState().cfg, modoDiscreto: true } });
     await render(<Folha />);
     await perguntar("qual meu saldo?");
-    expect(respostas()[0].props.accessibilityLabel).toContain("€ 1.340,00");
+    expect(respostas()[0].props.accessibilityLabel).toContain("€ 1.420,00");
     expect(screen.queryByText(/••••/)).toBeNull();
   });
 
@@ -421,7 +421,7 @@ describe("FolhaCopiloto: erro a responder", () => {
     // A pergunta seguinte responde normalmente e não repete a falha.
     await perguntar("qual meu saldo?");
     // (a variante rodou: a frase é a segunda do saldo)
-    expect(respostas()[0].props.accessibilityLabel).toContain("€ 1.340,00");
+    expect(respostas()[0].props.accessibilityLabel).toContain("€ 1.420,00");
     expect(mockRegistarErro).toHaveBeenCalledTimes(1);
   });
 });
@@ -463,7 +463,7 @@ describe("FolhaCopiloto: tentar outra vez", () => {
     expect(respostas()).toHaveLength(1);
     expect(screen.queryByText("Tentar outra vez")).toBeNull();
     expect(screen.queryByText(MSG_ERRO_RESPONDER)).toBeNull();
-    expect(respostas()[0].props.accessibilityLabel).toContain("€ 1.340,00");
+    expect(respostas()[0].props.accessibilityLabel).toContain("€ 1.420,00");
     // Só o erro foi registado, e sem a pergunta.
     expect(mockRegistarErro).toHaveBeenCalledTimes(1);
   });

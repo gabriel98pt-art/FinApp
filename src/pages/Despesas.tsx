@@ -710,7 +710,11 @@ export default function Despesas() {
                   // dia de vencimento, sem precisar tocar em nada — por isso
                   // o selo, aqui, também some como ação (ver `!f.autoDebit`
                   // abaixo), igual ao "Pagar" some numa parcela autoDebit.
-                  const paga = fixaEfetivamentePaga(f, mes, mesAtual(), hojeIso());
+                  // No cartão de crédito paga-se com a fatura: só a marca à mão a dá como paga.
+                  const naFatura = cfg.tipoCartao[f.contaCartao ?? ""] === "credit";
+                  const paga = naFatura
+                    ? Boolean(f.pagoPorMes?.[mes])
+                    : fixaEfetivamentePaga(f, mes, mesAtual(), hojeIso());
                   // No cartão de crédito não há débito na conta: paga-se com a fatura.
                   const debitaConta =
                     !!f.autoDebit && cfg.tipoCartao[f.contaCartao ?? ""] !== "credit";
@@ -785,7 +789,7 @@ export default function Despesas() {
                           <span
                             className={`${styles.badgeToggle} ${styles.badgeAuto} ${paga ? styles.badgePago : styles.badgePendente}`}
                           >
-                            {paga ? "Pago" : "A pagar"}
+                            {paga ? "Pago" : naFatura ? "Na fatura" : "A pagar"}
                           </span>
                         ) : (
                           <button

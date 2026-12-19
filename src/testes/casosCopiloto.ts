@@ -96,6 +96,17 @@ export function contaBase(): DadosCopiloto {
         data: "2026-04-11",
         categoria: "Mercado",
       },
+      // A parcela de junho marcada paga: o dinheiro que saiu é este lançamento.
+      {
+        id: "d15",
+        descricao: "Telemóvel (1/3)",
+        valor: 30000,
+        data: "2026-06-18",
+        categoria: "Lazer",
+        origem: "parc",
+        parcelaId: "p1",
+        parcelaMes: "2026-06",
+      },
       {
         id: "d10",
         descricao: "Pagamento da fatura",
@@ -235,22 +246,23 @@ export const RESPOSTA_DESCONHECIDA =
 export const CASOS_COPILOTO: CasoCopiloto[] = [
   // ---- As 5 sugestões ----
   {
-    // Julho: receitas 2000,00 + 300,00 = 2300,00. Despesas: Mercado 250,00 + Lazer 30,00 + a esquisita
-    // 80,00 + Renda 600,00 = 960,00 (a parcela de julho ainda não foi paga). Saldo 1340,00. A maior
+    // Julho: receitas 2000,00 + 300,00 = 2300,00. Pago: Mercado 250,00 + Lazer 30,00
+    // (os 80,00 são no crédito e só contam quando a fatura for paga) + Renda 600,00 = 880,00 (a
+    // parcela de julho ainda não foi paga). Saldo 1420,00. A maior
     // categoria é Casa (a Renda, 600,00). Mercado: média de abril, maio e junho (120,00 + 100,00 +
     // 180,00) / 3 = 133,33; 250,00 está 88% acima (87,5 arredonda para 88).
     nome: "sugestão: resumo do mês",
     pergunta: "resumo do mês",
     conta: "base",
     resposta:
-      "Em julho 2026 recebeu <b>€ 2.300,00</b> e gastou <b>€ 960,00</b> — saldo de <b>€ 1.340,00</b>. Maior categoria: <b>Casa</b> (€ 600,00). <b>Mercado</b> está 88% acima da média dos últimos 3 meses.",
+      "Em julho 2026 recebeu <b>€ 2.300,00</b> e gastou <b>€ 880,00</b> — saldo de <b>€ 1.420,00</b>. Maior categoria: <b>Casa</b> (€ 600,00). <b>Mercado</b> está 88% acima da média dos últimos 3 meses.",
     segmentos: [
       n("Em julho 2026 recebeu "),
       g("€ 2.300,00"),
       n(" e gastou "),
-      g("€ 960,00"),
+      g("€ 880,00"),
       n(" — saldo de "),
-      g("€ 1.340,00"),
+      g("€ 1.420,00"),
       n(". Maior categoria: "),
       g("Casa"),
       n(" (€ 600,00). "),
@@ -259,19 +271,16 @@ export const CASOS_COPILOTO: CasoCopiloto[] = [
     ],
   },
   {
-    // A esquisita: 10,00 em abril, maio e junho (média 10,00) e 80,00 em julho: 700% acima. Mercado
-    // como no caso anterior. A ordem é a do desvio em euros (Mercado 116,67 contra 70,00).
+    // Os 80,00 da esquisita em julho são no crédito: não foram pagos, por isso só Mercado pesa.
     nome: "sugestão: o que está pesando? (com a categoria de nome esquisito)",
     pergunta: "o que está pesando?",
     conta: "base",
     resposta:
-      "Em julho 2026, face à média dos últimos 3 meses: <b>Mercado</b> 88% acima (€ 250,00 contra € 133,33 de média); <b>&lt;img onerror=x&gt; &amp; &quot;</b> 700% acima (€ 80,00 contra € 10,00 de média).",
+      "Em julho 2026, face à média dos últimos 3 meses: <b>Mercado</b> 88% acima (€ 250,00 contra € 133,33 de média).",
     segmentos: [
       n("Em julho 2026, face à média dos últimos 3 meses: "),
       g("Mercado"),
-      n(" 88% acima (€ 250,00 contra € 133,33 de média); "),
-      g(ESQUISITA),
-      n(" 700% acima (€ 80,00 contra € 10,00 de média)."),
+      n(" 88% acima (€ 250,00 contra € 133,33 de média)."),
     ],
   },
   {
@@ -280,21 +289,16 @@ export const CASOS_COPILOTO: CasoCopiloto[] = [
     nome: "sugestão: estou dentro do orçamento? (nome esquisito na lista)",
     pergunta: "estou dentro do orçamento?",
     conta: "base",
-    resposta:
-      "Está a ultrapassar o orçamento em julho 2026 em: <b>Mercado</b>.",
-    segmentos: [
-      n("Está a ultrapassar o orçamento em julho 2026 em: "),
-      g("Mercado"),
-      n("."),
-    ],
+    resposta: "Está a ultrapassar o orçamento em julho 2026 em: <b>Mercado</b>.",
+    segmentos: [n("Está a ultrapassar o orçamento em julho 2026 em: "), g("Mercado"), n(".")],
   },
   {
-    // 2300,00 − 960,00 = 1340,00.
+    // 2300,00 − 880,00 = 1420,00.
     nome: "sugestão: qual meu saldo?",
     pergunta: "qual meu saldo?",
     conta: "base",
-    resposta: "O saldo de julho 2026 é <b>€ 1.340,00</b> (receitas menos despesas).",
-    segmentos: [n("O saldo de julho 2026 é "), g("€ 1.340,00"), n(" (receitas menos despesas).")],
+    resposta: "O saldo de julho 2026 é <b>€ 1.420,00</b> (receitas menos despesas).",
+    segmentos: [n("O saldo de julho 2026 é "), g("€ 1.420,00"), n(" (receitas menos despesas).")],
   },
   {
     // Nada a pagar em 30 dias, nenhum teto, nada acima do costume: o passo mais urgente é o fundo.
@@ -326,18 +330,18 @@ export const CASOS_COPILOTO: CasoCopiloto[] = [
     ],
   },
   {
-    // Mercado em julho: 200,00 + 50,00 = 250,00; 250,00 / 960,00 = 26%.
+    // Mercado em julho: 200,00 + 50,00 = 250,00; 250,00 / 880,00 = 28%.
     nome: "quanto gastei em mercado",
     pergunta: "quanto gastei em mercado?",
     conta: "base",
     resposta:
-      "Gastou <b>€ 250,00</b> em <b>Mercado</b> em julho 2026 — 26% do total de despesas do mês.",
+      "Gastou <b>€ 250,00</b> em <b>Mercado</b> em julho 2026 — 28% do total de despesas do mês.",
     segmentos: [
       n("Gastou "),
       g("€ 250,00"),
       n(" em "),
       g("Mercado"),
-      n(" em julho 2026 — 26% do total de despesas do mês."),
+      n(" em julho 2026 — 28% do total de despesas do mês."),
     ],
   },
   {
@@ -346,22 +350,22 @@ export const CASOS_COPILOTO: CasoCopiloto[] = [
     pergunta: "quanto gastei em mercado?",
     conta: "base",
     variante: 1,
-    resposta: "<b>Mercado</b> levou <b>€ 250,00</b> em julho 2026, 26% de tudo o que saiu no mês.",
+    resposta: "<b>Mercado</b> levou <b>€ 250,00</b> em julho 2026, 28% de tudo o que saiu no mês.",
     segmentos: [
       g("Mercado"),
       n(" levou "),
       g("€ 250,00"),
-      n(" em julho 2026, 26% de tudo o que saiu no mês."),
+      n(" em julho 2026, 28% de tudo o que saiu no mês."),
     ],
   },
   {
-    // Junho: Mercado 180,00 + Lazer 30,00 + a esquisita 10,00 + Casa 150,00 (no Visa) + Renda
-    // 600,00 + a parcela paga de 300,00 = 1270,00.
+    // Junho: Mercado 180,00 + Lazer 30,00 + a esquisita 10,00 + Renda 600,00 + a parcela paga de
+    // 300,00 = 1120,00 (os 150,00 no Visa esperam o pagamento da fatura).
     nome: "mês passado",
     pergunta: "quanto gastei no mês passado?",
     conta: "base",
-    resposta: "Gastou <b>€ 1.270,00</b> em junho 2026.",
-    segmentos: [n("Gastou "), g("€ 1.270,00"), n(" em junho 2026.")],
+    resposta: "Gastou <b>€ 1.120,00</b> em junho 2026.",
+    segmentos: [n("Gastou "), g("€ 1.120,00"), n(" em junho 2026.")],
   },
   {
     // Com o seletor em junho, «mês passado» é maio: Mercado 100,00 + Lazer 20,00 + a esquisita
@@ -374,27 +378,24 @@ export const CASOS_COPILOTO: CasoCopiloto[] = [
     segmentos: [n("Gastou "), g("€ 730,00"), n(" em maio 2026.")],
   },
   {
-    // Junho: recebeu 2000,00, gastou 1270,00, saldo 730,00; Casa 750,00 (150,00 + Renda 600,00). A
-    // Renda não tem data de início, por isso conta em todos os meses anteriores: Casa tem 600,00 em
-    // cada um dos 6 meses da média (dezembro a maio) e 750,00 é 25% acima.
+    // Junho: recebeu 2000,00, pagou 1120,00, saldo 880,00; a maior categoria é Casa (a Renda,
+    // 600,00), igual à média dos meses anteriores, por isso a frase acaba aí.
     nome: "o mês visível é junho (e não o de hoje)",
     pergunta: "resumo do mês",
     conta: "base",
     mesVisivel: "2026-06",
     resposta:
-      "Em junho 2026 recebeu <b>€ 2.000,00</b> e gastou <b>€ 1.270,00</b> — saldo de <b>€ 730,00</b>. Maior categoria: <b>Casa</b> (€ 750,00). <b>Casa</b> está 25% acima da média dos últimos 6 meses.",
+      "Em junho 2026 recebeu <b>€ 2.000,00</b> e gastou <b>€ 1.120,00</b> — saldo de <b>€ 880,00</b>. Maior categoria: <b>Casa</b> (€ 600,00).",
     segmentos: [
       n("Em junho 2026 recebeu "),
       g("€ 2.000,00"),
       n(" e gastou "),
-      g("€ 1.270,00"),
+      g("€ 1.120,00"),
       n(" — saldo de "),
-      g("€ 730,00"),
+      g("€ 880,00"),
       n(". Maior categoria: "),
       g("Casa"),
-      n(" (€ 750,00). "),
-      g("Casa"),
-      n(" está 25% acima da média dos últimos 6 meses."),
+      n(" (€ 600,00)."),
     ],
   },
   {
@@ -555,10 +556,10 @@ export const CASOS_COPILOTO: CasoCopiloto[] = [
     conta: "base",
     copiloto: { nome: "R&D Silva", tom: "acolhedor" },
     resposta:
-      "R&amp;D, o seu saldo em julho 2026 está em <b>€ 1.340,00</b>, já descontadas as despesas.",
+      "R&amp;D, o seu saldo em julho 2026 está em <b>€ 1.420,00</b>, já descontadas as despesas.",
     segmentos: [
       n("R&D, o seu saldo em julho 2026 está em "),
-      g("€ 1.340,00"),
+      g("€ 1.420,00"),
       n(", já descontadas as despesas."),
     ],
   },

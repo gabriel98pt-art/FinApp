@@ -27,7 +27,6 @@ import type {
 } from "../../types";
 import {
   despesasNosTotais,
-  doMes,
   mesDe,
   mesesRecentes,
   rotuloMes,
@@ -43,6 +42,7 @@ import {
   type DadosFatura,
 } from "../cartoes-e-parcelas/fatura";
 import { cartoesDaConta } from "../lancamentos/contagemCartoes";
+import { categoriaDaSaida, saidasDoMes } from "../lancamentos/resumoMensal";
 import { contribuicaoFixasMes } from "../lancamentos/despesasFixas";
 import {
   chaveDivisao,
@@ -261,6 +261,8 @@ export interface ContextoCopiloto {
   receitas: Receita[];
   /** Já sem pagamentos de fatura (origem 'fat') — ver despesasNosTotais. */
   despesas: DespesaCorrente[];
+  /** Todos os lançamentos, com os espelhos de parcela e de fixa: é o que o «Pago» soma. */
+  despesasDeCaixa?: DespesaCorrente[];
   parcelas: Parcela[];
   cfg: ConfigConta;
   veiculo: DadosVeiculo;
@@ -388,17 +390,35 @@ function totaisDoAno(ctx: ContextoCopiloto, ano: number): { receitas: Cents; des
 }
 
 export function totaisDoMes(ctx: ContextoCopiloto, ym: YearMonth) {
-  // `hoje` dá precisão de DIA ao mês corrente: sem ele, uma fixa ou parcela em
-  // débito automático que só vence no dia 27 já contava como despesa realizada
-  // no dia 8. Ver a nota em `despesaRealizadaMes` (utils/resumoMensal.ts), que
-  // é a soma equivalente do Início.
+  // «Pago», como o Início: o que saiu no mês (o cartão pela fatura paga).
+  const despesas = saidasDoContexto(ctx, ym).reduce((s, x) => s + x.valor, 0);
+  return { receitas: totalDoMes(ctx.receitas, ym), despesas };
+}
+
+function saidasDoContexto(ctx: ContextoCopiloto, ym: YearMonth) {
+  // `hoje` dá precisão de DIA ao mês corrente: um débito automático de dia 27 não conta no dia 8.
+  return saidasDoMes(
+    {
+      ...caixaDoContexto(ctx),
+      despesasCorrentes: ctx.despesasDeCaixa ?? ctx.despesas,
+      parcelas: ctx.parcelas,
+    },
+    ym,
+    ctx.mesReal,
+    hojeDoContexto(ctx),
+  );
+}
+
+/** O gasto pelo calendário (lançado, fixas e parcelas do mês), para o saldo acumulado do plano:
+ *  ali o que já está comprometido tem de sair, mesmo antes de ser pago. */
+export function despesasComprometidas(ctx: ContextoCopiloto, ym: YearMonth): Cents {
   const hoje = hojeDoContexto(ctx);
-  const despesas =
+  return (
     totalDoMes(ctx.despesas, ym) +
     contribuicaoFixasMes(ctx.despesasFixas, ym, ctx.mesReal, hoje) +
     contribuicaoParcelasMes(ctx.parcelas, ym, ctx.mesReal, hoje) +
-    totalVeiculoMes(ctx.veiculo, ym, ctx.mesReal, hoje);
-  return { receitas: totalDoMes(ctx.receitas, ym), despesas };
+    totalVeiculoMes(ctx.veiculo, ym, ctx.mesReal, hoje)
+  );
 }
 
 /** Quantos dias tem o mês. `new Date(ano, mes, 0)` — com o mês 1-12 tal como
@@ -422,24 +442,12 @@ export function projecaoFimMes(ctx: ContextoCopiloto, ym: YearMonth): Cents | nu
 /** Breakdown por categoria do mês, com o veículo entrando num bucket
  *  'Veículo' único (mesmo padrão do _cpCatTotals da origem). */
 export function categoriasDoMes(ctx: ContextoCopiloto, ym: YearMonth): Record<string, Cents> {
-  // Mesma regra de dia que `totaisDoMes` — e tem de ser mesmo a mesma, senão a
-  // soma das categorias deixa de bater com o total do próprio Copiloto.
-  const hoje = hojeDoContexto(ctx);
+  // As mesmas linhas de `totaisDoMes`, para a soma das categorias bater com o total.
   const ct: Record<string, Cents> = {};
-  for (const d of doMes(ctx.despesas, ym)) ct[d.categoria] = (ct[d.categoria] || 0) + d.valor;
-  for (const f of ctx.despesasFixas.filter((f) => fixaAtivaNoMes(f, ym))) {
-    if (ym === ctx.mesReal && !fixaEfetivamentePaga(f, ym, ctx.mesReal, hoje)) continue;
-    ct[f.categoria] = (ct[f.categoria] || 0) + f.valor;
+  for (const x of saidasDoContexto(ctx, ym)) {
+    const categoria = categoriaDaSaida(x);
+    ct[categoria] = (ct[categoria] || 0) + x.valor;
   }
-  const div = chavesDivididas(ctx.parcelas);
-  for (const p of ctx.parcelas.filter((p) => mesesDaParcela(p).includes(ym))) {
-    if (div.has(chaveDivisao(p.id, ym))) continue;
-    if (ym === ctx.mesReal && !estaEfetivamentePaga(p, ym, ctx.mesReal, hoje)) continue;
-    const cat = p.categoria ?? "Parcelas";
-    ct[cat] = (ct[cat] || 0) + valorDaParcela(p, ym);
-  }
-  const totalVeic = totalVeiculoMes(ctx.veiculo, ym, ctx.mesReal, hoje);
-  if (totalVeic > 0) ct["Veículo"] = (ct["Veículo"] || 0) + totalVeic;
   return ct;
 }
 

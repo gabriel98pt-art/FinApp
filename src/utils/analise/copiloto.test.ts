@@ -1628,9 +1628,15 @@ describe("copiloto: prestação dividida no cartão", () => {
     ctx({ parcelas, mesReal: MES_REAL_DIVISAO, diaDeHoje: 1, ...extra });
 
   test("categoriasDoMes: setembro sem os 182,03 €, outubro com a fatia", () => {
-    expect(categoriasDoMes(noMes(parcelasDivididas), "2026-09")["Saúde"]).toBeUndefined();
-    expect(categoriasDoMes(noMes(parcelasSemDivisao), "2026-09")["Saúde"]).toBe(18203);
-    expect(categoriasDoMes(noMes(parcelasDivididas), "2026-10")["Saúde"]).toBe(18203 + 6172);
+    // Só conta o que saiu: débito automático numa conta à ordem, visto depois de vencido.
+    const pagas = (ps: Parcela[]) =>
+      ps.map((p) => ({ ...p, autoDebit: true, cartao: "Conta (D)" }));
+    const depois = { mesReal: "2026-11" };
+    const saude = (ps: Parcela[], ym: string) =>
+      categoriasDoMes(noMes(pagas(ps), depois), ym)["Saúde"];
+    expect(saude(parcelasDivididas, "2026-09")).toBeUndefined();
+    expect(saude(parcelasSemDivisao, "2026-09")).toBe(18203);
+    expect(saude(parcelasDivididas, "2026-10")).toBe(18203 + 6172);
   });
 
   test("total do cartão da compra deixa de contar o mês dividido", () => {

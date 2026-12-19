@@ -21,6 +21,7 @@ import {
   normalizarPergunta,
   progressoFundo,
   totaisDoMes,
+  despesasComprometidas,
   type ContextoCopiloto,
   caixaDoContexto,
   type MediaCategoria,
@@ -116,8 +117,7 @@ function saldoAcumulado(ctx: ContextoCopiloto): Cents {
   const inicial = Object.values(ctx.cfg.saldosIniciais).reduce((s, v) => s + v, 0);
   let saldo = inicial;
   for (const ym of mesesComMovimento(ctx)) {
-    const t = totaisDoMes(ctx, ym);
-    saldo += t.receitas - t.despesas;
+    saldo += totaisDoMes(ctx, ym).receitas - despesasComprometidas(ctx, ym);
   }
   return saldo;
 }

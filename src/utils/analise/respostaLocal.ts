@@ -52,6 +52,7 @@ export function contextoDoCopiloto(
     variante,
     receitas: receitasNosTotais(dados.receitas),
     despesas: despesasNosTotais(dados.despesas),
+    despesasDeCaixa: dados.despesas,
     parcelas: dados.parcelas,
     veiculo: dados.veiculo,
     despesasFixas: dados.despesasFixas,

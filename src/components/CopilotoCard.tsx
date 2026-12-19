@@ -52,7 +52,8 @@ const SUGESTOES = [
  *  número: recebe o resumo já calculado e limita-se a escrevê-lo. */
 export default function CopilotoCard() {
   const receitas = receitasNosTotais(useReceitasStore((s) => s.itens));
-  const despesas = despesasNosTotais(useDespesasStore((s) => s.itens));
+  const despesasDeCaixa = useDespesasStore((s) => s.itens);
+  const despesas = despesasNosTotais(despesasDeCaixa);
   const parcelas = useParcelasStore((s) => s.itens);
   const veiculo = useVeiculoStore((s) => s.dados);
   const despesasFixas = useDespesasFixasStore((s) => s.itens);
@@ -88,6 +89,7 @@ export default function CopilotoCard() {
       variante,
       receitas,
       despesas,
+      despesasDeCaixa,
       parcelas,
       veiculo,
       despesasFixas,
