@@ -346,6 +346,13 @@ export function saidasDoMes(
 const foraDoCredito = (lista: DespesaFixa[], cartoes?: Cartoes) =>
   lista.filter((f) => !ehCredito(cartoes, f.contaCartao));
 
+/** O dia em que uma parcela fora da fatura fica em atraso: o dela; sem dia próprio, o do cartão de
+ *  crédito; sem nenhum, o fim do mês (antes disso não há como dizer que atrasou). */
+const diaDaParcelaAPagar = (p: Parcela, cartoes?: Cartoes): number =>
+  p.diaVencimento ??
+  (ehCredito(cartoes, p.cartao) ? cartoes?.cfg.diaVencimentoFatura?.[p.cartao ?? ""] : undefined) ??
+  31;
+
 /** O que vence no mês e falta pagar, linha a linha: fixas (gerais e do veículo) e parcelas fora do
  *  cartão de crédito e, com os cartões, o saldo em aberto das faturas desse vencimento. */
 export function aPagarLinhas(
@@ -377,7 +384,7 @@ export function aPagarLinhas(
       tipo: "parcela",
       refId: x.p.id,
       titulo: `${x.p.descricao} (${mesesDaParcela(x.p).indexOf(ym) + 1}/${x.p.numParcelas})`,
-      data: diaDoMes(ym, x.p.diaVencimento),
+      data: diaDoMes(ym, diaDaParcelaAPagar(x.p, d.cartoes)),
       categoria: x.p.categoria ?? "Parcelas",
       valor: Math.max(0, valorDaParcela(x.p, ym) - x.comLancamento),
     }))

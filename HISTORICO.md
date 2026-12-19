@@ -11,6 +11,8 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ## 19/12/2026 (Versão 1.2.0: o cartão conta quando a fatura é paga)
 
+- Extrato: uma parcela sem dia próprio já não aparece «Em atraso desde 01». No cartão de crédito vence no dia do cartão; sem cartão, só atrasa depois do fim do mês.
+- App: a fatura de novembro dos cartões que vencem depois de fechar diz agora «compras de outubro e novembro», como na web.
 - **Pago e A pagar:** «Pago» é o dinheiro que saiu da conta no mês, pela data do pagamento. O que se compra no cartão fica «A pagar» no mês em que a fatura vence, até ser paga. Os limites usam o total previsto (pago + a pagar).
 - **Fatura:** pagamento parcial reparte-se pelas categorias; juros ficam em «Juros e encargos»; o que falta pode passar para outro mês; há débito automático opcional por cartão, com «Não foi debitado».
 - **Na primeira abertura:** guarda-se uma cópia dos dados tal como estavam e pede-se confirmação das faturas antigas sem pagamento registado. A cópia pode ser reposta em Definições > Backup, uma única vez, para não apagar o que se registou depois. Conta que nunca usou o cartão não vê o aviso.

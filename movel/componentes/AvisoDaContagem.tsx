@@ -75,7 +75,7 @@ export default function AvisoDaContagem({ ativo }: { ativo: boolean }) {
               return (
                 <View key={chave} style={{ gap: espaco.pequeno }}>
                   <LinhaInterruptor
-                    titulo={`${nome}, ${exato(f.valor)}`}
+                    titulo={`${nome}, ${exato(f.valor).replace(" ", "\u00a0")}`}
                     ligado={!excluidas[chave]}
                     desativado={gravando}
                     aoAlternar={() => setExcluidas((e) => ({ ...e, [chave]: !e[chave] }))}

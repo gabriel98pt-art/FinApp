@@ -35,7 +35,7 @@ import { mostrarToast } from "@partilhado/stores/toastStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import type { Cents, Currency, PagamentoFatura, YearMonth } from "@partilhado/types";
 import type { DadosContas } from "@partilhado/utils/cartoes-e-parcelas/contas";
-import { cicloDaFatura, montarDadosFatura } from "@partilhado/utils/cartoes-e-parcelas/fatura";
+import { ciclosDaFatura, montarDadosFatura } from "@partilhado/utils/cartoes-e-parcelas/fatura";
 import {
   debitoDaMesmaInstituicao,
   nomeAtualDoMetodo,
@@ -835,18 +835,20 @@ export default function EcraCartoes({
               </View>
 
               {(() => {
-                const ciclo = fatura
-                  ? cicloDaFatura(
+                const ciclos = fatura
+                  ? ciclosDaFatura(
                       fatura.mes,
                       aberta.diaFecho ?? undefined,
                       aberta.diaVencimento ?? undefined,
                     )
-                  : null;
+                  : [];
                 const notas = [
                   credito && aberta.diaFecho ? `fecha dia ${aberta.diaFecho}` : "",
                   credito && aberta.diaVencimento ? `vence dia ${aberta.diaVencimento}` : "",
                   fatura && fatura.overrideManual !== null ? "Valor manual" : "",
-                  fatura && ciclo && ciclo !== fatura.mes ? `compras de ${rotuloMes(ciclo)}` : "",
+                  fatura && ciclos.some((c) => c !== fatura.mes)
+                    ? `compras de ${ciclos.map(rotuloMes).join(" e ")}`
+                    : "",
                 ].filter(Boolean);
                 if (notas.length === 0) return null;
                 return (

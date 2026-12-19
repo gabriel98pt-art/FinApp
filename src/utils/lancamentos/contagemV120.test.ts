@@ -19,6 +19,7 @@ import { avisoDeLimiteDaCompra, textoDoAvisoDaCompra } from "../planeamento/avis
 import { statusOrcamentoMes } from "../planeamento/orcamento";
 import { cartoesDaConta, dadosDaFatura } from "./contagemCartoes";
 import {
+  aPagarLinhas,
   previstoDoMes,
   previstoPorCategoria,
   saidasDoMes,
@@ -353,5 +354,28 @@ describe("débito automático, juros e saldo passado", () => {
       restante: 0,
     });
     expect(calcularFatura("Cartao", "2027-02", dados, depois).restante).toBe(5000);
+  });
+});
+
+describe("parcela fora da fatura e sem dia próprio", () => {
+  const parcela = (cartao?: string): Parcela => ({
+    id: "p1",
+    descricao: "Portátil",
+    total: 30000,
+    numParcelas: 3,
+    primeiroMes: "2027-03",
+    pagoPorMes: {},
+    cartao,
+  });
+  const datas = (p: Parcela) =>
+    aPagarLinhas(conta({ parcelas: [p] }), "2027-03", MES_REAL, "2027-03-19").map((l) => l.data);
+
+  test("no cartão de crédito, vence no dia do cartão (não no dia 1)", () => {
+    expect(datas(parcela("Cartao"))).toEqual(["2027-03-21"]);
+  });
+
+  test("sem cartão ou a débito, só atrasa depois do fim do mês", () => {
+    expect(datas(parcela())).toEqual(["2027-03-31"]);
+    expect(datas(parcela("Conta"))).toEqual(["2027-03-31"]);
   });
 });
