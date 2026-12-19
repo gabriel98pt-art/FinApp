@@ -4,8 +4,11 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { CONFIG_PADRAO } from "../constants/configPadrao";
 import type { ConfigConta, DespesaCorrente, Parcela } from "../types";
-import { temHistoricoDeCartao } from "../utils/cartoes-e-parcelas/debitoAutomatico";
-import { montarDadosFatura } from "../utils/cartoes-e-parcelas/fatura";
+import {
+  faturasPorConfirmar,
+  temHistoricoDeCartao,
+} from "../utils/cartoes-e-parcelas/debitoAutomatico";
+import { calcularFatura, montarDadosFatura } from "../utils/cartoes-e-parcelas/fatura";
 
 let banco: Record<string, unknown> = {};
 let escritas: string[] = [];
@@ -175,5 +178,71 @@ describe("quem vê o aviso", () => {
     const compra = { id: "d", descricao: "Compra", valor: 100, data: "2026-12-10" };
     const lista = [{ ...compra, categoria: "Mercado", contaCartao: "Cartao" }];
     expect(temHistoricoDeCartao(cfg, dados(lista), "2026-12-19")).toBe(true);
+  });
+});
+
+describe("confirmar as faturas antigas com uma parcela marcada à mão no próprio cartão", () => {
+  test("não cobra a parcela outra vez", async () => {
+    const cfg: ConfigConta = {
+      ...CONFIG_PADRAO,
+      contasCartoes: ["Conta", "Cartao"],
+      tipoCartao: { Conta: "debit", Cartao: "credit" },
+      diaFechamentoFatura: { Cartao: 2 },
+      diaVencimentoFatura: { Cartao: 9 },
+    };
+    const lancamento = { categoria: "Casa", contaCartao: "Cartao" };
+    const despesas: DespesaCorrente[] = [
+      { ...lancamento, id: "c1", descricao: "Compra", valor: 20000, data: "2026-07-10" },
+      {
+        ...lancamento,
+        id: "m1",
+        descricao: "TV",
+        valor: 10000,
+        data: "2026-08-05",
+        origem: "parc",
+        parcelaId: "tv",
+        parcelaMes: "2026-08",
+      },
+    ];
+    const parcelas: Parcela[] = [
+      {
+        id: "tv",
+        descricao: "TV",
+        total: 30000,
+        numParcelas: 3,
+        primeiroMes: "2026-08",
+        categoria: "Casa",
+        cartao: "Cartao",
+        pagoPorMes: { "2026-08": true },
+      },
+    ];
+    const contaCom = (c: ConfigConta) => ({
+      cfg: c,
+      dados: montarDadosFatura({
+        despesas,
+        parcelas,
+        despesasFixas: [],
+        transferencias: [],
+        receitas: [],
+        veiculo: { cargas: [], despesas: [], despesasFixas: [], quilometragem: [] },
+      }),
+      despesas,
+      parcelas,
+    });
+    const emAberto = (c: ConfigConta) =>
+      faturasPorConfirmar(c, contaCom(c).dados, "2026-12-19").map((f) => [f.mes, f.valor]);
+
+    const antesDeConfirmar = faturasPorConfirmar(cfg, contaCom(cfg).dados, "2026-12-19");
+    expect(antesDeConfirmar[0]).toMatchObject({ mes: "2026-09", valor: 30000 });
+    await s.concluirContagem(UID, contaCom(cfg), antesDeConfirmar.slice(0, 1));
+
+    const gravado = atualizacoes[0]!["cfg/faturasPagas/Cartao/2026-09"];
+    expect(gravado).toBeDefined();
+    const depois = { ...cfg, faturasPagas: { Cartao: { "2026-09": gravado } } } as ConfigConta;
+    expect(emAberto(depois)).toEqual(emAberto(cfg).slice(1));
+    expect(calcularFatura("Cartao", "2026-09", contaCom(depois).dados, depois)).toMatchObject({
+      devido: 30000,
+      restante: 0,
+    });
   });
 });

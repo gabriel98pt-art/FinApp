@@ -15,7 +15,7 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 - Marcar a parcela como paga no próprio cartão não a conta outra vez. Se o lançamento tiver caído noutra fatura já paga, fica como estava.
 - Parcela paga por outra conta continua fora da fatura.
 
-Correção pedida pela revisão: marcar a parcela à mão depois do fecho e pagar a fatura a seguir cobrava a parcela duas vezes. Só pagamentos feitos até 19/12/2026 (regra antiga) deixam o lançamento onde estava.
+Correção pedida pela revisão: marcar a parcela à mão depois do fecho e pagar a fatura a seguir cobrava a parcela duas vezes. Só pagamentos registados antes da mudança (regra antiga) deixam o lançamento onde estava; conta o momento do registo, não a data escrita no pagamento, e as confirmações e débitos automáticos não entram nessa exceção.
 
 ## 19/12/2026 (Versão 1.2.0: o cartão conta quando a fatura é paga)
 

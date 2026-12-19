@@ -321,10 +321,21 @@ export function itensDaFatura(
   ];
 }
 
-/** Até este dia os pagamentos foram registados com a regra antiga (só a parcela em débito direto
- *  entrava na fatura). Só esses travam a mudança abaixo: um pagamento feito depois já é sobre a
- *  regra nova e não pode mudar a fatura onde a parcela conta. */
-const ULTIMO_DIA_DA_REGRA_ANTIGA = "2026-12-19";
+/** Os pagamentos registados antes deste instante são da regra antiga (só a parcela em débito
+ *  direto entrava na fatura). */
+const FIM_DA_REGRA_ANTIGA = Date.parse("2026-12-19T17:00:00Z");
+const ALFABETO_PUSH = "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz";
+
+/** O pagamento foi registado ainda com a regra antiga? Decide-se por quando o registo foi criado
+ *  (os primeiros 8 caracteres de uma chave `push` do Firebase), nunca pela data do pagamento, que
+ *  a confirmação da 1.ª abertura, o débito automático ou a pessoa podem pôr no passado. Os ids
+ *  fixos desses dois (`mig_`, `auto_`) não contam; os do formato antigo contam sempre. */
+function registadoNaRegraAntiga({ id }: PagamentoFatura): boolean {
+  if (/^(legado-)?\d+$/.test(id)) return true;
+  if (!/^-[\w-]{19}$/.test(id)) return false;
+  const criado = [...id.slice(0, 8)].reduce((t, c) => t * 64 + ALFABETO_PUSH.indexOf(c), 0);
+  return criado < FIM_DA_REGRA_ANTIGA;
+}
 
 /** Meses de parcela que a pessoa marcou à mão como pagos com o próprio cartão da compra. Isso não
  *  é um pagamento: a parcela continua na fatura do seu mês e o lançamento não entra outra vez.
@@ -340,7 +351,7 @@ function parcelasMarcadasNoCartao(
   const meses = new Set<string>();
   const lancamentos = new Set<string>();
   const pagaAntes = (mes: YearMonth) =>
-    pagamentosDaFatura(pagas?.[mes]).some((x) => x.data <= ULTIMO_DIA_DA_REGRA_ANTIGA);
+    pagamentosDaFatura(pagas?.[mes]).some(registadoNaRegraAntiga);
   for (const d of dados.despesasCorrentes) {
     if (d.origem !== "parc" || d.contaCartao !== cartao || !d.parcelaId || !d.parcelaMes) continue;
     const p = dados.parcelas.find((q) => q.id === d.parcelaId);

@@ -493,17 +493,44 @@ describe("parcela no cartão sem débito direto entra na fatura", () => {
     },
   );
 
-  test("lançamento noutra fatura já paga com a regra antiga fica como estava", () => {
-    const faturasPagas = pagamentos({ "2027-02": [{ data: "2026-12-19", valor: 20000 }] });
+  const chavePush = (criado: string) => {
+    let t = Date.parse(criado);
+    let prefixo = "";
+    for (let i = 0; i < 8; i++, t = Math.floor(t / 64))
+      prefixo =
+        "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz"[t % 64] + prefixo;
+    return `${prefixo}aaaaaaaaaaaa`;
+  };
+  const pagaFevereiro = (id: string) => {
     const d = base(
-      { faturasPagas },
+      {
+        faturasPagas: {
+          Cartao: {
+            "2027-02": { pagamentos: [{ id, data: "2026-12-19", valor: 20000, de: "Conta" }] },
+          },
+        },
+      },
       [tv({ pagoPorMes: { "2027-01": true } })],
       [espelho("2027-01-05")],
     );
-    expect(aPagar(d, "2027-01")).toBe(20000);
-    // Fevereiro: 2.ª parcela + o lançamento, já cobertos pelos 200 pagos.
-    expect(aPagar(d, "2027-02")).toBe(0);
-  });
+    return [aPagar(d, "2027-01"), aPagar(d, "2027-02")];
+  };
+
+  test.each([chavePush("2026-12-01T10:00:00Z"), "legado-0", "1764583200000"])(
+    "lançamento noutra fatura já paga com a regra antiga fica como estava (%s)",
+    (id) => {
+      // Fevereiro: 2.ª parcela + o lançamento, já cobertos pelos 200 pagos.
+      expect(pagaFevereiro(id)).toEqual([20000, 0]);
+    },
+  );
+
+  test.each([chavePush("2027-01-09T10:00:00Z"), "mig_Cartao_2027-02", "auto_Cartao_2027-02"])(
+    "um registo feito depois, mesmo com data atrasada, não muda a fatura da parcela (%s)",
+    (id) => {
+      // A parcela continua em janeiro; os 200 pagos abatem só a 2.ª parcela.
+      expect(pagaFevereiro(id)).toEqual([30000, 0]);
+    },
+  );
 
   test("marcada como paga por outra conta continua fora da fatura", () => {
     const fora = { ...espelho("2027-01-05"), contaCartao: "Conta" };
