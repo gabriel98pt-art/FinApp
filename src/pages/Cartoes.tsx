@@ -68,7 +68,7 @@ import {
 } from "../utils/lancamentos/calculos";
 import {
   calcularFatura,
-  cicloDaFatura,
+  ciclosDaFatura,
   montarDadosFatura,
   pagamentosDaFatura,
 } from "../utils/cartoes-e-parcelas/fatura";
@@ -174,13 +174,13 @@ function ControlesFatura({
         <div>
           <p className={styles.ciclo}>
             Compras de{" "}
-            {rotuloMes(
-              cicloDaFatura(
-                fatura.mes,
-                cfg.diaFechamentoFatura?.[fatura.cartao],
-                cfg.diaVencimentoFatura?.[fatura.cartao],
-              ),
-            )}
+            {ciclosDaFatura(
+              fatura.mes,
+              cfg.diaFechamentoFatura?.[fatura.cartao],
+              cfg.diaVencimentoFatura?.[fatura.cartao],
+            )
+              .map(rotuloMes)
+              .join(" e ")}
             {fatura.overrideManual !== null && (
               <span className={styles.badgeManual}> · valor manual</span>
             )}

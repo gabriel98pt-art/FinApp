@@ -2,7 +2,7 @@
 // registar. Só se deriva; quem grava é `services/contagemService.ts`.
 
 import type { Cents, ConfigConta, IsoDate, YearMonth } from "../../types";
-import { diaDoMes, mesDe } from "../lancamentos/calculos";
+import { diaDoMes, mesDe, somarMeses } from "../lancamentos/calculos";
 import { contarFaturas, pagamentosDaFatura, type DadosFatura } from "./fatura";
 
 export interface FaturaPorPagar {
@@ -37,10 +37,13 @@ export function faturasPorConfirmar(
   );
 }
 
-/** A conta já tinha alguma fatura com valor: há que avisar que a contagem mudou. */
+/** A conta já tinha alguma fatura com valor, incluindo as que ainda se estão a formar: há que
+ *  avisar que a contagem mudou. */
 export function temHistoricoDeCartao(cfg: ConfigConta, dados: DadosFatura, hoje: IsoDate): boolean {
   return cartoesDeCredito(cfg).some((cartao) =>
-    [...contarFaturas(cartao, dados, cfg, mesDe(hoje)).values()].some((f) => f.total > 0),
+    [...contarFaturas(cartao, dados, cfg, somarMeses(mesDe(hoje), 2)).values()].some(
+      (f) => f.total > 0,
+    ),
   );
 }
 

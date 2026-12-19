@@ -13,7 +13,8 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 - **Pago e A pagar:** «Pago» é o dinheiro que saiu da conta no mês, pela data do pagamento. O que se compra no cartão fica «A pagar» no mês em que a fatura vence, até ser paga. Os limites usam o total previsto (pago + a pagar).
 - **Fatura:** pagamento parcial reparte-se pelas categorias; juros ficam em «Juros e encargos»; o que falta pode passar para outro mês; há débito automático opcional por cartão, com «Não foi debitado».
-- **Na primeira abertura:** guarda-se uma cópia dos dados tal como estavam e pede-se confirmação das faturas antigas sem pagamento registado. A cópia pode ser reposta em Definições > Backup.
+- **Na primeira abertura:** guarda-se uma cópia dos dados tal como estavam e pede-se confirmação das faturas antigas sem pagamento registado. A cópia pode ser reposta em Definições > Backup, uma única vez, para não apagar o que se registou depois. Conta que nunca usou o cartão não vê o aviso.
+- **Cartões que vencem depois de fechar:** as compras de 3/10 a 2/11 (no exemplo de fecho a 2) estavam sem fatura; agora entram na de novembro.
 - **Substitui a regra anterior**, em que a compra no cartão contava na data da compra.
 
 ---

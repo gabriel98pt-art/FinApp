@@ -3,7 +3,8 @@
 // se pode repetir. Banco simulado em memória, com dados fictícios.
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { CONFIG_PADRAO } from "../constants/configPadrao";
-import type { ConfigConta, DespesaCorrente } from "../types";
+import type { ConfigConta, DespesaCorrente, Parcela } from "../types";
+import { temHistoricoDeCartao } from "../utils/cartoes-e-parcelas/debitoAutomatico";
 import { montarDadosFatura } from "../utils/cartoes-e-parcelas/fatura";
 
 let banco: Record<string, unknown> = {};
@@ -19,6 +20,10 @@ vi.mock("firebase/database", () => ({
   set: async (r: { caminho: string }, valor: unknown) => {
     escritas.push(r.caminho);
     banco[r.caminho] = structuredClone(valor);
+    // Como no RTDB: escrever num campo atualiza o nó de cima.
+    const i = r.caminho.lastIndexOf("/");
+    const acima = banco[r.caminho.slice(0, i)];
+    if (acima) (acima as Record<string, unknown>)[r.caminho.slice(i + 1)] = valor;
   },
   update: async (_r: unknown, patch: Record<string, unknown>) => {
     atualizacoes.push(patch);
@@ -60,6 +65,14 @@ describe("cópia de antes da contagem nova", () => {
     expect(banco[COPIA]).toMatchObject({ dados: antes });
   });
 
+  test("só se repõe uma vez: a segunda não escreve por cima do «desfazer»", async () => {
+    await s.guardarCopiaAntesDaContagem(UID);
+    banco[RAIZ] = depois;
+    await s.restaurarCopiaAntesDaContagem(UID);
+    await expect(s.restaurarCopiaAntesDaContagem(UID)).rejects.toThrow("uma vez");
+    expect(banco[DESFAZER]).toMatchObject({ dados: depois });
+  });
+
   test("sem cópia não toca em nada", async () => {
     await expect(s.restaurarCopiaAntesDaContagem(UID)).rejects.toThrow();
     expect(escritas).toEqual([]);
@@ -97,6 +110,31 @@ describe("confirmação das faturas antigas", () => {
   });
   const fatura = { cartao: "Cartao", mes: "2027-01", data: "2027-01-21", valor: 10000 };
 
+  test("outro aparelho com dados antigos grava os mesmos ids, também o das parcelas", async () => {
+    const parcela = {
+      id: "p1",
+      descricao: "TV",
+      total: 30000,
+      numParcelas: 3,
+      primeiroMes: "2026-12",
+      cartao: "Cartao",
+      autoDebit: true,
+      pagoPorMes: {},
+    } as unknown as Parcela;
+    const velho = {
+      ...conta(cfg),
+      parcelas: [parcela],
+      dados: { ...conta(cfg).dados, parcelas: [parcela] },
+    };
+    const total = { ...fatura, valor: 20000 };
+    await s.concluirContagem(UID, velho, [total]);
+    await s.concluirContagem(UID, velho, [total]);
+    expect(Object.keys(atualizacoes[1])).toEqual(Object.keys(atualizacoes[0]));
+    expect(Object.keys(atualizacoes[0])).toContain(
+      "despesasCorrentes/mig_Cartao_2027-01_p1_2026-12",
+    );
+  });
+
   test("regista na data escolhida, sem conta de origem, e repetir não duplica", async () => {
     await s.concluirContagem(UID, conta(cfg), [fatura]);
     const lista = atualizacoes[0]["cfg/faturasPagas/Cartao/2027-01"];
@@ -111,5 +149,31 @@ describe("confirmação das faturas antigas", () => {
     } as unknown as ConfigConta;
     await s.concluirContagem(UID, conta(paga), [fatura]);
     expect(Object.keys(atualizacoes[1])).toEqual(["cfg/contagemPorFatura"]);
+  });
+});
+
+describe("quem vê o aviso", () => {
+  const cfg: ConfigConta = {
+    ...CONFIG_PADRAO,
+    contasCartoes: ["Cartao"],
+    tipoCartao: { Cartao: "credit" },
+    diaFechamentoFatura: { Cartao: 31 },
+    diaVencimentoFatura: { Cartao: 21 },
+  };
+  const dados = (despesas: DespesaCorrente[]) =>
+    montarDadosFatura({
+      despesas,
+      despesasFixas: [],
+      transferencias: [],
+      parcelas: [],
+      veiculo: { cargas: [], despesas: [], despesasFixas: [], quilometragem: [] },
+      receitas: [],
+    });
+
+  test("conta nova não tem histórico; uma compra deste mês já é histórico", () => {
+    expect(temHistoricoDeCartao(cfg, dados([]), "2026-12-19")).toBe(false);
+    const compra = { id: "d", descricao: "Compra", valor: 100, data: "2026-12-10" };
+    const lista = [{ ...compra, categoria: "Mercado", contaCartao: "Cartao" }];
+    expect(temHistoricoDeCartao(cfg, dados(lista), "2026-12-19")).toBe(true);
   });
 });

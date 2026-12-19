@@ -10,7 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { getDocumentAsync } from "expo-document-picker";
-import { dataDaCopiaAntesDaContagem } from "@partilhado/services/contagemService";
+import { estadoDaCopiaAntesDaContagem } from "@partilhado/services/contagemService";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { descreverResumo } from "@partilhado/utils/dados/resumoBackup";
 import Botao from "../../componentes/Botao";
@@ -53,8 +53,8 @@ export default function FolhaBackup({
     let vivo = true;
     void (async () => {
       try {
-        const data = await dataDaCopiaAntesDaContagem(uid);
-        if (vivo) setCopiaDe(data);
+        const copia = await estadoDaCopiaAntesDaContagem(uid);
+        if (vivo) setCopiaDe(copia && !copia.reposta ? copia.criadoEm : null);
       } catch {
         // Sem rede não se sabe se há cópia: o botão fica de fora até à próxima abertura.
       }
@@ -105,7 +105,7 @@ export default function FolhaBackup({
   }
 
   async function aoRestaurarContagem() {
-    if (uid) await correr("contagem", () => restaurarAntesDaContagem(uid));
+    if (uid && (await correr("contagem", () => restaurarAntesDaContagem(uid)))) setCopiaDe(null);
   }
 
   async function aoRestaurar() {

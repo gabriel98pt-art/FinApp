@@ -1,7 +1,7 @@
 // A contagem do cartão pela fatura paga (v1.2.0): a cópia de segurança antes de mudar, a
 // confirmação das faturas antigas, o débito automático, «Não foi debitado» e a passagem de saldo.
 
-import { get, push, ref, set, update } from "firebase/database";
+import { get, ref, set, update } from "firebase/database";
 import { db } from "./firebase";
 import { salvarSnapshotDeSeguranca } from "./backupService";
 import { exigirRede, gravarPatch } from "./outbox";
@@ -29,6 +29,9 @@ interface Copia {
   versao: 1;
   criadoEm: string;
   dados?: Record<string, unknown>;
+  /** Quando foi reposta. Só se repõe uma vez: a segunda escrevia por cima da cópia de «desfazer
+   *  restauração», onde estão os lançamentos feitos depois da passagem. */
+  repostaEm?: string;
 }
 
 async function lerCopia(uid: string): Promise<Copia | null> {
@@ -36,9 +39,12 @@ async function lerCopia(uid: string): Promise<Copia | null> {
   return snap.val() as Copia | null;
 }
 
-/** A data da cópia, ou `null` se não houver. */
-export async function dataDaCopiaAntesDaContagem(uid: string): Promise<string | null> {
-  return (await lerCopia(uid))?.criadoEm ?? null;
+/** A data da cópia e se já foi reposta, ou `null` se não houver. */
+export async function estadoDaCopiaAntesDaContagem(
+  uid: string,
+): Promise<{ criadoEm: string; reposta: boolean } | null> {
+  const copia = await lerCopia(uid);
+  return copia ? { criadoEm: copia.criadoEm, reposta: !!copia.repostaEm } : null;
 }
 
 export async function guardarCopiaAntesDaContagem(uid: string): Promise<void> {
@@ -59,8 +65,10 @@ export async function restaurarCopiaAntesDaContagem(uid: string): Promise<void> 
   await exigirRede(uid);
   const copia = await lerCopia(uid);
   if (!copia?.criadoEm) throw new Error("Não há cópia de segurança para restaurar.");
+  if (copia.repostaEm) throw new Error("Esta cópia já foi restaurada uma vez.");
   await salvarSnapshotDeSeguranca(uid);
   await set(ref(db, raiz(uid)), copia.dados ?? {});
+  await set(ref(db, `${caminhoCopiaAntesDaContagem(uid)}/repostaEm`), new Date().toISOString());
 }
 
 /** O que é preciso saber da conta para registar pagamentos de várias faturas. */
@@ -79,7 +87,6 @@ interface PagamentoARegistar extends FaturaPorPagar {
 }
 
 function escritasDosPagamentos(
-  uid: string,
   conta: ContaDoCartao,
   pedidos: PagamentoARegistar[],
 ): Record<string, unknown> {
@@ -88,7 +95,6 @@ function escritasDosPagamentos(
   for (const p of pedidos) {
     const fatura = calcularFatura(p.cartao, p.mes, conta.dados, conta.cfg);
     if (fatura.restante <= 0) continue;
-    let primeiro = true;
     const montado = montarPagamentoFatura(
       {
         cartao: p.cartao,
@@ -105,14 +111,8 @@ function escritasDosPagamentos(
         diaFechamento: conta.cfg.diaFechamentoFatura?.[p.cartao],
         diaVencimento: conta.cfg.diaVencimentoFatura?.[p.cartao],
       },
-      () => {
-        // O id do pagamento é fixo: dois aparelhos a registar o mesmo não o duplicam.
-        if (primeiro) {
-          primeiro = false;
-          return p.id;
-        }
-        return push(ref(db, `${raiz(uid)}/despesasCorrentes`)).key!;
-      },
+      // Ids fixos: dois aparelhos a registar o mesmo pagamento não duplicam lançamentos.
+      (daParcela) => (daParcela ? `${p.id}_${daParcela}` : p.id),
     );
     Object.assign(atualizacoes, montado.atualizacoes);
     despesas = montado.despesas;
@@ -133,7 +133,6 @@ export async function concluirContagem(
   snapshotHistorico();
   await update(ref(db, raiz(uid)), {
     ...escritasDosPagamentos(
-      uid,
       conta,
       confirmadas.map((f) => ({
         ...f,
@@ -144,6 +143,12 @@ export async function concluirContagem(
     ),
     "cfg/contagemPorFatura": { em: new Date().toISOString() },
   });
+}
+
+/** Conta sem nada no cartão (nova, ou que nunca o usou): já começa na contagem nova, sem aviso. */
+export async function marcarContagemSemHistorico(uid: string): Promise<void> {
+  await exigirRede(uid);
+  await gravarPatch(uid, { "cfg/contagemPorFatura": { em: new Date().toISOString() } });
 }
 
 /** Regista os débitos automáticos que já venceram. */
@@ -158,7 +163,6 @@ export async function aplicarDebitosAutomaticos(
   await update(
     ref(db, raiz(uid)),
     escritasDosPagamentos(
-      uid,
       conta,
       pendentes.map((p) => ({ ...p, automatico: true })),
     ),

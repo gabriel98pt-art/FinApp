@@ -188,13 +188,11 @@ export function faturaJaComPagamentos(
   const cartao = espelho.contaCartao;
   if (!cartao) return null;
   const fecho = cfg.diaFechamentoFatura?.[cartao];
-  // `null`: o ciclo não cai em fatura nenhuma (ver `faturaDoCiclo`), por isso não há pagamentos a estragar.
   const mesFatura = faturaDoCiclo(
     mesDoCiclo(espelho.data, fecho),
     fecho,
     cfg.diaVencimentoFatura?.[cartao],
   );
-  if (mesFatura === null) return null;
   return pagamentosDaFatura(cfg.faturasPagas?.[cartao]?.[mesFatura]).length > 0
     ? { cartao, mesFatura }
     : null;

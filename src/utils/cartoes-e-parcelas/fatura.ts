@@ -33,8 +33,8 @@ import { toCents } from "../dinheiro/money";
  *  fechar. Fixo no código e igual para todos, sem campo novo nem migração: o banco cobra a 9/12 as
  *  compras de 3/11 a 2/12, mas a app mostrava as de 3/10 a 2/11, um mês atrasada. As faturas até
  *  nov/2026 (já pagas: `faturasPagas`, `faturaManual`, `fatMes`, `pagoPorMes="fatura"` e espelhos
- *  `parc`) ficam como estão. Consequência aceite: uma compra de out/nov 2026 (ciclo nov/2026)
- *  nesses cartões já não cai em fatura nenhuma. */
+ *  `parc`) ficam como estão. O ciclo de nov/2026 desses cartões, que a mudança deixava sem fatura,
+ *  entra na de nov/2026 (ver `ciclosDaFatura`). */
 export const MES_CORTE_CICLO_CERTO: YearMonth = "2026-12";
 
 /** Este cartão (fecho e vencimento no mesmo mês, vencimento depois do fecho) cobra, a partir do
@@ -63,17 +63,32 @@ export function cicloDaFatura(
     : somarMeses(mesFatura, -1);
 }
 
-/** O inverso de `cicloDaFatura`: a fatura (mês de vencimento) que cobra um ciclo. `null` quando
- *  nenhuma o cobra: o ciclo de nov/2026 dos cartões que vencem depois de fechar, que a mudança de
- *  regra deixou de fora (ver `MES_CORTE_CICLO_CERTO`). */
+/** Todos os ciclos que a fatura cobra: um, menos na última fatura antes do corte dos cartões que
+ *  vencem depois de fechar. A de nov/2026 (fecha 2, vence 9) leva o ciclo de out/2026, pela regra
+ *  antiga, e o de nov/2026, que o banco cobra a 9/11 e que de outro modo ficava fora de «Pago» e de
+ *  «A pagar» (adendo 3 da v1.2.0: nenhum movimento do cartão se perde). */
+export function ciclosDaFatura(
+  mesFatura: YearMonth,
+  diaFechamento?: number,
+  diaVencimento?: number,
+): YearMonth[] {
+  const ciclo = cicloDaFatura(mesFatura, diaFechamento, diaVencimento);
+  const antesDoCorte = mesFatura === somarMeses(MES_CORTE_CICLO_CERTO, -1);
+  return antesDoCorte && cicloNoMesDaFatura(MES_CORTE_CICLO_CERTO, diaFechamento, diaVencimento)
+    ? [ciclo, mesFatura]
+    : [ciclo];
+}
+
+/** O inverso de `ciclosDaFatura`: a fatura (mês de vencimento) que cobra um ciclo. */
 export function faturaDoCiclo(
   ciclo: YearMonth,
   diaFechamento?: number,
   diaVencimento?: number,
-): YearMonth | null {
+): YearMonth {
   if (cicloNoMesDaFatura(ciclo, diaFechamento, diaVencimento)) return ciclo;
   const seguinte = somarMeses(ciclo, 1);
-  return cicloNoMesDaFatura(seguinte, diaFechamento, diaVencimento) ? null : seguinte;
+  // Se a fatura seguinte já cobra o seu próprio mês, este ciclo ficou na do próprio mês.
+  return cicloNoMesDaFatura(seguinte, diaFechamento, diaVencimento) ? ciclo : seguinte;
 }
 
 /** A que ciclo (mês civil) uma DATA pertence, dado o dia de fechamento do
@@ -227,17 +242,18 @@ export function itensDaFatura(
   /** Dia de vencimento do cartão — com o fecho, decide o ciclo (ver `cicloDaFatura`). */
   diaVencimento?: number,
 ): ItemFatura[] {
-  const ciclo = cicloDaFatura(mesFatura, diaFechamento, diaVencimento);
-  const noCiclo = (data: IsoDate) => mesDoCiclo(data, diaFechamento) === ciclo;
+  const ciclos = ciclosDaFatura(mesFatura, diaFechamento, diaVencimento);
+  const noCiclo = (data: IsoDate) => ciclos.includes(mesDoCiclo(data, diaFechamento));
   const fixa = (categoria?: string) => (d: DespesaFixa) => ({
     titulo: d.descricao,
     categoria: categoria ?? d.categoria,
     valor: d.valor,
   });
-  const daquiFixa = (d: DespesaFixa) => d.contaCartao === cartao && fixaAtivaNoMes(d, ciclo);
+  const daquiFixas = (lista: DespesaFixa[]) =>
+    ciclos.flatMap((c) => lista.filter((d) => d.contaCartao === cartao && fixaAtivaNoMes(d, c)));
   return [
-    ...dados.despesasFixas.filter(daquiFixa).map(fixa()),
-    ...dados.despesasFixasVeiculo.filter(daquiFixa).map(fixa("Veículo")),
+    ...daquiFixas(dados.despesasFixas).map(fixa()),
+    ...daquiFixas(dados.despesasFixasVeiculo).map(fixa("Veículo")),
     ...dados.despesasCorrentes
       .filter(
         (d) =>
@@ -253,19 +269,21 @@ export function itensDaFatura(
         valor: d.valor,
         data: d.data,
       })),
-    ...dados.parcelas
-      .filter(
-        (p) =>
-          p.cartao === cartao &&
-          p.autoDebit &&
-          mesesDaParcela(p).includes(ciclo) &&
-          p.pagoPorMes?.[ciclo] !== true,
-      )
-      .map((p) => ({
-        titulo: `${p.descricao} (${mesesDaParcela(p).indexOf(ciclo) + 1}/${p.numParcelas})`,
-        categoria: p.categoria ?? "Parcelas",
-        valor: valorDaParcela(p, ciclo),
-      })),
+    ...ciclos.flatMap((ciclo) =>
+      dados.parcelas
+        .filter(
+          (p) =>
+            p.cartao === cartao &&
+            p.autoDebit &&
+            mesesDaParcela(p).includes(ciclo) &&
+            p.pagoPorMes?.[ciclo] !== true,
+        )
+        .map((p) => ({
+          titulo: `${p.descricao} (${mesesDaParcela(p).indexOf(ciclo) + 1}/${p.numParcelas})`,
+          categoria: p.categoria ?? "Parcelas",
+          valor: valorDaParcela(p, ciclo),
+        })),
+    ),
     ...dados.transferencias
       .filter((t) => t.de === cartao && noCiclo(t.data))
       .map((t) => ({

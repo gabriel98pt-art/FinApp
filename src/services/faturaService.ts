@@ -24,7 +24,7 @@ import type {
   YearMonth,
 } from "../types";
 import { hojeIso } from "../utils/lancamentos/calculos";
-import { cicloDaFatura } from "../utils/cartoes-e-parcelas/fatura";
+import { ciclosDaFatura } from "../utils/cartoes-e-parcelas/fatura";
 import {
   montarPagamentoFatura,
   type ContextoPagamentoFatura,
@@ -76,25 +76,26 @@ function reverterQuitacaoDeParcelas(
   diaFechamento?: number,
   diaVencimento?: number,
 ) {
-  const ciclo = cicloDaFatura(mes, diaFechamento, diaVencimento);
-  const idsQuitadosPelaFatura = new Set(
-    parcelas
-      .filter((p) => p.cartao === cartao && p.pagoPorMes[ciclo] === "fatura")
-      .map((p) => p.id),
-  );
-  for (const id of idsQuitadosPelaFatura) {
-    atualizacoes[`parcelas/${id}/pagoPorMes/${ciclo}`] = null;
-  }
-  for (const d of despesas) {
-    if (
-      d.origem === "parc" &&
-      d.parcelaMes === ciclo &&
-      d.parcelaId &&
-      // Os espelhos de pagamentos parciais vão com o pagamento deles.
-      !d.fatPagId &&
-      idsQuitadosPelaFatura.has(d.parcelaId)
-    ) {
-      atualizacoes[`despesasCorrentes/${d.id}`] = null;
+  for (const ciclo of ciclosDaFatura(mes, diaFechamento, diaVencimento)) {
+    const idsQuitadosPelaFatura = new Set(
+      parcelas
+        .filter((p) => p.cartao === cartao && p.pagoPorMes[ciclo] === "fatura")
+        .map((p) => p.id),
+    );
+    for (const id of idsQuitadosPelaFatura) {
+      atualizacoes[`parcelas/${id}/pagoPorMes/${ciclo}`] = null;
+    }
+    for (const d of despesas) {
+      if (
+        d.origem === "parc" &&
+        d.parcelaMes === ciclo &&
+        d.parcelaId &&
+        // Os espelhos de pagamentos parciais vão com o pagamento deles.
+        !d.fatPagId &&
+        idsQuitadosPelaFatura.has(d.parcelaId)
+      ) {
+        atualizacoes[`despesasCorrentes/${d.id}`] = null;
+      }
     }
   }
 }

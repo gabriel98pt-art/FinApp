@@ -69,7 +69,7 @@ export const MSG_ERRO_COPIA_CONTAGEM = "Não foi possível restaurar a cópia.";
 export const MSG_SEM_RESPOSTA_COPIA_CONTAGEM =
   "Sem resposta do servidor. Confira os dados antes de restaurar outra vez.";
 export const PERGUNTA_COPIA_CONTAGEM =
-  "Voltar aos dados de antes da contagem nova do cartão?\nO que registou depois não se perde: os dados atuais ficam guardados e recuperam-se com «Repor os dados de antes».";
+  "Voltar aos dados de antes da contagem nova do cartão?\nSó pode fazer isto uma vez. Os dados atuais ficam guardados e recuperam-se com «Repor os dados de antes», enquanto não restaurar outra cópia.";
 
 export const PERGUNTA_RESTAURAR =
   "Restaurar este backup?\nOs dados atuais desta conta são substituídos. Fica uma cópia de segurança dos dados atuais, que pode repor a seguir.";

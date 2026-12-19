@@ -10,7 +10,7 @@ import {
   type ResumoBackup,
 } from "../../services/backupService";
 import {
-  dataDaCopiaAntesDaContagem,
+  estadoDaCopiaAntesDaContagem,
   restaurarCopiaAntesDaContagem,
 } from "../../services/contagemService";
 import { useConfirmar } from "../../hooks/useConfirmar";
@@ -66,13 +66,13 @@ export default function FolhaBackup({
   const importandoRef = useRef(false);
 
   const confirmar = useConfirmar();
-  /** Quando foi guardada a cópia de antes da contagem nova do cartão; `null` se não há. */
-  const [copiaDe, setCopiaDe] = useState<string | null>(null);
+  /** A cópia de antes da contagem nova do cartão; `null` se não há. */
+  const [copia, setCopia] = useState<{ criadoEm: string; reposta: boolean } | null>(null);
   useEffect(() => {
     if (!aberta) return;
     let vivo = true;
-    dataDaCopiaAntesDaContagem(uid)
-      .then((d) => vivo && setCopiaDe(d))
+    estadoDaCopiaAntesDaContagem(uid)
+      .then((c) => vivo && setCopia(c))
       .catch(() => {});
     return () => {
       vivo = false;
@@ -226,23 +226,28 @@ export default function FolhaBackup({
         <Botao variante="neutro" tamanho="pequeno" onClick={() => void exportar()}>
           <Download size={14} aria-hidden /> Exportar dados
         </Botao>
-        {copiaDe && (
+        {copia && !copia.reposta && (
+          <Botao
+            variante="neutro"
+            tamanho="pequeno"
+            onClick={() =>
+              void reporCopia(
+                "Voltar aos dados de antes da contagem nova do cartão? Só pode fazer isto uma vez. Os dados atuais ficam guardados e recuperam-se com «desfazer restauração», enquanto não restaurar outra cópia.",
+                async () => {
+                  await restaurarCopiaAntesDaContagem(uid);
+                  setCopia({ ...copia, reposta: true });
+                },
+                "Cópia restaurada",
+              )
+            }
+            disabled={importando}
+          >
+            Restaurar dados de antes da contagem nova ({copia.criadoEm.slice(8, 10)}/
+            {copia.criadoEm.slice(5, 7)})
+          </Botao>
+        )}
+        {copia && (
           <>
-            <Botao
-              variante="neutro"
-              tamanho="pequeno"
-              onClick={() =>
-                void reporCopia(
-                  "Voltar aos dados de antes da contagem nova do cartão? O que registou depois não se perde: os dados atuais ficam guardados e recuperam-se com «desfazer restauração».",
-                  () => restaurarCopiaAntesDaContagem(uid),
-                  "Cópia restaurada",
-                )
-              }
-              disabled={importando}
-            >
-              Restaurar dados de antes da contagem nova ({copiaDe.slice(8, 10)}/
-              {copiaDe.slice(5, 7)})
-            </Botao>
             <Botao
               variante="fantasma"
               tamanho="pequeno"

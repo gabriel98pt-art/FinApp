@@ -6,6 +6,7 @@ import {
   aplicarDebitosAutomaticos,
   concluirContagem,
   guardarCopiaAntesDaContagem,
+  marcarContagemSemHistorico,
   type ContaDoCartao,
 } from "../services/contagemService";
 import { useCfgStore } from "../stores/cfgStore";
@@ -61,6 +62,7 @@ export function useContagemDoCartao(uid: string | null | undefined, ativo = true
     aCorrer.current = true;
     void (async () => {
       if (porConcluir) await guardarCopiaAntesDaContagem(uid);
+      else if (!cfg.contagemPorFatura) await marcarContagemSemHistorico(uid);
       await aplicarDebitosAutomaticos(uid, conta, hoje);
     })()
       // Sem rede fica para a próxima abertura ou alteração.
@@ -68,7 +70,7 @@ export function useContagemDoCartao(uid: string | null | undefined, ativo = true
       .finally(() => {
         aCorrer.current = false;
       });
-  }, [uid, ativo, prontos, porConcluir, conta, hoje]);
+  }, [uid, ativo, prontos, porConcluir, cfg.contagemPorFatura, conta, hoje]);
 
   return {
     mostrarAviso: ativo && porConcluir,

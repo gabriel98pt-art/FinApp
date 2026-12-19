@@ -13,7 +13,7 @@ import type {
   YearMonth,
 } from "../../types";
 import { semIndefinidos } from "../dados/semIndefinidos";
-import { cicloDaFatura } from "./fatura";
+import { ciclosDaFatura } from "./fatura";
 import { mesesDaParcela, valorDaParcela } from "./parcelas";
 
 export function mesmosPagamentos(a: PagamentoFatura[], b: PagamentoFatura[]): boolean {
@@ -59,7 +59,7 @@ export interface ContextoPagamentoFatura {
   /** Dia em que o pagamento foi feito (também a data das parcelas que ele arrasta). */
   data: IsoDate;
   /** Fecho e vencimento do cartão: com eles se sabe que ciclo esta fatura cobra
-   *  (`cicloDaFatura`). Sem eles, o ciclo é o do mês anterior, como sempre. */
+   *  (`ciclosDaFatura`). Sem eles, o ciclo é o do mês anterior, como sempre. */
   diaFechamento?: number;
   diaVencimento?: number;
 }
@@ -89,9 +89,10 @@ export interface PagamentoMontado {
  *  primeiro e não do que o ecrã via. `faturaService.pagarFatura` e a importação usam-na. */
 export function montarPagamentoFatura(
   ctx: ContextoPagamentoFatura,
-  novoId: () => string,
+  /** Sem argumento, o id do pagamento; com a parcela e o ciclo, o do lançamento dela. */
+  novoId: (daParcela?: string) => string,
 ): PagamentoMontado {
-  const ciclo = cicloDaFatura(ctx.mes, ctx.diaFechamento, ctx.diaVencimento);
+  const ciclos = ciclosDaFatura(ctx.mes, ctx.diaFechamento, ctx.diaVencimento);
   const atualizacoes: Record<string, unknown> = {};
 
   const dcId = novoId();
@@ -135,22 +136,26 @@ export function montarPagamentoFatura(
   // As parcelas em débito automático deste ciclo que ainda não foram resolvidas pela fatura. O
   // dinheiro delas só aparecia nos totais quando a fatura era quitada; um pagamento parcial já
   // tirou dinheiro da conta e ficava invisível.
-  const emAberto = ctx.parcelas.filter(
-    (p) =>
-      p.cartao === ctx.cartao &&
-      p.autoDebit &&
-      mesesDaParcela(p).includes(ciclo) &&
-      !p.pagoPorMes[ciclo],
+  const emAberto = ciclos.flatMap((ciclo) =>
+    ctx.parcelas
+      .filter(
+        (p) =>
+          p.cartao === ctx.cartao &&
+          p.autoDebit &&
+          mesesDaParcela(p).includes(ciclo) &&
+          !p.pagoPorMes[ciclo],
+      )
+      .map((p) => ({ p, ciclo })),
   );
-  const jaContado = (p: Parcela) =>
+  const jaContado = (p: Parcela, ciclo: YearMonth) =>
     (ctx.despesas ?? [])
       .filter(
         (d) => d.origem === "parc" && d.parcelaId === p.id && d.parcelaMes === ciclo && d.fatPagId,
       )
       .reduce((s, d) => s + d.valor, 0);
-  for (const p of emAberto) {
+  for (const { p, ciclo } of emAberto) {
     const total = valorDaParcela(p, ciclo);
-    const falta = Math.max(0, total - jaContado(p));
+    const falta = Math.max(0, total - jaContado(p, ciclo));
     // Parcial: a parte proporcional ao que se pagou da fatura; quitação: o resto.
     const valor = quita
       ? falta
@@ -173,7 +178,7 @@ export function montarPagamentoFatura(
       parcelaMes: ciclo,
       ...(quita ? {} : { fatPagId: dcId }),
     };
-    const parcDcId = novoId();
+    const parcDcId = novoId(`${p.id}_${ciclo}`);
     atualizacoes[`despesasCorrentes/${parcDcId}`] = semIndefinidos(lancamentoParcela);
     novasDespesas.push({ id: parcDcId, ...lancamentoParcela });
   }
@@ -183,9 +188,15 @@ export function montarPagamentoFatura(
     pagamentos,
     despesas: [...(ctx.despesas ?? []), ...novasDespesas],
     parcelas: quita
-      ? ctx.parcelas.map((p) =>
-          emAberto.includes(p) ? { ...p, pagoPorMes: { ...p.pagoPorMes, [ciclo]: "fatura" } } : p,
-        )
+      ? ctx.parcelas.map((p) => ({
+          ...p,
+          pagoPorMes: {
+            ...p.pagoPorMes,
+            ...Object.fromEntries(
+              emAberto.filter((a) => a.p === p).map((a) => [a.ciclo, "fatura" as const]),
+            ),
+          },
+        }))
       : ctx.parcelas,
   };
 }
