@@ -379,3 +379,20 @@ describe("parcela fora da fatura e sem dia próprio", () => {
     expect(datas(parcela("Conta"))).toEqual(["2027-03-31"]);
   });
 });
+
+describe("conta fixa sem dia de vencimento", () => {
+  test("geral ou de veículo, só atrasa depois do fim do mês", () => {
+    const fixa: DespesaFixa = {
+      id: "f1",
+      descricao: "Renda",
+      valor: 50000,
+      categoria: "Casa",
+      contaCartao: "Conta",
+      pagoPorMes: {},
+    };
+    const d = conta({ fixas: [fixa] });
+    d.veiculo = { ...VEICULO, despesasFixas: [{ ...fixa, id: "v1" }] };
+    const linhas = aPagarLinhas(d, "2027-03", MES_REAL, "2027-03-19");
+    expect(linhas.map((l) => l.data)).toEqual(["2027-03-31", "2027-03-31"]);
+  });
+});

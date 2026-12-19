@@ -369,7 +369,8 @@ export function aPagarLinhas(
         tipo,
         refId: f.id,
         titulo: f.descricao,
-        data: diaDoMes(ym, f.diaVencimento),
+        // Sem dia próprio, só atrasa depois do fim do mês.
+        data: diaDoMes(ym, f.diaVencimento ?? 31),
         categoria: tipo === "fixaVeiculo" ? "Veículo" : f.categoria,
         valor: f.valor,
       }));
