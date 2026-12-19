@@ -32,6 +32,14 @@ import {
   valorDaParcela,
 } from "../cartoes-e-parcelas/parcelas";
 import { cargasProprias } from "../tvde-e-veiculo/cargasProprias";
+import {
+  contaPelaFatura,
+  ehCredito,
+  faturasEmAbertoNoMes,
+  pagamentosDeFaturaNoMes,
+  parcelaNaFatura,
+  type Cartoes,
+} from "./contagemCartoes";
 import { totalVeiculoMes } from "../tvde-e-veiculo/veiculo";
 
 export interface ResumoMesCompleto {
@@ -182,7 +190,8 @@ export function fixasSemEspelho(
 /** O que é cada linha de `saidasDoMes`. `corrente` é um lançamento gravado em despesas
  *  correntes (também os espelhos de parcela e de fixa); `fixa` e `parcela` são cobranças pagas
  *  sem lançamento gravado; os outros três são do veículo. */
-export type TipoSaida = "corrente" | "fixa" | "parcela" | "carga" | "veiculo" | "fixaVeiculo";
+export type TipoSaida =
+  "corrente" | "fixa" | "parcela" | "carga" | "veiculo" | "fixaVeiculo" | "fatura";
 
 export interface SaidaDeCaixa {
   tipo: TipoSaida;
@@ -192,8 +201,11 @@ export interface SaidaDeCaixa {
   data: IsoDate;
   categoria: string;
   valor: Cents;
-  /** Fixa ou parcela sem lançamento que saiu sozinha do cartão. */
+  /** Saiu sozinho (débito automático): a marca «automático» da linha. */
   debitoDireto?: boolean;
+  /** Numa linha de fatura: o cartão e o mês em que ela vence. */
+  cartao?: string;
+  faturaMes?: YearMonth;
 }
 
 export interface DadosDeCaixa {
@@ -205,10 +217,12 @@ export interface DadosDeCaixa {
   /** Só a web (congelada) liga: a parcela em débito automático sem lançamento fica de fora, como
    *  sempre ficou lá. */
   soParcelasLancadas?: boolean;
+  /** Com os cartões, o que se cobra no crédito conta pela fatura (ver `contagemCartoes`). */
+  cartoes?: Cartoes;
 }
 
-// 'fat' fica de fora sempre: a compra no cartão que formou a fatura já conta com a sua própria
-// data. 'recon' é ajuste de saldo, não gasto. 'parc', 'fixa' e 'reemb' entram.
+// Os lançamentos 'fat' ficam de fora: os pagamentos de fatura entram por `cfg.faturasPagas`, já
+// repartidos por categoria. 'recon' é ajuste de saldo, não gasto. 'parc', 'fixa' e 'reemb' entram.
 const eSaida = (d: { origem?: string }) => d.origem !== "fat" && d.origem !== "recon";
 
 /** As parcelas do mês que não são uma fatia já contada noutra (mês dividido no cartão), com o que
@@ -260,6 +274,7 @@ export function saidasDoMes(
         (x) =>
           eSaida(x) &&
           mesDe(x.data) === ym &&
+          !contaPelaFatura(x, d.parcelas ?? [], d.cartoes) &&
           !(
             x.origem === "parc" &&
             x.parcelaId &&
@@ -276,19 +291,22 @@ export function saidasDoMes(
         valor: x.valor,
       }));
   const fixas = (lista: DespesaFixa[], espelhos: Espelho[], tipo: TipoSaida) =>
-    fixasSemEspelho(lista, espelhos, ym, mesReal, hoje).map((f): SaidaDeCaixa => ({
-      tipo,
-      refId: f.id,
-      titulo: f.descricao,
-      data: diaDoMes(ym, f.diaVencimento),
-      categoria: f.categoria,
-      valor: f.valor,
-      debitoDireto: Boolean(f.autoDebit && f.contaCartao),
-    }));
+    fixasSemEspelho(foraDoCredito(lista, d.cartoes), espelhos, ym, mesReal, hoje).map(
+      (f): SaidaDeCaixa => ({
+        tipo,
+        refId: f.id,
+        titulo: f.descricao,
+        data: diaDoMes(ym, f.diaVencimento),
+        categoria: f.categoria,
+        valor: f.valor,
+        debitoDireto: Boolean(f.autoDebit && f.contaCartao),
+      }),
+    );
   const parcelas = parcelasDoMes(d, ym)
     .filter(
       (x) =>
         !d.soParcelasLancadas &&
+        !parcelaNaFatura(x.p, ym, d.cartoes) &&
         !x.resolvida &&
         x.comLancamento === 0 &&
         // Sem lançamento, só o débito automático prova que o dinheiro saiu: marcar à mão grava
@@ -310,7 +328,7 @@ export function saidasDoMes(
     ...fixas(d.despesasFixas, d.despesasCorrentes, "fixa"),
     ...parcelas,
     ...cargasProprias(d.veiculo.cargas)
-      .filter((c) => mesDe(c.data) === ym)
+      .filter((c) => mesDe(c.data) === ym && !ehCredito(d.cartoes, c.contaCartao))
       .map((c): SaidaDeCaixa => ({
         tipo: "carga",
         refId: c.id,
@@ -321,31 +339,109 @@ export function saidasDoMes(
       })),
     ...gravadas(d.veiculo.despesas, "veiculo"),
     ...fixas(d.veiculo.despesasFixas, d.veiculo.despesas, "fixaVeiculo"),
+    ...pagamentosDeFaturaNoMes(d, ym),
   ];
 }
 
-/** Fixas (gerais e do veículo) e parcelas que pertencem ao mês e ainda não foram pagas. Fica à
- *  parte: não é dinheiro que saiu. */
+const foraDoCredito = (lista: DespesaFixa[], cartoes?: Cartoes) =>
+  lista.filter((f) => !ehCredito(cartoes, f.contaCartao));
+
+/** O que vence no mês e falta pagar, linha a linha: fixas (gerais e do veículo) e parcelas fora do
+ *  cartão de crédito e, com os cartões, o saldo em aberto das faturas desse vencimento. */
+export function aPagarLinhas(
+  d: DadosDeCaixa,
+  ym: YearMonth,
+  mesReal: YearMonth,
+  hoje?: IsoDate,
+): SaidaDeCaixa[] {
+  const fixas = (lista: DespesaFixa[], espelhos: Espelho[], tipo: TipoSaida) =>
+    foraDoCredito(lista, d.cartoes)
+      .filter((f) => fixaAtivaNoMes(f, ym) && !fixaEfetivamentePaga(f, ym, mesReal, hoje))
+      .filter((f) => !temEspelhoDeFixa(espelhos, f.id, ym))
+      .map((f): SaidaDeCaixa => ({
+        tipo,
+        refId: f.id,
+        titulo: f.descricao,
+        data: diaDoMes(ym, f.diaVencimento),
+        categoria: tipo === "fixaVeiculo" ? "Veículo" : f.categoria,
+        valor: f.valor,
+      }));
+  const parcelas = parcelasDoMes(d, ym)
+    .filter(
+      (x) =>
+        !x.resolvida &&
+        !parcelaNaFatura(x.p, ym, d.cartoes) &&
+        !estaPagaAsParcela(x, ym, mesReal, hoje),
+    )
+    .map((x): SaidaDeCaixa => ({
+      tipo: "parcela",
+      refId: x.p.id,
+      titulo: `${x.p.descricao} (${mesesDaParcela(x.p).indexOf(ym) + 1}/${x.p.numParcelas})`,
+      data: diaDoMes(ym, x.p.diaVencimento),
+      categoria: x.p.categoria ?? "Parcelas",
+      valor: Math.max(0, valorDaParcela(x.p, ym) - x.comLancamento),
+    }))
+    .filter((l) => l.valor > 0);
+  return [
+    ...fixas(d.despesasFixas, d.despesasCorrentes, "fixa"),
+    ...fixas(d.veiculo.despesasFixas, d.veiculo.despesas, "fixaVeiculo"),
+    ...parcelas,
+    ...faturasEmAbertoNoMes(d, ym),
+  ];
+}
+
+/** A soma de `aPagarLinhas`. Fica à parte do «Pago»: não é dinheiro que saiu. */
 export function previstoDoMes(
   d: DadosDeCaixa,
   ym: YearMonth,
   mesReal: YearMonth,
   hoje?: IsoDate,
 ): Cents {
-  const fixas = (lista: DespesaFixa[], espelhos: Espelho[]) =>
-    lista
-      .filter((f) => fixaAtivaNoMes(f, ym) && !fixaEfetivamentePaga(f, ym, mesReal, hoje))
-      .filter((f) => !temEspelhoDeFixa(espelhos, f.id, ym))
-      .reduce((s, f) => s + f.valor, 0);
-  const parcelas = parcelasDoMes(d, ym)
-    .filter((x) => !x.resolvida && !estaPagaAsParcela(x, ym, mesReal, hoje))
-    .reduce((s, x) => s + Math.max(0, valorDaParcela(x.p, ym) - x.comLancamento), 0);
+  return aPagarLinhas(d, ym, mesReal, hoje).reduce((s, x) => s + x.valor, 0);
+}
+
+export interface PrevistoDaCategoria {
+  pago: Cents;
+  aPagar: Cents;
+}
+
+/** «Previsto para o mês», por categoria: o que já foi pago no mês mais o que vence nele e falta
+ *  pagar. O veículo inteiro é uma categoria só. */
+export function previstoPorCategoria(
+  d: DadosDeCaixa,
+  ym: YearMonth,
+  mesReal: YearMonth,
+  hoje?: IsoDate,
+): Map<string, PrevistoDaCategoria> {
+  const mapa = new Map<string, PrevistoDaCategoria>();
+  const somar = (linhas: SaidaDeCaixa[], campo: keyof PrevistoDaCategoria) => {
+    for (const x of linhas) {
+      const categoria = categoriaDaSaida(x);
+      const atual = mapa.get(categoria) ?? { pago: 0, aPagar: 0 };
+      atual[campo] += x.valor;
+      mapa.set(categoria, atual);
+    }
+  };
+  somar(saidasDoMes(d, ym, mesReal, hoje), "pago");
+  somar(aPagarLinhas(d, ym, mesReal, hoje), "aPagar");
+  return mapa;
+}
+
+/** O total previsto do mês, também das categorias sem limite. */
+export function totalPrevistoDoMes(
+  d: DadosDeCaixa,
+  ym: YearMonth,
+  mesReal: YearMonth,
+  hoje?: IsoDate,
+): Cents {
   return (
-    fixas(d.despesasFixas, d.despesasCorrentes) +
-    fixas(d.veiculo.despesasFixas, d.veiculo.despesas) +
-    parcelas
+    saidasDoMes(d, ym, mesReal, hoje).reduce((s, x) => s + x.valor, 0) +
+    previstoDoMes(d, ym, mesReal, hoje)
   );
 }
+
+export const categoriaDaSaida = (x: SaidaDeCaixa): string =>
+  x.tipo === "carga" || x.tipo === "veiculo" || x.tipo === "fixaVeiculo" ? "Veículo" : x.categoria;
 
 // Com pagamento parcial (lançamento sem a marca de pago), o resto continua por pagar mesmo com o
 // débito automático vencido.
@@ -379,9 +475,10 @@ export function despesaRegistradaMes(
   parcelas?: Parcela[],
   /** Ver `DadosDeCaixa`. */
   soParcelasLancadas?: boolean,
+  cartoes?: Cartoes,
 ): Cents {
   return saidasDoMes(
-    { despesasCorrentes, despesasFixas, veiculo, parcelas, soParcelasLancadas },
+    { despesasCorrentes, despesasFixas, veiculo, parcelas, soParcelasLancadas, cartoes },
     ym,
     mesReal,
     hoje,
@@ -410,6 +507,7 @@ export function resultadoDoMes(
   /** Ver `despesaRegistradaMes`: opcional, tira o espelho de um mês dividido. */
   parcelas?: Parcela[],
   soParcelasLancadas?: boolean,
+  cartoes?: Cartoes,
 ): ResultadoDoMes {
   const r = totalDoMes(receitasNosTotais(receitas), ym);
   const d = despesaRegistradaMes(
@@ -421,6 +519,7 @@ export function resultadoDoMes(
     hoje,
     parcelas,
     soParcelasLancadas,
+    cartoes,
   );
   return { receitas: r, despesas: d, saldo: r - d };
 }

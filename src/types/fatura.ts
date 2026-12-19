@@ -9,6 +9,12 @@ export interface PagamentoFatura {
   valor: Cents;
   /** Conta/cartão de débito de onde o dinheiro saiu. */
   de?: string;
+  /** Parte do valor que foi juros e encargos (não abate o saldo). */
+  juros?: Cents;
+  /** Registado pelo débito automático. */
+  automatico?: boolean;
+  /** Registado na confirmação das faturas antigas (v1.2.0). Não mexe no saldo de conta nenhuma. */
+  migracao?: boolean;
 }
 
 /** Lista de pagamentos de um cartão num mês. Registros legados no formato

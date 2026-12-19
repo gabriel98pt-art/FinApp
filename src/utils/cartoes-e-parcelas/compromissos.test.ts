@@ -81,11 +81,16 @@ describe("vencimentosDoMes", () => {
 });
 
 describe("aPagarEsteMes", () => {
-  test("ordena por dia e soma tudo", () => {
+  test("o em atraso vem primeiro, depois o mês e os próximos dias, por ordem de data", () => {
     const r = aPagarEsteMes(dados, cfgExemplo, MES_EXEMPLO, HOJE_EXEMPLO);
     const dias = r.vencimentos.map((v) => v.dia);
     expect(dias).toEqual([...dias].sort());
-    expect(r.total).toBe(totalAVencer(vencimentosComoNaWeb(MES_EXEMPLO)));
+    expect(r.total).toBe(totalAVencer(r.vencimentos));
+    // Tudo o que o mês tem por pagar continua lá.
+    for (const v of vencimentosComoNaWeb(MES_EXEMPLO)) {
+      expect(r.vencimentos).toContainEqual(expect.objectContaining(v));
+    }
+    for (const v of r.vencimentos) expect(Boolean(v.atrasado)).toBe(v.dia < HOJE_EXEMPLO);
     expect(r.vencimentos.length).toBeGreaterThan(0);
   });
 });

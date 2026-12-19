@@ -10,9 +10,9 @@ import {
   eventosDoMes,
   proximosEventos,
 } from "../datas-e-semanas/calendario";
-import { MESES_CURTOS_PT, somarDias, somarMeses } from "../lancamentos/calculos";
+import { diaDoMes, MESES_CURTOS_PT, somarDias, somarMeses } from "../lancamentos/calculos";
 import { previstoDoMes, type DadosDeCaixa } from "../lancamentos/resumoMensal";
-import { calcularFatura, type DadosFatura } from "./fatura";
+import { calcularFatura, contarFaturas, type DadosFatura } from "./fatura";
 import { nomeAtualDoMetodo } from "./instituicoes";
 import {
   foraDaFatura,
@@ -66,34 +66,79 @@ export function aPagarDoMes(
   mesReal: YearMonth,
   hoje: IsoDate,
 ): Cents {
-  const gerais = foraDaFatura(caixa.despesasFixas, caixa.parcelas ?? [], cfg.tipoCartao);
-  const doVeiculo = foraDaFatura(caixa.veiculo.despesasFixas, [], cfg.tipoCartao);
-  const proprios = previstoDoMes(
+  return previstoDoMes(
     {
       ...caixa,
-      despesasFixas: gerais.fixas,
-      parcelas: gerais.parcelas,
-      veiculo: { ...caixa.veiculo, despesasFixas: doVeiculo.fixas },
+      cartoes: { cfg, transferencias: dados.transferencias, receitas: dados.receitas ?? [] },
     },
     ym,
     mesReal,
     hoje,
   );
-  return cfg.contasCartoes
-    .filter((c) => cfg.tipoCartao[c] === "credit")
-    .reduce((s, c) => s + calcularFatura(c, ym, dados, cfg).restante, proprios);
 }
 
-/** «A pagar este mês» (Início): os vencimentos do mês REAL por ordem de dia. */
+/** Faturas de meses ANTERIORES ao atual que ficaram com saldo: continuam no mês em que venciam até
+ *  serem pagas ou passarem para um novo vencimento. */
+export function faturasVencidas(
+  dados: DadosFatura,
+  cfg: ConfigConta,
+  mesReal: YearMonth,
+): (Vencimento & { cartao: string; mes: YearMonth })[] {
+  return cfg.contasCartoes
+    .filter((c) => cfg.tipoCartao[c] === "credit")
+    .flatMap((cartao) =>
+      [...contarFaturas(cartao, dados, cfg, somarMeses(mesReal, -1)).values()]
+        .filter((f) => f.mes < mesReal && f.aberto > 0)
+        .map((f) => ({
+          tipo: "fatura" as const,
+          cartao,
+          mes: f.mes,
+          dia: diaDoMes(f.mes, cfg.diaVencimentoFatura?.[cartao] ?? 1),
+          titulo: `Fatura ${nomeAtualDoMetodo(cfg, cartao)}`,
+          detalhe: "vencimento do cartão",
+          valor: f.aberto,
+          atrasado: true,
+        })),
+    );
+}
+
+/** Fixas e parcelas de meses anteriores cujo débito automático a pessoa disse que não saiu, e que
+ *  continuam por pagar. */
+function debitosFalhados(dados: DadosFatura, mesReal: YearMonth, hoje: IsoDate): Vencimento[] {
+  const meses = (x: { debitoFalhado?: Record<YearMonth, boolean> }) =>
+    Object.keys(x.debitoFalhado ?? {}).filter((m) => m < mesReal && x.debitoFalhado![m]);
+  return [
+    ...[...dados.despesasFixas, ...dados.despesasFixasVeiculo].flatMap((f) =>
+      meses(f).flatMap((m) => vencimentosDeFixas([f], m, mesReal, hoje)),
+    ),
+    ...dados.parcelas.flatMap((p) =>
+      meses(p).flatMap((m) => vencimentosDeParcelas([p], m, undefined, mesReal, hoje)),
+    ),
+  ];
+}
+
+/** Quantos dias à frente entram vencimentos do mês seguinte. */
+const DIAS_PROXIMOS = 31;
+
+/** «Próximos vencimentos» (Início): primeiro o que está em atraso, depois o resto do mês de hoje
+ *  e o que vence nos próximos dias do mês seguinte, por ordem de data. */
 export function aPagarEsteMes(
   dados: DadosFatura,
   cfg: ConfigConta,
   mesReal: YearMonth,
   hoje: IsoDate,
 ): { vencimentos: Vencimento[]; total: Cents } {
-  const vencimentos = vencimentosDoMes(mesReal, dados, cfg, mesReal, hoje).sort((a, b) =>
-    a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : 0,
-  );
+  const limite = somarDias(hoje, DIAS_PROXIMOS);
+  const vencimentos = [
+    ...faturasVencidas(dados, cfg, mesReal),
+    ...debitosFalhados(dados, mesReal, hoje),
+    ...vencimentosDoMes(mesReal, dados, cfg, mesReal, hoje),
+    ...vencimentosDoMes(somarMeses(mesReal, 1), dados, cfg, mesReal, hoje).filter(
+      (v) => v.dia <= limite,
+    ),
+  ]
+    .map((v) => (v.dia < hoje ? { ...v, atrasado: true } : v))
+    .sort((a, b) => (a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : 0));
   return { vencimentos, total: totalAVencer(vencimentos) };
 }
 

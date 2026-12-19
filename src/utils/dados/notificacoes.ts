@@ -34,7 +34,10 @@ import {
   proximoMesEmAberto,
   valorDaParcela,
 } from "../cartoes-e-parcelas/parcelas";
-import { statusOrcamentoMes } from "../planeamento/orcamento";
+import { statusOrcamentoMes, type CaixaDoOrcamento } from "../planeamento/orcamento";
+import { faturasVencidas } from "../cartoes-e-parcelas/compromissos";
+import { foraDaFatura } from "../cartoes-e-parcelas/vencimentos";
+import { cartoesDaConta } from "../lancamentos/contagemCartoes";
 import { diaDoMes } from "../cartoes-e-parcelas/vencimentos";
 import { nomeAtualDoMetodo } from "../cartoes-e-parcelas/instituicoes";
 
@@ -146,7 +149,16 @@ export function notificacoesDeFaturas(
   cfg: ConfigConta,
 ): Notificacao[] {
   const cartoes = cfg.contasCartoes.filter((c) => cfg.tipoCartao?.[c] === "credit");
-  const notificacoes: Notificacao[] = [];
+  const notificacoes: Notificacao[] = faturasVencidas(dados, cfg, mes).map((f) => ({
+    id: `fatura-${f.cartao}-${f.mes}`,
+    tipo: "fatura",
+    refId: f.cartao,
+    titulo: f.titulo,
+    detalhe: "Cartão de crédito",
+    valor: f.valor,
+    dia: f.dia,
+    diasAtraso: atraso(f.dia, hoje),
+  }));
   for (const cartao of cartoes) {
     const fatura = calcularFatura(cartao, mes, dados, cfg);
     if (fatura.restante <= 0) continue;
@@ -179,8 +191,9 @@ export function notificacoesDeOrcamento(
    *  sino de anunciar um teto estourado por uma parcela em débito automático
    *  que ainda não venceu. */
   hoje?: IsoDate,
+  caixa?: CaixaDoOrcamento,
 ): Notificacao[] {
-  return statusOrcamentoMes(despesasCorrentes, parcelas, orcamentos, mes, mes, hoje)
+  return statusOrcamentoMes(despesasCorrentes, parcelas, orcamentos, mes, mes, hoje, caixa)
     .filter((s) => s.estourado)
     .map((s) => ({
       id: `orcamento-${s.categoria}`,
@@ -203,9 +216,11 @@ export function todasNotificacoes(
   parcelas: Parcela[],
   fixas: DespesaFixa[],
 ): Notificacao[] {
+  // O que se cobra no cartão de crédito só se avisa pela fatura.
+  const proprios = foraDaFatura(fixas, parcelas, cfg.tipoCartao ?? {});
   const vencidas = [
-    ...notificacoesDeParcelas(parcelas, hoje, mes, cfg.diaVencimentoFatura),
-    ...notificacoesDeFixas(fixas, hoje, mes),
+    ...notificacoesDeParcelas(proprios.parcelas, hoje, mes, cfg.diaVencimentoFatura),
+    ...notificacoesDeFixas(proprios.fixas, hoje, mes),
     ...notificacoesDeFaturas(hoje, mes, dados, cfg),
   ].sort((a, b) => (b.diasAtraso ?? 0) - (a.diasAtraso ?? 0));
   const estouradas = notificacoesDeOrcamento(
@@ -214,6 +229,16 @@ export function todasNotificacoes(
     cfg.orcamentos,
     mes,
     hoje,
+    {
+      despesasFixas: dados.despesasFixas,
+      veiculo: {
+        cargas: dados.cargas ?? [],
+        despesas: dados.despesasVeiculo ?? [],
+        despesasFixas: dados.despesasFixasVeiculo,
+        quilometragem: [],
+      },
+      cartoes: cartoesDaConta(cfg, dados.transferencias, dados.receitas ?? []),
+    },
   ).sort((a, b) => (b.pct ?? 0) - (a.pct ?? 0));
   const ativos = cfg.notificacoesAtivas ?? TIPOS_NOTIFICACAO;
   return [...vencidas, ...estouradas].filter((n) => ativos.includes(n.tipo));

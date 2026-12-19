@@ -9,6 +9,14 @@ import {
   mesesDaParcela,
   valorDaParcela,
 } from "../cartoes-e-parcelas/parcelas";
+import {
+  aPagarLinhas,
+  categoriaDaSaida,
+  previstoPorCategoria,
+  saidasDoMes,
+  type DadosDeCaixa,
+  type TipoSaida,
+} from "../lancamentos/resumoMensal";
 import { filtrarTransacoes, transacoesDoMes, type Transacao } from "../lancamentos/transacoes";
 
 export interface StatusOrcamento {
@@ -18,7 +26,13 @@ export interface StatusOrcamento {
   /** Pode passar de 100 quando estoura. */
   pct: number;
   estourado: boolean;
+  /** Só com `caixa`: o `gasto` repartido no que já saiu e no que falta pagar. */
+  pago?: Cents;
+  aPagar?: Cents;
 }
+
+/** O resto do que é preciso para o «previsto» (pago + a pagar, o cartão pela fatura). */
+export type CaixaDoOrcamento = Pick<DadosDeCaixa, "despesasFixas" | "veiculo" | "cartoes">;
 
 /** % do teto a partir do qual uma categoria conta como "perto do limite" —
  *  ainda não estourou, mas já merece aviso. Fonte única: Registro Rápido,
@@ -47,7 +61,21 @@ export function statusOrcamentoMes(
    *  Opcional para não partir quem chama sem ele: sem `hoje`, mês inteiro de
    *  uma vez, como sempre foi. */
   hoje?: IsoDate,
+  /** Com ele, o limite mede o previsto do mês (`previstoPorCategoria`): é o que a app usa. */
+  caixa?: CaixaDoOrcamento,
 ): StatusOrcamento[] {
+  if (caixa) {
+    const previsto = previstoPorCategoria(
+      { ...caixa, despesasCorrentes, parcelas },
+      ym,
+      mesReal,
+      hoje,
+    );
+    return montarStatus(orcamentos, (categoria) => {
+      const x = previsto.get(categoria) ?? { pago: 0, aPagar: 0 };
+      return { gasto: x.pago + x.aPagar, ...x };
+    });
+  }
   const doMesReal = despesasNosTotais(doMes(despesasCorrentes, ym));
   const gastoPorCategoria = new Map<string, Cents>();
   for (const d of doMesReal) {
@@ -68,20 +96,39 @@ export function statusOrcamentoMes(
     gastoPorCategoria.set(cat, (gastoPorCategoria.get(cat) ?? 0) + valorDaParcela(p, ym));
   }
 
+  return montarStatus(orcamentos, (categoria) => ({
+    gasto: gastoPorCategoria.get(categoria) ?? 0,
+  }));
+}
+
+function montarStatus(
+  orcamentos: Record<string, Cents>,
+  gastoDe: (categoria: string) => Pick<StatusOrcamento, "gasto" | "pago" | "aPagar">,
+): StatusOrcamento[] {
   return Object.entries(orcamentos)
     .filter(([, teto]) => teto > 0)
     .map(([categoria, teto]) => {
-      const gasto = gastoPorCategoria.get(categoria) ?? 0;
+      const valores = gastoDe(categoria);
       return {
         categoria,
-        gasto,
+        ...valores,
         teto,
-        pct: Math.round((gasto / teto) * 100),
-        estourado: gasto > teto,
+        pct: Math.round((valores.gasto / teto) * 100),
+        estourado: valores.gasto > teto,
       };
     })
     .sort((a, b) => b.pct - a.pct);
 }
+
+const ORIGEM_DA_SAIDA: Record<TipoSaida, Transacao["origem"]> = {
+  corrente: "despesa",
+  fixa: "fixa",
+  parcela: "parcela",
+  carga: "carga",
+  veiculo: "despesaVeiculo",
+  fixaVeiculo: "fixa",
+  fatura: "despesa",
+};
 
 /** Os lançamentos por trás do `gasto` de UMA categoria — o que a folha de
  *  edição do teto mostra por baixo do número.
@@ -108,7 +155,31 @@ export function gastosDaCategoriaMes(
   ym: YearMonth,
   mesReal: YearMonth,
   hoje?: IsoDate,
+  caixa?: CaixaDoOrcamento,
 ): Transacao[] {
+  if (caixa) {
+    const d = { ...caixa, despesasCorrentes, parcelas };
+    const linhas = [
+      ...saidasDoMes(d, ym, mesReal, hoje).map((x) => ({ ...x, estado: "Pago" })),
+      ...aPagarLinhas(d, ym, mesReal, hoje).map((x) => ({ ...x, estado: "A pagar" })),
+    ];
+    return linhas
+      .filter((x) => categoriaDaSaida(x) === categoria)
+      .map((x, i): Transacao => ({
+        chave: `${x.tipo}-${x.refId}-${ym}-${i}`,
+        refId: x.refId,
+        ordemId: x.refId,
+        origem: ORIGEM_DA_SAIDA[x.tipo],
+        data: x.data,
+        titulo: x.titulo,
+        categoria,
+        nota: x.estado,
+        valor: x.valor,
+        entrada: false,
+        ...(x.tipo === "fatura" ? { pagamentoFatura: true } : {}),
+      }))
+      .sort((a, b) => (a.data < b.data ? 1 : a.data > b.data ? -1 : 0));
+  }
   const itens = transacoesDoMes(
     {
       receitas: [],

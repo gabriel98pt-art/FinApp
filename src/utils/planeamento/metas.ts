@@ -18,6 +18,7 @@ import type {
   Receita,
   YearMonth,
 } from "../../types";
+import type { Cartoes } from "../lancamentos/contagemCartoes";
 import { resultadoDoMes } from "../lancamentos/resumoMensal";
 
 /** Fallback do app de referência: `S.cfg.sgoal || 500` — meta padrão de
@@ -57,6 +58,7 @@ export function calcularMetaMensal(
   hoje?: IsoDate,
   /** Opcional: tira o espelho de um mês dividido no cartão (ver `resultadoDoMes`). */
   parcelas?: Parcela[],
+  cartoes?: Cartoes,
 ): MetaMensal {
   const {
     receitas: rec,
@@ -71,6 +73,8 @@ export function calcularMetaMensal(
     mesReal,
     hoje,
     parcelas,
+    undefined,
+    cartoes,
   );
   const meta = metaConfigurada || META_POUPANCA_PADRAO;
   const pct = meta > 0 ? Math.max(0, Math.min(100, Math.round((saldo / meta) * 100))) : 0;
@@ -131,6 +135,7 @@ export function poupancaMeses(
   hoje?: IsoDate,
   /** Opcional: tira o espelho de um mês dividido no cartão (ver `resultadoDoMes`). */
   parcelas?: Parcela[],
+  cartoes?: Cartoes,
 ): Cents {
   return meses.reduce((s, ym) => {
     const { saldo } = resultadoDoMes(
@@ -142,6 +147,8 @@ export function poupancaMeses(
       mesReal,
       hoje,
       parcelas,
+      undefined,
+      cartoes,
     );
     return s + Math.max(0, saldo);
   }, 0);

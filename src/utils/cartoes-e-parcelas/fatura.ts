@@ -125,6 +125,8 @@ export function fixaEfetivamentePaga(
 ): boolean {
   // `pagoPorMes` pode vir indefinido: o RTDB apaga objetos vazios.
   if (f.pagoPorMes?.[mes]) return true;
+  // O débito automático falhou («Não foi debitado»): só conta se for marcada à mão.
+  if (f.debitoFalhado?.[mes]) return false;
   if (!mesReferencia || !f.contaCartao || !f.autoDebit || mes > mesReferencia) return false;
   // O mês tem de estar dentro do plano da fixa — quem chama nem sempre filtra
   // por isso antes (o extrato de Transações percorre todas), e sem esta linha
@@ -198,101 +200,116 @@ export function montarDadosFatura(p: PartesDadosFatura): DadosFatura {
   };
 }
 
-/** Débito automático das parcelas vinculadas ao cartão num mês do ciclo.
- *  Mês pago por FORA da fatura (`true`: pagamento manual ou quitação
- *  antecipada) sai do cálculo — cobrá-lo de novo seria dupla contagem.
- *  Mês quitado PELA fatura (`"fatura"`) continua contando, senão o devido
- *  de uma fatura já paga mudaria depois do pagamento. */
-function debitoAutomaticoParcelas(cartao: string, ciclo: YearMonth, parcelas: Parcela[]): Cents {
-  return parcelas.reduce((s, p) => {
-    if (p.cartao !== cartao || !p.autoDebit) return s;
-    if (!mesesDaParcela(p).includes(ciclo)) return s;
-    if (p.pagoPorMes[ciclo] === true) return s;
-    return s + valorDaParcela(p, ciclo);
-  }, 0);
+/** Uma linha da fatura: uma compra, conta fixa, parcela ou crédito (valor negativo).
+ *  `categoria` vazia = crédito sem categoria (cashback): abate em todas, na proporção. */
+export interface ItemFatura {
+  titulo: string;
+  categoria: string;
+  valor: Cents;
+  data?: IsoDate;
 }
 
-/** Valor devido automático da fatura (seção 4.1): fixas + fixas do veículo +
- *  correntes do cartão no ciclo (EXCLUINDO origem 'fat' — o pagamento da
- *  própria fatura nunca conta —, 'recon', o ajuste de reconciliação
- *  bancária, que não é despesa real, e 'fixa') + parcelas em débito
- *  automático + transferências de saída contra o cartão + cargas e despesas
- *  do veículo pagas nesse cartão no ciclo, MENOS os créditos lançados no
- *  cartão nesse ciclo (cashback, estornos — ver `receitas` em DadosFatura;
- *  também exclui 'recon' pelo mesmo motivo).
+/** Tudo o que o cartão cobra no ciclo da fatura `mesFatura`: fixas + fixas do veículo +
+ *  correntes do cartão no ciclo (EXCLUINDO origem 'fat' — o pagamento da própria fatura nunca
+ *  conta —, 'recon', ajuste de reconciliação, e 'fixa', o espelho de uma fixa paga à mão, que já
+ *  entra pela fixa) + parcelas em débito automático + transferências de saída contra o cartão +
+ *  cargas e despesas do veículo, MENOS os créditos lançados no cartão nesse ciclo.
  *
- *  Exclusão de 'fixa' (bug corrigido): uma despesa fixa (geral ou do
- *  veículo) vinculada ao cartão mas SEM autoDebit entra sempre por `fixas`/
- *  `fixasVeiculo` acima, pague-se à mão ou não — é o que faz o valor dela
- *  contar mesmo sem marcação. Marcar essa fixa como paga
- *  (`alternarPagoDespesaFixa`/`alternarPagoFixaVeiculo`) grava um
- *  lançamento-espelho com a MESMA conta/cartão, só para o extrato saber a
- *  data real do pagamento — sem esta exclusão, `correntes`/`veiculo` abaixo
- *  somavam esse espelho outra vez, e a fatura exibida em Cartões (e o
- *  vencimento do Calendário/sino) ficava em dobro do valor real sempre que
- *  havia uma fixa dessas paga à mão no ciclo. Mesma classe de bug já
- *  corrigida para o Copiloto em `totalCartaoMes` (utils/copiloto.ts);
- *  faltava aqui, na função que a tela de Cartões usa de verdade. */
+ *  Parcela paga por FORA da fatura (`true`) não entra; quitada PELA fatura (`"fatura"`) continua a
+ *  contar, senão o devido de uma fatura já paga mudaria depois do pagamento. */
+export function itensDaFatura(
+  cartao: string,
+  mesFatura: YearMonth,
+  dados: DadosFatura,
+  /** Dia de fechamento do cartão — ver `mesDoCiclo`. Sem ele, o ciclo é o mês civil inteiro.
+   *  Fixas e parcelas são por YearMonth, independentes da data exata. */
+  diaFechamento?: number,
+  /** Dia de vencimento do cartão — com o fecho, decide o ciclo (ver `cicloDaFatura`). */
+  diaVencimento?: number,
+): ItemFatura[] {
+  const ciclo = cicloDaFatura(mesFatura, diaFechamento, diaVencimento);
+  const noCiclo = (data: IsoDate) => mesDoCiclo(data, diaFechamento) === ciclo;
+  const fixa = (categoria?: string) => (d: DespesaFixa) => ({
+    titulo: d.descricao,
+    categoria: categoria ?? d.categoria,
+    valor: d.valor,
+  });
+  const daquiFixa = (d: DespesaFixa) => d.contaCartao === cartao && fixaAtivaNoMes(d, ciclo);
+  return [
+    ...dados.despesasFixas.filter(daquiFixa).map(fixa()),
+    ...dados.despesasFixasVeiculo.filter(daquiFixa).map(fixa("Veículo")),
+    ...dados.despesasCorrentes
+      .filter(
+        (d) =>
+          d.contaCartao === cartao &&
+          noCiclo(d.data) &&
+          d.origem !== "fat" &&
+          d.origem !== "recon" &&
+          d.origem !== "fixa",
+      )
+      .map((d) => ({
+        titulo: d.descricao || d.categoria,
+        categoria: d.categoria,
+        valor: d.valor,
+        data: d.data,
+      })),
+    ...dados.parcelas
+      .filter(
+        (p) =>
+          p.cartao === cartao &&
+          p.autoDebit &&
+          mesesDaParcela(p).includes(ciclo) &&
+          p.pagoPorMes?.[ciclo] !== true,
+      )
+      .map((p) => ({
+        titulo: `${p.descricao} (${mesesDaParcela(p).indexOf(ciclo) + 1}/${p.numParcelas})`,
+        categoria: p.categoria ?? "Parcelas",
+        valor: valorDaParcela(p, ciclo),
+      })),
+    ...dados.transferencias
+      .filter((t) => t.de === cartao && noCiclo(t.data))
+      .map((t) => ({
+        titulo: t.descricao || "Transferência",
+        categoria: "Transferências",
+        valor: t.valor,
+        data: t.data,
+      })),
+    ...cargasProprias(dados.cargas ?? [])
+      .filter((c) => c.contaCartao === cartao && noCiclo(c.data))
+      .map((c) => ({ titulo: c.local, categoria: "Veículo", valor: c.custo, data: c.data })),
+    ...(dados.despesasVeiculo ?? [])
+      .filter((d) => d.contaCartao === cartao && noCiclo(d.data) && d.origem !== "fixa")
+      .map((d) => ({
+        titulo: d.descricao || "Veículo",
+        categoria: "Veículo",
+        valor: d.valor,
+        data: d.data,
+      })),
+    // Créditos do ciclo (cashback, estorno de comissão): o banco já os abate na fatura.
+    ...(dados.receitas ?? [])
+      .filter((r) => r.conta === cartao && noCiclo(r.data) && r.origem !== "recon")
+      .map((r) => ({
+        titulo: r.descricao || "Crédito",
+        categoria: "",
+        valor: -r.valor,
+        data: r.data,
+      })),
+  ];
+}
+
+/** Soma do ciclo (ver `itensDaFatura`). Pode ser negativa: um mês só de estornos deixa o cartão a
+ *  crédito, que passa para a fatura seguinte (ver `contarFaturas`). */
 export function calcularFaturaAutomatica(
   cartao: string,
   mesFatura: YearMonth,
   dados: DadosFatura,
-  /** Dia de fechamento do cartão — ver `mesDoCiclo`. Sem ele, o ciclo é o mês
-   *  civil inteiro (comportamento de sempre). Fixas e parcelas ficam de fora:
-   *  já são bucketed por YearMonth, independente da data exata. */
   diaFechamento?: number,
-  /** Dia de vencimento do cartão — com o fecho, decide o ciclo (ver `cicloDaFatura`). */
   diaVencimento?: number,
 ): Cents {
-  const ciclo = cicloDaFatura(mesFatura, diaFechamento, diaVencimento);
-  const fixas = dados.despesasFixas
-    .filter((d) => d.contaCartao === cartao && fixaAtivaNoMes(d, ciclo))
-    .reduce((s, d) => s + d.valor, 0);
-  const fixasVeiculo = dados.despesasFixasVeiculo
-    .filter((d) => d.contaCartao === cartao && fixaAtivaNoMes(d, ciclo))
-    .reduce((s, d) => s + d.valor, 0);
-  const correntes = dados.despesasCorrentes
-    .filter(
-      (d) =>
-        d.contaCartao === cartao &&
-        mesDoCiclo(d.data, diaFechamento) === ciclo &&
-        d.origem !== "fat" &&
-        d.origem !== "recon" &&
-        d.origem !== "fixa",
-    )
-    .reduce((s, d) => s + d.valor, 0);
-  const parcelas = debitoAutomaticoParcelas(cartao, ciclo, dados.parcelas);
-  const transferencias = dados.transferencias
-    .filter((t) => t.de === cartao && mesDoCiclo(t.data, diaFechamento) === ciclo)
-    .reduce((s, t) => s + t.valor, 0);
-  const cargas = cargasProprias(dados.cargas ?? [])
-    .filter((c) => c.contaCartao === cartao && mesDoCiclo(c.data, diaFechamento) === ciclo)
-    .reduce((s, c) => s + c.custo, 0);
-  const veiculo = (dados.despesasVeiculo ?? [])
-    .filter(
-      (d) =>
-        d.contaCartao === cartao &&
-        mesDoCiclo(d.data, diaFechamento) === ciclo &&
-        d.origem !== "fixa",
-    )
-    .reduce((s, d) => s + d.valor, 0);
-  // Créditos do ciclo, SUBTRAÍDOS. Um cashback ou o estorno de uma comissão
-  // aparecem no extrato do cartão como crédito e a fatura do banco já vem
-  // abatida deles; sem esta linha o app pedia mais do que o banco cobra, e a
-  // diferença era invisível porque o saldo de um cartão de crédito não é
-  // mostrado em lado nenhum — só a fatura.
-  //
-  // O sinal fica assim mesmo que passe o devido a negativo: o cartão pode
-  // mesmo ficar a crédito (mês só de estornos), e cortar em zero aqui
-  // esconderia dinheiro que é do usuário. Quem mostra o valor a pagar usa
-  // `restante`, que já tem o Math.max(0, …).
-  const creditos = (dados.receitas ?? [])
-    .filter(
-      (r) =>
-        r.conta === cartao && mesDoCiclo(r.data, diaFechamento) === ciclo && r.origem !== "recon",
-    )
-    .reduce((s, r) => s + r.valor, 0);
-  return fixas + fixasVeiculo + correntes + parcelas + transferencias + cargas + veiculo - creditos;
+  return itensDaFatura(cartao, mesFatura, dados, diaFechamento, diaVencimento).reduce(
+    (s, i) => s + i.valor,
+    0,
+  );
 }
 
 /** Formato legado do app antigo: pagamento único {paid, val, date, from, dcId}
@@ -343,34 +360,216 @@ export interface ConfigFatura {
   diaFechamentoFatura?: Record<string, number>;
   /** Dia de vencimento por cartão — com o fecho, decide o ciclo (`cicloDaFatura`). */
   diaVencimentoFatura?: Record<string, number>;
+  /** Saldo passado de uma fatura para outro vencimento: cartão → mês de origem → mês de destino
+   *  → cêntimos. */
+  faturasAdiadas?: Record<string, Record<YearMonth, Record<YearMonth, Cents>>>;
+}
+
+// ── Livro das faturas (v1.2.0) ───────────────────────────────────────────────
+// Cada fatura, por categoria: o que cobra, o que já foi pago, o que passou para
+// outro vencimento e o crédito que sobra para a seguinte. Só se deriva, nunca se
+// grava. É daqui que saem «Pago», «A pagar» e o previsto do cartão.
+
+export const CATEGORIA_CARTAO = "Cartão de Crédito";
+export const CATEGORIA_JUROS = "Juros e encargos";
+
+export type PorCategoria = Record<string, Cents>;
+
+export const somaDe = (p: PorCategoria): Cents => Object.values(p).reduce((s, v) => s + v, 0);
+
+/** Reparte `valor` na proporção dos pesos positivos, em cêntimos inteiros: a soma é sempre
+ *  exatamente `valor` (os cêntimos que sobram vão aos maiores restos). Sem pesos, fica tudo em
+ *  «Cartão de Crédito». */
+export function ratear(valor: Cents, pesos: PorCategoria): PorCategoria {
+  const chaves = Object.keys(pesos).filter((k) => pesos[k] > 0);
+  const total = chaves.reduce((s, k) => s + pesos[k], 0);
+  if (valor === 0) return {};
+  if (total <= 0) return { [CATEGORIA_CARTAO]: valor };
+  const partes = chaves.map((k, i) => {
+    const exato = valor * pesos[k];
+    return { k, i, base: Math.floor(exato / total), resto: exato % total };
+  });
+  let sobra = valor - partes.reduce((s, p) => s + p.base, 0);
+  for (const p of [...partes].sort((a, b) => b.resto - a.resto || a.i - b.i)) {
+    if (sobra <= 0) break;
+    p.base += 1;
+    sobra -= 1;
+  }
+  return Object.fromEntries(partes.map((p) => [p.k, p.base]));
+}
+
+function juntar(a: PorCategoria, b: PorCategoria, sinal = 1): PorCategoria {
+  const r = { ...a };
+  for (const [k, v] of Object.entries(b)) r[k] = (r[k] ?? 0) + sinal * v;
+  return r;
+}
+
+export interface PagamentoContado extends PagamentoFatura {
+  /** Do valor pago, quanto foi de juros (o resto abate o saldo). */
+  juros: Cents;
+  porCategoria: PorCategoria;
+}
+
+export interface FaturaContada {
+  cartao: string;
+  mes: YearMonth;
+  itens: ItemFatura[];
+  /** O devido desta fatura, já com o saldo recebido, o crédito anterior e o valor à mão. */
+  total: Cents;
+  porCategoria: PorCategoria;
+  pagamentos: PagamentoContado[];
+  /** Saldo que passou desta fatura para outro vencimento. */
+  transferido: { mes: YearMonth; valor: Cents }[];
+  /** Saldo recebido de faturas anteriores. */
+  recebido: PorCategoria;
+  aberto: Cents;
+  abertoPorCategoria: PorCategoria;
+}
+
+function primeiroMesDoCartao(cartao: string, dados: DadosFatura, cfg: ConfigFatura): YearMonth[] {
+  const meses: YearMonth[] = [
+    ...dados.despesasCorrentes.filter((d) => d.contaCartao === cartao).map((d) => mesDe(d.data)),
+    ...dados.parcelas.filter((p) => p.cartao === cartao).map((p) => p.primeiroMes),
+    ...[...dados.despesasFixas, ...dados.despesasFixasVeiculo]
+      .filter((f) => f.contaCartao === cartao && f.inicio)
+      .map((f) => f.inicio!),
+    ...dados.transferencias.filter((t) => t.de === cartao).map((t) => mesDe(t.data)),
+    ...(dados.cargas ?? []).filter((c) => c.contaCartao === cartao).map((c) => mesDe(c.data)),
+    ...(dados.despesasVeiculo ?? [])
+      .filter((d) => d.contaCartao === cartao)
+      .map((d) => mesDe(d.data)),
+    ...(dados.receitas ?? []).filter((r) => r.conta === cartao).map((r) => mesDe(r.data)),
+    ...Object.keys(cfg.faturaManual?.[cartao] ?? {}),
+    ...Object.keys(cfg.faturasPagas?.[cartao] ?? {}),
+    ...Object.keys(cfg.faturasAdiadas?.[cartao] ?? {}),
+  ];
+  return meses;
+}
+
+/** Todas as faturas do cartão, da primeira com movimento até `ate` (ou mais, se um saldo passou
+ *  para além disso). Uma fixa sem `inicio` não recua a lista: não há data de onde começar. */
+export function contarFaturas(
+  cartao: string,
+  dados: DadosFatura,
+  cfg: ConfigFatura,
+  ate: YearMonth,
+): Map<YearMonth, FaturaContada> {
+  const adiadas = cfg.faturasAdiadas?.[cartao] ?? {};
+  let inicio = ate;
+  for (const m of primeiroMesDoCartao(cartao, dados, cfg)) if (m < inicio) inicio = m;
+  let fim = ate;
+  for (const destinos of Object.values(adiadas))
+    for (const m of Object.keys(destinos ?? {})) if (m > fim) fim = m;
+
+  const fecho = cfg.diaFechamentoFatura?.[cartao];
+  const vencimento = cfg.diaVencimentoFatura?.[cartao];
+  const chegam = new Map<YearMonth, PorCategoria>();
+  let credito: PorCategoria = {};
+  const faturas = new Map<YearMonth, FaturaContada>();
+
+  for (let mes = inicio; mes <= fim; mes = somarMeses(mes, 1)) {
+    const itens = itensDaFatura(cartao, mes, dados, fecho, vencimento);
+    const recebido = chegam.get(mes) ?? {};
+    let liquido: PorCategoria = { ...recebido };
+    for (const i of itens) liquido[i.categoria] = (liquido[i.categoria] ?? 0) + i.valor;
+    liquido = juntar(liquido, credito, -1);
+    const soma = somaDe(liquido);
+
+    let porCategoria: PorCategoria = {};
+    credito = {};
+    if (soma > 0) {
+      // Um crédito maior do que a sua categoria abate nas outras: o total é o do banco.
+      porCategoria = ratear(soma, { ...liquido, "": 0 });
+      const semNegativos = Object.entries(liquido).every(([k, v]) => k !== "" && v >= 0);
+      if (semNegativos) porCategoria = liquido;
+    } else if (soma < 0) {
+      const negativos = Object.fromEntries(
+        Object.entries(liquido)
+          .filter(([, v]) => v < 0)
+          .map(([k, v]) => [k, -v]),
+      );
+      credito = ratear(-soma, negativos);
+    }
+
+    const manual = cfg.faturaManual?.[cartao]?.[mes];
+    // Cartão a crédito: o devido fica negativo no ecrã, e a sobra passa para a fatura seguinte.
+    let total = soma < 0 ? soma : somaDe(porCategoria);
+    if (manual !== undefined && manual !== null) {
+      porCategoria =
+        manual > total
+          ? juntar(porCategoria, { [CATEGORIA_CARTAO]: manual - total })
+          : ratear(manual, porCategoria);
+      total = manual;
+      credito = {};
+    }
+
+    let aberto = { ...porCategoria };
+    const pagamentos = pagamentosDaFatura(cfg.faturasPagas?.[cartao]?.[mes]).map((p) => {
+      const juros = Math.min(p.juros ?? 0, p.valor);
+      const principal = p.valor - juros;
+      const abate = Math.min(principal, Math.max(0, somaDe(aberto)));
+      const partes = ratear(abate, aberto);
+      aberto = juntar(aberto, partes, -1);
+      // Pago a mais do que o devido também saiu da conta: fica em «Cartão de Crédito».
+      return {
+        ...p,
+        juros,
+        porCategoria: juntar(
+          partes,
+          principal > abate ? { [CATEGORIA_CARTAO]: principal - abate } : {},
+        ),
+      };
+    });
+
+    const transferido: { mes: YearMonth; valor: Cents }[] = [];
+    for (const [destino, pedido] of Object.entries(adiadas[mes] ?? {}).sort()) {
+      const valor = Math.min(pedido, Math.max(0, somaDe(aberto)));
+      if (destino <= mes || valor <= 0) continue;
+      const partes = ratear(valor, aberto);
+      aberto = juntar(aberto, partes, -1);
+      chegam.set(destino, juntar(chegam.get(destino) ?? {}, partes));
+      transferido.push({ mes: destino, valor });
+    }
+
+    faturas.set(mes, {
+      cartao,
+      mes,
+      itens,
+      total,
+      porCategoria,
+      pagamentos,
+      transferido,
+      recebido,
+      aberto: Math.max(0, somaDe(aberto)),
+      abertoPorCategoria: aberto,
+    });
+  }
+  return faturas;
 }
 
 /** Visão completa da fatura de um cartão num mês — sempre derivada, nunca
- *  persistida (bug 3: nada de valor congelado ambíguo). */
+ *  persistida (bug 3: nada de valor congelado ambíguo). `pago` é o que abateu o saldo (sem
+ *  juros) e `restante` o que continua em aberto neste vencimento. */
 export function calcularFatura(
   cartao: string,
   mesFatura: YearMonth,
   dados: DadosFatura,
   cfg: ConfigFatura,
 ): FaturaCalculada {
-  const devidoAutomatico = calcularFaturaAutomatica(
-    cartao,
-    mesFatura,
-    dados,
-    cfg.diaFechamentoFatura?.[cartao],
-    cfg.diaVencimentoFatura?.[cartao],
-  );
-  const overrideManual = cfg.faturaManual?.[cartao]?.[mesFatura] ?? null;
-  const devido = overrideManual ?? devidoAutomatico;
-  const pagamentos = pagamentosDaFatura(cfg.faturasPagas?.[cartao]?.[mesFatura]);
-  const pago = pagamentos.reduce((s, p) => s + p.valor, 0);
+  const f = contarFaturas(cartao, dados, cfg, mesFatura).get(mesFatura)!;
   return {
     cartao,
     mes: mesFatura,
-    devidoAutomatico,
-    overrideManual,
-    devido,
-    pago,
-    restante: Math.max(0, devido - pago),
+    devidoAutomatico: calcularFaturaAutomatica(
+      cartao,
+      mesFatura,
+      dados,
+      cfg.diaFechamentoFatura?.[cartao],
+      cfg.diaVencimentoFatura?.[cartao],
+    ),
+    overrideManual: cfg.faturaManual?.[cartao]?.[mesFatura] ?? null,
+    devido: f.total,
+    pago: f.pagamentos.reduce((s, p) => s + p.valor - p.juros, 0),
+    restante: f.aberto,
   };
 }

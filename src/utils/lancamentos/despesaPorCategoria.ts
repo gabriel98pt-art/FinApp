@@ -23,6 +23,7 @@ import {
   valorDaParcela,
 } from "../cartoes-e-parcelas/parcelas";
 import { totalVeiculoMes } from "../tvde-e-veiculo/veiculo";
+import type { Cartoes } from "./contagemCartoes";
 import { saidasDoMes } from "./resumoMensal";
 
 export interface FatiaCategoria {
@@ -103,11 +104,12 @@ export function despesaPorCategoriaRegistradaMes(
   /** Opcional, como em `despesaRegistradaMes`. */
   parcelas?: Parcela[],
   soParcelasLancadas?: boolean,
+  cartoes?: Cartoes,
 ): FatiaCategoria[] {
   const porCategoria = new Map<string, Cents>();
   const doVeiculo = new Set(["carga", "veiculo", "fixaVeiculo"]);
   const saidas = saidasDoMes(
-    { despesasCorrentes, despesasFixas, veiculo, parcelas, soParcelasLancadas },
+    { despesasCorrentes, despesasFixas, veiculo, parcelas, soParcelasLancadas, cartoes },
     ym,
     mesReal,
     hoje,

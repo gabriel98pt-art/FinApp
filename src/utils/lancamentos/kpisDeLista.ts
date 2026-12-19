@@ -35,7 +35,7 @@ import {
   maiorCategoriaRelevante,
   type FatiaCategoria,
 } from "./despesaPorCategoria";
-import { aPagarDoMes } from "../cartoes-e-parcelas/compromissos";
+import { cartoesDaConta } from "./contagemCartoes";
 import type { DadosFatura } from "../cartoes-e-parcelas/fatura";
 import {
   despesaRegistradaMes,
@@ -119,9 +119,22 @@ export interface KpisDespesas {
 
 export function kpisDeDespesas(d: DadosKpisDespesas): KpisDespesas {
   const { despesas, despesasFixas, parcelas, veiculo, mes, mesReal, hoje } = d;
-  const caixa = { despesasCorrentes: despesas, despesasFixas, parcelas, veiculo };
+  const cartoes =
+    d.cartoes &&
+    cartoesDaConta(d.cartoes.cfg, d.cartoes.dados.transferencias, d.cartoes.dados.receitas ?? []);
+  const caixa = { despesasCorrentes: despesas, despesasFixas, parcelas, veiculo, cartoes };
   const doMesM = (m: YearMonth) =>
-    despesaRegistradaMes(despesas, despesasFixas, veiculo, m, mesReal, hoje, parcelas);
+    despesaRegistradaMes(
+      despesas,
+      despesasFixas,
+      veiculo,
+      m,
+      mesReal,
+      hoje,
+      parcelas,
+      undefined,
+      cartoes,
+    );
   const totalMes = doMesM(mes);
   // A maior fatia do mês fora veículo e aluguel (as duas lideram quase sempre).
   const maiorCategoria = maiorCategoriaRelevante(
@@ -133,10 +146,12 @@ export function kpisDeDespesas(d: DadosKpisDespesas): KpisDespesas {
       mesReal,
       hoje,
       parcelas,
+      undefined,
+      cartoes,
     ),
   );
   const status = maiorCategoria
-    ? statusOrcamentoMes(despesas, parcelas, d.orcamentos, mes, mesReal, hoje).find(
+    ? statusOrcamentoMes(despesas, parcelas, d.orcamentos, mes, mesReal, hoje, caixa).find(
         (s) => s.categoria === maiorCategoria.categoria,
       )
     : undefined;
@@ -176,9 +191,7 @@ export function kpisDeDespesas(d: DadosKpisDespesas): KpisDespesas {
     totalKpi: totalPeriodo,
     totalDoMes: totalMes,
     totalLista: totalPeriodo,
-    previsto: d.cartoes
-      ? aPagarDoMes(caixa, d.cartoes.dados, d.cartoes.cfg, mes, mesReal, hoje)
-      : previstoDoMes(caixa, mes, mesReal, hoje),
+    previsto: previstoDoMes(caixa, mes, mesReal, hoje),
     mesAnterior,
     totalMesAnterior,
     variacao: variacaoMensal(totalMes, totalMesAnterior),

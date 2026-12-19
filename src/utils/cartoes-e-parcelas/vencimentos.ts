@@ -38,6 +38,8 @@ export interface Vencimento {
   titulo: string;
   detalhe?: string;
   valor: Cents;
+  /** Já passou do dia e continua por pagar. */
+  atrasado?: boolean;
 }
 
 /** Fixas ativas no mês que têm dia de vencimento e AINDA NÃO estão pagas —

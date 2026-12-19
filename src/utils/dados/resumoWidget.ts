@@ -12,6 +12,7 @@ import type {
 } from "../../types";
 import { montarDadosFatura } from "../cartoes-e-parcelas/fatura";
 import { mesDe } from "../lancamentos/calculos";
+import { cartoesDaConta } from "../lancamentos/contagemCartoes";
 import { resultadoDoMes } from "../lancamentos/resumoMensal";
 import { todasNotificacoes } from "./notificacoes";
 
@@ -101,6 +102,8 @@ export function resumoParaWidget(e: EntradaResumoWidget): ResumoWidget {
     mes,
     e.hoje,
     e.parcelas,
+    undefined,
+    cartoesDaConta(e.cfg, e.transferencias, e.receitas),
   );
   const saldoMesCent = inteiro(r.saldo);
   const receitasCent = inteiro(r.receitas);

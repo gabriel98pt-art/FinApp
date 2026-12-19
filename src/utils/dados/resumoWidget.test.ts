@@ -9,6 +9,7 @@ import {
 } from "../../testes/contaExemplo";
 import { montarDadosFatura } from "../cartoes-e-parcelas/fatura";
 import { mesDe } from "../lancamentos/calculos";
+import { cartoesDaConta } from "../lancamentos/contagemCartoes";
 import { resultadoDoMes } from "../lancamentos/resumoMensal";
 import { todasNotificacoes } from "./notificacoes";
 import { resumoParaWidget, type EntradaResumoWidget } from "./resumoWidget";
@@ -65,6 +66,8 @@ describe("resumoParaWidget: confere com o Início", () => {
       mes,
       hoje,
       e.parcelas,
+      undefined,
+      cartoesDaConta(e.cfg, e.transferencias, e.receitas),
     );
     const resumo = resumoParaWidget(e);
     expect(resumo.versao).toBe(1);
@@ -91,10 +94,10 @@ describe("resumoParaWidget: confere com o Início", () => {
       mes: "2026-07",
       geradoEm: "2026-07-15T12:00:00.000Z",
       discreto: false,
-      saldoMesCent: 122000,
+      saldoMesCent: 134000,
       receitasCent: 245000,
-      despesasCent: 123000,
-      porPagar: [{ titulo: "Streaming", valorCent: 1200, diasAtraso: 3 }],
+      despesasCent: 111000,
+      porPagar: [{ titulo: "Fatura Visa", valorCent: 1200, diasAtraso: 20 }],
     });
   });
 
@@ -102,7 +105,7 @@ describe("resumoParaWidget: confere com o Início", () => {
     // Alimentação passou do teto em julho: está no sino, mas não no widget.
     const e = entrada("2026-07-15");
     expect(sinoDe(e).some((n) => n.tipo === "orcamento")).toBe(true);
-    expect(resumoParaWidget(e).porPagar.map((i) => i.titulo)).toEqual(["Streaming"]);
+    expect(resumoParaWidget(e).porPagar.map((i) => i.titulo)).toEqual(["Fatura Visa"]);
   });
 });
 
@@ -112,11 +115,11 @@ describe("resumoParaWidget: modo discreto", () => {
     const resumo = resumoParaWidget(e);
     expect(resumo.discreto).toBe(true);
     for (const campo of CAMPOS_COM_NUMEROS) expect(resumo).not.toHaveProperty(campo);
-    expect(resumo.porPagar.map((i) => i.titulo)).toEqual(["Streaming", "Telemóvel", "Ginásio"]);
+    expect(resumo.porPagar.map((i) => i.titulo)).toEqual(["Fatura Visa", "Telemóvel", "Ginásio"]);
     for (const item of resumo.porPagar) expect(Object.keys(item)).toEqual(["titulo"]);
     // Nenhum dos números da conta aparece em lado nenhum do JSON.
     const json = JSON.stringify(resumo);
-    for (const numero of ["245000", "123000", "122000", "1200", "30000", "3500"]) {
+    for (const numero of ["245000", "111000", "134000", "1200", "30000", "3500"]) {
       expect(json).not.toContain(numero);
     }
   });
@@ -124,7 +127,7 @@ describe("resumoParaWidget: modo discreto", () => {
   test("o mesmo dia sem discreto leva os valores", () => {
     const resumo = resumoParaWidget(entrada("2026-07-31"));
     expect(resumo.receitasCent).toBe(245000);
-    expect(resumo.porPagar[0]).toEqual({ titulo: "Streaming", valorCent: 1200, diasAtraso: 19 });
+    expect(resumo.porPagar[0]).toEqual({ titulo: "Fatura Visa", valorCent: 1200, diasAtraso: 36 });
   });
 });
 
@@ -177,7 +180,7 @@ describe("resumoParaWidget: sempre JSON limpo", () => {
     );
     expect(resumo).not.toHaveProperty("receitasCent");
     expect(resumo).not.toHaveProperty("saldoMesCent");
-    expect(resumo.despesasCent).toBe(123000);
+    expect(resumo.despesasCent).toBe(111000);
     expect(JSON.stringify(resumo)).not.toMatch(/NaN|null|undefined/);
   });
 });

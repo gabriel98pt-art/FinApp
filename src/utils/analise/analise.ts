@@ -32,6 +32,7 @@ import {
   somarMeses,
   variacaoMensal,
 } from "../lancamentos/calculos";
+import type { Cartoes } from "../lancamentos/contagemCartoes";
 import { despesaPorCategoriaRegistradaMes } from "../lancamentos/despesaPorCategoria";
 import { taxaPoupancaReal } from "../planeamento/metas";
 import { resultadoDoMes, saidasDoMes } from "../lancamentos/resumoMensal";
@@ -49,6 +50,8 @@ export interface DadosAnalise {
   veiculo: DadosVeiculo;
   /** Ver `DadosDeCaixa`: só a web liga. */
   soParcelasLancadas?: boolean;
+  /** Ver `DadosDeCaixa`. */
+  cartoes?: Cartoes;
 }
 
 export interface PontoMes {
@@ -211,10 +214,14 @@ function gastosDoMes(
     carga: "carga",
     veiculo: "veiculo",
     fixaVeiculo: "fixa",
+    fatura: "fatura",
   };
   const semMes = new Set(["corrente", "carga", "veiculo"]);
   return saidasDoMes(d, ym, mesReal, hoje).map((x) => ({
-    chave: `${prefixos[x.tipo]}-${x.refId}${semMes.has(x.tipo) ? "" : `-${ym}`}`,
+    chave:
+      x.tipo === "fatura"
+        ? `fatura-${x.refId}-${x.categoria}`
+        : `${prefixos[x.tipo]}-${x.refId}${semMes.has(x.tipo) ? "" : `-${ym}`}`,
     titulo: x.titulo,
     data: x.data,
     categoria: x.tipo === "veiculo" || x.tipo === "fixaVeiculo" ? "Veículo" : x.categoria,
@@ -255,6 +262,7 @@ export function analisarMes(
       hoje,
       d.parcelas,
       d.soParcelasLancadas,
+      d.cartoes,
     );
 
   const vazioBase: AnaliseMes = {
@@ -327,6 +335,7 @@ export function analisarMes(
       hoje,
       d.parcelas,
       d.soParcelasLancadas,
+      d.cartoes,
     ),
   );
   const fatiasAtual = fatiasPorMes[fatiasPorMes.length - 1];

@@ -176,6 +176,7 @@ export function estaEfetivamentePaga(
   hoje?: IsoDate,
 ): boolean {
   if (p.pagoPorMes[mes]) return true;
+  if (p.debitoFalhado?.[mes]) return false;
   if (!mesReferencia || !p.cartao || !p.autoDebit || mes > mesReferencia) return false;
   if (mes < mesReferencia || !hoje) return true;
   // Sem diaVencimento não há como saber o dia certo — mais seguro esperar o

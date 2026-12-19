@@ -22,6 +22,8 @@ export interface Parcela {
   cartao?: string | null;
   /** Débito automático no cartão: entra no cálculo da fatura. */
   autoDebit?: boolean;
+  /** Meses em que o débito automático falhou («Não foi debitado»): ficam em aberto. */
+  debitoFalhado?: Record<YearMonth, boolean>;
   /** Ajuste manual do valor de um mês específico. */
   overridePorMes?: Record<YearMonth, Cents>;
   /** Meses já pagos. `true` = pago por fora da fatura (manual/quitação) —

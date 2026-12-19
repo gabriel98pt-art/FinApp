@@ -1,4 +1,4 @@
-import type { Cents, Currency, Theme, YearMonth } from "./common";
+import type { Cents, Currency, Theme, YearMonth, IsoDate } from "./common";
 import type { PagamentosFatura } from "./fatura";
 import type { TipoVeiculo } from "./veiculo";
 
@@ -199,6 +199,15 @@ export interface ConfigConta {
   faturaManual: Record<string, Record<YearMonth, Cents>>;
   /** Pagamentos de fatura por cartão/mês (antigo `fatPaid`). */
   faturasPagas: Record<string, Record<YearMonth, PagamentosFatura>>;
+
+  /** Saldo passado de uma fatura para outro vencimento (origem → destino → cêntimos). */
+  faturasAdiadas?: Record<string, Record<YearMonth, Record<YearMonth, Cents>>>;
+  /** Cartões com a fatura em débito automático: a conta de onde sai e desde que fatura vale. */
+  debitoAutomaticoFatura?: Record<string, { de: string; desde: YearMonth }>;
+  /** Faturas em débito automático cujo débito falhou: não voltam a registar-se sozinhas. */
+  debitoFalhado?: Record<string, Record<YearMonth, boolean>>;
+  /** v1.2.0: quando a pessoa viu o aviso da nova contagem e confirmou as faturas antigas. */
+  contagemPorFatura?: { em: IsoDate };
 
   /** Locais de carregamento elétrico salvos (antigo `locais`). */
   locaisCarregamento: string[];

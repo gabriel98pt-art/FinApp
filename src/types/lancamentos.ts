@@ -70,6 +70,8 @@ export interface DespesaFixa {
    *  que ninguém marca à mão nunca aparecia como paga, e sumia do extrato e dos
    *  totais do mês corrente. */
   autoDebit?: boolean;
+  /** Meses em que o débito automático falhou («Não foi debitado»): ficam em aberto. */
+  debitoFalhado?: Record<YearMonth, boolean>;
   /** Descrição livre, separada do nome curto em `descricao`. */
   nota?: string;
 }
