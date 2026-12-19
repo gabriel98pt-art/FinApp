@@ -352,6 +352,7 @@ export async function confirmarImportacao(
             ctx.dados,
             ctx.diaFechamentoFatura?.[p.cartao],
             ctx.diaVencimentoFatura?.[p.cartao],
+            ctx.faturasPagas?.[p.cartao],
           ),
           diaFechamento: ctx.diaFechamentoFatura?.[p.cartao],
           diaVencimento: ctx.diaVencimentoFatura?.[p.cartao],

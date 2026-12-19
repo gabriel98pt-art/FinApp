@@ -141,7 +141,7 @@ export function vencimentosDeFaturas(
  *  soma à fatura, uma a uma:
  *   - fixa: entra sempre que `contaCartao` é cartão de crédito, paga-se à mão
  *     ou não;
- *   - parcela: só em débito automático (`cartao` + `autoDebit`).
+ *   - parcela: entra sempre que o `cartao` é de crédito, com ou sem débito direto.
  *  Fixa ou parcela de cartão de débito, ou sem cartão, é um pagamento próprio
  *  e continua na lista. */
 export function foraDaFatura(
@@ -152,7 +152,7 @@ export function foraDaFatura(
   const credito = (c?: string | null) => !!c && tipoCartao[c] === "credit";
   return {
     fixas: fixas.filter((f) => !credito(f.contaCartao)),
-    parcelas: parcelas.filter((p) => !(p.autoDebit && credito(p.cartao))),
+    parcelas: parcelas.filter((p) => !credito(p.cartao)),
   };
 }
 

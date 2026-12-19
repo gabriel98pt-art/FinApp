@@ -149,22 +149,11 @@ function compromissosProximos30Dias(ctx: ContextoCopiloto, hoje: string): Compro
       }))
       .filter((f) => f.restante > 0);
 
-    // Bug corrigido: uma parcela em débito automático no cartão (`p.cartao &&
-    // p.autoDebit`) já entra inteira no `devido`/`restante` de ALGUMA fatura
-    // desse cartão (`debitoAutomaticoParcelas`, utils/fatura.ts soma-a ao
-    // ciclo que ela cobre — `cicloDaFatura`: mesFatura-1, ou o próprio mês nos cartões que vencem depois de fechar (a partir de dez/2026) — e este loop
-    // varre `ctx.mesReal` até `mesLimite` inteiro, por isso esse ciclo é
-    // sempre coberto por alguma iteração). `vencimentosDeParcelas` continua a
-    // listá-la À PARTE (contrato certo e testado para quem a usa sozinha,
-    // como o Calendário), no dia da fatura mas ainda no mês da própria
-    // parcela — um ciclo adiantado em relação ao mês em que ela é de facto
-    // cobrada. Somar as duas listas aqui contava o mesmo dinheiro duas vezes:
-    // uma vez como "parcela" (adiantada um mês), outra já embutida na
-    // "fatura" que realmente a cobre — inflando `totalAPagar30Dias` e, por
-    // tabela, `margem`, a base de todo o plano. Fora daqui as duas continuam
-    // corretas sozinhas; só ao SOMAR as duas é que a parcela de cartão tem de
-    // sair da lista "parcela" — o seu valor já chega pela "fatura".
-    const parcelasForaDaFatura = ctx.parcelas.filter((p) => !(p.cartao && p.autoDebit));
+    // Uma parcela no cartão de crédito já vai dentro da fatura que a cobra: fica fora da lista
+    // «parcela», senão o mesmo dinheiro somava duas vezes.
+    const parcelasForaDaFatura = ctx.parcelas.filter(
+      (p) => !(p.cartao && cartoesCredito.includes(p.cartao)),
+    );
     // Mesmo bug, mesma família: uma despesa fixa vinculada a um cartão de
     // CRÉDITO também já entra inteira no `devido`/`restante` da fatura desse
     // cartão (`calcularFaturaAutomatica`, utils/fatura.ts, variável `fixas` —

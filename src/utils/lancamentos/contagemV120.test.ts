@@ -370,8 +370,11 @@ describe("parcela fora da fatura e sem dia próprio", () => {
   const datas = (p: Parcela) =>
     aPagarLinhas(conta({ parcelas: [p] }), "2027-03", MES_REAL, "2027-03-19").map((l) => l.data);
 
-  test("no cartão de crédito, vence no dia do cartão (não no dia 1)", () => {
-    expect(datas(parcela("Cartao"))).toEqual(["2027-03-21"]);
+  test("no cartão de crédito, vence com a fatura", () => {
+    const d = conta({ parcelas: [parcela("Cartao")] });
+    expect(aPagarLinhas(d, "2027-04", MES_REAL, "2027-03-19").map((l) => l.data)).toEqual([
+      "2027-04-21",
+    ]);
   });
 
   test("sem cartão ou a débito, só atrasa depois do fim do mês", () => {
@@ -394,5 +397,136 @@ describe("conta fixa sem dia de vencimento", () => {
     d.veiculo = { ...VEICULO, despesasFixas: [{ ...fixa, id: "v1" }] };
     const linhas = aPagarLinhas(d, "2027-03", MES_REAL, "2027-03-19");
     expect(linhas.map((l) => l.data)).toEqual(["2027-03-31", "2027-03-31"]);
+  });
+});
+
+describe("parcela no cartão sem débito direto entra na fatura", () => {
+  // Fecha a 2 e vence a 9: a fatura de janeiro cobra 3/12 a 2/01 e a parcela de janeiro.
+  const tv = (extra: Partial<Parcela> = {}): Parcela => ({
+    id: "tv",
+    descricao: "TV",
+    total: 30000,
+    numParcelas: 3,
+    primeiroMes: "2027-01",
+    categoria: "Casa",
+    cartao: "Cartao",
+    pagoPorMes: {},
+    ...extra,
+  });
+  const base = (
+    cfg: Partial<ConfigConta> = {},
+    parcelas = [tv()],
+    outras: DespesaCorrente[] = [],
+  ) =>
+    conta({
+      despesas: [compra("2026-12-10", 20000), ...outras],
+      parcelas,
+      cfg: {
+        diaFechamentoFatura: { Cartao: 2 },
+        diaVencimentoFatura: { Cartao: 9 },
+        ...cfg,
+      },
+    });
+  const janeiro = (d: DadosDeCaixa) => aPagarLinhas(d, "2027-01", MES_REAL, "2027-01-05");
+  const espelho = (data: string): DespesaCorrente => ({
+    id: "m1",
+    descricao: "TV",
+    valor: 10000,
+    data,
+    categoria: "Casa",
+    contaCartao: "Cartao",
+    origem: "parc",
+    parcelaId: "tv",
+    parcelaMes: "2027-01",
+  });
+
+  test("uma única fatura de 300 € em «A pagar», com a TV no detalhe", () => {
+    const d = base();
+    expect(new Set(janeiro(d).map((l) => l.refId))).toEqual(new Set(["Cartao|2027-01"]));
+    expect(aPagar(d, "2027-01")).toBe(30000);
+    expect(previsto(d, "2027-01")).toBe(30000);
+    const f = contarFaturas("Cartao", dadosDaFatura(d, d.cartoes!), d.cartoes!.cfg, "2027-01");
+    expect(f.get("2027-01")!.itens.map((i) => i.titulo)).toContain("TV (1/3)");
+  });
+
+  test("pagar 150 €: 150 pagos (50 da TV) e 150 em aberto; o saldo passa para fevereiro", () => {
+    const faturasPagas = pagamentos({ "2027-01": [{ data: "2027-01-09", valor: 15000 }] });
+    const d = base({ faturasPagas });
+    expect(pago(d, "2027-01")).toBe(15000);
+    expect(aPagar(d, "2027-01")).toBe(15000);
+    expect(porCategoria(d, "2027-01")).toEqual({ Restaurantes: 20000, Casa: 10000 });
+    expect(
+      saidasDoMes(d, "2027-01", MES_REAL, HOJE).find((x) => x.categoria === "Casa")?.valor,
+    ).toBe(5000);
+    const passado = base({
+      faturasPagas,
+      faturasAdiadas: { Cartao: { "2027-01": { "2027-02": 15000 } } },
+    });
+    expect(previsto(passado, "2027-01")).toBe(15000);
+    // 150 do saldo mais a parcela de fevereiro.
+    expect(previsto(passado, "2027-02")).toBe(25000);
+  });
+
+  test.each(["2027-01-02", "2027-01-05"])(
+    "marcada como paga à mão no próprio cartão (%s): conta uma só vez, na fatura do seu mês",
+    (data) => {
+      const d = base({}, [tv({ pagoPorMes: { "2027-01": true } })], [espelho(data)]);
+      expect(aPagar(d, "2027-01")).toBe(30000);
+      // Fevereiro só tem a 2.ª parcela.
+      expect(aPagar(d, "2027-02")).toBe(10000);
+    },
+  );
+
+  test("lançamento noutra fatura já paga fica como estava", () => {
+    const faturasPagas = pagamentos({ "2027-02": [{ data: "2027-02-09", valor: 20000 }] });
+    const d = base(
+      { faturasPagas },
+      [tv({ pagoPorMes: { "2027-01": true } })],
+      [espelho("2027-01-05")],
+    );
+    expect(aPagar(d, "2027-01")).toBe(20000);
+    // Fevereiro: 2.ª parcela + o lançamento, já cobertos pelos 200 pagos.
+    expect(aPagar(d, "2027-02")).toBe(0);
+  });
+
+  test("marcada como paga por outra conta continua fora da fatura", () => {
+    const fora = { ...espelho("2027-01-05"), contaCartao: "Conta" };
+    const d = base({}, [tv({ pagoPorMes: { "2027-01": true } })], [fora]);
+    expect(aPagar(d, "2027-01")).toBe(20000);
+    expect(pago(d, "2027-01")).toBe(10000);
+  });
+
+  test("pagar a fatura toda quita a parcela sem lançamento a duplicar", () => {
+    const d = base();
+    const cfg = d.cartoes!.cfg;
+    const montado = montarPagamentoFatura(
+      {
+        cartao: "Cartao",
+        mes: "2027-01",
+        valor: 30000,
+        de: "Conta",
+        data: "2027-01-09",
+        pagamentosAtuais: [],
+        devido: 30000,
+        parcelas: d.parcelas!,
+        despesas: d.despesasCorrentes,
+        diaFechamento: 2,
+        diaVencimento: 9,
+      },
+      (p) => p ?? "pg",
+    );
+    expect(montado.parcelas[0]!.pagoPorMes["2027-01"]).toBe("fatura");
+    const depois = {
+      ...d,
+      despesasCorrentes: montado.despesas,
+      parcelas: montado.parcelas,
+      cartoes: cartoesDaConta(
+        { ...cfg, faturasPagas: { Cartao: { "2027-01": { pagamentos: montado.pagamentos } } } },
+        [],
+        [],
+      ),
+    };
+    expect(pago(depois, "2027-01")).toBe(30000);
+    expect(aPagar(depois, "2027-01")).toBe(0);
   });
 });

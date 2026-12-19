@@ -224,6 +224,7 @@ function encadearPagamentos(
       ctx.dados,
       ctx.diaFechamentoFatura?.[p.cartao],
       ctx.diaVencimentoFatura?.[p.cartao],
+      ctx.faturasPagas?.[p.cartao],
     );
     const r = montarPagamentoFatura(
       {
@@ -291,6 +292,7 @@ export function vistasDasFaturas(linhas: LinhaAnalisada[], ctx: ContextoFaturas)
         ctx.dados,
         ctx.diaFechamentoFatura?.[p.cartao],
         ctx.diaVencimentoFatura?.[p.cartao],
+        ctx.faturasPagas?.[p.cartao],
       ),
       pagamentos: pagamentosDaFatura(ctx.faturasPagas?.[p.cartao]?.[p.mes]),
     });

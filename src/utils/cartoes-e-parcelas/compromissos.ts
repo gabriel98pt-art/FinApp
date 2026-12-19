@@ -104,14 +104,25 @@ export function faturasVencidas(
 
 /** Fixas e parcelas de meses anteriores cujo débito automático a pessoa disse que não saiu, e que
  *  continuam por pagar. */
-function debitosFalhados(dados: DadosFatura, mesReal: YearMonth, hoje: IsoDate): Vencimento[] {
+function debitosFalhados(
+  dados: DadosFatura,
+  cfg: ConfigConta,
+  mesReal: YearMonth,
+  hoje: IsoDate,
+): Vencimento[] {
+  // O que se cobra no cartão de crédito já está na fatura.
+  const proprios = foraDaFatura(
+    [...dados.despesasFixas, ...dados.despesasFixasVeiculo],
+    dados.parcelas,
+    cfg.tipoCartao,
+  );
   const meses = (x: { debitoFalhado?: Record<YearMonth, boolean> }) =>
     Object.keys(x.debitoFalhado ?? {}).filter((m) => m < mesReal && x.debitoFalhado![m]);
   return [
-    ...[...dados.despesasFixas, ...dados.despesasFixasVeiculo].flatMap((f) =>
+    ...proprios.fixas.flatMap((f) =>
       meses(f).flatMap((m) => vencimentosDeFixas([f], m, mesReal, hoje)),
     ),
-    ...dados.parcelas.flatMap((p) =>
+    ...proprios.parcelas.flatMap((p) =>
       meses(p).flatMap((m) => vencimentosDeParcelas([p], m, undefined, mesReal, hoje)),
     ),
   ];
@@ -131,7 +142,7 @@ export function aPagarEsteMes(
   const limite = somarDias(hoje, DIAS_PROXIMOS);
   const vencimentos = [
     ...faturasVencidas(dados, cfg, mesReal),
-    ...debitosFalhados(dados, mesReal, hoje),
+    ...debitosFalhados(dados, cfg, mesReal, hoje),
     ...vencimentosDoMes(mesReal, dados, cfg, mesReal, hoje),
     ...vencimentosDoMes(somarMeses(mesReal, 1), dados, cfg, mesReal, hoje).filter(
       (v) => v.dia <= limite,

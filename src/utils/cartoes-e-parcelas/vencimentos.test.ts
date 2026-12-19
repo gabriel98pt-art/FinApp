@@ -223,12 +223,12 @@ describe("foraDaFatura", () => {
     expect(foraDaFatura([], p, tipos).parcelas).toEqual([]);
   });
 
-  it("parcela de crédito SEM débito direto, de débito ou sem cartão fica", () => {
+  it("parcela de crédito sem débito direto também sai; de débito ou sem cartão fica", () => {
     const p = [
       parcela({ id: "a", cartao: "Visa" }),
       parcela({ id: "b", cartao: "Maestro", autoDebit: true }),
       parcela({ id: "c" }),
     ];
-    expect(foraDaFatura([], p, tipos).parcelas.map((x) => x.id)).toEqual(["a", "b", "c"]);
+    expect(foraDaFatura([], p, tipos).parcelas.map((x) => x.id)).toEqual(["b", "c"]);
   });
 });

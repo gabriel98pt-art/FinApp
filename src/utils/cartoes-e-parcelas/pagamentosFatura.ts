@@ -14,7 +14,7 @@ import type {
 } from "../../types";
 import { semIndefinidos } from "../dados/semIndefinidos";
 import { ciclosDaFatura } from "./fatura";
-import { mesesDaParcela, valorDaParcela } from "./parcelas";
+import { chaveDivisao, chavesDivididas, mesesDaParcela, valorDaParcela } from "./parcelas";
 
 export function mesmosPagamentos(a: PagamentoFatura[], b: PagamentoFatura[]): boolean {
   return (
@@ -133,16 +133,17 @@ export function montarPagamentoFatura(
   );
   const restanteApos = ctx.devido - abatido;
   const quita = restanteApos <= 0;
-  // As parcelas em débito automático deste ciclo que ainda não foram resolvidas pela fatura. O
+  // As parcelas do cartão neste ciclo que ainda não foram resolvidas pela fatura. O
   // dinheiro delas só aparecia nos totais quando a fatura era quitada; um pagamento parcial já
   // tirou dinheiro da conta e ficava invisível.
+  const divididas = chavesDivididas(ctx.parcelas);
   const emAberto = ciclos.flatMap((ciclo) =>
     ctx.parcelas
       .filter(
         (p) =>
           p.cartao === ctx.cartao &&
-          p.autoDebit &&
           mesesDaParcela(p).includes(ciclo) &&
+          !divididas.has(chaveDivisao(p.id, ciclo)) &&
           !p.pagoPorMes[ciclo],
       )
       .map((p) => ({ p, ciclo })),

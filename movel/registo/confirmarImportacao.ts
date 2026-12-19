@@ -147,6 +147,7 @@ export async function confirmarImportacaoNativa(
         agora.dados,
         agora.cfg.diaFechamentoFatura?.[cartao],
         agora.cfg.diaVencimentoFatura?.[cartao],
+        agora.cfg.faturasPagas?.[cartao],
       );
     const esperadas = vistasDasFaturas(linhas, faturasDaConta(agora));
     // Cada fatura dos pagamentos tem de ter sido vista, e igual.

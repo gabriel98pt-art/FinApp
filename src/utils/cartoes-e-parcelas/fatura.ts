@@ -26,7 +26,7 @@ import type {
   YearMonth,
 } from "../../types";
 import { diaDoMes, mesDe, somarMeses } from "../lancamentos/calculos";
-import { mesesDaParcela, valorDaParcela } from "./parcelas";
+import { chaveDivisao, chavesDivididas, mesesDaParcela, valorDaParcela } from "./parcelas";
 import { toCents } from "../dinheiro/money";
 
 /** Primeira fatura (mês de vencimento) a usar o ciclo certo nos cartões que vencem DEPOIS de
@@ -227,11 +227,12 @@ export interface ItemFatura {
 /** Tudo o que o cartão cobra no ciclo da fatura `mesFatura`: fixas + fixas do veículo +
  *  correntes do cartão no ciclo (EXCLUINDO origem 'fat' — o pagamento da própria fatura nunca
  *  conta —, 'recon', ajuste de reconciliação, e 'fixa', o espelho de uma fixa paga à mão, que já
- *  entra pela fixa) + parcelas em débito automático + transferências de saída contra o cartão +
+ *  entra pela fixa) + parcelas do cartão, com ou sem débito direto + transferências de saída contra o cartão +
  *  cargas e despesas do veículo, MENOS os créditos lançados no cartão nesse ciclo.
  *
  *  Parcela paga por FORA da fatura (`true`) não entra; quitada PELA fatura (`"fatura"`) continua a
- *  contar, senão o devido de uma fatura já paga mudaria depois do pagamento. */
+ *  contar, senão o devido de uma fatura já paga mudaria depois do pagamento. Marcada como paga à mão
+ *  no próprio cartão não é «por fora»: ver `parcelasMarcadasNoCartao`. */
 export function itensDaFatura(
   cartao: string,
   mesFatura: YearMonth,
@@ -241,6 +242,8 @@ export function itensDaFatura(
   diaFechamento?: number,
   /** Dia de vencimento do cartão — com o fecho, decide o ciclo (ver `cicloDaFatura`). */
   diaVencimento?: number,
+  /** `cfg.faturasPagas[cartao]`: ver `parcelasMarcadasNoCartao`. */
+  pagas?: Record<YearMonth, EntradaPagamentosLegada>,
 ): ItemFatura[] {
   const ciclos = ciclosDaFatura(mesFatura, diaFechamento, diaVencimento);
   const noCiclo = (data: IsoDate) => ciclos.includes(mesDoCiclo(data, diaFechamento));
@@ -251,6 +254,8 @@ export function itensDaFatura(
   });
   const daquiFixas = (lista: DespesaFixa[]) =>
     ciclos.flatMap((c) => lista.filter((d) => d.contaCartao === cartao && fixaAtivaNoMes(d, c)));
+  const marcadas = parcelasMarcadasNoCartao(cartao, dados, diaFechamento, diaVencimento, pagas);
+  const divididas = chavesDivididas(dados.parcelas);
   return [
     ...daquiFixas(dados.despesasFixas).map(fixa()),
     ...daquiFixas(dados.despesasFixasVeiculo).map(fixa("Veículo")),
@@ -261,7 +266,8 @@ export function itensDaFatura(
           noCiclo(d.data) &&
           d.origem !== "fat" &&
           d.origem !== "recon" &&
-          d.origem !== "fixa",
+          d.origem !== "fixa" &&
+          !marcadas.lancamentos.has(d.id),
       )
       .map((d) => ({
         titulo: d.descricao || d.categoria,
@@ -274,9 +280,9 @@ export function itensDaFatura(
         .filter(
           (p) =>
             p.cartao === cartao &&
-            p.autoDebit &&
             mesesDaParcela(p).includes(ciclo) &&
-            p.pagoPorMes?.[ciclo] !== true,
+            !divididas.has(chaveDivisao(p.id, ciclo)) &&
+            (p.pagoPorMes?.[ciclo] !== true || marcadas.meses.has(chaveDivisao(p.id, ciclo))),
         )
         .map((p) => ({
           titulo: `${p.descricao} (${mesesDaParcela(p).indexOf(ciclo) + 1}/${p.numParcelas})`,
@@ -315,6 +321,40 @@ export function itensDaFatura(
   ];
 }
 
+/** Meses de parcela que a pessoa marcou à mão como pagos com o próprio cartão da compra. Isso não
+ *  é um pagamento: a parcela continua na fatura do seu mês e o lançamento não entra outra vez.
+ *  Exceção, para não mexer no que já foi pago: se o lançamento caiu noutra fatura e uma das duas já
+ *  tem pagamentos registados, fica como estava (conta o lançamento, na fatura da data dele). */
+function parcelasMarcadasNoCartao(
+  cartao: string,
+  dados: DadosFatura,
+  diaFechamento?: number,
+  diaVencimento?: number,
+  pagas?: Record<YearMonth, EntradaPagamentosLegada>,
+): { meses: Set<string>; lancamentos: Set<string> } {
+  const meses = new Set<string>();
+  const lancamentos = new Set<string>();
+  const temPagamentos = (mes: YearMonth) => pagamentosDaFatura(pagas?.[mes]).length > 0;
+  for (const d of dados.despesasCorrentes) {
+    if (d.origem !== "parc" || d.contaCartao !== cartao || !d.parcelaId || !d.parcelaMes) continue;
+    const p = dados.parcelas.find((q) => q.id === d.parcelaId);
+    const mes = d.parcelaMes;
+    if (!p || p.cartao !== cartao || p.pagoPorMes?.[mes] !== true) continue;
+    if (!mesesDaParcela(p).includes(mes)) continue;
+    const doLancamento = faturaDoCiclo(
+      mesDoCiclo(d.data, diaFechamento),
+      diaFechamento,
+      diaVencimento,
+    );
+    const daParcela = faturaDoCiclo(mes, diaFechamento, diaVencimento);
+    if (doLancamento !== daParcela && (temPagamentos(doLancamento) || temPagamentos(daParcela)))
+      continue;
+    meses.add(chaveDivisao(p.id, mes));
+    lancamentos.add(d.id);
+  }
+  return { meses, lancamentos };
+}
+
 /** Soma do ciclo (ver `itensDaFatura`). Pode ser negativa: um mês só de estornos deixa o cartão a
  *  crédito, que passa para a fatura seguinte (ver `contarFaturas`). */
 export function calcularFaturaAutomatica(
@@ -323,8 +363,9 @@ export function calcularFaturaAutomatica(
   dados: DadosFatura,
   diaFechamento?: number,
   diaVencimento?: number,
+  pagas?: Record<YearMonth, EntradaPagamentosLegada>,
 ): Cents {
-  return itensDaFatura(cartao, mesFatura, dados, diaFechamento, diaVencimento).reduce(
+  return itensDaFatura(cartao, mesFatura, dados, diaFechamento, diaVencimento, pagas).reduce(
     (s, i) => s + i.valor,
     0,
   );
@@ -486,7 +527,7 @@ export function contarFaturas(
   const faturas = new Map<YearMonth, FaturaContada>();
 
   for (let mes = inicio; mes <= fim; mes = somarMeses(mes, 1)) {
-    const itens = itensDaFatura(cartao, mes, dados, fecho, vencimento);
+    const itens = itensDaFatura(cartao, mes, dados, fecho, vencimento, cfg.faturasPagas?.[cartao]);
     const recebido = chegam.get(mes) ?? {};
     let liquido: PorCategoria = { ...recebido };
     for (const i of itens) liquido[i.categoria] = (liquido[i.categoria] ?? 0) + i.valor;
@@ -584,6 +625,7 @@ export function calcularFatura(
       dados,
       cfg.diaFechamentoFatura?.[cartao],
       cfg.diaVencimentoFatura?.[cartao],
+      cfg.faturasPagas?.[cartao],
     ),
     overrideManual: cfg.faturaManual?.[cartao]?.[mesFatura] ?? null,
     devido: f.total - f.transferido.reduce((s, t) => s + t.valor, 0),

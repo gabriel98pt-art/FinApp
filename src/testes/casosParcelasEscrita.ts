@@ -956,20 +956,19 @@ export const MUDANCAS_DE_FATURA: MudancaDeFatura[] = [
     muda: { "2026-07": -10000, "2026-08": -10000, "2026-09": -10000 },
   },
   {
-    // pH paga-se a 15/07 no Visa A: o lançamento de 33,34 entra no ciclo de agosto (o cartão fecha a
-    // 10), isto é, na fatura de setembro.
-    nome: "pagar um mês de uma parcela fora do débito direto sobe a fatura do ciclo do pagamento",
+    // pH já vai na fatura do Visa A sem débito direto; marcar julho como pago no próprio cartão não
+    // muda fatura nenhuma (nem soma outra vez).
+    nome: "pagar um mês no próprio cartão não muda as faturas",
     caso: "pagar o 1.º mês",
     cartao: "Visa A",
-    muda: { "2026-09": 3334 },
+    muda: {},
   },
   {
-    // Desligar o débito direto de pA: os três meses (100,00 cada) saem das faturas de julho, agosto
-    // e setembro do Visa A.
-    nome: "desligar o débito direto tira a parcela da fatura",
+    // Parcela no cartão de crédito entra na fatura com ou sem débito direto.
+    nome: "desligar o débito direto não tira a parcela da fatura",
     caso: "desligar o débito direto",
     cartao: "Visa A",
-    muda: { "2026-07": -10000, "2026-08": -10000, "2026-09": -10000 },
+    muda: {},
   },
   {
     // pG no Mastercard B (sem fecho, ciclo = mês civil): janeiro e fevereiro de 2027 (150,00 cada)

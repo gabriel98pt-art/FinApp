@@ -268,10 +268,12 @@ describe("a parcela criada na fatura do cartão (mesmas funções da web)", () =
     expect(calcularFatura("Nubank", "2026-10", d, cfg).devido).toBe(1866);
   });
 
-  test("sem débito direto (ou noutro cartão) a parcela não entra na fatura", () => {
+  test("sem débito direto entra na fatura; noutro cartão não entra na deste", () => {
     const semDebito = criar({ debitoDireto: false });
     const outroCartao = criar({ conta: "Carteira" });
-    expect(calcularFatura("Nubank", "2026-08", dados([semDebito]), cfg).devido).toBe(0);
+    expect(calcularFatura("Nubank", "2026-08", dados([semDebito]), cfg).devido).toBe(
+      calcularFatura("Nubank", "2026-08", dados([criar({ debitoDireto: true })]), cfg).devido,
+    );
     expect(calcularFatura("Nubank", "2026-08", dados([outroCartao]), cfg).devido).toBe(0);
   });
 

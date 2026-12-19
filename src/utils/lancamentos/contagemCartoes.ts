@@ -57,7 +57,7 @@ export function dadosDaFatura(d: DadosDeCaixa, cartoes: Cartoes): DadosFatura {
 /** Esta parcela, neste mês, é cobrada na fatura (e portanto só conta por ela)? Paga à mão por fora
  *  (`true`) não. */
 export function parcelaNaFatura(p: Parcela, ym: YearMonth, cartoes?: Cartoes): boolean {
-  return ehCredito(cartoes, p.cartao) && !!p.autoDebit && p.pagoPorMes?.[ym] !== true;
+  return ehCredito(cartoes, p.cartao) && p.pagoPorMes?.[ym] !== true;
 }
 
 /** Lançamento que não é uma saída própria quando há cartão de crédito: ou é uma compra do cartão
@@ -71,7 +71,7 @@ export function contaPelaFatura(
   if (ehCredito(cartoes, x.contaCartao)) return true;
   if (x.origem !== "parc" || !x.parcelaMes || x.parcelaMes === "quit") return false;
   const p = parcelas.find((q) => q.id === x.parcelaId);
-  if (!p || !ehCredito(cartoes, p.cartao) || !p.autoDebit) return false;
+  if (!p || !ehCredito(cartoes, p.cartao)) return false;
   return !!x.fatPagId || p.pagoPorMes?.[x.parcelaMes] === "fatura";
 }
 

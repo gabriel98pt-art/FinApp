@@ -234,7 +234,7 @@ describe("pagarFatura", () => {
     expect(parcelaLanc.contaCartao).toBeUndefined();
   });
 
-  test("quitar não toca em parcela de outro cartão, sem autoDebit, ou fora do ciclo", async () => {
+  test("quitar não toca em parcela de outro cartão ou fora do ciclo", async () => {
     const outroCartao: Parcela = { ...parcelaAuto, id: "p2", cartao: "Cartão Azul" };
     const manual: Parcela = { ...parcelaAuto, id: "p3", autoDebit: undefined };
     // Começa depois do ciclo coberto por esta fatura.
@@ -246,10 +246,12 @@ describe("pagarFatura", () => {
       ctx({ parcelas: [outroCartao, manual, foraDoCiclo, jaPaga, parcelaAuto] }),
     );
 
-    for (const id of ["p2", "p3", "p4", "p5"]) {
+    for (const id of ["p2", "p4", "p5"]) {
       expect(updates[0].mudancas[`parcelas/${id}/pagoPorMes/${CICLO}`]).toBeUndefined();
     }
     expect(updates[0].mudancas[`parcelas/p1/pagoPorMes/${CICLO}`]).toBe("fatura");
+    // No mesmo cartão, sem débito direto, também vai na fatura.
+    expect(updates[0].mudancas[`parcelas/p3/pagoPorMes/${CICLO}`]).toBe("fatura");
   });
 
   test("a data do pagamento vale também para as parcelas que ele arrasta", async () => {

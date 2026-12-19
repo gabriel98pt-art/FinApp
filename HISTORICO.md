@@ -9,6 +9,12 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ---
 
+## 19/12/2026 (Parcela no cartão sem débito direto entra na fatura)
+
+- Uma parcela no cartão de crédito vai sempre na fatura do seu mês, com ou sem «débito direto». Ex.: 200 € de compras mais a parcela de 100 € da TV são uma única fatura de 300 €.
+- Marcar a parcela como paga no próprio cartão não a conta outra vez. Se o lançamento tiver caído noutra fatura já paga, fica como estava.
+- Parcela paga por outra conta continua fora da fatura.
+
 ## 19/12/2026 (Versão 1.2.0: o cartão conta quando a fatura é paga)
 
 - App: no Extrato, o pagamento de uma fatura aparecia duas vezes na lista; agora é uma linha só.

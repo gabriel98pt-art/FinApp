@@ -118,6 +118,7 @@ export function reconhecerPagamentoFatura(
         faturas.dados,
         faturas.diaFechamentoFatura?.[cartao],
         faturas.diaVencimentoFatura?.[cartao],
+        faturas.faturasPagas?.[cartao],
       );
       const pago = pagamentosDaFatura(faturas.faturasPagas?.[cartao]?.[mes]).reduce(
         (s, p) => s + p.valor,
