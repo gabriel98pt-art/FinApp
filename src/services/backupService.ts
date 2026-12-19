@@ -215,7 +215,7 @@ export async function exportarBackup(uid: string): Promise<string> {
 
 /** Grava os dados ATUAIS da conta no slot de segurança. Lança se falhar —
  *  quem chama tem de abortar a restauração nesse caso. */
-async function salvarSnapshotDeSeguranca(uid: string): Promise<void> {
+export async function salvarSnapshotDeSeguranca(uid: string): Promise<void> {
   const snapshot: SnapshotDeSeguranca = {
     versao: 1,
     criadoEm: new Date().toISOString(),

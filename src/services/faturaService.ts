@@ -13,6 +13,7 @@ import { push, ref, update } from "firebase/database";
 import { db } from "./firebase";
 import { semIndefinidos } from "./lancamentosService";
 import { exigirRede } from "./outbox";
+import { useCfgStore } from "../stores/cfgStore";
 import { snapshotHistorico } from "../stores/historicoStore";
 import type {
   Cents,
@@ -98,6 +99,38 @@ function reverterQuitacaoDeParcelas(
   }
 }
 
+const semDebitoAutomatico = (cartao: string, mes: YearMonth): Record<string, unknown> =>
+  useCfgStore.getState().cfg.debitoAutomaticoFatura?.[cartao]
+    ? { [`cfg/debitoFalhado/${cartao}/${mes}`]: true }
+    : {};
+
+/** Acerta a data e o valor de um pagamento já registado (e o lançamento dele). */
+export async function corrigirPagamentoFatura(
+  uid: string,
+  cartao: string,
+  mes: YearMonth,
+  id: string,
+  novo: { data: IsoDate; valor: Cents },
+  pagamentosAtuais: PagamentoFatura[],
+  despesas: DespesaCorrente[],
+) {
+  await exigirRede(uid);
+  snapshotHistorico();
+  const pagamentos = pagamentosAtuais.map((p) =>
+    semIndefinidos(p.id === id ? { ...p, data: novo.data, valor: novo.valor } : p),
+  );
+  const atualizacoes: Record<string, unknown> = {
+    [`cfg/faturasPagas/${cartao}/${mes}`]: { pagamentos },
+  };
+  if (despesas.some((d) => d.id === id)) {
+    atualizacoes[`despesasCorrentes/${id}/data`] = novo.data;
+    atualizacoes[`despesasCorrentes/${id}/valor`] = novo.valor;
+  }
+  for (const d of despesas)
+    if (d.fatPagId === id) atualizacoes[`despesasCorrentes/${d.id}/data`] = novo.data;
+  await update(ref(db, raiz(uid)), atualizacoes);
+}
+
 /** Remove um pagamento (e o lançamento origem 'fat' dele). Se, sem ele, a
  *  fatura deixa de estar quitada, desfaz também a quitação que arrastou nas
  *  parcelas autoDebit do ciclo (ver `reverterQuitacaoDeParcelas`). */
@@ -125,7 +158,9 @@ export async function removerPagamentoFatura(
   };
   for (const d of despesas)
     if (d.fatPagId === pagamento.id) atualizacoes[`despesasCorrentes/${d.id}`] = null;
-  const aindaQuitada = restantes.reduce((s, p) => s + p.valor, 0) >= devido;
+  // Apagado um pagamento de um cartão em débito automático, este não o volta a registar.
+  Object.assign(atualizacoes, semDebitoAutomatico(cartao, mes));
+  const aindaQuitada = restantes.reduce((s, p) => s + p.valor - (p.juros ?? 0), 0) >= devido;
   if (!aindaQuitada)
     reverterQuitacaoDeParcelas(
       cartao,
@@ -156,6 +191,7 @@ export async function reabrirFatura(
   const atualizacoes: Record<string, unknown> = {
     [`cfg/faturasPagas/${cartao}/${mes}`]: null,
   };
+  Object.assign(atualizacoes, semDebitoAutomatico(cartao, mes));
   for (const p of pagamentos) atualizacoes[`despesasCorrentes/${p.id}`] = null;
   const ids = new Set(pagamentos.map((p) => p.id));
   for (const d of despesas)

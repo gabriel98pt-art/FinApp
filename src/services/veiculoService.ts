@@ -11,10 +11,12 @@ import { hojeIso } from "../utils/lancamentos/calculos";
 import { VEICULO_VAZIO } from "../constants/veiculoPadrao";
 import type {
   Abastecimento,
+  Cents,
   DadosVeiculo,
   DespesaFixa,
   DespesaVeiculo,
   Id,
+  IsoDate,
   RegistroKm,
   YearMonth,
 } from "../types";
@@ -184,13 +186,14 @@ export async function alternarPagoFixaVeiculo(
   mes: YearMonth,
   pago: boolean,
   despesas: DespesaVeiculo[],
+  como: { data?: IsoDate; valor?: Cents } = {},
 ) {
   snapshotHistorico();
   if (pago) {
     const lancamento: Omit<DespesaVeiculo, "id"> = {
       descricao: f.descricao,
-      valor: f.valor,
-      data: hojeIso(),
+      valor: como.valor ?? f.valor,
+      data: como.data ?? hojeIso(),
       categoria: f.categoria,
       contaCartao: f.contaCartao,
       origem: "fixa",

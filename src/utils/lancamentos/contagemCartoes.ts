@@ -151,3 +151,36 @@ export function faturasEmAbertoNoMes(d: DadosDeCaixa, ym: YearMonth): SaidaDeCai
       }));
   });
 }
+
+/** Uma linha por fatura (e por pagamento) para as listas: o total, com as partes por categoria e
+ *  as compras no detalhe. As outras saídas passam tal como estão. */
+export interface LinhaDeFatura extends SaidaDeCaixa {
+  partes: { categoria: string; valor: Cents }[];
+}
+
+export function juntarPorFatura(linhas: SaidaDeCaixa[]): LinhaDeFatura[] {
+  const porRef = new Map<string, LinhaDeFatura>();
+  for (const l of linhas) {
+    if (l.tipo !== "fatura") continue;
+    const junta = porRef.get(l.refId) ?? {
+      ...l,
+      categoria: "Cartão de Crédito",
+      valor: 0,
+      partes: [],
+    };
+    junta.valor += l.valor;
+    junta.partes.push({ categoria: l.categoria, valor: l.valor });
+    porRef.set(l.refId, junta);
+  }
+  return [...porRef.values()];
+}
+
+/** O que a fatura de um mês cobra, linha a linha (o detalhe de uma linha de fatura). */
+export function comprasDaFatura(
+  d: DadosDeCaixa,
+  cartao: string,
+  mes: YearMonth,
+): FaturaContada["itens"] {
+  if (!d.cartoes) return [];
+  return contarFaturas(cartao, dadosDaFatura(d, d.cartoes), d.cartoes.cfg, mes).get(mes)!.itens;
+}

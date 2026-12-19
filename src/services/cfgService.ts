@@ -381,6 +381,9 @@ export async function removerCartao(uid: string, cfg: ConfigConta, nome: string)
     [`saldosIniciais/${nome}`]: null,
     [`faturaManual/${nome}`]: null,
     [`faturasPagas/${nome}`]: null,
+    ...(cfg.debitoAutomaticoFatura?.[nome] ? { [`debitoAutomaticoFatura/${nome}`]: null } : {}),
+    ...(cfg.debitoFalhado?.[nome] ? { [`debitoFalhado/${nome}`]: null } : {}),
+    ...(cfg.faturasAdiadas?.[nome] ? { [`faturasAdiadas/${nome}`]: null } : {}),
     ...patchInstituicoes(cfg, semMetodo(cfg.instituicoes, nome), cirurgico),
   });
 }

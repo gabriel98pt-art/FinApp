@@ -12,7 +12,9 @@ import type {
 } from "../../types";
 import { CONFIG_PADRAO } from "../../constants/configPadrao";
 import { faturasVencidas } from "../cartoes-e-parcelas/compromissos";
-import { contarFaturas } from "../cartoes-e-parcelas/fatura";
+import { debitosPendentes, faturasPorConfirmar } from "../cartoes-e-parcelas/debitoAutomatico";
+import { calcularFatura, contarFaturas } from "../cartoes-e-parcelas/fatura";
+import { montarPagamentoFatura } from "../cartoes-e-parcelas/pagamentosFatura";
 import { avisoDeLimiteDaCompra, textoDoAvisoDaCompra } from "../planeamento/avisoOrcamento";
 import { statusOrcamentoMes } from "../planeamento/orcamento";
 import { cartoesDaConta, dadosDaFatura } from "./contagemCartoes";
@@ -282,5 +284,74 @@ describe("mês do pagamento e consistência", () => {
   test("repetir a conta dá os mesmos totais", () => {
     const d = conta({ despesas: [compra("2026-12-10", 10000)] });
     expect(porCategoria(d, "2027-01")).toEqual(porCategoria(d, "2027-01"));
+  });
+});
+
+describe("débito automático, juros e saldo passado", () => {
+  const base = () =>
+    conta({
+      despesas: [compra("2026-12-10", 10000)],
+      cfg: { debitoAutomaticoFatura: { Cartao: { de: "Conta", desde: "2027-01" } } },
+    });
+  const lida = (d: DadosDeCaixa) => [d.cartoes!.cfg, dadosDaFatura(d, d.cartoes!)] as const;
+
+  test("só há débito a partir do vencimento, uma vez, e não depois de «Não foi debitado»", () => {
+    const [cfg, dados] = lida(base());
+    expect(debitosPendentes(cfg, dados, "2027-01-20")).toEqual([]);
+    expect(debitosPendentes(cfg, dados, "2027-01-21")).toEqual([
+      {
+        cartao: "Cartao",
+        mes: "2027-01",
+        data: "2027-01-21",
+        valor: 10000,
+        de: "Conta",
+        id: "auto_Cartao_2027-01",
+      },
+    ]);
+    expect(
+      debitosPendentes(
+        { ...cfg, debitoFalhado: { Cartao: { "2027-01": true } } },
+        dados,
+        "2027-01-21",
+      ),
+    ).toEqual([]);
+  });
+
+  test("faturas vencidas sem pagamento pedem confirmação", () => {
+    const [cfg, dados] = lida(base());
+    expect(faturasPorConfirmar(cfg, dados, "2027-03-31")).toEqual([
+      { cartao: "Cartao", mes: "2027-01", data: "2027-01-21", valor: 10000 },
+    ]);
+  });
+
+  test("os juros não abatem o saldo; o saldo passado sai do devido", () => {
+    const d = base();
+    const [cfg, dados] = lida(d);
+    const montado = montarPagamentoFatura(
+      {
+        cartao: "Cartao",
+        mes: "2027-01",
+        valor: 5100,
+        juros: 100,
+        de: "Conta",
+        data: "2027-01-21",
+        pagamentosAtuais: [],
+        devido: 10000,
+        parcelas: [],
+      },
+      () => "x",
+    );
+    expect(montado.pagamentos[0]).toMatchObject({ valor: 5100, juros: 100 });
+    const depois = {
+      ...cfg,
+      faturasPagas: { Cartao: { "2027-01": { pagamentos: montado.pagamentos } } },
+      faturasAdiadas: { Cartao: { "2027-01": { "2027-02": 5000 } } },
+    };
+    expect(calcularFatura("Cartao", "2027-01", dados, depois)).toMatchObject({
+      devido: 5000,
+      pago: 5000,
+      restante: 0,
+    });
+    expect(calcularFatura("Cartao", "2027-02", dados, depois).restante).toBe(5000);
   });
 });

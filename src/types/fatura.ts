@@ -39,4 +39,6 @@ export interface FaturaCalculada {
   pago: Cents;
   /** Sempre `max(0, devido - pago)`, nunca negativo. */
   restante: Cents;
+  /** Saldo que passou para outro vencimento (já fora do `devido`). */
+  transferido?: { mes: YearMonth; valor: Cents }[];
 }

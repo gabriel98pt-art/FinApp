@@ -22,7 +22,11 @@ export function mesmosPagamentos(a: PagamentoFatura[], b: PagamentoFatura[]): bo
     a.every((p, i) => {
       const q = b[i];
       return (
-        p.id === q.id && p.data === q.data && p.valor === q.valor && (p.de ?? "") === (q.de ?? "")
+        p.id === q.id &&
+        p.data === q.data &&
+        p.valor === q.valor &&
+        (p.juros ?? 0) === (q.juros ?? 0) &&
+        (p.de ?? "") === (q.de ?? "")
       );
     })
   );
@@ -46,6 +50,12 @@ export interface ContextoPagamentoFatura {
   /** Lançamentos já gravados: dão os espelhos de pagamentos parciais anteriores, para o que falta
    *  contar na quitação não ser contado duas vezes. */
   despesas?: DespesaCorrente[];
+  /** Do valor, quanto foi de juros e encargos identificados (não abate o saldo). */
+  juros?: Cents;
+  /** Pagamento registado pelo débito automático. */
+  automatico?: boolean;
+  /** Pagamento confirmado na passagem para a v1.2.0 (sem conta de origem). */
+  migracao?: boolean;
   /** Dia em que o pagamento foi feito (também a data das parcelas que ele arrasta). */
   data: IsoDate;
   /** Fecho e vencimento do cartão: com eles se sabe que ciclo esta fatura cobra
@@ -103,12 +113,24 @@ export function montarPagamentoFatura(
   // inteiro: `semIndefinidos` tira a chave.
   const pagamentos = [
     ...ctx.pagamentosAtuais.map((p) => semIndefinidos(p)),
-    semIndefinidos<PagamentoFatura>({ id: dcId, data: ctx.data, valor: ctx.valor, de: ctx.de }),
+    semIndefinidos<PagamentoFatura>({
+      id: dcId,
+      data: ctx.data,
+      valor: ctx.valor,
+      de: ctx.de,
+      juros: ctx.juros ? Math.min(ctx.juros, ctx.valor) : undefined,
+      automatico: ctx.automatico || undefined,
+      migracao: ctx.migracao || undefined,
+    }),
   ];
   atualizacoes[`cfg/faturasPagas/${ctx.cartao}/${ctx.mes}`] = { pagamentos };
 
-  const restanteApos =
-    ctx.devido - (ctx.pagamentosAtuais.reduce((s, p) => s + p.valor, 0) + ctx.valor);
+  // Os juros não abatem o saldo.
+  const abatido = [...ctx.pagamentosAtuais, { valor: ctx.valor, juros: ctx.juros }].reduce(
+    (s, p) => s + p.valor - Math.min(p.juros ?? 0, p.valor),
+    0,
+  );
+  const restanteApos = ctx.devido - abatido;
   const quita = restanteApos <= 0;
   // As parcelas em débito automático deste ciclo que ainda não foram resolvidas pela fatura. O
   // dinheiro delas só aparecia nos totais quando a fatura era quitada; um pagamento parcial já

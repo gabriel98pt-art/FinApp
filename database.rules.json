@@ -157,6 +157,42 @@
               }
             }
           },
+          "antesDaContagemV120": {
+            ".validate": "newData.hasChildren()",
+            "$s2": {
+              ".validate": "!newData.isString() || newData.val().length <= 42000",
+              "$s3": {
+                ".validate": "!newData.isString() || newData.val().length <= 42000",
+                "$s4": {
+                  ".validate": "!newData.isString() || newData.val().length <= 42000",
+                  "$s5": {
+                    ".validate": "!newData.isString() || newData.val().length <= 42000",
+                    "$s6": {
+                      ".validate": "!newData.isString() || newData.val().length <= 42000",
+                      "$s7": {
+                        ".validate": "!newData.isString() || newData.val().length <= 42000",
+                        "$s8": {
+                          ".validate": "!newData.isString() || newData.val().length <= 42000",
+                          "$s9": {
+                            ".validate": "!newData.isString() || newData.val().length <= 42000",
+                            "$s10": {
+                              ".validate": "!newData.isString() || newData.val().length <= 42000",
+                              "$s11": {
+                                ".validate": "!newData.isString() || newData.val().length <= 42000",
+                                "$s12": {
+                                  ".validate": "(!newData.isString() || newData.val().length <= 42000) && !newData.hasChildren()"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "$outro": {
             ".validate": false
           }

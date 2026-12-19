@@ -568,7 +568,8 @@ export function calcularFatura(
       cfg.diaVencimentoFatura?.[cartao],
     ),
     overrideManual: cfg.faturaManual?.[cartao]?.[mesFatura] ?? null,
-    devido: f.total,
+    devido: f.total - f.transferido.reduce((s, t) => s + t.valor, 0),
+    ...(f.transferido.length ? { transferido: f.transferido } : {}),
     pago: f.pagamentos.reduce((s, p) => s + p.valor - p.juros, 0),
     restante: f.aberto,
   };

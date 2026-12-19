@@ -34,13 +34,15 @@ export async function pagarMesParcela(
   p: Parcela,
   mes: YearMonth,
   contaCartao?: string,
+  /** Data do pagamento, quando não é hoje. */
+  data?: IsoDate,
 ) {
   snapshotHistorico();
   const idx = mesesDaParcela(p).indexOf(mes) + 1;
   const lancamento: Omit<DespesaCorrente, "id"> = {
     descricao: p.descricao,
     valor: valorDaParcela(p, mes),
-    data: hojeIso(),
+    data: data ?? hojeIso(),
     categoria: p.categoria ?? "Parcelas",
     contaCartao: contaCartao || (p.autoDebit ? undefined : (p.cartao ?? undefined)),
     origem: "parc",

@@ -10,9 +10,11 @@ import { snapshotHistorico } from "../stores/historicoStore";
 import { semIndefinidos } from "../utils/dados/semIndefinidos";
 import { hojeIso } from "../utils/lancamentos/calculos";
 import type {
+  Cents,
   DespesaCorrente,
   DespesaFixa,
   Id,
+  IsoDate,
   Parcela,
   Receita,
   Transferencia,
@@ -150,13 +152,15 @@ export async function alternarPagoDespesaFixa(
   mes: YearMonth,
   pago: boolean,
   despesas: DespesaCorrente[],
+  /** Data do pagamento e valor, quando não são hoje e o da fixa. */
+  como: { data?: IsoDate; valor?: Cents } = {},
 ) {
   snapshotHistorico();
   if (pago) {
     const lancamento: Omit<DespesaCorrente, "id"> = {
       descricao: f.descricao,
-      valor: f.valor,
-      data: hojeIso(),
+      valor: como.valor ?? f.valor,
+      data: como.data ?? hojeIso(),
       categoria: f.categoria,
       contaCartao: f.contaCartao,
       origem: "fixa",
