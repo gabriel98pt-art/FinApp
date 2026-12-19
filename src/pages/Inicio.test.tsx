@@ -75,7 +75,7 @@ describe("Inicio", () => {
     // Por `role`: os dois totais são botões porque navegam para a tela
     // respectiva — e é isso que os distingue do texto à volta.
     expect(screen.getByRole("button", { name: /Receitas/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Despesas/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Pago/ })).toBeInTheDocument();
   });
 
   test("saldo positivo: receitas maiores que despesas, sem sinal", () => {
@@ -94,7 +94,7 @@ describe("Inicio", () => {
     desenhar();
     expect(screen.getByRole("img", { name: "€ 1.100,00" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Receitas/ })).toHaveTextContent("€ 1.500,00");
-    expect(screen.getByRole("button", { name: /Despesas/ })).toHaveTextContent("€ 400,00");
+    expect(screen.getByRole("button", { name: /Pago/ })).toHaveTextContent("€ 400,00");
   });
 
   test("saldo negativo: despesas maiores que receitas, com o menos antes do símbolo", () => {
@@ -140,7 +140,7 @@ describe("Inicio", () => {
       } as DespesaCorrente,
     ]);
     desenhar();
-    const botao = screen.getByRole("button", { name: /Despesas/ });
+    const botao = screen.getByRole("button", { name: /Pago/ });
     expect(botao).toHaveTextContent("€ 0,00");
   });
 
@@ -218,7 +218,7 @@ describe("Inicio", () => {
     expect(screen.getByPlaceholderText(/quanto gastei/)).toBeInTheDocument();
   });
 
-  describe("A pagar este mês", () => {
+  describe("Próximos vencimentos", () => {
     const fixa = (extra: Partial<DespesaFixa>): DespesaFixa => ({
       id: "f1",
       descricao: "Seguro",
@@ -247,7 +247,9 @@ describe("Inicio", () => {
 
     test("sem compromissos a secção não aparece", () => {
       desenhar();
-      expect(screen.queryByRole("heading", { name: "A pagar este mês" })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("heading", { name: "Próximos vencimentos" }),
+      ).not.toBeInTheDocument();
     });
 
     test("lista o que falta pagar e soma, sem o que já foi pago", () => {
@@ -273,7 +275,7 @@ describe("Inicio", () => {
       ]);
       desenhar();
 
-      const secao = screen.getByRole("region", { name: "A pagar este mês" });
+      const secao = screen.getByRole("region", { name: "Próximos vencimentos" });
       expect(within(secao).getByText("Seguro")).toBeInTheDocument();
       expect(within(secao).getByText("Monitor")).toBeInTheDocument();
       expect(within(secao).queryByText("Ginásio")).not.toBeInTheDocument();
@@ -290,7 +292,7 @@ describe("Inicio", () => {
       );
       desenhar();
 
-      const secao = screen.getByRole("region", { name: "A pagar este mês" });
+      const secao = screen.getByRole("region", { name: "Próximos vencimentos" });
       // Os 4 mais próximos por data.
       for (const dia of [11, 12, 13, 14]) {
         expect(within(secao).getByText(`Conta ${dia}`)).toBeInTheDocument();
@@ -305,12 +307,12 @@ describe("Inicio", () => {
     test("com um só pendente diz 'pagamento' no singular", () => {
       fixas = lista<DespesaFixa>([fixa({})]);
       desenhar();
-      expect(screen.getByRole("region", { name: "A pagar este mês" })).toHaveTextContent(
+      expect(screen.getByRole("region", { name: "Próximos vencimentos" })).toHaveTextContent(
         "em 1 pagamento",
       );
     });
 
-    test("'Ver todos' está ao lado do título em todas as secções, e em A pagar leva ao Calendário", () => {
+    test("'Ver todos' está ao lado do título em todas as secções, e em Próximos vencimentos leva ao Calendário", () => {
       fixas = lista<DespesaFixa>([fixa({})]);
       despesas = lista<DespesaCorrente>([
         {
@@ -322,13 +324,13 @@ describe("Inicio", () => {
         } as DespesaCorrente,
       ]);
       desenhar();
-      for (const nome of ["A pagar este mês", "Categorias", "Últimos movimentos"]) {
+      for (const nome of ["Próximos vencimentos", "Categorias", "Últimos movimentos"]) {
         const secao = screen.getByRole("region", { name: nome });
         expect(within(secao).getByRole("button", { name: /Ver tod[oa]s/ })).toBeInTheDocument();
       }
     });
 
-    test("'Ver todos' de A pagar abre o Calendário", () => {
+    test("'Ver todos' de Próximos vencimentos abre o Calendário", () => {
       fixas = lista<DespesaFixa>([fixa({})]);
       render(
         <MemoryRouter>
@@ -338,7 +340,7 @@ describe("Inicio", () => {
           </Routes>
         </MemoryRouter>,
       );
-      const secao = screen.getByRole("region", { name: "A pagar este mês" });
+      const secao = screen.getByRole("region", { name: "Próximos vencimentos" });
       fireEvent.click(within(secao).getByRole("button", { name: /Ver todos/ }));
       expect(screen.getByText("tela do calendário")).toBeInTheDocument();
     });
@@ -358,12 +360,14 @@ describe("Inicio", () => {
       ]);
       desenhar();
 
-      const secao = screen.getByRole("region", { name: "A pagar este mês" });
-      expect(within(secao).getByText("Fatura Visa")).toBeInTheDocument();
+      const secao = screen.getByRole("region", { name: "Próximos vencimentos" });
+      // A de julho ficou por pagar (em atraso) e a de agosto ainda vai vencer.
+      expect(within(secao).getAllByText("Fatura Visa")).toHaveLength(2);
+      expect(secao).toHaveTextContent("Em atraso · ");
       expect(within(secao).queryByText("Seguro")).not.toBeInTheDocument();
       // Fixa sem cartão continua a aparecer sozinha.
       expect(within(secao).getByText("Ginásio")).toBeInTheDocument();
-      expect(secao).toHaveTextContent("em 2 pagamentos");
+      expect(secao).toHaveTextContent("€ 133,00 em 3 pagamentos");
     });
 
     test("fixa num cartão de débito continua a aparecer sozinha", () => {
@@ -395,11 +399,14 @@ describe("Inicio", () => {
       parcelas = lista<Parcela>([parcela({ cartao: "Visa", autoDebit: true })]);
       desenhar();
 
-      const secao = screen.getByRole("region", { name: "A pagar este mês" });
-      expect(within(secao).getByText("Fatura Visa")).toBeInTheDocument();
+      const secao = screen.getByRole("region", { name: "Próximos vencimentos" });
+      // A de julho ficou por pagar (em atraso) e a de agosto ainda vai vencer.
+      expect(within(secao).getAllByText("Fatura Visa")).toHaveLength(2);
+      expect(secao).toHaveTextContent("Em atraso · ");
       expect(within(secao).queryByText("Sofá")).not.toBeInTheDocument();
-      // Contado uma vez só: a fatura de € 100,00, não € 200,00.
-      expect(within(secao).getAllByText("€ 100,00")).toHaveLength(2); // linha + soma
+      // Contada uma vez só em cada fatura: duas linhas de € 100,00, soma € 200,00.
+      expect(within(secao).getAllByText("€ 100,00")).toHaveLength(2);
+      expect(secao).toHaveTextContent("€ 200,00 em 2 pagamentos");
     });
   });
 

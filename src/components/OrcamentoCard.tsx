@@ -6,6 +6,7 @@ import CategoriaBolha from "./CategoriaBolha";
 import Seletor from "./Seletor";
 import { definirOrcamento } from "../services/cfgService";
 import { mensagemDeErroDados } from "../utils/dados/erroDados";
+import { useCaixa } from "../hooks/useCaixa";
 import { useAuthStore } from "../stores/authStore";
 import { useCfgStore } from "../stores/cfgStore";
 import { useDespesasStore } from "../stores/lancamentosStore";
@@ -35,6 +36,7 @@ function FormTeto({
   tetoAtual,
   categoriasDisponiveis,
   transacoes,
+  divisao,
   moeda,
   uid,
 }: {
@@ -47,6 +49,8 @@ function FormTeto({
   /** O que compõe o gasto desta categoria no mês exibido, já filtrado. Vazio
    *  no modo "definir novo" — ainda não há categoria escolhida. */
   transacoes: Transacao[];
+  /** O previsto da categoria repartido: o que já saiu e o que falta pagar. */
+  divisao?: { pago: Cents; aPagar: Cents };
   moeda: Currency;
   uid: string;
 }) {
@@ -118,9 +122,15 @@ function FormTeto({
       {editando && (
         <div className={styles.gastos}>
           <p className={styles.gastosTitulo}>
-            Gastos que contam para este teto
+            Previsto para o mês
             <span className={styles.gastosTotal}>{formatMoney(gastoDaLista, moeda)}</span>
           </p>
+          {divisao && (
+            <p className={styles.divisao}>
+              {formatMoney(divisao.pago, moeda)} pagos + {formatMoney(divisao.aPagar, moeda)} a
+              pagar
+            </p>
+          )}
           {transacoes.length === 0 ? (
             <p className={styles.vazio}>Nada nesta categoria no mês exibido.</p>
           ) : (
@@ -128,7 +138,10 @@ function FormTeto({
               {transacoes.map((t) => (
                 <li key={t.chave} className={styles.gasto}>
                   <span className={styles.gastoDia}>{t.data.slice(8, 10)}</span>
-                  <span className={styles.gastoTitulo}>{t.titulo}</span>
+                  <span className={styles.gastoTitulo}>
+                    {t.titulo}
+                    {t.nota && <span className={styles.gastoEstado}> · {t.nota}</span>}
+                  </span>
                   <span className={styles.gastoValor}>{formatMoney(t.valor, moeda)}</span>
                 </li>
               ))}
@@ -193,7 +206,17 @@ export default function OrcamentoCard() {
   const [formAberto, setFormAberto] = useState(false);
   const [editandoCategoria, setEditandoCategoria] = useState<string | null>(null);
 
-  const status = statusOrcamentoMes(despesas, parcelas, cfg.orcamentos, mes, mesAtual(), hojeIso());
+  const caixa = useCaixa();
+  const status = statusOrcamentoMes(
+    despesas,
+    parcelas,
+    cfg.orcamentos,
+    mes,
+    mesAtual(),
+    hojeIso(),
+    caixa,
+  );
+  const emEdicao = status.find((s) => s.categoria === editandoCategoria);
   const comTeto = new Set(status.map((s) => s.categoria));
   const categoriasDisponiveis = cfg.categoriasDespesa.filter((c) => !comTeto.has(c));
   // Breakdown por categoria é sensível (seção 4.6) — borra em modo discreto
@@ -252,8 +275,9 @@ export default function OrcamentoCard() {
                   <span className={styles.categoriaNome}>
                     <CategoriaBolha categoria={s.categoria} tamanho={24} />
                     {s.categoria}
-                  </span>
+                  </span>{" "}
                   <span className={`${styles.valores} ${classeDiscreta}`}>
+                    <span className={styles.valoresTeto}>Previsto para o mês </span>
                     {formatMoney(s.gasto, cfg.currency)}
                     <span className={styles.valoresTeto}>
                       {" "}
@@ -301,9 +325,11 @@ export default function OrcamentoCard() {
                 mes,
                 mesAtual(),
                 hojeIso(),
+                caixa,
               )
             : []
         }
+        divisao={emEdicao && { pago: emEdicao.pago ?? 0, aPagar: emEdicao.aPagar ?? 0 }}
         moeda={cfg.currency}
         uid={uid}
       />

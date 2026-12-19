@@ -21,6 +21,11 @@ vi.mock("../services/firebase", () => ({ db: {}, auth: {} }));
 let conta: ContaAnalise = CONTAS_ANALISE.completa;
 let mesVisivel = "2026-07";
 let diaInicioSemana: 0 | 1 = 1;
+// Web v1.2.0: compra no crédito só conta quando a fatura é paga. As contas fixas dos casos foram
+// feitas com a compra a contar na data, o que na web é agora a regra do débito; o crédito tem o
+// seu próprio teste em baixo.
+const DEBITO = { Conta: "debit", Visa: "debit" } as const;
+let tipoCartao: typeof cfgAnalise.tipoCartao = DEBITO;
 
 vi.mock("../stores/lancamentosStore", () => ({
   useReceitasStore: (s: (e: unknown) => unknown) => s(lista(conta.receitas)),
@@ -37,7 +42,7 @@ vi.mock("../stores/veiculoStore", () => ({
 }));
 vi.mock("../stores/cfgStore", () => ({
   useCfgStore: (s: (e: unknown) => unknown) =>
-    s({ cfg: { ...cfgAnalise, diaInicioSemana }, carregado: true, erro: false }),
+    s({ cfg: { ...cfgAnalise, tipoCartao, diaInicioSemana }, carregado: true, erro: false }),
 }));
 vi.mock("../stores/mesVisivelStore", () => ({
   useMesVisivelStore: (s: (e: unknown) => unknown) => s({ mes: mesVisivel }),
@@ -108,6 +113,40 @@ describe("Análise (web): os textos desenhados são os da conta fixa", () => {
       unmount();
     });
   }
+
+  test("compra no crédito com a fatura por pagar não entra nos gastos do mês", () => {
+    conta = {
+      ...CONTAS_ANALISE.completa,
+      despesas: [
+        ...CONTAS_ANALISE.completa.despesas,
+        {
+          id: "credito",
+          descricao: "Televisão no crédito",
+          valor: 500000,
+          data: "2026-07-04",
+          categoria: "Casa",
+          contaCartao: "Visa",
+        },
+      ],
+    };
+    mesVisivel = "2026-07";
+    diaInicioSemana = 1;
+    const montar = () =>
+      render(
+        <MemoryRouter>
+          <Analise />
+        </MemoryRouter>,
+      );
+    const debito = montar();
+    expect(debito.container.textContent).toContain("Televisão no crédito");
+    debito.unmount();
+
+    tipoCartao = cfgAnalise.tipoCartao;
+    const credito = montar();
+    expect(credito.container.textContent).not.toContain("Televisão no crédito");
+    credito.unmount();
+    tipoCartao = DEBITO;
+  });
 
   test("o seletor de período tem 3, 6 e 12 meses, com 6 por omissão", () => {
     conta = CONTAS_ANALISE.completa;

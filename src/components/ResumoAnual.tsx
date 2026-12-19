@@ -1,11 +1,7 @@
 import { useMemo } from "react";
 import { useCfgStore } from "../stores/cfgStore";
-import {
-  useDespesasFixasStore,
-  useDespesasStore,
-  useReceitasStore,
-} from "../stores/lancamentosStore";
-import { useVeiculoStore } from "../stores/veiculoStore";
+import { useReceitasStore } from "../stores/lancamentosStore";
+import { useCaixa } from "../hooks/useCaixa";
 import type { YearMonth } from "../types";
 import { hojeIso, mesAtual } from "../utils/lancamentos/calculos";
 import { janelaResumoAnual, resultadoDoMes } from "../utils/lancamentos/resumoMensal";
@@ -46,9 +42,7 @@ export default function ResumoAnual({
   const moeda = useCfgStore((s) => s.cfg.currency);
   const modoDiscreto = useCfgStore((s) => s.cfg.modoDiscreto);
   const receitas = useReceitasStore((s) => s.itens);
-  const despesas = useDespesasStore((s) => s.itens);
-  const despesasFixas = useDespesasFixasStore((s) => s.itens);
-  const veiculo = useVeiculoStore((s) => s.dados);
+  const caixa = useCaixa();
 
   const real = mesAtual();
   // O dia de hoje dá precisão de DIA ao mês corrente — sem ele, uma fixa ou
@@ -70,11 +64,22 @@ export default function ResumoAnual({
         // dinheiro que saiu, pela data de cada lançamento.
         const { receitas: r, despesas: d } = futuro
           ? { receitas: 0, despesas: 0 }
-          : resultadoDoMes(receitas, despesas, despesasFixas, veiculo, ym, real, hoje);
+          : resultadoDoMes(
+              receitas,
+              caixa.despesasCorrentes,
+              caixa.despesasFixas,
+              caixa.veiculo,
+              ym,
+              real,
+              hoje,
+              caixa.parcelas,
+              undefined,
+              caixa.cartoes,
+            );
         const [, mi] = ym.split("-").map(Number);
         return { ym, futuro, receitas: r, despesas: d, saldo: r - d, rotulo: MESES_ABREV[mi - 1] };
       }),
-    [meses, ate, real, receitas, despesas, despesasFixas, veiculo, hoje],
+    [meses, ate, real, receitas, caixa, hoje],
   );
 
   const { totalReceitas, totalDespesas } = useMemo(
@@ -120,7 +125,7 @@ export default function ResumoAnual({
           Receitas <strong className={styles.verde}>{formatMoney(totalReceitas, moeda)}</strong>
         </span>
         <span>
-          Despesas <strong className={styles.vermelho}>{formatMoney(totalDespesas, moeda)}</strong>
+          Pago <strong className={styles.vermelho}>{formatMoney(totalDespesas, moeda)}</strong>
         </span>
         <span>
           Saldo{" "}

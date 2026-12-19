@@ -21,7 +21,13 @@ import MenuAcoesItem, { type AcaoItem } from "../components/MenuAcoesItem";
 import Seletor from "../components/Seletor";
 import SeletorData from "../components/SeletorData";
 import { definirFaturaManual, definirSaldoInicial } from "../services/cfgService";
-import { pagarFatura, removerPagamentoFatura, reabrirFatura } from "../services/faturaService";
+import {
+  corrigirPagamentoFatura,
+  pagarFatura,
+  removerPagamentoFatura,
+  reabrirFatura,
+} from "../services/faturaService";
+import { definirDebitoAutomaticoFatura, passarSaldo } from "../services/contagemService";
 import {
   atualizarTransferencia,
   criarTransferencia,
@@ -55,6 +61,7 @@ import {
   doMes,
   hojeIso,
   mesAtual,
+  nomeDoMes,
   ordenarPorDataDesc,
   rotuloMes,
   somarMeses,
@@ -103,6 +110,63 @@ function ControlesFatura({
   const confirmar = useConfirmar();
   const cfg = useCfgStore((s) => s.cfg);
   const paga = fatura.devido > 0 && fatura.restante === 0;
+  const contasDebito = cfg.contasCartoes.filter((c) => cfg.tipoCartao[c] !== "credit");
+  const debito = cfg.debitoAutomaticoFatura?.[fatura.cartao];
+  const [corrigindo, setCorrigindo] = useState<{
+    id: Id;
+    data: string;
+    valor: Cents | null;
+  } | null>(null);
+  const [passando, setPassando] = useState<{ destino: string; valor: Cents | null } | null>(null);
+
+  function gravarDebito(de: string | null) {
+    void definirDebitoAutomaticoFatura(
+      uid,
+      fatura.cartao,
+      de === null ? null : { de, desde: debito?.desde ?? mesAtual() },
+    )
+      .then(() => mostrarToast(de === null ? "Débito automático desligado" : "Débito automático"))
+      .catch(() => mostrarToast("Não foi possível guardar o débito automático."));
+  }
+
+  async function guardarCorrecao(e: FormEvent) {
+    e.preventDefault();
+    if (!corrigindo) return;
+    const { id, data, valor } = corrigindo;
+    if (!data || valor === null || valor <= 0) return mostrarToast("Valor inválido.");
+    try {
+      await corrigirPagamentoFatura(
+        uid,
+        fatura.cartao,
+        fatura.mes,
+        id,
+        { data, valor },
+        calcularPagamentos(fatura),
+        despesas,
+      );
+      mostrarToast("Pagamento corrigido");
+      setCorrigindo(null);
+    } catch {
+      mostrarToast("Não foi possível corrigir.");
+    }
+  }
+
+  async function guardarSaldoPassado(e: FormEvent) {
+    e.preventDefault();
+    if (!passando) return;
+    const { destino, valor } = passando;
+    if (valor === null || valor <= 0 || valor > fatura.restante)
+      return mostrarToast("Valor inválido.");
+    if (destino <= fatura.mes) return mostrarToast("Escolha um mês depois do vencimento atual.");
+    const jaPassado = fatura.transferido?.find((t) => t.mes === destino)?.valor ?? 0;
+    try {
+      await passarSaldo(uid, fatura.cartao, fatura.mes, destino, jaPassado + valor);
+      mostrarToast(`Saldo passado para ${nomeDoMes(destino)}`);
+      setPassando(null);
+    } catch {
+      mostrarToast("Não foi possível passar o saldo.");
+    }
+  }
 
   return (
     <div className={styles.blocoFatura}>
@@ -146,16 +210,75 @@ function ControlesFatura({
         </div>
       </div>
 
-      {fatura.pago > 0 && (
+      {fatura.transferido?.map((t) => (
+        <p key={t.mes} className={styles.resumoPagar}>
+          {formatMoney(t.valor, cfg.currency)} passaram para {nomeDoMes(t.mes)}{" "}
+          <Botao
+            variante="neutro"
+            tamanho="pequeno"
+            onClick={() => {
+              void passarSaldo(uid, fatura.cartao, fatura.mes, t.mes, null)
+                .then(() => mostrarToast("↩ Saldo reposto neste vencimento"))
+                .catch(() => mostrarToast("Não foi possível repor."));
+            }}
+          >
+            Desfazer
+          </Botao>
+        </p>
+      ))}
+
+      {calcularPagamentos(fatura).length > 0 && (
         <ul className={styles.pagamentos}>
           {calcularPagamentos(fatura).map((p) => (
             <li key={p.id} className={styles.pagamento}>
               <span>
                 {p.data.slice(8, 10)}/{p.data.slice(5, 7)}
                 {p.de ? ` · ${nomeAtualDoMetodo(cfg, p.de)}` : ""}
+                {p.juros ? ` · juros ${formatMoney(p.juros, cfg.currency)}` : ""}
+                {p.automatico ? " · automático" : ""}
               </span>
               <span className={styles.pagamentoValor}>
                 {formatMoney(p.valor, cfg.currency)}
+                <Botao
+                  variante="neutro"
+                  tamanho="pequeno"
+                  onClick={() => setCorrigindo({ id: p.id, data: p.data, valor: p.valor })}
+                  aria-label="Corrigir pagamento"
+                >
+                  <Pencil size={15} aria-hidden />
+                </Botao>
+                {p.automatico && (
+                  <Botao
+                    variante="neutro"
+                    tamanho="pequeno"
+                    onClick={() => {
+                      void (async () => {
+                        if (
+                          !(await confirmar("O débito automático não saiu da conta?", {
+                            verbo: "Não foi debitado",
+                          }))
+                        )
+                          return;
+                        await removerPagamentoFatura(
+                          uid,
+                          fatura.cartao,
+                          fatura.mes,
+                          p,
+                          calcularPagamentos(fatura),
+                          fatura.devido,
+                          parcelas,
+                          despesas,
+                          cfg.diaFechamentoFatura?.[fatura.cartao],
+                          cfg.diaVencimentoFatura?.[fatura.cartao],
+                        )
+                          .then(() => mostrarToast("Ficou em atraso"))
+                          .catch(() => mostrarToast("Não foi possível desfazer."));
+                      })();
+                    }}
+                  >
+                    Não foi debitado
+                  </Botao>
+                )}
                 <Botao
                   variante="perigo"
                   tamanho="pequeno"
@@ -188,10 +311,109 @@ function ControlesFatura({
         </ul>
       )}
 
+      {corrigindo && (
+        <form className={styles.form} onSubmit={guardarCorrecao}>
+          <label className={styles.campo}>
+            Data do pagamento
+            <input
+              type="date"
+              value={corrigindo.data}
+              onChange={(e) => setCorrigindo({ ...corrigindo, data: e.target.value })}
+              required
+            />
+          </label>
+          <label className={styles.campo}>
+            Valor pago (€)
+            <CampoMoeda
+              valor={corrigindo.valor}
+              aoMudar={(valor) => setCorrigindo({ ...corrigindo, valor })}
+              required
+            />
+          </label>
+          <Botao type="submit" variante="primario">
+            Guardar correção
+          </Botao>
+          <Botao variante="fantasma" tamanho="pequeno" onClick={() => setCorrigindo(null)}>
+            Cancelar
+          </Botao>
+        </form>
+      )}
+
+      {passando && (
+        <form className={styles.form} onSubmit={guardarSaldoPassado}>
+          <label className={styles.campo}>
+            Novo vencimento
+            <input
+              type="month"
+              value={passando.destino}
+              min={somarMeses(fatura.mes, 1)}
+              onChange={(e) => setPassando({ ...passando, destino: e.target.value })}
+              required
+            />
+          </label>
+          <label className={styles.campo}>
+            Quanto passa (€)
+            <CampoMoeda
+              valor={passando.valor}
+              aoMudar={(valor) => setPassando({ ...passando, valor })}
+              required
+            />
+          </label>
+          <Botao type="submit" variante="primario">
+            Passar saldo
+          </Botao>
+          <Botao variante="fantasma" tamanho="pequeno" onClick={() => setPassando(null)}>
+            Cancelar
+          </Botao>
+        </form>
+      )}
+
+      {contasDebito.length > 0 && (
+        <div className={styles.form}>
+          <label className={styles.debitoAuto}>
+            <input
+              type="checkbox"
+              checked={!!debito}
+              onChange={(e) =>
+                gravarDebito(
+                  e.target.checked
+                    ? (debitoDaMesmaInstituicao(cfg, fatura.cartao) ?? contasDebito[0])
+                    : null,
+                )
+              }
+            />
+            Débito automático da fatura
+          </label>
+          {debito && (
+            <label className={styles.campo}>
+              Debitada de
+              <select value={debito.de} onChange={(e) => gravarDebito(e.target.value)}>
+                {contasDebito.map((c) => (
+                  <option key={c} value={c}>
+                    {nomeAtualDoMetodo(cfg, c)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+      )}
+
       <div className={styles.acoes}>
         {fatura.restante > 0 && (
           <Botao variante="primario" onClick={aoPagar}>
             Pagar
+          </Botao>
+        )}
+        {fatura.restante > 0 && (
+          <Botao
+            variante="neutro"
+            tamanho="pequeno"
+            onClick={() =>
+              setPassando({ destino: somarMeses(fatura.mes, 1), valor: fatura.restante })
+            }
+          >
+            Passar para outro mês
           </Botao>
         )}
         <Botao variante="neutro" tamanho="pequeno" onClick={aoAjustar}>
@@ -375,6 +597,7 @@ export default function Cartoes() {
   // próprio dia não mexe nisto —, mas quem está a acertar pagamentos passados
   // consegue pôr a data certa em vez de os amontoar todos no dia de hoje.
   const [pagarData, setPagarData] = useState(hojeIso());
+  const [pagarJuros, setPagarJuros] = useState<Cents | null>(null);
 
   // ---- caixa de transferência (criar/editar) ----
   // Vive aqui, e não em Despesas, porque transferir é mover dinheiro ENTRE as
@@ -546,6 +769,8 @@ export default function Cartoes() {
     const valor = valorTexto;
     if (valor === null || valor <= 0) return mostrarToast("Valor inválido.");
     if (!pagarDe) return mostrarToast("Escolha de onde sai o dinheiro.");
+    const juros = pagarJuros ?? 0;
+    if (juros < 0 || juros > valor) return mostrarToast("Os juros não podem passar o valor pago.");
     try {
       await pagarFatura(uid, {
         cartao: pagando.cartao,
@@ -553,6 +778,7 @@ export default function Cartoes() {
         valor,
         de: pagarDe,
         data: pagarData,
+        ...(juros > 0 ? { juros } : {}),
         pagamentosAtuais: calcularPagamentos(pagando),
         devido: pagando.devido,
         parcelas,
@@ -560,7 +786,7 @@ export default function Cartoes() {
         diaFechamento: cfg.diaFechamentoFatura?.[pagando.cartao],
         diaVencimento: cfg.diaVencimentoFatura?.[pagando.cartao],
       });
-      const quitou = valor >= pagando.restante;
+      const quitou = valor - juros >= pagando.restante;
       mostrarToast(quitou ? "Fatura paga" : "Pagamento parcial registado");
       setPagando(null);
     } catch {
@@ -902,6 +1128,7 @@ export default function Cartoes() {
                     debitoDaMesmaInstituicao(cfg, faturaAberta.cartao) ?? contasDebito[0] ?? "",
                   );
                   setPagarData(hojeIso());
+                  setPagarJuros(null);
                   setContaAberta(null);
                   setPagando(faturaAberta);
                 }}
@@ -934,7 +1161,11 @@ export default function Cartoes() {
               Valor (€) — pode ser parcial
               <CampoMoeda valor={valorTexto} aoMudar={setValorTexto} required />
             </label>
-            <SeletorData valor={pagarData} aoMudar={setPagarData} />
+            <label className={styles.campo}>
+              Dos quais juros e encargos (€) — opcional
+              <CampoMoeda valor={pagarJuros} aoMudar={setPagarJuros} />
+            </label>
+            <SeletorData rotulo="Data do pagamento" valor={pagarData} aoMudar={setPagarData} />
             <Seletor
               rotulo="Sai de"
               valor={pagarDe}

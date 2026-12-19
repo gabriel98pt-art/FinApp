@@ -1,10 +1,9 @@
+import { useCaixa } from "../hooks/useCaixa";
 import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import FolhaCategorias from "./FolhaCategorias";
 import { useCfgStore } from "../stores/cfgStore";
-import { useDespesasFixasStore, useDespesasStore } from "../stores/lancamentosStore";
 import { useMesVisivelStore } from "../stores/mesVisivelStore";
-import { useVeiculoStore } from "../stores/veiculoStore";
 import { hojeIso, mesAtual } from "../utils/lancamentos/calculos";
 import { despesaPorCategoriaRegistradaMes } from "../utils/lancamentos/despesaPorCategoria";
 import { formatMoney } from "../utils/dinheiro/money";
@@ -22,19 +21,20 @@ export default function OndeFoiODinheiro() {
   const moeda = useCfgStore((s) => s.cfg.currency);
   // Breakdown por categoria é sensível (seção 4.6) — borra em modo discreto.
   const discreto = useCfgStore((s) => s.cfg.modoDiscreto);
-  const despesas = useDespesasStore((s) => s.itens);
-  const despesasFixas = useDespesasFixasStore((s) => s.itens);
-  const veiculo = useVeiculoStore((s) => s.dados);
   const mes = useMesVisivelStore((s) => s.mes);
   const [aberta, setAberta] = useState(false);
 
+  const caixa = useCaixa();
   const fatias = despesaPorCategoriaRegistradaMes(
-    despesas,
-    despesasFixas,
-    veiculo,
+    caixa.despesasCorrentes,
+    caixa.despesasFixas,
+    caixa.veiculo,
     mes,
     mesAtual(),
     hojeIso(),
+    caixa.parcelas,
+    undefined,
+    caixa.cartoes,
   );
   if (fatias.length === 0) return null;
 

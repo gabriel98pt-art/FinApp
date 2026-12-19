@@ -7,6 +7,7 @@ import IconeLinha from "../components/IconeLinha";
 import { AnelTaxa, BarrasSemana, GraficoLinhas, MiniBarras } from "../components/analise/Graficos";
 import { useRadiogroupTeclado } from "../hooks/useRadiogroupTeclado";
 import { useCfgStore } from "../stores/cfgStore";
+import { cartoesDaConta } from "../utils/lancamentos/contagemCartoes";
 import { useMesVisivelStore } from "../stores/mesVisivelStore";
 import {
   useDespesasFixasStore,
@@ -70,7 +71,7 @@ export default function Analise() {
           parcelas,
           transferencias,
           veiculo,
-          soParcelasLancadas: true,
+          cartoes: cartoesDaConta(cfg, transferencias, receitas),
         },
         { diaInicioSemana: cfg.diaInicioSemana },
         mes,

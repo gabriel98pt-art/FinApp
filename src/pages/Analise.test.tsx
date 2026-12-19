@@ -146,7 +146,7 @@ describe("Analise", () => {
     const resultado = screen.getByRole("img", { name: "€ 700,00" });
     expect(resultado).toBeInTheDocument();
     const totalReceitas = screen.getByRole("button", { name: /Receitas/ }).textContent;
-    const totalDespesas = screen.getByRole("button", { name: /Despesas/ }).textContent;
+    const totalDespesas = screen.getByRole("button", { name: /Pago/ }).textContent;
     expect(totalReceitas).toContain("€ 2.500,00");
     expect(totalDespesas).toContain("€ 1.800,00");
     inicio.unmount();

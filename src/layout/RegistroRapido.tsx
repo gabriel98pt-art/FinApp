@@ -1,4 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
+import { useCaixa } from "../hooks/useCaixa";
+import { avisoDeLimiteDaCompra, textoDoAvisoDaCompra } from "../utils/planeamento/avisoOrcamento";
 import { Check, Square, SquareCheck } from "lucide-react";
 import BottomSheet from "../components/BottomSheet";
 import CampoMoeda from "../components/CampoMoeda";
@@ -101,6 +103,7 @@ export default function RegistroRapido() {
   const receitas = useReceitasStore((s) => s.itens);
   const despesas = useDespesasStore((s) => s.itens);
   const parcelas = useParcelasStore((s) => s.itens);
+  const caixa = useCaixa();
   const cfg = useCfgStore((s) => s.cfg);
   const veiculo = useVeiculoStore((s) => s.dados);
   /** Símbolo da moeda da conta — os rótulos deste formulário traziam "€" fixo
@@ -346,8 +349,28 @@ export default function RegistroRapido() {
           mesDe(data),
           mesAtual(),
           hojeIso(),
+          caixa,
         ).find((s) => s.categoria === etiqueta)
       : undefined;
+
+  // Esta compra, com o que está escrito na folha, passa o limite do mês em que vai contar?
+  const avisoDaCompra =
+    lado === "despesa" && !ehParcelada && !reembolso && etiqueta && data && valorTexto
+      ? avisoDeLimiteDaCompra(
+          caixa,
+          cfg.orcamentos,
+          {
+            id: editandoId ?? "compra-nova",
+            data,
+            valor: valorTexto,
+            categoria: etiqueta,
+            descricao,
+            contaCartao: conta || undefined,
+          },
+          mesAtual(),
+          hojeIso(),
+        )
+      : null;
 
   async function guardar(e: FormEvent) {
     e.preventDefault();
@@ -918,7 +941,13 @@ export default function RegistroRapido() {
           />
         )}
 
-        {statusTeto && (
+        {avisoDaCompra && (
+          <p className={`${styles.avisoTeto} ${styles.avisoTetoEstourado}`} role="status">
+            {textoDoAvisoDaCompra(avisoDaCompra, cfg.currency)}
+          </p>
+        )}
+
+        {statusTeto && !avisoDaCompra && (
           <p
             className={`${styles.avisoTeto} ${
               statusTeto.estourado
@@ -928,7 +957,7 @@ export default function RegistroRapido() {
                   : ""
             }`}
           >
-            Já gastou {formatMoney(statusTeto.gasto, cfg.currency)} de{" "}
+            Já comprometeu {formatMoney(statusTeto.gasto, cfg.currency)} de{" "}
             {formatMoney(statusTeto.teto, cfg.currency)} em {etiqueta} este mês
             {statusTeto.estourado
               ? " — orçamento estourado."

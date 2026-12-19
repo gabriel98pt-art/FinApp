@@ -8,6 +8,7 @@ import Fab from "./Fab";
 import PaginaTransicao from "./PaginaTransicao";
 import RegistroRapido from "./RegistroRapido";
 import MenuRegistroRapido from "./MenuRegistroRapido";
+import AvisoContagem from "../components/AvisoContagem";
 import Toast from "../components/Toast";
 import ConfirmarAcao from "../components/ConfirmarAcao";
 import IndicadorPull from "../components/IndicadorPull";
@@ -47,6 +48,7 @@ export default function AppShell() {
       <Fab />
       <MenuRegistroRapido />
       <RegistroRapido />
+      <AvisoContagem />
       <Toast />
       <ConfirmarAcao />
     </>

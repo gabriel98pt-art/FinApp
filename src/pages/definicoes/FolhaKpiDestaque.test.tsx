@@ -24,7 +24,7 @@ beforeEach(() => atualizarConfig.mockClear());
 describe("FolhaKpiDestaque", () => {
   test("sem escolha, a primeira opção de cada página vem marcada", () => {
     desenhar();
-    const radio = within(grupo("Despesas")).getByRole("radio", { name: "Total do mês" });
+    const radio = within(grupo("Despesas")).getByRole("radio", { name: "Pago" });
     expect(radio).toHaveAttribute("aria-checked", "true");
   });
 

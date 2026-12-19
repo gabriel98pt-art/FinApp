@@ -8,6 +8,9 @@ import IconeLinha from "../components/IconeLinha";
 import FiltroTransacoes from "../components/FiltroTransacoes";
 import MenuAcoesItem, { type AcaoItem } from "../components/MenuAcoesItem";
 import Paginador from "../components/Paginador";
+import FaturasDoMes, { ComprasDaFatura } from "../components/FaturasDoMes";
+import { extratoDoMes, naoFoiDebitado, type LinhaExtrato } from "../components/extrato";
+import { useCaixa } from "../hooks/useCaixa";
 import SeletorCategoria from "../components/SeletorCategoria";
 import { ITENS_POR_PAGINA } from "../components/ListaLancamentos";
 import { useConfirmar } from "../hooks/useConfirmar";
@@ -26,22 +29,18 @@ import { useParcelasStore } from "../stores/parcelasStore";
 import { mostrarToast } from "../stores/toastStore";
 import { useUiStore } from "../stores/uiStore";
 import { useVeiculoStore } from "../stores/veiculoStore";
-import type { Currency, IsoDate } from "../types";
+import type { Abastecimento, Currency, IsoDate } from "../types";
 import { hojeIso, mesAtual, rotuloMes } from "../utils/lancamentos/calculos";
 import { formatMoney } from "../utils/dinheiro/money";
 import { nomeAtualDoMetodo } from "../utils/cartoes-e-parcelas/instituicoes";
+import { despesaRegistradaMes } from "../utils/lancamentos/resumoMensal";
 import { agruparPorDia, rotuloDoDia } from "../utils/lancamentos/agruparPorDia";
 import { dadosDespesaDaCarga } from "../utils/tvde-e-veiculo/veiculo";
-import {
-  entraDinheiro,
-  filtrarTransacoes,
-  TELA_DO_TIPO,
-  transacoesDoMes,
-  type DadosTransacoes,
-  type Transacao,
-} from "../utils/lancamentos/transacoes";
+import { entraDinheiro, filtrarTransacoes, TELA_DO_TIPO } from "../utils/lancamentos/transacoes";
 import styles from "./Transacoes.module.css";
 import Botao from "../components/Botao";
+
+const TELA_CARTOES = { rota: "/cartoes", nome: "Cartões", aba: undefined };
 
 /** Uma linha do extrato — item 2 do lote de UX/nav (30/08). Receita/despesa
  *  (os dois tipos que o Registro Rápido já edita em qualquer tela do app)
@@ -59,17 +58,17 @@ function LinhaTransacao({
   aoExcluir,
   aoAbrirDetalhe,
 }: {
-  t: Transacao;
+  t: LinhaExtrato;
   moeda: Currency;
   nomeDaConta: (id: string) => string;
-  aoEditar: (t: Transacao) => void;
-  aoExcluir: (t: Transacao) => void;
-  aoAbrirDetalhe: (t: Transacao) => void;
+  aoEditar: (t: LinhaExtrato) => void;
+  aoExcluir: (t: LinhaExtrato) => void;
+  aoAbrirDetalhe: (t: LinhaExtrato) => void;
 }) {
   const [menuAberto, setMenuAberto] = useState(false);
   const ancoraRef = useRef<HTMLButtonElement>(null);
   const entrada = entraDinheiro(t);
-  const editavel = t.origem === "receita" || t.origem === "despesa";
+  const editavel = (t.origem === "receita" || t.origem === "despesa") && !t.fatura;
 
   const acoes: AcaoItem[] = [
     { rotulo: "Editar", Icone: Pencil, onClick: () => aoEditar(t) },
@@ -93,6 +92,7 @@ function LinhaTransacao({
               t.pagamentoFatura ? "Pagamento de fatura" : t.combustivel ? "Carga" : t.categoria,
               t.nota,
               t.conta ? nomeDaConta(t.conta) : "",
+              t.automatico ? "automático" : "",
             ]
               .filter(Boolean)
               .join(" · ")}
@@ -138,12 +138,12 @@ function ExtratoPaginado({
   aoExcluir,
   aoAbrirDetalhe,
 }: {
-  itens: Transacao[];
+  itens: LinhaExtrato[];
   moeda: Currency;
   nomeDaConta: (id: string) => string;
-  aoEditar: (t: Transacao) => void;
-  aoExcluir: (t: Transacao) => void;
-  aoAbrirDetalhe: (t: Transacao) => void;
+  aoEditar: (t: LinhaExtrato) => void;
+  aoExcluir: (t: LinhaExtrato) => void;
+  aoAbrirDetalhe: (t: LinhaExtrato) => void;
 }) {
   const [pagina, setPagina] = useState(1);
 
@@ -209,7 +209,7 @@ export default function SecaoTransacoes() {
   const abrirRegistro = useUiStore((s) => s.abrirRegistro);
   const uid = useAuthStore((s) => s.sessao?.uid);
   const confirmar = useConfirmar();
-  const [detalhe, setDetalhe] = useState<Transacao | null>(null);
+  const [detalhe, setDetalhe] = useState<LinhaExtrato | null>(null);
   // Correção de recarga: `null` = a folha ainda não abriu o formulário; string
   // = está aberto, com a categoria escolhida até agora. Começa em "Outros", o
   // mesmo destino que a importação dá ao que não sabe classificar — e nunca em
@@ -231,14 +231,9 @@ export default function SecaoTransacoes() {
   const [deEscolhido, setDe] = useState<IsoDate | "">("");
   const [ateEscolhido, setAte] = useState<IsoDate | "">("");
 
-  const dados: DadosTransacoes = {
-    receitas: useReceitasStore((s) => s.itens),
-    despesasCorrentes: useDespesasStore((s) => s.itens),
-    despesasFixas: useDespesasFixasStore((s) => s.itens),
-    parcelas: useParcelasStore((s) => s.itens),
-    transferencias: useTransferenciasStore((s) => s.itens),
-    veiculo: useVeiculoStore((s) => s.dados),
-  };
+  const caixa = useCaixa();
+  const receitas = useReceitasStore((s) => s.itens);
+  const dados = caixa;
 
   // O extrato junta seis domínios: só é "vazio" quando todos já carregaram —
   // senão a tela afirma "nada movimentado" enquanto o Firebase ainda responde.
@@ -267,8 +262,18 @@ export default function SecaoTransacoes() {
     useVeiculoStore((s) => s.erro),
   ].some(Boolean);
 
-  const itens = transacoesDoMes(dados, mes, mesAtual(), hojeIso(), (id) =>
-    nomeAtualDoMetodo(cfg, id),
+  const nomeDaConta = (id: string) => nomeAtualDoMetodo(cfg, id);
+  const itens = extratoDoMes(receitas, caixa, mes, mesAtual(), hojeIso(), nomeDaConta);
+  const pago = despesaRegistradaMes(
+    caixa.despesasCorrentes,
+    caixa.despesasFixas,
+    caixa.veiculo,
+    mes,
+    mesAtual(),
+    hojeIso(),
+    caixa.parcelas,
+    undefined,
+    caixa.cartoes,
   );
   // KPIs e lista seguem o filtro — os dois cartões de cima e a contagem
   // refletem só o que está visível, não o mês inteiro por baixo dele.
@@ -276,7 +281,15 @@ export default function SecaoTransacoes() {
   // anterior deixam de contar em vez de esvaziarem a lista sem explicação.
   const de = deEscolhido.slice(0, 7) === mes ? deEscolhido : "";
   const ate = ateEscolhido.slice(0, 7) === mes ? ateEscolhido : "";
-  const itensFiltrados = filtrarTransacoes(itens, filtroCategoria, filtroConta, { busca, de, ate });
+  // Com uma categoria escolhida, a linha de fatura passa a valer só a parte dessa categoria.
+  const itensFiltrados = filtrarTransacoes(
+    filtroCategoria
+      ? extratoDoMes(receitas, caixa, mes, mesAtual(), hojeIso(), nomeDaConta, filtroCategoria)
+      : itens,
+    filtroCategoria,
+    filtroConta,
+    { busca, de, ate },
+  ) as LinhaExtrato[];
   const filtroAtivo =
     filtroCategoria !== "" || filtroConta !== "" || busca.trim() !== "" || de !== "" || ate !== "";
 
@@ -291,16 +304,33 @@ export default function SecaoTransacoes() {
   // Item 2 do lote de UX/nav: receita/despesa ganham o menu único
   // (Editar/Excluir) — os outros cinco tipos continuam na folha de detalhe
   // de sempre, aberta por `abrirDetalhe`.
-  function editar(t: Transacao) {
+  function editar(t: LinhaExtrato) {
     if (t.origem === "receita" || t.origem === "despesa") abrirRegistro(t.origem, t.refId);
   }
 
-  function abrirDetalhe(t: Transacao) {
+  function abrirDetalhe(t: LinhaExtrato) {
     setCategoriaMover(null);
     setDetalhe(t);
   }
 
-  async function excluirTransacao(t: Transacao) {
+  // Uma recarga paga no cartão não tem linha própria: abre-se de dentro da fatura.
+  function abrirCarga(c: Abastecimento) {
+    abrirDetalhe({
+      chave: `carga-${c.id}`,
+      refId: c.id,
+      ordemId: c.id,
+      origem: "carga",
+      data: c.data,
+      titulo: c.local,
+      categoria: "Carga Elétrica",
+      conta: c.contaCartao,
+      nota: c.nota,
+      valor: c.custo,
+      entrada: false,
+    });
+  }
+
+  async function excluirTransacao(t: LinhaExtrato) {
     if (!uid) return;
     if (!(await confirmar(`Apagar ${t.titulo}?`))) return;
     try {
@@ -309,6 +339,18 @@ export default function SecaoTransacoes() {
       mostrarToast(t.origem === "receita" ? "Receita apagada" : "Despesa apagada");
     } catch {
       mostrarToast("Não foi possível apagar. Tente de novo.");
+    }
+  }
+
+  async function marcarNaoDebitado(t: LinhaExtrato) {
+    if (!uid || !t.automatico) return;
+    if (!(await confirmar(`${t.titulo} não foi debitado?`, { verbo: "Não foi debitado" }))) return;
+    try {
+      await naoFoiDebitado(uid, t.automatico, caixa);
+      fecharDetalhe();
+      mostrarToast("Ficou em atraso");
+    } catch {
+      mostrarToast("Não foi possível concluir. Tente de novo.");
     }
   }
 
@@ -350,6 +392,18 @@ export default function SecaoTransacoes() {
   return (
     <>
       <section className={styles.secao} aria-label="Extrato">
+        {carregado && !erro && (
+          <p className={styles.pagoMes}>
+            {pago === 0 ? (
+              "Nada pago neste mês"
+            ) : (
+              <>
+                Pago <strong>{formatMoney(pago, cfg.currency)}</strong>
+              </>
+            )}
+          </p>
+        )}
+        <FaturasDoMes mes={mes} aoAbrirCarga={abrirCarga} />
         {itens.length > 0 && (
           <div className={styles.cabecalhoSecao}>
             <div className={styles.tituloLinha}>
@@ -455,6 +509,22 @@ export default function SecaoTransacoes() {
                 <strong>{detalhe.categoria}</strong>
               </div>
             )}
+            {detalhe.fatura && (
+              <ComprasDaFatura
+                cartao={detalhe.fatura.cartao}
+                mes={detalhe.fatura.mes}
+                aoAbrirCarga={abrirCarga}
+              />
+            )}
+            {detalhe.automatico && (
+              <Botao
+                variante="neutro"
+                tamanho="pequeno"
+                onClick={() => void marcarNaoDebitado(detalhe)}
+              >
+                Não foi debitado
+              </Botao>
+            )}
             {detalhe.conta && (
               <div className={styles.linhaDetalhe}>
                 <span>Conta/cartão</span>
@@ -471,12 +541,12 @@ export default function SecaoTransacoes() {
               variante="fantasma"
               tamanho="pequeno"
               onClick={() => {
-                const destino = TELA_DO_TIPO[detalhe.origem];
+                const destino = detalhe.fatura ? TELA_CARTOES : TELA_DO_TIPO[detalhe.origem];
                 fecharDetalhe();
                 navegar(destino.rota, destino.aba ? { state: { aba: destino.aba } } : undefined);
               }}
             >
-              Abrir em {TELA_DO_TIPO[detalhe.origem].nome}
+              Abrir em {detalhe.fatura ? TELA_CARTOES.nome : TELA_DO_TIPO[detalhe.origem].nome}
             </Botao>
             {detalhe.origem === "carga" &&
               (categoriaMover === null ? (

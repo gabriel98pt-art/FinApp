@@ -4,6 +4,7 @@ import { Plus, Repeat, RotateCw, Square, SquareCheck, TrendingDown } from "lucid
 import Pagina, { EstadoVazio, Kpis } from "../components/Pagina";
 import AbaTransicao from "../components/AbaTransicao";
 import BottomSheet from "../components/BottomSheet";
+import FaturasDoMes from "../components/FaturasDoMes";
 import KpiCard from "../components/KpiCard";
 import ErroSincronizacao from "../components/ErroSincronizacao";
 import CampoValorDestaque from "../components/CampoValorDestaque";
@@ -28,6 +29,7 @@ import {
   removerDespesa,
 } from "../services/lancamentosService";
 import { useAbasTeclado } from "../hooks/useAbasTeclado";
+import { useCaixa } from "../hooks/useCaixa";
 import { useConfirmar } from "../hooks/useConfirmar";
 import { useRadiogroupTeclado } from "../hooks/useRadiogroupTeclado";
 import { useUidSessao } from "../hooks/useUidSessao";
@@ -37,10 +39,9 @@ import { useMesVisivelStore } from "../stores/mesVisivelStore";
 import { useDespesasFixasStore, useDespesasStore } from "../stores/lancamentosStore";
 import { mostrarToast } from "../stores/toastStore";
 import { useUiStore } from "../stores/uiStore";
-import { useParcelasStore } from "../stores/parcelasStore";
-import { useVeiculoStore } from "../stores/veiculoStore";
 import {
   despesasNosTotais,
+  diaDoMes,
   doMes,
   hojeIso,
   mediaDeMeses,
@@ -56,11 +57,17 @@ import {
 import { fixaAtivaNoMes, fixaEfetivamentePaga } from "../utils/cartoes-e-parcelas/fatura";
 import { LIMIAR_PERTO_ORCAMENTO, statusOrcamentoMes } from "../utils/planeamento/orcamento";
 import { liquidoDaDespesa } from "../utils/lancamentos/reembolsos";
-import { despesaRealizadaMes, primeiroMesComDespesa } from "../utils/lancamentos/resumoMensal";
 import {
-  despesaPorCategoriaMes,
+  despesaRegistradaMes,
+  previstoDoMes,
+  primeiroMesComDespesa,
+  saidasDoMes,
+} from "../utils/lancamentos/resumoMensal";
+import {
+  despesaPorCategoriaRegistradaMes,
   maiorCategoriaRelevante,
 } from "../utils/lancamentos/despesaPorCategoria";
+import { marcarDebitoFalhado } from "../services/contagemService";
 import { formatMoney, semQuebra } from "../utils/dinheiro/money";
 import { nomeAtualDoMetodo } from "../utils/cartoes-e-parcelas/instituicoes";
 import type { Cents, DespesaFixa, Id } from "../types";
@@ -95,8 +102,8 @@ export default function Despesas() {
   const erroFixas = useDespesasFixasStore((s) => s.erro);
   const despesasFixas = useDespesasFixasStore((s) => s.itens);
   const abrirRegistro = useUiStore((s) => s.abrirRegistro);
-  const parcelas = useParcelasStore((s) => s.itens);
-  const veiculo = useVeiculoStore((s) => s.dados);
+  const caixa = useCaixa();
+  const { parcelas = [], veiculo, cartoes } = caixa;
   const { ref: radiogroupRef, onKeyDown: aoTeclarRadio } = useRadiogroupTeclado<HTMLDivElement>();
 
   // Caixa "Cartão deste pagamento" — a única edição permitida num lançamento
@@ -132,25 +139,45 @@ export default function Despesas() {
     indiceDaSemana(semanasDoMes(mes, cfg.diaInicioSemana), hojeIso()),
   );
   // KPIs excluem pagamentos de fatura (a compra já contou — seção 4.1); a LISTA
-  // mostra tudo, com a nota indicando a origem. Quem faz essa exclusão nos
-  // totais é `despesaRealizadaMes` (via `despesasNosTotais`), e aqui em baixo
-  // `contadasDoPeriodo` faz o mesmo para a visão de semana.
+  // mostra tudo, com a nota indicando a origem.
   //
-  // Total do mês/geral inclui fixas gerais + parcelas + veículo (Parte A) —
-  // fonte única em utils/resumoMensal.ts
+  // «Pago» é o dinheiro que saiu no mês (fixas, parcelas, veículo e faturas pela
+  // data do pagamento) — fonte única em utils/resumoMensal.ts
   // useMemo (achado da auditoria de Performance): `despesaRealizadaMes` varre
   // 4 domínios inteiros e é chamada 5x por render (aqui, em `totalMesAnterior`
   // e 3x dentro de `media`, um por mês) — sem isto, qualquer campo local
   // (ordem, semana, aba) ou onValue do RTDB em qualquer domínio recalculava
   // tudo de novo.
   const totalDoMesComVeiculo = useMemo(
-    () => despesaRealizadaMes(itens, despesasFixas, parcelas, veiculo, mes, mesReal, hoje),
-    [itens, despesasFixas, parcelas, veiculo, mes, mesReal, hoje],
+    () =>
+      despesaRegistradaMes(
+        itens,
+        despesasFixas,
+        veiculo,
+        mes,
+        mesReal,
+        hoje,
+        parcelas,
+        undefined,
+        cartoes,
+      ),
+    [itens, despesasFixas, parcelas, veiculo, mes, mesReal, hoje, cartoes],
   );
+  const aPagarDoMes = previstoDoMes(caixa, mes, mesReal, hoje);
   // Card "Maior categoria": a maior fatia do mês fora veículo e aluguel — as
   // duas lideram quase sempre e não dizem nada de novo (ver o util).
   const maiorCategoria = maiorCategoriaRelevante(
-    despesaPorCategoriaMes(itens, despesasFixas, parcelas, veiculo, mes, mesReal, hoje),
+    despesaPorCategoriaRegistradaMes(
+      itens,
+      despesasFixas,
+      veiculo,
+      mes,
+      mesReal,
+      hoje,
+      parcelas,
+      undefined,
+      cartoes,
+    ),
   );
   // Teto da maior categoria (seção 4.8), se houver um configurado — mesma
   // base de cálculo do orçamento (correntes + parcelas, sem fixas/veículo:
@@ -158,7 +185,7 @@ export default function Despesas() {
   // nunca a % — o valor já mostrado no cartão é o total mais amplo do resumo
   // por categoria, os dois números não são a mesma coisa.
   const statusMaiorCategoria = maiorCategoria
-    ? statusOrcamentoMes(itens, parcelas, cfg.orcamentos, mes, mesReal, hoje).find(
+    ? statusOrcamentoMes(itens, parcelas, cfg.orcamentos, mes, mesReal, hoje, caixa).find(
         (s) => s.categoria === maiorCategoria.categoria,
       )
     : undefined;
@@ -173,8 +200,19 @@ export default function Despesas() {
   // demais e o número saltava sem querer dizer nada.
   const mesAnterior = somarMeses(mes, -1);
   const totalMesAnterior = useMemo(
-    () => despesaRealizadaMes(itens, despesasFixas, parcelas, veiculo, mesAnterior, mesReal, hoje),
-    [itens, despesasFixas, parcelas, veiculo, mesAnterior, mesReal, hoje],
+    () =>
+      despesaRegistradaMes(
+        itens,
+        despesasFixas,
+        veiculo,
+        mesAnterior,
+        mesReal,
+        hoje,
+        parcelas,
+        undefined,
+        cartoes,
+      ),
+    [itens, despesasFixas, parcelas, veiculo, mesAnterior, mesReal, hoje, cartoes],
   );
   const variacao = variacaoMensal(totalDoMesComVeiculo, totalMesAnterior);
 
@@ -196,9 +234,20 @@ export default function Despesas() {
       mediaDeMeses(
         mesesRecentes(3, mesAnterior),
         primeiroMesComDespesa(itens, despesasFixas, parcelas, veiculo),
-        (m) => despesaRealizadaMes(itens, despesasFixas, parcelas, veiculo, m, mesReal, hoje),
+        (m) =>
+          despesaRegistradaMes(
+            itens,
+            despesasFixas,
+            veiculo,
+            m,
+            mesReal,
+            hoje,
+            parcelas,
+            undefined,
+            cartoes,
+          ),
       ),
-    [itens, despesasFixas, parcelas, veiculo, mesAnterior, mesReal, hoje],
+    [itens, despesasFixas, parcelas, veiculo, mesAnterior, mesReal, hoje, cartoes],
   );
 
   // Semanas do mês exibido; trocar de mês reposiciona na semana de hoje (ou
@@ -223,7 +272,9 @@ export default function Despesas() {
   const porSemana = aba === "correntes" && visao === "semana" && semanaAtual !== undefined;
   const contadasDoPeriodo = despesasNosTotais(doPeriodo);
   const contamNosTotais = new Set(contadasDoPeriodo.map((d) => d.id));
-  const totalKpi = porSemana ? total(contadasDoPeriodo) : totalDoMesComVeiculo;
+  const totalKpi = porSemana
+    ? total(naSemana(saidasDoMes(caixa, mes, mesReal, hoje), semanaAtual))
+    : totalDoMesComVeiculo;
 
   function editar(id: string) {
     const item = itens.find((d) => d.id === id);
@@ -436,13 +487,13 @@ export default function Despesas() {
             palavra "Total" na mesma tela — quem olhava só via a contradição.
             Aqui diz-se o que entra; lá em baixo diz-se que é só daquela lista. */}
             <KpiCard
-              rotulo={porSemana ? "Total da semana" : "Total do mês"}
+              rotulo={porSemana ? "Pago na semana" : "Pago"}
               chave="Total do mês"
               valor={formatMoney(totalKpi, moeda)}
               sub={
                 porSemana && semanaAtual
                   ? rotuloDaSemana(semanaAtual)
-                  : "inclui fixas, parcelas e veículo"
+                  : `A pagar: ${formatMoney(aPagarDoMes, moeda)}`
               }
               tom="vermelho"
             />
@@ -553,6 +604,8 @@ export default function Despesas() {
 
             {!largo && linhaVisao}
 
+            <FaturasDoMes mes={mes} pagas />
+
             <ListaLancamentos
               /* key: trocar de mês ou de ordem remonta a lista e volta pra página 1 */
               key={`${mes}-${ordem}-${visao}-${semanaIdx}`}
@@ -658,6 +711,13 @@ export default function Despesas() {
                   // o selo, aqui, também some como ação (ver `!f.autoDebit`
                   // abaixo), igual ao "Pagar" some numa parcela autoDebit.
                   const paga = fixaEfetivamentePaga(f, mes, mesAtual(), hojeIso());
+                  // No cartão de crédito não há débito na conta: paga-se com a fatura.
+                  const debitaConta =
+                    !!f.autoDebit && cfg.tipoCartao[f.contaCartao ?? ""] !== "credit";
+                  const automatica = debitaConta && paga && !f.pagoPorMes?.[mes];
+                  const falhou = !paga && !!f.debitoFalhado?.[mes];
+                  const atrasada =
+                    falhou && (mes < mesReal || diaDoMes(mes, f.diaVencimento ?? 31) < hoje);
                   const detalhe = (
                     <>
                       {f.categoria}
@@ -679,6 +739,8 @@ export default function Despesas() {
                           <RotateCw size={12} aria-hidden />
                         </span>
                       )}
+                      {automatica ? " · automático" : ""}
+                      {atrasada ? " · Em atraso" : ""}
                     </>
                   );
                   return (
@@ -690,7 +752,36 @@ export default function Despesas() {
                       aoEditar={() => abrirEdicaoFixa(f)}
                       aoExcluir={() => void excluirFixaDaLista(f)}
                       extra={
-                        f.autoDebit ? (
+                        automatica ? (
+                          <>
+                            <span
+                              className={`${styles.badgeToggle} ${styles.badgeAuto} ${styles.badgePago}`}
+                            >
+                              Pago
+                            </span>
+                            <button
+                              className={`${styles.badgeToggle} ${styles.badgePendente}`}
+                              aria-label={`${f.descricao} — não foi debitado`}
+                              onClick={() =>
+                                void (async () => {
+                                  if (
+                                    !(await confirmar(
+                                      `O débito automático de ${f.descricao} não saiu da conta?`,
+                                      { verbo: "Não foi debitado" },
+                                    ))
+                                  )
+                                    return;
+                                  await agir(
+                                    () => marcarDebitoFalhado(uid, { tipo: "fixa", id: f.id, mes }),
+                                    "Ficou em atraso",
+                                  );
+                                })()
+                              }
+                            >
+                              Não foi debitado
+                            </button>
+                          </>
+                        ) : f.autoDebit && !falhou && !f.pagoPorMes?.[mes] ? (
                           <span
                             className={`${styles.badgeToggle} ${styles.badgeAuto} ${paga ? styles.badgePago : styles.badgePendente}`}
                           >

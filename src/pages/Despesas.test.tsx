@@ -35,6 +35,9 @@ let despesas = lista<DespesaCorrente>();
 let fixas = lista<DespesaFixa>();
 
 vi.mock("../stores/lancamentosStore", () => ({
+  useReceitasStore: (s: (e: unknown) => unknown) => s({ itens: [], carregado: true, erro: false }),
+  useTransferenciasStore: (s: (e: unknown) => unknown) =>
+    s({ itens: [], carregado: true, erro: false }),
   useDespesasStore: (s: (e: unknown) => unknown) => s(despesas),
   useDespesasFixasStore: (s: (e: unknown) => unknown) => s(fixas),
 }));
@@ -454,10 +457,12 @@ describe("KPIs de Despesas", () => {
     despesas = lista([despesa()]);
     renderDespesas();
 
-    const esperados = KPIS_POR_PAGINA.find((p) => p.id === "despesas")!.rotulos;
+    const pagina = KPIS_POR_PAGINA.find((p) => p.id === "despesas")!;
+    const esperados = pagina.rotulos;
     expect(esperados).toHaveLength(4);
     // "vs mês passado" mostra o nome do mês ("vs julho"); a chave é que casa.
-    const visivel = (r: string) => (r === "vs mês passado" ? "vs julho" : r);
+    const visivel = (r: string) =>
+      r === "vs mês passado" ? "vs julho" : (pagina.textos?.[r] ?? r);
     for (const rotulo of esperados) {
       expect(screen.getByText(visivel(rotulo))).toBeInTheDocument();
     }

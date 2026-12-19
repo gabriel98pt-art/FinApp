@@ -1,12 +1,11 @@
+import { useCaixa } from "../hooks/useCaixa";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronRight, PieChart } from "lucide-react";
 import { EstadoVazio } from "./Pagina";
 import FolhaCategorias from "./FolhaCategorias";
 import { useCfgStore } from "../stores/cfgStore";
-import { useDespesasFixasStore, useDespesasStore } from "../stores/lancamentosStore";
 import { useMesVisivelStore } from "../stores/mesVisivelStore";
-import { useVeiculoStore } from "../stores/veiculoStore";
 import { hojeIso, mesAtual, rotuloMes } from "../utils/lancamentos/calculos";
 import { corDaCategoriaVisual } from "../utils/interface/categoriaVisual";
 import {
@@ -26,9 +25,6 @@ import styles from "./DonutCategoriaCard.module.css";
 export default function DonutCategoriaCard() {
   const cfg = useCfgStore((s) => s.cfg);
   const navegar = useNavigate();
-  const despesas = useDespesasStore((s) => s.itens);
-  const despesasFixas = useDespesasFixasStore((s) => s.itens);
-  const veiculo = useVeiculoStore((s) => s.dados);
   const [aberta, setAberta] = useState(false);
 
   // Segue o seletor do header, como os KPIs ao lado — senão o donut ficaria
@@ -42,13 +38,17 @@ export default function DonutCategoriaCard() {
   // precisão de dia do resto do app; achado do Gabriel, 02/09/2026, um
   // seguro pago sozinho no cartão sumia do donut).
   const mes = useMesVisivelStore((s) => s.mes);
+  const caixa = useCaixa();
   const fatias = despesaPorCategoriaRegistradaMes(
-    despesas,
-    despesasFixas,
-    veiculo,
+    caixa.despesasCorrentes,
+    caixa.despesasFixas,
+    caixa.veiculo,
     mes,
     mesAtual(),
     hojeIso(),
+    caixa.parcelas,
+    undefined,
+    caixa.cartoes,
   );
   // Breakdown por categoria é sensível (seção 4.6) — borra em modo discreto
   const classeDiscreta = cfg.modoDiscreto ? "discreto" : "";

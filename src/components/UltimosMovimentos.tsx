@@ -3,25 +3,15 @@ import { useNavigate } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import IconeLinha from "./IconeLinha";
 import { useCfgStore } from "../stores/cfgStore";
-import {
-  useDespesasFixasStore,
-  useDespesasStore,
-  useReceitasStore,
-  useTransferenciasStore,
-} from "../stores/lancamentosStore";
+import { useReceitasStore } from "../stores/lancamentosStore";
 import { useMesVisivelStore } from "../stores/mesVisivelStore";
-import { useParcelasStore } from "../stores/parcelasStore";
 import { useUiStore } from "../stores/uiStore";
-import { useVeiculoStore } from "../stores/veiculoStore";
 import { hojeIso, MESES_CURTOS_PT, mesAtual } from "../utils/lancamentos/calculos";
 import { nomeAtualDoMetodo } from "../utils/cartoes-e-parcelas/instituicoes";
 import { CURRENCY_SYMBOLS, formatCents } from "../utils/dinheiro/money";
-import {
-  entraDinheiro,
-  TELA_DO_TIPO,
-  transacoesDoMes,
-  type Transacao,
-} from "../utils/lancamentos/transacoes";
+import { entraDinheiro, TELA_DO_TIPO } from "../utils/lancamentos/transacoes";
+import { useCaixa } from "../hooks/useCaixa";
+import { extratoDoMes, type LinhaExtrato } from "./extrato";
 import styles from "./InicioSecoes.module.css";
 import Botao from "./Botao";
 
@@ -37,29 +27,25 @@ export default function UltimosMovimentos() {
   const abrirRegistro = useUiStore((s) => s.abrirRegistro);
   const mes = useMesVisivelStore((s) => s.mes);
   const receitas = useReceitasStore((s) => s.itens);
-  const despesasCorrentes = useDespesasStore((s) => s.itens);
-  const despesasFixas = useDespesasFixasStore((s) => s.itens);
-  const parcelas = useParcelasStore((s) => s.itens);
-  const transferencias = useTransferenciasStore((s) => s.itens);
-  const veiculo = useVeiculoStore((s) => s.dados);
+  const caixa = useCaixa();
 
   const classeDiscreta = cfg.modoDiscreto ? "discreto" : "";
 
   const ultimos = useMemo(
     () =>
-      transacoesDoMes(
-        { receitas, despesasCorrentes, despesasFixas, parcelas, transferencias, veiculo },
-        mes,
-        mesAtual(),
-        hojeIso(),
-        (id) => nomeAtualDoMetodo(cfg, id),
+      extratoDoMes(receitas, caixa, mes, mesAtual(), hojeIso(), (id) =>
+        nomeAtualDoMetodo(cfg, id),
       ).slice(0, QUANTOS),
-    [receitas, despesasCorrentes, despesasFixas, parcelas, transferencias, veiculo, mes, cfg],
+    [receitas, caixa, mes, cfg],
   );
 
   if (ultimos.length === 0) return null;
 
-  function abrir(t: Transacao) {
+  function abrir(t: LinhaExtrato) {
+    if (t.fatura) {
+      navegar("/cartoes");
+      return;
+    }
     if (t.origem === "receita" || t.origem === "despesa") {
       abrirRegistro(t.origem, t.refId);
       return;

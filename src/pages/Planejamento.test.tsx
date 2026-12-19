@@ -268,15 +268,14 @@ describe("KPIs do plano mensal", () => {
     expect(valorDoCard("% usado")).toBe("130%");
   });
 
-  test("só conta o gasto das categorias com teto", () => {
-    // 250 € em Alimentação (com teto) e 400 € em Viagens (sem teto). O plano
-    // mede 250, não 650 — o que não tem teto não tem plano.
+  test("o total previsto inclui as categorias sem teto", () => {
+    // 250 € em Alimentação (com teto) e 400 € em Viagens (sem teto): 650 dos 1000.
     cfg = { ...CONFIG_PADRAO, orcamentoTotalMensal: 100000, orcamentos: { Alimentação: 50000 } };
     despesas = lista([despesa(25000), despesa(40000, "Viagens")]);
     montar();
 
-    expect(screen.getByText("€ 750,00")).toBeInTheDocument();
-    expect(screen.getByText("25%")).toBeInTheDocument();
+    expect(valorDoCard("Restam")).toBe("€ 350,00");
+    expect(valorDoCard("% usado")).toBe("65%");
   });
 
   test("Valor/dia divide pelos dias do mês exibido", () => {
@@ -358,7 +357,7 @@ describe("folha do teto de uma categoria", () => {
     expect(screen.getByText("Padaria")).toBeInTheDocument();
     expect(screen.queryByText("Comboio")).not.toBeInTheDocument();
     // O total da lista bate com o gasto que a linha mostra.
-    expect(screen.getByText("Gastos que contam para este teto")).toBeInTheDocument();
+    expect(screen.getByText("Previsto para o mês", { selector: "p" })).toBeInTheDocument();
     expect(screen.getAllByText("€ 250,00").length).toBeGreaterThan(0);
   });
 

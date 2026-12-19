@@ -213,3 +213,14 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+.divisao {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  opacity: 0.75;
+}
+
+.gastoEstado {
+  font-size: 0.78rem;
+  opacity: 0.65;
+}

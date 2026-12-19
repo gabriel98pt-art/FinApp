@@ -53,6 +53,10 @@ vi.mock("../stores/uiStore", () => ({
   }),
 }));
 vi.mock("../stores/lancamentosStore", () => ({
+  useDespesasFixasStore: (s: (e: unknown) => unknown) =>
+    s({ itens: [], carregado: true, erro: false }),
+  useTransferenciasStore: (s: (e: unknown) => unknown) =>
+    s({ itens: [], carregado: true, erro: false }),
   useDespesasStore: (s: (e: unknown) => unknown) => s(despesas),
   useReceitasStore: (s: (e: unknown) => unknown) => s(receitas),
 }));

@@ -1,3 +1,5 @@
+import { useCaixa } from "../hooks/useCaixa";
+import { SaldoPassado } from "../components/FaturasDoMes";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronRight, Sparkles } from "lucide-react";
@@ -82,9 +84,22 @@ export default function Inicio() {
   // referências dos arrays das stores só mudam quando os dados de fato
   // mudam (todo service do app substitui o array, nunca muta em lugar), então
   // a lista de dependências já é o sinal certo de "recalcular ou não".
+  const caixa = useCaixa();
   const resumo = useMemo(
-    () => resultadoDoMes(receitas, despesas, despesasFixas, veiculo, mes, mesReal, hoje),
-    [receitas, despesas, despesasFixas, veiculo, mes, mesReal, hoje],
+    () =>
+      resultadoDoMes(
+        receitas,
+        despesas,
+        despesasFixas,
+        veiculo,
+        mes,
+        mesReal,
+        hoje,
+        caixa.parcelas,
+        undefined,
+        caixa.cartoes,
+      ),
+    [receitas, despesas, despesasFixas, veiculo, mes, mesReal, hoje, caixa],
   );
   return (
     <Pagina titulo="Início" tituloVisivel={false}>
@@ -95,9 +110,8 @@ export default function Inicio() {
       {/* A grelha alinhada (styles/grelha.module.css). A ordem do DOM é a do
           telemóvel; nas telas largas `order` põe o aviso numa faixa por cima e
           os Últimos movimentos antes das Categorias. */}
-      {resumo.receitas === 0 && resumo.despesas === 0 && !erroDados && (
-        <p className={grade.vazio}>Ainda não registou nada neste mês.</p>
-      )}
+      {resumo.despesas === 0 && !erroDados && <p className={grade.vazio}>Nada pago neste mês</p>}
+      <SaldoPassado mes={mes} />
       <div className={g.grelha}>
         <div className={`${g.celula} ${g.s12} ${grade.aviso}`}>
           <AvisoOrcamento />

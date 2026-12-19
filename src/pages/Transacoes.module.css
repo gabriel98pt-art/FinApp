@@ -207,3 +207,8 @@
   box-shadow: none;
   padding: 0;
 }
+
+.pagoMes {
+  font-size: 0.95rem;
+  margin: 0 0 8px;
+}

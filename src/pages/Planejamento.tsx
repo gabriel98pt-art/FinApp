@@ -16,24 +16,21 @@ import { contribuirFundo, criarFundo, removerFundo } from "../services/fundosSer
 import { useAbasTeclado } from "../hooks/useAbasTeclado";
 import { useConfirmar } from "../hooks/useConfirmar";
 import { useUidSessao } from "../hooks/useUidSessao";
+import { useCaixa } from "../hooks/useCaixa";
 import { useCfgStore } from "../stores/cfgStore";
 import { useFundosStore } from "../stores/fundosStore";
 import { useMesVisivelStore } from "../stores/mesVisivelStore";
-import {
-  useDespesasFixasStore,
-  useDespesasStore,
-  useReceitasStore,
-} from "../stores/lancamentosStore";
+import { useDespesasStore, useReceitasStore } from "../stores/lancamentosStore";
 import { mostrarToast } from "../stores/toastStore";
-import { useParcelasStore } from "../stores/parcelasStore";
-import { useVeiculoStore } from "../stores/veiculoStore";
 import {
   diasDoMes,
   diasEntre,
   hojeIso,
   mesAtual,
   mesesRecentes,
+  receitasNosTotais,
   rotuloMes,
+  totalDoMes,
 } from "../utils/lancamentos/calculos";
 import {
   calcularMetaMensal,
@@ -42,6 +39,7 @@ import {
   totalFundos,
 } from "../utils/planeamento/metas";
 import { formatMoney } from "../utils/dinheiro/money";
+import { totalPrevistoDoMes } from "../utils/lancamentos/resumoMensal";
 import { statusOrcamentoMes } from "../utils/planeamento/orcamento";
 import { idAba, idPainelAba } from "../utils/interface/abas";
 import SecaoCalendario from "./Calendario";
@@ -72,10 +70,8 @@ const ABAS = [
  *    sobra, a que ritmo dá por dia) e, por baixo, o mesmo por categoria no
  *    OrcamentoCard, onde o teto de cada uma se define e edita.
  *
- *    O que os quatro cartões desta aba medem é o gasto das categorias QUE TÊM
- *    TETO, e não o gasto do mês todo: um gasto numa categoria sem teto não tem
- *    plano contra o qual ser medido, e somá-lo aqui faria os cartões
- *    contradizerem a lista logo abaixo.
+ *    Os cartões desta aba medem o previsto do mês inteiro (pago + a pagar),
+ *    incluindo as categorias sem teto; a lista mostra só as que têm um.
  *
  *  - **Metas**: a meta de poupança do mês, os fundos ("cofrinhos") e o resumo
  *    dos últimos 12 meses.
@@ -87,9 +83,8 @@ export default function Planejamento() {
   const cfg = useCfgStore((s) => s.cfg);
   const receitas = useReceitasStore((s) => s.itens);
   const despesas = useDespesasStore((s) => s.itens);
-  const despesasFixas = useDespesasFixasStore((s) => s.itens);
-  const parcelas = useParcelasStore((s) => s.itens);
-  const veiculo = useVeiculoStore((s) => s.dados);
+  const caixa = useCaixa();
+  const { despesasFixas, parcelas = [], veiculo, cartoes } = caixa;
   const fundos = useFundosStore((s) => s.itens);
   const carregado = useFundosStore((s) => s.carregado);
   const erro = useFundosStore((s) => s.erro);
@@ -122,10 +117,16 @@ export default function Planejamento() {
   // orçamento total, um fundo novo) ou qualquer onValue do RTDB recalculava
   // o orçamento de TODAS as categorias.
   const status = useMemo(
-    () => statusOrcamentoMes(despesas, parcelas, cfg.orcamentos, mes, real, hoje),
-    [despesas, parcelas, cfg.orcamentos, mes, real, hoje],
+    () =>
+      statusOrcamentoMes(despesas, caixa.parcelas ?? [], cfg.orcamentos, mes, real, hoje, caixa),
+    [despesas, caixa, cfg.orcamentos, mes, real, hoje],
   );
-  const gastoTotal = status.reduce((s, c) => s + c.gasto, 0);
+  // Tudo o que o mês já pagou e ainda vai pagar, com ou sem teto na categoria.
+  const gastoTotal = useMemo(
+    () => totalPrevistoDoMes(caixa, mes, real, hoje),
+    [caixa, mes, real, hoje],
+  );
+  const ganhos = totalDoMes(receitasNosTotais(receitas), mes);
   const somaTetos = status.reduce((s, c) => s + c.teto, 0);
   const totalPlanejado = cfg.orcamentoTotalMensal;
 
@@ -148,6 +149,8 @@ export default function Planejamento() {
     diaDeHoje,
     cfg.metaPoupanca,
     hoje,
+    parcelas,
+    cartoes,
   );
   const { atual: fundosAtual, alvo: fundosAlvo } = totalFundos(fundos);
   const poupado12m = poupancaMeses(
@@ -158,6 +161,8 @@ export default function Planejamento() {
     mesesRecentes(12, real),
     real,
     hoje,
+    parcelas,
+    cartoes,
   );
   // Sem receitas não há percentagem: traço, e não um 0% que se lê como "não poupou".
   const taxaPoupancaMes = taxaPoupanca(meta.receitas, meta.saldo);
@@ -264,6 +269,24 @@ export default function Planejamento() {
         {aba === "orcamento" && (
           <div className={g.grelha}>
             <div className={`${g.celula} ${g.s4}`}>
+              <div className={styles.cardMeta}>
+                <p className={styles.cardMetaTitulo}>
+                  Quanto da minha renda deste mês já está comprometida?
+                </p>
+                <div className={styles.linhaValor}>
+                  <span>Total previsto</span>
+                  <span>{formatMoney(gastoTotal, moeda)}</span>
+                </div>
+                <div className={styles.linhaValor}>
+                  <span>Ganhos do mês</span>
+                  <span className={styles.verde}>{formatMoney(ganhos, moeda)}</span>
+                </div>
+                {mes > real && (
+                  <p className={styles.cardMetaSub}>
+                    Os ganhos deste mês ainda podem estar incompletos.
+                  </p>
+                )}
+              </div>
               <Kpis pagina="planejamento">
                 <KpiCard
                   rotulo="Total dos tetos"

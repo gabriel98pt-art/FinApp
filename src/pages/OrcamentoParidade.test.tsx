@@ -176,7 +176,8 @@ describe("a folha de editar mostra os gastos que contam para o teto (a conta à 
     const itens = f.getAllByRole("listitem").map((li) => li.textContent);
     expect(itens).toEqual(
       GASTOS_QUE_CONTAM_ALIMENTACAO.linhas.map(
-        (l) => `${l.dia}${l.titulo}€ ${(l.valor / 100).toFixed(2).replace(".", ",")}`,
+        // Web v1.2.0: a lista junta pagos e a pagar, e cada linha diz qual é.
+        (l) => `${l.dia}${l.titulo} · Pago€ ${(l.valor / 100).toFixed(2).replace(".", ",")}`,
       ),
     );
     expect(f.getByText("€ 204,50")).toBeInTheDocument();

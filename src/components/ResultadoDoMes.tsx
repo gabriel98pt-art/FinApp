@@ -38,7 +38,7 @@ export default function ResultadoDoMes({
         cor={negativo ? "var(--red)" : "var(--blu-txt)"}
         discreto={classeDiscreta !== ""}
       />
-      <NotaDoQuadro>Receitas menos despesas · não é o saldo das contas</NotaDoQuadro>
+      <NotaDoQuadro>Receitas menos o que foi pago · não é o saldo das contas</NotaDoQuadro>
 
       <div className={styles.rodape}>
         <div className={styles.barra} aria-hidden>
@@ -69,7 +69,7 @@ export default function ResultadoDoMes({
           >
             <span className={styles.totalRotulo}>
               <i className={`${styles.bolinha} ${styles.bolinhaSaida}`} />
-              Despesas
+              Pago
             </span>
             <span className={`${styles.totalValor} ${classeDiscreta}`}>
               {formatMoney(despesas, moeda)}

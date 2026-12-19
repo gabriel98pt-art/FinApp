@@ -25,6 +25,8 @@ let receitas = lista<Receita>();
 let despesas = lista<DespesaCorrente>();
 
 vi.mock("../stores/lancamentosStore", () => ({
+  useTransferenciasStore: (s: (e: unknown) => unknown) =>
+    s({ itens: [], carregado: true, erro: false }),
   useReceitasStore: (s: (e: unknown) => unknown) => s(receitas),
   useDespesasStore: (s: (e: unknown) => unknown) => s(despesas),
   useDespesasFixasStore: (s: (e: unknown) => unknown) => s(fixas),
@@ -47,7 +49,7 @@ const ResumoAnual = (await import("./ResumoAnual")).default;
  *  O `<span>` do próprio rótulo, e não o rodapé inteiro: o rodapé traz também
  *  Receitas e Saldo, e uma asserção sobre o texto todo passava com o "€ 0,00"
  *  das Receitas mesmo quando as Despesas estavam erradas. */
-const despesasDoRodape = () => screen.getByText("Despesas").textContent ?? "";
+const despesasDoRodape = () => screen.getByText("Pago").textContent ?? "";
 
 const desenhar = () => render(<ResumoAnual meses={6} titulo="Resumo Anual" />);
 
@@ -111,9 +113,16 @@ describe("ResumoAnual: mês corrente respeita o dia de vencimento", () => {
     // Em fluxo de caixa uma parcela só conta quando o seu pagamento é lançado
     // (o espelho `parc`), nunca pelo calendário de parcelas.
     vi.setSystemTime(new Date(2026, 7, 27, 10, 0, 0));
-    parcelas = lista([consola]);
+    parcelas = lista([{ ...consola, autoDebit: false }]);
     desenhar();
     expect(despesasDoRodape()).toContain("€ 0,00");
+  });
+
+  test("parcela em débito automático já vencida conta: o app regista-a no vencimento", () => {
+    vi.setSystemTime(new Date(2026, 7, 27, 10, 0, 0));
+    parcelas = lista([consola]);
+    desenhar();
+    expect(despesasDoRodape()).toContain("€ 100,00");
   });
 
   test("a parcela paga conta no mês em que foi paga", () => {
@@ -141,7 +150,14 @@ describe("ResumoAnual: mês corrente respeita o dia de vencimento", () => {
       { id: "r1", descricao: "Salário", valor: 200000, data: "2026-07-01", fonte: "Trabalho" },
     ]);
     parcelas = lista([
-      { ...consola, id: "p2", primeiroMes: "2026-07", total: 60000, numParcelas: 6 },
+      {
+        ...consola,
+        id: "p2",
+        primeiroMes: "2026-07",
+        total: 60000,
+        numParcelas: 6,
+        autoDebit: false,
+      },
     ]);
     desenhar();
     // A parcela de julho nunca foi paga: não é dinheiro que saiu.

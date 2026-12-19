@@ -5,9 +5,15 @@ import Botao from "../../components/Botao";
 import {
   exportarBackup,
   importarBackup,
+  restaurarSnapshotDeSeguranca,
   validarArquivoBackup,
   type ResumoBackup,
 } from "../../services/backupService";
+import {
+  dataDaCopiaAntesDaContagem,
+  restaurarCopiaAntesDaContagem,
+} from "../../services/contagemService";
+import { useConfirmar } from "../../hooks/useConfirmar";
 import { useHistoricoStore } from "../../stores/historicoStore";
 import { useImportacaoStore } from "../../stores/importacaoStore";
 import { mostrarToast } from "../../stores/toastStore";
@@ -58,6 +64,39 @@ export default function FolhaBackup({
    *  primeiro acabar de ser lido, só o resultado do último vale. */
   const leituraAtual = useRef(0);
   const importandoRef = useRef(false);
+
+  const confirmar = useConfirmar();
+  /** Quando foi guardada a cópia de antes da contagem nova do cartão; `null` se não há. */
+  const [copiaDe, setCopiaDe] = useState<string | null>(null);
+  useEffect(() => {
+    if (!aberta) return;
+    let vivo = true;
+    dataDaCopiaAntesDaContagem(uid)
+      .then((d) => vivo && setCopiaDe(d))
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [uid, aberta]);
+
+  async function reporCopia(pergunta: string, repor: () => Promise<void>, feito: string) {
+    if (importandoRef.current) return;
+    if (!(await confirmar(pergunta, { verbo: "Restaurar" }))) return;
+    importandoRef.current = true;
+    setImportando(true);
+    try {
+      await repor();
+      useHistoricoStore.getState().iniciar(uid);
+      useImportacaoStore.getState().setLinhas(null);
+      useImportacaoStore.getState().setImportadoEm(null);
+      mostrarToast(feito);
+    } catch (err) {
+      mostrarToast(mensagemDeErroDados(err, "Não foi possível restaurar a cópia."));
+    } finally {
+      importandoRef.current = false;
+      setImportando(false);
+    }
+  }
 
   async function exportar() {
     try {
@@ -187,6 +226,39 @@ export default function FolhaBackup({
         <Botao variante="neutro" tamanho="pequeno" onClick={() => void exportar()}>
           <Download size={14} aria-hidden /> Exportar dados
         </Botao>
+        {copiaDe && (
+          <>
+            <Botao
+              variante="neutro"
+              tamanho="pequeno"
+              onClick={() =>
+                void reporCopia(
+                  "Voltar aos dados de antes da contagem nova do cartão? O que registou depois não se perde: os dados atuais ficam guardados e recuperam-se com «desfazer restauração».",
+                  () => restaurarCopiaAntesDaContagem(uid),
+                  "Cópia restaurada",
+                )
+              }
+              disabled={importando}
+            >
+              Restaurar dados de antes da contagem nova ({copiaDe.slice(8, 10)}/
+              {copiaDe.slice(5, 7)})
+            </Botao>
+            <Botao
+              variante="fantasma"
+              tamanho="pequeno"
+              onClick={() =>
+                void reporCopia(
+                  "Desfazer a última restauração? Os dados atuais são substituídos pelos que estavam guardados antes dela.",
+                  () => restaurarSnapshotDeSeguranca(uid),
+                  "Restauração desfeita",
+                )
+              }
+              disabled={importando}
+            >
+              Desfazer restauração
+            </Botao>
+          </>
+        )}
       </div>
       {etapa.tipo === "valido" && resumo ? (
         <div className={styles.resumoBackup} role="group" aria-label="Confirmar restauração">

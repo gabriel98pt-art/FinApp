@@ -38,6 +38,8 @@ export const KPIS_POR_PAGINA: KpisDaPagina[] = [
     id: "despesas",
     titulo: "Despesas",
     rotulos: ["Total do mês", "Maior categoria", "vs mês passado", "Média (3 meses)"],
+    // A chave fica (é a escolha já gravada); o cartão chama-se «Pago».
+    textos: { "Total do mês": "Pago" },
   },
   // As duas entradas seguintes são as duas ABAS da página Planejamento (que
   // fundiu a antiga tela Metas). Os `id` ficam como estavam, senão a escolha já

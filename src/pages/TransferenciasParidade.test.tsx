@@ -55,7 +55,7 @@ vi.mock("../services/outbox", () => ({
 
 // A conta do caso e o mês do cabeçalho mudam de caso para caso.
 let conta: ContaFaturas = contaDoCasoTransferencias();
-const mesVisivel = "2026-07";
+let mesVisivel = "2026-07";
 vi.mock("../stores/lancamentosStore", () => ({
   useDespesasStore: (s: (e: unknown) => unknown) => s(lista(conta.despesas)),
   useDespesasFixasStore: (s: (e: unknown) => unknown) => s(lista(conta.despesasFixas)),
@@ -93,6 +93,7 @@ const Cartoes = (await import("./Cartoes")).default;
 const Transacoes = (await import("./Transacoes")).default;
 
 beforeEach(() => {
+  mesVisivel = "2026-07";
   pacotes.length = 0;
   contador = 0;
   mostrarToast.mockClear();
@@ -215,6 +216,8 @@ describe("paridade da escrita das transferências com a app nativa", () => {
 /** Faz no extrato o que a pessoa faz: abre o carregamento e move-o para as despesas. */
 async function moverNaWeb(c: CasoMoverCarga) {
   conta = contaDoCasoTransferencias({ cargas: [c.carga] });
+  // No crédito a recarga não tem linha própria: abre-se de dentro da fatura, no mês em que vence.
+  if (c.fatura) mesVisivel = c.fatura.mes;
   render(
     <MemoryRouter>
       <Transacoes />
@@ -222,7 +225,11 @@ async function moverNaWeb(c: CasoMoverCarga) {
   );
   const linha = screen
     .getAllByRole("button")
-    .find((b) => b.textContent?.includes(c.carga.local) && b.textContent.includes("Carga"));
+    .find(
+      (b) =>
+        b.textContent?.includes(c.carga.local) &&
+        (c.fatura !== undefined || b.textContent.includes("Carga")),
+    );
   if (!linha) throw new Error(`Sem linha para ${c.carga.local}`);
   await userEvent.click(linha);
   const folha = within(await screen.findByRole("dialog", { name: c.carga.local }));

@@ -131,6 +131,23 @@ const VAZIO_NA_WEB: Record<string, string> = {
 const projecaoNaWeb = (s: string | null) =>
   s === null ? null : s.replace(/^(.*) por mês até ao prazo$/, "≈ $1/mês necessários");
 
+// Web v1.2.0: o teto conta pago + a pagar e o total inclui as categorias sem teto. A parcela
+// «Curso» (100 €) está marcada como paga em julho sem lançamento, forma antiga que não entra em
+// «Pago»: Lazer fica em 80 € e, com os 30 € sem teto, o mês soma 510 €. Os casos partilhados com a
+// nativa não mudam; aqui ficam só os valores da web, calculados à mão.
+const KPIS_WEB: Record<string, Record<string, string>> = {
+  "total abaixo do gasto: restam negativo e mais de 100% usado": {
+    Restam: "−€ 110,00",
+    "% usado": "127%",
+  },
+  "sem tetos, com total: nada gasto e o valor por dia a arredondar para cima": {
+    Restam: "€ 490,00",
+    "% usado": "51%",
+  },
+};
+const PREVISTO = "Previsto para o mês ";
+const lazerNaWeb = (s: string) => (s === "€ 180,00 / € 50,00" ? "€ 80,00 / € 50,00" : s);
+
 /** Os KPIs do quadro de resumo: o de destaque (o primeiro, sem escolha guardada) e as linhas. */
 function lerKpis(container: HTMLElement) {
   const quadro = container.querySelector("section section");
@@ -177,14 +194,19 @@ describe("Orçamento (web): os textos desenhados são os da conta fixa", () => {
     test(caso.nome, () => {
       configurar(caso);
       const { container, unmount } = montar();
-      expect(lerKpis(container)).toEqual(kpisNaWeb(caso.kpis, caso.mes));
+      expect(lerKpis(container)).toMatchObject(
+        kpisNaWeb(caso.kpis, caso.mes).map((k) => {
+          const valor = KPIS_WEB[caso.nome]?.[k.rotulo];
+          return valor ? { ...k, valor } : k;
+        }),
+      );
       const aviso = container.querySelector('p[role="status"]');
       expect(aviso ? texto(aviso) : null).toBe(caso.aviso);
       expect(lerLinhasOrcamento(container)).toEqual(
         caso.linhas.map((l) => ({
           categoria: l.categoria,
-          valores: l.valores,
-          pct: l.pct,
+          valores: PREVISTO + lazerNaWeb(l.valores),
+          pct: l.valores === "€ 180,00 / € 50,00" ? "160%" : l.pct,
           selo: l.selo,
           larguraBarra: l.larguraBarra,
           estourou: l.estourou,
@@ -349,7 +371,9 @@ describe("Modo discreto (web): só o orçamento e o resumo se desfocam", () => {
       const { container, unmount } = montar();
       if (caso.aba === "metas") await userEvent.click(screen.getByRole("tab", { name: "Metas" }));
       expect(Array.from(container.querySelectorAll(".discreto"), (e) => texto(e))).toEqual(
-        d.desfocadosNaWeb,
+        d.desfocadosNaWeb.map((s) =>
+          s.startsWith("€") ? PREVISTO + lazerNaWeb(s) : s.replace("Despesas €", "Pago €"),
+        ),
       );
       unmount();
     });

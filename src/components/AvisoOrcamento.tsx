@@ -1,5 +1,6 @@
 import { ChevronRight, TriangleAlert } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useCaixa } from "../hooks/useCaixa";
 import { useCfgStore } from "../stores/cfgStore";
 import { useDespesasStore } from "../stores/lancamentosStore";
 import { useMesVisivelStore } from "../stores/mesVisivelStore";
@@ -19,7 +20,16 @@ export default function AvisoOrcamento() {
   const parcelas = useParcelasStore((s) => s.itens);
   const mes = useMesVisivelStore((s) => s.mes);
 
-  const status = statusOrcamentoMes(despesas, parcelas, cfg.orcamentos, mes, mesAtual(), hojeIso());
+  const caixa = useCaixa();
+  const status = statusOrcamentoMes(
+    despesas,
+    parcelas,
+    cfg.orcamentos,
+    mes,
+    mesAtual(),
+    hojeIso(),
+    caixa,
+  );
   const estouradas = status.filter((s) => s.estourado);
   const pertos = status.filter((s) => !s.estourado && s.pct >= LIMIAR_PERTO_ORCAMENTO);
   const total = estouradas.length + pertos.length;

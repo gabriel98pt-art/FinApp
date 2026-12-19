@@ -94,7 +94,8 @@ describe("Transacoes", () => {
     // o nome na hora, em vez de o histórico ter de ser reescrito.
     cfg = {
       ...CONFIG_PADRAO,
-      ...comInstituicoes(instituicao("Gold Novo", "credito", { id: "AB Gold (C)" })),
+      // Débito: no crédito a compra não tem linha própria, entra pela fatura.
+      ...comInstituicoes(instituicao("Gold Novo", "debito", { id: "AB Gold (C)" })),
     };
     despesas = lista<DespesaCorrente>([
       {
@@ -246,16 +247,21 @@ describe("Transacoes", () => {
   });
 
   test("o pagamento de uma fatura traz a etiqueta «Pagamento de fatura»", () => {
+    cfg = {
+      ...CONFIG_PADRAO,
+      ...comInstituicoes(instituicao("Visa", "credito")),
+      faturasPagas: {
+        Visa: { "2026-08": { pagamentos: [{ id: "p1", data: "2026-08-05", valor: 15000 }] } },
+      },
+    };
     despesas = lista([
       {
-        id: "f1",
-        descricao: "Cartão de Crédito Visa",
+        id: "c1",
+        descricao: "Compra no cartão",
         valor: 15000,
-        data: "2026-08-05",
-        categoria: "Cartão de Crédito",
-        contaCartao: "Conta",
-        origem: "fat",
-        nota: "Ref. 2026-08",
+        data: "2026-08-01",
+        categoria: "Lazer",
+        contaCartao: "Visa",
       } as DespesaCorrente,
       {
         id: "d1",
@@ -267,8 +273,9 @@ describe("Transacoes", () => {
     ]);
     desenhar();
     expect(screen.getByText(/^Pagamento de fatura/)).toBeInTheDocument();
-    // Um gasto normal continua com a sua categoria.
+    // Um gasto normal continua com a sua categoria; a compra no crédito só entra pela fatura.
     expect(screen.getByText(/^Alimentação/)).toBeInTheDocument();
+    expect(screen.getByText("2 transações")).toBeInTheDocument();
   });
 
   test("uma carga a combustível diz «Carga», uma elétrica «Carga Elétrica»", () => {
