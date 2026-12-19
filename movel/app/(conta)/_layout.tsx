@@ -5,12 +5,13 @@ import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { usePedidoLembretesStore } from "../../agendadas/pedidoLembretes";
 import FundoMesh from "../../componentes/FundoMesh";
+import AvisoDaContagem from "../../componentes/AvisoDaContagem";
 import EsqueletoArranque from "../../componentes/EsqueletoArranque";
 import TopoApp from "../../componentes/TopoApp";
 import { useFicheiroRecebidoStore } from "../../navegacao/ficheiroRecebido";
 import { irPara } from "../../navegacao/irPara";
 import { estadoDoCadastro } from "../../registo/cadastroPerfil";
-import { rotaDeArranque } from "../../sessao/modoDemo";
+import { demoLigado, rotaDeArranque } from "../../sessao/modoDemo";
 import { useContaPronta, useSyncEstadoStore } from "../../sessao/syncEstado";
 import { duracao, useTema } from "../../tema";
 
@@ -128,6 +129,8 @@ export default function LayoutConta() {
           }}
         />
       </Stack>
+      {/* Uma vez por conta: o aviso da contagem do cartão e os débitos automáticos vencidos. */}
+      <AvisoDaContagem ativo={livre && !demoLigado()} />
     </Animated.View>
   );
 }

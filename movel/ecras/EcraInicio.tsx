@@ -18,13 +18,15 @@ import { useParcelasStore } from "@partilhado/stores/parcelasStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
 import { aPagarEsteMes } from "@partilhado/utils/cartoes-e-parcelas/compromissos";
 import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/instituicoes";
-import { hojeIso, mesAtual } from "@partilhado/utils/lancamentos/calculos";
+import { hojeIso, mesAtual, nomeDoMes } from "@partilhado/utils/lancamentos/calculos";
 import { despesaPorCategoriaRegistradaMes } from "@partilhado/utils/lancamentos/despesaPorCategoria";
 import { resultadoDoMes } from "@partilhado/utils/lancamentos/resumoMensal";
 import { transacoesDoMes } from "@partilhado/utils/lancamentos/transacoes";
 import { statusOrcamentoMes } from "@partilhado/utils/planeamento/orcamento";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { totalVeiculoMes } from "@partilhado/utils/tvde-e-veiculo/veiculo";
+import { previstoDoMes } from "@partilhado/utils/lancamentos/resumoMensal";
+import { passagensDoMes, textoDaPassagem, useCartoes } from "./contagem";
 import AvisoDados from "../componentes/AvisoDados";
 import { estiloVidro, numeros } from "../componentes/base";
 import EstadoVazio from "../componentes/EstadoVazio";
@@ -72,14 +74,43 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
   const mesReal = mesAtual();
   const hoje = hojeIso();
 
+  const cartoes = useCartoes();
   const resumo = useMemo(
-    () => resultadoDoMes(receitas, despesas, despesasFixas, veiculo, mes, mesReal, hoje, parcelas),
-    [receitas, despesas, despesasFixas, veiculo, mes, mesReal, hoje, parcelas],
+    () =>
+      resultadoDoMes(
+        receitas,
+        despesas,
+        despesasFixas,
+        veiculo,
+        mes,
+        mesReal,
+        hoje,
+        parcelas,
+        undefined,
+        cartoes,
+      ),
+    [receitas, despesas, despesasFixas, veiculo, mes, mesReal, hoje, parcelas, cartoes],
   );
   const status = useMemo(
-    () => statusOrcamentoMes(despesas, parcelas, cfg.orcamentos, mes, mesReal, hoje),
-    [despesas, parcelas, cfg.orcamentos, mes, mesReal, hoje],
+    () =>
+      statusOrcamentoMes(despesas, parcelas, cfg.orcamentos, mes, mesReal, hoje, {
+        despesasFixas,
+        veiculo,
+        cartoes,
+      }),
+    [despesas, parcelas, cfg.orcamentos, mes, mesReal, hoje, despesasFixas, veiculo, cartoes],
   );
+  const previsto = useMemo(
+    () =>
+      previstoDoMes(
+        { despesasCorrentes: despesas, despesasFixas, veiculo, parcelas, cartoes },
+        mes,
+        mesReal,
+        hoje,
+      ),
+    [despesas, despesasFixas, veiculo, parcelas, cartoes, mes, mesReal, hoje],
+  );
+  const passagens = useMemo(() => passagensDoMes(mes, dadosFatura, cfg), [mes, dadosFatura, cfg]);
   const aPagar = useMemo(
     () => aPagarEsteMes(dadosFatura, cfg, mesReal, hoje),
     [dadosFatura, cfg, mesReal, hoje],
@@ -94,8 +125,10 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
         mesReal,
         hoje,
         parcelas,
+        undefined,
+        cartoes,
       ),
-    [despesas, despesasFixas, veiculo, mes, mesReal, hoje, parcelas],
+    [despesas, despesasFixas, veiculo, mes, mesReal, hoje, parcelas, cartoes],
   );
   const movimentos = useMemo(
     () =>
@@ -118,7 +151,7 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
     <Pagina titulo="Início" tituloVisivel={false} style={{ paddingBottom: recuo }}>
       {erroDados && <AvisoDados mensagem="Alguns dados não sincronizaram" />}
       {/* Mês vazio: o estado vazio fica no lugar do resultado (um ou outro, nunca o cartão a zeros). */}
-      {resumo.receitas === 0 && resumo.despesas === 0 && !erroDados ? (
+      {resumo.receitas === 0 && resumo.despesas === 0 && previsto === 0 && !erroDados ? (
         <EstadoVazio
           Icone={Wallet}
           mensagem="Ainda não registou nada neste mês"
@@ -140,6 +173,24 @@ export default function EcraInicio({ recuo = 0 }: { recuo?: number }) {
           }
         />
       )}
+      {resumo.despesas === 0 && (resumo.receitas > 0 || previsto > 0) && (
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo, textAlign: "center" }}>
+          Nada pago neste mês
+        </Texto>
+      )}
+      {passagens.map((p) => (
+        <Texto
+          key={`${p.cartao}-${p.destino}`}
+          literal
+          style={{ color: tema.textoSuave, fontSize: letra.rotulo, textAlign: "center" }}
+        >
+          {`${p.nome}: ${
+            cfg.modoDiscreto
+              ? `saldo passou para ${nomeDoMes(p.destino)}`
+              : textoDaPassagem(p, cfg.currency)
+          }`}
+        </Texto>
+      ))}
       <APagarEsteMes
         vencimentos={aPagar.vencimentos}
         total={aPagar.total}

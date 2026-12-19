@@ -22,6 +22,7 @@ import {
   progressoFundo,
   totaisDoMes,
   type ContextoCopiloto,
+  caixaDoContexto,
   type MediaCategoria,
   type ProgressoFundo,
 } from "./copiloto";
@@ -214,6 +215,7 @@ function estadoDoOrcamento(ctx: ContextoCopiloto, ym: YearMonth): OrcamentoCateg
     ym,
     ctx.mesReal,
     hoje,
+    caixaDoContexto(ctx),
   ).map((s) => ({
     categoria: s.categoria,
     teto: s.teto,

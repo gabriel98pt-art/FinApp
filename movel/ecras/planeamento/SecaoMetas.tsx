@@ -35,6 +35,7 @@ import {
   tituloDaMeta,
   tituloDosFundos,
 } from "@partilhado/utils/planeamento/textosPlaneamento";
+import { useCartoes } from "../contagem";
 import AvisoDados from "../../componentes/AvisoDados";
 import { estiloVidro, numeros } from "../../componentes/base";
 import BarraCresce from "../../componentes/BarraCresce";
@@ -114,6 +115,7 @@ export default function SecaoMetas() {
     useVeiculoStore((s) => s.erro),
   ].some(Boolean);
 
+  const cartoes = useCartoes();
   const real = mesAtual();
   const hoje = hojeIso();
   const meta = useMemo(
@@ -129,8 +131,9 @@ export default function SecaoMetas() {
         cfg.metaPoupanca,
         hoje,
         parcelas,
+        cartoes,
       ),
-    [receitas, despesas, fixas, veiculo, mes, real, cfg.metaPoupanca, hoje, parcelas],
+    [receitas, despesas, fixas, veiculo, mes, real, cfg.metaPoupanca, hoje, parcelas, cartoes],
   );
   const poupado12m = useMemo(
     () =>
@@ -143,8 +146,9 @@ export default function SecaoMetas() {
         real,
         hoje,
         parcelas,
+        cartoes,
       ),
-    [receitas, despesas, fixas, veiculo, real, hoje, parcelas],
+    [receitas, despesas, fixas, veiculo, real, hoje, parcelas, cartoes],
   );
   const totais = totalFundos(fundos);
   const taxa = taxaPoupanca(meta.receitas, meta.saldo);

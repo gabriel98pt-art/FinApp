@@ -190,7 +190,7 @@ export const RESUMO_12_MESES: CasoResumo = {
     ["Jul", "+1.740,00"],
   ],
   totais: { receitas: 1225000, despesas: 604000, saldo: 621000 },
-  rodape: ["Receitas € 12.250,00", "Despesas € 6.040,00", "Saldo € 6.210,00"],
+  rodape: ["Receitas € 12.250,00", "Pago € 6.040,00", "Saldo € 6.210,00"],
   saldoNegativo: false,
 };
 
@@ -210,7 +210,7 @@ export const RESUMO_COM_FUTURO: CasoResumo = {
     ["Set", "·"],
   ],
   totais: { receitas: 825000, despesas: 349000, saldo: 476000 },
-  rodape: ["Receitas € 8.250,00", "Despesas € 3.490,00", "Saldo € 4.760,00"],
+  rodape: ["Receitas € 8.250,00", "Pago € 3.490,00", "Saldo € 4.760,00"],
   saldoNegativo: false,
 };
 
@@ -221,7 +221,7 @@ export const RESUMO_NEGATIVO: CasoResumo = {
   ate: "2026-03",
   celulas: [["Mar", "−300,00"]],
   totais: { receitas: 200000, despesas: 230000, saldo: -30000 },
-  rodape: ["Receitas € 2.000,00", "Despesas € 2.300,00", "Saldo −€ 300,00"],
+  rodape: ["Receitas € 2.000,00", "Pago € 2.300,00", "Saldo −€ 300,00"],
   saldoNegativo: true,
 };
 

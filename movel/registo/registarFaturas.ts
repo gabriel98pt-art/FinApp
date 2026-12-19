@@ -26,6 +26,7 @@ import type {
 import { definirFaturaManual, definirSaldoInicial } from "@partilhado/services/cfgService";
 import { registrarErro } from "@partilhado/services/erroService";
 import {
+  corrigirPagamentoFatura,
   pagarFatura,
   reabrirFatura,
   removerPagamentoFatura,
@@ -241,18 +242,29 @@ function validarPagamento(valor: Cents | null, de: string): string | null {
 /** Paga a fatura (total ou em parte). Só com rede, uma escrita direta. */
 export async function pagarFaturaNativa(
   uid: string,
-  pedido: { vista: FaturaVista; valor: Cents | null; de: string; data: IsoDate },
+  pedido: {
+    vista: FaturaVista;
+    valor: Cents | null;
+    de: string;
+    data: IsoDate;
+    /** Parte de `valor` que são juros ou encargos identificados: não abate o saldo. */
+    juros?: Cents | null;
+  },
   avisar?: Avisar,
 ): Promise<ResultadoFatura> {
   const { vista, valor, de, data } = pedido;
+  const juros = pedido.juros ?? 0;
   const erro = validarPagamento(valor, de);
   if (erro !== null || valor === null)
     return { estado: "recusado", erro: erro ?? "Valor inválido." };
+  if (!Number.isSafeInteger(juros) || juros < 0 || juros > valor) {
+    return { estado: "recusado", erro: "Os juros não podem passar o valor pago." };
+  }
   return direto(
     uid,
     vista,
     "Não foi possível registar o pagamento.",
-    (restante) => (valor >= restante ? "Fatura paga" : "Pagamento parcial registado"),
+    (restante) => (valor - juros >= restante ? "Fatura paga" : "Pagamento parcial registado"),
     (c) =>
       pagarFatura(uid, {
         cartao: vista.cartao,
@@ -260,6 +272,7 @@ export async function pagarFaturaNativa(
         valor,
         de,
         data,
+        ...(juros > 0 ? { juros } : {}),
         pagamentosAtuais: c.pagamentos,
         devido: c.devido,
         parcelas: c.parcelas,
@@ -295,6 +308,37 @@ export function removerPagamento(
         c.despesas,
         c.diaFechamento,
         c.diaVencimento,
+      ),
+    avisar,
+  );
+}
+
+/** Corrige a data ou o valor de um pagamento. Só com rede, uma escrita direta. */
+export async function corrigirPagamento(
+  uid: string,
+  vista: FaturaVista,
+  id: string,
+  novo: { data: IsoDate; valor: Cents | null },
+  avisar?: Avisar,
+): Promise<ResultadoFatura> {
+  const { valor, data } = novo;
+  if (valor === null || !Number.isSafeInteger(valor) || valor <= 0) {
+    return { estado: "recusado", erro: "Valor inválido." };
+  }
+  return direto(
+    uid,
+    vista,
+    "Não foi possível corrigir o pagamento.",
+    () => "Pagamento corrigido",
+    (c) =>
+      corrigirPagamentoFatura(
+        uid,
+        vista.cartao,
+        vista.mes,
+        id,
+        { data, valor },
+        c.pagamentos,
+        c.despesas,
       ),
     avisar,
   );

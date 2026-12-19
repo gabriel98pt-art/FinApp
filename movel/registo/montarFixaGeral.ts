@@ -23,7 +23,7 @@ export interface EntradaFixaGeral {
 }
 
 /** Os campos que a folha grava; `undefined` sai do registo (como na web, que grava com `set`). */
-export type CamposFixaGeral = Omit<DespesaFixa, "id" | "pagoPorMes">;
+export type CamposFixaGeral = Omit<DespesaFixa, "id" | "pagoPorMes" | "debitoFalhado">;
 
 export type ResultadoFixaGeral =
   { ok: true; campos: CamposFixaGeral } | { ok: false; erro: string };

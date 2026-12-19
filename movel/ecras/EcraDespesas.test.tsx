@@ -1,6 +1,11 @@
+import { cartoesDaConta } from "@partilhado/utils/lancamentos/contagemCartoes";
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
-import { useDespesasFixasStore, useDespesasStore } from "@partilhado/stores/lancamentosStore";
+import {
+  useDespesasFixasStore,
+  useDespesasStore,
+  useReceitasStore,
+} from "@partilhado/stores/lancamentosStore";
 import { useParcelasStore } from "@partilhado/stores/parcelasStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
 import { useVeiculoStore } from "@partilhado/stores/veiculoStore";
@@ -98,6 +103,8 @@ function totalPago() {
     mesAtual(),
     hojeIso(),
     useParcelasStore.getState().itens,
+    undefined,
+    cartoesDaConta(useCfgStore.getState().cfg, [], useReceitasStore.getState().itens),
   );
   return formatMoney(total, useCfgStore.getState().cfg.currency);
 }
@@ -172,7 +179,7 @@ describe("EcraDespesas (Extrato)", () => {
     await render(<EcraDespesas />);
     expect(screen.getByLabelText("A carregar Fluxo do mês…")).toBeTruthy();
     await fireEvent.press(screen.getByLabelText("Despesas"));
-    expect(screen.getByLabelText("A carregar Total do mês…")).toBeTruthy();
+    expect(screen.getByLabelText("A carregar Pago…")).toBeTruthy();
     expect(screen.queryByText("Inclui fixas, parcelas e veículo")).toBeNull();
   });
 
@@ -276,7 +283,7 @@ describe("EcraDespesas (Extrato)", () => {
           categoria: "Lazer",
           diaVencimento: 3,
           autoDebit: true,
-          contaCartao: "Visa",
+          contaCartao: "Conta",
           pagoPorMes: {},
         },
       ],
@@ -284,6 +291,26 @@ describe("EcraDespesas (Extrato)", () => {
     await render(<EcraDespesas />);
     await fireEvent.press(screen.getByLabelText("Fixas"));
     expect(screen.getByLabelText(/^Netflix, .*débito direto.*, pago$/)).toBeTruthy();
+  });
+
+  it("uma fixa no cartão de crédito não passa a paga sozinha: espera pela fatura", async () => {
+    useDespesasFixasStore.setState({
+      itens: [
+        {
+          id: "f1",
+          descricao: "Netflix",
+          valor: 1200,
+          categoria: "Lazer",
+          diaVencimento: 3,
+          autoDebit: true,
+          contaCartao: "Visa",
+          pagoPorMes: {},
+        },
+      ],
+    });
+    await render(<EcraDespesas />);
+    await fireEvent.press(screen.getByLabelText("Fixas"));
+    expect(screen.getByLabelText(/^Netflix, .*débito direto.*, na fatura$/)).toBeTruthy();
   });
 
   it("sem fixas diz que nenhuma foi criada", async () => {
@@ -329,7 +356,7 @@ describe("EcraDespesas (Extrato)", () => {
           numParcelas: 3,
           primeiroMes: "2026-07",
           categoria: "Casa",
-          cartao: "Visa",
+          cartao: "Conta",
           autoDebit: true,
           diaVencimento: 10,
           pagoPorMes: {},
@@ -337,7 +364,7 @@ describe("EcraDespesas (Extrato)", () => {
       ],
     });
     await render(<EcraDespesas />);
-    const linha = screen.getByLabelText(/^Frigorífico \(1\/3\), Casa · Débito direto/);
+    const linha = screen.getByLabelText(/^Frigorífico \(1\/3\), Casa · automático/);
     expect(linha).toBeTruthy();
     fireEvent.press(linha);
     expect(screen.queryByText("Editar")).toBeNull();

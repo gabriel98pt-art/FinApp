@@ -38,6 +38,7 @@ import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/institui
 import { despesaPorCategoriaRegistradaMes } from "@partilhado/utils/lancamentos/despesaPorCategoria";
 import { entraDinheiro, transacoesDoMes } from "@partilhado/utils/lancamentos/transacoes";
 import { hojeIso, mesAtual } from "@partilhado/utils/lancamentos/calculos";
+import { useCartoes } from "./contagem";
 import AvisoDados from "../componentes/AvisoDados";
 import { numeros } from "../componentes/base";
 import AnelTaxa from "../componentes/analise/AnelTaxa";
@@ -127,12 +128,13 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
     useVeiculoStore((s) => s.erro),
   ].some(Boolean);
 
+  const cartoes = useCartoes();
   const mesReal = mesAtual();
   const hoje = hojeIso();
   const a = useMemo(
     () =>
       analisarMes(
-        { receitas, despesasCorrentes, despesasFixas, parcelas, transferencias, veiculo },
+        { receitas, despesasCorrentes, despesasFixas, parcelas, transferencias, veiculo, cartoes },
         { diaInicioSemana: cfg.diaInicioSemana },
         mes,
         mesReal,
@@ -146,6 +148,7 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
       parcelas,
       transferencias,
       veiculo,
+      cartoes,
       cfg.diaInicioSemana,
       mes,
       mesReal,
@@ -162,6 +165,8 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
       mesReal,
       hoje,
       parcelas,
+      undefined,
+      cartoes,
     );
     const contagem = new Map<string, number>();
     const movs = transacoesDoMes(
@@ -192,6 +197,7 @@ export default function EcraAnalise({ recuo = 0 }: { recuo?: number }) {
     mes,
     mesReal,
     hoje,
+    cartoes,
   ]);
 
   const { inteiro, exato, lidoInteiro, lidoExato } = formatadoresDaAnalise(moeda, discreto);

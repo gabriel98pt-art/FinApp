@@ -18,6 +18,7 @@ import type {
   Receita,
   YearMonth,
 } from "../../types";
+import type { Cartoes } from "../lancamentos/contagemCartoes";
 import { VALOR_OCULTO_LIDO, type Formatar } from "../analise/textosAnalise";
 import { formatCents } from "../dinheiro/money";
 import { diasDoMes, diasEntre, rotuloMes } from "../lancamentos/calculos";
@@ -333,6 +334,8 @@ export function celulasDoResumo(
     veiculo: DadosVeiculo;
     /** Opcional: tira o espelho de um mês dividido no cartão (ver `resultadoDoMes`). */
     parcelas?: Parcela[];
+    /** Com os cartões, o cartão conta pela fatura paga. */
+    cartoes?: Cartoes;
   },
   meses: number,
   ate: YearMonth | undefined,
@@ -351,6 +354,8 @@ export function celulasDoResumo(
           mesReal,
           hoje,
           dados.parcelas,
+          undefined,
+          dados.cartoes,
         );
     const saldo = receitas - despesas;
     const temValor = !futuro && saldo !== 0;
@@ -399,11 +404,11 @@ export function totaisDoResumo(celulas: CelulaResumo[]): TotaisResumo {
   return { receitas, despesas, saldo: receitas - despesas };
 }
 
-/** As três partes do rodapé: «Receitas € 12.250,00», «Despesas ...», «Saldo ...». */
+/** As três partes do rodapé: «Receitas € 12.250,00», «Pago ...», «Saldo ...». */
 export function partesDoRodape(t: TotaisResumo, formatar: Formatar) {
   return [
     { rotulo: "Receitas", valor: formatar(t.receitas), tom: "verde" as const },
-    { rotulo: "Despesas", valor: formatar(t.despesas), tom: "vermelho" as const },
+    { rotulo: "Pago", valor: formatar(t.despesas), tom: "vermelho" as const },
     {
       rotulo: "Saldo",
       valor: formatar(t.saldo),

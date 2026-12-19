@@ -36,6 +36,7 @@ import {
   validarArquivoBackup,
   type ResumoBackup,
 } from "@partilhado/services/backupService";
+import { restaurarCopiaAntesDaContagem } from "@partilhado/services/contagemService";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useHistoricoStore } from "@partilhado/stores/historicoStore";
 import { useImportacaoStore } from "@partilhado/stores/importacaoStore";
@@ -64,6 +65,11 @@ export const MSG_SEM_RESPOSTA_REPOR =
   "Sem resposta do servidor. Confira os dados antes de repor outra vez.";
 export const MSG_ERRO_RESTAURAR = "Não foi possível restaurar o backup.";
 export const MSG_ERRO_REPOR = "Não foi possível repor os dados de antes.";
+export const MSG_ERRO_COPIA_CONTAGEM = "Não foi possível restaurar a cópia.";
+export const MSG_SEM_RESPOSTA_COPIA_CONTAGEM =
+  "Sem resposta do servidor. Confira os dados antes de restaurar outra vez.";
+export const PERGUNTA_COPIA_CONTAGEM =
+  "Voltar aos dados de antes da contagem nova do cartão?\nO que registou depois não se perde: os dados atuais ficam guardados e recuperam-se com «Repor os dados de antes».";
 
 export const PERGUNTA_RESTAURAR =
   "Restaurar este backup?\nOs dados atuais desta conta são substituídos. Fica uma cópia de segurança dos dados atuais, que pode repor a seguir.";
@@ -291,4 +297,20 @@ export function reporDadosDeAntes(uid: string): Promise<boolean> {
     ok: "Dados de antes repostos",
     semResposta: MSG_SEM_RESPOSTA_REPOR,
   });
+}
+
+/** Volta aos dados de antes da contagem nova do cartão (a cópia da v1.2.0). Os dados de agora ficam
+ *  na cópia de segurança, a mesma que `reporDadosDeAntes` repõe. */
+export function restaurarAntesDaContagem(uid: string): Promise<boolean> {
+  return substituirConta(
+    uid,
+    PERGUNTA_COPIA_CONTAGEM,
+    "Restaurar",
+    () => restaurarCopiaAntesDaContagem(uid),
+    {
+      erro: MSG_ERRO_COPIA_CONTAGEM,
+      ok: "Cópia restaurada",
+      semResposta: MSG_SEM_RESPOSTA_COPIA_CONTAGEM,
+    },
+  );
 }

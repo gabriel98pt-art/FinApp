@@ -1,5 +1,5 @@
 // Aba Orçamento (P7b leitura, P7c escrita): porte da aba da web (`pages/Planejamento.tsx` e
-// `components/OrcamentoCard.tsx`). Os quatro cartões do plano do mês, o aviso de quando os tetos
+// `components/OrcamentoCard.tsx`). O previsto do mês contra os ganhos, os quatro cartões do plano do mês, o aviso de quando os tetos
 // passam do total e o gasto contra o teto de cada categoria. Os números vêm de `statusOrcamentoMes`
 // e os textos de `textosPlaneamento` (nada de cálculo novo aqui). Desde a P7c: o KPI «Total dos
 // tetos» abre a folha do total, o «+» ao lado do título abre a de definir um teto e tocar numa
@@ -7,13 +7,20 @@
 import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { Plus } from "lucide-react-native";
+import { useCaixa } from "@partilhado/hooks/useCaixa";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { corDaCategoriaVisual } from "@partilhado/utils/interface/categoriaVisual";
-import { useDespesasStore } from "@partilhado/stores/lancamentosStore";
+import { useDespesasStore, useReceitasStore } from "@partilhado/stores/lancamentosStore";
 import { useMesVisivelStore } from "@partilhado/stores/mesVisivelStore";
 import { useParcelasStore } from "@partilhado/stores/parcelasStore";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
-import { hojeIso, mesAtual } from "@partilhado/utils/lancamentos/calculos";
+import {
+  hojeIso,
+  mesAtual,
+  receitasNosTotais,
+  totalDoMes,
+} from "@partilhado/utils/lancamentos/calculos";
+import { totalPrevistoDoMes } from "@partilhado/utils/lancamentos/resumoMensal";
 import { statusOrcamentoMes } from "@partilhado/utils/planeamento/orcamento";
 import {
   TEXTO_SEM_TETOS,
@@ -47,18 +54,35 @@ export default function SecaoOrcamento() {
   const cfg = useCfgStore((s) => s.cfg);
   const moeda = cfg.currency;
   const despesas = useDespesasStore((s) => s.itens);
-  const parcelas = useParcelasStore((s) => s.itens);
+  const receitas = useReceitasStore((s) => s.itens);
+  const caixa = useCaixa();
   const mes = useMesVisivelStore((s) => s.mes);
   // Um total incompleto lê-se como um total certo: avisa quando um dos dois domínios não sincronizou.
   const erroDados = [useDespesasStore((s) => s.erro), useParcelasStore((s) => s.erro)].some(
     Boolean,
   );
 
+  const mesReal = mesAtual();
+  const hoje = hojeIso();
   const status = useMemo(
-    () => statusOrcamentoMes(despesas, parcelas, cfg.orcamentos, mes, mesAtual(), hojeIso()),
-    [despesas, parcelas, cfg.orcamentos, mes],
+    () =>
+      statusOrcamentoMes(despesas, caixa.parcelas ?? [], cfg.orcamentos, mes, mesReal, hoje, caixa),
+    [despesas, caixa, cfg.orcamentos, mes, mesReal, hoje],
   );
-  const resumo = resumoDoOrcamento(status, cfg.orcamentoTotalMensal, mes);
+  // Tudo o que o mês já pagou e ainda vai pagar, com ou sem teto na categoria.
+  const previsto = useMemo(
+    () => totalPrevistoDoMes(caixa, mes, mesReal, hoje),
+    [caixa, mes, mesReal, hoje],
+  );
+  const ganhos = totalDoMes(receitasNosTotais(receitas), mes);
+  const base = resumoDoOrcamento(status, cfg.orcamentoTotalMensal, mes);
+  // Os KPIs medem o previsto do mês inteiro, não só o das categorias com teto.
+  const resumo = {
+    ...base,
+    gastoTotal: previsto,
+    restam: base.definido ? base.total - previsto : 0,
+    pctUsado: base.definido ? Math.round((previsto / base.total) * 100) : 0,
+  };
   // O primeiro KPI abre a folha do total, com «Definir» ou com o valor (como a web).
   const kpis = kpisDoOrcamento(resumo, (c) => formatMoney(c, moeda)).map((k) =>
     k.chave === "Total" ? { ...k, aoClicar: () => setFolhaTotal(true) } : k,
@@ -74,6 +98,42 @@ export default function SecaoOrcamento() {
   return (
     <>
       {erroDados && <AvisoDados mensagem="Alguns dados não sincronizaram" />}
+      <QuadroResumo rotulo="Quanto da minha renda deste mês já está comprometida?">
+        {(
+          [
+            ["Total previsto", previsto],
+            ["Ganhos do mês", ganhos],
+          ] as const
+        ).map(([rotulo, valor]) => (
+          <View
+            key={rotulo}
+            accessible
+            accessibilityLabel={`${adaptarAoIdioma(rotulo)}, ${lidoExato(valor)}`}
+            style={{
+              flexDirection: letraGrande ? "column" : "row",
+              justifyContent: "space-between",
+              gap: espaco.pequeno,
+              marginTop: espaco.medio,
+            }}
+          >
+            <Texto style={{ color: tema.texto, fontSize: letra.corpo }}>{rotulo}</Texto>
+            <Text
+              style={{
+                color: tema.texto,
+                fontSize: letra.corpo,
+                fontWeight: peso.forte,
+                ...numeros,
+              }}
+            >
+              {exato(valor)}
+            </Text>
+          </View>
+        ))}
+        {mes > mesReal && (
+          <NotaDoQuadro>Os ganhos deste mês ainda podem estar incompletos.</NotaDoQuadro>
+        )}
+      </QuadroResumo>
+
       <View>
         {resumo.definido ? (
           <Kpis recolher pagina="planejamento" kpis={kpis} />
@@ -177,19 +237,24 @@ export default function SecaoOrcamento() {
                         {s.categoria}
                       </Text>
                     </View>
-                    <Text
-                      style={{
-                        color: tema.texto,
-                        fontSize: letra.corpo,
-                        fontWeight: peso.forte,
-                        ...numeros,
-                      }}
-                    >
-                      {exato(s.gasto)}
-                      <Text style={{ color: tema.textoSuave, fontWeight: peso.leve }}>
-                        {` / ${exato(s.teto)}`}
+                    <View style={{ alignItems: letraGrande ? "flex-start" : "flex-end" }}>
+                      <Texto style={{ color: tema.textoSuave, fontSize: letra.micro }}>
+                        Previsto para o mês
+                      </Texto>
+                      <Text
+                        style={{
+                          color: tema.texto,
+                          fontSize: letra.corpo,
+                          fontWeight: peso.forte,
+                          ...numeros,
+                        }}
+                      >
+                        {exato(s.gasto)}
+                        <Text style={{ color: tema.textoSuave, fontWeight: peso.leve }}>
+                          {` / ${exato(s.teto)}`}
+                        </Text>
                       </Text>
-                    </Text>
+                    </View>
                   </View>
                   <View
                     style={{

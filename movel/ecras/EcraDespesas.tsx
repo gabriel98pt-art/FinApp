@@ -6,8 +6,10 @@ import { useMemo, useState } from "react";
 import { TextInput, View } from "react-native";
 import {
   ArrowLeftRight,
+  Ban,
   Check,
   Clock,
+  Pencil,
   Plus,
   Repeat,
   RotateCw,
@@ -32,6 +34,14 @@ import { nomeAtualDoMetodo } from "@partilhado/utils/cartoes-e-parcelas/institui
 import { formatMoney, semQuebra } from "@partilhado/utils/dinheiro/money";
 import { hojeIso, mesAtual, rotuloMes } from "@partilhado/utils/lancamentos/calculos";
 import { kpisDeDespesas, kpisDeReceitas } from "@partilhado/utils/lancamentos/kpisDeLista";
+import {
+  comprasDaFatura,
+  contaPelaFatura,
+  ehCredito,
+  juntarPorFatura,
+  type LinhaDeFatura,
+} from "@partilhado/utils/lancamentos/contagemCartoes";
+import { aPagarLinhas, type SaidaDeCaixa } from "@partilhado/utils/lancamentos/resumoMensal";
 import { compararPorOrdem, ordemPorData, type Ordem } from "@partilhado/utils/lancamentos/ordem";
 import { liquidoDaDespesa } from "@partilhado/utils/lancamentos/reembolsos";
 import AvisoDados from "../componentes/AvisoDados";
@@ -50,10 +60,14 @@ import { adaptarAoIdioma } from "../idioma/idioma";
 import { irPara } from "../navegacao/irPara";
 import { alternarPagoFixaComAviso, excluirDespesaFixa } from "../registo/acoesDespesaFixa";
 import { editarLancamento, excluirLancamento } from "../registo/acoesLancamento";
+import { corrigirDebito, naoFoiDebitado } from "../registo/acoesContagem";
 import { alvo, altura, espaco, fonte, icones, letra, peso, raio, useTema } from "../tema";
 import CabecalhoSecao from "./CabecalhoSecao";
 import FolhaFixaGeral from "./FolhaFixaGeral";
 import { linhasSemDespesa } from "./linhasSemDespesa";
+import { passagensDoMes, textoDaPassagem, useCartoes } from "./contagem";
+import FolhaDetalheFatura, { type FaturaEmDetalhe } from "./FolhaDetalheFatura";
+import { CorpoCorrigirPagamento } from "./FolhasDeFatura";
 import { kpiContraMesAnterior, kpiMedia } from "./textosKpi";
 
 export type AbaExtrato = "tudo" | "despesas" | "receitas" | "fixas";
@@ -129,11 +143,107 @@ export default function EcraDespesas({
   );
   const kRec = useMemo(() => kpisDeReceitas(receitas, mes), [receitas, mes]);
 
-  // Fixas, parcelas e veículo que somam no total e não são despesas correntes.
-  const linhasExtra = useMemo(
-    () => linhasSemDespesa(k.saidasDoPeriodo, veiculo, cfg.tipoVeiculo),
-    [k.saidasDoPeriodo, veiculo, cfg.tipoVeiculo],
+  const cartoes = useCartoes();
+  const caixa = useMemo(
+    () => ({ despesasCorrentes: itens, despesasFixas, parcelas, veiculo, cartoes }),
+    [itens, despesasFixas, parcelas, veiculo, cartoes],
   );
+  const [detalheFatura, setDetalheFatura] = useState<FaturaEmDetalhe | null>(null);
+
+  /** Uma linha por fatura (e por pagamento), com as compras no detalhe. */
+  const linhaDaFatura = (l: LinhaDeFatura, paga: boolean): ItemLista => {
+    const atraso = !paga && l.data < hoje;
+    const nota = paga
+      ? l.debitoDireto
+        ? "automático"
+        : ""
+      : atraso
+        ? `Em atraso desde ${l.data.slice(8, 10)}/${l.data.slice(5, 7)}`
+        : "";
+    return {
+      id: `fat:${l.refId}`,
+      descricao: l.titulo,
+      valor: l.valor,
+      data: l.data,
+      etiqueta: [l.categoria, nota].filter(Boolean).join(" · "),
+      categoria: l.categoria,
+      busca: comprasDaFatura(caixa, l.cartao!, l.faturaMes!)
+        .map((c) => `${c.titulo} ${c.categoria}`)
+        .join(" "),
+      aoTocar: () => setDetalheFatura({ linha: l, paga }),
+    };
+  };
+
+  /** O que saiu por débito automático sem lançamento: «Não foi debitado» ou corrigir. */
+  const acoesDoAutomatico = (s: SaidaDeCaixa): ItemLista["acoes"] => {
+    if (!s.debitoDireto || (s.tipo !== "fixa" && s.tipo !== "fixaVeiculo" && s.tipo !== "parcela"))
+      return undefined;
+    const alvoDebito = { tipo: s.tipo, id: s.refId, mes: s.data.slice(0, 7) as typeof mes };
+    return [
+      {
+        rotulo: "Corrigir data ou valor",
+        Icone: Pencil,
+        passo: {
+          titulo: "Corrigir pagamento",
+          corpo: ({ aoFechar }) => (
+            <CorpoCorrigirPagamento
+              valorInicial={s.valor}
+              dataInicial={s.data}
+              ocupado={false}
+              aoGuardar={({ data, valor }) => {
+                if (valor === null || valor <= 0) return;
+                void corrigirDebito(alvoDebito, { data, valor }).then((ok) => ok && aoFechar());
+              }}
+            />
+          ),
+        },
+      },
+      {
+        rotulo: "Não foi debitado",
+        Icone: Ban,
+        tom: "perigo",
+        aoTocar: () => void naoFoiDebitado(s.titulo, alvoDebito),
+      },
+    ];
+  };
+
+  // Fixas, parcelas e veículo que somam no total e não são despesas correntes.
+  const acoesPorLinha = new Map<string, ItemLista["acoes"]>(
+    k.saidasDoPeriodo.flatMap((s) => {
+      const acoes = acoesDoAutomatico(s);
+      return acoes ? [[`${s.tipo}-${s.refId}-${s.data.slice(0, 7)}`, acoes] as const] : [];
+    }),
+  );
+  const linhasExtra = linhasSemDespesa(k.saidasDoPeriodo, veiculo, cfg.tipoVeiculo).map((l) => {
+    const acoes = acoesPorLinha.get(l.id);
+    return acoes ? { ...l, acoes } : l;
+  });
+  const faturasPagas = juntarPorFatura(k.saidasDoPeriodo);
+  const linhasDeFaturas = faturasPagas.map((l) => linhaDaFatura(l, true));
+  // O lançamento de um pagamento de fatura já está na linha da fatura.
+  const pagamentosNaLista = new Set(faturasPagas.map((l) => l.refId.split("|")[2]));
+  const semDuplicar = k.doPeriodo.filter((d) => !(d.fatPagId && pagamentosNaLista.has(d.fatPagId)));
+
+  const emAberto = aPagarLinhas(caixa, mes, mesReal, hoje);
+  const itensAPagar: ItemLista[] = [
+    ...emAberto
+      .filter((l) => l.tipo !== "fatura")
+      .map((l): ItemLista => ({
+        id: `ap-${l.tipo}-${l.refId}`,
+        descricao: l.titulo,
+        valor: l.valor,
+        data: l.data,
+        etiqueta:
+          l.data < hoje
+            ? `${l.categoria} · Em atraso desde ${l.data.slice(8, 10)}/${l.data.slice(5, 7)}`
+            : l.categoria,
+        categoria: l.categoria,
+        somenteLeitura: true,
+      })),
+    ...juntarPorFatura(emAberto).map((l) => linhaDaFatura(l, false)),
+  ].sort((a, b) => a.data.localeCompare(b.data));
+  const passagens = passagensDoMes(mes, dadosFatura, cfg);
+
   const fixasVisiveis = despesasFixas.filter((f) => fixaAtivaNoMes(f, mes));
   // A folha de criar (`null`) e editar uma fixa.
   const [folhaFixaAberta, setFolhaFixaAberta] = useState(false);
@@ -144,28 +254,28 @@ export default function EcraDespesas({
   };
   const fixaAberta = folhaFixaId ? despesasFixas.find((f) => f.id === folhaFixaId) : undefined;
 
-  const itensDespesasLista: ItemLista[] = useMemo(
-    () =>
-      [
-        ...linhasExtra,
-        ...k.doPeriodo.map((d) => {
-          const liq = liquidoDaDespesa(d, itens);
-          return {
-            id: d.id,
-            descricao: d.descricao,
-            valor: d.valor,
-            data: d.data,
-            etiqueta: d.nota ? `${d.categoria} · ${d.nota}` : d.categoria,
-            categoria: d.categoria,
-            foraDoTotal: !k.contamNosTotais.has(d.id),
-            sub: liq.temReembolso
-              ? `${formatMoney(liq.bruto, moeda)} − ${formatMoney(liq.reembolsado, moeda)} reembolsado = ${formatMoney(liq.liquido, moeda)} líquido`
-              : undefined,
-          };
-        }),
-      ].sort(compararPorOrdem(ordem)),
-    [linhasExtra, k.doPeriodo, k.contamNosTotais, itens, moeda, ordem],
-  );
+  const linhaDaDespesa = (d: (typeof k.doPeriodo)[number]): ItemLista => {
+    const liq = liquidoDaDespesa(d, itens);
+    return {
+      id: d.id,
+      descricao: d.descricao,
+      valor: d.valor,
+      data: d.data,
+      etiqueta: d.nota ? `${d.categoria} · ${d.nota}` : d.categoria,
+      categoria: d.categoria,
+      foraDoTotal: !k.contamNosTotais.has(d.id),
+      sub: liq.temReembolso
+        ? `${formatMoney(liq.bruto, moeda)} − ${formatMoney(liq.reembolsado, moeda)} reembolsado = ${formatMoney(liq.liquido, moeda)} líquido`
+        : undefined,
+    };
+  };
+
+  // «Pago»: o que saiu. As compras no cartão ficam no detalhe da fatura.
+  const itensDespesasLista: ItemLista[] = [
+    ...linhasExtra,
+    ...linhasDeFaturas,
+    ...semDuplicar.filter((d) => !contaPelaFatura(d, parcelas, cartoes)).map(linhaDaDespesa),
+  ].sort(compararPorOrdem(ordem));
 
   const itensReceitasLista: ItemLista[] = useMemo(
     () =>
@@ -181,22 +291,19 @@ export default function EcraDespesas({
     [kRec.doPeriodo, ordem],
   );
 
-  const itensTudoLista: ItemLista[] = useMemo(
-    () =>
-      [
-        ...itensDespesasLista.map((item) => ({
-          ...item,
-          id: item.somenteLeitura ? item.id : `d:${item.id}`,
-          tom: "vermelho" as const,
-        })),
-        ...itensReceitasLista.map((item) => ({
-          ...item,
-          id: `r:${item.id}`,
-          tom: "verde" as const,
-        })),
-      ].sort(compararPorOrdem(ordem)),
-    [itensDespesasLista, itensReceitasLista, ordem],
-  );
+  // «Tudo» guarda também as compras no cartão (fora do total), para se poderem editar.
+  const itensTudoLista: ItemLista[] = [
+    ...[...linhasExtra, ...linhasDeFaturas, ...semDuplicar.map(linhaDaDespesa)].map((item) => ({
+      ...item,
+      id: item.somenteLeitura || item.aoTocar ? item.id : `d:${item.id}`,
+      tom: "vermelho" as const,
+    })),
+    ...itensReceitasLista.map((item) => ({
+      ...item,
+      id: `r:${item.id}`,
+      tom: "verde" as const,
+    })),
+  ].sort(compararPorOrdem(ordem));
 
   const termo = busca.trim().toLowerCase();
   const filtrarPorBusca = (lista: ItemLista[]) =>
@@ -206,7 +313,8 @@ export default function EcraDespesas({
           (item) =>
             item.descricao.toLowerCase().includes(termo) ||
             item.etiqueta.toLowerCase().includes(termo) ||
-            (item.sub?.toLowerCase().includes(termo) ?? false),
+            (item.sub?.toLowerCase().includes(termo) ?? false) ||
+            (item.busca?.toLowerCase().includes(termo) ?? false),
         );
 
   const despesasFiltradas = filtrarPorBusca(itensDespesasLista);
@@ -220,10 +328,16 @@ export default function EcraDespesas({
         ? "amarelo"
         : "neutro";
 
-  const fixasPagas = fixasVisiveis.filter((f) => fixaEfetivamentePaga(f, mes, mesReal, hoje));
+  // A fixa no cartão de crédito paga-se com a fatura: só conta como paga se a marcarem à mão.
+  const naFatura = (f: (typeof despesasFixas)[number]) => ehCredito(cartoes, f.contaCartao);
+  const fixaPaga = (f: (typeof despesasFixas)[number]) =>
+    naFatura(f) ? Boolean(f.pagoPorMes?.[mes]) : fixaEfetivamentePaga(f, mes, mesReal, hoje);
+  const fixasPagas = fixasVisiveis.filter(fixaPaga);
   const totalFixasMes = fixasVisiveis.reduce((s, f) => s + f.valor, 0);
   const totalFixasPagas = fixasPagas.reduce((s, f) => s + f.valor, 0);
-  const totalFixasAPagar = Math.max(0, totalFixasMes - totalFixasPagas);
+  const totalFixasAPagar = fixasVisiveis
+    .filter((f) => !naFatura(f) && !fixaPaga(f))
+    .reduce((s, f) => s + f.valor, 0);
 
   const fluxoMes = kRec.totalMes - k.totalKpi;
   // O que ainda não foi pago fica à parte; sem nada por pagar, o sub diz o que o total soma.
@@ -264,7 +378,7 @@ export default function EcraDespesas({
               tom: "verde" as const,
             },
             {
-              rotulo: "Despesas",
+              rotulo: "Pago",
               valor: formatMoney(k.totalKpi, moeda),
               sub: subDespesas,
               tom: "vermelho" as const,
@@ -295,7 +409,8 @@ export default function EcraDespesas({
             ]
           : [
               {
-                rotulo: "Total do mês",
+                rotulo: "Pago",
+                chave: "Total do mês",
                 valor: formatMoney(k.totalKpi, moeda),
                 sub: subDespesas,
                 tom: "vermelho" as const,
@@ -483,14 +598,36 @@ export default function EcraDespesas({
               // O mesmo número do «Total do mês» de cima: tudo o que foi pago, pela data.
               rotuloTotal="Total pago"
               total={k.totalLista}
-              vazio={
-                termo !== "" ? "Nenhuma despesa encontrada" : `Nenhuma despesa em ${rotuloMes(mes)}`
-              }
+              vazio={termo !== "" ? "Nenhuma despesa encontrada" : "Nada pago neste mês"}
               vazioSub={
                 termo !== "" ? "Tente outro termo de pesquisa." : "Toque em + para registar."
               }
               vazioIcone={TrendingDown}
             />
+            {passagens.map((p) => (
+              <Texto
+                key={`${p.cartao}-${p.destino}`}
+                literal
+                style={{ color: tema.textoSuave, fontSize: letra.rotulo, textAlign: "center" }}
+              >
+                {`${p.nome}: ${
+                  cfg.modoDiscreto ? "saldo passou para outro mês" : textoDaPassagem(p, moeda)
+                }`}
+              </Texto>
+            ))}
+            {itensAPagar.length > 0 && (
+              <ListaLancamentos
+                key={`a-pagar-${mes}`}
+                titulo="A pagar"
+                itens={filtrarPorBusca(itensAPagar)}
+                carregado={carregadoDespesas}
+                tom="vermelho"
+                moeda={moeda}
+                rotuloTotal="Total a pagar"
+                vazio="Nenhum pagamento encontrado"
+                vazioIcone={Clock}
+              />
+            )}
           </View>
         )}
 
@@ -559,7 +696,8 @@ export default function EcraDespesas({
               ) : (
                 fixasVisiveis.map((f, i) => {
                   // Débito automático paga sozinho a partir do dia de vencimento.
-                  const paga = fixaEfetivamentePaga(f, mes, mesReal, hoje);
+                  const paga = fixaPaga(f);
+                  const estado = paga ? "Pago" : naFatura(f) ? "Na fatura" : "A pagar";
                   const detalhe = [
                     f.categoria,
                     f.nota,
@@ -574,7 +712,7 @@ export default function EcraDespesas({
                       key={f.id}
                       resposta="fundo"
                       accessibilityRole="button"
-                      accessibilityLabel={`${f.descricao}, ${detalhe}${f.autoDebit ? ", débito direto" : ""}, ${valor}, ${paga ? "pago" : "a pagar"}`}
+                      accessibilityLabel={`${f.descricao}, ${detalhe}${f.autoDebit ? ", débito direto" : ""}, ${valor}, ${estado.toLowerCase()}`}
                       accessibilityHint={adaptarAoIdioma("Abre a edição")}
                       onPress={() => abrirFolhaFixa(f.id)}
                       style={{
@@ -653,7 +791,7 @@ export default function EcraDespesas({
                             color: paga ? tema.verde : tema.amarelo,
                           }}
                         >
-                          {paga ? "Pago" : "A pagar"}
+                          {estado}
                         </Texto>
                       </View>
                     </Toque>
@@ -666,9 +804,7 @@ export default function EcraDespesas({
               editandoId={folhaFixaId}
               aoFechar={() => setFolhaFixaAberta(false)}
               aoPedirApagar={(id) => void excluirDespesaFixa(id)}
-              pagaNoMes={
-                fixaAberta ? fixaEfetivamentePaga(fixaAberta, mes, mesReal, hoje) : undefined
-              }
+              pagaNoMes={fixaAberta ? fixaPaga(fixaAberta) : undefined}
               podeAlternarPago={Boolean(fixaAberta && !fixaAberta.autoDebit)}
               aoAlternarPago={(id) => {
                 setFolhaFixaAberta(false);
@@ -678,6 +814,12 @@ export default function EcraDespesas({
           </View>
         )}
       </TrocaAba>
+      <FolhaDetalheFatura
+        detalhe={detalheFatura}
+        caixa={caixa}
+        hoje={hoje}
+        aoFechar={() => setDetalheFatura(null)}
+      />
     </Pagina>
   );
 }

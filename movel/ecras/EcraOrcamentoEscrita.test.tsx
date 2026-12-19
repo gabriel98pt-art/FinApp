@@ -269,12 +269,12 @@ describe("a folha do teto", () => {
     await render(<EcraPlaneamento />);
     await fireEvent.press(linha("Alimentação"));
     const f = folha("Teto · Alimentação");
-    expect(f.getByText("Gastos que contam para este teto")).toBeTruthy();
+    expect(f.getByText("Previsto para o mês")).toBeTruthy();
     expect(f.getByText("€ 204,50")).toBeTruthy();
     const itens = f.getAllByTestId("gasto-do-teto").map((e) => e.props.accessibilityLabel);
     expect(itens).toEqual(
       GASTOS_QUE_CONTAM_ALIMENTACAO.linhas.map(
-        (l) => `${l.dia}, ${l.titulo}, € ${(l.valor / 100).toFixed(2).replace(".", ",")}`,
+        (l) => `${l.dia}, ${l.titulo}, Pago, € ${(l.valor / 100).toFixed(2).replace(".", ",")}`,
       ),
     );
   });
@@ -536,7 +536,7 @@ describe("modo discreto", () => {
     expect(screen.getByLabelText("Quanto por mês?").props.value).toBe("500,00");
     // O total dos gastos e cada linha escondem-se, e o leitor de ecrã diz «valor oculto».
     expect(f.queryByText("€ 204,50")).toBeNull();
-    expect(f.getByLabelText("Gastos que contam para este teto, valor oculto")).toBeTruthy();
+    expect(f.getByLabelText("Previsto para o mês, valor oculto")).toBeTruthy();
     expect(f.getAllByLabelText(/, valor oculto$/).length).toBeGreaterThanOrEqual(3);
   });
 

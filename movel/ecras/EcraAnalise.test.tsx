@@ -43,6 +43,8 @@ jest.mock("firebase/database", () => ({
   set: jest.fn(),
 }));
 
+const DEBITO = { Conta: "debit", Visa: "debit" } as const;
+
 beforeAll(fixarRelogio);
 afterAll(() => jest.useRealTimers());
 
@@ -51,7 +53,13 @@ const lista = <T,>(itens: T[]) => ({ itens, carregado: true, erro: false });
 function carregar(caso: Pick<CasoAnalise, "conta" | "mes" | "diaInicioSemana">, extra = {}) {
   const conta = CONTAS_ANALISE[caso.conta];
   useCfgStore.setState({
-    cfg: { ...cfgAnalise, diaInicioSemana: caso.diaInicioSemana, ...extra },
+    // As contas fixas foram feitas com a compra a contar na data: é a regra do débito (v1.2.0).
+    cfg: {
+      ...cfgAnalise,
+      tipoCartao: DEBITO,
+      diaInicioSemana: caso.diaInicioSemana,
+      ...extra,
+    },
     carregado: true,
   });
   useReceitasStore.setState(lista(conta.receitas));
@@ -311,5 +319,33 @@ describe("Análise (nativa): domínio com erro e só leitura", () => {
     expect(gravarValor).not.toHaveBeenCalled();
     expect(update).not.toHaveBeenCalled();
     expect(set).not.toHaveBeenCalled();
+  });
+
+  it("compra no crédito com a fatura por pagar não entra nos gastos do mês", async () => {
+    const julho = CASOS_ANALISE[0];
+    const comCompra = (tipoCartao: typeof cfgAnalise.tipoCartao) => {
+      carregar(julho, { tipoCartao });
+      useDespesasStore.setState(
+        lista([
+          ...CONTAS_ANALISE[julho.conta].despesas,
+          {
+            id: "credito",
+            descricao: "Televisão no crédito",
+            valor: 500000,
+            data: "2026-07-04",
+            categoria: "Casa",
+            contaCartao: "Visa",
+          },
+        ]),
+      );
+    };
+    comCompra(DEBITO);
+    await render(<EcraAnalise />);
+    expect(screen.getAllByText("Televisão no crédito").length).toBeGreaterThan(0);
+    await screen.unmount();
+
+    comCompra(cfgAnalise.tipoCartao);
+    await render(<EcraAnalise />);
+    expect(screen.queryByText("Televisão no crédito")).toBeNull();
   });
 });

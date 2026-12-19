@@ -105,10 +105,10 @@ describe("EcraInicio", () => {
   it("mostra as cinco partes: aviso, resultado, a pagar, categorias e últimos movimentos", async () => {
     await render(<EcraInicio />);
     expect(screen.getByText("Resultado do mês")).toBeTruthy();
-    expect(screen.getByText("A pagar este mês")).toBeTruthy();
+    expect(screen.getByText("Próximos vencimentos")).toBeTruthy();
     expect(screen.getByText("Categorias")).toBeTruthy();
     expect(screen.getByText("Últimos movimentos")).toBeTruthy();
-    expect(screen.getByLabelText(/categorias perto ou acima do limite/)).toBeTruthy();
+    expect(screen.getByLabelText(/categorias acima do limite/)).toBeTruthy();
     // O «A pagar: X» é do Extrato; o Início não o repete no resultado do mês.
     expect(screen.queryByText(/^A pagar: /)).toBeNull();
   });
@@ -131,16 +131,16 @@ describe("EcraInicio", () => {
       aba: "receitas",
       pedido: expect.any(String),
     });
-    await fireEvent.press(screen.getByLabelText(/^Despesas: /));
+    await fireEvent.press(screen.getByLabelText(/^Pago: /));
     expect(irPara).toHaveBeenCalledWith("despesas", {
       aba: "despesas",
       pedido: expect.any(String),
     });
-    await fireEvent.press(screen.getByLabelText(/categorias perto ou acima do limite/));
+    await fireEvent.press(screen.getByLabelText(/categorias acima do limite/));
     expect(irPara).toHaveBeenCalledWith("planeamento");
     const verTodos = screen.getAllByText("Ver todos");
     await fireEvent.press(verTodos[0]);
-    // Como a web: o Ver todos de A pagar este mês abre o Calendário.
+    // Como a web: o Ver todos de Próximos vencimentos abre o Calendário.
     expect(irPara).toHaveBeenCalledWith("planeamento", {
       aba: "calendario",
       pedido: expect.any(String),
@@ -192,9 +192,10 @@ describe("EcraInicio", () => {
 
   it("segue o mês do seletor", async () => {
     await render(<EcraInicio />);
-    expect(screen.getByLabelText("€ 1.220,00")).toBeTruthy();
+    // 2450 de receitas − 1110 pagos (a compra e a conta fixa no Visa esperam pela fatura).
+    expect(screen.getByLabelText("€ 1.340,00")).toBeTruthy();
     await act(async () => useMesVisivelStore.setState({ mes: "2026-06" }));
-    expect(screen.queryByLabelText("€ 1.220,00")).toBeNull();
+    expect(screen.queryByLabelText("€ 1.340,00")).toBeNull();
     expect(screen.getByLabelText(`Receitas: € 2.300,00`)).toBeTruthy();
   });
 

@@ -246,12 +246,8 @@ describe("responderPergunta — intents (seção 3.9)", () => {
     expect(resp).toContain("Alimentação");
   });
 
-  // Bug corrigido: a tela Planejamento → Orçamento (statusOrcamentoMes) só
-  // conta despesas correntes + parcelas no teto por categoria — fixas e
-  // veículo ficam de fora de propósito. O intent "orçamento" do Copiloto
-  // somava categoriasDoMes, que inclui fixas, e por isso dizia "estourou"
-  // numa categoria que a própria tela do orçamento mostrava dentro do teto.
-  test("orçamento: uma despesa fixa não conta para o teto, igual à tela Orçamento", () => {
+  // O Copiloto e a tela Limites medem o mesmo previsto do mês (pago + a pagar), fixas incluídas.
+  test("orçamento: uma despesa fixa conta para o teto, igual à tela Limites", () => {
     const fixa: DespesaFixa = {
       id: "f1",
       descricao: "Renda",
@@ -264,7 +260,8 @@ describe("responderPergunta — intents (seção 3.9)", () => {
       "estou dentro do orçamento?",
       ctx({ despesasFixas: [fixa], cfg: cfgCom({ orcamentos: { Casa: 40000 } }) }),
     );
-    expect(resp).toMatch(/dentro do orçamento/i);
+    expect(resp).toMatch(/ultrapass/i);
+    expect(resp).toContain("Casa");
   });
 
   test("poupança/meta com projeção no ritmo atual", () => {

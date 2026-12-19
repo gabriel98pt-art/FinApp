@@ -17,6 +17,7 @@ import {
   totaisDoResumo,
   type CelulaResumo,
 } from "@partilhado/utils/planeamento/textosPlaneamento";
+import { useCartoes } from "../contagem";
 import { comOpacidade, estiloVidro, numeros } from "../../componentes/base";
 import { VALOR_DISCRETO } from "../../componentes/KpiCard";
 import { espaco, letra, raio, useTema, type Tema, peso } from "../../tema";
@@ -51,17 +52,18 @@ export default function ResumoAnual({
   const fixas = useDespesasFixasStore((s) => s.itens);
   const veiculo = useVeiculoStore((s) => s.dados);
   const parcelas = useParcelasStore((s) => s.itens);
+  const cartoes = useCartoes();
 
   const celulas = useMemo(
     () =>
       celulasDoResumo(
-        { receitas, despesas, fixas, veiculo, parcelas },
+        { receitas, despesas, fixas, veiculo, parcelas, cartoes },
         meses,
         ate,
         mesAtual(),
         hojeIso(),
       ),
-    [receitas, despesas, fixas, veiculo, parcelas, meses, ate],
+    [receitas, despesas, fixas, veiculo, parcelas, cartoes, meses, ate],
   );
   const { exato, lidoExato } = formatadoresDaAnalise(moeda, discreto);
   const totais = totaisDoResumo(celulas);

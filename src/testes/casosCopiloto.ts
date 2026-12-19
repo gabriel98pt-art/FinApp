@@ -275,16 +275,16 @@ export const CASOS_COPILOTO: CasoCopiloto[] = [
     ],
   },
   {
-    // Tetos: Mercado 200,00 (gastou 250,00: 125%) e a esquisita 50,00 (gastou 80,00: 160%). Passou
-    // dos dois; a lista vem do maior para o menor uso do teto.
+    // Tetos: Mercado 200,00 (previsto 250,00: 125%) e a esquisita 50,00. Os 80,00 da esquisita são
+    // no crédito e contam no mês em que a fatura vence, não em julho: só Mercado passa.
     nome: "sugestão: estou dentro do orçamento? (nome esquisito na lista)",
     pergunta: "estou dentro do orçamento?",
     conta: "base",
     resposta:
-      "Está a ultrapassar o orçamento em julho 2026 em: <b>&lt;img onerror=x&gt; &amp; &quot;, Mercado</b>.",
+      "Está a ultrapassar o orçamento em julho 2026 em: <b>Mercado</b>.",
     segmentos: [
       n("Está a ultrapassar o orçamento em julho 2026 em: "),
-      g(`${ESQUISITA}, Mercado`),
+      g("Mercado"),
       n("."),
     ],
   },

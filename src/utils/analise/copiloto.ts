@@ -42,6 +42,7 @@ import {
   montarDadosFatura,
   type DadosFatura,
 } from "../cartoes-e-parcelas/fatura";
+import { cartoesDaConta } from "../lancamentos/contagemCartoes";
 import { contribuicaoFixasMes } from "../lancamentos/despesasFixas";
 import {
   chaveDivisao,
@@ -298,6 +299,13 @@ export interface ContextoCopiloto {
 function hojeDoContexto(ctx: ContextoCopiloto): string {
   return `${ctx.mesReal}-${String(ctx.diaDeHoje).padStart(2, "0")}`;
 }
+
+/** O que o teto por categoria precisa para contar como a tela do Orçamento (pago + a pagar). */
+export const caixaDoContexto = (ctx: ContextoCopiloto) => ({
+  despesasFixas: ctx.despesasFixas,
+  veiculo: ctx.veiculo,
+  cartoes: cartoesDaConta(ctx.cfg, ctx.transferencias ?? [], ctx.receitas),
+});
 
 /** Despesas do mês somando fixas, parcelas e veículo (Parte A) — as MESMAS
  *  quatro parcelas de despesaRealizadaMes (utils/resumoMensal.ts), pra o
@@ -1102,6 +1110,7 @@ export const INTENTS_COPILOTO: IntentCopiloto[] = [
         ref.ym,
         ctx.mesReal,
         hojeDoContexto(ctx),
+        caixaDoContexto(ctx),
       );
       const estourou = status.filter((s) => s.estourado).map((s) => s.categoria);
       if (!estourou.length)

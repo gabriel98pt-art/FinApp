@@ -8,7 +8,8 @@
 // botão primário por formulário.
 import { useState } from "react";
 import { Keyboard, Pressable, View } from "react-native";
-import type { Cents, IsoDate } from "@partilhado/types";
+import type { Cents, IsoDate, YearMonth } from "@partilhado/types";
+import { rotuloMes, somarMeses } from "@partilhado/utils/lancamentos/calculos";
 import { formatMoney } from "@partilhado/utils/dinheiro/money";
 import { numeros } from "../componentes/base";
 import Botao from "../componentes/Botao";
@@ -56,12 +57,14 @@ export function CorpoPagarFatura({
   discreto: boolean;
   /** Um pedido de escrita está a correr (esta ou outra operação): o botão fica desligado. */
   ocupado: boolean;
-  aoPagar: (valor: Cents | null, de: string, data: IsoDate) => void;
+  aoPagar: (valor: Cents | null, de: string, data: IsoDate, juros: Cents | null) => void;
 }) {
   const tema = useTema();
   const [valor, setValor] = useState<Cents | null>(dados.valorInicial);
   const [de, setDe] = useState(dados.deInicial);
   const [data, setData] = useState<IsoDate>(dados.dataInicial);
+  const [juros, setJuros] = useState<Cents | null>(null);
+  const alturaDoCampo = useAlturaDoCampo();
   const dinheiro = (c: Cents) => (discreto ? VALOR_DISCRETO : formatMoney(c, moeda));
 
   const colunasResumo = [
@@ -142,7 +145,30 @@ export function CorpoPagarFatura({
         disabled={ocupado}
       />
 
-      <SeletorData valor={data} aoMudar={setData} />
+      <SeletorData rotulo="Data do pagamento" valor={data} aoMudar={setData} />
+
+      <View style={{ gap: espaco.rotulo }}>
+        <Texto style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
+          Juros e encargos incluídos no valor (opcional)
+        </Texto>
+        <View
+          style={{
+            paddingHorizontal: espaco.bloco,
+            borderWidth: 1,
+            borderRadius: raio.pequeno,
+            borderColor: tema.contorno,
+            backgroundColor: tema.superficie2,
+          }}
+        >
+          <CampoMoeda
+            valor={juros}
+            aoMudar={setJuros}
+            accessibilityLabel={adaptarAoIdioma("Juros e encargos")}
+            disabled={ocupado}
+            estilo={{ fontSize: letra.titulo, ...alturaDoCampo }}
+          />
+        </View>
+      </View>
 
       <View
         style={{
@@ -172,7 +198,7 @@ export function CorpoPagarFatura({
         tamanho="grande"
         carregando={ocupado}
         desativado={dados.contasDebito.length === 0}
-        aoTocar={() => aoPagar(valor, de, data)}
+        aoTocar={() => aoPagar(valor, de, data, juros)}
       >
         Registar pagamento
       </Botao>
@@ -319,6 +345,109 @@ export function CorpoSaldo({
         aoTocar={() => aoGuardar(valor)}
       >
         Guardar
+      </Botao>
+    </Pressable>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Corrigir a data ou o valor de um pagamento
+// ---------------------------------------------------------------------------------------------
+
+export function CorpoCorrigirPagamento({
+  valorInicial,
+  dataInicial,
+  ocupado,
+  aoGuardar,
+}: {
+  valorInicial: Cents;
+  dataInicial: IsoDate;
+  ocupado: boolean;
+  aoGuardar: (novo: { data: IsoDate; valor: Cents | null }) => void;
+}) {
+  const [valor, setValor] = useState<Cents | null>(valorInicial);
+  const [data, setData] = useState<IsoDate>(dataInicial);
+  return (
+    <Pressable
+      accessible={false}
+      onPress={Keyboard.dismiss}
+      style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
+    >
+      <CampoValorDestaque
+        rotulo="Valor pago (€)"
+        valor={valor}
+        aoMudar={setValor}
+        disabled={ocupado}
+      />
+      <SeletorData rotulo="Data do pagamento" valor={data} aoMudar={setData} />
+      <Botao
+        variante="primario"
+        tamanho="grande"
+        carregando={ocupado}
+        aoTocar={() => aoGuardar({ data, valor })}
+      >
+        Guardar
+      </Botao>
+    </Pressable>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Passar o saldo para outro mês
+// ---------------------------------------------------------------------------------------------
+
+export function CorpoPassarSaldo({
+  mes,
+  restante,
+  ocupado,
+  aoGuardar,
+}: {
+  /** O mês em que o saldo vence agora. */
+  mes: YearMonth;
+  restante: Cents;
+  ocupado: boolean;
+  aoGuardar: (destino: YearMonth, valor: Cents | null) => void;
+}) {
+  const meses = [1, 2, 3, 4, 5, 6].map((n) => somarMeses(mes, n));
+  const [destino, setDestino] = useState<YearMonth>(meses[0]);
+  const [valor, setValor] = useState<Cents | null>(restante);
+  const tema = useTema();
+  return (
+    <Pressable
+      accessible={false}
+      onPress={Keyboard.dismiss}
+      style={{ gap: espaco.margem, paddingBottom: espaco.margem }}
+    >
+      <CampoValorDestaque
+        rotulo="Saldo que passa (€)"
+        valor={valor}
+        aoMudar={setValor}
+        disabled={ocupado}
+      />
+      <View
+        style={{
+          backgroundColor: tema.superficie2,
+          borderRadius: raio.pequeno,
+          paddingHorizontal: espaco.bloco,
+        }}
+      >
+        <Seletor
+          rotulo="Passa para"
+          variante="linha"
+          valor={destino}
+          opcoes={meses}
+          rotuloOpcao={(m) => rotuloMes(m as YearMonth)}
+          aoMudar={(m) => setDestino(m as YearMonth)}
+          desativado={ocupado}
+        />
+      </View>
+      <Botao
+        variante="primario"
+        tamanho="grande"
+        carregando={ocupado}
+        aoTocar={() => aoGuardar(destino, valor)}
+      >
+        Passar saldo
       </Botao>
     </Pressable>
   );

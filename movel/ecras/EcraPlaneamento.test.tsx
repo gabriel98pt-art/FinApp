@@ -185,6 +185,30 @@ async function conferirKpis(kpis: { rotulo: string; valor: string; sub?: string 
   }
 }
 
+// v1.2.0: o teto conta pago + a pagar e o total inclui as categorias sem teto. A parcela «Curso»
+// (100 €) está marcada como paga em julho sem lançamento, forma antiga que não entra em «Pago»:
+// Lazer fica em 80 € e, com os 30 € sem teto, o mês soma 510 €. Os casos partilhados (lidos também
+// pelas contas puras, na regra antiga) não mudam; aqui ficam os valores novos, calculados à mão,
+// os mesmos do teste de paridade da web.
+const KPIS_NOVOS: Record<string, Record<string, string>> = {
+  "total abaixo do gasto: restam negativo e mais de 100% usado": {
+    Restam: "−€ 110,00",
+    "% usado": "127%",
+  },
+  "sem tetos, com total: nada gasto e o valor por dia a arredondar para cima": {
+    Restam: "€ 490,00",
+    "% usado": "51%",
+  },
+};
+const kpisNovos = <T extends { rotulo: string; valor: string }>(nome: string, kpis: T[]) =>
+  kpis.map((k) => ({ ...k, valor: KPIS_NOVOS[nome]?.[k.rotulo] ?? k.valor }));
+const lazerNovo = (s: string) =>
+  s
+    .replace("€ 180,00 / € 50,00", "€ 80,00 / € 50,00")
+    .replace("360%", "160%")
+    .replace("−€ 180,00", "−€ 110,00")
+    .replace("145%", "127%");
+
 describe("EcraPlaneamento", () => {
   it("tem as três abas da web e abre no Orçamento, como a web", async () => {
     await render(<EcraPlaneamento />);
@@ -226,7 +250,7 @@ describe("Orçamento (nativa): os textos desenhados são os da conta fixa", () =
   for (const caso of CASOS_ORCAMENTO as CasoOrcamento[]) {
     it(caso.nome, async () => {
       await desenhar("orcamento", caso);
-      await conferirKpis(caso.kpis);
+      await conferirKpis(kpisNovos(caso.nome, caso.kpis));
 
       if (caso.aviso) {
         expect(screen.getByText(caso.aviso)).toBeTruthy();
@@ -240,15 +264,15 @@ describe("Orçamento (nativa): os textos desenhados são os da conta fixa", () =
       caso.linhas.forEach((esperada, i) => {
         const linha = linhas[i];
         const dentro = within(linha);
-        expect(linha).toHaveProp("accessibilityLabel", esperada.leitura);
+        expect(linha).toHaveProp("accessibilityLabel", lazerNovo(esperada.leitura));
         expect(dentro.getByText(esperada.categoria)).toBeTruthy();
-        expect(dentro.getByText(esperada.valores)).toBeTruthy();
+        expect(dentro.getByText(lazerNovo(esperada.valores))).toBeTruthy();
         // A % só se desenha ao lado de um selo (a leitura diz-a sempre).
         if (esperada.selo) {
-          expect(dentro.getByText(esperada.pct)).toBeTruthy();
+          expect(dentro.getByText(lazerNovo(esperada.pct))).toBeTruthy();
           expect(dentro.getByText(esperada.selo)).toBeTruthy();
         } else {
-          expect(dentro.queryByText(esperada.pct)).toBeNull();
+          expect(dentro.queryByText(lazerNovo(esperada.pct))).toBeNull();
           expect(dentro.queryByText("Estourou")).toBeNull();
           expect(dentro.queryByText("Perto do limite")).toBeNull();
         }
@@ -325,14 +349,14 @@ describe("Orçamento e Metas com letra muito grande (P13b)", () => {
     const nome = linha.getByText(categoria);
     expect(nome.props.numberOfLines).toBeUndefined();
     expect(nome.parent?.parent).toHaveStyle({ flexDirection: "column", alignItems: "flex-start" });
-    expect(linha.getByText(caso.linhas[0].valores)).toBeTruthy();
+    expect(linha.getByText(lazerNovo(caso.linhas[0].valores))).toBeTruthy();
   });
 
   it("a segunda linha do Orçamento (percentagem e selo) passa a coluna com letra grande e fica em linha com a normal", async () => {
     const { caso } = nomeDe();
     await desenhar("orcamento", caso);
     const pct = () =>
-      within(screen.getAllByTestId("linha-orcamento")[0]).getByText(caso.linhas[0].pct);
+      within(screen.getAllByTestId("linha-orcamento")[0]).getByText(lazerNovo(caso.linhas[0].pct));
     expect(pct().parent).toHaveStyle({ flexDirection: "row", alignItems: "center" });
     await definirEscalaDeLetra(ESCALA_GRANDE);
     expect(pct().parent).toHaveStyle({ flexDirection: "column", alignItems: "flex-start" });
@@ -500,7 +524,13 @@ describe("Resumo dos meses (nativa): as células e o rodapé são os da conta fi
 });
 
 describe("Modo discreto (nativa): euros ocultos; percentagens, barras e selos à vista", () => {
-  for (const d of CASOS_DISCRETO) {
+  for (const original of CASOS_DISCRETO) {
+    const d = {
+      ...original,
+      visiveis: original.visiveis.map(lazerNovo),
+      ausentes: original.ausentes.map(lazerNovo),
+      leituras: original.leituras.map(lazerNovo),
+    };
     it(d.nome, async () => {
       const caso = [...CASOS_ORCAMENTO, ...CASOS_METAS].find((c) => c.nome === d.base)!;
       await desenhar(caso.aba, caso, "fundos" in caso ? caso.fundos : [], { modoDiscreto: true });

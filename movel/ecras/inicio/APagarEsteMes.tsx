@@ -20,8 +20,8 @@ const ICONE: Record<TipoVencimento, LucideIcon> = {
 /** Quantas linhas se mostram; o total e a contagem são sempre de todos os pendentes. */
 export const QUANTOS_A_PAGAR = 4;
 
-/** O que ainda falta pagar no mês de hoje (porte de `components/APagarEsteMes.tsx`): fixas,
- *  parcelas e faturas, já ordenadas e somadas por `aPagarEsteMes`. Segue o mês REAL e não o do
+/** «Próximos vencimentos» (porte de `components/APagarEsteMes.tsx`): o que está em atraso, com a
+ *  data original, e depois o que vence a seguir, já ordenado e somado por `aPagarEsteMes`. Segue o mês REAL e não o do
  *  seletor. São previsões, nunca movimentos já realizados. Tocar numa linha abre o ecrã do item
  *  (a web não tem este toque; segue os destinos do sino). */
 export default function APagarEsteMes({
@@ -47,7 +47,7 @@ export default function APagarEsteMes({
   const n = vencimentos.length;
   return (
     <SecaoInicio
-      titulo="A pagar este mês"
+      titulo="Próximos vencimentos"
       verTodos="Ver todos"
       aoVerTodos={aoVerTodos}
       resumo={
@@ -74,10 +74,11 @@ export default function APagarEsteMes({
           v.tipo === "fixa"
             ? "Despesa fixa"
             : `${v.detalhe?.charAt(0).toUpperCase() ?? ""}${v.detalhe?.slice(1) ?? ""}`;
-        const sub = `${detalhe} · ${dia.texto}`;
+        const atraso = v.atrasado ? "Em atraso · " : "";
+        const sub = `${atraso}${detalhe} · ${dia.texto}`;
         const valor = discreto ? VALOR_DISCRETO : formatMoney(v.valor, moeda);
         return (
-          <View key={`${v.tipo}-${v.titulo}-${v.dia}`}>
+          <View key={`${v.tipo}-${v.titulo}-${v.dia}-${i}`}>
             {i > 0 && <FioDeLinha />}
             <Toque
               resposta="fundo"
@@ -115,6 +116,10 @@ export default function APagarEsteMes({
                   literal
                   style={{ color: tema.textoSuave, fontSize: letra.rotulo, marginTop: espaco.fino }}
                 >
+                  {v.atrasado && (
+                    <Texto style={{ color: tema.amarelo, fontWeight: peso.medio }}>Em atraso</Texto>
+                  )}
+                  {v.atrasado ? " · " : ""}
                   {detalhe} {"· "}
                   <Texto
                     literal

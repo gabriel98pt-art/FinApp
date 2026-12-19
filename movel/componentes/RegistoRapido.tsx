@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode
 import { useAcessorioConcluir } from "./AcessorioConcluir";
 import { Alert, Keyboard, Pressable, ScrollView, TextInput, View } from "react-native";
 import { CloudUpload } from "lucide-react-native";
+import { useCaixa } from "@partilhado/hooks/useCaixa";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore, useReceitasStore } from "@partilhado/stores/lancamentosStore";
@@ -17,7 +18,7 @@ import {
 } from "@partilhado/utils/cartoes-e-parcelas/montarParcelada";
 import { MSG_PENDENTE } from "@partilhado/utils/dados/erroDados";
 import { CURRENCY_SYMBOLS, formatMoney } from "@partilhado/utils/dinheiro/money";
-import { hojeIso } from "@partilhado/utils/lancamentos/calculos";
+import { hojeIso, mesAtual } from "@partilhado/utils/lancamentos/calculos";
 import { candidatasDeReembolso } from "@partilhado/utils/lancamentos/reembolsos";
 import { ordenarLocaisPorUso } from "@partilhado/utils/tvde-e-veiculo/locais";
 import {
@@ -49,6 +50,10 @@ import CampoValorDestaque from "./CampoValorDestaque";
 import LinhaInterruptor from "./LinhaInterruptor";
 import Segmentado from "./Segmentado";
 import Seletor from "./Seletor";
+import {
+  avisoDeLimiteDaCompra,
+  textoDoAvisoDaCompra,
+} from "@partilhado/utils/planeamento/avisoOrcamento";
 import SeletorCategoria from "./SeletorCategoria";
 import SeletorData from "./SeletorData";
 import { useAlturaDoCampo, useLetraGrande } from "./useLetraGrande";
@@ -190,6 +195,7 @@ export default function RegistoRapido({
   const despesas = useDespesasStore((s) => s.itens);
   const receitas = useReceitasStore((s) => s.itens);
   const veiculo = useVeiculoStore((s) => s.dados);
+  const caixa = useCaixa();
   // O que a folha é, fixado ao abrir: fechar muda as props (o menu volta ao «+», o `uiStore` limpa
   // o id) e o título não pode saltar durante a animação de saída.
   const [tipoAtual, setTipoAtual] = useState<TipoFolha>(tipo);
@@ -419,6 +425,30 @@ export default function RegistoRapido({
     data > hojeIso();
   const agendarAtivo = agendarVisivel && agendar;
   const debitoDireto = debitoEscolhido ?? debitoDiretoSugerido(conta, cfg.tipoCartao);
+  // Esta compra passa o limite da categoria no mês em que vai contar (no crédito, o do vencimento)?
+  const avisoDaCompra =
+    ladoEfetivo === "despesa" &&
+    !ehVeiculo &&
+    !reembolsoAtivo &&
+    !parceladaAtiva &&
+    etiqueta !== "" &&
+    data !== "" &&
+    valor !== null
+      ? avisoDeLimiteDaCompra(
+          caixa,
+          cfg.orcamentos,
+          {
+            id: editandoAtual ?? "compra-nova",
+            data,
+            valor,
+            categoria: etiqueta,
+            descricao,
+            contaCartao: conta || undefined,
+          },
+          mesAtual(),
+          hojeIso(),
+        )
+      : null;
   // As despesas que podem ter gerado este reembolso. Na edição o próprio registo fica de fora (a
   // web deixa-o aparecer como candidato a reembolsar-se a si mesmo).
   const candidatas = useMemo(
@@ -969,6 +999,15 @@ export default function RegistoRapido({
                 </View>
               ) : null}
             </View>
+          ) : null}
+          {avisoDaCompra ? (
+            <Texto
+              literal
+              accessibilityLiveRegion="polite"
+              style={{ color: tema.amarelo, fontSize: letra.corpo, textAlign: "center" }}
+            >
+              {adaptarAoIdioma(textoDoAvisoDaCompra(avisoDaCompra, cfg.currency))}
+            </Texto>
           ) : null}
           {erro !== null || avisoInicial !== null ? (
             <Texto

@@ -174,7 +174,7 @@ export default function ResultadoDoMes({
         </View>
         <View style={{ flexDirection: "row", gap: espaco.bloco, marginTop: espaco.medio }}>
           {totalDe("Receitas", receitas, tema.sobreDegrade, aoAbrirReceitas, false)}
-          {totalDe("Despesas", despesas, esbatido, aoAbrirDespesas, true)}
+          {totalDe("Pago", despesas, esbatido, aoAbrirDespesas, true)}
         </View>
       </View>
     </QuadroResumo>

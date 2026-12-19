@@ -7,9 +7,10 @@
 // telemóvel); o ficheiro sai pela folha de partilha em vez de descarregar; restaurar e repor só com
 // rede e com um alerta a vermelho depois do resumo; «Repor os dados de antes», que a web não tem
 // (pergunta 58).
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { getDocumentAsync } from "expo-document-picker";
+import { dataDaCopiaAntesDaContagem } from "@partilhado/services/contagemService";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { descreverResumo } from "@partilhado/utils/dados/resumoBackup";
 import Botao from "../../componentes/Botao";
@@ -20,14 +21,15 @@ import {
   lerBackupEscolhido,
   reporDadosDeAntes,
   restaurar,
+  restaurarAntesDaContagem,
   type EtapaRestauracao,
 } from "../../registo/backup";
 import { espaco, letra, raio, useTema, peso } from "../../tema";
 import Texto from "../../componentes/Texto";
-import { adaptarAoIdioma } from "../../idioma/idioma";
+import { adaptarAoIdioma, fraseComDado } from "../../idioma/idioma";
 
 /** O que está a correr agora (para o botão certo dizer «A…» e os outros só desligarem). */
-type Acao = "exportar" | "verificar" | "restaurar" | "repor";
+type Acao = "exportar" | "verificar" | "restaurar" | "repor" | "contagem";
 
 export default function FolhaBackup({
   aberta,
@@ -43,6 +45,24 @@ export default function FolhaBackup({
   const [acao, setAcao] = useState<Acao | null>(null);
   // Um toque de cada vez, mesmo antes de o estado desenhar o botão desligado.
   const ocupado = useRef(false);
+
+  // Quando foi guardada a cópia de antes da contagem nova do cartão; `null` se não há.
+  const [copiaDe, setCopiaDe] = useState<string | null>(null);
+  useEffect(() => {
+    if (!aberta || !uid) return;
+    let vivo = true;
+    void (async () => {
+      try {
+        const data = await dataDaCopiaAntesDaContagem(uid);
+        if (vivo) setCopiaDe(data);
+      } catch {
+        // Sem rede não se sabe se há cópia: o botão fica de fora até à próxima abertura.
+      }
+    })();
+    return () => {
+      vivo = false;
+    };
+  }, [aberta, uid]);
 
   // Cada abertura recomeça sem ficheiro escolhido ("ajustar estado durante o render").
   const [abertaAntes, setAbertaAntes] = useState(false);
@@ -82,6 +102,10 @@ export default function FolhaBackup({
 
   async function aoRepor() {
     if (uid) await correr("repor", () => reporDadosDeAntes(uid));
+  }
+
+  async function aoRestaurarContagem() {
+    if (uid) await correr("contagem", () => restaurarAntesDaContagem(uid));
   }
 
   async function aoRestaurar() {
@@ -192,6 +216,22 @@ export default function FolhaBackup({
         >
           {acao === "repor" ? "A repor…" : "Repor os dados de antes"}
         </Botao>
+
+        {copiaDe ? (
+          <Botao
+            variante="neutro"
+            tamanho="pequeno"
+            desativado={aberto}
+            aoTocar={() => void aoRestaurarContagem()}
+          >
+            {acao === "contagem"
+              ? "A restaurar…"
+              : fraseComDado(
+                  "Restaurar dados de antes da contagem nova ({})",
+                  `${copiaDe.slice(8, 10)}/${copiaDe.slice(5, 7)}`,
+                )}
+          </Botao>
+        ) : null}
       </View>
     </EcraSobreposto>
   );

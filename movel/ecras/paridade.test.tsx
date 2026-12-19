@@ -1,8 +1,8 @@
 // Paridade web e nativa (P3): com os MESMOS dados fixos (`src/testes/contaExemplo.ts`, «hoje» é
 // 15/07/2026), os números que a app nativa desenha têm de ser os que a web calcula. A web faz as
 // contas dentro das páginas; aqui reescrevem-se à mão, como nas páginas, a partir das funções de
-// base (`calculos`, `resumoMensal`, `fatura`, `vencimentos`...), SEM passar pelas funções
-// `kpisDeLista` e `compromissos` que os ecrãs nativos usam. Se os dois lados discordarem, o teste falha.
+// base (`calculos`, `resumoMensal`, `fatura`, `vencimentos`...), SEM passar pela função
+// `kpisDeLista` que os ecrãs nativos usam («Próximos vencimentos» sai de `compromissos`, como na web). Se os dois lados discordarem, o teste falha.
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useEventosStore } from "@partilhado/stores/eventosStore";
@@ -62,6 +62,8 @@ import {
   despesaRegistradaMes,
   primeiroMesComDespesa,
 } from "@partilhado/utils/lancamentos/resumoMensal";
+import { aPagarEsteMes } from "@partilhado/utils/cartoes-e-parcelas/compromissos";
+import { cartoesDaConta } from "@partilhado/utils/lancamentos/contagemCartoes";
 import {
   LIMIAR_PERTO_ORCAMENTO,
   statusOrcamentoMes,
@@ -108,6 +110,7 @@ beforeEach(() => {
 });
 
 // ---- A web, escrita à mão como nas páginas ----
+const cartoes = cartoesDaConta(cfgExemplo, transferenciasExemplo, receitasExemplo);
 const dadosFatura = montarDadosFatura({
   despesas: despesasExemplo,
   despesasFixas: fixasExemplo,
@@ -157,11 +160,14 @@ describe("paridade: Início", () => {
       mes,
       mes,
       HOJE_EXEMPLO,
+      parcelasExemplo,
+      undefined,
+      cartoes,
     );
     const saldo = receitas - despesas;
     expect(receitas).toBe(245000);
     expect(screen.getByLabelText(`Receitas: ${eur(receitas)}`)).toBeTruthy();
-    expect(screen.getByLabelText(`Despesas: ${eur(despesas)}`)).toBeTruthy();
+    expect(screen.getByLabelText(`Pago: ${eur(despesas)}`)).toBeTruthy();
     expect(
       screen.getByLabelText(
         `${saldo < 0 ? "−" : ""}€ ${formatMoney(Math.abs(saldo), "EUR").replace("€ ", "")}`,
@@ -169,8 +175,16 @@ describe("paridade: Início", () => {
     ).toBeTruthy();
 
     // 4-5. A pagar este mês: total e número de pagamentos (ordenados por dia).
-    const pendentes = vencimentosDaWeb(mes);
-    const frase = `${eur(totalAVencer(pendentes))} em ${pendentes.length} ${pendentes.length === 1 ? "pagamento" : "pagamentos"}`;
+    // `components/APagarEsteMes.tsx`: em atraso, este mês e os próximos dias do seguinte.
+    const { vencimentos: pendentes, total } = aPagarEsteMes(
+      dadosFatura,
+      cfgExemplo,
+      mes,
+      HOJE_EXEMPLO,
+    );
+    // Visa 25 jun 12 + Telemóvel 300 + Ginásio 35 + Visa 25 jul 12 + Renda de 5 ago 600.
+    expect(total).toBe(95900);
+    const frase = `${eur(total)} em ${pendentes.length} ${pendentes.length === 1 ? "pagamento" : "pagamentos"}`;
     expect(
       screen.getByText(new RegExp(`^${frase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`)),
     ).toBeTruthy();
@@ -183,6 +197,9 @@ describe("paridade: Início", () => {
       mes,
       mes,
       HOJE_EXEMPLO,
+      parcelasExemplo,
+      undefined,
+      cartoes,
     ).sort((a, b) => b.valor - a.valor);
     for (const f of fatias.slice(0, 2)) {
       expect(screen.getByLabelText(`${f.categoria}, ${f.pct}%, ${eur(f.valor)}`)).toBeTruthy();
@@ -196,23 +213,21 @@ describe("paridade: Início", () => {
       mes,
       mes,
       HOJE_EXEMPLO,
+      { despesasFixas: fixasExemplo, veiculo: veiculoExemplo, cartoes },
     );
     const estouradas = status.filter((s) => s.estourado);
     const pertos = status.filter((s) => !s.estourado && s.pct >= LIMIAR_PERTO_ORCAMENTO);
     const n = estouradas.length + pertos.length;
     expect(n).toBe(2);
-    expect(estouradas.length).toBeGreaterThan(0);
-    expect(pertos.length).toBeGreaterThan(0);
+    // Com a conta fixa do cartão no previsto, o Lazer passa de «perto» a «acima» do limite.
+    expect(estouradas).toHaveLength(2);
+    expect(pertos).toHaveLength(0);
     const nomes = [...estouradas, ...pertos].map((s) => s.categoria).join(", ");
     // Dentro do cartão Categorias, não solto no topo do Início.
     expect(
-      within(screen.getByLabelText("Categorias")).getByText(
-        `${n} categorias perto ou acima do limite`,
-      ),
+      within(screen.getByLabelText("Categorias")).getByText(`${n} categorias acima do limite`),
     ).toBeTruthy();
-    expect(
-      screen.getByLabelText(`${n} categorias perto ou acima do limite: ${nomes}`),
-    ).toBeTruthy();
+    expect(screen.getByLabelText(`${n} categorias acima do limite: ${nomes}`)).toBeTruthy();
   });
 });
 
@@ -252,7 +267,7 @@ describe("Receitas e Despesas já não têm a vista por semana", () => {
     expect(screen.queryByLabelText("Semana")).toBeNull();
     expect(screen.queryByLabelText("Período")).toBeNull();
     expect(screen.queryByText("Semana")).toBeNull();
-    expect(screen.getByText("Total do mês")).toBeTruthy();
+    expect(screen.getByText(_nome === "Despesas" ? "Pago" : "Total do mês")).toBeTruthy();
   });
 });
 
@@ -269,6 +284,8 @@ describe("paridade: Despesas", () => {
         mes,
         HOJE_EXEMPLO,
         parcelasExemplo,
+        undefined,
+        cartoes,
       );
     const totalMes = doMesM(mes);
     const anterior = somarMeses(mes, -1);
@@ -287,6 +304,8 @@ describe("paridade: Despesas", () => {
         mes,
         HOJE_EXEMPLO,
         parcelasExemplo,
+        undefined,
+        cartoes,
       ),
     )!;
 
@@ -308,10 +327,11 @@ describe("paridade: Despesas", () => {
     await fireEvent.press(screen.getByLabelText("Fixas"));
     for (const f of fixasExemplo) {
       const paga = fixaEfetivamentePaga(f, mes, mes, HOJE_EXEMPLO);
-      const linha = screen.getByLabelText(
-        new RegExp(`^${f.descricao},.*${paga ? "pago" : "a pagar"}$`),
-      );
-      expect(within(linha).getByText(paga ? "Pago" : "A pagar")).toBeTruthy();
+      // A fixa no cartão de crédito ainda sem marca espera pela fatura.
+      const credito = cfgExemplo.tipoCartao[f.contaCartao ?? ""] === "credit";
+      const estado = paga ? "Pago" : credito ? "Na fatura" : "A pagar";
+      const linha = screen.getByLabelText(new RegExp(`^${f.descricao},.*${estado.toLowerCase()}$`));
+      expect(within(linha).getByText(estado)).toBeTruthy();
     }
   });
 });

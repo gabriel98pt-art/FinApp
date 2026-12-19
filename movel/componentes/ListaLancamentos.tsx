@@ -11,7 +11,7 @@ import Botao from "./Botao";
 import EstadoVazio from "./EstadoVazio";
 import { EsqueletoLista, EsqueletoRegiao } from "./Esqueleto";
 import IconeLinha from "./IconeLinha";
-import MenuAcoesItem from "./MenuAcoesItem";
+import MenuAcoesItem, { type AcaoItem } from "./MenuAcoesItem";
 import { ESCALA_MAXIMA_CROMO, useLetraGrande } from "./useLetraGrande";
 import Toque from "./Toque";
 import Texto from "./Texto";
@@ -38,6 +38,12 @@ export interface ItemLista {
   foraDoTotal?: boolean;
   /** Sem despesa gravada por trás (parcela em débito direto): tocar não abre editar nem apagar. */
   somenteLeitura?: boolean;
+  /** Tocar na linha faz isto, em vez do menu Editar/Apagar (ex.: o detalhe de uma fatura). */
+  aoTocar?: () => void;
+  /** As ações do menu desta linha, em vez de Editar/Apagar (ex.: «Não foi debitado»). */
+  acoes?: AcaoItem[];
+  /** Texto que a pesquisa também apanha e a linha não mostra (ex.: as compras de uma fatura). */
+  busca?: string;
 }
 
 function dataCurta(data: IsoDate): string {
@@ -148,6 +154,41 @@ function LinhaLancamento({
     paddingVertical: letraGrande ? espaco.medio : 0,
   } as const;
 
+  if (item.acoes !== undefined) {
+    return (
+      <View>
+        <Toque
+          resposta="fundo"
+          accessibilityRole="button"
+          accessibilityLabel={nome}
+          accessibilityHint={adaptarAoIdioma("Abre as ações")}
+          onPress={() => setMenuAberto(true)}
+          style={estilo}
+        >
+          {conteudo}
+        </Toque>
+        <MenuAcoesItem
+          aberta={menuAberto}
+          aoFechar={() => setMenuAberto(false)}
+          titulo={item.descricao}
+          acoes={item.acoes}
+        />
+      </View>
+    );
+  }
+  if (item.aoTocar !== undefined) {
+    return (
+      <Toque
+        resposta="fundo"
+        accessibilityRole="button"
+        accessibilityLabel={nome}
+        onPress={item.aoTocar}
+        style={estilo}
+      >
+        {conteudo}
+      </Toque>
+    );
+  }
   if (!comMenu) {
     return (
       <View accessible accessibilityLabel={nome} style={estilo}>

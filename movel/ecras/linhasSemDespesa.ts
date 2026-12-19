@@ -15,7 +15,9 @@ export function linhasSemDespesa(
     const base = { descricao: s.titulo, valor: s.valor, data: s.data, categoria: s.categoria };
     const mes = s.data.slice(0, 7);
     switch (s.tipo) {
+      // As faturas têm uma linha só por pagamento (`juntarPorFatura`), feita pelo ecrã.
       case "corrente":
+      case "fatura":
         return [];
       case "carga": {
         const c = veiculo.cargas.find((x) => x.id === s.refId);
@@ -48,7 +50,7 @@ export function linhasSemDespesa(
           {
             ...base,
             id: `${s.tipo}-${s.refId}-${mes}`,
-            etiqueta: `${s.categoria} · ${s.debitoDireto ? "Débito direto" : s.tipo === "parcela" ? "Parcela" : "Fixa"}`,
+            etiqueta: `${s.categoria} · ${s.debitoDireto ? "automático" : s.tipo === "parcela" ? "Parcela" : "Fixa"}`,
             categoria: s.tipo === "fixaVeiculo" ? "Veículo" : s.categoria,
             somenteLeitura: true,
           },

@@ -1,7 +1,7 @@
 // A folha do teto de uma categoria (P7c), a mesma para definir e editar: porte do `FormTeto` de
 // `components/OrcamentoCard.tsx`, com os campos pela ordem e os textos da web. Ao definir: o
 // seletor de categoria (só as que ainda não têm teto) e «Quanto por mês?». Ao editar: a categoria
-// fica fixa, a lista «Gastos que contam para este teto» (a prova do número da linha) e, no fim,
+// fica fixa, a lista «Previsto para o mês», repartida em pagos e a pagar (a prova do número da linha) e, no fim,
 // «Apagar teto». Um só primário. Apagar não pergunta por cima da folha: pede ao ecrã
 // (`aoPedirApagar`), que fecha esta folha e só depois de ela sair faz a pergunta (um alerta por
 // cima de uma folha aberta falha no iOS). Quem decide e grava é `registo/registarOrcamento.ts`.
@@ -10,6 +10,7 @@
 // euros que só se leem (gastos que contam) escondem-se com `••••`, como no resto do Planeamento.
 import { useEffect, useRef, useState } from "react";
 import { Keyboard, Pressable, Text, View } from "react-native";
+import { useCaixa } from "@partilhado/hooks/useCaixa";
 import { useAuthStore } from "@partilhado/stores/authStore";
 import { useCfgStore } from "@partilhado/stores/cfgStore";
 import { useDespesasStore } from "@partilhado/stores/lancamentosStore";
@@ -31,6 +32,7 @@ import { espaco, letra, useTema, peso } from "../../tema";
 import { formatadoresDaAnalise } from "../analise/formatadores";
 import AvisoGuardado from "./AvisoGuardado";
 import Texto from "../../componentes/Texto";
+import { adaptarAoIdioma, fraseComDado } from "../../idioma/idioma";
 
 export default function FolhaTeto({
   aberta,
@@ -50,6 +52,7 @@ export default function FolhaTeto({
   const cfg = useCfgStore((s) => s.cfg);
   const despesas = useDespesasStore((s) => s.itens);
   const parcelas = useParcelasStore((s) => s.itens);
+  const caixa = useCaixa();
   const mes = useMesVisivelStore((s) => s.mes);
   const { exato, lidoExato } = formatadoresDaAnalise(cfg.currency, cfg.modoDiscreto);
 
@@ -108,9 +111,11 @@ export default function FolhaTeto({
   // O que compõe o gasto desta categoria no mês mostrado: o mesmo cálculo da linha e do extrato.
   const gastos =
     aberta && editando
-      ? gastosDaCategoriaMes(despesas, parcelas, editandoAtual, mes, mesAtual(), hojeIso())
+      ? gastosDaCategoriaMes(despesas, parcelas, editandoAtual, mes, mesAtual(), hojeIso(), caixa)
       : [];
   const gastoDaLista = gastos.reduce((s, t) => s + t.valor, 0);
+  const aPagar = gastos.filter((t) => t.nota === "A pagar").reduce((s, t) => s + t.valor, 0);
+  const pago = gastoDaLista - aPagar;
 
   async function guardar() {
     // Um segundo toque enquanto o primeiro corre não pode gravar duas vezes.
@@ -184,7 +189,7 @@ export default function FolhaTeto({
             <View style={{ gap: espaco.pequeno }}>
               <View
                 accessible
-                accessibilityLabel={`Gastos que contam para este teto, ${lidoExato(gastoDaLista)}`}
+                accessibilityLabel={`${adaptarAoIdioma("Previsto para o mês")}, ${lidoExato(gastoDaLista)}`}
                 style={{
                   flexDirection: "row",
                   justifyContent: "space-between",
@@ -193,12 +198,17 @@ export default function FolhaTeto({
                 }}
               >
                 <Texto style={{ color: tema.texto, fontSize: letra.corpo, fontWeight: peso.forte }}>
-                  Gastos que contam para este teto
+                  Previsto para o mês
                 </Texto>
                 <Text style={{ color: tema.textoSuave, fontSize: letra.corpo, ...numeros }}>
                   {exato(gastoDaLista)}
                 </Text>
               </View>
+              <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo, ...numeros }}>
+                {fraseComDado("{} pagos", exato(pago))}
+                {" + "}
+                {fraseComDado("{} a pagar", exato(aPagar))}
+              </Text>
               {gastos.length === 0 ? (
                 <Texto style={{ color: tema.textoSuave, fontSize: letra.corpo }}>
                   Nada nesta categoria no mês exibido
@@ -209,7 +219,7 @@ export default function FolhaTeto({
                     key={t.chave}
                     testID="gasto-do-teto"
                     accessible
-                    accessibilityLabel={`${t.data.slice(8, 10)}, ${t.titulo}, ${lidoExato(t.valor)}`}
+                    accessibilityLabel={`${t.data.slice(8, 10)}, ${t.titulo}${t.nota ? `, ${adaptarAoIdioma(t.nota)}` : ""}, ${lidoExato(t.valor)}`}
                     style={{ flexDirection: "row", alignItems: "center", gap: espaco.medio }}
                   >
                     <Text
@@ -227,6 +237,11 @@ export default function FolhaTeto({
                       style={{ flex: 1, color: tema.texto, fontSize: letra.corpo }}
                     >
                       {t.titulo}
+                      {t.nota ? (
+                        <Text style={{ color: tema.textoSuave, fontSize: letra.rotulo }}>
+                          {` · ${adaptarAoIdioma(t.nota)}`}
+                        </Text>
+                      ) : null}
                     </Text>
                     <Text style={{ color: tema.texto, fontSize: letra.corpo, ...numeros }}>
                       {exato(t.valor)}
