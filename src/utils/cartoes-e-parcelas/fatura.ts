@@ -321,10 +321,15 @@ export function itensDaFatura(
   ];
 }
 
+/** Até este dia os pagamentos foram registados com a regra antiga (só a parcela em débito direto
+ *  entrava na fatura). Só esses travam a mudança abaixo: um pagamento feito depois já é sobre a
+ *  regra nova e não pode mudar a fatura onde a parcela conta. */
+const ULTIMO_DIA_DA_REGRA_ANTIGA = "2026-12-19";
+
 /** Meses de parcela que a pessoa marcou à mão como pagos com o próprio cartão da compra. Isso não
  *  é um pagamento: a parcela continua na fatura do seu mês e o lançamento não entra outra vez.
  *  Exceção, para não mexer no que já foi pago: se o lançamento caiu noutra fatura e uma das duas já
- *  tem pagamentos registados, fica como estava (conta o lançamento, na fatura da data dele). */
+ *  tinha pagamentos da regra antiga, fica como estava (conta o lançamento, na fatura da data dele). */
 function parcelasMarcadasNoCartao(
   cartao: string,
   dados: DadosFatura,
@@ -334,7 +339,8 @@ function parcelasMarcadasNoCartao(
 ): { meses: Set<string>; lancamentos: Set<string> } {
   const meses = new Set<string>();
   const lancamentos = new Set<string>();
-  const temPagamentos = (mes: YearMonth) => pagamentosDaFatura(pagas?.[mes]).length > 0;
+  const pagaAntes = (mes: YearMonth) =>
+    pagamentosDaFatura(pagas?.[mes]).some((x) => x.data <= ULTIMO_DIA_DA_REGRA_ANTIGA);
   for (const d of dados.despesasCorrentes) {
     if (d.origem !== "parc" || d.contaCartao !== cartao || !d.parcelaId || !d.parcelaMes) continue;
     const p = dados.parcelas.find((q) => q.id === d.parcelaId);
@@ -347,8 +353,7 @@ function parcelasMarcadasNoCartao(
       diaVencimento,
     );
     const daParcela = faturaDoCiclo(mes, diaFechamento, diaVencimento);
-    if (doLancamento !== daParcela && (temPagamentos(doLancamento) || temPagamentos(daParcela)))
-      continue;
+    if (doLancamento !== daParcela && (pagaAntes(doLancamento) || pagaAntes(daParcela))) continue;
     meses.add(chaveDivisao(p.id, mes));
     lancamentos.add(d.id);
   }

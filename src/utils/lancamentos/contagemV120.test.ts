@@ -477,8 +477,24 @@ describe("parcela no cartão sem débito direto entra na fatura", () => {
     },
   );
 
-  test("lançamento noutra fatura já paga fica como estava", () => {
-    const faturasPagas = pagamentos({ "2027-02": [{ data: "2027-02-09", valor: 20000 }] });
+  test.each([30000, 15000])(
+    "marcada à mão depois do fecho e a fatura paga a seguir (%i): continua na sua fatura",
+    (valor) => {
+      const faturasPagas = pagamentos({ "2027-01": [{ data: "2027-01-09", valor }] });
+      const d = base(
+        { faturasPagas },
+        [tv({ pagoPorMes: { "2027-01": true } })],
+        [espelho("2027-01-05")],
+      );
+      expect(previsto(d, "2027-01")).toBe(30000);
+      expect(aPagar(d, "2027-01")).toBe(30000 - valor);
+      // Fevereiro só tem a 2.ª parcela.
+      expect(aPagar(d, "2027-02")).toBe(10000);
+    },
+  );
+
+  test("lançamento noutra fatura já paga com a regra antiga fica como estava", () => {
+    const faturasPagas = pagamentos({ "2027-02": [{ data: "2026-12-19", valor: 20000 }] });
     const d = base(
       { faturasPagas },
       [tv({ pagoPorMes: { "2027-01": true } })],
