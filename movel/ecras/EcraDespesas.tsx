@@ -222,7 +222,11 @@ export default function EcraDespesas({
   const linhasDeFaturas = faturasPagas.map((l) => linhaDaFatura(l, true));
   // O lançamento de um pagamento de fatura já está na linha da fatura.
   const pagamentosNaLista = new Set(faturasPagas.map((l) => l.refId.split("|")[2]));
-  const semDuplicar = k.doPeriodo.filter((d) => !(d.fatPagId && pagamentosNaLista.has(d.fatPagId)));
+  const semDuplicar = k.doPeriodo.filter(
+    (d) =>
+      !(d.origem === "fat" && pagamentosNaLista.has(d.id)) &&
+      !(d.fatPagId && pagamentosNaLista.has(d.fatPagId)),
+  );
 
   const emAberto = aPagarLinhas(caixa, mes, mesReal, hoje);
   const itensAPagar: ItemLista[] = [

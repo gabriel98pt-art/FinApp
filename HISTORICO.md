@@ -11,6 +11,10 @@ Período coberto: desde 23/07/2026 até hoje (a entrada mais recente está no to
 
 ## 19/12/2026 (Versão 1.2.0: o cartão conta quando a fatura é paga)
 
+- App: no Extrato, o pagamento de uma fatura aparecia duas vezes na lista; agora é uma linha só.
+- App: com o teclado aberto, o cartão de «Pagar fatura» deixou de passar por baixo do relógio; encolhe e rola.
+- App: o botão «Restaurar dados de antes da contagem nova», em Definições > Backup, deixou de cortar o texto.
+- A pergunta de «Não foi debitado» passou a ser «o débito não saiu da conta?», que serve para fatura, conta fixa e parcela.
 - Extrato: uma parcela ou conta fixa sem dia próprio já não aparece «Em atraso desde 01». No cartão de crédito vence no dia do cartão; sem cartão, só atrasa depois do fim do mês.
 - App: a fatura de novembro dos cartões que vencem depois de fechar diz agora «compras de outubro e novembro», como na web.
 - **Pago e A pagar:** «Pago» é o dinheiro que saiu da conta no mês, pela data do pagamento. O que se compra no cartão fica «A pagar» no mês em que a fatura vence, até ser paga. Os limites usam o total previsto (pago + a pagar).

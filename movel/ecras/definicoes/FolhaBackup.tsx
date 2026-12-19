@@ -223,6 +223,8 @@ export default function FolhaBackup({
             tamanho="pequeno"
             desativado={aberto}
             aoTocar={() => void aoRestaurarContagem()}
+            // O rótulo ocupa duas linhas: precisa de folga em cima e em baixo.
+            style={{ paddingVertical: espaco.medio }}
           >
             {acao === "contagem"
               ? "A restaurar…"

@@ -213,6 +213,41 @@ describe("EcraDespesas (Extrato)", () => {
     expect(screen.getByText(totalPago())).toBeTruthy();
   });
 
+  it("um pagamento de fatura é uma só linha: o lançamento dele não aparece outra vez", async () => {
+    useDespesasStore.setState({
+      itens: [
+        ...useDespesasStore.getState().itens,
+        {
+          id: "pag1",
+          data: "2026-07-12",
+          descricao: "Saída para a fatura",
+          categoria: "Cartão de Crédito",
+          valor: 20000,
+          origem: "fat",
+          fatCartao: "cartao1",
+          fatMes: "2026-07",
+        },
+      ],
+    });
+    const { cfg } = useCfgStore.getState();
+    useCfgStore.setState({
+      cfg: {
+        ...cfg,
+        tipoCartao: { ...cfg.tipoCartao, cartao1: "credit" },
+        faturasPagas: {
+          cartao1: {
+            "2026-07": { pagamentos: [{ id: "pag1", data: "2026-07-12", valor: 20000 }] },
+          },
+        },
+      },
+    });
+    await render(<EcraDespesas />);
+    expect(screen.getAllByLabelText(/^Fatura .*200,00/)).toHaveLength(1);
+    expect(screen.queryByLabelText(/^Saída para a fatura/)).toBeNull();
+    await fireEvent.press(screen.getByLabelText("Despesas"));
+    expect(screen.queryByLabelText(/^Saída para a fatura/)).toBeNull();
+  });
+
   it("a categoria que passou o teto fica marcada no quadro de Despesas", async () => {
     await render(<EcraDespesas abaInicial="despesas" />);
     // As linhas secundárias ficam no verso de «Ver detalhes» e aparecem com os mesmos valores.

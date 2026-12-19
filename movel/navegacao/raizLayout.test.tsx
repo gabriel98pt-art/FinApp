@@ -16,6 +16,7 @@ jest.mock("expo-router", () => ({
 // Sem medidas do ecrã o fornecedor real não desenha nada no jest.
 jest.mock("react-native-safe-area-context", () => ({
   SafeAreaProvider: ({ children }: { children: unknown }) => children,
+  SafeAreaInsetsContext: jest.requireActual("react").createContext(null),
 }));
 jest.mock("../componentes/Toast", () => () => null);
 // O arranque animado tem o seu teste; aqui só interessa quando avisa que começou a sair.

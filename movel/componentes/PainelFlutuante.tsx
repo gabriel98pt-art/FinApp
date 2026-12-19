@@ -34,6 +34,7 @@ import {
   View,
 } from "react-native";
 import { ArrowLeft, X } from "lucide-react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -180,6 +181,7 @@ export default function PainelFlutuante({
   const tema = useTema();
   const reduzir = useReduzirMovimento();
   const { width, height } = useWindowDimensions();
+  const insets = useContext(SafeAreaInsetsContext);
   const pai = useContext(ContextoPainelPai);
   const contarNaMae = useContext(ContextoFolhaMae);
   const comAnfitriao = useAnfitriaoPaineis((s) => s.anfitrioes > 0);
@@ -347,6 +349,8 @@ export default function PainelFlutuante({
           alignItems: "center",
           justifyContent: "center",
           padding: espaco.margem,
+          // Com o teclado aberto o cartão encolhe e nunca passa por baixo do entalhe.
+          paddingTop: Math.max(espaco.margem, insets?.top ?? 0),
         },
       ]}
     >
@@ -369,6 +373,7 @@ export default function PainelFlutuante({
           {
             width: larguraCartao,
             maxHeight: alturaMaxima,
+            flexShrink: 1,
             borderRadius: raio.cartao,
             borderWidth: 1,
             borderColor: tema.contorno,

@@ -32,7 +32,7 @@ const ERRO = "Não foi possível concluir. Tente de novo.";
 /** O débito falhou: deixa de contar como pago (e, vencido, fica «Em atraso»). Pergunta antes. */
 export async function naoFoiDebitado(titulo: string, alvo: DebitoAutomatico): Promise<void> {
   if (
-    !(await confirmarAcao(fraseComDado("{} não foi debitado?", titulo), {
+    !(await confirmarAcao(fraseComDado("{}: o débito não saiu da conta?", titulo), {
       verbo: "Não foi debitado",
     }))
   )

@@ -344,7 +344,10 @@ export default function SecaoTransacoes() {
 
   async function marcarNaoDebitado(t: LinhaExtrato) {
     if (!uid || !t.automatico) return;
-    if (!(await confirmar(`${t.titulo} não foi debitado?`, { verbo: "Não foi debitado" }))) return;
+    if (
+      !(await confirmar(`${t.titulo}: o débito não saiu da conta?`, { verbo: "Não foi debitado" }))
+    )
+      return;
     try {
       await naoFoiDebitado(uid, t.automatico, caixa);
       fecharDetalhe();
