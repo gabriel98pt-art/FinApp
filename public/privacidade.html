@@ -63,7 +63,7 @@
   <body>
     <main>
       <h1>Política de privacidade do Control Fin</h1>
-      <p>Última atualização: 30 de novembro de 2026</p>
+      <p>Última atualização: 24 de dezembro de 2026</p>
       <p>
         O Control Fin é uma app de finanças pessoais. Esta política é da app Control Fin para iPhone
         e explica que dados guarda, para quê, onde, durante quanto tempo, quem os vê e como os
@@ -82,6 +82,14 @@
           <strong>E-mail:</strong> o endereço com que cria a conta, para entrar e para recuperar a
           senha. A senha fica só com o serviço de entrada do Google (Firebase Authentication),
           protegida: nem o Control Fin nem quem o administra a consegue ver.
+        </li>
+        <li>
+          <strong>Entrada com a Apple ou com o Google:</strong> se escolher esta forma de entrar,
+          recebemos dela o identificador da conta, o e-mail (que na Apple pode ser um endereço
+          oculto) e, se o partilhar, o nome. Do Google vem também o endereço da sua foto de perfil,
+          que fica no serviço de entrada e que a app não usa. O Google pode usar o endereço IP para
+          estimar o local geral do aparelho e evitar fraudes. Nunca recebemos a senha da sua conta
+          Apple ou Google.
         </li>
         <li><strong>Nome:</strong> opcional, aparece no seu perfil.</li>
         <li>
@@ -109,11 +117,17 @@
           a mensagem pode, em casos raros, conter um texto que estava à vista no momento da falha.
           Não é enviado a nenhum serviço de análise.
         </li>
+        <li>
+          <strong>Compras do Premium:</strong> se comprar ou restaurar o Premium, guarda-se o que
+          comprou, quando, o estado da compra (ativa, renovada ou cancelada) e o identificador da
+          conta, para o Premium ficar ligado a ela. O pagamento é feito pela Apple: o Control Fin
+          não recebe o número do seu cartão.
+        </li>
       </ul>
       <p>
         Guarda também as preferências da app (tema, cores, módulos ligados, modo discreto, moeda e
-        início da semana). O e-mail e a senha são necessários para criar a conta; o resto é opcional
-        ou é o que decidir registar.
+        início da semana). Para criar a conta é preciso um e-mail e uma senha, ou entrar com a Apple
+        ou com o Google; o resto é opcional ou é o que decidir registar.
       </p>
       <p>
         O Control Fin <strong>não</strong> usa a localização, a câmara, o microfone, os contactos
@@ -137,13 +151,20 @@
           como subcontratante (no Brasil, operador): só os trata para prestar este serviço e está
           obrigado por contrato às mesmas regras de proteção. Os dados da app ficam na Realtime
           Database, em servidores na União Europeia (região <code>europe-west1</code>, Bélgica). O
-          e-mail e a senha ficam no Firebase Authentication, um serviço global do Google que pode
-          tratá-los também fora da União Europeia (por exemplo, nos Estados Unidos), com as
-          garantias que a lei exige para estas transferências (Quadro de Privacidade de Dados UE-EUA
-          e cláusulas contratuais-tipo da Comissão Europeia; no Brasil, os mecanismos do art. 33 da
-          LGPD). Para quem usa a app no Brasil, isto quer dizer que os dados ficam guardados fora do
-          Brasil. Por segurança, o Google regista também, por pouco tempo, o endereço IP das
-          ligações.
+          e-mail, a senha (se a tiver) e os dados da entrada com a Apple ou com o Google ficam no
+          Firebase Authentication, um serviço global do Google que pode tratá-los também fora da
+          União Europeia (por exemplo, nos Estados Unidos), com as garantias que a lei exige para
+          estas transferências (Quadro de Privacidade de Dados UE-EUA e cláusulas contratuais-tipo
+          da Comissão Europeia; no Brasil, os mecanismos do art. 33 da LGPD). Para quem usa a app no
+          Brasil, isto quer dizer que os dados ficam guardados fora do Brasil. Por segurança, o
+          Google regista também, por pouco tempo, o endereço IP das ligações.
+        </li>
+        <li>
+          <strong>Compras:</strong> o RevenueCat (RevenueCat, Inc., nos Estados Unidos) confirma
+          junto da Apple as compras do Premium, como subcontratante (no Brasil, operador). Recebe o
+          identificador da conta, o histórico das compras e os dados técnicos do pedido (por
+          exemplo, a versão da app e do iOS, o país da loja e o endereço IP). Não recebe os seus
+          registos financeiros, o e-mail nem o nome.
         </li>
         <li>
           <strong>No telefone:</strong> uma cópia da sua conta para a app abrir sem rede, a sessão
@@ -181,18 +202,25 @@
         imediato; só as cópias internas do Google demoram mais a desaparecer, no prazo que o Google
         aplica às suas cópias de segurança (pode chegar a alguns meses). Os registos de erros
         técnicos estão ligados à conta: apagam-se sozinhos ao fim de 14 dias (guardam-se no máximo
-        os 30 mais recentes) e, em qualquer caso, com ela.
+        os 30 mais recentes) e, em qualquer caso, com ela. O registo das compras na Apple e no
+        RevenueCat não se apaga sozinho com a conta: para pedir que o do RevenueCat seja apagado,
+        escreva para gc982020@gmail.com.
       </p>
       <h2>8. Como apagar a sua conta e os seus dados</h2>
       <p>
         Na app, toque na sua foto ou nas iniciais, no topo, para abrir as
         <strong>Definições</strong> (<strong>Configurações</strong>, com a app em português do
-        Brasil), e em <strong>Sobre</strong> escolha <strong>Apagar a conta</strong>. Escreva a
-        senha e confirme. É irreversível: apaga a conta de entrada e <strong>todos</strong> os dados
-        guardados nela (finanças, veículo, preferências, registos de erros e a cópia guardada antes
-        da última restauração de um backup) e também o que estava no telefone, incluindo os registos
-        por enviar. Quem quiser guardar uma cópia exporta antes o backup, em
-        <strong>Definições › Dados › Backup</strong>.
+        Brasil), abra o cartão da conta (<strong>Minha conta</strong>) e, no fim do ecrã, toque em
+        <strong>apague a conta</strong>. Se a sua conta tem senha, escreva-a, toque em
+        <strong>Apagar conta</strong> e confirme. Se entrou com a Apple ou com o Google e não tem
+        senha, toque em <strong>Confirmar com a Apple</strong> ou
+        <strong>Confirmar com o Google</strong>, confirme e entre de novo por esse serviço, para
+        provar que é a sua conta. É irreversível: apaga a conta de entrada e
+        <strong>todos</strong> os dados guardados nela (finanças, veículo, preferências, registos de
+        erros e a cópia guardada antes da última restauração de um backup) e também o que estava no
+        telefone, incluindo os registos por enviar. Quem quiser guardar uma cópia exporta antes o
+        backup, em <strong>Definições › Dados › Backup</strong>. Apagar a conta não cancela a
+        assinatura do Premium: cancele-a nas definições da App Store.
       </p>
       <p>
         Se não conseguir entrar, escreva para
